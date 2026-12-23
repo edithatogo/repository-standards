@@ -2,11 +2,11 @@
   "schema_version": 1,
   "kind": "offline-upstream-dependency-review",
   "status": "reviewed-for-preparation",
-  "reviewed_at_utc": "2026-12-05T07:19:37Z",
+  "reviewed_at_utc": "2026-12-23T13:25:00Z",
   "method": "native-npm-candidate-source-metadata-and-advisory-review",
   "review_scope": {
-    "npm": "Combined native lock candidate; reviewed for isolated preparation only. Eight changed identities and three transitive major upgrades.",
-    "python": "Unchanged Python/privacy inputs and historical observations retained."
+    "npm": "Updated promptfoo overrides to @hono/node-server 2.1.11 / hono 4.13.28 (GHSA-fchq-xxfc-3c5m fix).",
+    "python": "Updated transformers 5.22.2 -> 5.27.1 (GHSA-p9cj-vqc4-6qf6 fix) with kernels 0.19.3 and tomlkit 0.15.3."
   },
   "previous_review": {
     "policy_commit": "bfa46dff18c0e182e735c199c571f60e6f279087",
@@ -19,19 +19,19 @@
   },
   "locked_inputs": {
     "security/offline-ai/provision/requirements.extra.lock": {
-      "bytes": 10863,
-      "sha256": "8dff90e3d0de90b82e4685c505a5e2099487ea42ad0933b5b07cc302c966e302",
-      "git_blob_sha": "6ecc9cc85858ac9064da5bf26043b7fc2cba1fb3"
+      "bytes": 11290,
+      "sha256": "62e6b8857754727c25d1d8221c5d12b50a3794d62c1075c8c4b32a893699e824",
+      "git_blob_sha": "8d2fc908271c218483af2974c15e0ed8fb4cfa75"
     },
     "security/offline-ai/provision/promptfoo/package.json": {
-      "bytes": 397,
-      "sha256": "5aab7ef381f9eea9a1fefe6c19def0f7ea4a09da58778170c633297099626b71",
-      "git_blob_sha": "cd2dd0ee5e92b94fa8de654a804c7f364486943a"
+      "bytes": 398,
+      "sha256": "5d03f65f5e52a47228b30ac70c9a3064027b4da99cdc4a515db7a9e4d04b47de",
+      "git_blob_sha": "d4bfd65f0ab17d93de2313faa1895dc8d49c2877"
     },
     "security/offline-ai/provision/promptfoo/package-lock.json": {
-      "bytes": 321200,
-      "sha256": "68d0c295e4acadf86eb197a306267767d43266498ff1142d38be7b8d02c5aad6",
-      "git_blob_sha": "590b999330244ac0954d124a01c120461bc23143"
+      "bytes": 321202,
+      "sha256": "352a4ea39c07a7175af98702786d24770f4349077d79f315f8c3d8410e42ec69",
+      "git_blob_sha": "67f1fd59a158b05e615fc564a404dd8c312812de"
     }
   },
   "source_pull_requests": [

@@ -71,33 +71,15 @@ class WolfiReviewTests(unittest.TestCase):
         self.write_scan([], ignored=[{}])
         self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
 
-    def test_python_http_patch_requires_exact_proof_and_one_installed_digest(self):
-        catalog = json.loads(REVIEW.CPYTHON.read_bytes())
-        advisory = "CVE-2026-147483"
+    def test_sqlite_requires_exact_backport_proof(self):
+        catalog = json.loads(REVIEW.SQLITE.read_bytes())
         match = {
-            "vulnerability": {"id": advisory, "severity": "Medium"},
-            "artifact": {"name": "python-3.15", "version": catalog["package_version"]},
+            "vulnerability": {"id": "CVE-2026-152923", "severity": "Medium"},
+            "artifact": {"name": "sqlite-libs", "version": catalog["package_version"]},
         }
         self.write_scan([match])
         self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
-        proof = {"python-3.15": catalog}
-        result = REVIEW.review_image(IMAGE, self.evidence, backports=proof)
-        self.assertEqual(result["status"], "passed")
-        self.assertEqual(result["findings"][0]["disposition"], "verified_backport")
-        patch = catalog["findings"].pop(advisory)
-        self.assertEqual(patch["files"], catalog["findings"]["CVE-2026-103995"]["files"])
-        self.assertNotEqual(patch["files"]["http/client.py"], patch["input_sha256"])
-        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=proof)["status"], "blocked")
-
-    def test_only_verified_exact_package_findings_are_resolved(self):
-        catalog = json.loads(REVIEW.CPYTHON.read_bytes())
-        match = {
-            "vulnerability": {"id": "CVE-2026-115559", "severity": "Medium"},
-            "artifact": {"name": "python-3.15", "version": catalog["package_version"]},
-        }
-        self.write_scan([match])
-        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
-        proof = {"python-3.15": catalog}
+        proof = {"sqlite-libs": catalog}
         reviewed = REVIEW.review_image(IMAGE, self.evidence, backports=proof)
         self.assertEqual(reviewed["status"], "passed")
         self.assertEqual(reviewed["findings"][0]["disposition"], "verified_backport")
@@ -105,60 +87,38 @@ class WolfiReviewTests(unittest.TestCase):
         self.write_scan([match])
         self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=proof)["status"], "blocked")
 
-    def test_glibc_requires_the_exact_backport_and_keeps_unresolved_matches(self):
-        catalog = json.loads(REVIEW.GLIBC.read_bytes())
-        proof = {"glibc-2.44": catalog}
-        matched = [
-            {"vulnerability": {"id": "CVE-2026-" + suffix, "severity": severity},
-             "artifact": {"name": "glibc-2.44", "version": "2.44-r37"}}
-            for suffix, severity in (("136270", "High"), ("145112", "Low"),
-                                     ("146838", "High"), ("146837", "High"))
-        ]
-        self.write_scan(matched)
-        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
-        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=proof)["status"], "passed")
-        catalog["findings"].pop("CVE-2026-146837")
-        review = REVIEW.review_image(IMAGE, self.evidence, backports=proof)
-        self.assertEqual(review["status"], "blocked")
-        self.assertEqual([item["disposition"] for item in review["findings"]],
-                         ["verified_backport"] * 3 + ["replacement_pending"])
-        self.write_scan(matched[:3])
-        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
-        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=proof)["status"], "passed")
-
-    def test_glibc_checks_both_binaries_manifest_and_original_sbom(self):
-        catalog = json.loads(REVIEW.GLIBC.read_bytes())
+    def test_sqlite_checks_library_manifest_sbom_and_probe(self):
+        catalog = json.loads(REVIEW.SQLITE.read_bytes())
         files = catalog["files"]
         self.assertEqual(set(files), {
-            "/usr/lib/libc.so.6", "/usr/lib/ld-linux-x86-64.so.2",
-            "/usr/share/doc/glibc-local.sha256", "/var/lib/db/sbom/glibc-2.44-2.44-r37.spdx.json",
+            "/usr/lib/libsqlite3.so.3.55.0",
+            "/usr/share/doc/sqlite-local.sha256",
+            "/var/lib/db/sbom/sqlite-libs-3.55.0-r0.spdx.json",
         })
-        self.assertNotEqual(files["/usr/lib/libc.so.6"], catalog["original_files"]["/usr/lib/libc.so.6"])
-        python = json.dumps(sorted(json.loads(REVIEW.CPYTHON.read_bytes())["findings"]))
+        self.assertNotEqual(files["/usr/lib/libsqlite3.so.3.55.0"], catalog["original_files"]["/usr/lib/libsqlite3.so.3.55.0"])
         checksums = "".join(f"{digest}  {name}\n" for name, digest in files.items())
-        with patch.object(REVIEW.subprocess, "check_output", side_effect=[python, checksums]) as command:
-            self.assertEqual(REVIEW.verify_image_backports(IMAGE)["glibc-2.44"], catalog)
-            self.assertEqual(command.call_args.args[0][-6:], [IMAGE, "--", *files])
+        with patch.object(REVIEW.subprocess, "check_output", return_value=checksums) as command, \
+             patch.object(REVIEW.subprocess, "check_call", return_value=0) as probe:
+            self.assertEqual(REVIEW.verify_image_backports(IMAGE)["sqlite-libs"], catalog)
+            self.assertEqual(command.call_args.args[0][-5:], [IMAGE, "--", *files])
+            self.assertIn("no such cursor: 2", probe.call_args.args[0][-1])
         for name, digest in files.items():
-            wrong = catalog["original_files"].get(name, "0" * 64)
+            wrong = "f" * 64
             with self.subTest(name=name), patch.object(
-                REVIEW.subprocess, "check_output", side_effect=[python, checksums.replace(digest, wrong)]
+                REVIEW.subprocess, "check_output", return_value=checksums.replace(digest, wrong)
             ), self.assertRaises(ValueError):
                 REVIEW.verify_image_backports(IMAGE)
 
-    def test_libc_catalogue_cannot_drop_a_required_runtime_file(self):
-        catalog = json.loads(REVIEW.GLIBC.read_bytes())
-        del catalog["files"]["/usr/lib/libc.so.6"]
+    def test_sqlite_catalogue_cannot_drop_a_required_runtime_file(self):
+        catalog = json.loads(REVIEW.SQLITE.read_bytes())
+        del catalog["files"]["/usr/lib/libsqlite3.so.3.55.0"]
         incomplete = self.evidence / "incomplete.json"
         incomplete.write_text(json.dumps(catalog))
-        python = json.dumps(sorted(json.loads(REVIEW.CPYTHON.read_bytes())["findings"]))
-        with patch.object(REVIEW, "GLIBC", incomplete), patch.object(
-            REVIEW.subprocess, "check_output", side_effect=[python]
-        ), self.assertRaisesRegex(ValueError, "incomplete"):
+        with patch.object(REVIEW, "SQLITE", incomplete), self.assertRaisesRegex(ValueError, "incomplete"):
             REVIEW.verify_image_backports(IMAGE)
 
     def test_catalogue_cannot_preapprove_a_finding(self):
-        key = "CVE-2026-136270"
+        key = "CVE-2026-152923"
         catalogue = json.loads(REVIEW.CATALOG.read_bytes())
         finding = catalogue["findings"][key]
         finding["disposition"] = "verified_backport"

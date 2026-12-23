@@ -47,7 +47,7 @@ class VendorPreparationTests(unittest.TestCase):
         self.assertEqual(pins["filelock"][0], "4.3.3")
         packages = PREP.read_json(HERE / "promptfoo/package-lock.json")["packages"]
         for name, version in {
-            "cross-spawn": "7.1.1",
+            "cross-spawn": "7.1.2",
             "engine.io": "6.6.13",
             "glob": "14.0.6",
             "minimatch": "11.0.10",

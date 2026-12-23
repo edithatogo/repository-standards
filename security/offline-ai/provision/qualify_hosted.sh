@@ -97,46 +97,24 @@ curl --fail --silent --show-error --location --proto '=https' --proto-redir '=ht
 (cd "$apk_root/x86_64" && sha256sum APKINDEX.tar.gz) > "$evidence/wolfi-index.txt"
 cp "$provision/wolfi-inventory.txt" "$apk_root/inventory.txt"
 cp "$provision/wolfi-packages.sha256" "$evidence/wolfi-package-hashes.txt"
-stage=glibc-source-preparation
+stage=sqlite-source-preparation
 while read -r digest member; do
   [[ "$digest" =~ ^[0-9a-f]{64}$ && "$member" =~ ^\./[a-zA-Z0-9][a-zA-Z0-9.+_-]+\.apk$ ]] || exit 2
   [[ ! -e "$apk_root/x86_64/${member#./}" ]] || exit 2
   curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
     --max-time 180 --max-filesize 134217728 "$apk_repository/${member#./}" \
     --output "$apk_root/x86_64/${member#./}"
-done < "$provision/glibc-build-packages.sha256"
-(cd "$apk_root/x86_64" && sha256sum --check "$provision/glibc-build-packages.sha256")
-cp "$provision"/{build-glibc.sh,glibc-build-inventory.txt,glibc-build-packages.sha256} "$apk_root/"
+done < "$provision/sqlite-build-packages.sha256"
+(cd "$apk_root/x86_64" && sha256sum --check "$provision/sqlite-build-packages.sha256")
+cp "$provision"/{build-sqlite.sh,sqlite-build-inventory.txt,sqlite-build-packages.sha256} "$apk_root/"
 curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-  --max-time 120 --max-filesize 67108864 \
-  https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-130a7a71ac164a3f1027acd4f0448eb77f903423.tar.gz \
-  --output "$apk_root/glibc.tar.gz"
-curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-  --max-time 60 --max-filesize 65536 \
-  https://gitlab.com/gnutools/glibc/-/raw/11c1c2a94c5b5c22a028cfc98f4e8974f5305add/catgets/catgets.c \
-  --output "$apk_root/catgets.c"
-(cd "$apk_root" && sha256sum glibc.tar.gz catgets.c build-glibc.sh glibc-build-*) > "$evidence/glibc-inputs.txt"
-
-stage=cpython-source-preparation
-mkdir "$apk_root/cpython"
-cp "$provision/cpython_backports.py" "$provision/cpython-backports.json" "$apk_root/cpython/"
-python -I - "$provision/cpython-backports.json" > "$apk_root/cpython/patches.txt" <<'PY'
-import json, re, sys
-from pathlib import Path
-catalog = json.loads(Path(sys.argv[1]).read_bytes())
-for fix in catalog["findings"].values():
-    if "patch_sha256" in fix:
-        commit, digest = fix["commit"], fix["patch_sha256"]
-        if not re.fullmatch(r"[a-f0-9]{40}", commit) or not re.fullmatch(r"[a-f0-9]{64}", digest):
-            raise SystemExit(2)
-        print(commit)
-PY
-while read -r commit; do
-  curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-    --retry 3 --retry-max-time 30 \
-    --max-time 90 --max-filesize 1048576 "https://github.com/python/cpython/commit/$commit.patch" \
-    --output "$apk_root/cpython/$commit.patch"
-done < "$apk_root/cpython/patches.txt"
+  --max-time 120 --max-filesize 16777216 \
+  https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz \
+  --output "$apk_root/sqlite-autoconf-3550000.tar.gz"
+printf '%s  %s\n' \
+  1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8 "$apk_root/sqlite-autoconf-3550000.tar.gz" \
+  | sha256sum --check -
+(cd "$apk_root" && sha256sum sqlite-autoconf-3550000.tar.gz build-sqlite.sh sqlite-build-*) > "$evidence/sqlite-inputs.txt"
 
 stage=git-source-preparation
 git_lock="$policy_root/security/offline-ai/provision/git-source.json"
@@ -242,9 +220,9 @@ docker run --rm --pull=never --network none --read-only --cap-drop ALL \
 
 docker run --rm --pull=never --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges --pids-limit 32 --user 65534:65534 \
-  --entrypoint sha256sum "$base_image" /usr/lib/libc.so.6 /usr/lib/ld-linux-x86-64.so.2 \
-  /usr/share/doc/glibc-local.sha256 /var/lib/db/sbom/glibc-2.44-2.44-r37.spdx.json \
-  > "$evidence/glibc-runtime.txt"
+  --entrypoint sha256sum "$base_image" /usr/lib/libsqlite3.so.3.55.0 \
+  /usr/share/doc/sqlite-local.sha256 /var/lib/db/sbom/sqlite-libs-3.55.0-r0.spdx.json \
+  > "$evidence/sqlite-runtime.txt"
 
 stage=offline-image-build
 git --no-replace-objects -C "$policy_root" archive "$policy_sha" security/offline-ai \

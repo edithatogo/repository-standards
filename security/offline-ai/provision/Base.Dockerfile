@@ -41,27 +41,23 @@ RUN --network=none --mount=type=bind,source=os,target=/opt/offline-os,readonly \
     && cmp /tmp/wolfi-inventory /opt/offline-os/inventory.txt \
     && rm /tmp/wolfi-inventory \
     && printf '%s  %s\n' \
-      74bc3e664abbdddea62be0fa64c28ec86c06301336e80622cb729b28da11e87f /usr/lib/libc.so.6 \
-      a71d7f690d14f4e09c246f834b9806e32b8f18b45b1f439135dee7abf7362a2c /usr/lib/ld-linux-x86-64.so.2 | sha256sum -c -
+      b94b80eafe6d38098858611821d2a52b839b0efbf94f41211feafd781339d6ef /usr/lib/libsqlite3.so.3.55.0 | sha256sum -c -
 
-FROM wolfi-os AS glibc-build
+FROM wolfi-os AS sqlite-build
 RUN --network=none --mount=type=bind,source=os,target=/in,readonly \
-    /bin/sh /in/build-glibc.sh
+    /bin/sh /in/build-sqlite.sh
 
 FROM wolfi-os AS runtime-files
-COPY --from=glibc-build /work/fixed/libc.so.6 /usr/lib/libc.so.6
-COPY --from=glibc-build /work/fixed/ld-linux-x86-64.so.2 /usr/lib/ld-linux-x86-64.so.2
-COPY --from=glibc-build /work/glibc-local.sha256 /usr/share/doc/glibc-local.sha256
+COPY --from=sqlite-build /work/fixed/libsqlite3.so.3.55.0 /usr/lib/libsqlite3.so.3.55.0
+COPY --from=sqlite-build /work/sqlite-local.sha256 /usr/share/doc/sqlite-local.sha256
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/LICENSE /usr/local/share/doc/node/LICENSE
 COPY --from=git-build /git-runtime/usr/local/ /usr/local/
 RUN --network=none --mount=type=bind,source=os,target=/opt/offline-os,readonly \
     test ! -e /usr/bin/gcc && test ! -e /usr/bin/make && test ! -e /work \
-    && /usr/lib/libc.so.6 | grep -F '2.44-r37+35137' \
-    && python3.15 -I -B /opt/offline-os/cpython/cpython_backports.py \
-      /opt/offline-os/cpython/cpython-backports.json --patches /opt/offline-os/cpython \
+    && python3.15 -I -B -c "import sqlite3, sys; con = sqlite3.connect(':memory:'); con.execute('CREATE VIRTUAL TABLE t1 USING fts5(x)'); con.execute('CREATE VIRTUAL TABLE t2 USING fts5(y)'); con.execute(\"INSERT INTO t1 VALUES(replace(hex(zeroblob(1024)), '00', 'alpha beta '))\"); con.execute('INSERT INTO t2 VALUES(2)'); assert con.execute(\"SELECT t1 FROM t1('alpha')\").fetchall() == [(1,)]; ok = False; exec(\"try:\n con.execute(\\\"SELECT (SELECT sum(rowid) FROM (SELECT rowid FROM t1('alpha OR beta') ORDER BY rank)), (SELECT length(highlight(y, 0, '[', ']')) FROM t2)\\\").fetchall()\nexcept sqlite3.OperationalError as e:\n assert str(e) == 'no such cursor: 2'\n ok = True\"); assert ok" \
     && python3.15 -I -m venv /opt/offline-venv \
-    && /opt/offline-venv/bin/python -I -c 'import ssl, sys, zlib; assert sys.version_info[:3] == (3, 15, 3)' \
+    && /opt/offline-venv/bin/python -I -c 'import sqlite3, ssl, sys, zlib; assert sys.version_info[:3] == (3, 15, 3)' \
     && /opt/offline-venv/bin/python -I -m pip --version \
     && node -e 'if (process.versions.node !== "24.24.0") process.exit(2)' \
     && git --version \

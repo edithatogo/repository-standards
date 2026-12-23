@@ -95,6 +95,14 @@
       "source": "https://github.com/python/cpython/commit/095a8c223edea836e093e11c96bbc324a8e73ad8",
       "version": "3.15.3_git20261211-r0"
     },
+    "CVE-2026-152923": {
+      "assessment": "Wolfi sqlite-libs 3.55.0-r0 predates upstream commit 3504ed01978e059f6cdc1610d91e6ce77b59cd2b. Require the rebuilt library, provenance, original package SBOM and FTS5 regression check.",
+      "disposition": "replacement_pending",
+      "package": "sqlite-libs",
+      "severity": "Medium",
+      "source": "https://github.com/sqlite/sqlite/commit/3504ed01978e059f6cdc1610d91e6ce77b59cd2b",
+      "version": "3.55.0-r0"
+    },
     "CVE-2026-16052": {
       "assessment": "Requires verification of the exact installed bytes against the pinned CPython backport catalog.",
       "disposition": "replacement_pending",

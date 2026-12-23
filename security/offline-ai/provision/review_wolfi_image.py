@@ -10,48 +10,57 @@ import subprocess
 import sys
 
 CATALOG = Path(__file__).with_name("wolfi-image-review.json")
-CPYTHON = Path(__file__).with_name("cpython-backports.json")
-GLIBC = Path(__file__).with_name("glibc-backports.json")
+SQLITE = Path(__file__).with_name("sqlite-backports.json")
 IMAGE = re.compile(r"localhost/offline-ai-security@sha256:[0-9a-f]{64}\Z")
+FTS5_PROBE = (
+    "import sqlite3\n"
+    "con = sqlite3.connect(':memory:')\n"
+    "con.execute('CREATE VIRTUAL TABLE t1 USING fts5(x)')\n"
+    "con.execute('CREATE VIRTUAL TABLE t2 USING fts5(y)')\n"
+    "con.execute(\"INSERT INTO t1 VALUES(replace(hex(zeroblob(1024)), '00', 'alpha beta '))\")\n"
+    "con.execute('INSERT INTO t2 VALUES(2)')\n"
+    "assert con.execute(\"SELECT t1 FROM t1('alpha')\").fetchall() == [(1,)]\n"
+    "try:\n"
+    "    con.execute(\"SELECT (SELECT sum(rowid) FROM (SELECT rowid FROM t1('alpha OR beta') ORDER BY rank)), "
+    "(SELECT length(highlight(y, 0, '[', ']')) FROM t2)\").fetchall()\n"
+    "except sqlite3.OperationalError as exc:\n"
+    "    assert str(exc) == 'no such cursor: 2'\n"
+    "else:\n"
+    "    raise SystemExit(2)\n"
+)
 
 
 def verify_image_backports(image: str) -> dict:
-    catalog = json.loads(CPYTHON.read_bytes())
+    sqlite = json.loads(SQLITE.read_bytes())
+    required = {
+        "/usr/lib/libsqlite3.so.3.55.0",
+        "/usr/share/doc/sqlite-local.sha256",
+        f"/var/lib/db/sbom/{sqlite['package']}-{sqlite['package_version']}.spdx.json",
+    }
+    if set(sqlite["files"]) != required or not all(
+        re.fullmatch("[a-f0-9]{64}", digest) for digest in sqlite["files"].values()
+    ):
+        raise ValueError("The sqlite backport evidence is incomplete")
     runner = [
         "docker", "run", "--rm", "--pull=never", "--network", "none", "--read-only",
         "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "65534:65534",
     ]
-    contents = subprocess.check_output(
-        runner + [
-            "--mount", f"type=bind,src={CPYTHON.parent.resolve()},dst=/review,readonly",
-            "--entrypoint", "python", image, "-I", "-B", "/review/cpython_backports.py",
-            "/review/cpython-backports.json",
-        ],
-        timeout=45,
-        stderr=subprocess.DEVNULL,
-    )
-    if json.loads(contents) != sorted(catalog["findings"]):
-        raise ValueError("CPython backport verification is incomplete")
-    glibc = json.loads(GLIBC.read_bytes())
-    required = {
-        "/usr/lib/libc.so.6", "/usr/lib/ld-linux-x86-64.so.2",
-        "/usr/share/doc/glibc-local.sha256",
-        f"/var/lib/db/sbom/{glibc['package']}-{glibc['package_version']}.spdx.json",
-    }
-    if set(glibc["files"]) != required or not all(
-        re.fullmatch("[a-f0-9]{64}", digest) for digest in glibc["files"].values()
-    ):
-        raise ValueError("The glibc backport evidence is incomplete")
     checksums = subprocess.check_output(
-        runner + ["--entrypoint", "sha256sum", image, "--", *glibc["files"]],
+        runner + ["--entrypoint", "sha256sum", image, "--", *sqlite["files"]],
         timeout=45,
         stderr=subprocess.DEVNULL,
         text=True,
     )
-    expected = "".join(f"{digest}  {name}\n" for name, digest in glibc["files"].items())
+    expected = "".join(f"{digest}  {name}\n" for name, digest in sqlite["files"].items())
     if checksums != expected:
-        raise ValueError("The glibc runtime or provenance differs from the reviewed bytes")
-    return {"python-3.15": catalog, glibc["package"]: glibc}
+        raise ValueError("The sqlite runtime or provenance differs from the reviewed bytes")
+    subprocess.check_call(
+        runner + ["--entrypoint", "python", image, "-I", "-B", "-c", FTS5_PROBE],
+        timeout=45,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return {sqlite["package"]: sqlite}
 
 
 def review_image(image: str, evidence: Path, *, backports: dict | None = None) -> dict:
@@ -120,7 +129,7 @@ def review_image(image: str, evidence: Path, *, backports: dict | None = None) -
         "ignored_matches": len(ignored),
         "backport_catalog_sha256": {
             name: hashlib.sha256(file.read_bytes()).hexdigest()
-            for name, file in (("python-3.15", CPYTHON), ("glibc-2.44", GLIBC))
+            for name, file in (("sqlite-libs", SQLITE),)
             if name in (backports or {})
         },
         "findings": findings,

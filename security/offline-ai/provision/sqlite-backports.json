@@ -1,0 +1,20 @@
+{
+  "apk_sha256": "85ca4d50b085b857b3aa7329624c728ce8b4d46d8c97c60486c1175b1d9713d5",
+  "files": {
+    "/usr/lib/libsqlite3.so.3.55.0": "0000000000000000000000000000000000000000000000000000000000000000",
+    "/usr/share/doc/sqlite-local.sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "/var/lib/db/sbom/sqlite-libs-3.55.0-r0.spdx.json": "d86e1b435bf5adf34bda8ca54147cbd8352f746b7b093d9c7470af1c7cbcbdcd"
+  },
+  "findings": {
+    "CVE-2026-152923": "3504ed01978e059f6cdc1610d91e6ce77b59cd2b"
+  },
+  "original_files": {
+    "/usr/lib/libsqlite3.so.3.55.0": "b94b80eafe6d38098858611821d2a52b839b0efbf94f41211feafd781339d6ef"
+  },
+  "package": "sqlite-libs",
+  "package_version": "3.55.0-r0",
+  "patched_source_sha256": "8432b3a710ea905ca3093e3482e94709f246cd53ed461802b50c8b5eecc46c87",
+  "source": "https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz",
+  "source_archive_sha256": "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8",
+  "source_commit": "3504ed01978e059f6cdc1610d91e6ce77b59cd2b"
+}

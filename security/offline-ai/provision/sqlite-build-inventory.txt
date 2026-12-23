@@ -4,9 +4,9 @@ gawk-5.4.2-r1
 gcc-16.2.0-r5
 gettext-1.0-r9
 gettext-envsubst-1.0-r9
-glibc-2.44-dev-2.44-r37
-glibc-2.44-iconv-2.44-r37
-glibc-2.44-iconv-common-2.44-r37
+glibc-2.44-dev-2.44-r39
+glibc-2.44-iconv-2.44-r39
+glibc-2.44-iconv-common-2.44-r39
 gmp-6.3.0-r14
 isl-0.28-r7
 libquadmath-16.2.0-r5

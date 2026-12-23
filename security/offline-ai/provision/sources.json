@@ -58,10 +58,10 @@
     "privacy/build-requirements.lock": "68f0aeebaaa0d5c87a673a43147d3836b675ba38f066cd58bcff3a4c2aa57805",
     "scripts/build_privacy_wheels.py": "2b3e9963dd6af98097ea055960b7a2fe3530492d5f55d3243f3d92f47a45027f",
     "scripts/install_gitleaks.py": "5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711",
-    "security/offline-ai/provision/promptfoo/package.json": "5aab7ef381f9eea9a1fefe6c19def0f7ea4a09da58778170c633297099626b71",
-    "security/offline-ai/provision/requirements.extra.lock": "8dff90e3d0de90b82e4685c505a5e2099487ea42ad0933b5b07cc302c966e302",
-    "security/offline-ai/provision/promptfoo/package-lock.json": "68d0c295e4acadf86eb197a306267767d43266498ff1142d38be7b8d02c5aad6",
-    "security/offline-ai/provision/dependency-review.json": "13616dffb62308b6c040de39d31eb2247efc9bc570505cf6928c2a78298ca9e8",
+    "security/offline-ai/provision/promptfoo/package.json": "5d03f65f5e52a47228b30ac70c9a3064027b4da99cdc4a515db7a9e4d04b47de",
+    "security/offline-ai/provision/requirements.extra.lock": "62e6b8857754727c25d1d8221c5d12b50a3794d62c1075c8c4b32a893699e824",
+    "security/offline-ai/provision/promptfoo/package-lock.json": "352a4ea39c07a7175af98702786d24770f4349077d79f315f8c3d8410e42ec69",
+    "security/offline-ai/provision/dependency-review.json": "4387e9db4551c86bb8cd4b2e871ce4148631ac35ec36b53d1775e865613bae6d",
     "privacy/licenses/presidio-MIT.txt": "f3e86ee59a49bcfb0d9a9547484d55224ea7b2d04f95b1947b4d18d17f6de535"
   },
   "qualification": {
