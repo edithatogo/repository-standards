@@ -1,8 +1,8 @@
 {
   "apk_sha256": "85ca4d50b085b857b3aa7329624c728ce8b4d46d8c97c60486c1175b1d9713d5",
   "files": {
-    "/usr/lib/libsqlite3.so.3.55.0": "0000000000000000000000000000000000000000000000000000000000000000",
-    "/usr/share/doc/sqlite-local.sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "/usr/lib/libsqlite3.so.3.55.0": "878dabcd2128f461057988a1d6cc6386c63b1c3d6631cd4ecdc368227a8aa09b",
+    "/usr/share/doc/sqlite-local.sha256": "ee70fbdb36e31cf6cf439c2dd25f5d6c337b778d16150267b9248175a020fb3a",
     "/var/lib/db/sbom/sqlite-libs-3.55.0-r0.spdx.json": "d86e1b435bf5adf34bda8ca54147cbd8352f746b7b093d9c7470af1c7cbcbdcd"
   },
   "findings": {
