@@ -463,7 +463,10 @@ def extract_third_party_variations(
     for repo_full, manifests in manifests_by_repo.items():
         for manifest in manifests:
             for dep in (manifest.get("dependencies") or {}).get("nodes") or []:
-                if not isinstance(dep, dict) or dep.get("repository") is not None:
+                if not isinstance(dep, dict):
+                    continue
+                dep_repo = ((dep.get("repository") or {}).get("nameWithOwner") or "").strip()
+                if dep_repo.lower().startswith(f"{OWNER.lower()}/"):
                     continue
                 name = str(dep.get("packageName") or "").strip()
                 req = str(dep.get("requirements") or "").strip()
@@ -473,7 +476,8 @@ def extract_third_party_variations(
                 by_pkg.setdefault((mgr, name), {}).setdefault(req, set()).add(repo_full)
     variations: list[dict[str, Any]] = []
     for (mgr, name), req_map in sorted(by_pkg.items()):
-        if len(req_map) < 2:
+        distinct_repos = {repo for repos in req_map.values() for repo in repos}
+        if len(req_map) < 2 or len(distinct_repos) < 2:
             continue
         variations.append(
             {
