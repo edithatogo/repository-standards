@@ -20,6 +20,11 @@ on:
         required: false
         default: false
         type: boolean
+      include_private:
+        description: Include private owner repositories for clean-PR draining
+        required: false
+        default: false
+        type: boolean
 
 permissions: {}
 
@@ -49,6 +54,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           PR_OWNER: edithatogo
           APPLY_MODE: ${{ inputs.apply == true || (github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply') }}
+          INCLUDE_PRIVATE: ${{ inputs.include_private == true || (github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_INCLUDE_PRIVATE == 'true') }}
+          SKIP_PRIVATE_REBASES: ${{ vars.PR_BRANCH_UPDATE_SKIP_PRIVATE != 'false' }}
           REPO_LIMIT: ${{ inputs.repo_limit || '0' }}
           ROLLOUT_CALLERS: ${{ inputs.rollout_callers || 'false' }}
           RUN_NUMBER: ${{ github.run_number }}
