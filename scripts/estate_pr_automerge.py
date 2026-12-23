@@ -86,11 +86,15 @@ def list_public_repos(token, owner):
 def dep_update_info(pr):
     title = pr.get("title", "")
     m = re.match(
-        r"^(?:build\(deps[^)]*\)|chore\(deps[^)]*\)):\s*bump\s+([^\s]+)(?:\s+from\s+[^\s]+)?\s+to\s+([^\s]+)",
+        r"^(?:(?:build|chore|fix)\(deps[^)]*\):\s*)?(?:bump\s+([^\s]+)(?:\s+from\s+[^\s]+)?\s+to\s+([^\s]+)|update\s+(?:dependency\s+)?([^\s]+)(?:\s+action)?\s+to\s+([^\s]+))",
         title,
         re.I,
     )
     if not m:
+        return None
+    pkg = (m.group(1) or m.group(3)).lower()
+    target_ver = (m.group(2) or m.group(4)).lstrip("v")
+    if pkg in {"the", "all"} or not target_ver:
         return None
     base_ref = pr.get("baseRefName")
     file_nodes = (pr.get("files") or {}).get("nodes") or []
@@ -99,7 +103,21 @@ def dep_update_info(pr):
     dirs = tuple(sorted({posixpath.dirname(f["path"]) for f in file_nodes if f.get("path")}))
     if not dirs:
         return None
-    return (m.group(1).lower(), base_ref, dirs), m.group(2)
+    return (pkg, base_ref, dirs), target_ver
+
+
+def _already_approved_head(pr, owner):
+    if pr.get("reviewDecision") == "APPROVED":
+        return True
+    head_oid = pr.get("headRefOid")
+    for review in ((pr.get("latestReviews") or {}).get("nodes") or []):
+        if (
+            review.get("state") == "APPROVED"
+            and (review.get("author") or {}).get("login") == owner
+            and (review.get("commit") or {}).get("oid") == head_oid
+        ):
+            return True
+    return False
 
 
 def _repo_label(owner, repo):
@@ -148,6 +166,10 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
             mergeStateStatus
             headRefOid
             autoMergeRequest { enabledAt mergeMethod }
+            reviewDecision
+            latestReviews(first: 20) {
+              nodes { state author { login } commit { oid } }
+            }
             author { login }
             labels(first: 50) {
               pageInfo { hasNextPage }
@@ -294,11 +316,12 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
             continue
 
         if apply_mode:
-            try:
-                gh_request(f"{API}/repos/{owner}/{name}/pulls/{num}/reviews", token, method="POST", payload={"event": "APPROVE", "commit_id": pr["headRefOid"]})
-                stats["approved"] += 1
-            except RuntimeError:
-                pass  # Own PR or already approved
+            if not _already_approved_head(pr, owner):
+                try:
+                    gh_request(f"{API}/repos/{owner}/{name}/pulls/{num}/reviews", token, method="POST", payload={"event": "APPROVE", "commit_id": pr["headRefOid"]})
+                    stats["approved"] += 1
+                except RuntimeError:
+                    pass  # Own PR or already approved
             if not pr["autoMergeRequest"] and pr["mergeable"] == "MERGEABLE":
                 try:
                     gql(
