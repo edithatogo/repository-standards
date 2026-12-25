@@ -1,5 +1,12 @@
 # Tracks
 
+## Continuous publication (26 December 2026)
+
+- [ ] **Evidence-linked documentation and academic publishing** —
+  [Track](tracks/continuous_publication_20261226/index.md). Preserve Astro
+  Polyglot, use Typst for applicable academic outputs and qualify incremental
+  builds and receipts before consumer adoption.
+
 ## Agent skill dependency updates (16 December 2026)
 
 - [x] **Versioned agent skill updates** — [Track](tracks/skill_dependency_updates_20261216/index.md).
