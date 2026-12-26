@@ -4,7 +4,7 @@
   "priority": "P1",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-12",
+  "updated_at": "2026-12-26",
   "dependencies": [
     "frontier_01_evidence_inventory_20261113",
     "frontier_02_enforcement_20261113",
@@ -16,5 +16,16 @@
   "implementation_complete": false,
   "hosted_canary_verified": false,
   "estate_rollout_verified": false,
-  "frontier_certified": false
+  "frontier_certified": false,
+  "pr_524_receipt": {
+    "pull_request": 524,
+    "merge_commit_sha": "2e326c7de60f722a9e54fc0c8c009f0968097355",
+    "merged_at": "2026-12-16T10:48:10Z",
+    "pr_policy_gate_run_id": 49777996301,
+    "pr_estate_conformance_run_id": 49777996345,
+    "pr_grype_policy_controls_run_id": 49777996154,
+    "push_estate_conformance_run_id": 49778800016,
+    "push_note": "Separate push Conflict transaction qualification run 49778799971 failed."
+  },
+  "code_scanning_alert_9_http_status": 403
 }

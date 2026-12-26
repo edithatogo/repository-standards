@@ -572,3 +572,9 @@ after including a separate FYI fixture commit outside default-branch ancestry.
 On a larger report, the original 1,000-row prefix showed zero of 87 blocking
 matches. The same native scan now represents all 87 with identical totals,
 skip counts and 737 omitted rows. No unresolved matches were waived.
+
+## 26 December 2026 reconciliation
+
+- Central PR `#673` (`f94e23c96bc1a5804a15a0c13d718cc304c72c40`, `2026-12-26T09:17:45Z`) passed push `Policy gate` [51927117658](https://github.com/edithatogo/repository-standards/actions/runs/51927117658). Central PR `#682` (`09c2ff51241168a9000d2076a6280258304f13d9`) is preserved intact (`Privacy and secrets` push run [51940559133](https://github.com/edithatogo/repository-standards/actions/runs/51940559133) passed).
+- Merged public consumer PRs: [rare-venomics#447](https://github.com/edithatogo/rare-venomics/pull/447) (`682c55dec6a9929eed90ffb8bf2cc15cf0313836`, `2026-12-20T13:42:15Z`) and [unimelb-thesis-template-typst#42](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/42) (`0f134304e93a3d11b28d61dd8f4eeddeef990543`, `2026-12-06T12:27:14Z`).
+- Historical `2026-11-10` baseline fields (`inventory_counts` and `rollout_checkpoint`) in `metadata.json` are preserved verbatim; estate-wide consumer deployment and execution verification (`consumer_execution_verified: false`) remain open.

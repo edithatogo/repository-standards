@@ -84,3 +84,19 @@ adds 31 discovery records, including one gated listing.
 The local test did not mint a GitHub Actions identity. A verified hosted
 write check, proposal readback and acceptance on the Hub are distinct
 observations. The earlier catalogue refresh provides no publishing grant.
+
+## Trusted Publisher setup and permission check
+
+The owner approved a GitHub Actions publisher for the registry dataset.
+The Hub settings readback confirmed the repository, main ref, full workflow
+ref and repository content write permission. The temporary owner login
+was removed. The [first hosted permission check](https://github.com/edithatogo/repository-standards/actions/runs/51945059752/attempts/1)
+validated the three reviewed files against 108 listings. The client returned
+`RepositoryNotFoundError` during its account permission check. No proposal
+was made by that attempt.
+
+Verify the workload identity with the Hub's upload planning operation.
+Require anonymous denial, an authenticated regular file plan and the existing
+pinned-parent and output checks before proposing a change. The anonymous
+metadata-only planning request returned HTTP 401 locally. Only hosted
+readback can establish that the workflow delivered the proposal.

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "cohort_id": "f06-seeded-canary-synthetic-v1",
+  "model_admission_granted": false,
+  "runs": [
+    {
+      "run_id": "run-s101-t1",
+      "seed": 101,
+      "task_id": "canary-pos-01",
+      "commit_sha": "111111111111111111111111111111111111111a",
+      "passed": true,
+      "expected_pass": true,
+      "missed_finding": false,
+      "rework_required": false,
+      "abstained": false,
+      "timed_out": false,
+      "duration_seconds": 1.25
+    },
+    {
+      "run_id": "run-s101-t2",
+      "seed": 101,
+      "task_id": "canary-neg-01",
+      "commit_sha": "111111111111111111111111111111111111111a",
+      "passed": false,
+      "expected_pass": false,
+      "missed_finding": false,
+      "rework_required": false,
+      "abstained": false,
+      "timed_out": false,
+      "duration_seconds": 0.9
+    },
+    {
+      "run_id": "run-s202-t1",
+      "seed": 202,
+      "task_id": "canary-pos-01",
+      "commit_sha": "111111111111111111111111111111111111111a",
+      "passed": false,
+      "expected_pass": true,
+      "missed_finding": true,
+      "rework_required": true,
+      "abstained": true,
+      "timed_out": false,
+      "duration_seconds": 1.4
+    },
+    {
+      "run_id": "run-s202-t2",
+      "seed": 202,
+      "task_id": "canary-neg-01",
+      "commit_sha": "111111111111111111111111111111111111111a",
+      "passed": false,
+      "expected_pass": false,
+      "missed_finding": false,
+      "rework_required": false,
+      "abstained": false,
+      "timed_out": true,
+      "duration_seconds": 5.0
+    },
+    {
+      "run_id": "run-s303-t1",
+      "seed": 303,
+      "task_id": "canary-pos-01",
+      "commit_sha": "111111111111111111111111111111111111111a",
+      "passed": true,
+      "expected_pass": true,
+      "missed_finding": false,
+      "rework_required": false,
+      "abstained": false,
+      "timed_out": false,
+      "duration_seconds": 1.1
+    },
+    {
+      "run_id": "run-s303-t2",
+      "seed": 303,
+      "task_id": "canary-neg-01",
+      "commit_sha": "111111111111111111111111111111111111111a",
+      "passed": true,
+      "expected_pass": false,
+      "missed_finding": true,
+      "rework_required": true,
+      "abstained": false,
+      "timed_out": false,
+      "duration_seconds": 1.0
+    }
+  ]
+}

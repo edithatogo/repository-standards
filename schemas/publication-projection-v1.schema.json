@@ -1,0 +1,244 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/edithatogo/repository-standards/schemas/publication-projection-v1.schema.json",
+  "title": "Continuous Publication Projection v1",
+  "description": "Typed, immutable projection referencing authoritative evidence, dataset, template, and DAG output metadata without copying raw private data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "projection_id",
+    "audience",
+    "sources",
+    "templates",
+    "outputs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "projection_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "audience": {
+      "enum": [
+        "public",
+        "private_archive"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1024
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "kind",
+          "repository",
+          "commit_sha",
+          "artifact_sha256",
+          "dataset_revision",
+          "transformation_receipt",
+          "rights_status",
+          "approval_status",
+          "limitations"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "kind": {
+            "enum": [
+              "evidence_manifest",
+              "dataset_catalogue",
+              "conductor_record",
+              "result_table",
+              "figure_metadata",
+              "bibliography",
+              "documentation_source"
+            ]
+          },
+          "repository": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,99}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+          },
+          "commit_sha": {
+            "type": "string",
+            "pattern": "^(?!0{40}$)[0-9a-f]{40}$"
+          },
+          "artifact_sha256": {
+            "type": "string",
+            "pattern": "^(?!0{64}$)[0-9a-f]{64}$"
+          },
+          "dataset_revision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": ".*\\S.*"
+          },
+          "transformation_receipt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": ".*\\S.*"
+          },
+          "rights_status": {
+            "enum": [
+              "rights_cleared_public",
+              "restricted",
+              "withdrawn",
+              "unknown"
+            ]
+          },
+          "approval_status": {
+            "enum": [
+              "planned",
+              "observed",
+              "reviewed",
+              "accepted",
+              "released"
+            ]
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "limitations": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "pattern": ".*\\S.*"
+            }
+          }
+        }
+      }
+    },
+    "templates": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "template_id",
+          "renderer",
+          "version",
+          "digest_sha256"
+        ],
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "renderer": {
+            "enum": [
+              "astro_polyglot",
+              "typst",
+              "latex",
+              "quarto",
+              "docx"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": ".*\\S.*"
+          },
+          "digest_sha256": {
+            "type": "string",
+            "pattern": "^(?!0{64}$)[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "output_id",
+          "owner",
+          "renderer",
+          "template_id",
+          "depends_on_sources",
+          "depends_on_outputs",
+          "format"
+        ],
+        "properties": {
+          "output_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": ".*\\S.*"
+          },
+          "renderer": {
+            "enum": [
+              "astro_polyglot",
+              "typst",
+              "latex",
+              "quarto",
+              "docx"
+            ]
+          },
+          "template_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "depends_on_sources": {
+            "type": "array",
+            "maxItems": 256,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            }
+          },
+          "depends_on_outputs": {
+            "type": "array",
+            "maxItems": 256,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            }
+          },
+          "format": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": ".*\\S.*"
+          },
+          "native_html_experimental": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

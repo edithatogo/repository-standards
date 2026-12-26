@@ -1,11 +1,16 @@
 # Continuous documentation and research publication profile
 
-Status: proposed; receiving and consumer qualification outstanding.
+Status: central source implemented and tested locally (pending hosted reception
+and consumer rollout).
 This profile extends the existing [typesetting acceptance](typesetting-acceptance.md),
 [research evidence standard](research-experiment-evidence-standard.md),
 [work-package contract](work-package-standard.md) and
 [publication components](../publishing/README.md). It is not a replacement for
-them. See the [Conductor delivery track](../conductor/tracks/continuous_publication_20261226/index.md).
+them. See the [Conductor delivery track](../conductor/tracks/continuous_publication_20261226/index.md),
+[profile](../profiles/continuous-publication.json),
+[projection schema](../schemas/publication-projection-v1.schema.json),
+[review receipt schema](../schemas/publication-review-receipt-v1.schema.json),
+and [CLI tool](../scripts/continuous_publication.py).
 
 ## Applicability and output selection
 
