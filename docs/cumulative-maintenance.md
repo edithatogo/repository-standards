@@ -74,6 +74,16 @@ runner are required. The shared implementation keeps the original 80-read,
 limit. Source changes require fresh observations; previous CI results are never
 restored as acceptance evidence.
 
+When the complete live inventory and the plan both contain zero PRs, the
+observer records `cursor_state: not_needed`. It skips the scheduling archive
+lookup and leaves the position empty. It still collects default-branch
+diagnostics and verifies the source again. The next nonempty inventory resumes
+the normal history lookup. A lookup failure with work pending holds the queue.
+For an unavailable history read, `scheduling.cursor_failure` names the step
+(`runs`, `artifacts`, `download` or `comparison`) and includes a numeric
+`http_status` only when the provider supplied an HTTP error status. An empty
+queue grants no CI acceptance, repair, inference or merge authority.
+
 `receipt` verifies the current consumer files and source, native workflow/run
 identity, attempt, successful observation steps and unchanged readback. It
 establishes reception of this observer only. Repository-wide test success,

@@ -19,6 +19,21 @@ private evidence commissioning gates closed. Recovery keeps observation read-onl
 - [ ] Verify protected reception and hosted observation separately. A local
   read or PR check cannot commission a write.
 
+## Empty public queue follow-up, 26 December 2026
+
+- [x] Reproduce the unnecessary history dependency in the observer. Seven
+  of nine sampled PelicanBench receipts reported a cursor hold with zero
+  open PRs, including [run 52023500519](https://github.com/edithatogo/pelican-bench/actions/runs/52023500519).
+  The old reports leave the failed read step unknown.
+- [x] Keep scheduling in `scripts/repository_maintenance.py` and prove the
+  [empty queue contract](../../../docs/cumulative-maintenance.md) in
+  `tests/test_repository_maintenance.py`. Check both source reads, current
+  CI diagnostics, PR arrival, unavailable history and bounded error reporting.
+  All 64 observer and workflow tests passed locally.
+- [ ] Verify producer reception and a reviewed consumer pin. Require fresh
+  hosted evidence for empty and nonempty inventories. Keep repair and
+  model execution disabled.
+
 ## Shared PR observer and Pelican receiving pilot, 20 December 2026
 
 Owner authorization: proceed with the proposed shared maintenance package and
