@@ -168,6 +168,13 @@ request against the reviewed parent. If planning or submission fails,
 check the stage and HTTP status before retrying. A plan alone does not
 confirm a delivered proposal.
 
+If the Hub returns HTTP 403 at PR creation after a successful plan, check
+for an existing proposal first. The registry owner can submit the same
+reviewed files with the pinned parent and exact proposal title using a
+separate authorised Hub login. Keep personal credentials out of Actions.
+Run **propose** again to verify the existing PR by digest. Record the
+submitter and the readback separately in the [track](../conductor/tracks/dataset_catalogue_20261226/index.md).
+
 A push of reviewed publisher inputs to main or the daily 16:53 UTC run tries
 delivery automatically. An automatic run with a rejected publisher grant
 reports a warning and sends nothing. Check the delivery summary for the

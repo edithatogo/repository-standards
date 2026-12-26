@@ -100,3 +100,26 @@ Require anonymous denial, an authenticated regular file plan and the existing
 pinned-parent and output checks before proposing a change. The anonymous
 metadata-only planning request returned HTTP 401 locally. Only hosted
 readback can establish that the workflow delivered the proposal.
+
+## Registry proposal and readback
+
+The [hosted check](https://github.com/edithatogo/repository-standards/actions/runs/51951046808)
+confirmed anonymous denial and a successful upload plan using the dataset's
+GitHub Actions identity. The [automatic submission](https://github.com/edithatogo/repository-standards/actions/runs/51949590395)
+passed planning but the Hub returned HTTP 403 when asked to create a pull
+request. The owner authorised [Hub PR #2](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/2)
+through a temporary Hub login. That login was removed. Creating new proposals
+with the workflow identity remains unverified.
+
+Anonymous readback at `860c4897de8b63260ab0913c4c0e5a884f58acb6`
+matched the reviewed digests of `catalog.json`, `validate_registry.py`
+and `reconciliation-report.md`. All previous records were unchanged.
+The 31 additions matched the approved list. Two live inventory reads agreed
+and the proposed registry covered all 108 public listings with no unmatched
+or unlisted entries. No dataset contents or access rules changed.
+
+The registry's main branch remained at
+`2747e50cdb910bd8d4b22e0eaba1426cfd51e0e5` with 77 matches.
+The [GitHub readback run](https://github.com/edithatogo/repository-standards/actions/runs/51954878269)
+checks the existing proposal separately. Only a new check against registry
+main can establish acceptance.

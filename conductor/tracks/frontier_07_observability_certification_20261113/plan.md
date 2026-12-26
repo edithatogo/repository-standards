@@ -167,3 +167,5 @@ All four readiness flags (`implementation_complete`, `hosted_canary_verified`,
 `estate_rollout_verified`, `frontier_certified`) remain `false`; offline
 scorecard eligibility does not issue certification, provenance verification, or
 write authority.
+
+- *26 December 2026 hardening receipt:* `#679` (`86f6a642`) D1/D2/D4 scorecard and adversarial drift-canary helpers received independent review and Codex hardening fixes in [#686](https://github.com/edithatogo/repository-standards/pull/686) (`e039110f7c27d25cefc6933f58a1917d44af8589`, all PR checks green, WP3 re-review 0 High/Medium).
