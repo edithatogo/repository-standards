@@ -743,12 +743,17 @@ local edits. They do not establish deployment or a successful hosted run.
   stopped during discovery. No repository or PR was processed. The generic
   error did not identify the HTTP status. Preserve that uncertainty.
 - [x] Exercise partial pages, transient read errors, count and identity
-  changes, rate limits and ambiguous writes. Require failed reads to drop
-  all partial output and keep mutations single-attempt. All 45 updater
-  tests passed locally. A read-only CLI run verified all 105 public
-  repositories, excluded 16 and listed all 89 eligible repositories.
-  There were no open non-draft PRs in that run.
-- [ ] Observe the received scheduled sweep and a nonempty inspection.
+  changes, rate limits and ambiguous writes. A failed read discards partial
+  output. Mutations stay single-attempt.
+- [x] Reproduce duplicate update requests from overlapping pages. Validate
+  every returned PR number, draft flag and repository URL before filtering.
+  Distinguish an empty array from no response. Reject duplicate IDs for a
+  sweep. For one selected PR, collapse consistent repeats only.
+- [x] Pass 49 offline tests. One earlier local dry run reported 88 of 89
+  after a listing error. A fresh read covered all 89 and inspected eight
+  PRs. The updated workflow then listed all 89 eligible repositories,
+  excluded 16 and inspected nine PRs with no writes in a local dry run.
+- [ ] Observe the received scheduled sweep and a nonempty hosted inspection.
   Keep existing commissioning, native protections and the separate
   read-only merge sweep unchanged. No automatic review or write approval
   follows from this rehearsal.

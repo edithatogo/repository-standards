@@ -364,9 +364,9 @@ jobs:
             repository_label=$repository
 
             # Finish pagination before writes can auto-merge PRs and shift pages.
-            if pr_urls=$(read_listing 'PR listing' --paginate \
+            if pr_pages=$(read_listing 'PR listing' --paginate \
               "repos/$repository/pulls?state=open&per_page=100&sort=created&direction=asc" \
-              --jq '.[] | select(.draft == false) | .html_url'); then
+              --jq 'if type == "array" then map({number, draft, html_url}) else null end'); then
               :
             else
               stop_if_rate_limited "$?"
@@ -374,18 +374,37 @@ jobs:
               echo "::warning::SKIP $repository_label: PR pagination failed; partial results were discarded."
               continue
             fi
+            # A successful command with no page is not an empty page. Check
+            # every row before filtering drafts or inspecting the first PR.
+            # Repeated IDs can conceal a shift between pages. Only an explicit
+            # single-PR selection may collapse copies with the same draft state.
+            if ! pr_urls=$(jq -rs --arg repo "$repository" --arg selected "$PR_NUMBER" '
+              if length == 0 or any(.[]; type != "array" or length > 100)
+              then error("Invalid PR pages") else add end
+              | if any(.[];
+                  type != "object" or (.draft | type) != "boolean"
+                  or (.number | type) != "number" or .number < 1 or .number != (.number | floor)
+                  or (.html_url | type) != "string"
+                  or (.html_url | ascii_downcase) !=
+                    ("https://github.com/" + $repo + "/pull/" + (.number | tostring) | ascii_downcase))
+                then error("Invalid PR record") else . end
+              | if any(group_by(.number)[]; length > 1 and
+                  ((.[0].number | tostring) != $selected or (unique_by(.draft) | length) != 1))
+                then error("Ambiguous PR pagination") else . end
+              | if $selected == "" then .
+                else map(select((.number | tostring) == $selected))[:1] end
+              | .[] | select(.draft == false) | .html_url
+            ' <<< "$pr_pages" 2>/dev/null); then
+              listing_failures=$((listing_failures + 1))
+              echo "::warning::SKIP $repository_label: incomplete or inconsistent PR pages discarded."
+              continue
+            fi
             repositories_scanned=$((repositories_scanned + 1))
-            if [[ -n "$PR_NUMBER" ]]; then
-              target_url="https://github.com/$repository/pull/$PR_NUMBER"
-              if ! pr_urls=$(jq -Rrs --arg target "$target_url" '
-                split("\n") | map(select(ascii_downcase == ($target | ascii_downcase)))
-                | unique_by(ascii_downcase) | .[]
-              ' <<< "$pr_urls" 2>/dev/null) || [[ -z "$pr_urls" ]]; then
-                inspection_failures=$((inspection_failures + 1))
-                failed=$((failed + 1))
-                echo "::warning::HOLD $repository_label: selected open, non-draft PR was not observed; no other PR selected."
-                continue
-              fi
+            if [[ -n "$PR_NUMBER" && -z "$pr_urls" ]]; then
+              inspection_failures=$((inspection_failures + 1))
+              failed=$((failed + 1))
+              echo "::warning::HOLD $repository_label: selected open, non-draft PR was not observed; no other PR selected."
+              continue
             fi
             if [[ -z "$pr_urls" ]]; then
               continue

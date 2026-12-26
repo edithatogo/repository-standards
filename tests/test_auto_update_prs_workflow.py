@@ -180,10 +180,12 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                 pages = scenario['pr_pages'].get(repo, [[]])
                 if '--paginate' not in args:
                     pages = pages[:1]
+                projection = args[args.index('--jq') + 1]
                 for page in pages:
-                    for pr in page:
-                        if pr['draft'] is False:
-                            print(pr['html_url'], file=out)
+                    # Exercise the real projection, including the empty page.
+                    result = subprocess.run(['jq', '-c', projection], input=json.dumps(page),
+                                            capture_output=True, text=True, check=True)
+                    print(result.stdout, file=out, end='')
                     if repo in scenario.get('listing_errors', []):
                         print('PRIVATE-DETAIL-SENTINEL ' + repo, file=err)
                         return 1
@@ -240,7 +242,8 @@ def scenario_for(entries, *, repositories=None):
         pages = scenario['pr_pages'].setdefault(name, [[]])
         if len(pages[-1]) == 100:
             pages.append([])
-        pages[-1].append({'html_url': url, 'draft': controls.get('listed_draft', False)})
+        pages[-1].append({'html_url': url, 'number': number,
+                          'draft': controls.get('listed_draft', False)})
         urls.append(url)
     return scenario, urls
 
@@ -794,6 +797,56 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assert_success(result)
         self.assertEqual(mutations, [])
         self.assertFalse(inspections(calls))
+
+    def test_sweep_holds_repeated_pages_before_any_update_in_that_repository(self):
+        later = f'{OWNER}/later-repo'
+        scenario, urls = scenario_for([(REPO, {}, {}), (later, {}, {})],
+                                      repositories=[repository(), repository(later)])
+        scenario['pr_pages'][REPO].append(deepcopy(scenario['pr_pages'][REPO][0]))
+        result, calls, mutations, _ = self.run_workflow(scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(inspections(calls), [urls[1]])
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[1]]])
+        self.assertIn('repositories=1/2', result.stdout)
+        self.assertIn('listing failures=1; complete=false', result.stdout)
+
+    def test_selection_holds_if_repeated_records_disagree_on_draft_state(self):
+        scenario, _ = scenario_for([(REPO, {}, {}), (REPO, {}, {})])
+        pages = scenario['pr_pages'][REPO]
+        pages.append([pages[0][0] | {'draft': True}])
+        result, calls, mutations, _ = self.run_workflow(
+            scenario, mode='canary', scope=REPO, requested=True,
+            pull_request='1', expected_head='a' * 40)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(inspections(calls), [])
+        self.assertEqual(mutations, [])
+        self.assertIn('listing failures=1', result.stdout)
+
+    def test_incomplete_pr_rows_hold_the_entire_listing(self):
+        for change in ({'draft': None}, {'draft': 'false'}, {'number': 1.5},
+                       {'number': 3}, {'number': '2'},
+                       {'html_url': 'PRIVATE-DETAIL-SENTINEL'}):
+            with self.subTest(change=change):
+                scenario, _ = scenario_for([(REPO, {}, {}), (REPO, {}, {})])
+                scenario['pr_pages'][REPO][0][1].update(change)
+                result, calls, mutations, summary = self.run_workflow(scenario)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(inspections(calls), [])
+                self.assertEqual(mutations, [])
+                self.assertIn('repositories=0/1', result.stdout)
+                self.assertIn('listing failures=1', result.stdout)
+                self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr + summary)
+
+    def test_no_page_is_distinct_from_one_empty_page(self):
+        for pages in ([], [[]]):
+            with self.subTest(pages=pages):
+                scenario, _ = scenario_for([])
+                scenario['pr_pages'][REPO] = pages
+                result, calls, mutations, _ = self.run_workflow(scenario, portable=True)
+                self.assertEqual(result.returncode == 0, bool(pages))
+                self.assertIn('repositories=' + ('1/1' if pages else '0/1'), result.stdout)
+                self.assertEqual(inspections(calls), [])
+                self.assertEqual(mutations, [])
 
     def test_listing_transient_read_discards_partial_pages_before_retry(self):
         for path, stage, error, rc in (
