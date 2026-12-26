@@ -476,6 +476,7 @@ def restore_position(
         if not isinstance(runs, list) or len(runs) > MAX_CURSOR_RUNS:
             raise ObservationError("cursor_run_inventory")
         for run in runs:
+            stage = "runs"
             if not isinstance(run, dict) or any(
                 type(run.get(field)) is not int or not 0 < run[field] < 2**63
                 for field in ("id", "run_attempt")

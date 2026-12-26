@@ -29,7 +29,9 @@ private evidence commissioning gates closed. Recovery keeps observation read-onl
   [empty queue contract](../../../docs/cumulative-maintenance.md) in
   `tests/test_repository_maintenance.py`. Check both source reads, current
   CI diagnostics, PR arrival, unavailable history and bounded error reporting.
-  All 64 observer and workflow tests passed locally.
+  A malformed later run must report its own failure stage, even when the
+  previous run reached the artifact lookup. All 65 observer and workflow
+  tests passed locally.
 - [ ] Verify producer reception and a reviewed consumer pin. Require fresh
   hosted evidence for empty and nonempty inventories. Keep repair and
   model execution disabled.

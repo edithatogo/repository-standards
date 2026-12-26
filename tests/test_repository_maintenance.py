@@ -256,6 +256,20 @@ class CursorTests(unittest.TestCase):
             (None, None, "unavailable"),
         )
 
+    def test_failure_stage_is_reset_when_inspecting_the_next_run(self) -> None:
+        self.runs = [observer_run(80), observer_run(79, event=[])]
+        get = Mock(side_effect=[
+            {"workflow_runs": self.runs},
+            {"total_count": 0, "artifacts": []},
+        ])
+        scheduling = {}
+        self.assertEqual(
+            maintenance.restore_position(get, self.archive, config(), SOURCE, scheduling=scheduling),
+            (None, None, "unavailable"),
+        )
+        self.assertEqual(scheduling, {"cursor_failure": {"stage": "runs"}})
+        self.assertEqual(self.downloads, [])
+
     def test_probe_cap_is_fixed_and_bad_archives_are_never_extracted(self) -> None:
         self.runs = [observer_run(number) for number in range(80, 90)]
         self.payload = b"bad archive"
