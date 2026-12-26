@@ -123,8 +123,18 @@ jobs:
               } > "$GITHUB_STEP_SUMMARY" || echo '::warning::Could not write the Actions summary.'
             fi
           }
+          gh_error_file=$(mktemp "${RUNNER_TEMP:-/tmp}/auto-update-prs-err.XXXXXX")
+          read_gh_error() {
+            local reason=none
+            if [[ -f "$gh_error_file" ]]; then
+              reason=$(<"$gh_error_file")
+            fi
+            [[ -n "$reason" ]] || reason=none
+            printf '%s' "$reason"
+          }
           finish() {
             local rc=$?
+            rm -f "${gh_error_file:-}"
             write_summary
             if [[ "$complete" != true && "$rc" == 0 ]]; then
               echo '::error::Sweep stopped before coverage could be verified.'
@@ -199,15 +209,65 @@ jobs:
           # Keep CLI stdout and stderr separate; do not emit raw remote errors.
           # Bound calls and never retry a mutation with an uncertain outcome.
           gh_call() {
-            local err
+            local err rc lower reason=cli_error
             if err=$(timeout --kill-after=2s 45s gh "$@" 2>&1 >&3); then
+              printf 'none' > "$gh_error_file"
               return 0
+            else
+              rc=$?
             fi
-            case "$(LC_ALL=C tr '[:upper:]' '[:lower:]' <<< "$err")" in
-              *"rate limit"*|*"http 429"*|*"too many requests"*) return 75 ;;
-            esac
+            if [[ "$rc" == 124 || "$rc" == 137 ]]; then
+              reason=timeout
+            else
+              lower=$(LC_ALL=C tr '[:upper:]' '[:lower:]' <<< "$err")
+              case "$lower" in
+                *"rate limit"*|*"http 429"*|*"too many requests"*)
+                  printf 'rate_limit' > "$gh_error_file"
+                  return 75
+                  ;;
+                *"http 401"*) reason=http_401 ;;
+                *"http 403"*) reason=http_403 ;;
+                *"http 404"*) reason=http_404 ;;
+                *"http 422"*) reason=http_422 ;;
+                *"http 500"*|*"http 502"*|*"http 503"*|*"http 504"*|*"bad gateway"*|*"service unavailable"*|*"gateway timeout"*|*"internal server error"*)
+                  reason=http_5xx
+                  ;;
+                *"timed out"*|*"timeout"*|*"connection reset"*|*": eof"*|*"unexpected eof"*|*"tls handshake"*|*"temporary failure"*)
+                  reason=network_error
+                  ;;
+              esac
+            fi
+            printf '%s' "$reason" > "$gh_error_file"
             return 1
           } 3>&1
+
+          gh_read_call() {
+            local attempt=1 rc reason delay
+            while true; do
+              if gh_call "$@"; then
+                return 0
+              else
+                rc=$?
+              fi
+              if [[ "$rc" == 75 ]]; then
+                return 75
+              fi
+              reason=$(read_gh_error)
+              if (( attempt >= 3 )); then
+                return "$rc"
+              fi
+              case "$reason" in
+                http_5xx|timeout|network_error)
+                  delay=$((attempt * 2))
+                  sleep "$delay"
+                  attempt=$((attempt + 1))
+                  ;;
+                *)
+                  return "$rc"
+                  ;;
+              esac
+            done
+          }
 
           # Scope case folding to this comparison, not the write gates. Bash 3.2
           # can abort on newer parameter expansions without a nonzero exit.
@@ -223,9 +283,9 @@ jobs:
             fi
           }
 
-          if ! remaining=$(gh_call api --method GET rate_limit --jq '[.resources.core.remaining, .resources.graphql.remaining] | min') ||
+          if ! remaining=$(gh_read_call api --method GET rate_limit --jq '[.resources.core.remaining, .resources.graphql.remaining] | min') ||
             [[ ! "$remaining" =~ ^[0-9]+$ ]] || (( remaining < 50 )); then
-            echo '::error::GitHub API quota is unavailable or below the 50-request reserve.'
+            echo "::error::GitHub API quota is unavailable or below the 50-request reserve (reason=$(read_gh_error))."
             exit 1
           fi
 
@@ -233,14 +293,20 @@ jobs:
           # scoped dispatch. A missing flag is not evidence that PRs are off.
           fields='{id, full_name, owner: .owner.login, private, visibility, archived, disabled, fork, has_pull_requests}'
           if [[ "$home_read" == true ]]; then
-            if ! repository_records=$(gh_call api --method GET "repos/$PR_SCOPE" --jq "$fields"); then
-              echo '::error::Cannot verify the home repository.'
+            if repository_records=$(gh_read_call api --method GET "repos/$PR_SCOPE" --jq "$fields"); then
+              :
+            else
+              stop_if_rate_limited "$?"
+              echo "::error::Cannot verify the home repository (reason=$(read_gh_error))."
               exit 1
             fi
-          elif ! repository_records=$(gh_call api --method GET --paginate \
+          elif repository_records=$(gh_read_call api --method GET --paginate \
             "users/$PR_OWNER/repos?type=owner&per_page=100&sort=full_name&direction=asc" \
             --jq ".[] | $fields" 2>/dev/null); then
-            echo '::error::Could not enumerate every repository page; no PRs were updated.'
+            :
+          else
+            stop_if_rate_limited "$?"
+            echo "::error::Could not enumerate every repository page; no PRs were updated (reason=$(read_gh_error))."
             exit 1
           fi
           if ! inventory=$(jq -sce --arg owner "$PR_OWNER" --arg scope "${PR_SCOPE:-}" '
@@ -308,14 +374,14 @@ jobs:
             repository_label=$repository
 
             # Finish pagination before writes can auto-merge PRs and shift pages.
-            if pr_urls=$(gh_call api --method GET --paginate \
+            if pr_urls=$(gh_read_call api --method GET --paginate \
               "repos/$repository/pulls?state=open&per_page=100&sort=created&direction=asc" \
               --jq '.[] | select(.draft == false) | .html_url' 2>/dev/null); then
               :
             else
               stop_if_rate_limited "$?"
               listing_failures=$((listing_failures + 1))
-              echo "::warning::SKIP $repository_label: PR pagination failed; partial results were discarded."
+              echo "::warning::SKIP $repository_label: PR pagination failed (reason=$(read_gh_error)); partial results were discarded."
               continue
             fi
             repositories_scanned=$((repositories_scanned + 1))
@@ -349,7 +415,7 @@ jobs:
                 echo '::warning::SKIP: invalid pull-request identity.'
                 continue
               fi
-              if response=$(gh_call api graphql -f "query=$inspection" -f "owner=${repository%/*}" \
+              if response=$(gh_read_call api graphql -f "query=$inspection" -f "owner=${repository%/*}" \
                 -f "name=${repository#*/}" -F "number=$number"); then
                 if ! pr=$(jq -ce --argjson expected "$repository_record" --argjson number "$number" '
                   if .errors != null then error("Partial PR response") else .data.repository end
@@ -376,7 +442,7 @@ jobs:
                 stop_if_rate_limited "$?"
                 inspection_failures=$((inspection_failures + 1))
                 failed=$((failed + 1))
-                echo "::warning::SKIP $pr_label: unable to inspect PR metadata or status checks."
+                echo "::warning::SKIP $pr_label: unable to inspect PR metadata or status checks (reason=$(read_gh_error))."
                 continue
               fi
 
@@ -448,7 +514,7 @@ jobs:
               sleep 1
               # Revalidate the repository ID and public scope immediately before
               # each write. A rename, transfer or visibility change is a hold.
-              if live=$(gh_call api --method GET "repos/$repository" --jq "$fields"); then
+              if live=$(gh_read_call api --method GET "repos/$repository" --jq "$fields"); then
                 if ! jq -e --argjson expected "$repository_record" '. == $expected' <<< "$live" >/dev/null 2>&1; then
                   failed=$((failed + 1))
                   echo '::warning::HOLD: repository identity or scope changed.'
@@ -457,7 +523,7 @@ jobs:
               else
                 stop_if_rate_limited "$?"
                 failed=$((failed + 1))
-                echo '::warning::HOLD: repository identity could not be refreshed.'
+                echo "::warning::HOLD: repository identity could not be refreshed (reason=$(read_gh_error))."
                 continue
               fi
               case "$decision" in
@@ -468,7 +534,7 @@ jobs:
                   else
                     stop_if_rate_limited "$?"
                     failed=$((failed + 1))
-                    echo "::warning::SKIP $pr_label: Dependabot rebase comment failed; continuing."
+                    echo "::warning::SKIP $pr_label: Dependabot rebase comment failed (reason=$(read_gh_error)); continuing."
                   fi
                   continue
                   ;;
@@ -492,14 +558,14 @@ jobs:
               else
                 stop_if_rate_limited "$?"
                 failed=$((failed + 1))
-                echo "::warning::SKIP $pr_label: branch update failed; continuing."
+                echo "::warning::SKIP $pr_label: branch update failed (reason=$(read_gh_error)); continuing."
                 continue
               fi
 
               # A successful command can be asynchronous; verify observed ancestry.
-              if new_head=$(gh_call pr view "$url" --json headRefOid --jq '.headRefOid'); then
+              if new_head=$(gh_read_call pr view "$url" --json headRefOid --jq '.headRefOid'); then
                 if [[ "$new_head" =~ ^[0-9a-f]{40}$ && "$new_head" != "$old_head" ]]; then
-                  if ancestry=$(gh_call api --method GET "repos/$repository/compare/$old_base...$new_head" --jq '.status'); then
+                  if ancestry=$(gh_read_call api --method GET "repos/$repository/compare/$old_base...$new_head" --jq '.status'); then
                     if [[ "$ancestry" == ahead || "$ancestry" == identical ]]; then
                       pending=$((pending - 1))
                       updated=$((updated + 1))

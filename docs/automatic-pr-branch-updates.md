@@ -44,7 +44,10 @@ update; existing repository protections still determine merge eligibility.
 Runs cannot overlap, stop after thirty minutes, and log each update method or skip
 reason. Jobs run only in this repository on the default branch. Native API
 calls have a 45-second timeout, a 50-request quota preflight and stop on explicit
-rate-limit responses; ambiguous writes are never automatically retried. Malformed metadata and individual inspection, comment or update failures
+rate-limit responses; transient read-only `http_5xx`, `timeout`, and
+`network_error` failures retry up to 2 extra times (2s/4s backoff) and emit
+sanitized error classes only (never raw CLI stderr). Ambiguous writes are never
+automatically retried. Malformed metadata and individual inspection, comment or update failures
 warn and continue with the next PR, then fail the run after the sweep while
 retaining completed updates. Enumeration can be complete even when inspections
 or updates failed. Accepted updates still awaiting confirmation remain pending
@@ -160,27 +163,42 @@ pull requests, checks and statuses; the updater does not use the estate audit Ap
 
 ## Public merge sweep
 
-[Estate PR Auto-Merge](../.github/workflows/estate-pr-automerge.yml) observes
-open PRs every two hours. Schedules always use the read-only job token.
-Legacy mode and private-scope variables have no effect. The public JSON
-receipt reports exclusions, visited repositories, failures, deferrals and
-eligible heads. A limited scope never certifies the full estate. Incomplete
-reads fail the job. After a quota or time stop the next schedule starts at
-the first deferred repository ID from the preceding scheduled run's artifact
-name. This hint only rotates fresh discovery. Removing it resets ordering.
+[Estate PR Auto-Merge](../.github/workflows/estate-pr-automerge.yml) scans open
+public PRs every two hours and, when repository variable
+`ESTATE_PR_AUTOMERGE_MODE` is set to `apply`, applies bounded squash merges or
+enables squash auto-merge (capped by `MAX_ACTIONS_PER_RUN`, default `10`) for
+eligible owner-authored, Renovate, or Dependabot PRs targeting each repository's
+live default branch. Scheduled apply runs on attempt 1 only and always remains
+strictly public-only (`INCLUDE_PRIVATE` is refused). Legacy private-scope
+variables have no effect.
 
-For an exceptional manual merge, dispatch the workflow on `main` with
-`apply=true`, the full public `repository`, `pull_request` number and
-`expected_head` SHA. The existing write credential is required. The PR must
-be an owner-authored same-repository PR targeting the live default branch,
-opted in with `automerge`, without a hold or unresolved thread, with a
-complete successful rollup including a passing required status. Both live
-tips must match on refresh. GitHub enforces protection and receives the
-expected head for the single squash mutation. Inspect an ambiguous result
-in GitHub before any new dispatch. Replays cannot apply.
+The sweep requires `MERGEABLE` mergeability, no draft or cross-repository flag,
+no hold labels (`agent:hold`, `hold`, `do not merge`, `do-not-merge`, `blocked`),
+no truncated labels or review threads, zero unresolved review threads, matching
+live base and head branch tips, no existing auto-merge request, and no duplicate
+dependency-PR file-scope collision. `CLEAN` PRs require a complete passing
+rollup including verified required checks before `mergePullRequest` is called
+with `expectedHeadOid`. `BLOCKED` PRs require a non-failing rollup (`PENDING`,
+`EXPECTED`, `SUCCESS`, or absent) before `enablePullRequestAutoMerge` is called
+with `SQUASH` and `expectedHeadOid`.
 
-The producer has its own guard. Renovate remains the dependency writer.
-Possible duplicate dependency PRs with matching file scope are advisory.
-This sweep never approves, closes, rebases or enables auto-merge on PRs.
-Leave `apply` false to inspect only. If observation needs to stop, disable
-this workflow while retaining the public-only and native-check safeguards.
+The public JSON receipt reports exclusions, visited repositories, failures,
+deferrals, eligible heads, merges, auto-merge enrollments, and whether the
+per-run cap was reached. A limited scope never certifies the full estate.
+Incomplete reads fail the job. After a quota, cap, or time stop the next
+schedule starts at the first deferred repository ID from the preceding
+scheduled run's artifact name. This hint only rotates fresh discovery.
+Removing it resets ordering.
+
+Manual dispatch with `apply=true` can run either a bounded public estate/repo
+sweep or a pinned single-PR apply by supplying `repository`, `pull_request`,
+and `expected_head` together. The existing write credential (`GH_PAT`) is
+required for apply runs; read-only runs use `github.token`. Inspect an ambiguous
+result in GitHub before any new dispatch. Replays cannot apply.
+
+The producer (`repository-standards`) has its own guard. Renovate remains the
+dependency writer. Possible duplicate dependency PRs with matching file scope
+are advisory and held from auto-merge. This sweep never approves, closes, or
+rebases PRs. Leave `apply` false (or unset `ESTATE_PR_AUTOMERGE_MODE`) to
+inspect only. If observation needs to stop, disable this workflow while
+retaining the public-only and native-check safeguards.

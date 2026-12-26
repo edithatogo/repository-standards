@@ -182,13 +182,17 @@ class PublicSweep(unittest.TestCase):
             self.assertFalse(self.queries)
             self.assertNotIn("confidential", self.output + json.dumps(self.report))
 
-    def test_private_and_bulk_apply_inputs_are_refused(self):
+    def test_private_and_invalid_apply_inputs_are_refused(self):
         for options in [
             {"INCLUDE_PRIVATE": "true"},
-            {"APPLY_MODE": "true"},
+            {"GITHUB_EVENT_NAME": "push", "APPLY_MODE": "true"},
+            {"APPLY_MODE": "true", "PR_TARGET": TARGET},
             self.target() | {"PR_NUMBER": ""},
             self.target() | {"EXPECTED_HEAD": ""},
             self.target() | {"PR_TARGET": "other/consumer"},
+            {"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "0"},
+            {"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "51"},
+            {"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "ten"},
             {"GH_TOKEN": ""},
         ]:
             with self.subTest(options=set(options)):
@@ -210,6 +214,7 @@ class PublicSweep(unittest.TestCase):
         self.assertEqual(self.run_sweep([data]), 0)
         self.assertEqual(self.report["duplicate_groups"], 1)
         self.assertEqual(self.report["merged"], 0)
+        self.assertEqual(self.report["enabled_auto_merge"], 0)
         self.assertTrue(all(call.args[0] == "GET" for call in self.reads))
         self.assertFalse(self.mutations)
         self.assertEqual(self.report["prs_checked"], 4)
@@ -260,21 +265,133 @@ class PublicSweep(unittest.TestCase):
             pr(baseRefOid="d" * 40),
             pr(headRefOid="d" * 40),
             pr(mergeStateStatus="BEHIND"),
-            pr(mergeStateStatus="BLOCKED"),
-            pr(author={"login": "renovate", "__typename": "Bot"}),
+            pr(
+                mergeStateStatus="BLOCKED",
+                commits={"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {"state": "FAILURE"}}}]},
+            ),
+            pr(
+                mergeStateStatus="BLOCKED",
+                commits={"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {"state": "ERROR"}}}]},
+            ),
+            pr(author={"login": "renovate", "__typename": "User"}),
+            pr(author={"login": "unknown-bot", "__typename": "Bot"}),
             pr(reviewDecision="CHANGES_REQUESTED"),
-            pr(labels=connection([])),
-            pr(labels=connection([{"name": "automerge"}, {"name": "agent:hold"}])),
+            pr(labels=connection([{"name": "agent:hold"}])),
+            pr(labels=connection([{"name": "hold"}])),
+            pr(labels=connection([{"name": "do-not-merge"}])),
+            pr(labels=connection([{"name": "blocked"}])),
             pr(reviewThreads=connection([{"isResolved": False}])),
             pr(commits={"nodes": []}),
-            pr(labels=connection([{"name": "automerge"}], True)),
+            pr(labels=connection([], True)),
             pr(autoMergeRequest={"enabledAt": "now"}),
         ]
         for row in scenarios:
             with self.subTest(fields=list(row)):
                 self.assertNotEqual(self.run_sweep([page(row)], env=self.target()), 0)
                 self.assertEqual(self.report["merged"], 0)
+                self.assertEqual(self.report["enabled_auto_merge"], 0)
                 self.assertFalse(self.mutations)
+
+    def test_scheduled_apply_handles_clean_merge_pending_automerge_duplicates_and_cap(self):
+        clean_owner = pr(1, labels=connection([]), mergeStateStatus="CLEAN")
+        pending_renovate = pr(
+            2,
+            author={"login": "renovate", "__typename": "Bot"},
+            labels=connection([]),
+            mergeStateStatus="BLOCKED",
+            commits={"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {"state": "PENDING"}}}]},
+        )
+        failing_renovate = pr(
+            3,
+            author={"login": "renovate", "__typename": "Bot"},
+            labels=connection([]),
+            mergeStateStatus="BLOCKED",
+            commits={"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {"state": "FAILURE"}}}]},
+        )
+        dup_a = pr(
+            4,
+            author={"login": "renovate", "__typename": "Bot"},
+            title="chore(deps): update dependency pytest to v9.1.3",
+            labels=connection([]),
+            mergeStateStatus="CLEAN",
+        )
+        dup_b = pr(
+            5,
+            author={"login": "dependabot", "__typename": "Bot"},
+            title="Bump pytest from 9.1.2 to 9.1.3",
+            labels=connection([]),
+            mergeStateStatus="CLEAN",
+        )
+        enabled_reply = {
+            "enablePullRequestAutoMerge": {
+                "pullRequest": {
+                    "id": "PR_test_2",
+                    "number": 2,
+                    "autoMergeRequest": {"enabledAt": "2026-12-26T00:00:00Z", "mergeMethod": "SQUASH"},
+                }
+            }
+        }
+        code = self.run_sweep(
+            [
+                page(clean_owner, pending_renovate, failing_renovate, dup_a, dup_b),
+                check(clean_owner),
+                confirmed(),
+                check(pending_renovate, result="IN_PROGRESS"),
+                enabled_reply,
+            ],
+            env={"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "5"},
+        )
+        self.assertEqual(code, 0, self.output)
+        self.assertTrue(self.report["complete"])
+        self.assertEqual(self.report["duplicate_groups"], 1)
+        self.assertEqual(self.report["merged"], 1)
+        self.assertEqual(self.report["enabled_auto_merge"], 1)
+        self.assertFalse(self.report["action_cap_reached"])
+        self.assertEqual(len(self.mutations), 2)
+        self.assertEqual(self.mutations[0].args[0], guard.MERGE_CLEAN_PR_MUTATION)
+        self.assertEqual(self.mutations[0].args[1], {"pullRequestId": "PR_test_1", "expectedHeadOid": HEAD})
+        self.assertEqual(self.mutations[0].kwargs["max_retries"], 0)
+        self.assertEqual(self.mutations[1].args[0], guard.ENABLE_AUTOMERGE_MUTATION)
+        self.assertEqual(self.mutations[1].args[1], {"pullRequestId": "PR_test_2", "expectedHeadOid": HEAD})
+        self.assertEqual(self.mutations[1].kwargs["max_retries"], 0)
+
+        # Verify MAX_ACTIONS_PER_RUN stops before a second mutation and keeps repo as resume cursor.
+        rows = [repo(), repo("second", 22)]
+        capped = self.run_sweep(
+            [
+                page(clean_owner, pending_renovate, row=rows[0]),
+                check(clean_owner),
+                confirmed(),
+                check(pending_renovate, result="IN_PROGRESS"),
+            ],
+            rows=rows,
+            env={"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "1"},
+        )
+        self.assertEqual(capped, 0, self.output)
+        self.assertEqual(self.report["merged"], 1)
+        self.assertEqual(self.report["enabled_auto_merge"], 0)
+        self.assertEqual(len(self.report["eligible"]), 1)
+        self.assertTrue(self.report["action_cap_reached"])
+        self.assertEqual(self.report["next_id"], 21)
+        self.assertFalse(self.report["estate_complete"])
+        self.assertEqual(len(self.mutations), 1)
+
+        # Ambiguous mutation failure must stop the sweep before visiting the next repository.
+        ambig = self.run_sweep(
+            [
+                page(clean_owner, row=rows[0]),
+                check(clean_owner),
+                GitHubAPIError("uncertain", status=502),
+                page(row=rows[1]),
+            ],
+            rows=rows,
+            env={"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "5"},
+        )
+        self.assertEqual(ambig, 1)
+        self.assertEqual(self.report["error"], "mutation_outcome_unknown")
+        self.assertEqual(self.report["next_id"], 21)
+        self.assertEqual(self.report["visited"], 0)
+        self.assertEqual(len(self.mutations), 1)
 
     def test_fresh_required_native_success_is_mandatory(self):
         missing = check()
@@ -373,10 +490,9 @@ class PublicSweep(unittest.TestCase):
             )
             self.assertEqual(len(self.mutations), 1)
 
-    def test_workflow_read_only_schedule_bound_apply_and_reporting(self):
+    def test_workflow_scheduled_public_apply_bound_and_reporting(self):
         source = (SOURCE / ".github/workflows" / estate.WORKFLOW).read_text()
         for marker in (
-            "ESTATE_PR_AUTOMERGE_MODE",
             "include_private",
             "rollout_callers",
             ": write",
@@ -388,8 +504,9 @@ class PublicSweep(unittest.TestCase):
             "github.event.repository.private == false",
             "github.ref == 'refs/heads/main'",
             "github.run_attempt == 1",
-            "github.event_name == 'workflow_dispatch' && inputs.apply == true && secrets.GH_PAT || ''",
-            "APPLY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true }}",
+            "vars.ESTATE_PR_AUTOMERGE_MODE == 'apply'",
+            "MAX_ACTIONS_PER_RUN: '10'",
+            "secrets.GH_PAT || ''",
             'export GH_TOKEN="$READ_TOKEN"',
             "always() && steps.sweep.outputs.next_id",
             "public-pr-sweep-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.sweep.outputs.next_id }}",

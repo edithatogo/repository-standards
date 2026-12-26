@@ -33,7 +33,7 @@ GitHub estate safely using deterministic workflows from
 
 | Workflow | Mode / Vars | Concurrency | Safe Dispatch Rule |
 |---|---|---|---|
-| `estate-pr-automerge.yml` | Read-only schedule | 1 job | Dispatch read-only when idle. Only a selected owner PR and exact head can be applied manually. |
+| `estate-pr-automerge.yml` | cron `41 */2 * * *`, `ESTATE_PR_AUTOMERGE_MODE=apply` (public only, capped) | 1 job | Dispatch read-only when idle via helper; scheduled apply runs on attempt 1 with `GH_PAT` for eligible public owner/Renovate/Dependabot PRs. |
 | `estate-merge-conflicts.yml` | `mode=reconcile`, cron `41 */6 * * *` | 1 job | Safe to dispatch when idle (`queued`/`in_progress` == 0). |
 | `auto-update-prs.yml` | cron `7,37 * * * *`, public scope only | 1 job | Let cron pace it; manual `workflow_dispatch` with `apply=true` requires a single `repository` input. |
 

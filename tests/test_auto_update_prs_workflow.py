@@ -133,6 +133,8 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                     print('HTTP 422: PRIVATE-DETAIL-SENTINEL stale head', file=err)
                     return 1
                 if scenario['prs'][url].get('mutation_error'):
+                    if scenario['prs'][url].get('mutation_error_502'):
+                        print('HTTP 502: PRIVATE-DETAIL-SENTINEL bad gateway', file=err)
                     return 1
             elif '/compare/' in parsed.path:
                 print(scenario.get('compare_status', 'ahead'), file=out)
@@ -147,6 +149,13 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                 assert query.get('type') == ['owner'], args
                 assert all(key in args[args.index('--jq')+1] for key in ('id','private','visibility','fork','archived','disabled','has_pull_requests'))
                 assert query.get('per_page') == ['100'], args
+                if scenario.get('discovery_transient_failures', 0) > 0:
+                    scenario['discovery_transient_failures'] -= 1
+                    print('HTTP 502: PRIVATE-DETAIL-SENTINEL bad gateway', file=err)
+                    return 1
+                if scenario.get('rate_limit_discovery'):
+                    print('HTTP 429: PRIVATE-DETAIL-SENTINEL rate limit', file=err)
+                    return 1
                 pages = scenario['repo_pages']
                 if '--paginate' not in args:
                     pages = pages[:1]
@@ -888,6 +897,34 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         result, _, mutations, _ = self.run_workflow(scenario, rotation=1)
         self.assert_success(result)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[1]], ['pr', 'update-branch', urls[0]]])
+
+    def test_transient_discovery_retry_rate_limit_and_no_mutation_retry(self):
+        if not (hasattr(os, 'mkfifo') and shutil.which('sh')):
+            self.skipTest('FIFO harness required for stateful retry counts')
+        scenario, urls = scenario_for([(REPO, {}, {})])
+        scenario['discovery_transient_failures'] = 1
+        result, calls, mutations, _ = self.run_workflow(scenario)
+        self.assert_success(result)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        discovery_calls = [c for c in calls if any(f'users/{OWNER}/repos' in a for a in c)]
+        self.assertEqual(len(discovery_calls), 2)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
+
+        rl_scenario, _ = scenario_for([(REPO, {}, {})])
+        rl_scenario['rate_limit_discovery'] = True
+        result, calls, mutations, _ = self.run_workflow(rl_scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(mutations, [])
+        self.assertIn('rate limit', result.stdout.lower())
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
+
+        mut_scenario, urls = scenario_for([(REPO, {}, {'mutation_error': True, 'mutation_error_502': True})])
+        result, _, mutations, _ = self.run_workflow(mut_scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        self.assertIn('reason=http_5xx', result.stdout)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
 
 
 if __name__ == '__main__':
