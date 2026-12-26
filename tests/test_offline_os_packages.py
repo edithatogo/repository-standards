@@ -481,6 +481,19 @@ class OSPackageTests(unittest.TestCase):
         self.assertEqual(catalog["git_source"]["version"], "2.56.1")
         self.assertIn("3.15.2-trixie", bases["git_builder"]["source"])
 
+    def test_shadow_downloads_retain_the_reviewed_security_update(self):
+        catalog = MODULE.read_catalog(ROOT / "security/offline-ai/provision" / MODULE.CATALOG)
+        for package in catalog["packages"]:
+            if package["name"] not in {"login.defs", "passwd"}:
+                continue
+            with self.subTest(package=package["name"]):
+                self.assertEqual(package["version"], "1:4.17.4-2+deb13u1")
+                self.assertEqual(package["source_index"], "trixie-security")
+                self.assertEqual(
+                    package["url"],
+                    "https://deb.debian.org/debian/pool/main/s/shadow/" + package["filename"],
+                )
+
     def test_upstream_git_rejects_wrong_archive_before_compilation(self):
         catalog = MODULE.read_catalog(ROOT / "security/offline-ai/provision" / MODULE.CATALOG)
         source = catalog["git_source"]
