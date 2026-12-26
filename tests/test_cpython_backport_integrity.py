@@ -1,64 +1,76 @@
-"""Exercise the pinned CPython backport checks with synthetic inputs."""
+"""Check the vendor Python packages that replaced local stdlib backports."""
+
 import hashlib
-import importlib.util
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location(
-    "cpython_backports", ROOT / "security/offline-ai/provision/cpython_backports.py"
-)
-BACKPORTS = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(BACKPORTS)
+ROOT = Path(__file__).resolve().parents[1] / "security/offline-ai/provision"
+PYTHON = ("python-3.15", "python-3.15-base", "python-3.15-runtime")
+VERSION = "3.15.3_git20261218-r0"
 
 
-def sha256(data):
-    return hashlib.sha256(data).hexdigest()
+class PythonPackageIntegrityTests(unittest.TestCase):
+    def test_exact_vendor_inventory_replaces_the_old_stdlib_patch_stage(self):
+        names = [f"{part}-{VERSION}" for part in PYTHON]
+        inventory = (ROOT / "wolfi-inventory.txt").read_text().splitlines()
+        self.assertEqual([n for n in inventory if n.startswith("python-3.15-")], names)
+        digests = (ROOT / "wolfi-packages.sha256").read_text().splitlines()
+        # Some inventory entries come from the pinned Wolfi base. The three
+        # Python packages must all be present in the explicit download lock.
+        downloads = [line.split()[1] for line in digests]
+        self.assertEqual(len(downloads), len(set(downloads)))
+        self.assertTrue(set(downloads) <= {f"./{n}.apk" for n in inventory})
+        self.assertEqual([n for n in downloads if n.startswith("./python-3.15-")],
+                         [f"./{n}.apk" for n in names])
+        for row in digests:
+            self.assertRegex(row.split()[0], r"^[0-9a-f]{64}$")
+        build = (ROOT / "Base.Dockerfile").read_text()
+        self.assertNotIn("cpython_backports.py", build)
+        self.assertIn("cmp /tmp/wolfi-inventory /opt/offline-os/inventory.txt", build)
 
-
-class CpythonBackportIntegrityTests(unittest.TestCase):
-    def test_patches_are_applied_only_when_all_outputs_match(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            stdlib, patches = root / "stdlib", root / "patches"
-            stdlib.mkdir()
-            patches.mkdir()
-            fixes = {}
-            for name in ("first", "second"):
-                original = f"{name} before\n".encode()
-                expected = f"{name} after\n".encode()
-                (stdlib / f"{name}.py").write_bytes(original)
-                patch = (
-                    f"diff --git a/Lib/{name}.py b/Lib/{name}.py\n"
-                    f"--- a/Lib/{name}.py\n+++ b/Lib/{name}.py\n"
-                    f"@@ -1 +1 @@\n-{name} before\n+{name} after\n"
-                ).encode()
-                (patches / f"{name}.patch").write_bytes(patch)
-                fixes[name] = {
-                    "commit": name,
-                    "input_sha256": sha256(original),
-                    "patch_sha256": sha256(patch),
-                    "files": {f"{name}.py": sha256(expected)},
-                }
-            catalog = {"findings": fixes}
-            patch_digest = fixes["second"]["patch_sha256"]
-            fixes["second"]["patch_sha256"] = "0" * 64
-            with self.assertRaises(ValueError):
-                BACKPORTS.apply_backports(catalog, patches, stdlib)
-            self.assertEqual((stdlib / "first.py").read_bytes(), b"first before\n")
-            fixes["second"]["patch_sha256"] = patch_digest
-            fixes["second"]["files"]["second.py"] = "0" * 64
-            with self.assertRaises(ValueError):
-                BACKPORTS.apply_backports(catalog, patches, stdlib)
-            self.assertEqual((stdlib / "first.py").read_bytes(), b"first before\n")
-            self.assertEqual((stdlib / "second.py").read_bytes(), b"second before\n")
-
-            fixes["second"]["files"]["second.py"] = sha256(b"second after\n")
-            BACKPORTS.apply_backports(catalog, patches, stdlib)
-            self.assertEqual((stdlib / "first.py").read_bytes(), b"first after\n")
-            self.assertEqual((stdlib / "second.py").read_bytes(), b"second after\n")
+    def test_a_bad_python_package_blocks_the_entire_set_before_receipting(self):
+        script = (ROOT / "qualify_hosted.sh").read_text()
+        stage = script.split("stage=os-package-preparation\n", 1)[1].split("stage=sqlite-source-preparation", 1)[0]
+        self.assertNotIn("/usr/bin/curl", stage)
+        # Exercise the actual preparation stage with a local shell fixture.
+        # No Docker, package installation or external downloads are needed.
+        fixture = """
+set -euo pipefail
+policy_root=$PWD
+destination=$PWD/work
+evidence=$PWD/receipts
+function curl() {
+  local output="${!#}"
+  printf '%s' "${output##*/}" > "$output"
+  if [[ "${output##*/}" = "$corrupt" ]]; then printf 'changed' >> "$output"; fi
+}
+corrupt="$1"
+"""
+        for damaged in (*PYTHON, None):
+            with self.subTest(damaged=damaged), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                provision = root / "security/offline-ai/provision"
+                provision.mkdir(parents=True)
+                evidence = root / "receipts"
+                evidence.mkdir()
+                names = [f"{role}-{VERSION}.apk" for role in PYTHON]
+                pins = "".join(f"{hashlib.sha256(n.encode()).hexdigest()}  ./{n}\n" for n in names)
+                (provision / "wolfi-packages.sha256").write_text(pins)
+                (provision / "wolfi-inventory.txt").write_text("\n".join(names))
+                bad = f"{damaged}-{VERSION}.apk" if damaged else ""
+                result = subprocess.run(["bash", "-c", fixture + stage, "fixture", bad],
+                                        cwd=root, capture_output=True, text=True, timeout=15)
+                if damaged:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(bad, result.stdout)
+                    self.assertEqual(list(evidence.iterdir()), [])
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual((evidence / "wolfi-package-hashes.txt").read_text(), pins)
+                    self.assertTrue((evidence / "wolfi-index.txt").is_file())
 
 
 if __name__ == "__main__":

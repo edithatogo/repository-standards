@@ -58,6 +58,11 @@ class OfflineAssetPreflightTests(unittest.TestCase):
             "path": "/opt/promptfoo/node_modules/.bin/promptfoo",
             "target": "../promptfoo/bin/cli.js",
         }]}
+        # The image runs as a separate user. Model the staged directory modes
+        # even on hosts where umask 077 makes new fixture directories private.
+        for directory in vendor.rglob("*"):
+            if not directory.is_symlink() and directory.is_dir():
+                directory.chmod(0o755)
         (vendor / "manifest.json").write_text(json.dumps(payload))
         return vendor
 
@@ -77,6 +82,11 @@ class OfflineAssetPreflightTests(unittest.TestCase):
         result = self.verify(self.bundle(self.root))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout + result.stderr, "")
+
+    def test_non_traversable_model_directory_is_rejected(self):
+        vendor = self.bundle(self.root)
+        (vendor / "models/gliner-pii/encoder").chmod(0o700)
+        self.assert_rejected(self.verify(vendor))
 
     def test_uv_metadata_is_rejected_even_when_included_in_the_manifest(self):
         vendor = self.bundle(self.root)

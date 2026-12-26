@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuild libsqlite3.so.3.55.0 offline with upstream commit 3504ed01978e059f6cdc1610d91e6ce77b59cd2b (CVE-2026-152923).
+# Rebuild SQLite 3.55.0 offline with the four upstream updates in sqlite-backports.json.
 set -eu
 export LC_ALL=C TZ=UTC SOURCE_DATE_EPOCH=1797552000
 umask 022
@@ -24,22 +24,15 @@ tar -xzf /in/sqlite-autoconf-3550000.tar.gz -C source --strip-components=1
 printf '%s  %s\n' \
   d16663a4682aed21b2e595c68d94758b94c1efba655636093cf18f12b4c1df5a source/sqlite3.c \
   | sha256sum -c -
-python3.15 -I -B - <<'PY'
-import pathlib
-
-path = pathlib.Path("source/sqlite3.c")
-data = path.read_bytes()
-old = b"if( pCsr==0 || (pCsr->ePlan==0 || pCsr->ePlan==FTS5_PLAN_SPECIAL) ){"
-new = b"if( pCsr==0 || pCsr->ePlan==0 || pCsr->ePlan==FTS5_PLAN_SPECIAL || CsrFlagTest(pCsr, FTS5CSR_EOF) ){"
-if data.count(old) != 1:
-    raise SystemExit("Unexpected fts5ApiCallback match count")
-path.write_bytes(data.replace(old, new, 1))
-PY
 printf '%s  %s\n' \
-  8432b3a710ea905ca3093e3482e94709f246cd53ed461802b50c8b5eecc46c87 source/sqlite3.c \
+  02dea08cf00dce715dcfaa8fcc3b862e31a65e99fb7a98b13bc9c0f877273b5b /in/sqlite-vendor.patch \
+  | sha256sum -c -
+patch --batch --fuzz=0 source/sqlite3.c /in/sqlite-vendor.patch
+printf '%s  %s\n' \
+  b08cbef3592b5421e7feefbadb634afd2dd013b491d7f07ded2fc4130c2edf6f source/sqlite3.c \
   | sha256sum -c -
 gcc -O2 -g0 -march=x86-64 -mtune=generic \
-  -frandom-seed=sqlite3-3.55.0-cve-2026-152923 \
+  -frandom-seed=sqlite3-3.55.0-vendor-20261216 \
   -fPIC -shared -Wl,-soname,libsqlite3.so.0 -Wl,--build-id=none \
   -fstack-protector-strong -D_FORTIFY_SOURCE=3 -Wl,-z,relro,-z,now \
   -DSQLITE_THREADSAFE=1 -DSQLITE_ENABLE_FTS4 -DSQLITE_ENABLE_FTS3_PARENTHESIS \
@@ -71,6 +64,6 @@ except sqlite3.OperationalError as exc:
 else:
     raise SystemExit("CVE-2026-152923 probe did not reject exhausted FTS5 cursor")
 PY
-sha256sum /in/sqlite-autoconf-3550000.tar.gz /in/sqlite-build-packages.sha256 \
+sha256sum /in/sqlite-autoconf-3550000.tar.gz /in/sqlite-build-packages.sha256 /in/sqlite-vendor.patch \
   source/sqlite3.c /work/fixed/libsqlite3.so.3.55.0 > /work/sqlite-local.sha256
 cat /work/sqlite-local.sha256

@@ -1,0 +1,95 @@
+--- sqlite3.c
++++ sqlite3.c
+@@ -248567,0 +248568,8 @@
++** Each time a blob is read from the %_data table, it is padded with this
++** many zero bytes. This makes it easier to decode the various record formats
++** without overreading if the records are corrupt.
++*/
++#define FTS5_DATA_ZERO_PADDING 8
++#define FTS5_DATA_PADDING 20
++
++/*
+@@ -252009,2 +252017,7 @@
+-      if( iVal<2 ){
+-        /* This is a corrupt record. So stop parsing it here. */
++      if( iVal<2 || i>n ){
++        /* This is a corrupt record. The "iVal<2" case is a malformed
++        ** position. The "i>n" case is a column marker that is the last
++        ** thing in the position list, so that the two varints above were
++        ** read from the bytes that follow it (the next entry's rowid delta
++        ** and size, or buffer padding) instead of from this position list.
++        ** Either way, stop parsing the record here. */
+@@ -253169 +253182,8 @@
+-      pConfig->pgsz = pgsz;
++      /* In practice, a leaf page may be larger than the configured maximum
++      ** size by up to 14 bytes - a rowid varint (9 bytes) followed by a
++      ** position-list size varint (5 bytes). Because the size of the leaf is
++      ** stored in an unsigned 16-bit field, the configured size must be
++      ** small enough that this cannot overflow. FTS5_DATA_PADDING is the
++      ** number of bytes by which leaf buffers are over-allocated to allow
++      ** for the same thing.  */
++      pConfig->pgsz = MIN(pgsz, (0xFFFF - FTS5_DATA_PADDING));
+@@ -254310 +254330,10 @@
+-        fts5BufferSet(&rc, &pPhrase->poslist, pIter->nData, pIter->pData);
++        Fts5Buffer *pBuf = &pPhrase->poslist;
++
++        /* Add zero padding following the position list, so that decoding a
++        ** corrupt list that ends with a truncated varint does not read past
++        ** the end of the buffer.  */
++        pBuf->n = 0;
++        if( 0==fts5BufferGrow(&rc, pBuf, pIter->nData+FTS5_DATA_ZERO_PADDING) ){
++          fts5BufferSet(&rc, pBuf, pIter->nData, pIter->pData);
++          memset(&pBuf->p[pBuf->n], 0, FTS5_DATA_ZERO_PADDING);
++        }
+@@ -257595,8 +257623,0 @@
+-/*
+-** Each time a blob is read from the %_data table, it is padded with this
+-** many zero bytes. This makes it easier to decode the various record formats
+-** without overreading if the records are corrupt.
+-*/
+-#define FTS5_DATA_ZERO_PADDING 8
+-#define FTS5_DATA_PADDING 20
+-
+@@ -259585,0 +259607,6 @@
++      /* Advancing the scan finalizes the size field of the position list
++      ** just stepped over (see sqlite3Fts5HashScanEntry()), so it can no
++      ** longer be appended to. Clear the bDelete flag here for the same
++      ** reason it is cleared in fts5SegIterHashInit(): to prevent a
++      ** subsequent write from appending to a finalized posting. */
++      p->bDelete = 0;
+@@ -259662,0 +259690,2 @@
++      /* See the comment on the same assignment in fts5SegIterNext_None(). */
++      p->bDelete = 0;
+@@ -261807,0 +261837 @@
++  assert_nc( pPage->buf.n<=0xFFFF );
+@@ -267377,0 +267408,6 @@
++** Pointer type used with sqlite3_result_pointer() and sqlite3_value_pointer()
++** to pass FTS5 cursors to auxiliary functions.
++*/
++#define FTS5_CURSOR_PTR "fts5cursor"
++
++/*
+@@ -270183 +270218,0 @@
+-  i64 iCsrId;
+@@ -270187 +270221,0 @@
+-  iCsrId = sqlite3_value_int64(argv[0]);
+@@ -270189,3 +270223,3 @@
+-  pCsr = fts5CursorFromCsrid(pAux->pGlobal, iCsrId);
+-  if( pCsr==0 || (pCsr->ePlan==0 || pCsr->ePlan==FTS5_PLAN_SPECIAL) ){
+-    fts5ResultError(context, "no such cursor: %lld", iCsrId);
++  pCsr = (Fts5Cursor*)sqlite3_value_pointer(argv[0], FTS5_CURSOR_PTR);
++  if( pCsr==0 || pCsr->ePlan==0 || pCsr->ePlan==FTS5_PLAN_SPECIAL ){
++    fts5ResultError(context, "no such cursor");
+@@ -270193,0 +270228 @@
++    assert( CsrFlagTest(pCsr, FTS5CSR_EOF)==0 );
+@@ -270314,4 +270349,6 @@
+-    ** as the table. Return the cursor integer id number. This value is only
+-    ** useful in that it may be passed as the first argument to an FTS5
+-    ** auxiliary function.  */
+-    sqlite3_result_int64(pCtx, pCsr->iCsrId);
++    ** as the table. Return a pointer to the cursor, using the pointer-passing
++    ** interface. SQL sees this value as NULL. It is only useful in that it
++    ** may be passed as the first argument to an FTS5 auxiliary function. A
++    ** pointer is used instead of an integer id so that SQL code cannot forge
++    ** a reference to some other cursor.  */
++    sqlite3_result_pointer(pCtx, (void*)pCsr, FTS5_CURSOR_PTR, 0);

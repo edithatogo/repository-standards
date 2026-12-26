@@ -113,28 +113,13 @@ remains in the evidence artifact. The [review catalog](wolfi-image-review.json)
 records individual findings from qualification runs and scopes the conclusions
 to the observed package versions.
 
-The [CPython catalog](cpython-backports.json) pins five fixes already present in
-Wolfi's 3.15.3 build and two upstream patches for SSL and HTTP.
-The [HTTP patch](https://github.com/python/cpython/commit/095a8c223edea836e093e11c96bbc324a8e73ad8)
-for CVE-2026-147483 applies to the file containing the earlier
-CVE-2026-103995 fix. Both entries must match the same installed file.
-The offline
-image build verifies each patch, original file and resulting file by hash.
-The image review checks the packaged executable and fixed files again in the
-exact scanner image. Verified findings remain visible in the Grype evidence.
-The [glibc catalog](glibc-backports.json) traces the release-branch fixes to the
-source revision named by the APK build recipe and embedded SBOM. The review
-checks the installed library and SBOM bytes on every hosted run.
-
-Wolfi 2.44-r37 lacks the upstream catgets correction for CVE-2026-146837.
-[The isolated build](build-glibc.sh) verifies the source archive from the
-package SBOM, the original file and its [upstream replacement](https://gitlab.com/gnutools/glibc/-/commit/11c1c2a94c5b5c22a028cfc98f4e8974f5305add).
-It builds libc and the matching loader together. Only those two files and
-their provenance manifest cross into the runtime. The original SBOM identifies
-the vendor inputs. The manifest records the local replacements. Compare
-`glibc-inputs.txt` and `glibc-runtime.txt` with an independent rebuild before
-updating the review catalogue. Keep the image private. When adopting a fixed
-vendor package, remove this build and requalify the vendor files together.
+The 18 December Wolfi Python 3.15.3 packages and glibc 2.44-r39
+supersede the previous local CPython and glibc rebuilds. Check every
+[package digest](wolfi-packages.sha256) before preparing the build context.
+The offline installation authenticates the vendor index, requests exact
+versions and compares the installed inventory with [the lock](wolfi-inventory.txt).
+Reject a partial set before building. The earlier patch catalogs no longer
+supply these runtimes.
 
 The registry listens on loopback only and is removed after the run. To provision
 the eventual runner, execute the preparation/build/qualification command above
@@ -274,3 +259,31 @@ The hosted Innovate job selects `--gitleaks-reviewed-build`. The
 source, binary, and observed execution and permission fixtures. Preparation
 still rebuilds the exact binary and runs all staging checks. The reviewed
 binary stays on the job host.
+
+## SQLite 3.55.0 package maintenance, 26 December 2026
+
+[Hosted run 51924551086](https://github.com/edithatogo/repository-standards/actions/runs/51924551086)
+rejected the previous library. The vendor index still supplied 3.55.0-r0.
+The build retains that authenticated input and its original inventory.
+It applies the production changes from the four SQLite commits recorded in
+[the rebuild manifest](sqlite-backports.json) to the exact upstream archive.
+The patch utility is part of the build stage only.
+
+To reproduce the vendor patch, compare each SQLite commit with its first
+parent in order `3504ed0197`, `028c36f0c9`, `2e21a28e8d`, `2f98790dd2`.
+Use only the changed production C and header files under `ext/fts5/`.
+Apply each change to the original amalgamation in that order, matching
+three context lines on each side where available. Each original block
+must match exactly once. Remove one trailing space in an added line.
+Generate a zero-context unified diff with both labels set to `sqlite3.c`.
+The resulting single [vendor patch](sqlite-vendor.patch) replaces the
+previous hand-edited substitution. Check the patch and reconstructed
+source digests against the manifest before compiling.
+
+Two fresh offline Linux amd64 package builds produced identical library,
+provenance and package SBOM bytes. This only verifies those build outputs.
+Full hosted qualification still requires the original runtime check,
+all eight controls, the exact installed files and complete image review.
+Each advisory remains pending unless that review verifies the installed
+backport. No scanner filter, runtime package exclusion or release policy
+changes here.

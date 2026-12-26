@@ -140,7 +140,7 @@ class NativeModelTests(unittest.TestCase):
         fake_transformers.AutoTokenizer = Tokenizer
         with patch.dict(sys.modules, {"gliner": fake_gliner, "gliner.model": fake_model,
                                       "transformers": fake_transformers}), \
-                patch.object(self.contract, "version", return_value="0.2.30"):
+                patch.object(self.contract, "version", return_value="0.2.30+transformers527"):
             self.contract.load_local_model(self.root)
         self.assertEqual(calls["encoder"], str(self.root / "encoder"))
         self.assertEqual(calls["model"][0], str(self.root))
@@ -152,9 +152,10 @@ class NativeModelTests(unittest.TestCase):
         self.assertFalse(calls["tokenizer"][1]["trust_remote_code"])
 
     def test_unqualified_gliner_version_is_rejected_before_importing_model(self):
-        with patch.object(self.contract, "version", return_value="0.2.29"):
-            with self.assertRaisesRegex(ValueError, "^Offline model runtime is unavailable$"):
-                self.contract.load_local_model(self.root)
+        for version in ("0.2.29", "0.2.30"):
+            with self.subTest(version=version), patch.object(self.contract, "version", return_value=version):
+                with self.assertRaisesRegex(ValueError, "^Offline model runtime is unavailable$"):
+                    self.contract.load_local_model(self.root)
 
 
 if __name__ == "__main__":

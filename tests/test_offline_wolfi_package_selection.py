@@ -1,4 +1,6 @@
 """Keep offline package selection pinned even when the vendor index changes."""
+import hashlib
+import json
 from pathlib import Path
 import unittest
 
@@ -33,7 +35,8 @@ class WolfiPackageSelectionTests(unittest.TestCase):
     def test_sqlite_tools_are_pinned_and_excluded_from_the_runtime(self):
         inventory = (ROOT / "sqlite-build-inventory.txt").read_text().splitlines()
         pins = (ROOT / "sqlite-build-packages.sha256").read_text().splitlines()
-        self.assertEqual(len(inventory), 23)
+        self.assertEqual(len(inventory), 24)
+        self.assertIn("patch-2.8.1-r2", inventory)
         self.assertEqual(len(set(inventory)), len(inventory))
         self.assertEqual(len(pins), len(inventory))
         for line, package in zip(pins, inventory, strict=True):
@@ -49,7 +52,16 @@ class WolfiPackageSelectionTests(unittest.TestCase):
         self.assertIn("apk --no-network --no-cache --repositories-file /dev/null", build)
         self.assertIn("cmp actual expected", build)
         self.assertNotIn("--allow-untrusted", build)
-        self.assertIn("CsrFlagTest(pCsr, FTS5CSR_EOF)", build)
+        vendor = (ROOT / "sqlite-vendor.patch").read_bytes()
+        self.assertIn(b"CsrFlagTest(pCsr, FTS5CSR_EOF)", vendor)
+        proof = json.loads((ROOT / "sqlite-backports.json").read_bytes())
+        self.assertEqual(hashlib.sha256(vendor).hexdigest(), proof["patch_sha256"])
+        self.assertIn(proof["patch_sha256"] + " /in/sqlite-vendor.patch", build)
+        self.assertIn(proof["patched_source_sha256"] + " source/sqlite3.c", build)
+        self.assertIn("patch --batch --fuzz=0 source/sqlite3.c /in/sqlite-vendor.patch", build)
+        self.assertIn("/in/sqlite-build-packages.sha256 /in/sqlite-vendor.patch", build)
+        self.assertIn("build-sqlite.sh,sqlite-vendor.patch,sqlite-build-inventory.txt",
+                      (ROOT / "qualify_hosted.sh").read_text())
         self.assertIn('sha256sum --check "$provision/sqlite-build-packages.sha256"',
                       (ROOT / "qualify_hosted.sh").read_text())
 

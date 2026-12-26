@@ -20,4 +20,5 @@ make-4.4.1-r16
 mpc-1.4.1-r4
 mpfr-4.2.2-r6
 openssf-compiler-options-20250904-r12
+patch-2.8.1-r2
 posix-cc-wrappers-2-r11

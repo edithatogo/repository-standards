@@ -71,6 +71,35 @@ class WolfiReviewTests(unittest.TestCase):
         self.write_scan([], ignored=[{}])
         self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
 
+    def test_every_sqlite_update_needs_the_exact_package_and_runtime_proof(self):
+        proof = json.loads(REVIEW.SQLITE.read_bytes())
+        catalog = json.loads((REVIEW.SQLITE.parent / "wolfi-image-review.json").read_bytes())["findings"]
+        expected = {"CVE-2026-152923", "CVE-2026-154739", "CVE-2026-154740",
+                    "CVE-2026-154741", "CVE-2026-154742"}
+        self.assertEqual(set(proof["findings"]), expected)
+        self.assertEqual(len(set(proof["findings"].values())), 4)
+        matches = []
+        for key, sha in proof["findings"].items():
+            row = catalog[key]
+            self.assertRegex(sha, "^[0-9a-f]{40}$")
+            self.assertEqual(row["source"], "https://github.com/sqlite/sqlite/commit/" + sha)
+            self.assertEqual(row["disposition"], "replacement_pending")
+            matches.append({"vulnerability": {"id": key, "severity": row["severity"]},
+                            "artifact": {"name": "sqlite-libs", "version": proof["package_version"]}})
+        self.write_scan(matches)
+        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
+        for key in expected:
+            subset = {k: v for k, v in proof["findings"].items() if k != key}
+            partial = {"sqlite-libs": dict(proof, findings=subset)}
+            held = REVIEW.review_image(IMAGE, self.evidence, backports=partial)
+            self.assertEqual(held["status"], "blocked")
+            self.assertEqual(len(held["findings"]), len(matches))
+        complete = {"sqlite-libs": proof}
+        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=complete)["status"], "passed")
+        matches[0]["vulnerability"]["severity"] = "Unknown"
+        self.write_scan(matches)
+        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=complete)["status"], "blocked")
+
     def test_sqlite_requires_exact_backport_proof(self):
         catalog = json.loads(REVIEW.SQLITE.read_bytes())
         match = {

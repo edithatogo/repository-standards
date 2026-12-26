@@ -1,20 +1,24 @@
 {
   "apk_sha256": "85ca4d50b085b857b3aa7329624c728ce8b4d46d8c97c60486c1175b1d9713d5",
   "files": {
-    "/usr/lib/libsqlite3.so.3.55.0": "878dabcd2128f461057988a1d6cc6386c63b1c3d6631cd4ecdc368227a8aa09b",
-    "/usr/share/doc/sqlite-local.sha256": "ee70fbdb36e31cf6cf439c2dd25f5d6c337b778d16150267b9248175a020fb3a",
+    "/usr/lib/libsqlite3.so.3.55.0": "090fd90fbf2f3415fc83918dadee05115b13b64c749254c8eb3fa5d653acaa8b",
+    "/usr/share/doc/sqlite-local.sha256": "0e5fd91d2e59efdf7a635e7a09e2b62e6bb15ca87124b704a17e72e607c710c0",
     "/var/lib/db/sbom/sqlite-libs-3.55.0-r0.spdx.json": "d86e1b435bf5adf34bda8ca54147cbd8352f746b7b093d9c7470af1c7cbcbdcd"
   },
   "findings": {
-    "CVE-2026-152923": "3504ed01978e059f6cdc1610d91e6ce77b59cd2b"
+    "CVE-2026-152923": "3504ed01978e059f6cdc1610d91e6ce77b59cd2b",
+    "CVE-2026-154739": "2f98790dd224128726c92a5771334d50fbab5f3a",
+    "CVE-2026-154740": "2e21a28e8d6f579abceae3e995797a866e83356e",
+    "CVE-2026-154741": "028c36f0c9d947aae67fe00aa37b7464c6596d7a",
+    "CVE-2026-154742": "2e21a28e8d6f579abceae3e995797a866e83356e"
   },
   "original_files": {
     "/usr/lib/libsqlite3.so.3.55.0": "b94b80eafe6d38098858611821d2a52b839b0efbf94f41211feafd781339d6ef"
   },
   "package": "sqlite-libs",
   "package_version": "3.55.0-r0",
-  "patched_source_sha256": "8432b3a710ea905ca3093e3482e94709f246cd53ed461802b50c8b5eecc46c87",
+  "patch_sha256": "02dea08cf00dce715dcfaa8fcc3b862e31a65e99fb7a98b13bc9c0f877273b5b",
+  "patched_source_sha256": "b08cbef3592b5421e7feefbadb634afd2dd013b491d7f07ded2fc4130c2edf6f",
   "source": "https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz",
-  "source_archive_sha256": "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8",
-  "source_commit": "3504ed01978e059f6cdc1610d91e6ce77b59cd2b"
+  "source_archive_sha256": "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8"
 }

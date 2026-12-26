@@ -106,7 +106,7 @@ while read -r digest member; do
     --output "$apk_root/x86_64/${member#./}"
 done < "$provision/sqlite-build-packages.sha256"
 (cd "$apk_root/x86_64" && sha256sum --check "$provision/sqlite-build-packages.sha256")
-cp "$provision"/{build-sqlite.sh,sqlite-build-inventory.txt,sqlite-build-packages.sha256} "$apk_root/"
+cp "$provision"/{build-sqlite.sh,sqlite-vendor.patch,sqlite-build-inventory.txt,sqlite-build-packages.sha256} "$apk_root/"
 curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
   --max-time 120 --max-filesize 16777216 \
   https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz \
@@ -114,7 +114,7 @@ curl --fail --silent --show-error --location --proto '=https' --proto-redir '=ht
 printf '%s  %s\n' \
   1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8 "$apk_root/sqlite-autoconf-3550000.tar.gz" \
   | sha256sum --check -
-(cd "$apk_root" && sha256sum sqlite-autoconf-3550000.tar.gz build-sqlite.sh sqlite-build-*) > "$evidence/sqlite-inputs.txt"
+(cd "$apk_root" && sha256sum sqlite-autoconf-3550000.tar.gz build-sqlite.sh sqlite-vendor.patch sqlite-build-*) > "$evidence/sqlite-inputs.txt"
 
 stage=git-source-preparation
 git_lock="$policy_root/security/offline-ai/provision/git-source.json"
