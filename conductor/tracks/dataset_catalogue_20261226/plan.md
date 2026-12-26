@@ -12,15 +12,28 @@
 - [x] Automate verification and document refresh, hold and rollback.
 - [x] Validate local policy and verify immutable files against the Hub.
 - [x] Check the received files and [first hosted refresh](https://github.com/edithatogo/repository-standards/actions/runs/51923651483) against the local pilot.
-- [~] Submit the validated 31 public discovery records when registry write access is available.
+- [x] Submit the 31 reviewed discovery records in [Hub PR #2](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/2).
 - [ ] Confirm upstream registry reception and recheck public coverage.
 
 ## Phase 4. GitHub delivery to Hugging Face
 - [x] Pin the Hub client and validate only the reviewed registry files.
 - [x] Isolate main-branch OIDC publishing from read-only catalogue discovery.
-- [ ] Verify the dataset's Trusted Publisher grant on a hosted runner.
-- [ ] Read back the proposed bytes and reconcile the accepted parent separately.
+- [x] Verify the dataset's Trusted Publisher grant with a hosted upload plan.
+- [x] Verify the three proposed files by digest at the immutable Hub PR revision.
+- [ ] Confirm the three digests on registry main after acceptance.
 
 ## 26 December 2026 reconciliation
 
-`#676` (`55b95ffb9e0589f5b027f1ee36c95f82b3e37324`, merged `2026-12-26T10:01:25Z`; push `Policy gate` [51931782699](https://github.com/edithatogo/repository-standards/actions/runs/51931782699) passed: `policy-gate` `160562213539`, `policy-coverage` `160563239892`) and `#688` (`49e553e6e4d1e55bf4e747e0a5ae99dfee1f81e9`, merged `2026-12-26T12:45:04Z`) are preserved intact. `metadata.json` now records `registry_authorisation: "publisher_configured_verification_pending"`; the first hosted permission check ([run 51945059752](https://github.com/edithatogo/repository-standards/actions/runs/51945059752/attempts/1)) validated the three reviewed files against 108 listings but returned `RepositoryNotFoundError` during its account permission check without proposing changes. Hosted upload-plan verification, upstream registry reception (`registry_update_received: false`), byte read-back, and `estate_rollout_verified: false` remain open.
+[PR #676](https://github.com/edithatogo/repository-standards/pull/676)
+landed at `55b95ffb9e0589f5b027f1ee36c95f82b3e37324` at 10:01:25 UTC.
+The [push policy gate](https://github.com/edithatogo/repository-standards/actions/runs/51931782699)
+passed both jobs (`160562213539` and `160563239892`).
+[PR #688](https://github.com/edithatogo/repository-standards/pull/688)
+landed at `49e553e6e4d1e55bf4e747e0a5ae99dfee1f81e9` at 12:45:04 UTC
+after the [account check](https://github.com/edithatogo/repository-standards/actions/runs/51945059752/attempts/1)
+returned `RepositoryNotFoundError`.
+
+The [hosted upload plan](https://github.com/edithatogo/repository-standards/actions/runs/51951046808)
+passed. The owner opened the proposal after the Hub denied automated PR
+creation. [Verification evidence](qualification.md#registry-proposal-and-readback)
+covers the proposal only. Registry acceptance and wider rollout remain open.

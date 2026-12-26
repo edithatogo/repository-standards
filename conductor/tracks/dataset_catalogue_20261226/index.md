@@ -20,7 +20,8 @@ access, provenance and licence decisions.
 [Qualification and reception](qualification.md)
 
 [GitHub delivery and authorisation](../../../docs/dataset-catalogue.md#deliver-reviewed-registry-metadata-from-github)
-uses a dataset-scoped Trusted Publisher. Check the
-[workflow summary](https://github.com/edithatogo/repository-standards/actions/workflows/huggingface-registry.yml)
-for actual write permission and proposal readback. Keep upstream acceptance
-open until the registry main branch contains the reviewed files.
+uses a dataset-scoped Trusted Publisher. GitHub
+[verified the upload plan](https://github.com/edithatogo/repository-standards/actions/runs/51951046808).
+The owner opened [Hub PR #2](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/2)
+after automated submission returned HTTP 403. The verified proposal covers
+108 of 108 public listings. The registry on main still covers 77.
