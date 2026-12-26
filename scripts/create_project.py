@@ -68,6 +68,7 @@ def collect_npm_tooling(root: Path) -> dict[str, tuple[bytes, int]]:
     evidence = manifest.get('evidence_files')
     required = {'package.json', 'package-lock.json', 'audit_upstream_backport.py',
                 'rebuild_distributions.py', 'README.md', 'upstream-release.json',
+                'ci-init/package.json', 'ci-init/index.js',
                 'build-tools/package.json', 'build-tools/package-lock.json'}
     if not isinstance(evidence, dict) or not required.issubset(evidence):
         raise ValueError('npm tooling manifest must hash its package files, advisory monitor, reconstruction recipe, README and release intent')

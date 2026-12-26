@@ -2,7 +2,29 @@
 
 This directory supplies npm 12.2.3 with its original runtime source and an explicit, frozen dependency graph. The upstream npm archive bundles vulnerable tar, glob and minimatch versions, which consumer overrides cannot replace. The local npm archive removes that bundle and pins its 68 direct dependencies. All 416 nonmanifest npm source files retain their upstream hashes.
 
-The lock retains the original indirect versions except the reviewed replacements: glob 14.0.9, minimatch 11.0.13, path-scurry 3.0.3, minimatch's nonrecursive matching helper 1.1.0, and the tar distribution below. Native npm generated this lock. The separate build-tools graph contains only patched compiler/bundler tools, required types and runtime compile inputs; it is independently audited. The root manifest needs only the tar/glob/minimatch overrides.
+The lock retains the original indirect versions except the reviewed replacements: glob 14.0.9, minimatch 11.0.13, path-scurry 3.0.3, minimatch's nonrecursive matching helper 1.1.0, and the tar distribution below. Native npm generated this lock. The separate build-tools graph contains only patched compiler/bundler tools, required types and runtime compile inputs; it is independently audited. The root manifest also binds the project-initialization adapter described below.
+
+## CI command scope
+
+This distribution runs against existing manifests. It is used only for
+automation and the generated Node and documentation projects. Its local
+`init-package-json` override resolves to the private, dependency-free
+[`ci-init`](ci-init/index.js) package. Bare `npm init` and `npm init -y`
+stop with `EINITDISABLED` before writing a manifest. Use the starter generator
+for scaffolding. This restriction is confined to this copy of npm and leaves
+the system installation unchanged.
+
+This removes the interactive initialization dependency and its transitive
+`promzard` dependency from the installed graph while an upstream fix for
+[issue #663](https://github.com/edithatogo/repository-standards/issues/663)
+is unavailable. Neither upstream archive changes. The generator verifies the
+adapter files against the same evidence manifest as the lock. The CLI tests
+check that initialization fails explicitly, writes no file and cannot resolve
+`promzard`. Both dependency audits and the tar advisory monitor remain in force.
+
+To retire the restriction, review a fixed upstream dependency graph, remove
+the override and adapter together, regenerate the lock and evidence hashes,
+and repeat frozen installs and both starter verification runs.
 
 ## Private tar backport
 
