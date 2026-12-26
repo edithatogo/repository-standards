@@ -11,7 +11,7 @@ interfaces reflect B01–B03 received in
 reflects `15010236bfbdd7cc43628dbb823dea893a097b2c`. Expanded F02 enforcement
 contracts and simulation reflect `4f35f01b43d916e3a5b6205d242b5988324cecbe`.
 Python/data starter test selection reflects `9551fb291a8b335848addee3ab5cdcd45b57e4a2`.
-The offline F06 agent-assurance harness (D1–D5 and edge-inference receipt compatibility) reflects `#681` received in `620c0aa82d3f3c872050d485047d9719d325474f`.
+The offline F06 agent-assurance harness (D1–D5 and edge-inference receipt compatibility) reflects `#681` received in `620c0aa82d3f3c872050d485047d9719d325474f` and review hardening `#686` received in `e039110f7c27d25cefc6933f58a1917d44af8589` (which also hardened `#677`/`#680` publication and `#679` F04/F07 helpers).
 Consumers adopt reviewed immutable revisions and retain the acceptance gates
 of the selected component. The [interface reference](interface-reference.md)
 describes command parameters, exchanged records, exposed libraries and all
@@ -42,7 +42,7 @@ updates, including runtime and compatibility consequences.
 | Locked npm and Renovate tooling | Frozen dependency graphs, reviewed private adapters and source archives; validated configuration, native tooling results and reconstructed distributions | [npm distribution](../tooling/npm-cli/README.md), [Renovate installation](../tooling/renovate-validation/README.md), [narrow adapter API](interface-reference.md#private-renovate-compatibility-packages) |
 | Publication components | LaTeX source, bibliography, metadata and selected build profile; PDF, source bundle, HTML and readiness reports | [Current arXiv build](../publishing/arxiv/README.md), [legacy required gate](../publishing/arxiv-latex/README.md), [command reference](interface-reference.md#native-tooling-and-publication-commands) |
 | Continuous publication projection and planner | Typed evidence projection, optional cache index/root, inert Typst/Astro fixtures, metadata event or public repository inventory; deterministic DAG plan, review receipt, bounded reconciliation state or applicability report | [Profile](../profiles/continuous-publication.json), [projection schema](../schemas/publication-projection-v1.schema.json), [receipt schema](../schemas/publication-review-receipt-v1.schema.json), [contract](research-publication-profile.md) |
-| Agent assurance harness (F06 D1–D5) | Context pack, frozen adversarial corpus, execution usage/limits, unified diff, seeded canary cohort or edge-inference receipt; offline pass/fail diagnostics with `model_admission_granted: false` and zero live model/write authority (`#681`, `620c0aa`) | [Context-pack schema](../schemas/agent-context-pack-v1.schema.json), [offline harness](../scripts/agent_assurance_harness.py), [contract](agent-assurance-harness.md) |
+| Agent assurance harness (F06 D1–D5) | Context pack, frozen adversarial corpus, execution usage/limits, unified diff, seeded canary cohort or edge-inference receipt; offline pass/fail diagnostics with `model_admission_granted: false` and zero live model/write authority (`#681`, `620c0aa`; hardened `#686`, `e039110`) | [Context-pack schema](../schemas/agent-context-pack-v1.schema.json), [offline harness](../scripts/agent_assurance_harness.py), [contract](agent-assurance-harness.md) |
 
 The community auditor is read-only. Exit 0 means its applicable conformance
 conditions pass; exit 1 retains required failures or unknowns; exit 2 represents

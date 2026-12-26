@@ -577,3 +577,5 @@ Admit only evidence appropriate to its level. Source/CI verification may inform 
 | Authentext, Scimapping, Dapane, Populate, SysPop, Voiage, Hermes | Retain existing upstream ownership matrix; defer until measured task gap or resource evidence | Existing component contracts, task-specific independent qualification; deterministic numerical engines and ordinary human review remain authoritative |
 
 This ledger does not admit a new role, service, model runtime or production use; no weight acquisition, execution, merge or publication is authorized. Use existing consumer owners and proposals; no new parallel track or schema is created.
+
+- *26 December 2026 hardening receipt:* The `#681` (`620c0aa82d3f3c872050d485047d9719d325474f`) offline D1–D5 agent-assurance harness and edge-inference receipt check received independent review and Codex hardening fixes in [#686](https://github.com/edithatogo/repository-standards/pull/686) (`e039110f7c27d25cefc6933f58a1917d44af8589`, all PR checks green, WP2 re-review 0 High/Medium, 46 tests in `tests/test_agent_assurance_harness.py`). `model_admission_granted` and all four metadata readiness flags remain `false`.
