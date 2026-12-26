@@ -1,5 +1,12 @@
 # Reviewed nonsecret findings
 
+## Public fixture and documentation checks, 26 December 2026
+
+The [public replay](public-replay-20261226.md) records 17 historical matches
+in five public repositories. Each review binds one source commit, path, rule,
+line and matched-value digest. Test directories, scanner baselines, similar
+values and additional merge occurrences never receive a blanket exemption.
+
 ## Rare-venomics routing source revision — 20 December 2026
 
 One proposed exact historical identity covers the verified public upstream
@@ -90,9 +97,11 @@ findings lacking a commit are never admitted. Duplicate complete identities or
 JSON keys, unknown fields, invalid types, missing files and malformed registries
 fail closed.
 
-The scanner reads a maximum of 240 KiB for this registry, plus one byte to
-detect overflow. Any excess fails the scan. The current 311-entry registry uses
-238,021 bytes. Earlier capacity decisions are retained in the dated reviews below.
+The scanner reads at most 256 KiB plus one overflow byte for this registry.
+Larger input fails closed. The public fixture review on 26 December retained
+all 349 preceding records and appended 17 exact identities. This changed
+the file from 245,749 to 253,401 bytes, exceeding the former 240 KiB bound.
+The separate merge-copy registry and its limits are unchanged.
 
 ### Explicit whole-file merge copies — 20 December 2026
 

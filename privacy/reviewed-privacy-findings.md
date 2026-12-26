@@ -228,3 +228,10 @@ The current Python 3.15 scanner (`phonenumbers==9.0.43`) reproduced all four
 blocking identities observed in run `50925299127`. Local replay reviews exactly
 those four spans while retaining the existing advisory finding and eight-gap
 coverage disclosure unchanged.
+
+## Public numerical nonidentifiers, 26 December 2026
+
+Nine exact spans in four public repositories are documented in the
+[public replay](public-replay-20261226.md). The preceding 264 records
+and 256 KiB limit are preserved. The sensitive profile and staged scans
+continue to reject reviews.

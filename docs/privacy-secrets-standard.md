@@ -96,6 +96,12 @@ document extractors and existing broader privacy checks remain necessary.
 
 ## Workflow and reporting rules
 
+When the tracked-text report exceeds 1,000 rows, show blocking rows first,
+then advisory and reviewed rows. Retain the original order within each group.
+The totals cover the complete scan, including any rows omitted for size.
+The [public replay](../privacy/public-replay-20261226.md) describes the
+immutable-source test and its limits.
+
 - Use `pull_request`, a default-branch push, a staggered weekly schedule and manual
   dispatch. Never run this scanner through privileged `pull_request_target`.
 - Pin external actions to commit SHAs, use `contents: read`, disable persisted

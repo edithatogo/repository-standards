@@ -188,7 +188,7 @@ class OsfReviewRegistryTests(unittest.TestCase):
         )
 
     def test_registry_hard_cap_accepts_exact_limit_and_rejects_one_more(self) -> None:
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 240 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 256 * 1024)
         with tempfile.TemporaryDirectory(prefix="osf-review-boundary-") as directory:
             path = Path(directory) / "reviews.json"
             body = b'{"schema_version":1,"findings":[]}'
