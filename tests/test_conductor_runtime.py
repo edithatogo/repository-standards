@@ -269,14 +269,54 @@ class ConductorRuntimeTests(unittest.TestCase):
                 rec_path.write_text(json.dumps(payload))
                 self.assertTrue(any(needle in e for e in audit(self.root, 'example')))
 
-        # Duplicate JSON keys and NaN rejected.
+        # Duplicate JSON keys, NaN, unhashable values, non-UTF-8, and deep nesting rejected.
         for raw, needle in (
             ('{"schema_version":1,"schema_version":1}', 'duplicate JSON key'),
             ('{"schema_version":NaN}', 'non-finite'),
+            (json.dumps({**self._valid_publication_receipt(), 'state': []}), 'state is unsupported'),
+            (json.dumps({**self._valid_publication_receipt(), 'validation_checks': {**self._valid_publication_receipt()['validation_checks'], 'layout': {}}}), 'validation_checks.layout is invalid'),
+            ('[' * 1500 + ']' * 1500, 'maximum recursion'),
         ):
-            with self.subTest(raw=raw):
+            with self.subTest(raw=raw[:40]):
                 rec_path.write_text(raw)
-                self.assertTrue(any(needle in e for e in audit(self.root, 'example')))
+                errs = audit(self.root, 'example')
+                self.assertTrue(errs, f'expected error for {needle}')
+                if needle != 'maximum recursion':
+                    self.assertTrue(any(needle in e for e in errs), errs)
+
+        rec_path.write_bytes(b'\xff\xfe')
+        self.assertTrue(audit(self.root, 'example'))
+
+        # Hardlink rejected.
+        import os as _os
+        hl_path = track / 'hardlink.json'
+        rec_path.write_text(json.dumps(self._valid_publication_receipt()))
+        _os.link(rec_path, hl_path)
+        _set_cfg({
+            'profile': 'continuous-publication-v1',
+            'enabled': True,
+            'receipt_path': 'conductor/tracks/example/hardlink.json',
+        })
+        self.assertTrue(any('single-link' in e for e in audit(self.root, 'example')))
+        hl_path.unlink()
+
+        # Valid released (release_authorized: True) and failed (non-pass check) accepted.
+        _set_cfg({
+            'profile': 'continuous-publication-v1',
+            'enabled': True,
+            'receipt_path': 'conductor/tracks/example/receipt.json',
+        })
+        released = self._valid_publication_receipt()
+        released['state'] = 'released'
+        released['release_authorized'] = True
+        rec_path.write_text(json.dumps(released))
+        self.assertEqual(audit(self.root, 'example'), [])
+
+        failed = self._valid_publication_receipt()
+        failed['state'] = 'failed'
+        failed['validation_checks']['citations'] = 'fail'
+        rec_path.write_text(json.dumps(failed))
+        self.assertEqual(audit(self.root, 'example'), [])
 
 
 if __name__ == '__main__':

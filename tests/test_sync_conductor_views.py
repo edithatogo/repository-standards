@@ -776,6 +776,149 @@ class TestSyncConductorViews(unittest.TestCase):
                         f"expected malformed_metadata for {tid}",
                     )
 
+            # Edge cases: unhashable JSON, unsafe path with "does not exist", missing receipt, hardlink, released/failed.
+            unhashable = self._valid_publication_receipt()
+            unhashable["state"] = []
+            unhashable["validation_checks"]["layout"] = {}
+            _write_track(
+                conductor,
+                "bad_unhash_20261226",
+                {
+                    "track_id": "bad_unhash_20261226",
+                    "status": "in_progress",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                    "publication_profile": {
+                        "profile": "continuous-publication-v1",
+                        "enabled": True,
+                        "receipt_path": "conductor/tracks/bad_unhash_20261226/receipt.json",
+                    },
+                },
+                heading="Unhashable JSON",
+                plan_text="- [ ] Step 1\n",
+                extra_files={"receipt.json": json.dumps(unhashable) + "\n"},
+            )
+            _write_track(
+                conductor,
+                "bad_spoof_missing_20261226",
+                {
+                    "track_id": "bad_spoof_missing_20261226",
+                    "status": "in_progress",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                    "publication_profile": {
+                        "profile": "continuous-publication-v1",
+                        "enabled": True,
+                        "receipt_path": "../does not exist.json",
+                    },
+                },
+                heading="Unsafe path spoofing missing",
+                plan_text="- [ ] Step 1\n",
+            )
+            _write_track(
+                conductor,
+                "missing_rec_20261226",
+                {
+                    "track_id": "missing_rec_20261226",
+                    "status": "in_progress",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                    "publication_profile": {
+                        "profile": "continuous-publication-v1",
+                        "enabled": True,
+                        "receipt_path": "conductor/tracks/missing_rec_20261226/absent.json",
+                    },
+                },
+                heading="Missing receipt",
+                plan_text="- [ ] Step 1\n",
+            )
+            _write_track(
+                conductor,
+                "bad_dup_20261226",
+                {
+                    "track_id": "bad_dup_20261226",
+                    "status": "in_progress",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                    "publication_profile": {
+                        "profile": "continuous-publication-v1",
+                        "enabled": True,
+                        "receipt_path": "conductor/tracks/bad_dup_20261226/receipt.json",
+                    },
+                },
+                heading="Duplicate key",
+                plan_text="- [ ] Step 1\n",
+                extra_files={"receipt.json": '{"schema_version":1,"schema_version":1}\n'},
+            )
+            import os as _os
+            hl_src = conductor / "tracks" / "with_pub_20261226" / "receipt.json"
+            _write_track(
+                conductor,
+                "bad_hl_20261226",
+                {
+                    "track_id": "bad_hl_20261226",
+                    "status": "in_progress",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                    "publication_profile": {
+                        "profile": "continuous-publication-v1",
+                        "enabled": True,
+                        "receipt_path": "conductor/tracks/bad_hl_20261226/receipt.json",
+                    },
+                },
+                heading="Hardlink receipt",
+                plan_text="- [ ] Step 1\n",
+            )
+            _os.link(hl_src, conductor / "tracks" / "bad_hl_20261226" / "receipt.json")
+
+            edge_res = scv.audit_conductor(conductor, use_tracks_md=False, repo_root=root)
+            self.assertTrue(any(f.track_id == "bad_unhash_20261226" and f.code == "malformed_metadata" for f in edge_res.findings))
+            self.assertTrue(any(f.track_id == "bad_spoof_missing_20261226" and f.code == "unsafe_path" for f in edge_res.findings))
+            self.assertTrue(any(f.track_id == "missing_rec_20261226" and f.code == "missing_linked_artifact" for f in edge_res.findings))
+            self.assertTrue(any(f.track_id == "bad_dup_20261226" and f.code == "malformed_metadata" for f in edge_res.findings))
+            self.assertTrue(any(f.track_id == "bad_hl_20261226" and f.code == "malformed_metadata" for f in edge_res.findings))
+            (conductor / "tracks" / "bad_hl_20261226" / "receipt.json").unlink()
+
+            # Valid released and failed states accepted cleanly.
+            with tempfile.TemporaryDirectory() as tmp2:
+                root2 = Path(tmp2)
+                c2 = root2 / "conductor"
+                (c2 / "tracks").mkdir(parents=True)
+                released = self._valid_publication_receipt()
+                released["state"] = "released"
+                released["release_authorized"] = True
+                failed = self._valid_publication_receipt()
+                failed["state"] = "failed"
+                failed["validation_checks"]["citations"] = "fail"
+                _write_track(
+                    c2, "rel_ok_20261226",
+                    {
+                        "track_id": "rel_ok_20261226", "status": "in_progress",
+                        "created_at": "2026-12-26", "updated_at": "2026-12-26",
+                        "publication_profile": {
+                            "profile": "continuous-publication-v1", "enabled": True,
+                            "receipt_path": "conductor/tracks/rel_ok_20261226/receipt.json",
+                        },
+                    },
+                    heading="Released ok", plan_text="- [ ] Step 1\n",
+                    extra_files={"receipt.json": json.dumps(released) + "\n"},
+                )
+                _write_track(
+                    c2, "fail_ok_20261226",
+                    {
+                        "track_id": "fail_ok_20261226", "status": "in_progress",
+                        "created_at": "2026-12-26", "updated_at": "2026-12-26",
+                        "publication_profile": {
+                            "profile": "continuous-publication-v1", "enabled": True,
+                            "receipt_path": "conductor/tracks/fail_ok_20261226/receipt.json",
+                        },
+                    },
+                    heading="Failed ok", plan_text="- [ ] Step 1\n",
+                    extra_files={"receipt.json": json.dumps(failed) + "\n"},
+                )
+                ok2 = scv.audit_conductor(c2, use_tracks_md=False, repo_root=root2)
+                self.assertTrue(ok2.ok, ok2.findings)
+
 
 if __name__ == "__main__":
     unittest.main()

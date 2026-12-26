@@ -46,7 +46,7 @@ def _reject_nonfinite_json(token: str) -> object:
 
 
 def _load_strict_json_bounded(path: Path, max_bytes: int = 1_048_576) -> object:
-    """Load a regular unlinked JSON file without following symlinks or blocking on FIFOs."""
+    """Load a regular single-link JSON file without following symlinks or blocking on FIFOs."""
     target = Path(path).absolute()
     if any(part in ('.', '..') for part in target.parts):
         raise ValueError(f'publication_profile.receipt_path must not contain dot segments: {path}')
@@ -81,7 +81,7 @@ def _load_strict_json_bounded(path: Path, max_bytes: int = 1_048_576) -> object:
 
 
 def _validate_publication_receipt_payload(receipt: object) -> list[str]:
-    """Validate receipt invariants matching schemas/publication-review-receipt-v1.schema.json."""
+    """Validate core receipt invariants matching schemas/publication-review-receipt-v1.schema.json."""
     if not isinstance(receipt, dict):
         return ['publication_profile receipt must be a JSON object']
     errors: list[str] = []
@@ -92,14 +92,14 @@ def _validate_publication_receipt_payload(receipt: object) -> list[str]:
     if not isinstance(receipt_id, str) or not _PUB_ID_RE.fullmatch(receipt_id):
         errors.append('publication_profile receipt_id must be a valid identifier')
     state = receipt.get('state')
-    if state not in _PUB_RECEIPT_STATES:
+    if not isinstance(state, str) or state not in _PUB_RECEIPT_STATES:
         errors.append('publication_profile receipt state is unsupported')
     if receipt.get('scientific_acceptance_inferred') is not False:
         errors.append('publication_profile receipt scientific_acceptance_inferred must be false')
     ra = receipt.get('release_authorized')
     if type(ra) is not bool:
         errors.append('publication_profile receipt release_authorized must be a boolean')
-    elif state in _PUB_RECEIPT_STATES and (state in _PUB_RELEASE_STATES) != ra:
+    elif isinstance(state, str) and state in _PUB_RECEIPT_STATES and (state in _PUB_RELEASE_STATES) != ra:
         errors.append('publication_profile receipt release_authorized conflicts with state')
     checks = receipt.get('validation_checks')
     if not isinstance(checks, dict) or set(checks.keys()) != set(_PUB_CHECK_KEYS):
@@ -107,9 +107,9 @@ def _validate_publication_receipt_payload(receipt: object) -> list[str]:
     else:
         for key in _PUB_CHECK_KEYS:
             val = checks[key]
-            if val not in _PUB_CHECK_VALUES:
+            if not isinstance(val, str) or val not in _PUB_CHECK_VALUES:
                 errors.append(f'publication_profile receipt validation_checks.{key} is invalid')
-            elif state in _PUB_VALIDATED_STATES and val != 'pass':
+            elif isinstance(state, str) and state in _PUB_VALIDATED_STATES and val != 'pass':
                 errors.append(f'publication_profile receipt validation_checks.{key} must pass for state {state}')
     shadow = receipt.get('editorial_shadow')
     if shadow is not None and (not isinstance(shadow, dict) or shadow.get('approval_granted') is not False):
@@ -136,6 +136,8 @@ def _publication_profile_errors(root: Path, pub_cfg: object) -> list[str]:
         if (
             not isinstance(receipt_rel, str)
             or not receipt_rel
+            or receipt_rel != receipt_rel.strip()
+            or len(receipt_rel) > 1024
             or receipt_rel.startswith('/')
             or '\\' in receipt_rel
             or any(ord(ch) < 32 or ord(ch) == 127 for ch in receipt_rel)
@@ -153,12 +155,12 @@ def _publication_profile_errors(root: Path, pub_cfg: object) -> list[str]:
                         if cursor.is_symlink():
                             raise ValueError('publication_profile.receipt_path must not traverse symlinks')
                     resolved = checked_path(root, receipt_rel)
-                    if not resolved.is_file():
+                    if not os.path.lexists(resolved):
                         errors.append('publication_profile.receipt_path does not exist')
                     else:
                         receipt = _load_strict_json_bounded(resolved)
                         errors.extend(_validate_publication_receipt_payload(receipt))
-                except (OSError, ValueError, UnicodeDecodeError) as error:
+                except (OSError, ValueError, UnicodeDecodeError, RecursionError) as error:
                     errors.append(str(error))
     return errors
 
