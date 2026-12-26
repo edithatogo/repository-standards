@@ -11,7 +11,7 @@ from test_maintenance_adoption import tree
 def row(repo="edithatogo/paper", number=11):
     return {"id": number, "full_name": repo, "owner": {"id": inventory.OWNER_ID, "login": inventory.OWNER},
             "private": False, "fork": False, "archived": False, "disabled": False, "visibility": "public",
-            "default_branch": "main"}
+            "default_branch": "main", "has_pull_requests": True}
 
 
 def registry_entry():
@@ -89,6 +89,11 @@ class PublicTests(unittest.TestCase):
             record["status"] = "planned"
         with self.assertRaises(ValueError):
             receive(records)
+
+    def test_pr_disabled_or_ambiguous_is_inventory_only(self):
+        for flag in (False, 1, None):
+            self.assertEqual(inventory.eligibility(dict(row(), has_pull_requests=flag), registry_entry(),
+                                                   complete=True), "out_of_scope")
 
     def test_unregistered_is_not_authority(self):
         second = row("edithatogo/new", 12)

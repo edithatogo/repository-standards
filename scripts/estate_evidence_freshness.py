@@ -76,8 +76,9 @@ def markdown(result: dict[str, Any]) -> str:
         lines.append(f"Source run: [{result['source_run_id']}]({result['source_run_url']}).")
     else:
         lines.append('Source run URL is unavailable.')
+    scope = 'public owner scope' if result['discovery_source'] == 'public_owned' else 'credential-visible scope'
     lines += ['', f"Observed owned repositories: {result['counts']['observed_owned']}.",
-              'Inventory complete for the declared credential-visible scope: '
+              f'Inventory complete for the declared {scope}: '
               f"**{str(result['inventory_complete_for_declared_scope']).lower()}**.",
               'The unobservable owned total remains unknown.']
     if result['state'] == 'expired':

@@ -11,6 +11,7 @@
   "repositories": [
     {
       "repository": "edithatogo/.github",
+      "repository_id": 1292286862,
       "visibility": "public",
       "archetype": "docs-template",
       "default_branch": "main",
@@ -257,6 +258,7 @@
     },
     {
       "repository": "edithatogo/archive-govt-nz",
+      "repository_id": 1317899320,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -542,6 +544,7 @@
     },
     {
       "repository": "edithatogo/astro-polyglot",
+      "repository_id": 1238494844,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -644,6 +647,7 @@
     },
     {
       "repository": "edithatogo/authentext",
+      "repository_id": 1141055491,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -684,6 +688,7 @@
     },
     {
       "repository": "edithatogo/Budget_2026_MMH",
+      "repository_id": 1253011975,
       "visibility": "public",
       "archetype": "data-config",
       "default_branch": "main",
@@ -723,6 +728,7 @@
     },
     {
       "repository": "edithatogo/careops",
+      "repository_id": 1424087901,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -1006,6 +1012,7 @@
     },
     {
       "repository": "edithatogo/careops-sim",
+      "repository_id": 1402432778,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -1043,6 +1050,7 @@
     },
     {
       "repository": "edithatogo/CFTRDataTransfer",
+      "repository_id": 231307618,
       "visibility": "public",
       "archetype": "data-config",
       "default_branch": "master",
@@ -1126,6 +1134,7 @@
     },
     {
       "repository": "edithatogo/CiteLattice",
+      "repository_id": 1452546935,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -1163,6 +1172,7 @@
     },
     {
       "repository": "edithatogo/citeweft",
+      "repository_id": 1298259584,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -1387,6 +1397,7 @@
     },
     {
       "repository": "edithatogo/closer-to-whom",
+      "repository_id": 1298205109,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -1665,6 +1676,7 @@
     },
     {
       "repository": "edithatogo/dapane",
+      "repository_id": 1449950543,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -1791,6 +1803,7 @@
     },
     {
       "repository": "edithatogo/dnz",
+      "repository_id": 1269923998,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -1831,6 +1844,7 @@
     },
     {
       "repository": "edithatogo/ecosystem-docs",
+      "repository_id": 1241229407,
       "visibility": "public",
       "archetype": "docs-template",
       "default_branch": "main",
@@ -1870,6 +1884,7 @@
     },
     {
       "repository": "edithatogo/edithatogo.r-universe.dev",
+      "repository_id": 1234506380,
       "visibility": "public",
       "archetype": "data-config",
       "default_branch": "main",
@@ -1909,6 +1924,7 @@
     },
     {
       "repository": "edithatogo/ee_trd",
+      "repository_id": 1091637801,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -1988,6 +2004,7 @@
     },
     {
       "repository": "edithatogo/fe-reader",
+      "repository_id": 1249254506,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -2072,6 +2089,7 @@
     },
     {
       "repository": "edithatogo/foi-o",
+      "repository_id": 1286665787,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -2191,6 +2209,7 @@
     },
     {
       "repository": "edithatogo/foi-process",
+      "repository_id": 1300220743,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -2231,6 +2250,7 @@
     },
     {
       "repository": "edithatogo/fyi-archive",
+      "repository_id": 1281404103,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -2272,6 +2292,7 @@
     },
     {
       "repository": "edithatogo/fyi-cli",
+      "repository_id": 1176910266,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "master",
@@ -2356,6 +2377,7 @@
     },
     {
       "repository": "edithatogo/ginsim",
+      "repository_id": 1173373519,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -2414,6 +2436,7 @@
     },
     {
       "repository": "edithatogo/global-family-justice-data",
+      "repository_id": 1313678863,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -2507,6 +2530,7 @@
     },
     {
       "repository": "edithatogo/global-medicines-atlas",
+      "repository_id": 1315059642,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -2597,6 +2621,7 @@
     },
     {
       "repository": "edithatogo/gtpcnz",
+      "repository_id": 1235988125,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -2712,6 +2737,7 @@
     },
     {
       "repository": "edithatogo/healthpoint-rs",
+      "repository_id": 1284179086,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -2752,6 +2778,7 @@
     },
     {
       "repository": "edithatogo/hermes-gemma-lab",
+      "repository_id": 1240259946,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -2781,8 +2808,8 @@
       "quality_issue": "https://github.com/edithatogo/hermes-gemma-lab/issues/2",
       "policy_version": 1,
       "profile": "documentation",
-      "support_status": "active",
-      "maintenance_tier": "review_required",
+      "support_status": "unsupported",
+      "maintenance_tier": "historical",
       "release_maturity": "review_required",
       "canonical_status": "review_required",
       "supply_chain_profile": "none",
@@ -2792,6 +2819,7 @@
     },
     {
       "repository": "edithatogo/hermes-lfm2-lab",
+      "repository_id": 1241166717,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -2821,8 +2849,8 @@
       "quality_issue": "https://github.com/edithatogo/hermes-lfm2-lab/issues/2",
       "policy_version": 1,
       "profile": "documentation",
-      "support_status": "active",
-      "maintenance_tier": "review_required",
+      "support_status": "unsupported",
+      "maintenance_tier": "historical",
       "release_maturity": "review_required",
       "canonical_status": "review_required",
       "supply_chain_profile": "none",
@@ -2832,6 +2860,7 @@
     },
     {
       "repository": "edithatogo/hermes-ollama-pack",
+      "repository_id": 1240259969,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -2861,8 +2890,8 @@
       "quality_issue": "https://github.com/edithatogo/hermes-ollama-pack/issues/2",
       "policy_version": 1,
       "profile": "documentation",
-      "support_status": "active",
-      "maintenance_tier": "review_required",
+      "support_status": "unsupported",
+      "maintenance_tier": "historical",
       "release_maturity": "review_required",
       "canonical_status": "review_required",
       "supply_chain_profile": "none",
@@ -2872,6 +2901,7 @@
     },
     {
       "repository": "edithatogo/hermes-training",
+      "repository_id": 1241213290,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -2901,8 +2931,8 @@
       "quality_issue": "https://github.com/edithatogo/hermes-training/issues/3",
       "policy_version": 1,
       "profile": "generic-software",
-      "support_status": "active",
-      "maintenance_tier": "review_required",
+      "support_status": "unsupported",
+      "maintenance_tier": "historical",
       "release_maturity": "review_required",
       "canonical_status": "review_required",
       "supply_chain_profile": "baseline",
@@ -2912,6 +2942,7 @@
     },
     {
       "repository": "edithatogo/homebrew-mchs",
+      "repository_id": 1248185068,
       "visibility": "public",
       "archetype": "docs-template",
       "default_branch": "main",
@@ -2951,6 +2982,7 @@
     },
     {
       "repository": "edithatogo/homebrew-osf",
+      "repository_id": 1298304254,
       "visibility": "public",
       "archetype": "docs-template",
       "default_branch": "main",
@@ -3035,6 +3067,7 @@
     },
     {
       "repository": "edithatogo/Iatonoesis",
+      "repository_id": 1472953832,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -3075,6 +3108,7 @@
     },
     {
       "repository": "edithatogo/innovate",
+      "repository_id": 1013131094,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -3121,6 +3155,7 @@
     },
     {
       "repository": "edithatogo/kairos",
+      "repository_id": 1229600990,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -3256,6 +3291,7 @@
     },
     {
       "repository": "edithatogo/legislation",
+      "repository_id": 1176433528,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -3306,6 +3342,7 @@
     },
     {
       "repository": "edithatogo/lifecourse",
+      "repository_id": 1005282900,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -3352,6 +3389,7 @@
     },
     {
       "repository": "edithatogo/linear-history",
+      "repository_id": 1158384560,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "master",
@@ -3436,6 +3474,7 @@
     },
     {
       "repository": "edithatogo/mars",
+      "repository_id": 1015679105,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -3554,6 +3593,7 @@
     },
     {
       "repository": "edithatogo/mchs-swift",
+      "repository_id": 1248191061,
       "visibility": "public",
       "archetype": "data-config",
       "default_branch": "main",
@@ -3637,6 +3677,7 @@
     },
     {
       "repository": "edithatogo/michelin-nz",
+      "repository_id": 1284960097,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -3714,6 +3755,7 @@
     },
     {
       "repository": "edithatogo/microcosting_healthworkforce",
+      "repository_id": 1030289654,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -3814,6 +3856,7 @@
     },
     {
       "repository": "edithatogo/models_lang",
+      "repository_id": 1255096671,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -3898,6 +3941,7 @@
     },
     {
       "repository": "edithatogo/NationalWeightedActivityUnitWrapper.jl",
+      "repository_id": 1249326557,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -3944,6 +3988,7 @@
     },
     {
       "repository": "edithatogo/new-drug-reimbursement-game",
+      "repository_id": 1313656953,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -4059,6 +4104,7 @@
     },
     {
       "repository": "edithatogo/nhra_game",
+      "repository_id": 1120533800,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -4140,6 +4186,7 @@
     },
     {
       "repository": "edithatogo/nlp-policy-nz",
+      "repository_id": 1264137063,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "master",
@@ -4180,6 +4227,7 @@
     },
     {
       "repository": "edithatogo/notion-skill",
+      "repository_id": 1164823385,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -4264,6 +4312,7 @@
     },
     {
       "repository": "edithatogo/NwauCore.jl",
+      "repository_id": 1248193941,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -4341,6 +4390,7 @@
     },
     {
       "repository": "edithatogo/nztaxmicrosim",
+      "repository_id": 1012114147,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -4491,6 +4541,7 @@
     },
     {
       "repository": "edithatogo/oncoreg-nlp",
+      "repository_id": 1483159958,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -4542,6 +4593,7 @@
     },
     {
       "repository": "edithatogo/open_social_data",
+      "repository_id": 1015702929,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -4621,6 +4673,7 @@
     },
     {
       "repository": "edithatogo/osf-cli-go",
+      "repository_id": 1227283442,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "master",
@@ -4705,6 +4758,7 @@
     },
     {
       "repository": "edithatogo/paignia",
+      "repository_id": 1449778252,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -4874,7 +4928,8 @@
     },
     {
       "repository": "edithatogo/populate",
-      "visibility": "private",
+      "repository_id": 1014075028,
+      "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
       "sole_developer": true,
@@ -4887,7 +4942,7 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified",
+        "current": "public_unverified",
         "warranted": true,
         "target": "active_oidc_upload_with_real_coverage",
         "visibility_observation": {
@@ -4898,11 +4953,11 @@
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         },
         "applicability": "executable",
-        "applicability_observed_on": "2026-12-17",
-        "applicability_evidence": "Private operator source/tree audit retained separately; public aggregate in codecov-rollout-readiness.json.",
-        "applicability_reason": "Privately reviewed source establishes implemented executable behavior; tests and provider ingestion remain unqualified.",
+        "applicability_observed_on": "2026-12-26",
+        "applicability_evidence": "Public default branch at 88024d1269 includes pyproject.toml and .github/workflows/ci.yml.",
+        "applicability_reason": "Executable Python project. Coverage ingestion remains unqualified.",
         "receiving_main_qualified": false,
-        "qualification_result": "private_source_applicable_provider_unqualified"
+        "qualification_result": "public_source_applicable_provider_unqualified"
       },
       "quality_issue": "https://github.com/edithatogo/populate/issues/8",
       "policy_version": 1,
@@ -5006,6 +5061,7 @@
     },
     {
       "repository": "edithatogo/process-mappings",
+      "repository_id": 1303514324,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -5254,6 +5310,7 @@
     },
     {
       "repository": "edithatogo/rac-conformance",
+      "repository_id": 1290905455,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -5345,6 +5402,7 @@
     },
     {
       "repository": "edithatogo/rareburden-commons",
+      "repository_id": 1313724616,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -5431,6 +5489,7 @@
     },
     {
       "repository": "edithatogo/rcagent",
+      "repository_id": 1166536914,
       "visibility": "public",
       "archetype": "docs-template",
       "default_branch": "master",
@@ -5547,6 +5606,7 @@
     },
     {
       "repository": "edithatogo/reimbursement-atlas",
+      "repository_id": 1290007453,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -5587,6 +5647,7 @@
     },
     {
       "repository": "edithatogo/renovate-config",
+      "repository_id": 1279996248,
       "visibility": "public",
       "archetype": "data-config",
       "default_branch": "main",
@@ -5625,7 +5686,47 @@
       "exceptions": []
     },
     {
+      "repository": "edithatogo/glkvm-8021x",
+      "repository_id": 1509334985,
+      "visibility": "public",
+      "archetype": "software",
+      "default_branch": "main",
+      "sole_developer": true,
+      "mandatory_human_approvals": 0,
+      "policy_version": 1,
+      "profile": "generic-software",
+      "support_status": "active",
+      "maintenance_tier": "best_effort",
+      "release_maturity": "review_required",
+      "canonical_status": "review_required",
+      "supply_chain_profile": "baseline",
+      "verification_receipt": "required",
+      "classification_assessment": "docs/public-maintenance-scope.md",
+      "exceptions": [],
+      "managed_files": "detect_and_issue"
+    },
+    {
+      "repository": "edithatogo/maintenance-enforcement-canary",
+      "repository_id": 1502976039,
+      "visibility": "public",
+      "archetype": "docs-template",
+      "default_branch": "main",
+      "sole_developer": true,
+      "mandatory_human_approvals": 0,
+      "policy_version": 1,
+      "profile": "repository-infrastructure",
+      "support_status": "limited",
+      "maintenance_tier": "best_effort",
+      "release_maturity": "not_applicable",
+      "canonical_status": "review_required",
+      "supply_chain_profile": "none",
+      "verification_receipt": "profile_specific",
+      "classification_assessment": "docs/public-maintenance-scope.md",
+      "exceptions": []
+    },
+    {
       "repository": "edithatogo/repository-standards",
+      "repository_id": 1318044577,
       "visibility": "public",
       "archetype": "docs-template",
       "default_branch": "main",
@@ -5687,6 +5788,7 @@
     },
     {
       "repository": "edithatogo/research-skills",
+      "repository_id": 1164800642,
       "visibility": "public",
       "archetype": "docs-template",
       "default_branch": "main",
@@ -5770,6 +5872,7 @@
     },
     {
       "repository": "edithatogo/riopa-infrastructure",
+      "repository_id": 1313658257,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -6871,6 +6974,7 @@
     },
     {
       "repository": "edithatogo/scimapping",
+      "repository_id": 1015175488,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -6917,6 +7021,7 @@
     },
     {
       "repository": "edithatogo/scoop-osf",
+      "repository_id": 1298316664,
       "visibility": "public",
       "archetype": "data-config",
       "default_branch": "main",
@@ -6956,6 +7061,7 @@
     },
     {
       "repository": "edithatogo/searchright",
+      "repository_id": 1331063740,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -7330,6 +7436,7 @@
     },
     {
       "repository": "edithatogo/sourceright",
+      "repository_id": 1232955414,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -7376,6 +7483,7 @@
     },
     {
       "repository": "edithatogo/standards_check",
+      "repository_id": 1035038746,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -7417,6 +7525,7 @@
     },
     {
       "repository": "edithatogo/substack-cli-ts",
+      "repository_id": 1227269613,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "master",
@@ -7457,6 +7566,7 @@
     },
     {
       "repository": "edithatogo/Syspop",
+      "repository_id": 1012119182,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",
@@ -8128,6 +8238,7 @@
     },
     {
       "repository": "edithatogo/tobac",
+      "repository_id": 1431741120,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -8806,6 +8917,7 @@
     },
     {
       "repository": "edithatogo/unisa-tbi",
+      "repository_id": 270257101,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "master",
@@ -8846,6 +8958,7 @@
     },
     {
       "repository": "edithatogo/UOGTO",
+      "repository_id": 1276079952,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -9112,6 +9225,7 @@
     },
     {
       "repository": "edithatogo/voiage",
+      "repository_id": 1012862812,
       "fair_software": {
         "enabled": true,
         "assessment_status": "provisional",
@@ -9158,6 +9272,7 @@
     },
     {
       "repository": "edithatogo/vop_poc_nz",
+      "repository_id": 1105132655,
       "visibility": "public",
       "archetype": "software",
       "default_branch": "main",

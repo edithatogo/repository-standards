@@ -72,7 +72,8 @@ class RegistryPublicationTests(unittest.TestCase):
         e.validate_snapshot(snapshot, NOW)
         e.validate_public(report, NOW, require_complete=True)
         text = json.dumps(report) + e.markdown(report)
-        self.assertIn('Eligible active non-fork', text)
+        self.assertIn('Active non-fork (historical inventory scope)', text)
+        self.assertIn('PR-disabled repositories', text)
         for marker in ('owner/', 'private-eligible-marker', 'private-fork-marker',
                        'private-archive-marker', 'private-disabled-marker'):
             self.assertNotIn(marker, text)

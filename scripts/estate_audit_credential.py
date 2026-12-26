@@ -9,6 +9,7 @@ when collection or scope validation fails. This module has no repository writer.
 from __future__ import annotations
 
 import base64
+import hashlib
 import http.client
 import json
 import os
@@ -18,7 +19,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -33,13 +34,27 @@ SECURITY_PERMISSIONS = {
 }
 APP_PERMISSIONS = READ_PERMISSIONS | SECURITY_PERMISSIONS
 SENSITIVE_ENV = ('ESTATE_AUDIT_TOKEN', 'ESTATE_AUDIT_APP_PRIVATE_KEY',
-                 'ESTATE_AUDIT_REPOSITORY_IDS', 'GH_TOKEN', 'GITHUB_TOKEN')
+                 'ESTATE_AUDIT_REPOSITORY_IDS', 'GH_TOKEN', 'GITHUB_TOKEN', 'ESTATE_PUBLIC_SELECTION_SHA256')
 MAX_RESPONSE = 8 * 1024 * 1024
 MIN_RSA_BITS = 2048
 
 
 class CredentialError(ValueError):
     """Fixed reason code suitable for public output; never a remote message."""
+
+
+class AppHTTPError(CredentialError):
+    """Only the operation and numeric status may leave the transport."""
+
+    def __init__(self, method: str, path: str, status: int):
+        if method == 'POST':
+            stage = 'token_issue'
+        elif method == 'DELETE':
+            stage = 'token_revoke'
+        else:
+            stage = 'app_identity' if path == '/app' else 'installation'
+        code = status if type(status) is int and 100 <= status <= 599 else 0
+        super().__init__(f'audit_app_http_failure_{stage}_{code}')
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -87,7 +102,7 @@ class AppAPI:
         try:
             with self.opener.open(request, timeout=25) as response:
                 if response.status != expected:
-                    raise CredentialError('audit_app_http_failure')
+                    raise AppHTTPError(method, path, response.status)
                 raw = response.read(MAX_RESPONSE + 1)
                 if len(raw) > MAX_RESPONSE:
                     raise CredentialError('audit_app_response_too_large')
@@ -98,7 +113,7 @@ class AppAPI:
                 return value
         except urllib.error.HTTPError as error:
             error.close()
-            raise CredentialError('audit_app_http_failure') from None
+            raise AppHTTPError(method, path, error.code) from None
         except (OSError, urllib.error.URLError, http.client.HTTPException):
             raise CredentialError('audit_app_transport_unavailable') from None
         except (json.JSONDecodeError, UnicodeError, RecursionError):
@@ -280,9 +295,12 @@ def verify_token(reply: dict[str, Any], scope: AppScope, now: datetime,
         raise CredentialError('audit_app_token_expiry_invalid')
 
 
-def _collect(token: str, command: list[str], token_name: str, timeout: int) -> int:
+def _collect(token: str, command: list[str], token_name: str, timeout: int,
+             selection_digest: str | None = None) -> int:
     child_env = {key: value for key, value in os.environ.items() if key not in SENSITIVE_ENV}
     child_env[token_name] = token
+    if selection_digest is not None:
+        child_env['ESTATE_PUBLIC_SELECTION_SHA256'] = selection_digest
     try:
         result = subprocess.run(command, env=child_env, timeout=timeout, check=False)
         return result.returncode
@@ -292,10 +310,10 @@ def _collect(token: str, command: list[str], token_name: str, timeout: int) -> i
         raise CredentialError('audit_collection_unavailable') from None
 
 
-def collect(token: str, argv: list[str], owner: str) -> int:
+def collect(token: str, argv: list[str], owner: str, *, selection_digest: str | None = None) -> int:
     return _collect(token, [sys.executable, '-I',
                     str(Path(__file__).with_name('estate_evidence.py')), *argv, '--owner', owner],
-                    'ESTATE_AUDIT_TOKEN', 2400)
+                    'ESTATE_AUDIT_TOKEN', 2400, selection_digest)
 
 
 def observe_security(token: str, repository: str) -> int:
@@ -303,6 +321,27 @@ def observe_security(token: str, repository: str) -> int:
     return _collect(token, [sys.executable, '-E', '-s', '-B',
                     str(Path(__file__).resolve().with_name('security_alerts.py')),
                     'observe', '--repository', repository], 'GH_TOKEN', 480)
+
+
+def public_subset(scope: AppScope) -> AppScope:
+    """Narrow the operator allowlist before minting. Public metadata cannot add a grant."""
+    # The wrapper runs under -I. Admit only this trusted checkout's collector.
+    original_path = sys.path[:]
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        import estate_evidence as evidence
+        public = evidence.discover(evidence.API('', max_requests=40, follow_renames=False), scope.owner, public_owner_only=True)
+    except (OSError, ValueError, ImportError, LookupError, TypeError):
+        raise CredentialError('audit_public_scope_unavailable') from None
+    finally:
+        sys.path[:] = original_path
+    if not public['complete']:
+        raise CredentialError('audit_public_scope_unavailable')
+    visible = {row['id'] for row in public['repositories']}
+    selected = tuple(identifier for identifier in scope.repository_ids if identifier in visible)
+    if not selected:
+        raise CredentialError('audit_no_authorized_public_repositories')
+    return replace(scope, repository_ids=selected)
 
 
 def run(argv: list[str], env: dict[str, str], *, api=None, signer=None,
@@ -334,6 +373,9 @@ def run(argv: list[str], env: dict[str, str], *, api=None, signer=None,
     if mode != 'app':
         raise CredentialError('audit_credential_mode_invalid')
     scope = AppScope.parse(env, secrets, security=security)
+    public = '--public-owner-only' in argv
+    if public:
+        scope = public_subset(scope)
     now = now or datetime.now(UTC)
     api = api or AppAPI()
     jwt = (signer or sign_jwt)(scope, now)
@@ -347,12 +389,20 @@ def run(argv: list[str], env: dict[str, str], *, api=None, signer=None,
     token = reply['token']
     try:
         verify_token(reply, scope, now, permissions)
+        if public:
+            if any(row.get('private') is not False for row in reply['repositories']):
+                raise CredentialError('audit_app_token_visibility_mismatch')
+            selection = json.dumps(sorted(scope.repository_ids), separators=(',', ':')).encode('ascii')
+            return collector(token, [*argv, '--selected-installation'], scope.owner,
+                             selection_digest=hashlib.sha256(selection).hexdigest())
         if security:
             return collector(token, env['GITHUB_REPOSITORY'])
         return collector(token, argv, scope.owner)
     finally:
         try:
             api.request('DELETE', '/installation/token', token, 204)
+        except AppHTTPError:
+            raise
         except CredentialError:
             raise CredentialError('audit_app_revocation_failed') from None
 
