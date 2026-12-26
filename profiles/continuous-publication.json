@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "profile_id": "continuous-publication-v1",
+  "status": "central_source_implemented_pending_reception",
+  "authority": {
+    "write_authorized": false,
+    "release_authorized": false,
+    "scientific_acceptance_inferred": false,
+    "automatic_research_rerun": false,
+    "paid_compute_permitted": false
+  },
+  "ownership": {
+    "evidence_projection": {
+      "owner": "frontier_04_verification_harness_20261113",
+      "reused_components": [
+        "schemas/research-evidence-run.schema.json",
+        "scripts/research_evidence.py",
+        "conductor/tracks/*/metadata.json",
+        "scripts/work_packages.py"
+      ]
+    },
+    "builders": {
+      "owner": "template_consolidation_20261212",
+      "reused_components": [
+        "templates/docs/",
+        "templates/typst/",
+        "templates/latex/",
+        "publishing/arxiv/",
+        "publishing/arxiv-latex/",
+        "publishing/project-pages/"
+      ]
+    },
+    "release_receipts": {
+      "owner": "frontier_05_release_supplychain_20261113",
+      "reused_components": [
+        "scripts/verify_typesetting_receipt.py",
+        "scripts/verify_latex_receipt.py",
+        "scripts/release_supply_chain.py",
+        "schemas/publication-review-receipt-v1.schema.json"
+      ]
+    },
+    "estate_coverage": {
+      "owner": "continuous_publication_20261226",
+      "reused_components": [
+        "scripts/continuous_publication.py",
+        "schemas/publication-projection-v1.schema.json",
+        "conductor/tracks/continuous_publication_20261226/"
+      ]
+    }
+  },
+  "renderers": {
+    "astro_polyglot": {
+      "role": "preserve_existing_developer_docs_and_multilingual_sites",
+      "default_for": [
+        "software_docs",
+        "api_reference",
+        "multilingual_site"
+      ],
+      "status": "preserved_supported"
+    },
+    "typst": {
+      "role": "preferred_academic_typesetting_candidate",
+      "default_for": [
+        "academic_report",
+        "protocol",
+        "manuscript",
+        "poster",
+        "presentation"
+      ],
+      "native_html_status": "optional_unqualified",
+      "status": "preferred_where_permitted"
+    },
+    "latex": {
+      "role": "retained_submission_format_where_required",
+      "default_for": [
+        "journal_latex",
+        "arxiv_submission"
+      ],
+      "status": "preserved_supported"
+    },
+    "quarto": {
+      "role": "retained_submission_format_where_required",
+      "default_for": [
+        "legacy_quarto_report"
+      ],
+      "status": "preserved_supported"
+    },
+    "docx": {
+      "role": "retained_submission_format_where_required",
+      "default_for": [
+        "institutional_word_submission"
+      ],
+      "status": "preserved_supported"
+    }
+  },
+  "editorial_assistance": {
+    "default_enabled": false,
+    "mode": "shadow_only",
+    "contract_reference": "docs/local-ai-pr-review-standard.md",
+    "prohibited_authorities": [
+      "tool_execution",
+      "network_access",
+      "shell_execution",
+      "repository_write",
+      "claim_creation",
+      "numeric_mutation",
+      "self_approval",
+      "release_authorization"
+    ]
+  },
+  "schemas": {
+    "projection": "schemas/publication-projection-v1.schema.json",
+    "review_receipt": "schemas/publication-review-receipt-v1.schema.json"
+  },
+  "validation_gates": [
+    "citations",
+    "numeric_parity",
+    "figure_provenance",
+    "layout",
+    "accessibility",
+    "audience_rights"
+  ],
+  "lifecycle_states": [
+    "discovered",
+    "held",
+    "eligible",
+    "planned",
+    "rendered",
+    "validated",
+    "reviewed",
+    "release_authorized",
+    "released",
+    "failed"
+  ]
+}

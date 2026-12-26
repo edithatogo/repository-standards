@@ -143,3 +143,25 @@ provider and artifact identities. No runtime repair is supported by this
 observation; no retry, workflow activation or broader permission was applied.
 All four implementation, hosted-canary, estate and certification flags in
 track metadata remain false. The earlier receipts retain their original scope.
+
+## 26 December — central D1, D2, and D4 scorecard and drift-canary helpers
+
+- [x] Central source and synthetic unit tests added in
+  [scripts/assurance_metrics.py](../../../scripts/assurance_metrics.py),
+  [tests/test_assurance_metrics.py](../../../tests/test_assurance_metrics.py),
+  and [docs/assurance-scorecards.md](../../../docs/assurance-scorecards.md),
+  preserving `summarize()` unchanged: `METRIC_DICTIONARY` (Deliverable 1),
+  `evaluate_risk_weighted_scorecard` enforcing the five non-bypassable hard
+  blockers even at `trend_score=100` (Deliverable 2), and
+  `evaluate_adversarial_drift_canaries` covering `invalid_exception`,
+  `expired_pin`, `failed_scheduled_check`, and `false_green_snapshot`
+  (Deliverable 4). Verified locally on Python 3.15.1 (11 tests passed in
+  `tests/test_assurance_metrics.py`).
+- [ ] Complete hosted PR full-suite receiving, persistent off-host placement,
+  independent rollback anchor, scheduled recurrence/backfill reconciliation,
+  live Deliverable 3/5 retention and quarterly review, and real outcome labels.
+
+All four readiness flags (`implementation_complete`, `hosted_canary_verified`,
+`estate_rollout_verified`, `frontier_certified`) remain `false`; offline
+scorecard eligibility does not issue certification, provenance verification, or
+write authority.

@@ -1,0 +1,481 @@
+{
+  "applicable_total": 54,
+  "buckets": {
+    "held_or_unknown": [],
+    "hybrid": [
+      {
+        "name": "lifecourse",
+        "preferred_renderer": "astro_polyglot+typst",
+        "reason": "pages_or_docs_plus_research_or_typesetting_signals"
+      },
+      {
+        "name": "mchs-swift",
+        "preferred_renderer": "astro_polyglot+typst",
+        "reason": "pages_or_docs_plus_research_or_typesetting_signals"
+      },
+      {
+        "name": "nhra_game",
+        "preferred_renderer": "astro_polyglot+typst",
+        "reason": "pages_or_docs_plus_research_or_typesetting_signals"
+      },
+      {
+        "name": "nztaxmicrosim",
+        "preferred_renderer": "astro_polyglot+typst",
+        "reason": "pages_or_docs_plus_research_or_typesetting_signals"
+      },
+      {
+        "name": "research-skills",
+        "preferred_renderer": "astro_polyglot+typst",
+        "reason": "pages_or_docs_plus_research_or_typesetting_signals"
+      },
+      {
+        "name": "scholarly-publishing-agents",
+        "preferred_renderer": "astro_polyglot+typst",
+        "reason": "pages_or_docs_plus_research_or_typesetting_signals"
+      },
+      {
+        "name": "sourceright",
+        "preferred_renderer": "astro_polyglot+typst",
+        "reason": "pages_or_docs_plus_research_or_typesetting_signals"
+      },
+      {
+        "name": "voiage",
+        "preferred_renderer": "astro_polyglot+typst",
+        "reason": "pages_or_docs_plus_research_or_typesetting_signals"
+      }
+    ],
+    "not_applicable": [
+      {
+        "name": "aegisworkbench",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "align",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "archive-govt-nz",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "atlas-health-policy-anz",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "authentext",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "authentext-distribution",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "CallTrack",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "careops",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "careops-sim",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "CiteLattice",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "citeweft",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "dioryx",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "dnz",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "ee_trd",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "foi-o",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "fyi-archive",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "glkvm-8021x",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "global-family-justice-data",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "global-medicines-atlas",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "healthpoint-rs",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "Iatonoesis",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "linear-history",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "mailweft",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "maintenance-enforcement-canary",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "michelin-nz",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "microcosting_healthworkforce",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "nlp-policy-nz",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "notion-skill",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "oncoreg-nlp",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "open_social_data",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "osf-cli-go",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "populate",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "rareburden-commons",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "rcagent",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "searchright",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      },
+      {
+        "name": "unisa-tbi",
+        "preferred_renderer": "none",
+        "reason": "software_or_tooling_without_publication_profile_signals"
+      }
+    ],
+    "research_publication": [
+      {
+        "name": "digitalequity",
+        "preferred_renderer": "typst",
+        "reason": "research_or_typesetting_signals"
+      },
+      {
+        "name": "ginsim",
+        "preferred_renderer": "typst",
+        "reason": "research_or_typesetting_signals"
+      },
+      {
+        "name": "medical-council-appointments-evidence",
+        "preferred_renderer": "typst",
+        "reason": "research_or_typesetting_signals"
+      },
+      {
+        "name": "neocam-code",
+        "preferred_renderer": "typst",
+        "reason": "research_or_typesetting_signals"
+      },
+      {
+        "name": "new-drug-reimbursement-game",
+        "preferred_renderer": "typst",
+        "reason": "research_or_typesetting_signals"
+      },
+      {
+        "name": "pelican-bench",
+        "preferred_renderer": "typst",
+        "reason": "research_or_typesetting_signals"
+      },
+      {
+        "name": "rare-venomics",
+        "preferred_renderer": "typst",
+        "reason": "research_or_typesetting_signals"
+      },
+      {
+        "name": "riopa-infrastructure",
+        "preferred_renderer": "typst",
+        "reason": "research_or_typesetting_signals"
+      },
+      {
+        "name": "scimapping",
+        "preferred_renderer": "typst",
+        "reason": "research_or_typesetting_signals"
+      },
+      {
+        "name": "tobac",
+        "preferred_renderer": "typst",
+        "reason": "research_or_typesetting_signals"
+      },
+      {
+        "name": "tutorial-health-gt-archives",
+        "preferred_renderer": "typst",
+        "reason": "research_or_typesetting_signals"
+      },
+      {
+        "name": "unimelb-thesis-template-typst",
+        "preferred_renderer": "typst",
+        "reason": "academic_publication_or_thesis_template"
+      }
+    ],
+    "software_docs": [
+      {
+        "name": ".github",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "central_standards_or_code_template_docs"
+      },
+      {
+        "name": "astro-polyglot",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "Budget_2026_MMH",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "CFTRDataTransfer",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "closer-to-whom",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "dapane",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "ecosystem-docs",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "edithatogo.r-universe.dev",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "fe-reader",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "foi-process",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "fyi-cli",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "gtpcnz",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "homebrew-mchs",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "homebrew-osf",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "innovate",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "kairos",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "legislation",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "mars",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "models_lang",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "NationalWeightedActivityUnitWrapper.jl",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "nsw-organ-donation-sources",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "NwauCore.jl",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "paignia",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "process-mappings",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "rac-conformance",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "reimbursement-atlas",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "renovate-config",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "repository-standards",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "central_standards_or_code_template_docs"
+      },
+      {
+        "name": "scoop-osf",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "standards_check",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "substack-cli-ts",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "Syspop",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "UOGTO",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      },
+      {
+        "name": "vop_poc_nz",
+        "preferred_renderer": "astro_polyglot",
+        "reason": "pages_or_documentation_signals"
+      }
+    ]
+  },
+  "consumer_rollout_verified": false,
+  "counts": {
+    "held_or_unknown": 0,
+    "hybrid": 8,
+    "not_applicable": 36,
+    "research_publication": 12,
+    "software_docs": 34
+  },
+  "excluded_counts": null,
+  "generated_at": "2026-12-26T10:30:00Z",
+  "portfolio_acceptance_open": true,
+  "receipts_evaluated": false,
+  "redacted_non_public_count": 0,
+  "schema_version": 1,
+  "scope": "active_public_nonfork_nonarchived",
+  "source": "github_rest_api_active_public_nonfork_nonarchived",
+  "total_observed": 90
+}
