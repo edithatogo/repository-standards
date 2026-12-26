@@ -789,7 +789,6 @@ def qualify_inert_fixtures(
 
     reasons: list[str] = list(validation["hold_reasons"])
     projection_commits = {s["commit_sha"] for s in projection["sources"]}
-    projection_digests = {s["artifact_sha256"] for s in projection["sources"]}
     audience = projection["audience"]
 
     # 1. Citations parity across Typst, Astro Markdown, and table bibliography refs.
