@@ -17,6 +17,10 @@
   - *Evidence:* `scripts/continuous_publication.py:plan_publication_build` and `tests/test_continuous_publication.py` on Python 3.15.1 (including cache-byte verification, global hold propagation, and full fingerprint inputs).
 
 ## Phase 3: Renderers and validation
+- [~] Restore [the shared Typst check](https://github.com/edithatogo/repository-standards/actions/runs/51937335792)
+  for the synthetic brief. The pinned formatter found one missing trailing
+  comma. Include Typst files outside the starter tree in the PR filter because
+  the formatter checks the whole checkout. Verify the receiving build separately.
 - [~] Qualify existing pinned Typst and Astro Polyglot adapters on inert fixtures;
   preserve existing manuscript and journal-specific formats.
   - *Evidence:* `tests/fixtures/continuous-publication/` and `qualify_inert_fixtures` validate inert Typst and Astro Polyglot source fixtures offline while keeping legacy LaTeX/Quarto/Word supported and native Typst HTML optional/unqualified; native Typst/Astro compiler invocation remains pending.

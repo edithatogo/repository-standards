@@ -136,6 +136,7 @@ class CITriggerHygieneTests(unittest.TestCase):
         self.assertTrue(paths)
         for required_path in (
             "templates/**",
+            "**.typ",  # The shared Typst job runs typstyle --check . across the checkout.
             "profiles/**",
             "scripts/create_project.py",
             "scripts/conductor_runtime.py",
