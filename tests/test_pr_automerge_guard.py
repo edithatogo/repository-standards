@@ -303,6 +303,17 @@ def single(pr, **settings):
     return {"repository": make_repo_payload(pullRequest=pr, **settings)}
 
 
+def passing_checks(pr):
+    checks = {"state": "SUCCESS", "contexts": {
+        "pageInfo": {"hasNextPage": False}, "totalCount": 1,
+        "nodes": [{"__typename": "StatusContext", "isRequired": True, "state": "SUCCESS"}],
+    }}
+    return {"node": {
+        "id": pr["id"], "headRefOid": pr["headRefOid"],
+        "commits": {"nodes": [{"commit": {"oid": pr["headRefOid"], "statusCheckRollup": checks}}]},
+    }}
+
+
 class AutoMergeExecutionTests(unittest.TestCase):
     def test_apply_refreshes_bindings_and_gates_before_mutating(self):
         for state in ("CLEAN", "BLOCKED"):
@@ -371,151 +382,52 @@ class AutoMergeExecutionTests(unittest.TestCase):
     def test_estate_query_supplies_shared_guard_inputs(self):
         import estate_pr_automerge as estate
 
-        pr = make_pr(mergeable="MERGEABLE")
-        with patch.object(estate, "gql", return_value={"repository": make_repo_payload([pr])}) as gql, \
-                patch.object(estate, "gh_request") as http, patch("builtins.print") as output:
-            estate.process_repo("unused", OWNER, {"name": "repository-standards", "allow_auto_merge": True},
-                                False, {"prs_checked": 0})
-        output.assert_called_once()
-        http.assert_not_called()
-        for query in (gql.call_args.args[1], guard.SINGLE_PR_QUERY, guard.OPEN_PRS_QUERY):
+        for query in (estate.PUBLIC_PRS, estate.REFRESH, guard.SINGLE_PR_QUERY, guard.OPEN_PRS_QUERY):
+            self.assertIn(guard.PR_FIELDS, query)
             for ref in ("baseRef", "headRef"):
                 self.assertIn(ref + " { name prefix target { oid } }", query)
                 self.assertIn(ref + "Oid", query)
                 self.assertIn(ref + "Name", query)
-        self.assertIn("expectedHeadOid: $expectedHeadOid", guard.ENABLE_AUTOMERGE_MUTATION)
+        for query in (estate.REFRESH, guard.REQUIRED_CHECKS_QUERY):
+            self.assertIn("isRequired(pullRequestId:$id)", query)
+        for query in guard.ALLOWED_MUTATIONS:
+            self.assertIn("expectedHeadOid: $expectedHeadOid", query)
 
-    def test_legacy_caller_never_targets_an_unverified_head(self):
-        import estate_pr_automerge as estate
+    def test_no_clean_merge_without_bound_required_success(self):
+        pr = make_pr(mergeStateStatus="CLEAN")
+        for evidence in ({}, {"node": None}, passing_checks(dict(pr, id="other")),
+                         passing_checks(dict(pr, headRefOid="f" * 40))):
+            def respond(query, variables):
+                if query == guard.OPEN_PRS_QUERY:
+                    return {"repository": make_repo_payload([pr])}
+                if query == guard.SINGLE_PR_QUERY:
+                    return single(pr)
+                self.assertEqual(query, guard.REQUIRED_CHECKS_QUERY)
+                return evidence
 
-        for author in (OWNER, "dependabot[bot]"):
-            for drift in (True, False):
-                pr = make_pr(mergeable="MERGEABLE", author={"login": author})
-                if drift:
-                    pr["headRef"]["target"]["oid"] = "b" * 40
-                counters = dict(prs_checked=0, approved=0, auto_merge_enabled_prs=0)
-                with patch.object(estate, "gql", return_value={"repository": make_repo_payload([pr])}) as gql, \
-                        patch.object(estate, "gh_request") as http:
-                    estate.process_repo("unused", OWNER, {"name": "test", "allow_auto_merge": True},
-                                        True, counters)
-                if drift:
-                    http.assert_not_called()
-                    gql.assert_called_once()
-                else:
-                    self.assertEqual(http.call_args.kwargs["payload"]["commit_id"], pr["headRefOid"])
-                    self.assertEqual(gql.call_args.args[1], guard.ENABLE_AUTOMERGE_MUTATION)
-                    self.assertEqual(gql.call_args.args[2]["expectedHeadOid"], pr["headRefOid"])
+            client = FakeGraphQLClient(respond, allow_mutations=True)
+            receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client)
+            self.assertEqual(receipt["summary"]["errors"], 1)
+            self.assertFalse(any(q in guard.ALLOWED_MUTATIONS for q, _ in client.calls))
 
-    def test_estate_enables_automerge_on_behind_default_branch_without_direct_merge(self):
-        import estate_pr_automerge as estate
+    def test_required_status_must_be_complete_and_successful(self):
+        status = passing_checks(make_pr())["node"]["commits"]["nodes"][0]["commit"]["statusCheckRollup"]
+        self.assertTrue(guard.required_checks_pass(status))
+        for change in ({"nodes": []}, {"totalCount": 2}, {"totalCount": True},
+                       {"pageInfo": {"hasNextPage": True}},
+                       {"nodes": [{"__typename": "StatusContext", "isRequired": False, "state": "SUCCESS"}]},
+                       {"nodes": [{"__typename": "StatusContext", "isRequired": True, "state": "PENDING"}]}):
+            self.assertFalse(guard.required_checks_pass(dict(status, contexts=status["contexts"] | change)))
 
-        pr = make_pr(
-            mergeable="MERGEABLE",
-            mergeStateStatus="BEHIND",
-            baseRefName="master",
-            baseRef={"name": "master", "prefix": "refs/heads/", "target": {"oid": "b" * 40}},
-            baseRefOid="b" * 40,
-            author={"login": "renovate[bot]"},
-        )
-        counters = dict(prs_checked=0, approved=0, auto_merge_enabled_prs=0, merged=0)
-        with patch.object(estate, "gql", return_value={"repository": make_repo_payload([pr])}) as gql, \
-                patch.object(estate, "gh_request") as http:
-            estate.process_repo(
-                "unused",
-                OWNER,
-                {"name": "test-master", "allow_auto_merge": True, "default_branch": "master"},
-                True,
-                counters,
-            )
-        self.assertEqual(counters["auto_merge_enabled_prs"], 1)
-        self.assertEqual(counters["merged"], 0)
-        self.assertEqual(gql.call_args.args[1], guard.ENABLE_AUTOMERGE_MUTATION)
-        # Only review approval POST should happen; no direct PUT /merge on BEHIND.
-        for call in http.call_args_list:
-            self.assertNotEqual(call.kwargs.get("method"), "PUT")
-
-        # Unresolved review thread or drifted headRef must skip auto-merge.
-        for variant in ("unresolved", "drift"):
-            bad = make_pr(
-                mergeable="MERGEABLE",
-                mergeStateStatus="BEHIND",
-                baseRefName="master",
-                baseRef={"name": "master", "prefix": "refs/heads/", "target": {"oid": "b" * 40}},
-                baseRefOid="b" * 40,
-                author={"login": "renovate[bot]"},
-            )
-            if variant == "unresolved":
-                bad["reviewThreads"] = {"pageInfo": {"hasNextPage": False}, "nodes": [{"isResolved": False, "isOutdated": False}]}
-            else:
-                bad["headRef"]["target"]["oid"] = "c" * 40
-            bad_counters = dict(prs_checked=0, approved=0, auto_merge_enabled_prs=0, merged=0)
-            with patch.object(estate, "gql", return_value={"repository": make_repo_payload([bad])}), \
-                    patch.object(estate, "gh_request") as http:
-                estate.process_repo(
-                    "unused",
-                    OWNER,
-                    {"name": "test-master", "allow_auto_merge": True, "default_branch": "master"},
-                    True,
-                    bad_counters,
-                )
-            self.assertEqual(bad_counters["auto_merge_enabled_prs"], 0, variant)
-            http.assert_not_called()
-
-    def test_estate_preserves_owner_automerge_label_and_accepts_graphql_bot_login(self):
-        import estate_pr_automerge as estate
-
-        # (a) Unlabeled CLEAN owner PR on external repo must be skipped.
-        unlabeled_owner = make_pr(
-            mergeable="MERGEABLE",
-            mergeStateStatus="CLEAN",
-            author={"login": OWNER},
-            labels={"pageInfo": {"hasNextPage": False}, "nodes": []},
-        )
-        c1 = dict(prs_checked=0, approved=0, auto_merge_enabled_prs=0, merged=0)
-        with patch.object(estate, "gql", return_value={"repository": make_repo_payload([unlabeled_owner])}), \
-                patch.object(estate, "gh_request") as http:
-            estate.process_repo("unused", OWNER, {"name": "ext", "allow_auto_merge": True}, True, c1)
-        self.assertEqual(c1["auto_merge_enabled_prs"], 0)
-        self.assertEqual(c1["merged"], 0)
-        http.assert_not_called()
-
-        # (b) GraphQL Bot.login "renovate" (without [bot]) on BEHIND master PR enables auto-merge only.
-        gql_bot = make_pr(
-            mergeable="MERGEABLE",
-            mergeStateStatus="BEHIND",
-            baseRefName="master",
-            baseRef={"name": "master", "prefix": "refs/heads/", "target": {"oid": "b" * 40}},
-            baseRefOid="b" * 40,
-            author={"login": "renovate"},
-        )
-        c2 = dict(prs_checked=0, approved=0, auto_merge_enabled_prs=0, merged=0)
-        with patch.object(estate, "gql", return_value={"repository": make_repo_payload([gql_bot])}) as gql, \
-                patch.object(estate, "gh_request") as http:
-            estate.process_repo(
-                "unused", OWNER, {"name": "ext-master", "allow_auto_merge": True, "default_branch": "master"}, True, c2
-            )
-        self.assertEqual(c2["auto_merge_enabled_prs"], 1)
-        self.assertEqual(c2["merged"], 0)
-        self.assertEqual(gql.call_args.args[1], guard.ENABLE_AUTOMERGE_MUTATION)
-        for call in http.call_args_list:
-            self.assertNotEqual(call.kwargs.get("method"), "PUT")
-
-        # (c) Labeled BEHIND owner PR on external repo enables auto-merge only.
-        labeled_owner = make_pr(
-            mergeable="MERGEABLE",
-            mergeStateStatus="BEHIND",
-            author={"login": OWNER},
-            labels={"pageInfo": {"hasNextPage": False}, "nodes": [{"name": guard.REQUIRED_LABEL}]},
-        )
-        c3 = dict(prs_checked=0, approved=0, auto_merge_enabled_prs=0, merged=0)
-        with patch.object(estate, "gql", return_value={"repository": make_repo_payload([labeled_owner])}) as gql, \
-                patch.object(estate, "gh_request") as http:
-            estate.process_repo("unused", OWNER, {"name": "ext", "allow_auto_merge": True}, True, c3)
-        self.assertEqual(c3["auto_merge_enabled_prs"], 1)
-        self.assertEqual(c3["merged"], 0)
-        self.assertEqual(gql.call_args.args[1], guard.ENABLE_AUTOMERGE_MUTATION)
-        for call in http.call_args_list:
-            self.assertNotEqual(call.kwargs.get("method"), "PUT")
+    def test_hold_and_truncated_labels_override_automerge(self):
+        for extra, more in (("agent:hold", False), ("Hold", False), ("safe", True)):
+            pr = make_pr(labels={"nodes": [{"name": "automerge"}, {"name": extra}],
+                                 "pageInfo": {"hasNextPage": more}})
+            client = FakeGraphQLClient(lambda *_: {"repository": make_repo_payload([pr])},
+                                       allow_mutations=True)
+            receipt = guard.run_guard(repo=REPO, apply=True, client=client)
+            self.assertEqual(receipt["summary"]["skipped"], 1)
+            self.assertEqual(len(client.calls), 1)
 
     def test_dry_run_never_invokes_mutation_and_produces_deterministic_receipt(self) -> None:
         prs = [
@@ -614,6 +526,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
                 return {"repository": make_repo_payload(prs)}
             if query == guard.SINGLE_PR_QUERY:
                 return single(next(p for p in prs if p["number"] == variables["number"]))
+            if query == guard.REQUIRED_CHECKS_QUERY:
+                return passing_checks(prs[0])
             if query == guard.MERGE_CLEAN_PR_MUTATION:
                 merge_calls.append(variables)
                 return {
@@ -683,6 +597,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
                         }
                     ],
                 }
+            elif query == guard.REQUIRED_CHECKS_QUERY:
+                body = {"data": passing_checks(pr)}
             elif query == guard.MERGE_CLEAN_PR_MUTATION:
                 self.assertEqual(
                     payload["variables"],
@@ -717,6 +633,7 @@ class AutoMergeExecutionTests(unittest.TestCase):
                 guard.SINGLE_PR_QUERY,
                 guard.ENABLE_AUTOMERGE_MUTATION,
                 guard.SINGLE_PR_QUERY,
+                guard.REQUIRED_CHECKS_QUERY,
                 guard.MERGE_CLEAN_PR_MUTATION,
             ],
         )
@@ -801,6 +718,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
                 return {"repository": make_repo_payload([pr])}
             if query == guard.SINGLE_PR_QUERY:
                 return single(pr)
+            if query == guard.REQUIRED_CHECKS_QUERY:
+                return passing_checks(pr)
             raise guard.GuardAPIError("graphql_errors")
 
         client_err = FakeGraphQLClient(responder_gql_error, allow_mutations=True)
@@ -816,6 +735,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
                 return {"repository": make_repo_payload([pr])}
             if query == guard.SINGLE_PR_QUERY:
                 return single(pr)
+            if query == guard.REQUIRED_CHECKS_QUERY:
+                return passing_checks(pr)
             return {
                 "mergePullRequest": {
                     "pullRequest": {
@@ -994,6 +915,11 @@ class AutoMergeWorkflowContractTests(unittest.TestCase):
         # Ensure apply job is strictly restricted to main and never runs on pull_request.
         self.assertIn("github.ref == 'refs/heads/main'", raw)
         self.assertIn("inputs.dry_run == false", raw)
+        self.assertEqual(raw.count("github.repository_id == '1318044577'"), 2)
+        self.assertEqual(raw.count("github.event.repository.private == false"), 2)
+        apply_job = raw.split("pull-requests: write", 1)[1].split("steps:", 1)[0]
+        self.assertIn("checks: read", apply_job)
+        self.assertIn("statuses: read", apply_job)
 
 
 if __name__ == "__main__":

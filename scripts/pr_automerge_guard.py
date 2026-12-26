@@ -52,7 +52,7 @@ OWNER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 PR_NUMBER_RE = re.compile(r"^[1-9][0-9]{0,18}$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
-_PR_FIELDS = """
+PR_FIELDS = """
 id
 number
 state
@@ -99,7 +99,7 @@ query($owner: String!, $repo: String!, $cursor: String) {{
         endCursor
       }}
       nodes {{
-        {_PR_FIELDS}
+        {PR_FIELDS}
       }}
     }}
   }}
@@ -115,7 +115,7 @@ query($owner: String!, $repo: String!, $number: Int!) {{
     squashMergeAllowed
     defaultBranchRef {{ name }}
     pullRequest(number: $number) {{
-      {_PR_FIELDS}
+      {PR_FIELDS}
     }}
   }}
 }}
@@ -152,7 +152,29 @@ mutation($pullRequestId: ID!, $expectedHeadOid: GitObjectID!) {
 }
 """.strip()
 
-READ_ONLY_QUERIES = frozenset({OPEN_PRS_QUERY, SINGLE_PR_QUERY})
+CHECK_FIELDS = """
+commits(last:1) { nodes { commit { oid statusCheckRollup {
+  state
+  contexts(first:100) {
+    totalCount pageInfo { hasNextPage }
+    nodes {
+      __typename
+      ... on CheckRun { status conclusion isRequired(pullRequestId:$id) }
+      ... on StatusContext { state isRequired(pullRequestId:$id) }
+    }
+  }
+} } } }
+""".strip()
+
+REQUIRED_CHECKS_QUERY = """
+query($id: ID!) {
+  node(id:$id) {
+    ... on PullRequest { id headRefOid %s }
+  }
+}
+""".strip() % CHECK_FIELDS
+
+READ_ONLY_QUERIES = frozenset({OPEN_PRS_QUERY, SINGLE_PR_QUERY, REQUIRED_CHECKS_QUERY})
 ALLOWED_MUTATIONS = frozenset({ENABLE_AUTOMERGE_MUTATION, MERGE_CLEAN_PR_MUTATION})
 
 
@@ -412,6 +434,46 @@ def live_branch_matches(pr: dict[str, Any], field: str) -> bool:
     )
 
 
+def required_checks_pass(rollup: Any) -> bool:
+    """Require a complete green rollup and at least one actually passing required check."""
+    if not isinstance(rollup, dict) or rollup.get("state") != "SUCCESS":
+        return False
+    contexts = rollup.get("contexts")
+    if not isinstance(contexts, dict) or not isinstance(contexts.get("pageInfo"), dict):
+        return False
+    nodes = contexts.get("nodes")
+    if (contexts["pageInfo"].get("hasNextPage") is not False or not isinstance(nodes, list)
+            or type(contexts.get("totalCount")) is not int or contexts["totalCount"] != len(nodes)):
+        return False
+    required = False
+    for check in nodes:
+        if not isinstance(check, dict) or type(check.get("isRequired")) is not bool:
+            return False
+        required |= check["isRequired"]
+        if check.get("__typename") == "StatusContext":
+            if check.get("state") != "SUCCESS":
+                return False
+        elif check.get("__typename") == "CheckRun" and check.get("status") == "COMPLETED":
+            allowed = {"SUCCESS"} if check["isRequired"] else {"SUCCESS", "NEUTRAL", "SKIPPED"}
+            if check.get("conclusion") not in allowed:
+                return False
+        else:
+            return False
+    return required
+
+
+def verified_required_checks(pr: Any, pr_id: str, head: str) -> bool:
+    """Bind required checks to the same PR and commit as the planned merge."""
+    if not isinstance(pr, dict) or pr.get("id") != pr_id or pr.get("headRefOid") != head:
+        return False
+    try:
+        (node,) = pr["commits"]["nodes"]
+        commit = node["commit"]
+        return commit["oid"] == head and required_checks_pass(commit["statusCheckRollup"])
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def evaluate_pull_request(
     pr: Any,
     *,
@@ -515,11 +577,13 @@ def evaluate_pull_request(
         reasons.append("invalid_labels")
     else:
         labels_list = sorted({node["name"] for node in labels_obj["nodes"]})
-        if required_label not in labels_list:
-            if labels_obj["pageInfo"]["hasNextPage"] is True:
-                reasons.append("labels_truncated")
-            else:
-                reasons.append("missing_automerge_label")
+        if labels_obj["pageInfo"]["hasNextPage"] is True:
+            reasons.append("labels_truncated")
+        if any(label.casefold() in {"agent:hold", "hold", "do not merge", "do-not-merge", "blocked"}
+               for label in labels_list):
+            reasons.append("merge_on_hold")
+        if required_label not in labels_list and labels_obj["pageInfo"]["hasNextPage"] is False:
+            reasons.append("missing_automerge_label")
 
     unresolved_count: int | None = None
     threads_obj = pr.get("reviewThreads")
@@ -667,6 +731,9 @@ def _merge_clean_pr(
     """Execute a protected squash merge bound strictly to ``expectedHeadOid``."""
     if not isinstance(expected_head_oid, str) or not SHA_RE.fullmatch(expected_head_oid):
         raise GuardAPIError("invalid_expected_head_oid")
+    checks = client.execute(REQUIRED_CHECKS_QUERY, {"id": pr_id})
+    if not verified_required_checks(checks.get("node"), pr_id, expected_head_oid):
+        raise GuardAPIError("required_checks_unverified")
     data = client.execute(
         MERGE_CLEAN_PR_MUTATION,
         {"pullRequestId": pr_id, "expectedHeadOid": expected_head_oid},

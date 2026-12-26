@@ -2,10 +2,10 @@
 name: github-estate-maintenance
 description: >-
   Leverages edithatogo/repository-standards deterministic GitHub maintenance
-  workflows, drains CLEAN pull requests via GraphQL, prunes unneeded Actions
+  workflows, lists CLEAN pull requests via GraphQL, prunes unneeded Actions
   runs under the 20-job free-tier concurrency cap, audits CodeQL Default Setup
   against rulesets and branch protections, and signs PR commits via GraphQL
-  createCommitOnBranch. Use when maintaining, auditing, triaging, or draining
+  createCommitOnBranch. Use when maintaining, auditing, triaging, or reviewing
   PRs across edithatogo GitHub repositories, or from Hermes Agent cron jobs on
   a NAS or another machine.
 ---
@@ -18,8 +18,8 @@ GitHub estate safely using deterministic workflows from
 
 ## Hard Safety Rules
 
-- **Public repos only while private Actions spending limit is active**: never
-  push commits to private repositories and keep `PR_BRANCH_UPDATE_SKIP_PRIVATE=true`.
+- **Public repositories only.** Skip private repositories, forks, archives
+  and disabled repositories. Only PR-enabled repositories qualify for PR work.
 - **Never bypass branch protection or rulesets**: never use `gh pr merge --admin`,
   never force-push unsigned commits where `required_signatures` is enabled, and
   never run `git rebase -i`.
@@ -33,9 +33,9 @@ GitHub estate safely using deterministic workflows from
 
 | Workflow | Mode / Vars | Concurrency | Safe Dispatch Rule |
 |---|---|---|---|
-| `estate-pr-automerge.yml` | `ESTATE_PR_AUTOMERGE_MODE=apply` | 1 job | Safe to dispatch after ruleset edits or batch fixes (GitHub native auto-merge does not re-evaluate ruleset edits on its own). |
+| `estate-pr-automerge.yml` | Read-only schedule | 1 job | Dispatch read-only when idle. Only a selected owner PR and exact head can be applied manually. |
 | `estate-merge-conflicts.yml` | `mode=reconcile`, cron `41 */6 * * *` | 1 job | Safe to dispatch when idle (`queued`/`in_progress` == 0). |
-| `auto-update-prs.yml` | cron `7,37 * * * *`, `PR_BRANCH_UPDATE_MODE=apply`, `PR_BRANCH_UPDATE_SKIP_PRIVATE=true` | 1 job | Let cron pace it; manual `workflow_dispatch` with `apply=true` requires a single `repository` input. |
+| `auto-update-prs.yml` | cron `7,37 * * * *`, public scope only | 1 job | Let cron pace it; manual `workflow_dispatch` with `apply=true` requires a single `repository` input. |
 
 **Do NOT bulk-dispatch downstream per-repo CI workflows** across all public
 repos: GitHub's free-tier cap is **20 concurrent jobs account-wide**.
@@ -44,14 +44,15 @@ repos: GitHub's free-tier cap is **20 concurrent jobs account-wide**.
 
 All scripts require only Python 3.10+ (stdlib only) and an authenticated `gh` CLI.
 
-### 1. Drain eligible `CLEAN` public PRs via GraphQL
-Enforces the same fail-closed eligibility guard as `estate_pr_automerge.py`
-(owner PRs require the `automerge` label by default, trusted bots do not,
-external authors and PRs with unresolved review threads or stale branch tips
-are skipped, and mutations bind `expectedHeadOid`).
+### 1. Inspect the public CLEAN queue
+
+The local helper has no mutation flags. CLEAN is a triage signal. Use the
+[central runbook](https://github.com/edithatogo/repository-standards/blob/main/docs/automatic-pr-branch-updates.md#public-merge-sweep)
+for required checks, explicit opt-in and exact-head verification. The
+dispatch helper's `--apply` only launches a read-only merge sweep.
+
 ```bash
 python3 scripts/merge_clean_public_prs.py --owner edithatogo
-python3 scripts/merge_clean_public_prs.py --owner edithatogo --apply --enable-automerge --out /tmp/clean-merges.json
 ```
 
 ### 2. Prune unneeded Actions runs under the 20-job cap
@@ -101,7 +102,5 @@ bash skills/github-estate-maintenance/scripts/install_skill.sh
 bash skills/github-estate-maintenance/scripts/install_skill.sh --hermes-dir /var/lib/hermesagent/.hermes/skills
 ```
 
-Recommended safe Hermes Agent cron schedule (read-only audit + clean-PR drain):
-- Every 30 min: `merge_clean_public_prs.py --apply --enable-automerge`
-- Every 2 hours: `prune_unneeded_runs.py --apply`
-- Daily: `audit_codeql_rulesets_graphql.py`
+Use the central schedule for PR observation. Keep local audits read-only.
+Do not schedule a second merge, branch update or cancellation writer.

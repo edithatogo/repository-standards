@@ -1,5 +1,24 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Public PR controller reliability, 26 December 2026
+
+One integrator owns the [updater and merge sweep](../../../docs/automatic-pr-branch-updates.md),
+their guards and the maintenance skill. Keep the existing F03 writer, model and
+private evidence commissioning gates closed. Recovery keeps observation read-only.
+
+- [x] Exclude private, forked, archived, disabled and PR-disabled targets before
+  listing PRs. Validate live identities and detect incomplete check pages.
+- [x] Remove the competing local merge writer and scheduled broad merge authority.
+  Test explicit enrollment, quota stops, continuation and exact-head checks.
+- [x] Qualify public read-only sweeps and complete independent review.
+  Both controllers inspected all 89 eligible repositories from 113 public
+  records. The updater inspected 29 non-draft PRs and the final merge preview
+  inspected 30 open PRs at separate observation times. Neither sent a mutation.
+  Review identified and verified repairs to the App read binding, guard
+  permissions, request deadline and inventory count validation.
+- [ ] Verify protected reception and hosted observation separately. A local
+  read or PR check cannot commission a write.
+
 ## Shared PR observer and Pelican receiving pilot, 20 December 2026
 
 Owner authorization: proceed with the proposed shared maintenance package and
