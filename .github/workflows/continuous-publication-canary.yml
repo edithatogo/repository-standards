@@ -1,0 +1,242 @@
+name: Continuous publication canary
+
+on:
+  pull_request:
+    paths:
+      - 'profiles/continuous-publication.json'
+      - 'schemas/publication-*.schema.json'
+      - 'scripts/continuous_publication.py'
+      - 'scripts/conductor_runtime.py'
+      - 'scripts/sync_conductor_views.py'
+      - 'tests/fixtures/continuous-publication/**'
+      - 'tests/test_continuous_publication*.py'
+      - '.github/workflows/continuous-publication-canary.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'profiles/continuous-publication.json'
+      - 'schemas/publication-*.schema.json'
+      - 'scripts/continuous_publication.py'
+      - 'scripts/conductor_runtime.py'
+      - 'scripts/sync_conductor_views.py'
+      - 'tests/fixtures/continuous-publication/**'
+      - 'tests/test_continuous_publication*.py'
+      - '.github/workflows/continuous-publication-canary.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: continuous-publication-canary-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  continuous-publication-canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.1"
+      - name: Prepare private copied test interpreter
+        shell: bash
+        run: python -I -S -B scripts/prepare_ci_python.py --with-pip
+      - name: Install hash-verified schema and YAML tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Run continuous publication and Conductor hook unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python -W error -m unittest -v tests/test_continuous_publication.py tests/test_continuous_publication_canary_workflow.py tests/test_conductor_runtime.py tests/test_sync_conductor_views.py
+      - name: Install checksum-verified Typst and PDF verification tools
+        shell: bash
+        env:
+          TYPST_SHA256: a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c
+          TYPSTYLE_SHA256: 3a07eccb9e7153354015b13911a50cbcc07c2b10afaf753e1f41e54076793537
+        run: |
+          set -euo pipefail
+          tools_dir="$RUNNER_TEMP/cpub-tools"
+          mkdir -p "$tools_dir/bin"
+          curl --fail --location --silent --show-error --output "$tools_dir/typst.tar.xz" \
+            https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz
+          echo "$TYPST_SHA256  $tools_dir/typst.tar.xz" | sha256sum --check -
+          tar -xf "$tools_dir/typst.tar.xz" -C "$tools_dir"
+          install -m 0755 "$tools_dir/typst-x86_64-unknown-linux-musl/typst" "$tools_dir/bin/typst"
+          curl --fail --location --silent --show-error --output "$tools_dir/bin/typstyle" \
+            https://github.com/typstyle-rs/typstyle/releases/download/v0.15.4/typstyle-x86_64-unknown-linux-musl
+          echo "$TYPSTYLE_SHA256  $tools_dir/bin/typstyle" | sha256sum --check -
+          chmod 0755 "$tools_dir/bin/typstyle"
+          echo "$tools_dir/bin" >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install --yes qpdf poppler-utils
+      - name: Check Typst formatting and compile deterministic reproducible PDF
+        shell: bash
+        run: |
+          set -euo pipefail
+          out_dir="$RUNNER_TEMP/cpub-canary"
+          mkdir -p "$out_dir"
+          typst --version
+          typstyle --version
+          typstyle --check tests/fixtures/continuous-publication/typst-brief.typ
+          typst compile --root tests/fixtures/continuous-publication --creation-timestamp 0 \
+            tests/fixtures/continuous-publication/typst-brief.typ "$out_dir/brief-1.pdf"
+          typst compile --root tests/fixtures/continuous-publication --creation-timestamp 0 \
+            tests/fixtures/continuous-publication/typst-brief.typ "$out_dir/brief-2.pdf"
+          cmp "$out_dir/brief-1.pdf" "$out_dir/brief-2.pdf"
+          test -s "$out_dir/brief-1.pdf"
+          qpdf --check "$out_dir/brief-1.pdf"
+          pdf_text="$(pdftotext "$out_dir/brief-1.pdf" -)"
+          for token in sample_count 42 mean_score 0.75 fig-synthetic-01; do
+            grep -Fq "$token" <<<"$pdf_text"
+          done
+          sha256sum "$out_dir/brief-1.pdf" | awk '{print $1}' > "$out_dir/brief.sha256"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.0"
+      - name: Verify Astro Polyglot Markdown fixture with pinned docs linter
+        shell: bash
+        run: |
+          set -euo pipefail
+          lint_dir="$RUNNER_TEMP/cpub-docs-lint"
+          rm -rf "$lint_dir"
+          mkdir -p "$lint_dir"
+          cp templates/docs/package.json templates/docs/package-lock.json "$lint_dir/"
+          cat > "$lint_dir/.markdownlint-cli2.yaml" <<'EOF'
+          config:
+            MD013: false
+            MD025:
+              front_matter_title: ""
+          EOF
+          npm ci --prefix "$lint_dir" --ignore-scripts --no-audit --no-fund
+          "$lint_dir/node_modules/.bin/markdownlint-cli2" \
+            --config "$lint_dir/.markdownlint-cli2.yaml" \
+            "$GITHUB_WORKSPACE/tests/fixtures/continuous-publication/astro-page.md"
+      - name: Exercise CLI qualification, Conductor receipt-v1 hook integration, and emit canary evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH="scripts${PYTHONPATH:+:$PYTHONPATH}" python -W error - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+
+          import conductor_runtime
+          import sync_conductor_views
+
+          root = Path.cwd()
+          fixtures = root / "tests" / "fixtures" / "continuous-publication"
+          out_dir = Path(os.environ["RUNNER_TEMP"]) / "cpub-canary"
+          out_dir.mkdir(parents=True, exist_ok=True)
+          pdf_sha256 = (out_dir / "brief.sha256").read_text(encoding="utf-8").strip()
+
+          def run_cli(*args: str) -> dict:
+              proc = subprocess.run(
+                  [sys.executable, str(root / "scripts" / "continuous_publication.py"), *args],
+                  check=True,
+                  capture_output=True,
+                  text=True,
+                  env={**os.environ, "PYTHONPATH": str(root / "scripts")},
+              )
+              return json.loads(proc.stdout)
+
+          proj_res = run_cli("validate-projection", str(fixtures / "projection-valid.json"))
+          assert proj_res["eligible"] is True
+          plan_res = run_cli("plan", str(fixtures / "projection-valid.json"))
+          assert plan_res["state"] == "planned"
+          receipt = run_cli("qualify-fixtures", str(fixtures), "--recorded-at", "2026-12-26T00:00:00Z")
+          assert receipt["state"] == "validated"
+          assert receipt["release_authorized"] is False
+          assert receipt["scientific_acceptance_inferred"] is False
+
+          with tempfile.TemporaryDirectory() as tmp:
+              tmp_root = Path(tmp)
+              event_path = tmp_root / "event.json"
+              event_path.write_text(
+                  json.dumps({
+                      "scope": "canary-publication",
+                      "event_id": "evt-canary-001",
+                      "input_fingerprint_sha256": receipt["input_fingerprint_sha256"],
+                      "writer_id": "ci-canary",
+                      "outcome": "success",
+                      "timestamp": "2026-12-26T00:00:00Z",
+                      "revision_sha": receipt["last_verified_revision"],
+                  }),
+                  encoding="utf-8",
+              )
+              rec_res = run_cli("reconcile", str(event_path))
+              assert rec_res["action"] == "accepted_validated"
+
+              conductor_dir = tmp_root / "conductor"
+              track_dir = conductor_dir / "tracks" / "canary"
+              track_dir.mkdir(parents=True)
+              (track_dir / "index.md").write_text("# Canary\n", encoding="utf-8")
+              (track_dir / "spec.md").write_text("# Spec\n", encoding="utf-8")
+              (track_dir / "plan.md").write_text("- [ ] Verify canary\n", encoding="utf-8")
+              (track_dir / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+              pub_cfg = {
+                  "profile": "continuous-publication-v1",
+                  "enabled": True,
+                  "receipt_path": "conductor/tracks/canary/receipt.json",
+              }
+              (track_dir / "metadata.json").write_text(
+                  json.dumps({
+                      "track_id": "canary",
+                      "status": "in_progress",
+                      "created_at": "2026-12-26",
+                      "updated_at": "2026-12-26",
+                      "publication_profile": pub_cfg,
+                  }),
+                  encoding="utf-8",
+              )
+              rt_errors = conductor_runtime._publication_profile_errors(tmp_root, pub_cfg)
+              assert rt_errors == [], rt_errors
+              audit = sync_conductor_views.audit_conductor(conductor_dir, use_tracks_md=False, repo_root=tmp_root)
+              assert audit.ok, audit.findings
+              track_payload = audit.to_dict()["tracks"][0]["publication_profile"]
+              assert track_payload["receipt_state"] == "validated"
+              assert track_payload["release_authorized"] is False
+
+          evidence = {
+              "schema_version": 1,
+              "canary": "continuous-publication-canary",
+              "source_sha": os.environ.get("GITHUB_SHA", ""),
+              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+              "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+              "write_authorized": False,
+              "release_authorized": False,
+              "scientific_acceptance_inferred": False,
+              "deployment_performed": False,
+              "typst_pdf_sha256": pdf_sha256,
+              "typst_reproducible": True,
+              "astro_markdownlint_passed": True,
+              "conductor_hook_verified": True,
+              "receipt_id": receipt["receipt_id"],
+              "input_fingerprint_sha256": receipt["input_fingerprint_sha256"],
+              "reconcile_action": rec_res["action"],
+          }
+          evidence_path = out_dir / "evidence.json"
+          evidence_path.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps(evidence, indent=2, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: continuous-publication-canary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cpub-canary/evidence.json
+          if-no-files-found: error
+          retention-days: 30
