@@ -17,7 +17,7 @@
   "qualified_source_head": "8b61fde4c1480fb054bc99b46599f5a890fae9cb",
   "delivery_pull_request": "https://github.com/edithatogo/repository-standards/pull/668",
   "reader_receiving_commit": "1606cd548383870c803228aadee008b1b71f9d00",
-  "recorded_stage": "pilot_received_registry_pending",
+  "recorded_stage": "pilot_received_registry_proposed",
   "receiving_commit": "0008eb5ba34ce7da9fb7aa7516228151b2acfd75",
   "reception_observed_at_main": "03f68385b2d90602031dd3290a3bf1dd34f4668e",
   "hosted_pilot_verified": true,
@@ -25,7 +25,12 @@
   "registry_update_received": false,
   "registry_workflow": ".github/workflows/huggingface-registry.yml",
   "registry_oidc_resource": "datasets/edithatogo/dataset-estate-registry",
-  "registry_authorisation": "publisher_configured_verification_pending",
+  "registry_authorisation": "oidc_upload_plan_verified",
   "registry_publisher_workflow_ref": "edithatogo/repository-standards/.github/workflows/huggingface-registry.yml@refs/heads/main",
-  "registry_publisher_delivery": "https://github.com/edithatogo/repository-standards/pull/676"
+  "registry_publisher_delivery": "https://github.com/edithatogo/repository-standards/pull/676",
+  "registry_permission_check": "https://github.com/edithatogo/repository-standards/actions/runs/51951046808",
+  "registry_proposal": "https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/2",
+  "registry_proposal_commit": "860c4897de8b63260ab0913c4c0e5a884f58acb6",
+  "registry_proposal_submitted_by": "registry_owner",
+  "registry_proposal_files_verified": true
 }
