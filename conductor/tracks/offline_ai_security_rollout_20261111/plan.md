@@ -224,3 +224,21 @@ both prior pins together on rollback and hold affected builds.
   none. The normalized source digest is
   `5c379c259db99d24ff88421a74fc7d78c006555ada943fb492b82899adf73c9a`.
   Roll back with the matching Workbench change and caller pin.
+
+## Restore pinned downloads for issue #663, 26 December 2026
+
+- [x] Reproduce the preparation failure from run 51318424295, preserve the
+  package identities, source index evidence and all base checks, then verify
+  a fresh preparation using the corrected Debian download locations.
+- [ ] Require independent review and hosted image qualification before
+  receiving this repair. Leave consumer deployment and runner gates unchanged.
+
+The [failed hosted preparation](https://github.com/edithatogo/repository-standards/actions/runs/51318424295)
+and a fresh local preparation stopped at downloads using the same catalogue.
+The security pool returned 404 for both shadow binaries. Debian's main pool
+served byte-identical packages under the reviewed hashes. Only the two URLs
+changed. The original index attribution, versions, sizes, checksums, base
+inventory and supported hosts remain unchanged. The new regression failed for
+both packages on the old catalogue. All 27 preparation tests passed after the
+repair. A fresh preparation verified eight packages and the pinned Git archive.
+This is a download and integrity receipt. Hosted image checks are separate.
