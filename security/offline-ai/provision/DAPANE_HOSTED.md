@@ -20,7 +20,7 @@ still required. This source increment does not claim a receiving rcagent scan.
 
 | Component | Immutable source | Purpose |
 | --- | --- | --- |
-| Image producer | `e5bcdaec00c18f0264a3f7c2993e81918b771a15` | Rebuild the reviewed Go binary, patched Wolfi runtime, complete Python/npm closure and model inventory; execute all eight isolated image controls; collect the image SBOM and all-layer vulnerability evidence; verify installed backport bytes. |
+| Image producer | `601961f6233182253a1e9b66308064a04c2c23a5` | Rebuild the reviewed Go binary, patched Wolfi runtime, complete Python/npm closure and model inventory; execute all eight isolated image controls; collect the image SBOM and all-layer vulnerability evidence; verify installed backport bytes. |
 | Consumer policy | Exact profile pin above | Preserve full-history Gitleaks, tracked-source SAST, positive/negative fixtures, Python/Node policy suites, mandatory real-model qualification and mock red-team checks. |
 | Consumer source | Exact event head SHA | Scan the PR head, push commit or manually selected commit with the full Git history and immutable base identity. |
 
@@ -215,14 +215,14 @@ Refreshed the immutable Dapane image producer to upgrade `glibc-2.44` to `2.44-r
 
 ### December 26, 2026 SQLite maintenance
 
-The [reviewed dedicated package source](https://github.com/edithatogo/repository-standards/tree/e5bcdaec00c18f0264a3f7c2993e81918b771a15/security/offline-ai/provision)
+The [reviewed dedicated package source](https://github.com/edithatogo/repository-standards/tree/601961f6233182253a1e9b66308064a04c2c23a5/security/offline-ai/provision)
 retains the vendor inventory and incorporates four upstream SQLite updates.
 The producer builds the library offline, checks the patch and reconstructed
 source by digest and records the build inputs. The signed package index and
 the original SBOM remain required. The active Python and glibc packages
 supersede the older local rebuilds described above.
 
-Two independent local builds produced byte-identical library, provenance
+Three independent local builds produced byte-identical library, provenance
 and SBOM files. These are package checks only. The normal hosted image and
 consumer gates still apply. If the image fails, keep adoption on hold.
 Revert the two workflow pins, receipt check and corresponding test together

@@ -265,3 +265,9 @@ separates the reproducible SQLite outputs from hosted image approval.
 Four local caller tests rejected the new producer before the pins moved.
 Require the exact received image and independent consumer evidence before
 any receiving claim. This change enables no caller or self-hosted runner.
+
+[The first hosted candidate](https://github.com/edithatogo/repository-standards/actions/runs/51929407425)
+passed the general controls. The Dapane build stopped on a SQLite behavior
+assertion. The revised producer tests the updated result and exact rejection
+at all three verification points. The corrected local package matches the
+two earlier builds byte for byte. Hosted approval remains a separate gate.
