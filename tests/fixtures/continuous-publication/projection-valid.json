@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "projection_id": "fictional-canary-v1",
+  "audience": "public",
+  "description": "Inert fictional continuous publication fixture binding Typst brief and Astro Polyglot page to synthetic aggregate metrics.",
+  "sources": [
+    {
+      "source_id": "src-metrics",
+      "kind": "result_table",
+      "repository": "edithatogo/repository-standards",
+      "commit_sha": "1111111111111111111111111111111111111111",
+      "artifact_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dataset_revision": "fictional-v1",
+      "transformation_receipt": "receipt-fictional-001",
+      "rights_status": "rights_cleared_public",
+      "approval_status": "accepted",
+      "limitations": [
+        "Synthetic fictional fixture; no scientific or clinical claim."
+      ]
+    },
+    {
+      "source_id": "src-figure",
+      "kind": "figure_metadata",
+      "repository": "edithatogo/repository-standards",
+      "commit_sha": "2222222222222222222222222222222222222222",
+      "artifact_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "dataset_revision": "fictional-fig-v1",
+      "transformation_receipt": "receipt-fictional-fig-001",
+      "rights_status": "rights_cleared_public",
+      "approval_status": "accepted",
+      "limitations": [
+        "Placeholder metadata only; no real empirical series."
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "template_id": "tmpl-typst-brief",
+      "renderer": "typst",
+      "version": "0.15.1",
+      "digest_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "template_id": "tmpl-astro-docs",
+      "renderer": "astro_polyglot",
+      "version": "1.0.0",
+      "digest_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "outputs": [
+    {
+      "output_id": "out-typst-brief",
+      "owner": "academic-docs",
+      "renderer": "typst",
+      "template_id": "tmpl-typst-brief",
+      "depends_on_sources": ["src-metrics", "src-figure"],
+      "depends_on_outputs": [],
+      "format": "pdf"
+    },
+    {
+      "output_id": "out-astro-page",
+      "owner": "web-docs",
+      "renderer": "astro_polyglot",
+      "template_id": "tmpl-astro-docs",
+      "depends_on_sources": ["src-metrics", "src-figure"],
+      "depends_on_outputs": ["out-typst-brief"],
+      "format": "html"
+    }
+  ]
+}

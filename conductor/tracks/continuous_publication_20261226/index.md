@@ -1,12 +1,15 @@
 # Continuous documentation and research publishing
 
-Status: new, 26 December 2026 (Australia/Brisbane). Proposed scope; no
-implementation or receiving acceptance yet.
+Status: in progress, 26 December 2026 (Australia/Brisbane). Central profile,
+schemas, deterministic planner, inert fixture qualifier, bounded reconciler,
+and 90-repository active public applicability inventory are implemented;
+hosted reception and downstream consumer rollouts remain pending.
 
 - [Specification](spec.md)
 - [Implementation plan](plan.md)
 - [Metadata](metadata.json)
-- [Normative profile proposal](../../../docs/research-publication-profile.md)
+- [Public applicability inventory (2026-12-26)](applicability-inventory-20261226.json)
+- [Continuous publication profile](../../../docs/research-publication-profile.md)
 
 Depends on the existing [template consolidation](../template_consolidation_20261212/index.md),
 [F04 verification](../frontier_04_verification_harness_20261113/index.md),

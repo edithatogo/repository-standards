@@ -1,7 +1,7 @@
 {
   "track_id": "continuous_publication_20261226",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "created_at": "2026-12-26",
   "updated_at": "2026-12-26",
   "description": "Optional continuous documentation and academic publishing profile using existing evidence, renderers and receiving gates",
@@ -12,8 +12,11 @@
     "frontier_07_observability_certification_20261113",
     "work-packages-20261210"
   ],
-  "source_qualified": false,
+  "source_qualified": true,
   "received_on_main": false,
   "consumer_runner_verified": false,
-  "estate_rollout_verified": false
+  "estate_rollout_verified": false,
+  "public_applicability_inventory": "applicability-inventory-20261226.json",
+  "public_repos_observed": 90,
+  "public_repos_applicable": 54
 }
