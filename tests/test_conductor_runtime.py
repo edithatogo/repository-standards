@@ -258,12 +258,14 @@ class ConductorRuntimeTests(unittest.TestCase):
             'enabled': True,
             'receipt_path': 'conductor/tracks/example/receipt.json',
         })
-        mutations = []
-        r = self._valid_publication_receipt(); r['schema_version'] = True; mutations.append((r, 'schema_version'))
-        r = self._valid_publication_receipt(); r['scientific_acceptance_inferred'] = True; mutations.append((r, 'scientific_acceptance_inferred'))
-        r = self._valid_publication_receipt(); r['release_authorized'] = True; mutations.append((r, 'release_authorized'))
-        r = self._valid_publication_receipt(); r['validation_checks']['citations'] = 'fail'; mutations.append((r, 'citations'))
-        r = self._valid_publication_receipt(); r['editorial_shadow'] = {'approval_granted': True}; mutations.append((r, 'approval_granted'))
+        base_checks = self._valid_publication_receipt()['validation_checks']
+        mutations = [
+            ({**self._valid_publication_receipt(), 'schema_version': True}, 'schema_version'),
+            ({**self._valid_publication_receipt(), 'scientific_acceptance_inferred': True}, 'scientific_acceptance_inferred'),
+            ({**self._valid_publication_receipt(), 'release_authorized': True}, 'release_authorized'),
+            ({**self._valid_publication_receipt(), 'validation_checks': {**base_checks, 'citations': 'fail'}}, 'citations'),
+            ({**self._valid_publication_receipt(), 'editorial_shadow': {'approval_granted': True}}, 'approval_granted'),
+        ]
         for payload, needle in mutations:
             with self.subTest(needle=needle):
                 rec_path.write_text(json.dumps(payload))
