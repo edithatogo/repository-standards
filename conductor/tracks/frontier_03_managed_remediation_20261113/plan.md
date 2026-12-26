@@ -689,3 +689,9 @@ writer, inference or merge gate is removed. Hosted validation remains required.
 ## 9 December — evidence-triggered documentation and GitHub/Hub alignment
 
 Owner-directed extension: [document alignment maintenance](../../../docs/document-alignment-maintenance.md). Reuse F01 observation, existing product-metadata audit and F03 reservations/writer. First read-only detector implements exact declared card release inventory discrepancy and typed hold/semantic residual. No new scheduler, model or writer. Add authenticated observation and bounded deterministic proposals first; qualify exact head/base/Hub revisions, independent adversarial and simulated peer review in F06/F04, receiving and F07 follow-up before enabling existing writer. All existing #24/#192/F01/F02 remote gates remain.
+
+## 26 December — public source and pilot review
+
+- [x] Compare the nine reference workflow blobs and retain local decisions. Rebind the three changed Typst workflows after matching their identities and eight native push jobs.
+- [x] Repeat the configured plan. Both previews remain read-only, with the separate scholarly governance hold intact. Record ten historical consumer pin decisions in the [public review](../../../docs/public-maintenance-sources.md).
+- [ ] Recheck the received revision and both live targets before considering any enrollment. The existing commissioning gates remain open.

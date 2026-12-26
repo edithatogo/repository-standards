@@ -356,6 +356,9 @@ No remote code is imported or executed. Private repositories are excluded.
 | rcagent | Agent instruction and gitlink checks, synthetic property tests in the consumer |
 | careops | Issue assessment, with deterministic labels and separately commissioned model execution |
 
+The [public review record](public-maintenance-sources.md) separates donor
+changes, native push evidence and historical source pins.
+
 Review a changed reference, integrate applicable changes in the central template
 or existing controller, add positive and refusal tests and refresh the source
 blob only after review. Keep repository-specific logic outside shared actions.
