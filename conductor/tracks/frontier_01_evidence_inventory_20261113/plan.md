@@ -1,5 +1,25 @@
 # Execution plan — Fresh inventory and evidence-grade conformance
 
+## Public evidence and stable identities, 26 December 2026
+
+One integrator owns the public collection scope, evidence schemas, credential
+diagnostics and [registry classification](../../../docs/public-maintenance-scope.md).
+Existing private entries and historical evidence remain outside this change.
+
+- [x] Check two owner listings and reconcile 94 public originals to stable IDs
+  and default branches. Retain four archived originals as historical. Classify
+  the shell project and synthetic canary. Hold PR-disabled targets.
+- [x] Restrict collection to public metadata and intersect the approved App IDs
+  before minting. Preserve the separate partial fallback, aggregate-only output,
+  mandatory revocation, unknown evidence and source-bound publication.
+- [x] Complete independent review. Bind the exact approved App subset between
+  issuance and collection and distinguish public counts from adoption. A local
+  read-only rehearsal matched all 94 public originals among 112 public
+  repositories. It made no publication or credential changes.
+- [ ] Verify hosted public collection and publication separately. Failure leaves
+  the last verified issue block untouched and its existing expiry in force.
+  Keep F03 apply disabled.
+
 ## Incremental deliverables
 1. Add coverage-denominator/scope reconciler and typed evidence schema: repository ID, classification, risk, source, observed_at, commit, run, result and explicit unknown status.
 2. Test pagination, forks, renamed/empty repositories, inaccessible private repos, rate limits, deleted/archived entries, partial API responses and inconsistent snapshots.

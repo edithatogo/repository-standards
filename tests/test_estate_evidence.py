@@ -136,6 +136,44 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(result['source'], 'installation_accessible_owned')
         self.assertIsNone(result['unobservable_owned_total'])
 
+    def test_declared_public_scope_is_stable_counted_and_never_probes_hidden_names(self):
+        row = repository(visibility='public', owner={'login':'owner', 'id': 7})
+        user = {'login': 'owner', 'id': 7, 'public_repos': 1}
+        api = FakeAPI([e.Reply(200, [row])] * 2 + [e.Reply(200,user)])
+        result = e.discover(api, 'owner', public_owner_only=True)
+        self.assertTrue(result['complete'])
+        self.assertEqual(result['source'], 'public_owned')
+        self.assertTrue(all(p.startswith('/users/owner') for p in api.paths))
+        registry = [{'repository':'owner/not-public','repository_id':2},
+                    {'repository':'owner/example','repository_id':999}]
+        counts = e.reconcile(api, registry, result['repositories'], 'owner', NOW, public_owner_only=True)['counts']
+        self.assertEqual((counts['matched'], counts['known_unavailable'], counts['unregistered']), (0,1,1))
+        self.assertEqual(len(api.paths), 3)
+        for changes, account in (({'private': True},user), ({'visibility':None},user),
+                                 ({},dict(user,public_repos=2)), ({},dict(user,id=8))):
+            bad = dict(row, **changes)
+            api = FakeAPI([e.Reply(200,[bad])] * 2 + [e.Reply(200,account)])
+            self.assertFalse(e.discover(api,'owner',public_owner_only=True)['complete'])
+
+    def test_approved_installation_scope_must_match_public_id_and_name(self):
+        row = repository(visibility='public')
+        inventory = {'repositories':[row, repository(2,'owner/also-public')]}
+        for selected in ([row],[],[dict(row,private=True)],[dict(row,visibility=None)],
+                         [dict(row,id=3)],[dict(row,full_name='other/example')]):
+            api = FakeAPI([e.Reply(200, {'total_count':len(selected),'repositories':selected})])
+            if selected == [row]:
+                self.assertEqual(e.selected_public_ids(api, inventory, e.digest([1])), {1})
+            else:
+                with self.assertRaises(e.EvidenceError):
+                    e.selected_public_ids(api, inventory, e.digest([1]))
+
+    def test_selected_installation_cannot_shrink_or_expand_after_mint(self):
+        rows = [repository(visibility='public'), repository(2, 'owner/second', visibility='public')]
+        for approved, actual in (([1], rows), ([1,2], rows[:1]), ([1], rows[1:])):
+            api = FakeAPI([e.Reply(200, {'total_count':len(actual),'repositories':actual})])
+            with self.assertRaisesRegex(e.EvidenceError, 'installation_public_scope_changed'):
+                e.selected_public_ids(api, {'repositories': rows}, e.digest(approved))
+
     def test_public_fallback_is_partial_not_whole_estate(self):
         rows = [repository()]
         api = FakeAPI([e.Reply(403, None), e.Reply(403, None), e.Reply(200, rows), e.Reply(200, rows)])
@@ -289,6 +327,26 @@ class PublicationTests(unittest.TestCase):
             self.assertNotIn(secret, text)
         self.assertEqual(report['counts']['private'], 1)
         self.assertEqual(report['assurance'], 'not_certified')
+
+    def test_public_claim_excludes_private_counts_and_never_promotes_fallback(self):
+        snapshot = self.snapshot()
+        snapshot['discovery']['source'] = 'public_owned'
+        with self.assertRaises(e.EvidenceError):
+            e.validate_snapshot(snapshot, NOW)
+        snapshot['scope'] = e.PUBLIC_SCOPE
+        with self.assertRaises(e.EvidenceError):
+            e.validate_snapshot(snapshot, NOW)
+        with self.assertRaises(e.EvidenceError):
+            e.validate_public(e.public_report(snapshot), NOW)
+        snapshot['repositories'][0] = e.empty_row(repository(), NOW)
+        e.validate_snapshot(snapshot, NOW)
+        report = e.public_report(snapshot)
+        e.validate_public(report, NOW, require_complete=True)
+        self.assertIn('owned public repositories', e.markdown(report))
+        self.assertNotIn('owner/example', e.markdown(report))
+        report.update(scope=e.DEFAULT_SCOPE, discovery_source='public_only')
+        with self.assertRaises(e.EvidenceError):
+            e.validate_public(report, NOW, require_complete=True)
 
     def test_snapshot_validation_rejects_duplicates_stale_and_forged_pass(self):
         snapshot = self.snapshot()

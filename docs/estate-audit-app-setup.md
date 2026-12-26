@@ -29,8 +29,8 @@ read implicitly. The remaining repository grants are:
 | Commit statuses | Read-only | Current commit statuses |
 
 Install the App on **Only select repositories**, explicitly selecting the
-authorized owned repositories to audit. Include intended private repositories,
-forks and archived repositories in the selected scope. The wrapper rejects an
+authorized owned public repositories to audit. Do not add private repositories
+for this rollout. The wrapper rejects an
 installation whose selection differs from the explicit expected setting, an App or installation with
 unapproved permissions, a different owner, a mismatched App/installation ID, and a suspended
 installation. Use a separate App from any PR writer.
@@ -44,6 +44,25 @@ only the separately configured numeric ID allowlist and its fixed read-only
 permissions. The issued token must report `selected` scope with exactly those
 IDs, and is revoked if scope or permissions differ. There is no automatic
 installation-wide token fallback.
+
+### Public collection and failed requests
+
+The scheduled and manual central collection uses `--public-owner-only`.
+Before signing, the wrapper intersects the operator's explicit ID allowlist
+with a verified public owner inventory. Deleted or no-longer-public IDs cannot
+be requested. Discovery never adds IDs to the grant. Empty or incomplete
+intersections stop before signing. Issuance must match the narrowed set and
+each returned repository must be public. The collector independently checks
+the installation scope before probing controls. Revocation remains mandatory.
+
+On an HTTP failure the public error code records the stage and numeric status.
+For example, `audit_app_http_failure_token_issue_422` identifies the token
+request. Check the selected IDs and read permissions against the installation.
+For an identity failure check the App registration and installation identity.
+For a revocation failure follow the operator's credential incident procedure.
+Never log response bodies, installation IDs, selected IDs or credentials.
+An App error does not select another credential. Keep the prior published
+receipt until a new, complete public inventory is verified and attested.
 
 ### Optional native security observation
 

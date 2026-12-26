@@ -21,6 +21,16 @@ def public_receipt():
 
 
 class FreshnessTests(unittest.TestCase):
+    def test_public_owner_receipt_explains_its_denominator(self):
+        snapshot = cases.PublicationTests().snapshot()
+        snapshot['scope'] = evidence.PUBLIC_SCOPE
+        snapshot['discovery']['source'] = 'public_owned'
+        snapshot['repositories'] = [evidence.empty_row(cases.repository(), cases.NOW)]
+        report = evidence.public_report(snapshot)
+        text = freshness.markdown(freshness.assess_public_report(report, now=cases.NOW))
+        self.assertIn('public owner scope', text)
+        self.assertNotIn('credential-visible scope', text)
+
     def test_freshness_preserves_original_identity_dates_and_counts(self):
         report = public_receipt()
         original = copy.deepcopy(report)

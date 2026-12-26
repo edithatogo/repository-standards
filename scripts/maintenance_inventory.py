@@ -85,7 +85,8 @@ def active_public(row):
 def eligibility(row, entry, *, complete):
     if not complete:
         return "incomplete_inventory"
-    if not active_public(row) or row["full_name"] in {DEFAULTS, OWNER + "/repository-standards"}:
+    if (not active_public(row) or row.get("has_pull_requests") is not True
+            or row["full_name"] in {DEFAULTS, OWNER + "/repository-standards"}):
         return "out_of_scope"
     if not entry:
         return "propose_registry_classification"
@@ -119,7 +120,9 @@ def discover(get, registry):
                 and user["public_repos"] == len(rows) > 0
                 and all(r["owner"]["id"] == OWNER_ID and r["private"] is False and
                         r["visibility"] == "public" for r in first.items + rows)
-                and estate.inventory_identity(first.items) == estate.inventory_identity(rows))
+                and estate.inventory_identity(first.items) == estate.inventory_identity(rows)
+                and {r["id"]: r.get("has_pull_requests") for r in first.items}
+                    == {r["id"]: r.get("has_pull_requests") for r in rows})
     public = [r for r in registry if r["visibility"] == "public"]
     matches = estate.reconcile(Pages(), public, rows, OWNER, datetime.now(UTC))
     complete = complete and not matches["counts"]["duplicate_registry_entries"]

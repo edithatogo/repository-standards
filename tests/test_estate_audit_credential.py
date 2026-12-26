@@ -96,6 +96,46 @@ class AuditCredentialTests(unittest.TestCase):
                          ('DELETE', '/installation/token', SYNTHETIC_TOKEN, 204))
         self.assertFalse(any(name in settings for name in credential.SENSITIVE_ENV))
 
+    def test_public_scope_intersects_but_never_expands_the_secret_allowlist(self):
+        # 102 is outside public scope. 103 is public but was never authorized.
+        visible = {'complete': True, 'repositories': [repository(101), repository(103)]}
+        replies = responses()
+        replies[2]['repositories'] = [dict(repository(101), private=False)]
+        api, collect = Mock(), Mock(return_value=0)
+        api.request.side_effect = replies
+        with patch('estate_evidence.discover', return_value=visible) as discovery:
+            code = credential.run(['--public-owner-only'], environment(), api=api,
+                                  signer=Mock(return_value='signed-jwt'), collector=collect, now=NOW)
+        self.assertEqual(code, 0)
+        self.assertTrue(discovery.call_args.kwargs['public_owner_only'])
+        self.assertNotIn('Authorization', discovery.call_args.args[0]._headers)
+        self.assertEqual(api.request.call_args_list[2].kwargs['payload']['repository_ids'], [101])
+        collect.assert_called_once_with(SYNTHETIC_TOKEN, ['--public-owner-only', '--selected-installation'],
+                                        'example-owner', selection_digest=credential.hashlib.sha256(b'[101]').hexdigest())
+        self.assertEqual(api.request.call_args_list[-1].args[0], 'DELETE')
+
+    def test_public_scope_unavailable_or_empty_cannot_mint(self):
+        for config in ({'complete': False}, {'complete': True, 'repositories': [repository(103)]}):
+            api, signer = Mock(), Mock()
+            with patch('estate_evidence.discover', return_value=config), self.assertRaises(credential.CredentialError):
+                credential.run(['--public-owner-only'], environment(), api=api, signer=signer, now=NOW)
+            api.request.assert_not_called()
+            signer.assert_not_called()
+
+    def test_public_scope_rechecks_issued_visibility_and_revokes(self):
+        for flag in (True, None):
+            replies = responses()
+            replies[2]['repositories'] = [dict(repository(101), private=flag)]
+            api, collect = Mock(), Mock()
+            api.request.side_effect = replies
+            visible = {'complete': True, 'repositories': [repository(101)]}
+            with patch('estate_evidence.discover', return_value=visible), self.assertRaisesRegex(
+                    credential.CredentialError, '^audit_app_token_visibility_mismatch$'):
+                credential.run(['--public-owner-only'], environment(), api=api,
+                               signer=Mock(return_value='signed-jwt'), collector=collect, now=NOW)
+            collect.assert_not_called()
+            self.assertEqual(api.request.call_args_list[-1].args[0], 'DELETE')
+
     def test_token_mode_never_attempts_app_fallback_and_scrubs_other_credentials(self):
         env = environment()
         env['ESTATE_AUDIT_AUTH_MODE'] = ''
@@ -521,10 +561,25 @@ class AppTransportTests(unittest.TestCase):
                 api.opener.open.side_effect = urllib.error.HTTPError(
                     'https://api.github.com/app', status, 'private reason',
                     {'Location': 'https://other.invalid'}, body)
-                with self.assertRaisesRegex(credential.CredentialError, '^audit_app_http_failure$'):
+                with self.assertRaisesRegex(credential.CredentialError, f'^audit_app_http_failure_app_identity_{status}$'):
                     api.request('GET', '/app', 'synthetic', 200)
                 self.assertTrue(body.closed)
                 api.opener.open.assert_called_once()
+
+    def test_stage_and_http_status_are_the_only_remote_diagnostics(self):
+        for method, path, expected, stage in (
+                ('GET', '/app', 200, 'app_identity'),
+                ('GET', '/app/installations/54123', 200, 'installation'),
+                ('POST', '/app/installations/54123/access_tokens', 201, 'token_issue'),
+                ('DELETE', '/installation/token', 204, 'token_revoke')):
+            api = credential.AppAPI()
+            api.opener = Mock()
+            api.opener.open.side_effect = urllib.error.HTTPError(
+                'https://api.github.com' + path, 422, 'sensitive-message',
+                {'Location': 'https://elsewhere.invalid'}, io.BytesIO(b'do-not-print'))
+            with self.assertRaises(credential.CredentialError) as failure:
+                api.request(method, path, SYNTHETIC_TOKEN, expected)
+            self.assertEqual(str(failure.exception), f'audit_app_http_failure_{stage}_422')
 
     def test_oversized_or_invalid_response_is_not_reused(self):
         for raw, reason in [(b'x' * (credential.MAX_RESPONSE + 1), 'audit_app_response_too_large'),

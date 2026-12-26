@@ -105,7 +105,7 @@ jobs:
         run: PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_*.py' -v
 
   reconcile-estate:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository_id == '1318044577' && github.event.repository.private == false
     needs: validate-policy
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -138,7 +138,7 @@ jobs:
           ESTATE_AUDIT_REPOSITORY_IDS: ${{ secrets.ESTATE_AUDIT_REPOSITORY_IDS }}
         run: |
           umask 077
-          python -I scripts/estate_audit_credential.py \
+          python -I scripts/estate_audit_credential.py --public-owner-only \
             --private-output "$RUNNER_TEMP/f01-private/estate-evidence.json" \
             --public-dir "$RUNNER_TEMP/f01-public" \
             --registry registry/repositories.json

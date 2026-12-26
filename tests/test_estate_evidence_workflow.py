@@ -76,6 +76,9 @@ class EstateWorkflowTests(unittest.TestCase):
         collection = workflow.split('  reconcile-estate:', 1)[1].split('  publish-aggregate:', 1)[0]
         self.assertIn("if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'", collection)
         self.assertNotIn('${{ github.token }}', collection)
+        self.assertIn('github.event.repository.private == false', collection)
+        self.assertIn("github.repository_id == '1318044577'", collection)
+        self.assertIn('scripts/estate_audit_credential.py --public-owner-only', collection)
         self.assertNotIn('issues: write', collection)
         self.assertNotIn('||', collection)
         self.assertIn('if: always()', collection)

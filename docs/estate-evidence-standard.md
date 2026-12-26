@@ -5,15 +5,35 @@ writer or an enforcement certificate. A successful collection means the reported
 credential-visible inventory was enumerated consistently; it does not mean all
 repositories passed all controls.
 
+
+## Current scheduled scope
+
+The [public maintenance scope](public-maintenance-scope.md) is explicit.
+The main-branch workflow passes `--public-owner-only`. The collector uses two
+public owner listings and requires agreement with the owner ID and public
+repository count. A `public_owned` receipt is complete only for that scope.
+The older `public_only` fallback remains partial. Legacy mixed-scope receipts
+retain their original meaning and expiry. Public receipts cannot authorize
+the separate private lifecycle or remediation paths.
+
+Registry rows outside the public list are ignored without resolving names.
+For App runs, the workflow checks only public IDs also selected in the
+verified installation token. Other public rows remain in the denominator
+with unknown controls. An inventory mismatch, App error or failed publication
+does not refresh the managed issue. Use the last verified aggregate with its
+original timestamp and treat it as stale when it expires.
+
+
 ## Scope and identity
 
-Discovery includes owned public/private, forked, archived, disabled and empty
-repositories. Two paginated enumerations must agree on stable IDs and scope
+The scheduled inventory includes public forks, archives, disabled and empty
+repositories. The legacy operator mode can also observe private repositories. Two paginated enumerations must agree on stable IDs and scope
 metadata. This is an observation window, not an atomic GitHub database snapshot;
 `generated_at` is the collection start and its conservative freshness origin. The collector detects duplicate/conflicting identities, missing totals,
 partial API responses, repeated pages, page/request budgets and inventory drift.
-It records the credential surface: authenticated-owned, installation-accessible
-owned, or public-only fallback. A public-only fallback is always partial. The
+The source records either explicit public discovery (`public_owned`) or a
+legacy path (authenticated owner, installation or public fallback). A public
+fallback is always partial. The
 number of repositories invisible to the credential remains unknown, never zero.
 
 The API client shares a rate-limit stop across capture workers. An observed
@@ -202,7 +222,7 @@ policy scanner, impact simulation, remediation planner and bundle exporter remai
 available for explicit private analysis; they are not silently presented as fresh
 live-estate evidence. Managed remediation remains separately gated and plan-only.
 
-The workflow uses Python 3.15.3. Credentialed collection runs only from main, never
+The workflow pins its Python runtime. Credentialed collection runs only from main, never
 from a pull request. It accepts the existing dedicated `ESTATE_AUDIT_TOKEN`. The initially proposed
 automatic installation-wide App fallback was removed following the hosted
 security review; no linter exception was introduced. A separately qualified
