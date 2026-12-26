@@ -11,6 +11,16 @@
     "frontier_04_verification_harness_20261113"
   ],
   "source_qualified": true,
-  "received_on_main": false,
-  "estate_rollout_verified": false
+  "received_on_main": true,
+  "estate_rollout_verified": false,
+  "qualification_record": "qualification.md",
+  "qualified_source_head": "8b61fde4c1480fb054bc99b46599f5a890fae9cb",
+  "delivery_pull_request": "https://github.com/edithatogo/repository-standards/pull/668",
+  "reader_receiving_commit": "1606cd548383870c803228aadee008b1b71f9d00",
+  "recorded_stage": "pilot_received_registry_pending",
+  "receiving_commit": "0008eb5ba34ce7da9fb7aa7516228151b2acfd75",
+  "reception_observed_at_main": "03f68385b2d90602031dd3290a3bf1dd34f4668e",
+  "hosted_pilot_verified": true,
+  "hosted_refresh": "https://github.com/edithatogo/repository-standards/actions/runs/51923651483",
+  "registry_update_received": false
 }

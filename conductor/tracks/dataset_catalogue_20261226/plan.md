@@ -10,5 +10,7 @@
 
 ## Phase 3. Integration
 - [x] Automate verification and document refresh, hold and rollback.
-- [~] Run policy checks and independent review, then record hosted reception.
+- [x] Validate local policy and verify immutable files against the Hub.
+- [x] Check the received files and [first hosted refresh](https://github.com/edithatogo/repository-standards/actions/runs/51923651483) against the local pilot.
+- [~] Submit the validated 31 public discovery records when registry write access is available.
 - [ ] Confirm upstream registry reception and recheck public coverage.
