@@ -15,13 +15,11 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-import fastjsonschema
-import yaml
-
 import attested_evidence
+import fastjsonschema
 import grype_scan
 import release_supply_chain as rsc
-
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "schemas/release-supply-chain-v1.schema.json"
@@ -103,16 +101,16 @@ class SchemaAndFixtureTests(unittest.TestCase):
         if raw is None:
             doc = load_fixture() if candidate is None else candidate
             raw = json.dumps(doc).encode("utf-8")
-        kwargs = dict(
-            expected_digest=hashlib.sha256(raw).hexdigest(),
-            expected_repository=REPOSITORY,
-            expected_source_uri=SOURCE_URI,
-            expected_source_sha=COMMIT_SHA,
-            trusted_builder_ids=TRUSTED_BUILDERS,
-            not_before=NOT_BEFORE,
-            now=NOW,
-            hosted_attestation_verified=False,
-        )
+        kwargs = {
+            "expected_digest": hashlib.sha256(raw).hexdigest(),
+            "expected_repository": REPOSITORY,
+            "expected_source_uri": SOURCE_URI,
+            "expected_source_sha": COMMIT_SHA,
+            "trusted_builder_ids": TRUSTED_BUILDERS,
+            "not_before": NOT_BEFORE,
+            "now": NOW,
+            "hosted_attestation_verified": False,
+        }
         kwargs.update(options)
         return rsc.verify_release_contract(raw, **kwargs)
 
@@ -182,16 +180,16 @@ class ProvenanceNegativeControlTests(unittest.TestCase):
     def verify(self, candidate=None, **options):
         doc = load_fixture() if candidate is None else candidate
         raw = json.dumps(doc).encode("utf-8")
-        kwargs = dict(
-            expected_digest=hashlib.sha256(raw).hexdigest(),
-            expected_repository=REPOSITORY,
-            expected_source_uri=SOURCE_URI,
-            expected_source_sha=COMMIT_SHA,
-            trusted_builder_ids=TRUSTED_BUILDERS,
-            not_before=NOT_BEFORE,
-            now=NOW,
-            hosted_attestation_verified=False,
-        )
+        kwargs = {
+            "expected_digest": hashlib.sha256(raw).hexdigest(),
+            "expected_repository": REPOSITORY,
+            "expected_source_uri": SOURCE_URI,
+            "expected_source_sha": COMMIT_SHA,
+            "trusted_builder_ids": TRUSTED_BUILDERS,
+            "not_before": NOT_BEFORE,
+            "now": NOW,
+            "hosted_attestation_verified": False,
+        }
         kwargs.update(options)
         return rsc.verify_release_contract(raw, **kwargs)
 
@@ -336,16 +334,16 @@ class ReproducibilityTests(unittest.TestCase):
 class PublicationSeparationTests(unittest.TestCase):
     def verify(self, candidate, **options):
         raw = json.dumps(candidate).encode("utf-8")
-        kwargs = dict(
-            expected_digest=hashlib.sha256(raw).hexdigest(),
-            expected_repository=REPOSITORY,
-            expected_source_uri=SOURCE_URI,
-            expected_source_sha=COMMIT_SHA,
-            trusted_builder_ids=TRUSTED_BUILDERS,
-            not_before=NOT_BEFORE,
-            now=NOW,
-            hosted_attestation_verified=False,
-        )
+        kwargs = {
+            "expected_digest": hashlib.sha256(raw).hexdigest(),
+            "expected_repository": REPOSITORY,
+            "expected_source_uri": SOURCE_URI,
+            "expected_source_sha": COMMIT_SHA,
+            "trusted_builder_ids": TRUSTED_BUILDERS,
+            "not_before": NOT_BEFORE,
+            "now": NOW,
+            "hosted_attestation_verified": False,
+        }
         kwargs.update(options)
         return rsc.verify_release_contract(raw, **kwargs)
 
@@ -536,17 +534,19 @@ class ReuseAndAssemblerTests(unittest.TestCase):
         self.assertTrue(result["producer_attestation_verified"])
         self.assertFalse(result["write_authorized"])
 
-        with patch.object(
-            attested_evidence.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)
+        with (
+            patch.object(
+                attested_evidence.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)
+            ),
+            self.assertRaisesRegex(rsc.SupplyChainError, "^attestation_unverified$"),
         ):
-            with self.assertRaisesRegex(rsc.SupplyChainError, "^attestation_unverified$"):
-                rsc.authenticate_release_artifact(
-                    raw,
-                    expected_digest=digest,
-                    producer_repository=REPOSITORY,
-                    producer_revision=COMMIT_SHA,
-                    workflow="supply-chain-evidence.yml",
-                )
+            rsc.authenticate_release_artifact(
+                raw,
+                expected_digest=digest,
+                producer_repository=REPOSITORY,
+                producer_revision=COMMIT_SHA,
+                workflow="supply-chain-evidence.yml",
+            )
 
     def test_assemble_and_verify_roundtrip_plus_cli_no_untrusted_echo(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -676,16 +676,16 @@ class ReuseAndAssemblerTests(unittest.TestCase):
 class AdversarialHardeningTests(unittest.TestCase):
     def verify(self, candidate, **options):
         raw = json.dumps(candidate).encode("utf-8")
-        kwargs = dict(
-            expected_digest=hashlib.sha256(raw).hexdigest(),
-            expected_repository=REPOSITORY,
-            expected_source_uri=SOURCE_URI,
-            expected_source_sha=COMMIT_SHA,
-            trusted_builder_ids=TRUSTED_BUILDERS,
-            not_before=NOT_BEFORE,
-            now=NOW,
-            hosted_attestation_verified=False,
-        )
+        kwargs = {
+            "expected_digest": hashlib.sha256(raw).hexdigest(),
+            "expected_repository": REPOSITORY,
+            "expected_source_uri": SOURCE_URI,
+            "expected_source_sha": COMMIT_SHA,
+            "trusted_builder_ids": TRUSTED_BUILDERS,
+            "not_before": NOT_BEFORE,
+            "now": NOW,
+            "hosted_attestation_verified": False,
+        }
         kwargs.update(options)
         return rsc.verify_release_contract(raw, **kwargs)
 
@@ -1881,6 +1881,371 @@ class SlsaVerificationTemplateTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(fail.returncode, 1)
+
+
+class HardeningRegressionTests(unittest.TestCase):
+    def test_cli_verify_and_read_reject_symlink_hardlink_fifo_parent_symlink_and_oversize(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            doc = load_fixture()
+            raw = json.dumps(doc).encode("utf-8")
+            digest = hashlib.sha256(raw).hexdigest()
+            real = root / "contract.json"
+            real.write_bytes(raw)
+
+            def cli_verify(target: Path) -> tuple[int, dict]:
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    rc = rsc.main(
+                        [
+                            "verify",
+                            str(target),
+                            "--sha256",
+                            digest,
+                            "--repository",
+                            REPOSITORY,
+                            "--source-uri",
+                            SOURCE_URI,
+                            "--source-sha",
+                            COMMIT_SHA,
+                            "--trusted-builder",
+                            TRUSTED_BUILDERS[0],
+                            "--not-before",
+                            "2026-12-14T00:00:00Z",
+                        ],
+                        now=NOW,
+                    )
+                return rc, json.loads(buf.getvalue())
+
+            # Leaf symlink rejected.
+            sym = root / "contract-link.json"
+            sym.symlink_to(real)
+            rc, res = cli_verify(sym)
+            self.assertEqual(rc, 2)
+            self.assertEqual(res["reason"], "contract_unavailable")
+
+            # Hardlink rejected.
+            hl = root / "contract-hardlink.json"
+            os.link(real, hl)
+            try:
+                rc, res = cli_verify(hl)
+                self.assertEqual(rc, 2)
+                self.assertEqual(res["reason"], "contract_unavailable")
+            finally:
+                hl.unlink()
+
+            # Parent symlink rejected.
+            real_dir = root / "real-dir"
+            real_dir.mkdir()
+            (real_dir / "contract.json").write_bytes(raw)
+            sym_dir = root / "sym-dir"
+            sym_dir.symlink_to(real_dir, target_is_directory=True)
+            rc, res = cli_verify(sym_dir / "contract.json")
+            self.assertEqual(rc, 2)
+            self.assertEqual(res["reason"], "contract_unavailable")
+
+            # FIFO rejected without blocking.
+            fifo = root / "contract.fifo"
+            os.mkfifo(fifo)
+            rc, res = cli_verify(fifo)
+            self.assertEqual(rc, 2)
+            self.assertEqual(res["reason"], "contract_unavailable")
+
+            # Oversize file rejected before unbounded load.
+            big = root / "big.json"
+            big.write_bytes(b" " * (rsc.MAX_BYTES + 1))
+            rc, res = cli_verify(big)
+            self.assertEqual(rc, 2)
+            self.assertEqual(res["reason"], "contract_size")
+
+            # assemble --output refuses symlinked parent directory.
+            out_dir = root / "out-real"
+            out_dir.mkdir()
+            out_sym = root / "out-sym"
+            out_sym.symlink_to(out_dir, target_is_directory=True)
+            with self.assertRaisesRegex(rsc.SupplyChainError, "^output_unsafe$"):
+                rsc._write_new_regular_nofollow(out_sym / "out.json", b"{}\n")
+            self.assertFalse((out_dir / "out.json").exists())
+
+            # _write_new_regular_nofollow refuses overwriting existing file.
+            existing = out_dir / "existing.json"
+            existing.write_bytes(b"keep")
+            with self.assertRaisesRegex(rsc.SupplyChainError, "^output_exists$"):
+                rsc._write_new_regular_nofollow(existing, b"new")
+            self.assertEqual(existing.read_bytes(), b"keep")
+
+    def test_action_pins_audit_repro_and_input_validation_hardening(self):
+        # L1: zero SHA and dot/empty segments rejected.
+        for bad_ref in (
+            "owner/repo@" + "0" * 40,
+            "owner/../repo@" + "a" * 40,
+            "owner/./repo@" + "a" * 40,
+            "./.",
+            "./foo//bar",
+            "./foo/",
+        ):
+            with self.subTest(bad_ref=bad_ref):
+                res = rsc.check_pinned_action_references([bad_ref])
+                self.assertFalse(res["all_actions_sha_pinned"])
+                self.assertEqual(res["unpinned_references"], [bad_ref])
+
+        # L2: database_age_hours mismatch and 7-digit fractional timestamps rejected.
+        bad_age = load_fixture()
+        bad_age["dependency_audit"]["database_age_hours"] = 0.0
+        raw_age = json.dumps(bad_age).encode("utf-8")
+        with self.assertRaisesRegex(rsc.SupplyChainError, "^invalid_vulnerability_db$"):
+            rsc.verify_release_contract(
+                raw_age,
+                expected_digest=hashlib.sha256(raw_age).hexdigest(),
+                expected_repository=REPOSITORY,
+                expected_source_uri=SOURCE_URI,
+                expected_source_sha=COMMIT_SHA,
+                trusted_builder_ids=TRUSTED_BUILDERS,
+                not_before=NOT_BEFORE,
+                now=NOW,
+            )
+
+        bad_ts = load_fixture()
+        bad_ts["dependency_audit"]["database_built_at"] = "2026-12-14T12:00:00.0000001Z"
+        raw_ts = json.dumps(bad_ts).encode("utf-8")
+        with self.assertRaisesRegex(rsc.SupplyChainError, "^invalid_timestamp$"):
+            rsc.verify_release_contract(
+                raw_ts,
+                expected_digest=hashlib.sha256(raw_ts).hexdigest(),
+                expected_repository=REPOSITORY,
+                expected_source_uri=SOURCE_URI,
+                expected_source_sha=COMMIT_SHA,
+                trusted_builder_ids=TRUSTED_BUILDERS,
+                not_before=NOT_BEFORE,
+                now=NOW,
+            )
+
+        # L3: non-list known_nondeterminism and divergent not_compared digests rejected.
+        with self.assertRaisesRegex(rsc.SupplyChainError, "^invalid_reproducibility_evidence$"):
+            rsc.compare_reproducible_builds(["a" * 64, "b" * 64], "oops")  # type: ignore[arg-type]
+
+        bad_repro = load_fixture()
+        bad_repro["reproducibility"] = {
+            "status": "not_compared",
+            "build_digests": ["1" * 64, "2" * 64],
+            "known_nondeterminism": [],
+        }
+        raw_repro = json.dumps(bad_repro).encode("utf-8")
+        with self.assertRaisesRegex(rsc.SupplyChainError, "^undocumented_build_nondeterminism$"):
+            rsc.verify_release_contract(
+                raw_repro,
+                expected_digest=hashlib.sha256(raw_repro).hexdigest(),
+                expected_repository=REPOSITORY,
+                expected_source_uri=SOURCE_URI,
+                expected_source_sha=COMMIT_SHA,
+                trusted_builder_ids=TRUSTED_BUILDERS,
+                not_before=NOT_BEFORE,
+                now=NOW,
+            )
+
+        # L5: expected_source_uri must match expected_repository; non-dict publication and naive now rejected.
+        valid_raw = json.dumps(load_fixture()).encode("utf-8")
+        with self.assertRaisesRegex(rsc.SupplyChainError, "^invalid_trusted_context$"):
+            rsc.verify_release_contract(
+                valid_raw,
+                expected_digest=hashlib.sha256(valid_raw).hexdigest(),
+                expected_repository=REPOSITORY,
+                expected_source_uri="https://github.com/other/repo",
+                expected_source_sha=COMMIT_SHA,
+                trusted_builder_ids=TRUSTED_BUILDERS,
+                not_before=NOT_BEFORE,
+                now=NOW,
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            art = root / "app.whl"
+            art.write_bytes(b"payload")
+            sbom = root / "sbom.json"
+            sbom.write_text(json.dumps(sample_spdx()), encoding="utf-8")
+            rep = root / "grype.json"
+            rep.write_text(json.dumps(sample_grype_report()), encoding="utf-8")
+            db = root / "db.json"
+            db.write_text(json.dumps({"built": "2026-12-14T23:00:00Z", "valid": True}), encoding="utf-8")
+            base_kwargs = {
+                "repository": REPOSITORY,
+                "release_tag": "v1.0.0",
+                "archetype": "python_wheel",
+                "source_sha": COMMIT_SHA,
+                "source_ref": "refs/tags/v1.0.0",
+                "toolchain": load_fixture()["toolchain"],
+                "artifact_paths": [art],
+                "sbom_path": sbom,
+                "grype_report_path": rep,
+                "grype_exit_code": 0,
+                "db_status_path": db,
+                "severity_cutoff": "critical",
+                "mode": "enforce",
+                "builder_id": TRUSTED_BUILDERS[0],
+                "rollback": load_fixture()["rollback"],
+                "action_refs": ["actions/checkout@" + "a" * 40],
+                "publication": load_fixture()["publication"],
+                "now": NOW,
+            }
+            with self.assertRaisesRegex(rsc.SupplyChainError, "^invalid_publication_metadata$"):
+                rsc.assemble_release_evidence(**{**base_kwargs, "publication": "abc"})  # type: ignore[arg-type]
+            with self.assertRaisesRegex(rsc.SupplyChainError, "^invalid_freshness_policy$"):
+                rsc.assemble_release_evidence(**{**base_kwargs, "now": dt.datetime(2026, 12, 15, 1, 0, 0)})
+            with self.assertRaisesRegex(rsc.SupplyChainError, "^invalid_reproducibility_evidence$"):
+                rsc.assemble_release_evidence(**{**base_kwargs, "build_digests": ["9" * 64, "9" * 64]})
+
+    def test_slsa_template_and_evidence_workflow_hardening(self):
+        # M3 & M4: slsa-verification.yml rejects hardlinks, bad dsseEnvelope, bad predicateType, and weak contracts.
+        wf = yaml.safe_load(SLSA_TEMPLATE_PATH.read_text(encoding="utf-8"))
+        preverify_run = _find_step(
+            wf["jobs"]["verify"],
+            "Pre-verify artifact digest, source SHA, builder ID, and signed provenance envelope",
+        )["run"]
+        art_bytes = b"hardened-release-artifact"
+        art_sha = hashlib.sha256(art_bytes).hexdigest()
+
+        def run_case(
+            *,
+            contract_doc: dict | None = None,
+            contract_sha: str = "",
+            envelope_doc: dict | None = None,
+            hardlink_artifact: bool = False,
+        ) -> subprocess.CompletedProcess[str]:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                dist = root / "dist"
+                dist.mkdir()
+                art = dist / "release.tar.gz"
+                if hardlink_artifact:
+                    outside = root / "outside.bin"
+                    outside.write_bytes(art_bytes)
+                    os.link(outside, art)
+                else:
+                    art.write_bytes(art_bytes)
+                env_payload = (
+                    _build_signed_dsse_envelope(
+                        artifact_sha256=art_sha,
+                        builder_id=TRUSTED_BUILDERS[0],
+                        source_sha=COMMIT_SHA,
+                    )
+                    if envelope_doc is None
+                    else envelope_doc
+                )
+                (dist / "prov.intoto.jsonl").write_text(json.dumps(env_payload), encoding="utf-8")
+                contract_rel = ""
+                if contract_doc is not None:
+                    (dist / "contract.json").write_text(json.dumps(contract_doc), encoding="utf-8")
+                    contract_rel = "dist/contract.json"
+                env = _env_with_current_python(
+                    {
+                        "EVENT_NAME": "workflow_dispatch",
+                        "ARTIFACT_PATH": "dist/release.tar.gz",
+                        "ARTIFACT_SHA256": art_sha,
+                        "PROVENANCE_PATH": "dist/prov.intoto.jsonl",
+                        "SOURCE_URI": SOURCE_URI,
+                        "SOURCE_SHA": COMMIT_SHA,
+                        "SOURCE_TAG": "v0.1.0",
+                        "BUILDER_ID": TRUSTED_BUILDERS[0],
+                        "CONTRACT_PATH": contract_rel,
+                        "CONTRACT_SHA256": contract_sha,
+                    }
+                )
+                return subprocess.run(
+                    ["bash", "-c", preverify_run],
+                    cwd=root,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+
+        # Hardlink rejected.
+        hl_res = run_case(hardlink_artifact=True)
+        self.assertNotEqual(hl_res.returncode, 0)
+        self.assertIn("unsafe_artifact_file", hl_res.stderr)
+
+        # Non-dict dsseEnvelope rejected.
+        bad_env = run_case(envelope_doc={"dsseEnvelope": "not-a-dict", "signatures": [{"sig": "abc"}]})
+        self.assertNotEqual(bad_env.returncode, 0)
+        self.assertIn("invalid_provenance_envelope", bad_env.stderr)
+
+        # Bogus predicateType rejected.
+        bad_stmt = {
+            "_type": "https://in-toto.io/Statement/v1",
+            "subject": [{"name": "dist/release.tar.gz", "digest": {"sha256": art_sha}}],
+            "predicateType": "https://evil.example/not-slsa",
+            "predicate": {"runDetails": {"builder": {"id": TRUSTED_BUILDERS[0]}}},
+        }
+        bad_pred = run_case(
+            envelope_doc={
+                "payloadType": "application/vnd.in-toto+json",
+                "payload": base64.b64encode(json.dumps(bad_stmt).encode("utf-8")).decode("ascii"),
+                "signatures": [{"sig": "MEUCIQDfaketestsignaturevalue=="}],
+            }
+        )
+        self.assertNotEqual(bad_pred.returncode, 0)
+        self.assertIn("invalid_provenance_predicate_type", bad_pred.stderr)
+
+        def base_contract() -> dict:
+            c = _fresh_contract_doc()
+            c["artifacts"][0]["sha256"] = art_sha
+            c["provenance"]["subject_digests"][0]["sha256"] = art_sha
+            return c
+
+        # Weak/spoofed contract fields rejected.
+        mutations = [
+            (lambda c: c.__setitem__("schema_version", True), "contract_schema_version_mismatch"),
+            (lambda c: c["provenance"].__setitem__("signing_status", "bogus_status"), "contract_provenance_status_rejected"),
+            (lambda c: c["provenance"].__setitem__("trust_not_after", "2020-01-01T00:00:00Z"), "contract_trust_window_invalid"),
+            (lambda c: c["dependency_audit"].__setitem__("outcome", "blocked"), "contract_audit_blocked"),
+            (lambda c: c["pinned_actions_monitoring"].__setitem__("all_actions_sha_pinned", False), "contract_actions_unpinned"),
+            (lambda c: c["verification"].__setitem__("status", "fail"), "contract_verification_failed"),
+        ]
+        for mutate, expected_err in mutations:
+            c = base_contract()
+            mutate(c)
+            res = run_case(contract_doc=c)
+            self.assertNotEqual(res.returncode, 0, expected_err)
+            self.assertIn(expected_err, res.stderr)
+
+        # Optional CONTRACT_SHA256 mismatch rejected.
+        mismatch = run_case(contract_doc=base_contract(), contract_sha="0" * 64)
+        self.assertNotEqual(mismatch.returncode, 0)
+        self.assertIn("contract_digest_mismatch", mismatch.stderr)
+
+        # L4: supply-chain-evidence.yml rejects leading slash on ARTIFACT_PATH and allows foo..bar.json.
+        ev_wf = yaml.safe_load(SUPPLY_CHAIN_WORKFLOW_PATH.read_text(encoding="utf-8"))
+        guard_run = _find_step(ev_wf["jobs"]["verify-contract"], "Validate trigger boundary, inputs, and central workflow identity")["run"]
+        with tempfile.TemporaryDirectory() as tmp:
+            gh_out = Path(tmp) / "out.txt"
+            gh_out.write_text("", encoding="utf-8")
+            base_ev_env = _env_with_current_python(
+                {
+                    "EVENT_NAME": "workflow_dispatch",
+                    "ARTIFACT_PATH": "/etc/passwd",
+                    "CONTRACT_PATH": "",
+                    "CONTRACT_SHA256": "",
+                    "TRUSTED_BUILDER_ID": TRUSTED_BUILDERS[0],
+                    "STANDARDS_REF": "",
+                    "WORKFLOW_REPOSITORY": "edithatogo/repository-standards",
+                    "WORKFLOW_FILE_PATH": ".github/workflows/supply-chain-evidence.yml",
+                    "WORKFLOW_SHA": "a" * 40,
+                    "WORKFLOW_REF": "edithatogo/repository-standards/.github/workflows/supply-chain-evidence.yml@" + "a" * 40,
+                    "GITHUB_OUTPUT": str(gh_out),
+                }
+            )
+            bad_abs = subprocess.run(["bash", "-c", guard_run], env=base_ev_env, capture_output=True, text=True, check=False)
+            self.assertEqual(bad_abs.returncode, 2)
+
+            ok_dots = subprocess.run(
+                ["bash", "-c", guard_run],
+                env={**base_ev_env, "ARTIFACT_PATH": "dist/foo..bar.tar.gz"},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(ok_dots.returncode, 0, ok_dots.stdout + ok_dots.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -16,20 +16,25 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import re
+import stat
 from pathlib import Path
 
 import fastjsonschema
-
 from action_dependency_update import PIN as ACTION_SHA_PIN
 from attested_evidence import AttestationError, authenticate_bytes
 from grype_scan import (
     MAX_DB_AGE_HOURS,
     SEVERITIES,
-    TOOLS as GRYPE_TOOLS,
-    evaluate as evaluate_grype,
     inventory_summary,
     validate_database,
+)
+from grype_scan import (
+    TOOLS as GRYPE_TOOLS,
+)
+from grype_scan import (
+    evaluate as evaluate_grype,
 )
 from policy_validation_primitives import (
     PolicyValidationError,
@@ -42,7 +47,6 @@ from policy_validation_primitives import (
 )
 from released_sbom import select_asset as select_release_sbom_asset
 from verify_receipt import ReceiptError, finite_float, matches, strict_pairs, timestamp
-
 
 MAX_BYTES = 1024 * 1024
 SCHEMA = Path(__file__).resolve().parents[1] / "schemas/release-supply-chain-v1.schema.json"
@@ -215,10 +219,15 @@ def check_pinned_action_references(action_refs: list[str] | tuple[str, ...]) -> 
         if ref != ref.strip() or not ref.isprintable():
             raise SupplyChainError("invalid_action_references")
         if matches(ref, LOCAL_ACTION_PATTERN):
-            if ".." in Path(ref).parts:
+            segments = ref[2:].split("/")
+            if ref.endswith("/") or any(seg in ("", ".", "..") for seg in segments):
                 unpinned.append(ref)
             continue
         if ACTION_SHA_PIN.fullmatch(ref) is None:
+            unpinned.append(ref)
+            continue
+        repo_part, sha_part = ref.rsplit("@", 1)
+        if not sha_part.strip("0") or any(seg in ("", ".", "..") for seg in repo_part.split("/")):
             unpinned.append(ref)
     return {
         "all_actions_sha_pinned": len(unpinned) == 0,
@@ -237,6 +246,8 @@ def compare_reproducible_builds(
         or len(build_digests) < 2
         or any(not matches(d, SHA256_PATTERN) for d in build_digests)
     ):
+        raise SupplyChainError("invalid_reproducibility_evidence")
+    if known_nondeterminism is not None and not isinstance(known_nondeterminism, (list, tuple)):
         raise SupplyChainError("invalid_reproducibility_evidence")
     notes = list(known_nondeterminism or [])
     for note in notes:
@@ -377,13 +388,21 @@ def _check_strict_integers(data: dict) -> None:
         raise SupplyChainError("schema_validation_failed") from None
 
 
-def _check_audit_consistency(audit: dict, now: dt.datetime) -> None:
+def _check_audit_consistency(audit: dict, now: dt.datetime, verified_at: dt.datetime) -> None:
+    built_at = _parse_timestamp(audit["database_built_at"])
     try:
         db_age = validate_database({"built": audit["database_built_at"], "valid": True}, now=now)
     except ValueError:
         raise SupplyChainError("invalid_vulnerability_db") from None
     if db_age > MAX_DB_AGE_HOURS:
         raise SupplyChainError("invalid_vulnerability_db")
+    recorded_age = audit["database_age_hours"]
+    if recorded_age > MAX_DB_AGE_HOURS:
+        raise SupplyChainError("invalid_vulnerability_db")
+    if built_at <= verified_at:
+        age_at_verify = (verified_at - built_at).total_seconds() / 3600.0
+        if abs(recorded_age - age_at_verify) > 0.25:
+            raise SupplyChainError("invalid_vulnerability_db")
     blocking = audit["blocking_matches"]
     total = audit["total_matches"]
     outcome = audit["outcome"]
@@ -419,6 +438,7 @@ def verify_release_contract(
         not matches(expected_digest, SHA256_PATTERN)
         or not matches(expected_repository, REPO_PATTERN)
         or not matches(expected_source_uri, SOURCE_URI_PATTERN)
+        or expected_source_uri != f"https://github.com/{expected_repository}"
         or not _is_valid_commit_sha(expected_source_sha)
         or not isinstance(trusted_builder_ids, (list, tuple, set))
         or not trusted_builder_ids
@@ -465,7 +485,7 @@ def verify_release_contract(
         raise SupplyChainError("outside_freshness_window")
 
     audit = data["dependency_audit"]
-    _check_audit_consistency(audit, now)
+    _check_audit_consistency(audit, now, verified_at)
 
     provenance_result = verify_provenance_envelope(
         provenance=data["provenance"],
@@ -488,6 +508,8 @@ def verify_release_contract(
             artifact_hashes = {item["sha256"] for item in data["artifacts"]}
             if repro["build_digests"][0] not in artifact_hashes:
                 raise SupplyChainError("invalid_reproducibility_evidence")
+    elif len(set(repro["build_digests"])) > 1 and not repro["known_nondeterminism"]:
+        raise SupplyChainError("undocumented_build_nondeterminism")
 
     pinning = data["pinned_actions_monitoring"]
     if pinning["all_actions_sha_pinned"] != (len(pinning["unpinned_references"]) == 0):
@@ -561,18 +583,141 @@ def verify_release_contract(
     }
 
 
-def _read_regular_bytes(path: Path) -> bytes:
-    if path.is_symlink() or not path.is_file():
-        raise SupplyChainError("artifact_unavailable")
-    data = path.read_bytes()
-    if not data:
-        raise SupplyChainError("artifact_unavailable")
-    return data
+def _normalize_target_parts(path: Path, error_code: str) -> tuple[str, tuple[str, ...]]:
+    raw = str(path)
+    if not raw or "\x00" in raw or raw.endswith("/"):
+        raise SupplyChainError(error_code)
+    if any(part == ".." for part in path.parts):
+        raise SupplyChainError(error_code)
+    target = path if path.is_absolute() else Path(os.path.join(Path.cwd(), path))
+    parts = tuple(part for part in target.parts[1:] if part != ".")
+    if not target.anchor or not parts:
+        raise SupplyChainError(error_code)
+    return target.anchor, parts
+
+
+def _open_regular_nofollow(path: Path, *, error_code: str = "artifact_unavailable") -> tuple[int, os.stat_result]:
+    if os.name != "posix" or not hasattr(os, "O_NOFOLLOW"):
+        raise SupplyChainError(error_code)
+    anchor, parts = _normalize_target_parts(path, error_code)
+    dir_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    file_flags = os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0)
+    try:
+        cur_fd = os.open(anchor, dir_flags)
+    except OSError:
+        raise SupplyChainError(error_code) from None
+    try:
+        for part in parts[:-1]:
+            try:
+                nxt_fd = os.open(part, dir_flags, dir_fd=cur_fd)
+            except OSError:
+                raise SupplyChainError(error_code) from None
+            os.close(cur_fd)
+            cur_fd = nxt_fd
+        try:
+            file_fd = os.open(parts[-1], file_flags, dir_fd=cur_fd)
+        except OSError:
+            raise SupplyChainError(error_code) from None
+    finally:
+        os.close(cur_fd)
+    try:
+        st = os.fstat(file_fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+            raise SupplyChainError(error_code)
+        return file_fd, st
+    except BaseException:
+        os.close(file_fd)
+        raise
+
+
+def _read_regular_bytes(
+    path: Path,
+    *,
+    max_bytes: int | None = None,
+    error_code: str = "artifact_unavailable",
+    size_error_code: str = "contract_size",
+) -> bytes:
+    fd, st = _open_regular_nofollow(path, error_code=error_code)
+    try:
+        if max_bytes is not None and st.st_size > max_bytes:
+            raise SupplyChainError(size_error_code)
+        chunks: list[bytes] = []
+        total = 0
+        while True:
+            to_read = 65_536 if max_bytes is None else min(65_536, max_bytes + 1 - total)
+            chunk = os.read(fd, to_read)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            total += len(chunk)
+            if max_bytes is not None and total > max_bytes:
+                raise SupplyChainError(size_error_code)
+        if total == 0:
+            raise SupplyChainError(error_code)
+        return b"".join(chunks)
+    finally:
+        os.close(fd)
 
 
 def _file_sha256(path: Path) -> tuple[str, int]:
-    data = _read_regular_bytes(path)
-    return hashlib.sha256(data).hexdigest(), len(data)
+    fd, _ = _open_regular_nofollow(path, error_code="artifact_unavailable")
+    try:
+        digest = hashlib.sha256()
+        total = 0
+        while True:
+            chunk = os.read(fd, 65_536)
+            if not chunk:
+                break
+            digest.update(chunk)
+            total += len(chunk)
+        if total == 0:
+            raise SupplyChainError("artifact_unavailable")
+        return digest.hexdigest(), total
+    finally:
+        os.close(fd)
+
+
+def _write_new_regular_nofollow(path: Path, data: bytes) -> None:
+    if os.name != "posix" or not hasattr(os, "O_NOFOLLOW"):
+        raise SupplyChainError("output_unsafe")
+    anchor, parts = _normalize_target_parts(path, "output_unsafe")
+    dir_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    try:
+        cur_fd = os.open(anchor, dir_flags)
+    except OSError:
+        raise SupplyChainError("output_unsafe") from None
+    try:
+        for part in parts[:-1]:
+            try:
+                nxt_fd = os.open(part, dir_flags, dir_fd=cur_fd)
+            except FileNotFoundError:
+                try:
+                    os.mkdir(part, 0o755, dir_fd=cur_fd)
+                    nxt_fd = os.open(part, dir_flags, dir_fd=cur_fd)
+                except OSError:
+                    raise SupplyChainError("output_unsafe") from None
+            except OSError:
+                raise SupplyChainError("output_unsafe") from None
+            os.close(cur_fd)
+            cur_fd = nxt_fd
+        try:
+            out_fd = os.open(parts[-1], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=cur_fd)
+        except FileExistsError:
+            raise SupplyChainError("output_exists") from None
+        except OSError:
+            raise SupplyChainError("output_unsafe") from None
+    finally:
+        os.close(cur_fd)
+    try:
+        view = memoryview(data)
+        written = 0
+        while written < len(view):
+            n = os.write(out_fd, view[written:])
+            if n <= 0:
+                raise SupplyChainError("output_unsafe")
+            written += n
+    finally:
+        os.close(out_fd)
 
 
 def assemble_release_evidence(
@@ -604,6 +749,10 @@ def assemble_release_evidence(
         raise SupplyChainError("invalid_trusted_context")
     if not artifact_paths:
         raise SupplyChainError("artifact_unavailable")
+    if not isinstance(publication, dict):
+        raise SupplyChainError("invalid_publication_metadata")
+    if now is not None and (not isinstance(now, dt.datetime) or now.utcoffset() is None):
+        raise SupplyChainError("invalid_freshness_policy")
 
     observed = now if now is not None else dt.datetime.now(dt.UTC)
     observed_iso = observed.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -627,9 +776,9 @@ def assemble_release_evidence(
         )
         subjects.append({"name": item_path.name, "sha256": digest})
 
-    sbom_bytes = _read_regular_bytes(Path(sbom_path))
-    report_bytes = _read_regular_bytes(Path(grype_report_path))
-    db_bytes = _read_regular_bytes(Path(db_status_path))
+    sbom_bytes = _read_regular_bytes(Path(sbom_path), max_bytes=MAX_BYTES)
+    report_bytes = _read_regular_bytes(Path(grype_report_path), max_bytes=MAX_BYTES)
+    db_bytes = _read_regular_bytes(Path(db_status_path), max_bytes=MAX_BYTES)
     sbom_sha = hashlib.sha256(sbom_bytes).hexdigest()
     report_sha = hashlib.sha256(report_bytes).hexdigest()
 
@@ -650,12 +799,18 @@ def assemble_release_evidence(
     pinning = check_pinned_action_references(action_refs)
     if build_digests:
         repro_res = compare_reproducible_builds(build_digests, known_nondeterminism)
+        if repro_res["status"] == "reproducible":
+            artifact_hashes = {item["sha256"] for item in artifacts}
+            if build_digests[0] not in artifact_hashes:
+                raise SupplyChainError("invalid_reproducibility_evidence")
         reproducibility = {
             "status": repro_res["status"],
             "build_digests": list(build_digests),
             "known_nondeterminism": list(repro_res["known_nondeterminism"]),
         }
     else:
+        if known_nondeterminism is not None and not isinstance(known_nondeterminism, (list, tuple)):
+            raise SupplyChainError("invalid_reproducibility_evidence")
         reproducibility = {
             "status": "not_compared",
             "build_digests": [],
@@ -774,8 +929,12 @@ def main(argv: list[str] | None = None, *, now: dt.datetime | None = None) -> in
     observed = now if now is not None else dt.datetime.now(dt.UTC)
     if args.command == "verify":
         try:
-            with args.contract.open("rb") as stream:
-                raw = stream.read(MAX_BYTES + 1)
+            raw = _read_regular_bytes(
+                args.contract,
+                max_bytes=MAX_BYTES,
+                error_code="contract_unavailable",
+                size_error_code="contract_size",
+            )
             result = verify_release_contract(
                 raw,
                 expected_digest=args.sha256,
@@ -806,7 +965,7 @@ def main(argv: list[str] | None = None, *, now: dt.datetime | None = None) -> in
 
     if args.command == "assemble":
         try:
-            if args.output.is_symlink() or args.output.exists():
+            if os.path.lexists(args.output):
                 raise SupplyChainError("output_exists")
             contract = assemble_release_evidence(
                 repository=args.repository,
@@ -814,7 +973,7 @@ def main(argv: list[str] | None = None, *, now: dt.datetime | None = None) -> in
                 archetype=args.archetype,
                 source_sha=args.source_sha,
                 source_ref=args.source_ref,
-                toolchain=load_strict_json(_read_regular_bytes(args.toolchain_json)),
+                toolchain=load_strict_json(_read_regular_bytes(args.toolchain_json, max_bytes=MAX_BYTES)),
                 artifact_paths=args.artifact,
                 sbom_path=args.sbom,
                 grype_report_path=args.grype_report,
@@ -823,16 +982,15 @@ def main(argv: list[str] | None = None, *, now: dt.datetime | None = None) -> in
                 severity_cutoff=args.severity_cutoff,
                 mode=args.mode,
                 builder_id=args.builder_id,
-                rollback=load_strict_json(_read_regular_bytes(args.rollback_json)),
+                rollback=load_strict_json(_read_regular_bytes(args.rollback_json, max_bytes=MAX_BYTES)),
                 action_refs=args.action_ref,
-                publication=load_strict_json(_read_regular_bytes(args.publication_json)),
+                publication=load_strict_json(_read_regular_bytes(args.publication_json, max_bytes=MAX_BYTES)),
                 build_digests=args.build_digest or None,
                 known_nondeterminism=args.nondeterminism_note or None,
                 now=observed,
             )
             rendered = (json.dumps(contract, indent=2, sort_keys=True) + "\n").encode("utf-8")
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_bytes(rendered)
+            _write_new_regular_nofollow(args.output, rendered)
             print(
                 json.dumps(
                     {
