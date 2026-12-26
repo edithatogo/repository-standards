@@ -1,428 +1,448 @@
 #!/usr/bin/env python3
-"""Central estate-wide PR auto-merge, rebase, and thread-resolution script."""
+"""Inspect public PRs. A separate, selected manual operation can merge one owner PR."""
+
+from __future__ import annotations
 
 import json
 import os
-import posixpath
+from pathlib import Path
 import re
 import sys
 import time
-import urllib.error
-import urllib.request
 
-from pr_automerge_guard import (
-    ENABLE_AUTOMERGE_MUTATION,
-    REQUIRED_LABEL,
-    evaluate_pull_request,
-    live_branch_matches,
+from _github_api import GitHubAPIClient, GitHubAPIError, parse_next_link
+import pr_automerge_guard as guard
+
+OWNER = "edithatogo"
+OWNER_ID = 15080672
+HOME = OWNER + "/repository-standards"
+WORKFLOW = "estate-pr-automerge.yml"
+MAX_PAGES = 20
+RESERVE = 50
+
+# Only ask for an expanded check rollup on a candidate. Nested check suites,
+# review comments and per-thread authors multiply GraphQL's requested cost.
+REPOSITORY_FIELDS = """
+  databaseId nameWithOwner isDisabled isPrivate isFork isArchived visibility
+  autoMergeAllowed squashMergeAllowed defaultBranchRef { name target { oid } }
+"""
+PR_FIELDS = (
+    guard.PR_FIELDS
+    + """
+  title mergeable reviewDecision
+  files(first: 20) { totalCount pageInfo { hasNextPage } nodes { path } }
+"""
 )
-
-API = "https://api.github.com"
-GRAPHQL = "https://api.github.com/graphql"
-TRUSTED_BOTS = {
-    "dependabot", "dependabot[bot]", "app/dependabot",
-    "renovate", "renovate[bot]", "app/renovate",
-    "github-actions", "github-actions[bot]",
-}
-REVIEW_BOTS = {"amazon-q-developer", "amazon-q-developer[bot]", "github-actions[bot]", "chatgpt-codex-connector[bot]"}
-
-
-def gh_request(url, token, method="GET", payload=None):
-    data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "edithatogo-estate-pr-automerge",
-        "X-GitHub-Api-Version": "2022-11-28",
-    }
-    if data is not None:
-        headers["Content-Type"] = "application/json"
-    for attempt in range(2):
-        req = urllib.request.Request(url, data=data, headers=headers, method=method)
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                body = resp.read().decode("utf-8")
-                return json.loads(body) if body else {}
-        except urllib.error.HTTPError as exc:
-            err_body = exc.read().decode("utf-8", errors="replace")
-            if attempt == 0 and exc.code in {502, 503, 504}:
-                time.sleep(2)
-                continue
-            raise RuntimeError(f"HTTP {exc.code} on {method} {url}: {err_body[:300]}") from exc
-
-
-def gql(token, query, variables=None):
-    res = gh_request(GRAPHQL, token, method="POST", payload={"query": query, "variables": variables or {}})
-    if res.get("errors"):
-        raise RuntimeError(f"GraphQL errors: {res['errors']}")
-    return res["data"]
-
-
-def list_repos(token, owner, *, include_private=False):
-    repos, page = [], 1
-    while True:
-        if include_private:
-            url = f"{API}/user/repos?affiliation=owner&per_page=100&page={page}&sort=full_name"
-        else:
-            url = f"{API}/users/{owner}/repos?type=public&per_page=100&page={page}&sort=full_name"
-        batch = gh_request(url, token)
-        if not batch:
-            break
-        repos.extend(
-            r for r in batch
-            if (r.get("owner") or {}).get("login", owner).lower() == owner.lower()
-            and not r.get("archived") and not r.get("disabled")
-        )
-        if len(batch) < 100:
-            break
-        page += 1
-    return repos
-
-
-def list_public_repos(token, owner):
-    return list_repos(token, owner, include_private=False)
-
-
-def dep_update_info(pr):
-    title = pr.get("title", "")
-    m = re.match(
-        r"^(?:(?:build|chore|fix)\(deps[^)]*\):\s*)?(?:bump\s+([^\s]+)(?:\s+from\s+[^\s]+)?\s+to\s+([^\s]+)|update\s+(?:dependency\s+)?([^\s]+)(?:\s+action)?\s+to\s+([^\s]+))",
-        title,
-        re.I,
-    )
-    if not m:
-        return None
-    pkg = (m.group(1) or m.group(3)).lower()
-    target_ver = (m.group(2) or m.group(4)).lstrip("v")
-    if pkg in {"the", "all"} or not target_ver:
-        return None
-    base_ref = pr.get("baseRefName")
-    file_nodes = (pr.get("files") or {}).get("nodes") or []
-    if not base_ref or not file_nodes:
-        return None
-    dirs = tuple(sorted({posixpath.dirname(f["path"]) for f in file_nodes if f.get("path")}))
-    if not dirs:
-        return None
-    return (pkg, base_ref, dirs), target_ver
-
-
-def _already_approved_head(pr, owner):
-    if pr.get("reviewDecision") == "APPROVED":
-        return True
-    head_oid = pr.get("headRefOid")
-    for review in ((pr.get("latestReviews") or {}).get("nodes") or []):
-        if (
-            review.get("state") == "APPROVED"
-            and (review.get("author") or {}).get("login") == owner
-            and (review.get("commit") or {}).get("oid") == head_oid
-        ):
-            return True
-    return False
-
-
-def _repo_label(owner, repo):
-    return f"{owner}/[private]" if repo.get("private") else f"{owner}/{repo['name']}"
-
-
-def _pr_label(owner, repo, number):
-    return f"{owner}/[private]" if repo.get("private") else f"{owner}/{repo['name']}#{number}"
-
-
-def _live_base_ref_matches(pr, expected_branch):
-    """Verify PR targets expected branch with a valid tip OID without failing on stale baseRefOid."""
-    if pr.get("baseRefName") != expected_branch:
-        return False
-    ref = pr.get("baseRef")
-    if not isinstance(ref, dict) or ref.get("prefix") != "refs/heads/" or ref.get("name") != expected_branch:
-        return False
-    target = ref.get("target")
-    oid = target.get("oid") if isinstance(target, dict) else None
-    return isinstance(oid, str) and bool(re.fullmatch(r"[0-9a-f]{40}", oid)) and oid != "0" * 40
-
-
-def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=True, update_behind=False):
-    name = repo["name"]
-    if repo.get("open_issues_count") == 0:
-        return
-
-    q = """
-    query($owner: String!, $name: String!) {
-      repository(owner: $owner, name: $name) {
-        autoMergeAllowed
-        pullRequests(states: OPEN, first: 50, orderBy: {field: CREATED_AT, direction: DESC}) {
-          nodes {
-            id
-            number
-            state
-            title
-            isDraft
-            isCrossRepository
-            baseRefName
-            baseRefOid
-            baseRef { name prefix target { oid } }
-            headRefName
-            headRef { name prefix target { oid } }
-            mergeable
-            mergeStateStatus
-            headRefOid
-            autoMergeRequest { enabledAt mergeMethod }
-            reviewDecision
-            latestReviews(first: 20) {
-              nodes { state author { login } commit { oid } }
-            }
-            author { login }
-            labels(first: 50) {
-              pageInfo { hasNextPage }
-              nodes { name }
-            }
-            files(first: 20) {
-              nodes { path }
-            }
-            comments(last: 3) { nodes { body author { login } } }
-            reviewThreads(first: 100) {
-              pageInfo { hasNextPage }
-              nodes {
-                id
-                isResolved
-                isOutdated
-                comments(first: 1) { nodes { author { login } } }
-              }
-            }
-          }
-        }
+PUBLIC_PRS = """
+query($name: String!, $cursor: String) {
+  rateLimit { remaining }
+  repository(owner:"edithatogo", name:$name, followRenames:false) {
+    %s
+    pullRequests(states:OPEN, first:15, after:$cursor, orderBy:{field:CREATED_AT,direction:ASC}) {
+      totalCount pageInfo { hasNextPage endCursor }
+      nodes {
+        %s
+        commits(last:1) { nodes { commit { oid statusCheckRollup { state } } } }
       }
     }
-    """
-    repo_data = gql(token, q, {"owner": owner, "name": name})["repository"]
-    prs = repo_data["pullRequests"]["nodes"]
-    if not prs:
-        return
-    if not repo_data.get("autoMergeAllowed"):
-        if apply_mode:
-            gh_request(f"{API}/repos/{owner}/{name}", token, method="PATCH", payload={"allow_auto_merge": True})
-            stats["auto_merge_enabled_repos"] += 1
-        else:
-            print(f"[dry-run] Would enable allow_auto_merge on {_repo_label(owner, repo)}")
+  }
+}
+""" % (REPOSITORY_FIELDS, PR_FIELDS)
+REFRESH = """
+query($name: String!, $number: Int!, $id: ID!) {
+  rateLimit { remaining }
+  repository(owner:"edithatogo", name:$name, followRenames:false) {
+    %s
+    pullRequest(number:$number) {
+      %s
+      %s
+    }
+  }
+}
+""" % (REPOSITORY_FIELDS, PR_FIELDS, guard.CHECK_FIELDS)
 
-    # 1. Close superseded dependency PRs (matching dependency, base branch, and manifest directory scope)
-    by_dep = {}
-    for pr in prs:
-        author = (pr.get("author") or {}).get("login", "")
-        if author not in TRUSTED_BOTS:
-            continue
-        info = dep_update_info(pr)
-        if info:
-            scope_key, target_ver = info
-            by_dep.setdefault(scope_key, []).append((pr, target_ver))
-    superseded_ids = set()
-    for group in by_dep.values():
-        if len(group) > 1:
-            group.sort(key=lambda item: item[0]["number"], reverse=True)
-            newest_pr, newest_ver = group[0]
-            newest = newest_pr["number"]
-            for old_pr, old_ver in group[1:]:
-                if not newest_ver or not old_ver:
-                    continue
-                superseded_ids.add(old_pr["number"])
-                if apply_mode:
-                    gh_request(
-                        f"{API}/repos/{owner}/{name}/issues/{old_pr['number']}/comments",
-                        token,
-                        method="POST",
-                        payload={"body": f"Closing as superseded by #{newest}."},
-                    )
-                    gh_request(
-                        f"{API}/repos/{owner}/{name}/pulls/{old_pr['number']}",
-                        token,
-                        method="PATCH",
-                        payload={"state": "closed"},
-                    )
-                    stats["superseded_closed"] += 1
-                else:
-                    print(f"[dry-run] Would close superseded {_pr_label(owner, repo, old_pr['number'])}")
 
-    for pr in prs:
-        num = pr["number"]
-        if num in superseded_ids or pr["isDraft"]:
-            continue
-        stats["prs_checked"] += 1
-        author = (pr.get("author") or {}).get("login", "")
+class Hold(ValueError):
+    """A local reason code. Never include upstream response text."""
 
-        # 2. Trigger @dependabot rebase / recreate on conflicting dependency PRs
-        if pr["mergeable"] == "CONFLICTING" and author in {"dependabot[bot]", "app/dependabot", "dependabot"}:
-            if repo.get("private") and skip_private_rebases:
-                continue
-            last_comment = (pr["comments"]["nodes"][-1]["body"] if pr["comments"]["nodes"] else "").strip()
-            cmd = "@dependabot recreate" if last_comment == "@dependabot rebase" else "@dependabot rebase"
-            if last_comment != cmd:
-                if apply_mode:
-                    gh_request(f"{API}/repos/{owner}/{name}/issues/{num}/comments", token, method="POST", payload={"body": cmd})
-                    stats["rebases_triggered"] += 1
-                else:
-                    print(f"[dry-run] Would comment '{cmd}' on {_pr_label(owner, repo, num)}")
-            continue
 
-        # 3. Resolve outdated automated bot review threads
-        for thread in pr["reviewThreads"]["nodes"]:
-            if not thread["isResolved"] and thread["isOutdated"]:
-                t_author = ((thread["comments"]["nodes"] or [{}])[0].get("author") or {}).get("login", "")
-                if t_author in REVIEW_BOTS:
-                    if apply_mode:
-                        gql(token, "mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { id } } }", {"id": thread["id"]})
-                        stats["threads_resolved"] += 1
-                    else:
-                        print(f"[dry-run] Would resolve outdated bot thread on {_pr_label(owner, repo, num)}")
+class TimedAPI:
+    """Leave time for the receipt even if a repository has many pages or candidates."""
 
-        # 4. Auto-approve trusted/own PRs and enable auto-merge or merge if clean
-        default_branch = repo.get("default_branch") or "main"
-        if name == "repository-standards" or author == owner:
-            if name != "repository-standards" and pr.get("mergeStateStatus") == "BEHIND":
-                labels_conn = pr.get("labels") or {}
-                label_names = {
-                    (node.get("name") or "").strip().lower()
-                    for node in (labels_conn.get("nodes") or [])
-                    if isinstance(node, dict)
-                }
-                threads_info = pr.get("reviewThreads") or {}
-                unresolved = any(not t["isResolved"] for t in threads_info.get("nodes") or [])
-                if (
-                    not _live_base_ref_matches(pr, default_branch)
-                    or not live_branch_matches(pr, "headRef")
-                    or pr.get("isCrossRepository") is not False
-                    or (labels_conn.get("pageInfo") or {}).get("hasNextPage")
-                    or REQUIRED_LABEL.lower() not in label_names
-                    or (threads_info.get("pageInfo") or {}).get("hasNextPage")
-                    or unresolved
-                ):
-                    continue
-            else:
-                decision, _ = evaluate_pull_request(pr, expected_owner=owner, base_branch=default_branch)
-                if not decision["eligible"]:
-                    continue
-        elif author in TRUSTED_BOTS:
+    def __init__(self, api):
+        self.api = api
+        self.deadline = time.monotonic() + 1500
+
+    def check(self):
+        if time.monotonic() >= self.deadline:
+            raise Hold("time_budget")
+
+    def request_json(self, *args, **kwargs):
+        self.check()
+        return self.api.request_json(*args, **kwargs)
+
+    def graphql(self, *args, **kwargs):
+        self.check()
+        return self.api.graphql(*args, **kwargs)
+
+
+def inventory(api):
+    rows = []
+    for page in range(1, MAX_PAGES + 1):
+        batch, headers = api.request_json(
+            "GET",
+            f"/users/{OWNER}/repos?type=owner&sort=full_name&direction=asc&per_page=100&page={page}",
+            return_headers=True,
+        )
+        if not isinstance(batch, list) or len(batch) > 100:
+            raise Hold("invalid_inventory_page")
+        for r in batch:
             if (
-                pr.get("mergeStateStatus") not in ("CLEAN", "BLOCKED", "BEHIND")
-                or not _live_base_ref_matches(pr, default_branch)
-                or not live_branch_matches(pr, "headRef")
+                not isinstance(r, dict)
+                or type(r.get("id")) is not int
+                or r["id"] < 1
+                or r.get("owner", {}).get("login") != OWNER
+                or r["owner"].get("id") != OWNER_ID
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+", r.get("name", ""))
+                or r["name"] in {".", ".."}
+                or r.get("full_name") != OWNER + "/" + r["name"]
+                or r.get("private") is not False
+                or r.get("visibility") != "public"
+                or any(
+                    type(r.get(k)) is not bool
+                    for k in ("disabled", "archived", "fork", "has_pull_requests")
+                )
             ):
-                continue
-            threads_info = pr.get("reviewThreads") or {}
-            if (threads_info.get("pageInfo") or {}).get("hasNextPage"):
-                continue
-            unresolved = any(not t["isResolved"] for t in threads_info.get("nodes") or [])
-            if pr.get("isCrossRepository") is not False or unresolved:
-                continue
-        else:
-            continue
+                raise Hold("invalid_public_scope")
+            rows.append(r)
+        # Construct the next request locally instead of following a response URL.
+        if not parse_next_link(headers.get("link")):
+            break
+    else:
+        raise Hold("inventory_page_budget")
+    owner = api.request_json("GET", f"/users/{OWNER}")
+    if (
+        owner.get("login") != OWNER
+        or owner.get("id") != OWNER_ID
+        or type(owner.get("public_repos")) is not int
+        or len(rows) != owner["public_repos"]
+    ):
+        raise Hold("inventory_count_mismatch")
+    if (
+        not rows
+        or len({r["id"] for r in rows}) != len(rows)
+        or len({r["name"].casefold() for r in rows}) != len(rows)
+    ):
+        raise Hold("empty_or_duplicate_inventory")
+    targets = [
+        r for r in rows if not (r["archived"] or r["disabled"] or r["fork"]) and r["has_pull_requests"]
+    ]
+    return len(rows), sorted(targets, key=lambda r: r["id"])
 
-        if apply_mode:
-            if not _already_approved_head(pr, owner):
-                try:
-                    gh_request(f"{API}/repos/{owner}/{name}/pulls/{num}/reviews", token, method="POST", payload={"event": "APPROVE", "commit_id": pr["headRefOid"]})
-                    stats["approved"] += 1
-                except RuntimeError:
-                    pass  # Own PR or already approved
-            if not pr["autoMergeRequest"] and pr["mergeable"] == "MERGEABLE":
-                try:
-                    gql(
-                        token,
-                        ENABLE_AUTOMERGE_MUTATION,
-                        {"pullRequestId": pr["id"], "expectedHeadOid": pr["headRefOid"]},
-                    )
-                    stats["auto_merge_enabled_prs"] += 1
-                except RuntimeError:
-                    pass
+
+def restore_cursor(api):
+    """Read a scheduling hint, never a decision or consumer file, from the last schedule."""
+    root = f"/repos/{HOME}/actions"
+    runs = api.request_json(
+        "GET", f"{root}/workflows/{WORKFLOW}/runs?event=schedule&branch=main&status=completed&per_page=1"
+    )
+    for run in runs["workflow_runs"]:
+        if (
+            run["event"] != "schedule"
+            or run["head_branch"] != "main"
+            or run["path"] != ".github/workflows/" + WORKFLOW
+            or run["repository"]["full_name"] != HOME
+            or run["head_repository"]["full_name"] != HOME
+        ):
+            raise Hold("unexpected_cursor_origin")
+        artifacts = api.request_json("GET", f"{root}/runs/{int(run['id'])}/artifacts?per_page=100")
+        prefix = f"public-pr-sweep-{run['id']}-{run['run_attempt']}-"
+        for item in artifacts["artifacts"]:
+            suffix = item["name"].removeprefix(prefix)
+            if item["name"].startswith(prefix) and re.fullmatch("[0-9]{1,19}", suffix):
+                return int(suffix)
+    return 0
+
+
+def read_repo(api, query, row, **variables):
+    result = api.graphql(query, {"name": row["name"], **variables})
+    remaining = result["rateLimit"]["remaining"]
+    if type(remaining) is not int or remaining < RESERVE:
+        raise Hold("rate_limit_reserve")
+    r = result["repository"]
+    if (
+        r["databaseId"] != row["id"]
+        or r["nameWithOwner"] != row["full_name"]
+        or r["visibility"] != "PUBLIC"
+        or r["isPrivate"] is not False
+        or any(r[k] is not False for k in ("isDisabled", "isArchived", "isFork"))
+        or r["defaultBranchRef"]["name"] != row["default_branch"]
+    ):
+        raise Hold("repository_scope_changed")
+    return r
+
+
+def pull_requests(api, row):
+    cursor = count = snapshot = None
+    prs = {}
+    cursors = set()
+    for _ in range(MAX_PAGES):
+        meta = read_repo(api, PUBLIC_PRS, row, cursor=cursor)
+        conn = meta.pop("pullRequests")
+        if snapshot is None:
+            snapshot, count = meta, conn["totalCount"]
+        if (
+            meta != snapshot
+            or type(conn["totalCount"]) is not int
+            or conn["totalCount"] != count
+            or not isinstance(conn["nodes"], list)
+            or len(conn["nodes"]) > 15
+        ):
+            raise Hold("changed_pr_inventory")
+        for pr in conn["nodes"]:
+            n = pr["number"]
+            if type(n) is not int or n < 1 or n in prs or pr["state"] != "OPEN":
+                raise Hold("invalid_pr_identity")
+            prs[n] = pr
+        info = conn["pageInfo"]
+        if info["hasNextPage"] is False:
+            if len(prs) != count:
+                raise Hold("incomplete_pr_inventory")
+            return meta, prs
+        cursor = info["endCursor"]
+        if (
+            info["hasNextPage"] is not True
+            or not isinstance(cursor, str)
+            or not cursor
+            or cursor in cursors
+        ):
+            raise Hold("invalid_pr_cursor")
+        cursors.add(cursor)
+    raise Hold("pr_page_budget")
+
+
+def dependency_key(pr):
+    """Exact file scope for advisory grouping. Never infer supersedence from PR order."""
+    author = pr.get("author") or {}
+    if author.get("__typename") != "Bot" or author.get("login") not in {"renovate", "dependabot"}:
+        return None
+    match = re.fullmatch(
+        r"(?:(?:build|chore|fix)\(deps[^)]*\):\s*)?(?:bump|update(?: dependency)?)\s+"
+        r"(\S+)(?: action)?(?: from \S+)? to \S+(?: \[security\])?",
+        pr["title"],
+        re.I,
+    )
+    files = pr.get("files") or {}
+    if (
+        not match
+        or match[1].lower() in {"all", "the"}
+        or not files.get("nodes")
+        or files["pageInfo"]["hasNextPage"] is not False
+        or files["totalCount"] != len(files["nodes"])
+    ):
+        return None
+    return match[1].casefold(), pr["baseRefName"], tuple(sorted(f["path"] for f in files["nodes"]))
+
+
+def candidate(row, meta, pr, *, refresh=False):
+    # Renovate owns dependency policy. This controller never self-approves,
+    # closes a PR, changes rules, resolves threads or competes for branch updates.
+    if (
+        row["full_name"] == HOME
+        or (pr.get("author") or {}).get("__typename") != "User"
+        or pr["mergeStateStatus"] != "CLEAN"
+        or pr["mergeable"] != "MERGEABLE"
+        or pr["reviewDecision"] not in (None, "APPROVED")
+        or pr["baseRefOid"] != meta["defaultBranchRef"]["target"]["oid"]
+    ):
+        return False
+    allowed, _, _ = guard.evaluate_repo_settings(meta, expected_repo=row["full_name"])
+    decision, _ = guard.evaluate_pull_request(
+        pr, expected_owner=OWNER, base_branch=row["default_branch"], repo_settings_eligible=allowed
+    )
+    if not decision["eligible"]:
+        return False
+    if refresh:
+        return guard.verified_required_checks(pr, pr["id"], pr["headRefOid"])
+    commits = pr["commits"]["nodes"]
+    if len(commits) != 1 or commits[0]["commit"]["oid"] != pr["headRefOid"]:
+        return False
+    checks = commits[0]["commit"]["statusCheckRollup"]
+    return bool(checks and checks["state"] == "SUCCESS")
+
+
+def inspect_repo(api, row, report, number, expected, apply):
+    meta, prs = pull_requests(api, row)
+    if number and number not in prs:
+        raise Hold("selected_pr_unavailable")
+    groups = {}
+    for pr in prs.values():
+        key = dependency_key(pr)
+        if key:
+            groups.setdefault(key, []).append(pr["number"])
+    for numbers in groups.values():
+        if len(numbers) > 1:
+            report["duplicate_groups"] += 1
+            report["advisories"].append({"repository": row["full_name"], "related_prs": sorted(numbers)})
+    for n, pr in prs.items():
+        if number and number != n:
+            continue
+        report["prs_checked"] += 1
+        if not candidate(row, meta, pr) or (expected and expected != pr["headRefOid"]):
+            continue
+        fresh = read_repo(api, REFRESH, row, number=n, id=pr["id"])
+        current = fresh["pullRequest"]
+        if (
+            not current
+            or current["id"] != pr["id"]
+            or current["number"] != n
+            or any(current[k] != pr[k] for k in ("baseRefOid", "headRefOid", "headRefName"))
+            or not candidate(row, fresh, current, refresh=True)
+        ):
+            continue
+        report["eligible"].append({"repository": row["full_name"], "pr": n, "head": pr["headRefOid"]})
+        if apply:
+            response = api.graphql(
+                guard.MERGE_CLEAN_PR_MUTATION,
+                {"pullRequestId": pr["id"], "expectedHeadOid": expected},
+                max_retries=0,
+            )
+            result = response["mergePullRequest"]["pullRequest"]
             if (
-                update_behind
-                and not (repo.get("private") and skip_private_rebases)
-                and pr["mergeable"] == "MERGEABLE"
-                and pr["mergeStateStatus"] == "BEHIND"
+                result["id"] != pr["id"]
+                or result["number"] != n
+                or result["merged"] is not True
+                or result["state"] != "MERGED"
+                or not guard.SHA_RE.fullmatch(result["mergeCommit"]["oid"])
             ):
-                try:
-                    gh_request(
-                        f"{API}/repos/{owner}/{name}/pulls/{num}/update-branch",
-                        token,
-                        method="PUT",
-                        payload={"expected_head_sha": pr["headRefOid"]},
-                    )
-                    stats["branches_updated"] = stats.get("branches_updated", 0) + 1
-                except RuntimeError:
-                    pass
-            if pr["mergeable"] == "MERGEABLE" and pr["mergeStateStatus"] == "CLEAN":
-                try:
-                    gh_request(
-                        f"{API}/repos/{owner}/{name}/pulls/{num}/merge",
-                        token,
-                        method="PUT",
-                        payload={"merge_method": "squash", "sha": pr["headRefOid"]},
-                    )
-                    stats["merged"] += 1
-                except RuntimeError:
-                    pass
-        else:
-            print(f"[dry-run] Would evaluate approve/auto-merge/merge for {_pr_label(owner, repo, num)} ({pr['mergeStateStatus']})")
+                raise Hold("merge_unconfirmed")
+            report["merged"] += 1
 
 
-def rollout_callers(token, owner, repos, apply_mode, stats):
-    caller_path = ".github/workflows/reconcile-prs.yml"
-    for repo in repos:
-        name = repo["name"]
-        if name == "repository-standards":
-            continue
+def limited(exc):
+    return (
+        exc.status == 429
+        or "rate limit" in exc.message.lower()
+        or "rate_limited" in str(exc.errors).lower()
+    )
+
+
+def sweep(api, report, env):
+    # Do not render potentially private manual selectors in the Actions preamble.
+    if env.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and env.get("GITHUB_EVENT_PATH"):
+        inputs = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))["inputs"]
+        env = dict(
+            env,
+            PR_TARGET=inputs.get("repository", ""),
+            PR_NUMBER=inputs.get("pull_request", ""),
+            EXPECTED_HEAD=inputs.get("expected_head", ""),
+            REPO_LIMIT=inputs.get("repo_limit", "0"),
+        )
+
+    target = env.get("PR_TARGET", "")
+    number = env.get("PR_NUMBER", "")
+    expected = env.get("EXPECTED_HEAD", "")
+    apply = env.get("APPLY_MODE", "false").lower() == "true"
+    limit = env.get("REPO_LIMIT", "0")
+    if (
+        env.get("PR_OWNER", OWNER) != OWNER
+        or env.get("INCLUDE_PRIVATE", "false").lower() != "false"
+        or not re.fullmatch(r"[0-9]{1,4}", limit)
+        or (target and not guard.REPO_RE.fullmatch(target))
+        or (target and not target.startswith(OWNER + "/"))
+        or (number and (not target or not guard.PR_NUMBER_RE.fullmatch(number)))
+        or (expected and (not number or not guard.SHA_RE.fullmatch(expected)))
+        or (apply and (env.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or not expected))
+    ):
+        raise Hold("invalid_scope_or_apply")
+    report["apply"] = apply
+    api = TimedAPI(api)
+    total, rows = inventory(api)
+    report.update(discovered=total, excluded=total - len(rows), deferred=len(rows))
+    if target:
+        rows = [r for r in rows if r["full_name"] == target]
+        if len(rows) != 1:
+            raise Hold("target_out_of_scope")
+    elif env.get("GITHUB_EVENT_NAME") == "schedule":
+        cursor = restore_cursor(api)
+        offset = next((i for i, r in enumerate(rows) if r["id"] >= cursor), 0)
+        rows = rows[offset:] + rows[:offset]
+    count = min(len(rows), int(limit) or len(rows))
+    report["selected"] = count
+    for row in rows[:count]:
+        report["next_id"] = row["id"]
         try:
-            gh_request(f"{API}/repos/{owner}/{name}/contents/{caller_path}", token)
+            inspect_repo(api, row, report, int(number or "0"), expected, apply)
+        except (GitHubAPIError, ValueError, AttributeError, LookupError, TypeError) as exc:
+            # A broken repository must not starve later ones. Quota exhaustion
+            # and ambiguous writes stop the entire attempt immediately.
+            if (
+                target
+                or (isinstance(exc, GitHubAPIError) and limited(exc))
+                or (isinstance(exc, Hold) and str(exc) in {"time_budget", "rate_limit_reserve"})
+            ):
+                raise
+            report["failed_ids"].append(row["id"])
+            report["deferred"] -= 1
             continue
-        except RuntimeError:
-            pass
-        if not apply_mode:
-            print(f"[dry-run] Would open rollout PR for {_repo_label(owner, repo)}")
-            continue
-        # Opt-in rollout placeholder: requires contents:write PAT
-        stats["rollout_candidates"] += 1
+        report["visited"] += 1
+        report["deferred"] -= 1
+    report["next_id"] = rows[count]["id"] if count < len(rows) else 0
+    if report["failed_ids"]:
+        raise Hold("incomplete_repository_reads")
+    if apply and report["merged"] != 1:
+        raise Hold("selected_pr_ineligible")
+    report["complete"] = True
+    report["estate_complete"] = not target and not report["deferred"]
 
 
 def main():
-    token = os.environ.get("GH_TOKEN", "").strip()
-    if not token:
-        print("GH_PAT is not configured yet; skipping estate PR automation.")
-        return 0
-    owner = os.environ.get("PR_OWNER", "edithatogo")
-    apply_mode = os.environ.get("APPLY_MODE", "false").lower() == "true"
-    do_rollout = os.environ.get("ROLLOUT_CALLERS", "false").lower() == "true"
-    include_private = os.environ.get("INCLUDE_PRIVATE", "false").lower() == "true"
-    skip_private_rebases = os.environ.get("SKIP_PRIVATE_REBASES", "true").lower() != "false"
-    update_behind = os.environ.get("UPDATE_BEHIND_PRS", "true").lower() != "false"
-    repo_limit = int(os.environ.get("REPO_LIMIT", "0") or "0")
-    run_number = int(os.environ.get("RUN_NUMBER", "0") or "0")
-
-    repos = list_repos(token, owner, include_private=include_private)
-    if repos:
-        offset = run_number % len(repos)
-        repos = repos[offset:] + repos[:offset]
-    if repo_limit > 0:
-        repos = repos[:repo_limit]
-
-    stats = {
-        "repos": len(repos), "prs_checked": 0, "auto_merge_enabled_repos": 0,
-        "superseded_closed": 0, "rebases_triggered": 0, "threads_resolved": 0,
-        "approved": 0, "auto_merge_enabled_prs": 0, "branches_updated": 0, "merged": 0, "rollout_candidates": 0,
-    }
-    for repo in repos:
-        try:
-            process_repo(token, owner, repo, apply_mode, stats, skip_private_rebases=skip_private_rebases, update_behind=update_behind)
-        except Exception as exc:
-            if repo.get("private"):
-                print(f"Warning on {_repo_label(owner, repo)}: {type(exc).__name__}", file=sys.stderr)
-            else:
-                print(f"Warning on {_repo_label(owner, repo)}: {exc}", file=sys.stderr)
-            msg = str(exc).lower()
-            if "rate_limited" in msg or "rate limit" in msg:
-                print("Stopping sweep early due to API rate limit.", file=sys.stderr)
-                break
-    if do_rollout:
-        rollout_callers(token, owner, repos, apply_mode, stats)
-    print("Estate PR Auto-Merge Summary:", json.dumps(stats, indent=2))
-    return 0
+    report = dict(
+        complete=False,
+        estate_complete=False,
+        apply=False,
+        discovered=0,
+        excluded=0,
+        selected=0,
+        visited=0,
+        failed_ids=[],
+        deferred=0,
+        prs_checked=0,
+        duplicate_groups=0,
+        advisories=[],
+        eligible=[],
+        merged=0,
+        next_id=0,
+    )
+    try:
+        token = os.environ.get("GH_TOKEN", "").strip()
+        if not token:
+            raise Hold("missing_token")
+        api = GitHubAPIClient(
+            token,
+            max_retries=1,
+            timeout=30,
+            max_retry_after=15,
+            max_response_bytes=8 * 1024 * 1024,
+            allowed_hosts=guard.ALLOWED_API_HOSTS,
+            strict_json=True,
+        )
+        sweep(api, report, os.environ)
+    except Hold as exc:
+        report["error"] = str(exc)
+    except GitHubAPIError as exc:
+        report["error"] = "rate_limit" if limited(exc) else "github_api_failure"
+        report["http_status"] = exc.status
+    except (ValueError, AttributeError, LookupError, TypeError, OSError):
+        report["error"] = "unverified_response"
+    payload = json.dumps(report, sort_keys=True)
+    if out := os.environ.get("SWEEP_REPORT"):
+        Path(out).write_text(payload + "\n", encoding="utf-8")
+    if output := os.environ.get("GITHUB_OUTPUT"):
+        with Path(output).open("a", encoding="utf-8") as handle:
+            print(f"next_id={report['next_id']}", file=handle)
+    print(payload)
+    return 0 if report["complete"] else 1
 
 
 if __name__ == "__main__":

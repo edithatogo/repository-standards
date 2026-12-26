@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from copy import deepcopy
-import hashlib
 import io
 import json
 import os
@@ -81,13 +80,48 @@ exit "$rc"
 """
 
 
+def inspection_url(args):
+    fields = dict(field.split("=", 1) for field in args[3::2])
+    return f"https://github.com/{fields['owner']}/{fields['name']}/pull/{fields['number']}"
+
+
+def inspections(calls):
+    return [inspection_url(c) for c in calls if c[:2] == ["api", "graphql"]]
+
+
 def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
     """In-process equivalent of GH_STUB for fast POSIX FIFO dispatch."""
     calls.append(list(args))
     try:
-        if args[:1] == ['api']:
+        if args[:2] == ['api', 'graphql']:
+            url = inspection_url(args)
+            listed = next(key for key in scenario['prs'] if key.lower() == url.lower())
+            entry = scenario['prs'][listed]
+            required = ('followRenames:false', 'author', 'mergeable', 'mergeStateStatus', 'autoMergeRequest',
+                        'statusCheckRollup', 'comments(last:1)', 'state', 'isDraft', 'headRefOid', 'baseRefOid',
+                        'databaseId', 'isCrossRepository', 'contexts(first:100)', 'hasNextPage')
+            assert args[3].startswith("query=query(") and all(k in args[3] for k in required)
+            if entry.get('rate_limited'):
+                print('HTTP 429: PRIVATE-DETAIL-SENTINEL', file=err)
+                return 1
+            if entry.get('view_error'):
+                print('PRIVATE-DETAIL-SENTINEL ' + listed, file=err)
+                return 1
+            full_name = url.split('github.com/')[1].split('/pull/')[0]
+            data = entry['data']
+            checks = data.get('statusCheckRollup')
+            commit = {'oid': entry.get('tip', data.get('headRefOid')), 'statusCheckRollup': {'contexts': {
+                'totalCount': len(checks or []), 'pageInfo': {'hasNextPage': entry.get('more', False)},
+                'nodes': checks}}}
+            node = {'number': int(url.rsplit('/',1)[1]), 'isCrossRepository': False, **data,
+                    'commits': {'nodes': [{'commit': commit}]}, 'comments': {'nodes': data.get('comments')}}
+            body = {'data': {'repository': {'pullRequest': node, 'nameWithOwner': full_name,
+                    'databaseId': repository(full_name)['id'], 'visibility': 'PUBLIC', 'isPrivate': False,
+                    'isFork': False, 'isArchived': False, 'isDisabled': False, **entry.get("scope",{})}}}
+            print(entry.get('raw',json.dumps(body)), file=out)
+        elif args[:1] == ['api']:
             endpoint = next((arg.lstrip('/') for arg in args[1:]
-                             if arg.lstrip('/').startswith(('user/repos?', 'repos/', 'rate_limit'))), '')
+                             if arg.lstrip('/').startswith(('users/', 'repos/', 'rate_limit'))), '')
             parsed = urlsplit(endpoint)
             query = parse_qs(parsed.query)
             if parsed.path == 'rate_limit':
@@ -108,19 +142,17 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                     print('PRIVATE-DETAIL-SENTINEL', file=err)
                     return 1
                 print(json.dumps(scenario['home_record']), file=out)
-            elif parsed.path == 'user/repos':
+            elif parsed.path == f'users/{OWNER}/repos':
                 assert '--jq' in args, args
-                assert query.get('affiliation') == ['owner'], args
-                assert query.get('visibility') == ['all'], args
+                assert query.get('type') == ['owner'], args
+                assert all(key in args[args.index('--jq')+1] for key in ('id','private','visibility','fork','archived','disabled','has_pull_requests'))
                 assert query.get('per_page') == ['100'], args
                 pages = scenario['repo_pages']
                 if '--paginate' not in args:
                     pages = pages[:1]
                 for page in pages:
                     for repo in page:
-                        print(json.dumps({'full_name': repo['full_name'],
-                                          'owner': repo['owner']['login'],
-                                          'private': repo.get('private')}), file=out)
+                        print(json.dumps(repo | {'owner': repo['owner']['login']}), file=out)
                     if scenario.get('discovery_error'):
                         print('PRIVATE-DETAIL-SENTINEL', file=err)
                         return 1
@@ -138,23 +170,15 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                     if repo in scenario.get('listing_errors', []):
                         print('PRIVATE-DETAIL-SENTINEL ' + repo, file=err)
                         return 1
+            elif parsed.path.startswith('repos/') and parsed.path.count('/') == 2:
+                repo = next(r for page in scenario['repo_pages'] for r in page
+                            if r['full_name']==parsed.path.removeprefix('repos/'))
+                print(json.dumps(repo | {'owner': repo['owner']['login']} | scenario.get('live', {})), file=out)
             else:
                 raise AssertionError('Unexpected API endpoint: ' + endpoint)
         elif args[:2] == ['pr', 'view']:
-            entry = scenario['prs'][args[2]]
-            if args[args.index('--json') + 1] == 'headRefOid':
-                print(entry.get('verified_head', 'c' * 40), file=out)
-                return 0
-            required = {'author', 'mergeable', 'mergeStateStatus', 'autoMergeRequest',
-                        'statusCheckRollup', 'comments', 'state', 'isDraft', 'headRefOid', 'baseRefOid'}
-            assert required <= set(args[args.index('--json') + 1].split(',')), args
-            if entry.get('rate_limited'):
-                print('HTTP 429: PRIVATE-DETAIL-SENTINEL', file=err)
-                return 1
-            if entry.get('view_error'):
-                print('PRIVATE-DETAIL-SENTINEL ' + args[2], file=err)
-                return 1
-            print(entry['raw'] if 'raw' in entry else json.dumps(entry['data']), file=out)
+            assert args[args.index('--json') + 1] == 'headRefOid'
+            print(scenario['prs'][args[2]].get('verified_head', 'c' * 40), file=out)
         elif args[:2] in (['pr', 'comment'], ['pr', 'update-branch']):
             print('PRIVATE-DETAIL-SENTINEL ' + args[2], file=out)
             print('PRIVATE-DETAIL-SENTINEL branch-name', file=err)
@@ -182,7 +206,8 @@ def _read_fifo_request(path: Path) -> tuple[str, list[str]]:
 
 def repository(name=REPO, private=False):
     return {'full_name': name, 'owner': {'login': name.split('/')[0]},
-            'private': private}
+            'id': 1 + sum(map(ord, name)), 'private': private, 'visibility': 'public',
+            'fork': False, 'archived': False, 'disabled': False, 'has_pull_requests': True}
 
 
 def scenario_for(entries, *, repositories=None):
@@ -344,8 +369,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                     pull_request='2', expected_head='a' * 40)
                 self.assert_success(result)
                 self.assertEqual(mutations, [['pr', 'update-branch', urls[1]]])
-                self.assertFalse(any(call[:3] in (['pr', 'view', urls[0]],
-                                                  ['pr', 'view', urls[2]]) for call in calls))
+                self.assertEqual(inspections(calls), [urls[1]])
                 self.assertIn('Scope: single-PR', summary)
                 self.assertIn('| PRs discovered | 1 |', summary)
 
@@ -386,7 +410,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 pull_request='99' if missing else '1', expected_head='a' * 40)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(mutations, [])
-            self.assertFalse(any(call[:2] == ['pr', 'view'] for call in calls))
+            self.assertFalse(inspections(calls))
             self.assertIn('| PR inspections failed | 1 |', summary)
 
     def test_expected_head_mismatch_and_native_race_never_retry_or_update_neighbor(self):
@@ -398,7 +422,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 pull_request='1', expected_head='a' * 40)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(len(mutations), attempts)
-            self.assertFalse(any(call[:3] == ['pr', 'view', urls[1]] for call in calls))
+            self.assertNotIn(urls[1], inspections(calls))
             self.assertIn('| Branch update requests accepted | 0 |', summary)
             self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
 
@@ -437,7 +461,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
             scenario, apply=False, scope=REPO, pull_request='2')
         self.assert_success(result)
         self.assertEqual(mutations, [])
-        self.assertFalse(any(call[:3] == ['pr', 'view', urls[0]] for call in calls))
+        self.assertNotIn(urls[0], inspections(calls))
         self.assertEqual(result.stdout.count('WOULD UPDATE'), 1)
         self.assertIn('Mode: dry-run. Scope: single-PR', summary)
         result, _, mutations, _ = self.run_workflow(scenario, mode='canary', event='schedule')
@@ -445,15 +469,15 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertEqual(mutations, [])
 
     def test_private_single_pr_scope_does_not_render_selector_or_head(self):
-        # Synthetic repository identity exercises private-selector redaction.
+        # Even a commissioned single-PR dispatch cannot override the public boundary.
         fixture_repo = f'{OWNER}/private-canary'
         scenario, urls = scenario_for([(fixture_repo, {}, {})],
                                       repositories=[repository(fixture_repo, True)])
         result, _, mutations, summary = self.run_workflow(
             scenario, mode='canary', requested=True, scope=fixture_repo,
             pull_request='1', expected_head='a' * 40)
-        self.assert_success(result)
-        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(mutations, [])
         rendered = result.stdout + result.stderr + summary
         self.assertNotIn(fixture_repo, rendered)
         self.assertNotIn('a' * 40, rendered)
@@ -483,11 +507,11 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertNotIn('--limit', self.script)
 
     def test_paginates_repositories_and_more_than_100_prs(self):
-        second = f'{OWNER}/later-private-repo'
+        second = f'{OWNER}/later-public-repo'
         entries = [(REPO, {}, {}) for _ in range(101)] + [(second, {}, {})]
         scenario, urls = scenario_for(entries,
-                                      repositories=[repository(), repository(second, True)])
-        scenario['repo_pages'] = [[repository()], [repository(second, True)]]
+                                      repositories=[repository(), repository(second)])
+        scenario['repo_pages'] = [[repository()], [repository(second)]]
         # This stress fixture starts over 400 separate mock CLI processes.
         # Allow slow hosts more time without changing the live workflow limits.
         result, calls, mutations, _ = self.run_workflow(scenario, timeout=180)
@@ -551,6 +575,16 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
 
+    def test_ambiguous_check_pages_and_scope_changes_prevent_updates(self):
+        entries = [(REPO, {}, options) for options in (
+            {'more': True}, {'tip': 'e' * 40}, {'scope': {'isPrivate': True}},
+            {'scope': {'databaseId': -1}}, {'scope': {'isFork': True}},
+        )] + [(REPO, {'isCrossRepository': True}, {}), (REPO, {}, {})]
+        scenario, urls = scenario_for(entries)
+        result, _, mutations, _ = self.run_workflow(scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
+
     def test_terminal_checks_need_not_have_passed_to_update_the_branch(self):
         checks = [[], [{'status': 'COMPLETED', 'conclusion': 'FAILURE'}]]
         checks += [[{'state': state}] for state in ('SUCCESS', 'FAILURE', 'ERROR')]
@@ -609,13 +643,39 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 scenario, urls = scenario_for([(confidential, {}, {})],
                                               repositories=[repository(confidential, visibility)])
                 result, _, mutations, summary = self.run_workflow(scenario)
-                self.assert_success(result)
-                self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(mutations, [])
                 rendered = result.stdout + result.stderr + summary
                 self.assertNotIn('confidential-repo', rendered)
                 self.assertNotIn('PRIVATE-DETAIL-SENTINEL', rendered)
-                identifier = hashlib.sha256(urls[0].encode()).hexdigest()[:12]
-                self.assertIn(identifier, result.stdout)
+                self.assertNotIn(urls[0], rendered)
+
+    def test_inapplicable_repos_are_excluded_before_pr_listing(self):
+        inactive = [repository(f'{OWNER}/exclude-{i}') | row for i, row in enumerate([
+            {'archived': True}, {'disabled': True}, {'has_pull_requests': False}, {'fork': True}])]
+        scenario, _ = scenario_for([], repositories=[repository(), *inactive])
+        result, calls, mutations, summary = self.run_workflow(scenario)
+        self.assert_success(result)
+        self.assertFalse(mutations)
+        self.assertIn('| Repositories excluded | 4 |', summary)
+        self.assertIn('repositories=1/1', result.stdout)
+        self.assertNotIn('exclude-', str(calls))
+
+    def test_missing_scope_fields_or_changed_live_identity_block_writes(self):
+        for key in ('id', 'has_pull_requests', 'visibility', 'fork', 'archived', 'disabled'):
+            with self.subTest(key=key):
+                row = repository()
+                del row[key]
+                scenario, _ = scenario_for([(REPO, {}, {})], repositories=[row])
+                result, _, mutations, _ = self.run_workflow(scenario)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(mutations)
+        for live in ({'private':True}, {'id': 808}, {'has_pull_requests':False}, {'archived':True}):
+            scenario, _ = scenario_for([(REPO, {}, {})])
+            scenario['live'] = live
+            result, _, mutations, _ = self.run_workflow(scenario)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(mutations)
 
     def test_scheduled_and_explicit_home_reads_need_no_estate_secret(self):
         job = self.workflow['jobs']['update-prs']
@@ -625,7 +685,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         rows = [(HOME_REPO, {'author': {'login': login}}, {})
                 for login in ('user', 'dependabot', 'renovate')]
         scenario, urls = scenario_for(rows + [(REPO, {}, {})])
-        scenario['home_record'] = {'full_name': HOME_REPO, 'owner': 'edithatogo', 'private': False}
+        scenario['home_record'] = repository(HOME_REPO) | {'owner': 'edithatogo'}
         for scope in ('', HOME_REPO):
             with self.subTest(scope=scope):
                 result, calls, mutations, summary = self.run_workflow(
@@ -633,7 +693,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                     home=HOME_REPO, scope=scope)
                 self.assert_success(result)
                 self.assertFalse(mutations)
-                self.assertEqual([c[2] for c in calls if c[:2] == ['pr', 'view']], urls[:3])
+                self.assertEqual(inspections(calls), urls[:3])
                 self.assertNotIn('user/repos', str(calls))
                 self.assertNotIn('fixture-read-only', result.stdout + result.stderr + summary)
                 self.assertIn('home-only', summary)
@@ -657,7 +717,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 self.assertFalse(mutations)
 
     def test_home_inventory_and_inspection_fail_closed(self):
-        row = {'full_name': HOME_REPO, 'owner': 'edithatogo', 'private': False}
+        row = repository(HOME_REPO) | {'owner': 'edithatogo'}
         for overrides in ({'home_error': True}, {'home_record': row | {'owner': 'elsewhere'}},
                           {'home_record': row | {'full_name': HOME_REPO + '-other'}},
                           {'remaining': 0}, {'listing_errors': [HOME_REPO]}, {}):
@@ -673,7 +733,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 if not overrides:
                     self.assertIn('| PR inspections failed | 1 |', summary)
                 else:
-                    self.assertNotIn('view', str(calls))
+                    self.assertFalse(inspections(calls))
 
     def test_zero_exit_before_enumeration_is_not_a_success(self):
         marker = 'trap finish EXIT'
@@ -693,10 +753,10 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 scenario['pr_pages'][REPO][0][0]['html_url'] = listed
                 scenario['prs'][listed] = scenario['prs'].pop(urls[0])
                 result, calls, mutations, _ = self.run_workflow(scenario, apply=False)
-                read = [call[2] for call in calls if call[:2] == ['pr', 'view']]
+                read = inspections(calls)
                 if other == REPO.upper():
                     self.assert_success(result)
-                    self.assertEqual(read, [listed])
+                    self.assertEqual(read, urls)
                 else:
                     self.assertNotEqual(result.returncode, 0)
                     self.assertEqual(read, [])
@@ -715,7 +775,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         result, calls, mutations, _ = self.run_workflow(scenario)
         self.assert_success(result)
         self.assertEqual(mutations, [])
-        self.assertFalse(any(call[:2] == ['pr', 'view'] for call in calls))
+        self.assertFalse(inspections(calls))
 
     def test_partial_repository_discovery_is_not_treated_as_complete(self):
         scenario, _ = scenario_for([(REPO, {}, {})])
@@ -734,7 +794,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         result, calls, mutations, summary = self.run_workflow(scenario)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[1]]])
-        self.assertFalse(any(call[:3] == ['pr', 'view', urls[0]] for call in calls))
+        self.assertNotIn(urls[0], inspections(calls))
         self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr + summary)
 
     def test_summary_distinguishes_requests_updates_skips_and_failures(self):

@@ -10,15 +10,14 @@ to write. An explicit manual dry-run for `edithatogo/repository-standards` can
 use the same path. Unscoped manual requests, other repositories, requested writes
 and nonempty commissioning modes still require `GH_PAT`; they never fall back.
 
-With `GH_PAT`, the updater enumerates **all open, non-draft PRs in all owned
-repositories visible to that credential**, including private repositories and
-owned forks. It uses
-[`gh api --paginate`](https://cli.github.com/manual/gh_api) for both the
-authenticated account's repository list and each repository's PR list.
-`per_page=100` is a page size, not a total limit; there is no fixed repository
-or PR count cap and no Search API result ceiling. Each repository's full PR list
-is collected before updating branches so this workflow's own auto-merges cannot
-shift the remaining pagination offsets.
+With `GH_PAT` the updater uses the public owner endpoint and paginates
+repositories and open, non-draft PRs. Both scheduled and manual requests
+exclude forks, archives, disabled repositories and repositories without pull
+requests. Private repositories cannot be enrolled by a variable or manual input.
+The updater checks the repository ID, visibility and PR number during inspection,
+and reads repository metadata again before each write. Unexpected changes hold
+the update. It completes each PR listing before writing to avoid shifting the
+remaining page offsets.
 
 Manual runs can select one owned `repository` and optionally one `pull_request`
 number. A PR number always requires its repository. The workflow finishes listing
@@ -27,11 +26,12 @@ neighbor when the selected PR is missing, closed or draft. Duplicate appearances
 of the selected URL are processed once. An optional `expected_head` must be a
 40-character lowercase commit SHA paired with that repository and PR.
 
-The workflow rechecks that each PR is open and not a draft, with auto-merge
+The workflow requires an open, same-repository, non-draft PR with auto-merge
 already enabled, `MERGEABLE` mergeability and `BEHIND` merge state. Check runs
 must be `COMPLETED`; legacy statuses must be `SUCCESS`, `FAILURE` or `ERROR`.
 Active, waiting, expected, missing and unknown check states are skipped. An
-empty check list is allowed. Completed failing checks do not prevent a branch
+empty check list is allowed. GraphQL checks must belong to the current
+head. Missing, truncated or inconsistent check pages hold the update. Completed failing checks do not prevent a branch
 update; existing repository protections still determine merge eligibility.
 
 - **Dependabot:** posts `@dependabot rebase`; skips the request when the latest
@@ -41,7 +41,7 @@ update; existing repository protections still determine merge eligibility.
   observed expected head SHA to reject stale-head writes (equivalent to the
   normal merge-based `gh pr update-branch` operation).
 
-Runs cannot overlap, stop after ten minutes, and log each update method or skip
+Runs cannot overlap, stop after thirty minutes, and log each update method or skip
 reason. Jobs run only in this repository on the default branch. Native API
 calls have a 45-second timeout, a 50-request quota preflight and stop on explicit
 rate-limit responses; ambiguous writes are never automatically retried. Malformed metadata and individual inspection, comment or update failures
@@ -63,12 +63,9 @@ Repository order rotates using the native Actions run number to reduce repeated
 starvation. This is not a persistent resume cursor; approved private inventory
 storage and shared-controller integration remain separate F01/F03/F07 work.
 
-Public PRs are logged by URL; private or unverified repository identities use a
-stable redacted PR identifier (the first 12 characters of the PR URL's SHA-256).
-Raw CLI output is suppressed so public logs do not disclose private PR details.
-Dispatch selectors are read from `GITHUB_EVENT_PATH` rather than placed in the
-step's rendered environment preamble; private repository names and expected
-head values are not printed by the workflow.
+Logs identify verified public repositories and PRs. The workflow reads
+manual selectors from `GITHUB_EVENT_PATH` and suppresses raw CLI errors.
+An unavailable or out-of-scope selection must fail without printing the input.
 
 From the [repository root](../README.md#installation-and-development),
 offline regression tests exercise the workflow with a simulated GitHub CLI:
@@ -150,14 +147,6 @@ New repository secret**, named **`GH_PAT`**. The workflow passes it to `gh` as
 `GH_TOKEN`. The job's own `GITHUB_TOKEN` has read access only to contents,
 pull requests, checks and statuses; the updater does not use the estate audit App.
 
-**Private-repository compatibility:** GitHub currently documents a
-[fine-grained PAT limitation for the Checks API](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#fine-grained-personal-access-tokens-limitations).
-The CLI maintainers also document that this can prevent
-[`statusCheckRollup` access on private PRs](https://github.com/cli/cli/pull/12653).
-Those inspection failures are skipped safely; the permissions above do not
-guarantee coverage of private PRs with checks. Verify token access before relying
-on private-repository coverage.
-
 ## Maintenance
 
 - Use an expiring fine-grained PAT and rotate `GH_PAT` before expiration.
@@ -166,9 +155,32 @@ on private-repository coverage.
 - In **public** repositories, GitHub [disables scheduled workflows after 60 days
   without repository activity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
   Re-enable this workflow from the Actions tab if the repository goes quiet.
-- Keep `7,37 * * * *` to reduce private-repository usage and monitor the account's
-  included minutes or compute budget; cadence alone does not guarantee staying
-  within the free allowance. For public repositories, the standard
-  `ubuntu-latest` runner has [free, unlimited execution minutes](https://docs.github.com/en/billing/concepts/product-billing/github-actions),
-  so the cron can be changed to `7,22,37,52 * * * *`. CI triggered in target private
-  repositories still counts against their applicable allowance.
+- Keep the standard public GitHub-hosted runner and paced schedule. Inspect
+  both the enumeration and per-PR inspection counts before claiming coverage.
+
+## Public merge sweep
+
+[Estate PR Auto-Merge](../.github/workflows/estate-pr-automerge.yml) observes
+open PRs every two hours. Schedules always use the read-only job token.
+Legacy mode and private-scope variables have no effect. The public JSON
+receipt reports exclusions, visited repositories, failures, deferrals and
+eligible heads. A limited scope never certifies the full estate. Incomplete
+reads fail the job. After a quota or time stop the next schedule starts at
+the first deferred repository ID from the preceding scheduled run's artifact
+name. This hint only rotates fresh discovery. Removing it resets ordering.
+
+For an exceptional manual merge, dispatch the workflow on `main` with
+`apply=true`, the full public `repository`, `pull_request` number and
+`expected_head` SHA. The existing write credential is required. The PR must
+be an owner-authored same-repository PR targeting the live default branch,
+opted in with `automerge`, without a hold or unresolved thread, with a
+complete successful rollup including a passing required status. Both live
+tips must match on refresh. GitHub enforces protection and receives the
+expected head for the single squash mutation. Inspect an ambiguous result
+in GitHub before any new dispatch. Replays cannot apply.
+
+The producer has its own guard. Renovate remains the dependency writer.
+Possible duplicate dependency PRs with matching file scope are advisory.
+This sweep never approves, closes, rebases or enables auto-merge on PRs.
+Leave `apply` false to inspect only. If observation needs to stop, disable
+this workflow while retaining the public-only and native-check safeguards.

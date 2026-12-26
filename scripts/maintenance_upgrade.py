@@ -173,7 +173,9 @@ def handoff(session, api, ledger, read, proposal, saved, review):
 
     class Client:
         def execute(self, query, variables):
-            if query != guard.SINGLE_PR_QUERY:
+            if query == guard.REQUIRED_CHECKS_QUERY:
+                require(variables == {"id": operation.pr_node_id}, "unbound_checks")
+            elif query != guard.SINGLE_PR_QUERY:
                 require(query == guard.MERGE_CLEAN_PR_MUTATION and variables == {
                     "pullRequestId": operation.pr_node_id, "expectedHeadOid": saved.head}, "unbound_merge")
                 proof = verify(saved)

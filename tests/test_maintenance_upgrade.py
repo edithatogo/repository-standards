@@ -10,7 +10,7 @@ import maintenance_capabilities as mc
 import maintenance_delivery as delivery
 import pr_automerge_guard as guard
 from test_maintenance_end_to_end import Consumer, Provider
-from test_pr_automerge_guard import make_pr, make_repo_payload
+from test_pr_automerge_guard import make_pr, make_repo_payload, passing_checks
 
 
 class UpgradeTests(unittest.TestCase):
@@ -92,6 +92,9 @@ class UpgradeTests(unittest.TestCase):
             return self.writer.request(method, path, body)
         if body["query"] == guard.SINGLE_PR_QUERY:
             return {"data": {"repository": make_repo_payload(nameWithOwner="edithatogo/paper", pullRequest=self.graph)}}
+        if body["query"] == guard.REQUIRED_CHECKS_QUERY:
+            self.assertEqual(body["variables"], {"id": self.graph["id"]})
+            return {"data": passing_checks(self.graph)}
         self.assertEqual(body["query"], guard.MERGE_CLEAN_PR_MUTATION)
         self.assertEqual(self.repo.database.reservation()[0]["state"], "merge_intent")
         self.merges.append(body["variables"])
@@ -251,6 +254,12 @@ class UpgradeTests(unittest.TestCase):
 
     def test_live_base_advance_during_intent_even_if_pr_still_clean(self):
         self.interrupt_intent(lambda: self.graph["baseRef"]["target"].update(oid="e" * 40))
+
+    def test_unconfirmed_required_check_never_spends_intent(self):
+        with patch(__name__ + ".passing_checks", return_value={"node": None}), self.assertRaises(ValueError):
+            self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
 
     def test_graphql_eligibility_lost_during_intent(self):
         self.interrupt_intent(lambda: self.graph.update(mergeStateStatus="BLOCKED"))

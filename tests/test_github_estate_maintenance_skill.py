@@ -154,7 +154,7 @@ class GithubEstateMaintenanceSkillTests(unittest.TestCase):
             self.assertEqual(receipt["errors"], 1)
             self.assertEqual(receipt["total"], 0)
 
-    def test_trigger_forwards_apply_input_for_automerge(self) -> None:
+    def test_trigger_dispatch_is_always_read_only_for_automerge(self) -> None:
         recorded: list[list[str]] = []
 
         def fake_run(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
@@ -169,7 +169,7 @@ class GithubEstateMaintenanceSkillTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(len(recorded), 1)
         self.assertIn("-f", recorded[0])
-        self.assertIn("apply=true", recorded[0])
+        self.assertIn("apply=false", recorded[0])
 
     def test_codeql_audit_paginates_repositories(self) -> None:
         page1 = {
@@ -201,77 +201,13 @@ class GithubEstateMaintenanceSkillTests(unittest.TestCase):
         self.assertEqual(m.call_count, 2)
         self.assertEqual([r["name"] for r in repos], ["repo-a", "repo-b"])
 
-    def test_merge_eligibility_guard_policies(self) -> None:
-        base_oid = "a" * 40
-        head_oid = "b" * 40
-        repo = {"defaultBranchRef": {"name": "main"}}
-
-        def make_pr(**overrides: object) -> dict[str, object]:
-            pr: dict[str, object] = {
-                "state": "OPEN",
-                "isDraft": False,
-                "isCrossRepository": False,
-                "baseRefName": "main",
-                "baseRefOid": base_oid,
-                "baseRef": {"name": "main", "prefix": "refs/heads/", "target": {"oid": base_oid}},
-                "headRefName": "feat/x",
-                "headRefOid": head_oid,
-                "headRef": {"name": "feat/x", "prefix": "refs/heads/", "target": {"oid": head_oid}},
-                "author": {"login": "edithatogo"},
-                "labels": {"pageInfo": {"hasNextPage": False}, "nodes": [{"name": "automerge"}]},
-                "reviewThreads": {"pageInfo": {"hasNextPage": False}, "nodes": []},
-            }
-            pr.update(overrides)
-            return pr
-
-        self.assertEqual(clean_merger.evaluate_eligibility(repo, make_pr(), "edithatogo"), (True, []))
-        ok, reasons = clean_merger.evaluate_eligibility(
-            repo,
-            make_pr(labels={"pageInfo": {"hasNextPage": False}, "nodes": []}),
-            "edithatogo",
-        )
-        self.assertFalse(ok)
-        self.assertIn("missing_automerge_label", reasons)
-
-        # Trusted bot does not require automerge label
-        self.assertEqual(
-            clean_merger.evaluate_eligibility(
-                repo,
-                make_pr(
-                    author={"login": "renovate[bot]"},
-                    labels={"pageInfo": {"hasNextPage": False}, "nodes": []},
-                ),
-                "edithatogo",
-            ),
-            (True, []),
-        )
-        # External author is rejected
-        ok, reasons = clean_merger.evaluate_eligibility(
-            repo, make_pr(author={"login": "stranger"}), "edithatogo"
-        )
-        self.assertFalse(ok)
-        self.assertIn("author_not_owner_or_trusted_bot", reasons)
-        # Unresolved review thread is rejected
-        ok, reasons = clean_merger.evaluate_eligibility(
-            repo,
-            make_pr(
-                reviewThreads={"pageInfo": {"hasNextPage": False}, "nodes": [{"isResolved": False}]}
-            ),
-            "edithatogo",
-        )
-        self.assertFalse(ok)
-        self.assertIn("unresolved_review_threads", reasons)
-        # Non-default base branch is rejected
-        ok, reasons = clean_merger.evaluate_eligibility(
-            repo,
-            make_pr(
-                baseRefName="release",
-                baseRef={"name": "release", "prefix": "refs/heads/", "target": {"oid": base_oid}},
-            ),
-            "edithatogo",
-        )
-        self.assertFalse(ok)
-        self.assertIn("base_branch_mismatch", reasons)
+    def test_clean_inventory_rejects_partial_or_repeated_cursors(self):
+        partial = {"data": {}, "errors": [{"message": "limited"}]}
+        loop = {"data": {"user": {"repositories": {
+            "pageInfo": {"hasNextPage": True, "endCursor": "a"}, "nodes": []}}}}
+        for pages in ([partial], [loop, loop]):
+            with mock.patch.object(clean_merger, "gql", side_effect=pages):
+                self.assertEqual(clean_merger.main([]), 1)
 
     def test_install_skill_ignores_pycache(self) -> None:
         pycache = SCRIPTS_DIR / "__pycache__"
@@ -311,7 +247,7 @@ class GithubEstateMaintenanceSkillTests(unittest.TestCase):
                         "pageInfo": {"hasNextPage": False, "endCursor": None},
                         "nodes": [
                             {
-                                "name": "big-repo",
+                                "name": "big-repo", "isDisabled": False,
                                 "isArchived": False,
                                 "pullRequests": {
                                     "totalCount": 2,
@@ -327,7 +263,9 @@ class GithubEstateMaintenanceSkillTests(unittest.TestCase):
         pr_page2 = {
             "data": {
                 "repository": {
+                    "name": "big-repo", "isDisabled": False, "isArchived": False, "isFork": False, "isPrivate": False,
                     "pullRequests": {
+                        "totalCount": 2,
                         "pageInfo": {"hasNextPage": False, "endCursor": None},
                         "nodes": [pr2],
                     }
@@ -337,49 +275,18 @@ class GithubEstateMaintenanceSkillTests(unittest.TestCase):
         with mock.patch.object(clean_merger, "gql", side_effect=[page1, pr_page2]) as m:
             repos = clean_merger.fetch_public_repos("edithatogo", 15)
         self.assertEqual(m.call_count, 2)
+        self.assertEqual(m.call_args.args[1]["cursor"], "pr_c1")
         self.assertEqual([p["number"] for p in repos[0]["pullRequests"]["nodes"]], [1, 2])
         self.assertFalse(repos[0]["pullRequests"]["pageInfo"]["hasNextPage"])
 
-    def test_apply_skips_merge_when_refresh_withdraws_eligibility(self) -> None:
-        base_oid = "a" * 40
-        head_oid = "b" * 40
-        pr_ok = {
-            "id": "PR_1",
-            "number": 1,
-            "state": "OPEN",
-            "title": "t",
-            "isDraft": False,
-            "isCrossRepository": False,
-            "baseRefName": "main",
-            "baseRefOid": base_oid,
-            "baseRef": {"name": "main", "prefix": "refs/heads/", "target": {"oid": base_oid}},
-            "headRefName": "feat/x",
-            "headRefOid": head_oid,
-            "headRef": {"name": "feat/x", "prefix": "refs/heads/", "target": {"oid": head_oid}},
-            "mergeable": "MERGEABLE",
-            "mergeStateStatus": "CLEAN",
-            "author": {"login": "edithatogo"},
-            "labels": {"pageInfo": {"hasNextPage": False}, "nodes": [{"name": "automerge"}]},
-            "reviewThreads": {"pageInfo": {"hasNextPage": False}, "nodes": []},
-            "autoMergeRequest": None,
-        }
-        pr_withdrawn = {**pr_ok, "labels": {"pageInfo": {"hasNextPage": False}, "nodes": []}}
-        repo = {
-            "name": "r",
-            "isArchived": False,
-            "autoMergeAllowed": True,
-            "squashMergeAllowed": True,
-            "defaultBranchRef": {"name": "main"},
-            "pullRequests": {"totalCount": 1, "pageInfo": {"hasNextPage": False}, "nodes": [pr_ok]},
-        }
-        with (
-            mock.patch.object(clean_merger, "fetch_public_repos", return_value=[repo]),
-            mock.patch.object(clean_merger, "refresh_pr", return_value=(repo, pr_withdrawn)),
-            mock.patch.object(clean_merger, "gql") as mock_gql,
-        ):
-            rc = clean_merger.main(["--owner", "edithatogo", "--apply"])
-        self.assertEqual(rc, 0)
-        mock_gql.assert_not_called()
+    def test_local_helper_has_no_merge_authority(self):
+        with mock.patch.object(clean_merger, "gql") as api, mock.patch("sys.stderr"):
+            for option in ("--apply", "--enable-automerge"):
+                with self.assertRaises(SystemExit):
+                    clean_merger.main([option])
+            api.assert_not_called()
+        for query in (clean_merger.QUEUE, clean_merger.MORE):
+            self.assertNotIn("mutation", query)
 
     def test_install_skill_resolves_relative_agents_dir(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -6,38 +6,45 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: Apply mutations (false = dry-run)
-        required: false
+        description: Merge one explicitly selected eligible owner PR
         default: false
         type: boolean
+      repository:
+        description: Public owner/repository (required for apply)
+        type: string
+      pull_request:
+        description: PR number in that repository (required for apply)
+        type: string
+      expected_head:
+        description: Exact lowercase PR head SHA (required for apply)
+        type: string
       repo_limit:
-        description: Maximum repositories to process (0 = all)
-        required: false
+        description: Maximum repositories to inspect (0 = all)
         default: '0'
         type: string
-      rollout_callers:
-        description: Check or roll out caller workflows
-        required: false
-        default: false
-        type: boolean
-      include_private:
-        description: Include private owner repositories for clean-PR draining
-        required: false
-        default: false
-        type: boolean
 
 permissions: {}
 
 concurrency:
-  group: estate-pr-automerge-${{ github.ref }}
+  group: estate-pr-automerge
   cancel-in-progress: false
 
 jobs:
   estate-pr-automerge:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.repository_id == '1318044577' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main' &&
+      (inputs.apply != true || github.run_attempt == 1)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
+      actions: read
       contents: read
+      pull-requests: read
+      checks: read
+      statuses: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,14 +56,23 @@ jobs:
         with:
           python-version: '3.15.2'
 
-      - name: Run estate PR auto-merge
+      - name: Inspect public PRs
+        id: sweep
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-          PR_OWNER: edithatogo
-          APPLY_MODE: ${{ inputs.apply == true || (github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply') }}
-          INCLUDE_PRIVATE: ${{ inputs.include_private == true || (github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_INCLUDE_PRIVATE == 'true') }}
-          SKIP_PRIVATE_REBASES: ${{ vars.PR_BRANCH_UPDATE_SKIP_PRIVATE != 'false' }}
-          REPO_LIMIT: ${{ inputs.repo_limit || '0' }}
-          ROLLOUT_CALLERS: ${{ inputs.rollout_callers || 'false' }}
-          RUN_NUMBER: ${{ github.run_number }}
-        run: python3 scripts/estate_pr_automerge.py
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true && secrets.GH_PAT || '' }}
+          READ_TOKEN: ${{ github.token }}
+          APPLY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true }}
+          SWEEP_REPORT: ${{ runner.temp }}/public-pr-sweep.json
+        run: |
+          if [[ "$APPLY_MODE" == false ]]; then export GH_TOKEN="$READ_TOKEN"; fi
+          unset READ_TOKEN
+          python3 scripts/estate_pr_automerge.py
+
+      - name: Save public coverage and resume hint
+        if: always() && steps.sweep.outputs.next_id != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-pr-sweep-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.sweep.outputs.next_id }}
+          path: ${{ runner.temp }}/public-pr-sweep.json
+          if-no-files-found: error
+          retention-days: 3

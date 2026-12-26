@@ -2,13 +2,12 @@ name: Auto-Update PR Branches
 
 on:
   schedule:
-    # Every 30 minutes limits private-repository Actions usage; monitor the budget.
-    # Public repositories can use '7,22,37,52 * * * *' for 15-minute runs.
+    # Keep the public sweep paced independently of receiving CI.
     - cron: '7,37 * * * *'
   workflow_dispatch:
     inputs:
       repository:
-        description: Optional owned owner/repo for a scoped sweep
+        description: Optional public, owned, non-fork owner/repo for a scoped sweep
         type: string
         required: false
         default: ''
@@ -37,6 +36,8 @@ jobs:
   update-prs:
     if: >-
       github.repository == 'edithatogo/repository-standards' &&
+      github.repository_id == '1318044577' &&
+      github.event.repository.private == false &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     permissions:
       contents: read
@@ -53,11 +54,11 @@ jobs:
           PR_OWNER: ${{ github.repository_owner }}
           PR_APPLY_REQUESTED: ${{ inputs.apply == true }}
           PR_UPDATE_MODE: ${{ vars.PR_BRANCH_UPDATE_MODE || '' }}
-          PR_SKIP_PRIVATE: ${{ vars.PR_BRANCH_UPDATE_SKIP_PRIVATE || 'false' }}
         shell: bash
         run: |
           set -euo pipefail
 
+          repositories_excluded=0
           repositories_discovered=0
           repositories_scanned=0
           prs_discovered=0
@@ -104,6 +105,7 @@ jobs:
                 echo
                 echo '| Outcome | Count |'
                 echo '| --- | ---: |'
+                echo "| Repositories excluded | $repositories_excluded |"
                 echo "| Repositories discovered | $repositories_discovered |"
                 echo "| Repositories scanned | $repositories_scanned |"
                 echo "| PRs discovered | $prs_discovered |"
@@ -227,34 +229,46 @@ jobs:
             exit 1
           fi
 
-          # REST pagination avoids both the old 100-PR cap and Search API limits.
-          # Use /user/repos: /users/{owner}/repos lists public repositories only.
+          # The public endpoint and explicit metadata checks apply even to a
+          # scoped dispatch. A missing flag is not evidence that PRs are off.
+          fields='{id, full_name, owner: .owner.login, private, visibility, archived, disabled, fork, has_pull_requests}'
           if [[ "$home_read" == true ]]; then
-            if ! repository_records=$(gh_call api --method GET "repos/$PR_SCOPE" \
-              --jq '{full_name, owner: .owner.login, private}'); then
+            if ! repository_records=$(gh_call api --method GET "repos/$PR_SCOPE" --jq "$fields"); then
               echo '::error::Cannot verify the home repository.'
               exit 1
             fi
           elif ! repository_records=$(gh_call api --method GET --paginate \
-            'user/repos?affiliation=owner&visibility=all&per_page=100&sort=full_name&direction=asc' \
-            --jq '.[] | {full_name, owner: .owner.login, private}' 2>/dev/null); then
+            "users/$PR_OWNER/repos?type=owner&per_page=100&sort=full_name&direction=asc" \
+            --jq ".[] | $fields" 2>/dev/null); then
             echo '::error::Could not enumerate every repository page; no PRs were updated.'
             exit 1
           fi
-          if ! repositories=$(jq -sc --arg owner "$PR_OWNER" --arg scope "${PR_SCOPE:-}" --arg skip_private "${PR_SKIP_PRIVATE:-false}" '
-            if any(.[];
-              type != "object" or (.full_name | type) != "string"
-              or (.owner | type) != "string"
-            ) then error("Invalid repository metadata")
-            else [ .[] | select((.owner | ascii_downcase) == ($owner | ascii_downcase)) ]
-              | unique_by(.full_name | ascii_downcase)
-              | map(select($scope == "" or (.full_name | ascii_downcase) == ($scope | ascii_downcase)))
-              | map(select($scope != "" or $skip_private != "true" or .private == false))
+          if ! inventory=$(jq -sce --arg owner "$PR_OWNER" --arg scope "${PR_SCOPE:-}" '
+            if length == 0 or any(.[];
+                type != "object" or (.full_name | type) != "string"
+                or (.full_name | test("^[A-Za-z0-9-]+/[A-Za-z0-9_.-]+$") | not)
+                or (.full_name | split("/")[1] | . == "." or . == "..")
+                or (.owner | type) != "string"
+                or (.full_name | split("/")[0] | ascii_downcase) != (.owner | ascii_downcase)
+                or (.id | type) != "number" or .id <= 0 or (.id | floor) != .id
+                or .private != false or .visibility != "public"
+                or any((.archived, .disabled, .fork, .has_pull_requests); type != "boolean"))
+              or (unique_by(.id) | length) != length
+              or (unique_by(.full_name | ascii_downcase) | length) != length
+            then error("Invalid repository metadata")
+            else [ .[] | select((.owner | ascii_downcase) == ($owner | ascii_downcase))
+                       | select($scope == "" or (.full_name | ascii_downcase) == ($scope | ascii_downcase)) ]
+              | sort_by(.full_name | ascii_downcase)
+              | . as $all
+              | map(select(.archived == false and .disabled == false and .fork == false and .has_pull_requests == true))
+              | {eligible: ., excluded: (($all | length) - length)}
             end
           ' <<< "$repository_records" 2>/dev/null); then
-            echo '::error::Invalid repository inventory; no PRs were updated.'
+            echo '::error::Invalid public repository inventory; no PRs were updated.'
             exit 1
           fi
+          repositories=$(jq -c '.eligible' <<< "$inventory")
+          repositories_excluded=$(jq '.excluded' <<< "$inventory")
           repositories_discovered=$(jq 'length' <<< "$repositories")
           if [[ -n "${PR_SCOPE:-}" && "$repositories_discovered" != 1 ]]; then
             echo '::error::Requested scope is not a visible owned repository.'
@@ -269,16 +283,29 @@ jobs:
           ' <<< "$repositories")
           echo "Discovered $repositories_discovered owned repositories; enumerating all PR pages."
 
+          # Use explicit GraphQL fields across CLI versions. Never infer
+          # completion from just the first page of checks or a stale commit.
+          inspection='query($owner:String!, $name:String!, $number:Int!) {
+            repository(owner:$owner, name:$name, followRenames:false) {
+              databaseId nameWithOwner isPrivate isFork isDisabled isArchived visibility
+              pullRequest(number:$number) {
+                number state isDraft isCrossRepository headRefOid baseRefOid
+                mergeable mergeStateStatus autoMergeRequest { enabledAt }
+                author { login } comments(last:1) { nodes { body } }
+                commits(last:1) { nodes { commit { oid statusCheckRollup {
+                  contexts(first:100) {
+                    totalCount pageInfo { hasNextPage }
+                    nodes { ... on CheckRun { status } ... on StatusContext { state } }
+                  }
+                } } } }
+              }
+            }
+          }'
+
           while IFS= read -r repository_record; do
             write_summary progress
             repository=$(jq -r '.full_name' <<< "$repository_record")
-            is_private=$(jq -r '.private != false' <<< "$repository_record")
-            if [[ "$is_private" == false ]]; then
-              repository_label=$repository
-            else
-              repository_identifier=$(printf '%s' "$repository" | sha256sum)
-              repository_label="redacted repository ${repository_identifier:0:12}"
-            fi
+            repository_label=$repository
 
             # Finish pagination before writes can auto-merge PRs and shift pages.
             if pr_urls=$(gh_call api --method GET --paginate \
@@ -314,13 +341,7 @@ jobs:
               [[ -n "$url" ]] || continue
               write_summary progress
               attempted=$((attempted + 1))
-              if [[ "$is_private" == false ]]; then
-                pr_label=$url
-              else
-                pr_identifier=$(printf '%s' "$url" | sha256sum)
-                pr_label="redacted PR ${pr_identifier:0:12}"
-              fi
-
+              pr_label=$url
               number=${url##*/}
               if [[ ! "$number" =~ ^[1-9][0-9]*$ ]] || ! same_url "$url" "https://github.com/$repository/pull/$number"; then
                 inspection_failures=$((inspection_failures + 1))
@@ -328,8 +349,29 @@ jobs:
                 echo '::warning::SKIP: invalid pull-request identity.'
                 continue
               fi
-              if pr=$(gh_call pr view "$url" --json author,mergeable,mergeStateStatus,autoMergeRequest,statusCheckRollup,comments,state,isDraft,headRefOid,baseRefOid 2>/dev/null); then
-                :
+              if response=$(gh_call api graphql -f "query=$inspection" -f "owner=${repository%/*}" \
+                -f "name=${repository#*/}" -F "number=$number"); then
+                if ! pr=$(jq -ce --argjson expected "$repository_record" --argjson number "$number" '
+                  if .errors != null then error("Partial PR response") else .data.repository end
+                  | if .databaseId != $expected.id or .nameWithOwner != $expected.full_name
+                    or .isPrivate != false or .visibility != "PUBLIC" or .isFork != false
+                    or .isArchived != false or .isDisabled != false
+                    or .pullRequest.number != $number then error("PR identity changed")
+                    else .pullRequest end
+                  | .commits.nodes as $nodes
+                  | $nodes[0].commit.statusCheckRollup.contexts as $checks
+                  | .comments = .comments.nodes
+                  | .statusCheckRollup = (
+                      if ($nodes | length) == 1 and $nodes[0].commit.oid == .headRefOid
+                        and $checks.pageInfo.hasNextPage == false
+                        and $checks.totalCount == ($checks.nodes | length)
+                      then $checks.nodes else null end)
+                ' <<< "$response" 2>/dev/null); then
+                  inspection_failures=$((inspection_failures + 1))
+                  failed=$((failed + 1))
+                  echo "::warning::SKIP $pr_label: PR identity or response is incomplete."
+                  continue
+                fi
               else
                 stop_if_rate_limited "$?"
                 inspection_failures=$((inspection_failures + 1))
@@ -343,6 +385,7 @@ jobs:
                 if type != "object" then error("Invalid PR metadata")
                 elif .state != "OPEN" then "skip:PR is no longer open or its state is unavailable"
                 elif .isDraft != false then "skip:PR is a draft or its draft state is unavailable"
+                elif .isCrossRepository != false then "skip:cross-repository or unverified PR"
                 elif .autoMergeRequest == null then "skip:auto-merge is not enabled"
                 elif (.autoMergeRequest | type) != "object" then error("Invalid auto-merge metadata")
                 elif .mergeable != "MERGEABLE" then "skip:PR is not mergeable or mergeability is unknown"
@@ -403,6 +446,20 @@ jobs:
 
               old_base=$(jq -r '.baseRefOid' <<< "$pr")
               sleep 1
+              # Revalidate the repository ID and public scope immediately before
+              # each write. A rename, transfer or visibility change is a hold.
+              if live=$(gh_call api --method GET "repos/$repository" --jq "$fields"); then
+                if ! jq -e --argjson expected "$repository_record" '. == $expected' <<< "$live" >/dev/null 2>&1; then
+                  failed=$((failed + 1))
+                  echo '::warning::HOLD: repository identity or scope changed.'
+                  continue
+                fi
+              else
+                stop_if_rate_limited "$?"
+                failed=$((failed + 1))
+                echo '::warning::HOLD: repository identity could not be refreshed.'
+                continue
+              fi
               case "$decision" in
                 dependabot)
                   if gh_call pr comment "$url" --body "@dependabot rebase" >/dev/null; then
