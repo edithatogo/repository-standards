@@ -25,5 +25,7 @@
   "registry_update_received": false,
   "registry_workflow": ".github/workflows/huggingface-registry.yml",
   "registry_oidc_resource": "datasets/edithatogo/dataset-estate-registry",
-  "registry_authorisation": "unverified"
+  "registry_authorisation": "publisher_configured_verification_pending",
+  "registry_publisher_workflow_ref": "edithatogo/repository-standards/.github/workflows/huggingface-registry.yml@refs/heads/main",
+  "registry_publisher_delivery": "https://github.com/edithatogo/repository-standards/pull/676"
 }
