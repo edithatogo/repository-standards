@@ -35,6 +35,8 @@ from estate_registry_reconciliation import (
 )
 
 API_ROOT = 'https://api.github.com'
+PUBLIC_SCOPE = 'public_owned_including_forks_archived_disabled'
+DEFAULT_SCOPE = 'credential_accessible_owned_including_forks_archived_disabled'
 SHA = re.compile(r'^[0-9a-f]{40}$')
 NAME = re.compile(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
 STATES = ('pass', 'fail', 'unknown', 'stale', 'not_applicable')
@@ -106,7 +108,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 class API:
     """Bounded HTTPS requests; credentials never follow an off-origin redirect."""
-    def __init__(self, token: str, max_requests: int = 12000):
+    def __init__(self, token: str, max_requests: int = 12000, *, follow_renames: bool = True):
+        self.follow_renames = follow_renames
         self._headers = {'Accept': 'application/vnd.github+json',
                          'X-GitHub-Api-Version': '2022-11-28',
                          'User-Agent': 'repository-standards-F01'}
@@ -176,6 +179,8 @@ class API:
                 if rate_limited:
                     return Reply(status, None, reason='rate_limited')
                 if status in {301, 302, 307, 308}:
+                    if not self.follow_renames:
+                        return Reply(status, None, reason='public_identity_changed')
                     parsed = urllib.parse.urlsplit(location)
                     if (method != 'GET' or parsed.scheme != 'https' or parsed.netloc != 'api.github.com'
                             or not parsed.path.startswith('/') or parsed.fragment):
@@ -258,12 +263,14 @@ def inventory_identity(rows: list[dict[str, Any]]) -> list[Any]:
                    row['disabled'], row['fork'], row.get('default_branch')) for row in rows)
 
 
-def discover(api: Any, owner: str) -> dict[str, Any]:
+def discover(api: Any, owner: str, *, public_owner_only: bool = False) -> dict[str, Any]:
     sources = [('/user/repos?affiliation=owner&visibility=all&sort=full_name&direction=asc',
                 None, 'authenticated_owned'),
                ('/installation/repositories', 'repositories', 'installation_accessible_owned'),
                (f'/users/{urllib.parse.quote(owner, safe="")}/repos?type=owner&sort=full_name&direction=asc',
                 None, 'public_only')]
+    if public_owner_only:
+        sources = [(sources[-1][0], None, 'public_owned')]
     first = None
     for path, key, source in sources:
         first = pages(api, path, key)
@@ -277,6 +284,10 @@ def discover(api: Any, owner: str) -> dict[str, Any]:
         for row in collection.items:
             if not valid_repo(row):
                 problems.append('invalid_repository_metadata')
+            elif public_owner_only and (row['private'] is not False or row.get('visibility') != 'public'
+                    or row['owner']['login'].casefold() != owner.casefold()
+                    or row['full_name'].split('/')[1] in {'.', '..'}):
+                problems.append('public_repository_scope_mismatch')
             elif row['owner']['login'].casefold() == owner.casefold():
                 target.append(row)
     if inventory_identity(valid_first) != inventory_identity(valid_second):
@@ -286,13 +297,22 @@ def discover(api: Any, owner: str) -> dict[str, Any]:
         problems.append('empty_inventory')
     if source == 'public_only':
         problems.append('private_visibility_unverified')
+    if public_owner_only:
+        account = api.get('/users/' + urllib.parse.quote(owner, safe=''))
+        user = account.value
+        if (account.status != 200 or account.reason or not isinstance(user, dict)
+                or not positive_id(user.get('id')) or user.get('login') != owner
+                or type(user.get('public_repos')) is not int or user['public_repos'] != len(by_id)
+                or any(row['owner'].get('id') != user['id'] for row in valid_first + valid_second)
+                or len({row['full_name'].casefold() for row in by_id.values()}) != len(by_id)):
+            problems.append('public_owner_inventory_mismatch')
     return {'source': source, 'complete': first.complete and second.complete and not problems,
             'problems': sorted(set(problems)), 'unobservable_owned_total': None,
             'repositories': sorted(by_id.values(), key=lambda row: row['id'])}
 
 
 def reconcile(api: Any, registry: list[dict[str, Any]], rows: list[dict[str, Any]],
-              owner: str, now: datetime) -> dict[str, Any]:
+              owner: str, now: datetime, *, public_owner_only: bool = False) -> dict[str, Any]:
     by_id = {row['id']: row for row in rows}
     by_name = {row['full_name'].casefold(): row for row in rows}
     matched: set[int] = set()
@@ -303,6 +323,10 @@ def reconcile(api: Any, registry: list[dict[str, Any]], rows: list[dict[str, Any
     entries: dict[int, dict[str, Any]] = {}
     for entry in registry:
         name = entry.get('repository', '')
+        if public_owner_only and not (
+                isinstance(name, str) and name.casefold() in by_name
+                or positive_id(entry.get('repository_id')) and entry['repository_id'] in by_id):
+            continue
         if not isinstance(name, str) or not NAME.fullmatch(name):
             raise EvidenceError('invalid_registry_name')
         folded = name.casefold()
@@ -318,7 +342,7 @@ def reconcile(api: Any, registry: list[dict[str, Any]], rows: list[dict[str, Any
             seen_ids.add(repo_id)
         row = by_id.get(repo_id) if positive_id(repo_id) else by_name.get(folded)
         reason = 'identity_unavailable'
-        if row is None:
+        if row is None and not public_owner_only:
             reply = api.get('/repos/' + name)
             if reply.status == 200 and valid_repo(reply.value):
                 resolved = reply.value
@@ -840,7 +864,7 @@ def make_snapshot(rows: list[dict[str, Any]], discovery: dict[str, Any], reconci
     return {'schema_version': 1, 'generated_at': now.isoformat(),
             'expires_at': snapshot_deadline(rows, now, now).isoformat(), 'source_repository': SOURCE_REPOSITORY,
             'source_sha': source_sha, 'source_run_id': run_id, 'python_version': sys.version.split()[0],
-            'scope': 'credential_accessible_owned_including_forks_archived_disabled',
+            'scope': PUBLIC_SCOPE if discovery['source'] == 'public_owned' else DEFAULT_SCOPE,
             'discovery': {key: discovery[key] for key in ('source', 'complete', 'problems', 'unobservable_owned_total')},
             'reconciliation': private_reconciliation,
             'baselines': baselines, 'repositories': sorted(rows, key=lambda row: row['repository']['id']),
@@ -940,8 +964,14 @@ def validate_snapshot(snapshot: dict[str, Any], now: datetime) -> None:
         generated, expires = stamp(snapshot['generated_at']), stamp(snapshot['expires_at'])
         if generated > now + timedelta(minutes=5) or now > expires or not timedelta(0) < expires - generated <= EVIDENCE_TTL:
             raise EvidenceError('stale_or_future_snapshot')
+        public = snapshot['discovery']['source'] == 'public_owned'
+        if (snapshot['discovery']['source'] == 'public_only' and snapshot['discovery']['complete']
+                or snapshot['scope'] != (PUBLIC_SCOPE if public else DEFAULT_SCOPE)):
+            raise EvidenceError('invalid_inventory_scope')
         identities = set()
         for row in snapshot['repositories']:
+            if public and row['repository']['private'] is not False:
+                raise EvidenceError('invalid_public_visibility')
             repo_id = row['repository']['id']
             if not positive_id(repo_id) or repo_id in identities:
                 raise EvidenceError('duplicate_or_invalid_repository_id')
@@ -1112,6 +1142,12 @@ def validate_public(report: dict[str, Any], now: datetime, require_complete: boo
             raise EvidenceError('stale_public_evidence')
         if require_complete and report['inventory_complete_for_declared_scope'] is not True:
             raise EvidenceError('partial_inventory_not_authoritative')
+        public = report['discovery_source'] == 'public_owned'
+        if report['scope'] != (PUBLIC_SCOPE if public else DEFAULT_SCOPE) or (
+                public and report['counts']['private'] != 0):
+            raise EvidenceError('invalid_inventory_scope')
+        if report['discovery_source'] == 'public_only' and report['inventory_complete_for_declared_scope']:
+            raise EvidenceError('partial_inventory_not_authoritative')
         count = report['counts']['observed_owned']
         if type(count) is not int or count < 0 or set(report['controls']) != set(CONTROLS):
             raise EvidenceError('invalid_denominator')
@@ -1138,9 +1174,10 @@ def validate_public(report: dict[str, Any], now: datetime, require_complete: boo
 
 
 def markdown(report: dict[str, Any]) -> str:
+    scope = 'owned public repositories' if report['discovery_source'] == 'public_owned' else 'credential-visible scope'
     lines = [START, '## F01 estate evidence', '',
              f"Observed owned repositories: **{report['counts']['observed_owned']}**.",
-             f"Inventory complete for credential-visible scope: **{report['inventory_complete_for_declared_scope']}**.",
+             f"Inventory complete for {scope}: **{report['inventory_complete_for_declared_scope']}**.",
              'Unobservable owned total is unknown. This is not an estate compliance certificate.', '',
              '| Control | Pass | Fail | Unknown | Stale | Not applicable |', '| --- | ---: | ---: | ---: | ---: | ---: |']
     for key in CONTROLS:
@@ -1148,11 +1185,12 @@ def markdown(report: dict[str, Any]) -> str:
     if 'registry_scope' in report:
         scope = report['registry_scope']
         lines += ['', '### Registry eligibility and matching', '',
-                  'Unmatched repositories are classified below; only eligible active non-forks are enrollment candidates.',
+                  'The historical active non-fork count includes the producer, account defaults and PR-disabled repositories.',
+                  'PR automation separately requires public visibility and enabled PRs. Managed adoption also requires governance review.',
                   'These counts do not accept a policy, change control results or enroll a repository.', '',
                   '| Scope | Registered public | Registered private | Unmatched public | Unmatched private |',
                   '| --- | ---: | ---: | ---: | ---: |']
-        for key, label in (('active_nonfork', 'Eligible active non-fork'), ('active_fork', 'Active fork'),
+        for key, label in (('active_nonfork', 'Active non-fork (historical inventory scope)'), ('active_fork', 'Active fork'),
                            ('archived', 'Archived'), ('disabled', 'Disabled')):
             bucket = scope['by_scope'][key]
             values = [bucket[registration][visibility] for registration in ('registered', 'unregistered')
@@ -1246,9 +1284,25 @@ def baselines(root: Path) -> list[dict[str, Any]]:
     return result
 
 
+def selected_public_ids(api: Any, inventory: dict[str, Any], expected: str) -> set[int]:
+    """Skip control probes outside the explicitly selected, public installation scope."""
+    selected = pages(api, '/installation/repositories', 'repositories')
+    live = {r['id']: r['full_name'] for r in inventory['repositories']}
+    if (not selected.complete or not selected.items or any(
+            r.get('private') is not False or r.get('visibility') != 'public'
+            or r['id'] not in live or live[r['id']] != r.get('full_name') for r in selected.items)):
+        raise EvidenceError('installation_public_scope_changed')
+    identifiers = {r['id'] for r in selected.items}
+    if digest(sorted(identifiers)) != expected:
+        raise EvidenceError('installation_public_scope_changed')
+    return identifiers
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--owner', default='edithatogo')
+    parser.add_argument('--public-owner-only', action='store_true')
+    parser.add_argument('--selected-installation', action='store_true')
     parser.add_argument('--registry', type=Path, default=Path('registry/repositories.json'))
     parser.add_argument('--private-output', type=Path, required=True)
     parser.add_argument('--public-dir', type=Path, required=True)
@@ -1256,6 +1310,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--run-id', type=int, default=int(os.environ.get('GITHUB_RUN_ID', '0')))
     parser.add_argument('--workers', type=int, default=4)
     args = parser.parse_args(argv)
+    selection_digest = os.environ.pop('ESTATE_PUBLIC_SELECTION_SHA256', '')
+    if args.selected_installation and (not args.public_owner_only or not re.fullmatch(r'[0-9a-f]{64}', selection_digest)):
+        print('{"error":"invalid_installation_scope"}')
+        return 2
     if not re.fullmatch(r'[A-Za-z0-9-]+', args.owner) or not SHA.fullmatch(args.source_sha) or not 1 <= args.workers <= 4:
         print('{"error":"invalid_audit_arguments"}')
         return 2
@@ -1266,14 +1324,20 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if not token:
             raise EvidenceError('estate_credential_unavailable')
-        api = API(token)
+        api = API(token, follow_renames=not args.public_owner_only)
         now = datetime.now(UTC)
         registry = json.loads(args.registry.read_text(encoding='utf-8-sig'))['repositories']
-        inventory = discover(api, args.owner)
-        reconciliation = reconcile(api, registry, inventory['repositories'], args.owner, now)
+        inventory = discover(api, args.owner, public_owner_only=args.public_owner_only)
+        if args.public_owner_only and not inventory['complete']:
+            raise EvidenceError('incomplete_public_inventory')
+        selected = selected_public_ids(api, inventory, selection_digest) if args.selected_installation else None
+        reconciliation = reconcile(api, registry, inventory['repositories'], args.owner, now,
+                                   public_owner_only=args.public_owner_only)
         reconciliation['scope_classification'] = classify_registry_reconciliation(inventory, reconciliation)
         entries = reconciliation['entries']
         def collect(repo):
+            if selected is not None and repo['id'] not in selected:
+                return empty_row(repo, now)
             try:
                 return collect_repo(api, repo, entries.get(repo['id'], {}), now)
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
