@@ -408,6 +408,69 @@ class DependencyGraphTests(unittest.TestCase):
             ],
         )
 
+    def test_gql_retries_transient_errors_with_exponential_backoff(self) -> None:
+        import subprocess
+        from unittest import mock
+
+        responses = [
+            subprocess.CompletedProcess(["gh"], 1, stdout="", stderr="HTTP 502: Bad Gateway"),
+            subprocess.TimeoutExpired(["gh"], 60.0),
+            subprocess.CompletedProcess(["gh"], 0, stdout="not json", stderr=""),
+            subprocess.CompletedProcess(
+                ["gh"], 0, stdout=json.dumps({"data": None, "errors": [{"message": "Something went wrong"}]}), stderr=""
+            ),
+        ]
+        sleeps: list[float] = []
+        with (
+            mock.patch.object(bdg.subprocess, "run", side_effect=responses) as run_mock,
+            mock.patch.object(bdg.time, "sleep", side_effect=sleeps.append),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "GraphQL error"):
+                bdg.gql("query { viewer { login } }", retries=4)
+        self.assertEqual(run_mock.call_count, 4)
+        self.assertEqual(sleeps, [2, 4, 8])
+
+        sleeps.clear()
+        with (
+            mock.patch.object(
+                bdg.subprocess,
+                "run",
+                side_effect=[
+                    subprocess.CompletedProcess(["gh"], 1, stdout="", stderr="HTTP 503 Service Unavailable"),
+                    subprocess.CompletedProcess(
+                        ["gh"], 0, stdout=json.dumps({"data": {"ok": True}}), stderr=""
+                    ),
+                ],
+            ) as run_mock,
+            mock.patch.object(bdg.time, "sleep", side_effect=sleeps.append),
+        ):
+            self.assertEqual(bdg.gql("query { ok }"), {"ok": True})
+        self.assertEqual(run_mock.call_count, 2)
+        self.assertEqual(sleeps, [2])
+
+    def test_gql_fails_immediately_on_permanent_or_rate_limit_error_and_redacts(self) -> None:
+        import subprocess
+        from unittest import mock
+
+        for msg in (
+            "HTTP 401: Bad credentials",
+            "HTTP 429: rate limit exceeded ghp_secret1234567890",
+        ):
+            with (
+                self.subTest(msg=msg),
+                mock.patch.object(
+                    bdg.subprocess,
+                    "run",
+                    return_value=subprocess.CompletedProcess(["gh"], 1, stdout="", stderr=msg),
+                ) as run_mock,
+                mock.patch.object(bdg.time, "sleep") as sleep_mock,
+            ):
+                with self.assertRaises(RuntimeError) as ctx:
+                    bdg.gql("query { viewer { login } }")
+                self.assertEqual(run_mock.call_count, 1)
+                sleep_mock.assert_not_called()
+                self.assertNotIn("ghp_secret1234567890", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

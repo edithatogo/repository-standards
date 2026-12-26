@@ -19,6 +19,29 @@ private evidence commissioning gates closed. Recovery keeps observation read-onl
 - [ ] Verify protected reception and hosted observation separately. A local
   read or PR check cannot commission a write.
 
+## Reconciliation with #694, 26 December 2026
+
+[PR 694](https://github.com/edithatogo/repository-standards/pull/694) changed
+the scheduled modes after the original controller repair. Keep its pacing,
+bounded public sweep, action cap and duplicate advice. No configuration
+change or live write follows from the tests in this section.
+
+- [x] Reproduce mixed output after a partial page and a transient failure.
+  Keep the received backoff and diagnostic categories. Validate complete
+  public identities and PR pages before selecting a PR. Check that retries
+  emit only the successful attempt. Refuse writes on reruns. All 51
+  offline updater tests passed.
+- [x] Keep `automerge` opt-in and require complete passing evidence before
+  both direct merge and enrollment. Keep wider bot or unlabeled selection
+  read-only. The 53 guard and sweep tests cover deferred checks, authority,
+  duplicate advisories, continuation, action limits and ambiguous writes.
+  Independent review identified malformed response handling, reruns,
+  alternate label selection and review state. A missing or incomplete
+  mutation result must stop the sweep before a second repository.
+- [ ] Require fresh review and protected reception. Verify the active mode
+  and a natural hosted sweep separately. Preserve independent approval for
+  dependency policy, public writer commissioning and agent execution.
+
 ## Empty public queue follow-up, 26 December 2026
 
 - [x] Reproduce the unnecessary history dependency in the observer. Seven

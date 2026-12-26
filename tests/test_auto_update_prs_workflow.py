@@ -143,7 +143,10 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                     print('HTTP 422: PRIVATE-DETAIL-SENTINEL stale head', file=err)
                     return 1
                 if scenario['prs'][url].get('mutation_error'):
-                    print('gh: PRIVATE-DETAIL-SENTINEL (HTTP 503)', file=err)
+                    if scenario['prs'][url].get('mutation_error_502'):
+                        print('HTTP 502: PRIVATE-DETAIL-SENTINEL bad gateway', file=err)
+                    else:
+                        print('gh: PRIVATE-DETAIL-SENTINEL (HTTP 503)', file=err)
                     return 1
             elif '/compare/' in parsed.path:
                 print(scenario.get('compare_status', 'ahead'), file=out)
@@ -164,6 +167,13 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                 assert query.get('type') == ['owner'], args
                 assert all(key in args[args.index('--jq')+1] for key in ('id','private','visibility','fork','archived','disabled','has_pull_requests'))
                 assert query.get('per_page') == ['100'], args
+                if scenario.get('discovery_transient_failures', 0) > 0:
+                    scenario['discovery_transient_failures'] -= 1
+                    print('HTTP 502: PRIVATE-DETAIL-SENTINEL bad gateway', file=err)
+                    return 1
+                if scenario.get('rate_limit_discovery'):
+                    print('HTTP 429: PRIVATE-DETAIL-SENTINEL rate limit', file=err)
+                    return 1
                 pages = scenario['repo_pages']
                 if '--paginate' not in args:
                     pages = pages[:1]
@@ -261,7 +271,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         cls.script = cls.step['run'].replace('${{ github.repository_owner }}', OWNER)
 
     def run_workflow(self, scenario, *, token='synthetic-fixture-token',
-                     apply=True, scope='', requested=False, rotation=0,
+                     apply=True, scope='', requested=False, rotation=0, attempt=1,
                      pull_request='', expected_head='', mode=None, event=None,
                      dispatch_inputs=None, read_token='', home='', timeout=60, portable=False):
         with tempfile.TemporaryDirectory(prefix='auto-update-prs-test-') as directory:
@@ -330,6 +340,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 'GITHUB_EVENT_NAME': event,
                 'GITHUB_EVENT_PATH': str(root / 'event.json'),
                 'GITHUB_RUN_NUMBER': str(rotation),
+                'GITHUB_RUN_ATTEMPT': str(attempt),
                 'GITHUB_STEP_SUMMARY': str(root / 'summary.md'),
                 'RUNNER_TEMP': str(root),
                 'FIXTURE_SCENARIO_JSON': '' if use_fifo else json.dumps(scenario),
@@ -393,6 +404,21 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 self.assertEqual(inspections(calls), [urls[1]])
                 self.assertIn('Scope: single-PR', summary)
                 self.assertIn('| PRs discovered | 1 |', summary)
+
+    def test_replay_refuses_writes_before_discovery_but_keeps_dry_run(self):
+        scenario, urls = scenario_for([(REPO, {}, {})])
+        for arguments in ({}, {'scope': REPO, 'requested': True},
+                          {'mode': 'canary', 'scope': REPO, 'requested': True,
+                           'pull_request': '1', 'expected_head': 'a' * 40}):
+            for attempt in (2, '', '01'):
+                with self.subTest(arguments=arguments, attempt=attempt):
+                    result, calls, mutations, _ = self.run_workflow(scenario, attempt=attempt, **arguments)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse(calls or mutations)
+        result, calls, mutations, _ = self.run_workflow(scenario, attempt=2, apply=False)
+        self.assert_success(result)
+        self.assertEqual(inspections(calls), urls)
+        self.assertFalse(mutations)
 
     def test_canary_selection_and_head_are_required_before_any_api_call(self):
         scenario, _ = scenario_for([(REPO, {}, {})])
@@ -1033,6 +1059,34 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         result, _, mutations, _ = self.run_workflow(scenario, rotation=1)
         self.assert_success(result)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[1]], ['pr', 'update-branch', urls[0]]])
+
+    def test_transient_discovery_retry_rate_limit_and_no_mutation_retry(self):
+        if not (hasattr(os, 'mkfifo') and shutil.which('sh')):
+            self.skipTest('FIFO harness required for stateful retry counts')
+        scenario, urls = scenario_for([(REPO, {}, {})])
+        scenario['discovery_transient_failures'] = 1
+        result, calls, mutations, _ = self.run_workflow(scenario)
+        self.assert_success(result)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        discovery_calls = [c for c in calls if any(f'users/{OWNER}/repos' in a for a in c)]
+        self.assertEqual(len(discovery_calls), 2)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
+
+        rl_scenario, _ = scenario_for([(REPO, {}, {})])
+        rl_scenario['rate_limit_discovery'] = True
+        result, calls, mutations, _ = self.run_workflow(rl_scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(mutations, [])
+        self.assertIn('rate limit', result.stdout.lower())
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
+
+        mut_scenario, urls = scenario_for([(REPO, {}, {'mutation_error': True, 'mutation_error_502': True})])
+        result, _, mutations, _ = self.run_workflow(mut_scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        self.assertIn('reason=http_5xx', result.stdout)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
 
 
 if __name__ == '__main__':

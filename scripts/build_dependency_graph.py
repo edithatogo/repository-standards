@@ -67,21 +67,82 @@ CONTROL_KEYS = (
 )
 
 
-def gql(query: str, retries: int = 3, hawkeye: bool = False) -> dict[str, Any]:
+def _is_permanent_gql_error(text: str) -> bool:
+    lower = text.lower()
+    return any(
+        marker in lower
+        for marker in (
+            "rate limit",
+            "rate_limited",
+            "http 429",
+            "http 400",
+            "http 401",
+            "http 403",
+            "http 404",
+            "http 422",
+            "bad credentials",
+            "unauthorized",
+            "forbidden",
+            "insufficient_scopes",
+            "not_found",
+            "validation_error",
+            "could not resolve",
+            "doesn't exist",
+        )
+    )
+
+
+def _redact_error(text: str) -> str:
+    try:
+        from _github_api import redact_secrets
+    except ImportError:
+        return re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9_]{6,}|github_pat_[A-Za-z0-9_]{10,})\b", "[REDACTED]", text)
+    return redact_secrets(text)
+
+
+def gql(query: str, retries: int = 4, hawkeye: bool = False, timeout: float = 60.0) -> dict[str, Any]:
     cmd = ["gh", "api", "graphql"]
     if hawkeye:
         cmd.extend(["-H", "Accept: application/vnd.github.hawkeye-preview+json"])
     cmd.extend(["-f", f"query={query}"])
     for attempt in range(retries):
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=timeout)
+        except subprocess.TimeoutExpired as exc:
+            if attempt == retries - 1:
+                raise RuntimeError(f"gh api graphql timed out after {timeout}s") from exc
+            time.sleep(min(16, 2 * (2 ** attempt)))
+            continue
         if proc.returncode == 0:
-            payload = json.loads(proc.stdout)
+            try:
+                payload = json.loads(proc.stdout)
+            except json.JSONDecodeError as exc:
+                if attempt == retries - 1:
+                    raise RuntimeError(f"Invalid JSON from gh api graphql: {exc}") from exc
+                time.sleep(min(16, 2 * (2 ** attempt)))
+                continue
+            if not isinstance(payload, dict):
+                if attempt == retries - 1:
+                    raise RuntimeError("Invalid GraphQL response payload")
+                time.sleep(min(16, 2 * (2 ** attempt)))
+                continue
             if "errors" in payload and not payload.get("data"):
-                raise RuntimeError(f"GraphQL error: {payload['errors']}")
-            return payload["data"]
-        if attempt == retries - 1:
-            raise RuntimeError(proc.stderr.strip() or f"gh api graphql exited {proc.returncode}")
-        time.sleep(2)
+                err_text = json.dumps(payload["errors"])
+                if attempt == retries - 1 or _is_permanent_gql_error(err_text):
+                    raise RuntimeError(f"GraphQL error: {_redact_error(err_text)}")
+                time.sleep(min(16, 2 * (2 ** attempt)))
+                continue
+            data = payload.get("data")
+            if not isinstance(data, dict):
+                if attempt == retries - 1:
+                    raise RuntimeError("Missing GraphQL data object")
+                time.sleep(min(16, 2 * (2 ** attempt)))
+                continue
+            return data
+        stderr = proc.stderr.strip()
+        if attempt == retries - 1 or _is_permanent_gql_error(stderr):
+            raise RuntimeError(_redact_error(stderr) or f"gh api graphql exited {proc.returncode}")
+        time.sleep(min(16, 2 * (2 ** attempt)))
     raise RuntimeError("unreachable")
 
 

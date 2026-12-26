@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect public PRs. A separate, selected manual operation can merge one owner PR."""
+"""Inspect public PRs. Only checked and explicitly opted-in owner PRs may advance."""
 
 from __future__ import annotations
 
@@ -19,6 +19,9 @@ HOME = OWNER + "/repository-standards"
 WORKFLOW = "estate-pr-automerge.yml"
 MAX_PAGES = 20
 RESERVE = 50
+ADVISORY_BOTS = frozenset({"renovate", "dependabot"})
+DEFAULT_MAX_ACTIONS = 10
+MAX_ACTIONS_CAP = 50
 
 # Only ask for an expanded check rollup on a candidate. Nested check suites,
 # review comments and per-thread authors multiply GraphQL's requested cost.
@@ -29,7 +32,7 @@ REPOSITORY_FIELDS = """
 PR_FIELDS = (
     guard.PR_FIELDS
     + """
-  title mergeable reviewDecision
+  title
   files(first: 20) { totalCount pageInfo { hasNextPage } nodes { path } }
 """
 )
@@ -224,7 +227,7 @@ def pull_requests(api, row):
 def dependency_key(pr):
     """Exact file scope for advisory grouping. Never infer supersedence from PR order."""
     author = pr.get("author") or {}
-    if author.get("__typename") != "Bot" or author.get("login") not in {"renovate", "dependabot"}:
+    if author.get("__typename") != "Bot" or author.get("login") not in ADVISORY_BOTS:
         return None
     match = re.fullmatch(
         r"(?:(?:build|chore|fix)\(deps[^)]*\):\s*)?(?:bump|update(?: dependency)?)\s+"
@@ -244,34 +247,47 @@ def dependency_key(pr):
     return match[1].casefold(), pr["baseRefName"], tuple(sorted(f["path"] for f in files["nodes"]))
 
 
-def candidate(row, meta, pr, *, refresh=False):
+def candidate(row, meta, pr, *, refresh=False, duplicate_prs=frozenset()):
     # Renovate owns dependency policy. This controller never self-approves,
     # closes a PR, changes rules, resolves threads or competes for branch updates.
+    author = pr.get("author") or {}
+    author_type = author.get("__typename") if type(author) is dict else None
+    author_login = author.get("login") if type(author) is dict else None
+    is_owner = author_type == "User" and author_login == OWNER
     if (
         row["full_name"] == HOME
-        or (pr.get("author") or {}).get("__typename") != "User"
-        or pr["mergeStateStatus"] != "CLEAN"
+        or not is_owner
+        or pr["number"] in duplicate_prs
+        or pr["mergeStateStatus"] not in ("CLEAN", "BLOCKED")
         or pr["mergeable"] != "MERGEABLE"
         or pr["reviewDecision"] not in (None, "APPROVED")
         or pr["baseRefOid"] != meta["defaultBranchRef"]["target"]["oid"]
     ):
-        return False
+        return None
     allowed, _, _ = guard.evaluate_repo_settings(meta, expected_repo=row["full_name"])
     decision, _ = guard.evaluate_pull_request(
-        pr, expected_owner=OWNER, base_branch=row["default_branch"], repo_settings_eligible=allowed
+        pr,
+        expected_owner=OWNER,
+        base_branch=row["default_branch"],
+        required_label=guard.REQUIRED_LABEL,
+        repo_settings_eligible=allowed,
     )
     if not decision["eligible"]:
-        return False
-    if refresh:
-        return guard.verified_required_checks(pr, pr["id"], pr["headRefOid"])
+        return None
     commits = pr["commits"]["nodes"]
     if len(commits) != 1 or commits[0]["commit"]["oid"] != pr["headRefOid"]:
-        return False
+        return None
+    # Enabling auto-merge is a write too. A pending or missing check must
+    # wait for another observation, even if GitHub reports the PR as BLOCKED.
     checks = commits[0]["commit"]["statusCheckRollup"]
-    return bool(checks and checks["state"] == "SUCCESS")
+    if not isinstance(checks, dict) or checks.get("state") != "SUCCESS":
+        return None
+    if refresh and not guard.verified_required_checks(pr, pr["id"], pr["headRefOid"]):
+        return None
+    return decision["action"] if decision["action"] in ("would_merge_clean", "would_enable_auto_merge") else None
 
 
-def inspect_repo(api, row, report, number, expected, apply):
+def inspect_repo(api, row, report, number, expected, apply, max_actions):
     meta, prs = pull_requests(api, row)
     if number and number not in prs:
         raise Hold("selected_pr_unavailable")
@@ -280,16 +296,22 @@ def inspect_repo(api, row, report, number, expected, apply):
         key = dependency_key(pr)
         if key:
             groups.setdefault(key, []).append(pr["number"])
+    duplicate_prs = set()
     for numbers in groups.values():
         if len(numbers) > 1:
             report["duplicate_groups"] += 1
             report["advisories"].append({"repository": row["full_name"], "related_prs": sorted(numbers)})
+            duplicate_prs.update(numbers)
     for n, pr in prs.items():
         if number and number != n:
             continue
         report["prs_checked"] += 1
-        if not candidate(row, meta, pr) or (expected and expected != pr["headRefOid"]):
+        planned = candidate(row, meta, pr, duplicate_prs=duplicate_prs)
+        if not planned or (expected and expected != pr["headRefOid"]):
             continue
+        if apply and (report["merged"] + report["enabled_auto_merge"]) >= max_actions:
+            report["action_cap_reached"] = True
+            return
         fresh = read_repo(api, REFRESH, row, number=n, id=pr["id"])
         current = fresh["pullRequest"]
         if (
@@ -297,26 +319,52 @@ def inspect_repo(api, row, report, number, expected, apply):
             or current["id"] != pr["id"]
             or current["number"] != n
             or any(current[k] != pr[k] for k in ("baseRefOid", "headRefOid", "headRefName"))
-            or not candidate(row, fresh, current, refresh=True)
         ):
             continue
-        report["eligible"].append({"repository": row["full_name"], "pr": n, "head": pr["headRefOid"]})
+        fresh_action = candidate(row, fresh, current, refresh=True, duplicate_prs=duplicate_prs)
+        if not fresh_action or (
+            fresh_action != planned
+            and not (planned == "would_enable_auto_merge" and fresh_action == "would_merge_clean")
+        ):
+            continue
+        report["eligible"].append(
+            {"repository": row["full_name"], "pr": n, "head": pr["headRefOid"], "action": fresh_action}
+        )
         if apply:
-            response = api.graphql(
-                guard.MERGE_CLEAN_PR_MUTATION,
-                {"pullRequestId": pr["id"], "expectedHeadOid": expected},
-                max_retries=0,
-            )
-            result = response["mergePullRequest"]["pullRequest"]
-            if (
-                result["id"] != pr["id"]
-                or result["number"] != n
-                or result["merged"] is not True
-                or result["state"] != "MERGED"
-                or not guard.SHA_RE.fullmatch(result["mergeCommit"]["oid"])
-            ):
-                raise Hold("merge_unconfirmed")
-            report["merged"] += 1
+            head_oid = expected or pr["headRefOid"]
+            if not guard.SHA_RE.fullmatch(head_oid):
+                raise Hold("invalid_expected_head")
+            clean = fresh_action == "would_merge_clean"
+            # The response is part of the same attempt. If GitHub accepted a
+            # write but returned an unusable payload, stop the entire sweep.
+            try:
+                response = api.graphql(
+                    guard.MERGE_CLEAN_PR_MUTATION if clean else guard.ENABLE_AUTOMERGE_MUTATION,
+                    {"pullRequestId": pr["id"], "expectedHeadOid": head_oid},
+                    max_retries=0,
+                )
+                result = response["mergePullRequest" if clean else "enablePullRequestAutoMerge"]["pullRequest"]
+                if result["id"] != pr["id"] or type(result["number"]) is not int or result["number"] != n:
+                    raise Hold("mutation_outcome_unknown")
+                if clean:
+                    if (
+                        result["merged"] is not True
+                        or result["state"] != "MERGED"
+                        or not guard.SHA_RE.fullmatch(result["mergeCommit"]["oid"])
+                    ):
+                        raise Hold("merge_unconfirmed")
+                    report["merged"] += 1
+                else:
+                    req = result.get("autoMergeRequest")
+                    if not isinstance(req, dict) or req.get("mergeMethod") != guard.MERGE_METHOD:
+                        raise Hold("enable_automerge_unconfirmed")
+                    report["enabled_auto_merge"] += 1
+            except Hold:
+                raise
+            except (GitHubAPIError, ValueError, AttributeError, LookupError, TypeError) as exc:
+                if isinstance(exc, GitHubAPIError) and limited(exc):
+                    raise
+                raise Hold("mutation_outcome_unknown") from exc
 
 
 def limited(exc):
@@ -337,22 +385,41 @@ def sweep(api, report, env):
             PR_NUMBER=inputs.get("pull_request", ""),
             EXPECTED_HEAD=inputs.get("expected_head", ""),
             REPO_LIMIT=inputs.get("repo_limit", "0"),
+            MAX_ACTIONS_PER_RUN=inputs.get(
+                "max_actions", env.get("MAX_ACTIONS_PER_RUN", str(DEFAULT_MAX_ACTIONS))
+            ),
         )
 
+    event_name = env.get("GITHUB_EVENT_NAME", "")
     target = env.get("PR_TARGET", "")
     number = env.get("PR_NUMBER", "")
     expected = env.get("EXPECTED_HEAD", "")
     apply = env.get("APPLY_MODE", "false").lower() == "true"
     limit = env.get("REPO_LIMIT", "0")
+    raw_max_actions = str(env.get("MAX_ACTIONS_PER_RUN", str(DEFAULT_MAX_ACTIONS)))
+    if not re.fullmatch(r"[0-9]{1,3}", raw_max_actions):
+        raise Hold("invalid_scope_or_apply")
+    max_actions = int(raw_max_actions)
+    valid_apply = False
+    if apply:
+        if event_name == "schedule" and not target and not number and not expected:
+            valid_apply = True
+        elif event_name == "workflow_dispatch":
+            if target and number and expected:
+                valid_apply = True
+            elif not number and not expected:
+                valid_apply = True
     if (
         env.get("PR_OWNER", OWNER) != OWNER
         or env.get("INCLUDE_PRIVATE", "false").lower() != "false"
         or not re.fullmatch(r"[0-9]{1,4}", limit)
+        or max_actions < 1
+        or max_actions > MAX_ACTIONS_CAP
         or (target and not guard.REPO_RE.fullmatch(target))
         or (target and not target.startswith(OWNER + "/"))
         or (number and (not target or not guard.PR_NUMBER_RE.fullmatch(number)))
         or (expected and (not number or not guard.SHA_RE.fullmatch(expected)))
-        or (apply and (env.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or not expected))
+        or (apply and not valid_apply)
     ):
         raise Hold("invalid_scope_or_apply")
     report["apply"] = apply
@@ -363,7 +430,7 @@ def sweep(api, report, env):
         rows = [r for r in rows if r["full_name"] == target]
         if len(rows) != 1:
             raise Hold("target_out_of_scope")
-    elif env.get("GITHUB_EVENT_NAME") == "schedule":
+    elif event_name == "schedule":
         cursor = restore_cursor(api)
         offset = next((i for i, r in enumerate(rows) if r["id"] >= cursor), 0)
         rows = rows[offset:] + rows[:offset]
@@ -372,25 +439,38 @@ def sweep(api, report, env):
     for row in rows[:count]:
         report["next_id"] = row["id"]
         try:
-            inspect_repo(api, row, report, int(number or "0"), expected, apply)
+            inspect_repo(api, row, report, int(number or "0"), expected, apply, max_actions)
         except (GitHubAPIError, ValueError, AttributeError, LookupError, TypeError) as exc:
             # A broken repository must not starve later ones. Quota exhaustion
             # and ambiguous writes stop the entire attempt immediately.
             if (
                 target
                 or (isinstance(exc, GitHubAPIError) and limited(exc))
-                or (isinstance(exc, Hold) and str(exc) in {"time_budget", "rate_limit_reserve"})
+                or (
+                    isinstance(exc, Hold)
+                    and str(exc)
+                    in {
+                        "time_budget",
+                        "rate_limit_reserve",
+                        "merge_unconfirmed",
+                        "enable_automerge_unconfirmed",
+                        "mutation_outcome_unknown",
+                    }
+                )
             ):
                 raise
             report["failed_ids"].append(row["id"])
             report["deferred"] -= 1
             continue
+        if report["action_cap_reached"]:
+            break
         report["visited"] += 1
         report["deferred"] -= 1
-    report["next_id"] = rows[count]["id"] if count < len(rows) else 0
+    remaining_idx = report["visited"] + len(report["failed_ids"])
+    report["next_id"] = rows[remaining_idx]["id"] if remaining_idx < len(rows) else 0
     if report["failed_ids"]:
         raise Hold("incomplete_repository_reads")
-    if apply and report["merged"] != 1:
+    if apply and expected and (report["merged"] + report["enabled_auto_merge"]) != 1:
         raise Hold("selected_pr_ineligible")
     report["complete"] = True
     report["estate_complete"] = not target and not report["deferred"]
@@ -412,6 +492,8 @@ def main():
         advisories=[],
         eligible=[],
         merged=0,
+        enabled_auto_merge=0,
+        action_cap_reached=False,
         next_id=0,
     )
     try:

@@ -37,7 +37,9 @@ def make_pr(**overrides) -> dict:
         "headRefName": "topic",
         "headRefOid": "a" * 40,
         "mergeStateStatus": "BLOCKED",
-        "author": {"login": OWNER},
+        "mergeable": "MERGEABLE",
+        "reviewDecision": None,
+        "author": {"login": OWNER, "__typename": "User"},
         "labels": {
             "pageInfo": {"hasNextPage": False},
             "nodes": [{"name": "automerge"}, {"name": "ci"}],
@@ -158,6 +160,27 @@ class AutoMergeEligibilityTests(unittest.TestCase):
         self.assertEqual(decision["unresolved_review_threads"], 0)
         self.assertEqual(node_id, "PR_kwDOExample1")
 
+    def test_review_and_mergeability_are_observed_even_for_blocked_prs(self) -> None:
+        for key, bad_values in (
+            ("mergeable", ("UNKNOWN", "CONFLICTING", None)),
+            ("reviewDecision", ("CHANGES_REQUESTED", "REVIEW_REQUIRED", "UNKNOWN")),
+        ):
+            for value in (*bad_values, "omitted"):
+                with self.subTest(key=key, value=value):
+                    pr = make_pr(mergeStateStatus="BLOCKED")
+                    if value == "omitted":
+                        del pr[key]
+                    else:
+                        pr[key] = value
+                    decision, node = guard.evaluate_pull_request(pr, expected_owner=OWNER)
+                    self.assertFalse(decision["eligible"])
+                    self.assertIsNone(node)
+            for query in (guard.OPEN_PRS_QUERY, guard.SINGLE_PR_QUERY):
+                self.assertIn(key, query)
+        self.assertTrue(guard.evaluate_pull_request(
+            make_pr(reviewDecision="APPROVED"), expected_owner=OWNER
+        )[0]["eligible"])
+
     def test_every_single_ineligibility_gate_fails_closed(self) -> None:
         cases = [
             ("closed_state", {"state": "CLOSED"}, "state_not_open"),
@@ -169,6 +192,8 @@ class AutoMergeEligibilityTests(unittest.TestCase):
             ("wrong_base", {"baseRefName": "develop"}, "base_branch_mismatch"),
             ("cross_repo_true", {"isCrossRepository": True}, "cross_repository_pr"),
             ("cross_repo_none", {"isCrossRepository": None}, "cross_repository_pr"),
+            ("missing_owner_type", {"author": {"login": OWNER}}, "author_not_owner"),
+            ("bot_named_owner", {"author": {"login": OWNER, "__typename": "Bot"}}, "author_not_owner"),
             ("other_author", {"author": {"login": "someone-else"}}, "author_not_owner"),
             ("author_case_mismatch", {"author": {"login": OWNER.upper()}}, "author_not_owner"),
             ("author_none", {"author": None}, "author_not_owner"),
@@ -965,6 +990,111 @@ class AutoMergeExecutionTests(unittest.TestCase):
             payload2 = json.loads(out_no_token.read_text(encoding="utf-8"))
             self.assertEqual(payload2["errors"], ["missing_github_token"])
 
+            out_bad_bot = Path(tmpdir) / "bad_bot.json"
+            rc3 = guard.main([
+                "--repo", REPO,
+                "--no-required-label",
+                "--allow-bot", "bad bot",
+                "--output", str(out_bad_bot),
+            ])
+            self.assertEqual(rc3, 2)
+            payload3 = json.loads(out_bad_bot.read_text(encoding="utf-8"))
+            self.assertEqual(payload3["errors"], ["invalid_allowed_bot"])
+
+    def test_alternate_selection_is_read_only_in_cli_and_guard(self) -> None:
+        for options, args in (
+            ({"required_label": None}, ["--no-required-label"]),
+            ({"required_label": "ci"}, ["--label", "ci"]),
+            ({"allowed_bot_logins": {"renovate"}}, ["--allow-bot", "renovate"]),
+        ):
+            with self.subTest(args=args), tempfile.TemporaryDirectory() as tmpdir:
+                out = Path(tmpdir) / "held.json"
+                with patch.object(guard, "GitHubGraphQLClient") as factory:
+                    rc = guard.main(["--repo", REPO, *args, "--apply", "--output", str(out)])
+                    self.assertEqual(rc, 2)
+                    self.assertEqual(json.loads(out.read_text())["errors"], ["selection_preview_only"])
+                    factory.assert_not_called()
+                    with self.assertRaisesRegex(ValueError, "selection_preview_only"):
+                        guard.run_guard(repo=REPO, apply=True, client=factory, **options)
+                    factory.execute.assert_not_called()
+
+    def test_optional_label_and_explicit_bot_allowlist(self) -> None:
+        unlabeled = make_pr(
+            labels={"pageInfo": {"hasNextPage": False}, "nodes": []},
+            mergeStateStatus="CLEAN",
+        )
+        decision, node_id = guard.evaluate_pull_request(
+            unlabeled, expected_owner=OWNER, required_label=None
+        )
+        self.assertTrue(decision["eligible"])
+        self.assertEqual(decision["action"], "would_merge_clean")
+        self.assertEqual(node_id, unlabeled["id"])
+
+        for bad_label_case, override, reason in (
+            ("hold_label", {"labels": {"pageInfo": {"hasNextPage": False}, "nodes": [{"name": "agent:hold"}]}}, "merge_on_hold"),
+            ("do_not_merge", {"labels": {"pageInfo": {"hasNextPage": False}, "nodes": [{"name": "Do-Not-Merge"}]}}, "merge_on_hold"),
+            ("blocked_label", {"labels": {"pageInfo": {"hasNextPage": False}, "nodes": [{"name": "blocked"}]}}, "merge_on_hold"),
+            ("labels_truncated", {"labels": {"pageInfo": {"hasNextPage": True}, "nodes": []}}, "labels_truncated"),
+            ("draft", {"isDraft": True}, "pr_is_draft"),
+            ("unresolved", {"reviewThreads": {"pageInfo": {"hasNextPage": False}, "nodes": [{"isResolved": False}]}}, "unresolved_review_threads"),
+            ("stale_base", {"baseRef": branch("main", "d" * 40)}, "base_tip_unverified"),
+        ):
+            with self.subTest(case=bad_label_case):
+                d, nid = guard.evaluate_pull_request(
+                    {**unlabeled, **override}, expected_owner=OWNER, required_label=None
+                )
+                self.assertFalse(d["eligible"])
+                self.assertIn(reason, d["reasons"])
+                self.assertIsNone(nid)
+
+        bots = frozenset({"renovate", "dependabot"})
+        for login in ("renovate", "dependabot"):
+            bot_pr = {**unlabeled, "author": {"__typename": "Bot", "login": login}}
+            d, _ = guard.evaluate_pull_request(
+                bot_pr, expected_owner=OWNER, required_label=None, allowed_bot_logins=bots
+            )
+            self.assertTrue(d["eligible"], login)
+        for bad_author in (
+            {"__typename": "User", "login": "renovate"},
+            {"login": "renovate"},
+            {"__typename": "Bot", "login": "other-bot"},
+        ):
+            d, _ = guard.evaluate_pull_request(
+                {**unlabeled, "author": bad_author},
+                expected_owner=OWNER,
+                required_label=None,
+                allowed_bot_logins=bots,
+            )
+            self.assertFalse(d["eligible"], bad_author)
+            self.assertIn("author_not_owner", d["reasons"])
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out = Path(tmpdir) / "cli.json"
+            bot_pr = {**unlabeled, "author": {"__typename": "Bot", "login": "renovate"}}
+            with (
+                patch.dict(os.environ, {"GITHUB_TOKEN": "tok-test"}, clear=True),
+                patch.object(
+                    guard,
+                    "GitHubGraphQLClient",
+                    side_effect=lambda _tok, allow_mutations=False: FakeGraphQLClient(
+                        lambda _q, _v: {"repository": make_repo_payload([bot_pr])},
+                        allow_mutations=allow_mutations,
+                    ),
+                ),
+            ):
+                rc = guard.main([
+                    "--repo", REPO,
+                    "--owner", OWNER,
+                    "--no-required-label",
+                    "--allow-bot", "renovate",
+                    "--output", str(out),
+                ])
+            self.assertEqual(rc, 0)
+            payload = json.loads(out.read_text(encoding="utf-8"))
+            self.assertIsNone(payload["required_label"])
+            self.assertEqual(payload["allowed_bot_logins"], ["renovate"])
+            self.assertEqual(payload["summary"]["would_merge_clean"], 1)
+
 
 class AutoMergeWorkflowContractTests(unittest.TestCase):
     """Pure-stdlib static checks on .github/workflows/pr-automerge-when-clean.yml."""
@@ -986,8 +1116,13 @@ class AutoMergeWorkflowContractTests(unittest.TestCase):
             "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2",
         ):
             self.assertIn(pinned, raw)
-        # Ensure apply job is strictly restricted to main and never runs on pull_request.
+        # Keep policy and dry-run in sync. Native dependency automation owns bot updates.
+        self.assertEqual(raw.count("--label automerge"), 2)
+        self.assertNotIn("--no-required-label", raw)
+        self.assertNotIn("--allow-bot", raw)
+        # Ensure apply job is strictly restricted to main, attempt 1, and never runs on pull_request.
         self.assertIn("github.ref == 'refs/heads/main'", raw)
+        self.assertIn("github.run_attempt == 1", raw)
         self.assertIn("inputs.dry_run == false", raw)
         self.assertEqual(raw.count("github.repository_id == '1318044577'"), 2)
         self.assertEqual(raw.count("github.event.repository.private == false"), 2)

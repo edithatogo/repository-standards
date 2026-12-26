@@ -26,14 +26,14 @@ the inventory stays incomplete and no PR is inspected. A count match cannot
 rule out two simultaneous changes with no net change in the number of
 repositories. Each write still needs current repository and PR evidence.
 
-Repository pages, the public count and PR listings permit up to three GET
-attempts after a timeout or HTTP 408, 500, 502, 503 or 504. The updater discards
-partial output, waits one second and then two seconds between attempts, and
-starts at the first page again. Rate limits stop the sweep. Permission
-failures, unclassified errors and writes are never retried. A failed PR
-listing leaves that repository incomplete. The summary separates inventory
-failure from the count of failed PR listings. Logs identify the stage,
+The updater buffers each read independently. A failed page discards all
+output from that attempt. A retry starts with the first page again. A failed
+PR listing leaves that repository incomplete. The summary separates inventory
+failures from the count of failed PR listings. Logs identify the stage,
 attempt and a fixed error category without emitting remote text.
+Only the first run attempt can update a branch or request a rebase.
+Read-only reruns remain available. Check the outcome in GitHub before a
+new dispatch, especially if the previous request lost its response.
 
 Manual runs can select one owned `repository` and optionally one `pull_request`
 number. A PR number always requires its repository. The workflow finishes listing
@@ -60,7 +60,11 @@ update; existing repository protections still determine merge eligibility.
 Runs cannot overlap, stop after thirty minutes, and log each update method or skip
 reason. Jobs run only in this repository on the default branch. Native API
 calls have a 45-second timeout, a 50-request quota preflight and stop on explicit
-rate-limit responses; ambiguous writes are never automatically retried. Malformed metadata and individual inspection, comment or update failures
+rate-limit responses. Read-only calls retry at most twice after a timeout,
+a temporary network failure or HTTP 408, 500, 502, 503 or 504. They wait
+two seconds before the second attempt and four before the third. Permission
+errors, unclassified failures and writes are never retried. Malformed
+metadata and individual inspection, comment or update failures
 warn and continue with the next PR, then fail the run after the sweep while
 retaining completed updates. Enumeration can be complete even when inspections
 or updates failed. Accepted updates still awaiting confirmation remain pending
@@ -176,40 +180,56 @@ pull requests, checks and statuses; the updater does not use the estate audit Ap
 
 ## Public merge sweep
 
-[Estate PR Auto-Merge](../.github/workflows/estate-pr-automerge.yml) observes
-open PRs every two hours. Schedules always use the read-only job token.
-Legacy mode and private-scope variables have no effect. The public JSON
-receipt reports exclusions, visited repositories, failures, deferrals and
-eligible heads. A limited scope never certifies the full estate. Incomplete
-reads fail the job. After a quota or time stop the next schedule starts at
-the first deferred repository ID from the preceding scheduled run's artifact
-name. This hint only rotates fresh discovery. Removing it resets ordering.
+[Estate PR Auto-Merge](../.github/workflows/estate-pr-automerge.yml) scans
+public PRs every two hours. The default is read-only. A separately configured
+`ESTATE_PR_AUTOMERGE_MODE=apply` enables the scheduled write path on the first
+attempt only, capped by `MAX_ACTIONS_PER_RUN` (10 by default). Legacy private
+selectors have no effect. The sweep rejects `INCLUDE_PRIVATE`.
 
-For an exceptional manual merge, dispatch the workflow on `main` with
-`apply=true`, the full public `repository`, `pull_request` number and
-`expected_head` SHA. The existing write credential is required. The PR must
-be an owner-authored same-repository PR targeting the live default branch,
-opted in with `automerge`, without a hold or unresolved thread, with a
-complete successful rollup including a passing required status. Both live
-tips must match on refresh. GitHub enforces protection and receives the
-expected head for the single squash mutation. Inspect an ambiguous result
-in GitHub before any new dispatch. Replays cannot apply.
+The producer has its [own guard](../.github/workflows/pr-automerge-when-clean.yml).
+Both workflows require an owner-authored PR with the exact `automerge` label.
+Removing the label stops new actions. A pre-existing auto-merge request
+remains governed by GitHub. The guard's `--allow-bot` and `--no-required-label`
+flags and alternate labels are for read-only comparisons. Its dry-run
+eligibility is preliminary. The producer checks required contexts and
+Actions suites only on its write path. The dependency manager retains control
+of permitted update types. Neither workflow approves, rebases or closes bot
+PRs. Possible duplicates with matching file scope remain advisory.
 
-The pre-merge refresh also reads GitHub Actions suites on the same head.
-A workflow that fails to start can have zero jobs and no rollup entry.
-Both guards hold the merge if a suite is incomplete or its conclusion falls
-outside `SUCCESS`, `NEUTRAL` and `SKIPPED`. The required checks themselves
-must succeed. More than 100 suites or 100 contexts requires manual review.
-The suite filter selects GitHub Actions (app ID 15368) because other apps
-can leave empty suites queued indefinitely. Their actual checks still
-participate in the rollup. Discovery remains read-only and unchanged.
+The public sweep accepts open, same-repository PRs into the live default
+branch. It checks repository identity and settings, current base and head,
+mergeability, review decision, full label and thread pages, unresolved
+threads and existing auto-merge requests. Drafts, incomplete evidence and
+hold labels (`agent:hold`, `hold`, `do not merge`, `do-not-merge`, `blocked`)
+block action. Discovery alone cannot authorize a write.
 
-The producer guard also requires that evidence before enabling GitHub
-auto-merge on a blocked PR. Pending checks defer enrollment to a later
-sweep. If GitHub reports a transition to clean, the guard refreshes the PR
-and checks again before a direct merge. Existing auto-merge requests remain
-subject to native branch protection. Renovate remains the dependency writer.
-Possible duplicate dependency PRs with matching file scope are advisory.
-This sweep never approves, closes, rebases or enables auto-merge on PRs.
-Leave `apply` false to inspect only. If observation needs to stop, disable
-this workflow while retaining the public-only and native-check safeguards.
+A workflow that fails on startup can have zero jobs and no rollup entry.
+Both controllers check GitHub Actions suites (app ID 15368) and rollup
+contexts on the exact head before a write. More than 100 entries in either
+connection requires manual review. A complete successful rollup must include
+at least one passing required check. Required checks must succeed. An
+optional completed check or Actions suite can also be neutral or skipped.
+Pending, expected or absent rollups defer enrollment. Checks from other
+providers remain part of the rollup.
+
+A qualified `CLEAN` PR can be squash merged. A qualified `BLOCKED` PR can
+be enrolled in native squash auto-merge, subject to branch protection.
+Both mutations use `expectedHeadOid`. Refresh the PR and checks again before
+a direct merge if the PR becomes clean. Inspect an ambiguous response on
+GitHub before considering a new dispatch. A write is never retried.
+If the public sweep cannot verify a mutation response, it stops at that
+repository, even if GitHub returned a successful HTTP status. It cannot
+spend a second action while the first outcome remains unknown.
+
+The public receipt reports exclusions, visits, failures, deferrals, eligible
+heads, merges, enrollments and the per-run cap. A limited scope cannot
+certify the estate. Incomplete reads fail the job. After a quota, cap or
+time stop, the next schedule uses the first deferred repository ID from
+the previous scheduled artifact name to rotate fresh discovery. Removing
+that hint resets ordering.
+
+Leave manual `apply` false for inspection. A separately approved dispatch
+can apply to the bounded public scope, one repository, or a single selected
+PR with `repository`, `pull_request` and `expected_head` supplied together.
+Apply requires the existing write credential. Read-only runs use the
+workflow token. Replays cannot apply.
