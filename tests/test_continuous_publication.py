@@ -397,6 +397,26 @@ class ContinuousPublicationFixtureAndShadowTests(unittest.TestCase):
             r10 = cp.qualify_inert_fixtures(d10)
             self.assertEqual(r10["validation_checks"]["accessibility"], "fail")
 
+            # 11. Markdown pipe-table contradiction fails numeric parity.
+            d11 = self._copy_fixtures(root / "c11")
+            p11 = d11 / "astro-page.md"
+            p11.write_text(
+                p11.read_text(encoding="utf-8") + "\n| metric | value |\n| --- | --- |\n| mean_score | 0.99 |\n",
+                encoding="utf-8",
+            )
+            r11 = cp.qualify_inert_fixtures(d11)
+            self.assertEqual(r11["state"], "failed")
+            self.assertEqual(r11["validation_checks"]["numeric_parity"], "fail")
+
+            # 12. Figure commit_sha and source_data_sha256 mixed from two different sources fails provenance.
+            d12 = self._copy_fixtures(root / "c12")
+            fig12 = json.loads((d12 / "figures" / "fig1.meta.json").read_text(encoding="utf-8"))
+            fig12["source_commit_sha"] = "1" * 40  # src-metrics commit paired with src-figure digest
+            (d12 / "figures" / "fig1.meta.json").write_text(json.dumps(fig12), encoding="utf-8")
+            r12 = cp.qualify_inert_fixtures(d12)
+            self.assertEqual(r12["state"], "failed")
+            self.assertEqual(r12["validation_checks"]["figure_provenance"], "fail")
+
     def test_shadow_editorial_checks_reject_drift_swaps_and_bad_types(self) -> None:
         base = {
             "text": "Synthetic summary: sample_count is 42 and mean_score is 0.75 [@fictional2026a].",
@@ -454,11 +474,21 @@ class ContinuousPublicationReconcilerAndEstateTests(unittest.TestCase):
             "writer_lock_conflict",
         )
 
-        # Reject invalid prior_state booleans/negatives and invalid calendar dates.
+        # Reject invalid prior_state booleans/negatives/non-SHA closed_failed_keys and invalid calendar dates.
         bad_prior = copy.deepcopy(s1)
         bad_prior["attempts_by_key"] = {fp: True}
         with self.assertRaises(cp.pvp.PolicyValidationError):
             cp.reconcile_publication_state(dict(ok_ev, event_id="ev-3"), bad_prior)
+
+        bad_serving = copy.deepcopy(s1)
+        bad_serving["serving_stale_last_verified"] = "false"
+        with self.assertRaises(cp.pvp.PolicyValidationError):
+            cp.reconcile_publication_state(dict(ok_ev, event_id="ev-3b"), bad_serving)
+
+        bad_closed = copy.deepcopy(s1)
+        bad_closed["closed_failed_keys"] = ["not-a-sha"]
+        with self.assertRaises(cp.PublicationError):
+            cp.reconcile_publication_state(dict(ok_ev, event_id="ev-3c"), bad_closed)
 
         with self.assertRaises(cp.PublicationError):
             cp.reconcile_publication_state(dict(ok_ev, event_id="ev-4", timestamp="2026-02-31T00:00:00Z"))
@@ -494,24 +524,26 @@ class ContinuousPublicationReconcilerAndEstateTests(unittest.TestCase):
                 {"name": "my-hybrid", "description": "Research benchmark docs", "language": "Python", "topics": ["research", "docs"], "has_pages": True, "visibility": "public"},
                 {"name": "blank-repo", "description": "", "language": "", "topics": [], "has_pages": False, "visibility": "public"},
                 {"name": "super-secret-private-repo", "visibility": "private"},
+                {"name": "mystery-no-visibility", "description": "docs site", "language": "Astro"},
                 {"name": "archived-old", "description": "Old docs", "archived": True, "visibility": "public"},
             ],
             generated_at="2026-12-26T10:00:00Z",
         )
         rendered = json.dumps(report)
         self.assertNotIn("super-secret-private-repo", rendered)
-        self.assertEqual(report["redacted_non_public_count"], 1)
+        self.assertNotIn("mystery-no-visibility", rendered)
+        self.assertEqual(report["redacted_non_public_count"], 2)
         self.assertEqual(report["counts"]["software_docs"], 2)
         self.assertEqual(report["counts"]["research_publication"], 1)
         self.assertEqual(report["counts"]["hybrid"], 1)
         self.assertEqual(report["counts"]["not_applicable"], 1)
-        self.assertEqual(report["counts"]["held_or_unknown"], 3)
+        self.assertEqual(report["counts"]["held_or_unknown"], 4)
         self.assertFalse(report["receipts_evaluated"])
         self.assertTrue(report["portfolio_acceptance_open"])
 
         # Duplicate case-folded names rejected.
         with self.assertRaisesRegex(cp.PublicationError, "duplicate repository entry"):
-            cp.classify_estate_applicability([{"name": "Foo"}, {"name": "foo"}])
+            cp.classify_estate_applicability([{"name": "Foo", "visibility": "public"}, {"name": "foo", "visibility": "public"}])
 
     def test_cli_strict_jsonl_rejects_duplicate_private_key(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
