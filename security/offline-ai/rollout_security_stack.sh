@@ -41,8 +41,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: offline-ai-security-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+  group: offline-ai-security-\${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: \${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
 defaults:
   run:
     shell: bash --noprofile --norc -euo pipefail {0}
