@@ -1,0 +1,67 @@
+name: Dataset catalogue
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/dataset-catalogue.yml'
+      - 'scripts/catalogue_*'
+      - 'scripts/dataset_catalogue.py'
+      - 'profiles/dataset-catalogue.json'
+      - 'tests/test_dataset_catalogue.py'
+      - 'tooling/catalogue-requirements.txt'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dataset-catalogue.yml'
+      - 'scripts/catalogue_*'
+      - 'scripts/dataset_catalogue.py'
+      - 'profiles/dataset-catalogue.json'
+      - 'tooling/catalogue-requirements.txt'
+  schedule:
+    - cron: '23 17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dataset-catalogue-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r tooling/catalogue-requirements.txt
+      - run: PYTHONPATH=scripts python -m unittest discover -s tests -p test_dataset_catalogue.py -v
+  refresh:
+    needs: contracts
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r tooling/catalogue-requirements.txt
+      - name: Verify public metadata and pilot registrations in an isolated instance
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/catalogue_pilot.sh "$RUNNER_TEMP/catalogue" refresh
+      - name: Retain verified metadata only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalogue-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/catalogue/receipt.json
+            ${{ runner.temp }}/catalogue/discovery.json
+          if-no-files-found: error
+          retention-days: 14

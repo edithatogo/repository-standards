@@ -1,5 +1,11 @@
 # Tracks
 
+## Research data discovery (26 December 2026)
+
+- [~] **Dataset catalogue and Unity Catalog pilot** —
+  [Track](tracks/dataset_catalogue_20261226/index.md). Reconcile the public Hub
+  registry with project manifests and verify pinned analytical tables.
+
 ## Continuous publication (26 December 2026)
 
 - [ ] **Evidence-linked documentation and academic publishing** —
