@@ -1,0 +1,333 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/edithatogo/repository-standards/schemas/publication-review-receipt-v1.schema.json",
+  "title": "Continuous Publication Review Receipt v1",
+  "description": "Immutable review receipt binding projection, template, and output hashes plus explicit validation gates, cross-field invariants, and authority limits.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "projection_sha256",
+    "state",
+    "input_fingerprint_sha256",
+    "template_fingerprints",
+    "output_hashes",
+    "validation_checks",
+    "editorial_shadow",
+    "attempt_number",
+    "max_attempts",
+    "last_verified_revision",
+    "release_authorized",
+    "scientific_acceptance_inferred",
+    "reasons",
+    "recorded_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "projection_sha256": {
+      "type": "string",
+      "pattern": "^(?!0{64}$)[0-9a-f]{64}$"
+    },
+    "state": {
+      "enum": [
+        "discovered",
+        "held",
+        "eligible",
+        "planned",
+        "rendered",
+        "validated",
+        "reviewed",
+        "release_authorized",
+        "released",
+        "failed"
+      ]
+    },
+    "input_fingerprint_sha256": {
+      "type": "string",
+      "pattern": "^(?!0{64}$)[0-9a-f]{64}$"
+    },
+    "template_fingerprints": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 64,
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?!0{64}$)[0-9a-f]{64}$"
+      }
+    },
+    "output_hashes": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 256,
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?!0{64}$)[0-9a-f]{64}$"
+      }
+    },
+    "validation_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "citations",
+        "numeric_parity",
+        "figure_provenance",
+        "layout",
+        "accessibility",
+        "audience_rights"
+      ],
+      "properties": {
+        "citations": {
+          "enum": [
+            "pass",
+            "fail",
+            "skipped",
+            "unknown"
+          ]
+        },
+        "numeric_parity": {
+          "enum": [
+            "pass",
+            "fail",
+            "skipped",
+            "unknown"
+          ]
+        },
+        "figure_provenance": {
+          "enum": [
+            "pass",
+            "fail",
+            "skipped",
+            "unknown"
+          ]
+        },
+        "layout": {
+          "enum": [
+            "pass",
+            "fail",
+            "skipped",
+            "unknown"
+          ]
+        },
+        "accessibility": {
+          "enum": [
+            "pass",
+            "fail",
+            "skipped",
+            "unknown"
+          ]
+        },
+        "audience_rights": {
+          "enum": [
+            "pass",
+            "fail",
+            "skipped",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "editorial_shadow": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "approval_granted",
+            "numeric_drift_detected",
+            "citation_drift_detected",
+            "unsupported_claims_withheld",
+            "baseline_sha256",
+            "draft_sha256"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "advisory_ok",
+                "withheld",
+                "rejected"
+              ]
+            },
+            "approval_granted": {
+              "const": false
+            },
+            "numeric_drift_detected": {
+              "type": "boolean"
+            },
+            "citation_drift_detected": {
+              "type": "boolean"
+            },
+            "unsupported_claims_withheld": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": ".*\\S.*"
+              }
+            },
+            "baseline_sha256": {
+              "type": "string",
+              "pattern": "^(?!0{64}$)[0-9a-f]{64}$"
+            },
+            "draft_sha256": {
+              "type": "string",
+              "pattern": "^(?!0{64}$)[0-9a-f]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "attempt_number": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "max_attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "last_verified_revision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(?!0{40}$)[0-9a-f]{40}$"
+    },
+    "release_authorized": {
+      "type": "boolean"
+    },
+    "scientific_acceptance_inferred": {
+      "const": false
+    },
+    "reasons": {
+      "type": "array",
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": ".*\\S.*"
+      }
+    },
+    "recorded_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "validated",
+              "reviewed",
+              "release_authorized",
+              "released"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "validation_checks": {
+            "properties": {
+              "citations": {
+                "const": "pass"
+              },
+              "numeric_parity": {
+                "const": "pass"
+              },
+              "figure_provenance": {
+                "const": "pass"
+              },
+              "layout": {
+                "const": "pass"
+              },
+              "accessibility": {
+                "const": "pass"
+              },
+              "audience_rights": {
+                "const": "pass"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "release_authorized",
+              "released"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "release_authorized": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "discovered",
+              "held",
+              "eligible",
+              "planned",
+              "rendered",
+              "validated",
+              "reviewed",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "release_authorized": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

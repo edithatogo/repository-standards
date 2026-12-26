@@ -8,7 +8,7 @@
 
 ## Continuous publication (26 December 2026)
 
-- [ ] **Evidence-linked documentation and academic publishing** —
+- [~] **Evidence-linked documentation and academic publishing** —
   [Track](tracks/continuous_publication_20261226/index.md). Preserve Astro
   Polyglot, use Typst for applicable academic outputs and qualify incremental
   builds and receipts before consumer adoption.

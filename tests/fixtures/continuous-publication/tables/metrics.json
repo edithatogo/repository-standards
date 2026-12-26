@@ -1,0 +1,9 @@
+{
+  "table_id": "tbl-synthetic-01",
+  "columns": ["metric", "value"],
+  "metrics": {
+    "sample_count": 42,
+    "mean_score": 0.75
+  },
+  "citations": ["fictional2026a", "fictional2026b"]
+}
