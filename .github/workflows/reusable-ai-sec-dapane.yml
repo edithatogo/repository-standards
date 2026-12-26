@@ -78,7 +78,7 @@ jobs:
         with:
           repository: edithatogo/repository-standards
           # Reviewed Go 1.27.5 build and patched Wolfi/Python/npm preparation.
-          ref: 91f97745c1daeff57a3717d4aba7c90521dab0af
+          ref: e5bcdaec00c18f0264a3f7c2993e81918b771a15
           persist-credentials: false
           submodules: false
           path: image-policy
@@ -110,7 +110,7 @@ jobs:
           [[ "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$(git --no-replace-objects -C consumer rev-parse HEAD)" = "$TARGET_SHA"
           test "$(git --no-replace-objects -C policy rev-parse HEAD)" = "$POLICY_SHA"
-          test "$(git --no-replace-objects -C image-policy rev-parse HEAD)" = 91f97745c1daeff57a3717d4aba7c90521dab0af
+          test "$(git --no-replace-objects -C image-policy rev-parse HEAD)" = e5bcdaec00c18f0264a3f7c2993e81918b771a15
           printf 'Verified consumer source %s\n' "$TARGET_SHA"
           case "$EVENT_NAME" in
             pull_request|push)
@@ -271,7 +271,7 @@ jobs:
           import re
 
           evidence = Path(os.environ["RUNNER_TEMP"]) / "offline-runtime/evidence"
-          producer = "91f97745c1daeff57a3717d4aba7c90521dab0af"
+          producer = "e5bcdaec00c18f0264a3f7c2993e81918b771a15"
           profiles = {
               "edithatogo/dapane": ("d34118ac173ee99590407c6a31196b3c782ccb8b", "dapane"),
               "edithatogo/rcagent": ("b5a12d0e53467b553d813e224a0b14ef080d9327", "rcagent"),

@@ -11,7 +11,7 @@ self-hosted and Aegis archive workflow remains separate.
 
 | Caller | Consumer policy | Application enforcement |
 | --- | --- | --- |
-| `edithatogo/dapane` | `d71c7e8614a6e570b4970600a8a65307958d4d9b` | Existing `enforce_ai` behavior and default `false` are preserved. |
+| `edithatogo/dapane` | `d34118ac173ee99590407c6a31196b3c782ccb8b` | Existing `enforce_ai` behavior and default `false` are preserved. |
 | `edithatogo/rcagent` | `b5a12d0e53467b553d813e224a0b14ef080d9327` | Requires `enforce_ai: false`; scanner-model verification remains mandatory. |
 
 The rcagent policy is a published, independently reviewed versioned dependency.
@@ -20,7 +20,7 @@ still required. This source increment does not claim a receiving rcagent scan.
 
 | Component | Immutable source | Purpose |
 | --- | --- | --- |
-| Image producer | `3ff738d70e32be985b924b47bc56d71f3b8a2d2a` | Rebuild the reviewed Go binary, patched Wolfi runtime, complete Python/npm closure and model inventory; execute all eight isolated image controls; collect the image SBOM and all-layer vulnerability evidence; verify installed backport bytes. |
+| Image producer | `e5bcdaec00c18f0264a3f7c2993e81918b771a15` | Rebuild the reviewed Go binary, patched Wolfi runtime, complete Python/npm closure and model inventory; execute all eight isolated image controls; collect the image SBOM and all-layer vulnerability evidence; verify installed backport bytes. |
 | Consumer policy | Exact profile pin above | Preserve full-history Gitleaks, tracked-source SAST, positive/negative fixtures, Python/Node policy suites, mandatory real-model qualification and mock red-team checks. |
 | Consumer source | Exact event head SHA | Scan the PR head, push commit or manually selected commit with the full Git history and immutable base identity. |
 
@@ -33,7 +33,13 @@ the selected immutable policy, while rebuilding its execution image from the
 repaired producer. The consumer policy is never modified in the checkout or generated
 from caller-controlled files.
 
-The Dapane consumer-policy source is a direct child of
+## Policy history
+
+The current Dapane and rcagent policies have the same parent,
+`d71c7e8614a6e570b4970600a8a65307958d4d9b`. Dapane updated the
+model and container verification helpers and their container tests.
+The following account of the earlier Dapane review applies to that
+shared parent. It is a direct child of
 `b1c786f00d92f37b666036dc003717995d659e7b`. Its sole changed file is
 `privacy/reviewed-findings.json`: the existing 160 exact Gitleaks identities are
 preserved, and one reviewed synthetic tenant UUID match is added for Dapane
@@ -52,7 +58,7 @@ that target-data scan. Its mandatory DLP/model tests remain required.
 
 ## rcagent policy dependency
 
-The candidate is a direct child of the existing Dapane policy. Its sole changed
+The rcagent policy is a direct child of that shared parent. Its sole changed
 file is `privacy/reviewed-findings.json`: all 161 existing records are preserved,
 and one exact rcagent review is copied unchanged from the already received
 central registry. It identifies commit
@@ -154,8 +160,9 @@ Dapane evidence; it does not qualify a different consumer or a new source pin.
    with all eight named stages passed, the reviewed-build execution flag, the
    exact-image SBOM and all-layer vulnerability receipt, and
    `wolfi-image-disposition.json` with status `passed`. Unreviewed or ignored
-   findings fail. CPython/glibc findings may only be accepted after installed
-   bytes match the immutable backport catalogs; there is no blanket allowlist.
+   findings fail. Require the exact SQLite library, local build provenance,
+   original package SBOM and successful runtime verification for each
+   reviewed backport. Other unresolved packages block qualification.
 4. Pin the selected caller to the received immutable central commit and the
    existing shared workflow filename. rcagent requires `enforce_ai: false`,
    `verify_scanner_model: true` and `github_hosted: true`; existing Dapane
@@ -192,7 +199,7 @@ PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
 actionlint .github/workflows/reusable-ai-sec-dapane.yml .github/workflows/offline-image-qualification.yml
 ```
 
-## December 2026 runtime refresh
+## Earlier December 2026 runtime refresh
 
 Both Dapane image callers use Python 3.15.3 and Node 24.24.0. The producer
 builds libc and its matching loader offline using the Wolfi 2.44-r37 source
@@ -205,3 +212,18 @@ alone cannot establish consumer acceptance.
 ### December 23, 2026 Wolfi runtime refresh
 
 Refreshed the immutable Dapane image producer to upgrade `glibc-2.44` to `2.44-r39`, `python-3.15` to `3.15.3_git20261218-r0`, `sqlite-libs` to `3.55.0-r0` with an offline-rebuilt `libsqlite3.so.3.55.0` carrying upstream commit `3504ed01978e059f6cdc1610d91e6ce77b59cd2b` (`CVE-2026-152923`, verified by SHA-256 and FTS5 regression probe), `transformers` to `5.27.1` (`GHSA-p9cj-vqc4-6qf6`), and `hono` to `4.13.28` (`GHSA-fchq-xxfc-3c5m`).
+
+### December 26, 2026 SQLite maintenance
+
+The [reviewed dedicated package source](https://github.com/edithatogo/repository-standards/tree/e5bcdaec00c18f0264a3f7c2993e81918b771a15/security/offline-ai/provision)
+retains the vendor inventory and incorporates four upstream SQLite updates.
+The producer builds the library offline, checks the patch and reconstructed
+source by digest and records the build inputs. The signed package index and
+the original SBOM remain required. The active Python and glibc packages
+supersede the older local rebuilds described above.
+
+Two independent local builds produced byte-identical library, provenance
+and SBOM files. These are package checks only. The normal hosted image and
+consumer gates still apply. If the image fails, keep adoption on hold.
+Revert the two workflow pins, receipt check and corresponding test together
+to roll back the producer. Reversion alone cannot clear the earlier failure.

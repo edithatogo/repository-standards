@@ -242,3 +242,13 @@ inventory and supported hosts remain unchanged. The new regression failed for
 both packages on the old catalogue. All 27 preparation tests passed after the
 repair. A fresh preparation verified eight packages and the pinned Git archive.
 This is a download and integrity receipt. Hosted image checks are separate.
+
+### 26 December — shared hosted image qualification
+
+[The previous run](https://github.com/edithatogo/repository-standards/actions/runs/51924551086)
+failed at the final Dapane package review after all eight controls ran.
+The [rebuild record](../../../security/offline-ai/provision/DAPANE_HOSTED.md)
+separates the reproducible SQLite outputs from hosted image approval.
+Four local caller tests rejected the new producer before the pins moved.
+Require the exact received image and independent consumer evidence before
+any receiving claim. This change enables no caller or self-hosted runner.
