@@ -87,12 +87,14 @@ envelope; missing items remain held, synthetic inputs labelled synthetic.
   do not write another timing or statistics engine.
 - [ ] Specify metric units/process scope, stage boundaries, all arm identities,
   intended treatment, raw-iteration retention and receipt authentication.
-- [ ] Add failure cases for nonfinite/malformed data, duplicate/missing blocks,
+- [x] Add failure cases for nonfinite/malformed data, duplicate/missing blocks,
   wrong units/source/artifact, unknown child exits, profiling contamination,
-  incomplete stage coverage and empty-success benchmarks.
-- [ ] Demonstrate that repeated iterations are not counted as independent
+  incomplete stage coverage and empty-success benchmarks (central source and
+  synthetic unit tests only; actual consumer execution remains open).
+- [x] Demonstrate that repeated iterations are not counted as independent
   blocks, failed runs are not silently dropped, and mismatched environments
-  cannot pass as comparable. Preserve existing evaluator limitations.
+  cannot pass as comparable. Preserve existing evaluator limitations (central
+  source and synthetic unit tests only; hosted receiving remains open).
 
 Acceptance: red-then-green meaningful tests, current supported runtime and exact
 artifact evidence; no adapter output can grant numerical or operational authority.
@@ -289,3 +291,31 @@ path and root without following links, and rejects deterministic ancestor/root
 replacement. It explicitly does not claim an atomic bundle snapshot; the
 trusted publisher must retain and upload the exact immutable bytes it verified.
 Reference-count and unsupported-host tests preserve fail-closed behavior.
+
+## 26 December — PE02 central parser, stage-coverage, and environment-comparability helpers
+
+Additive pure-stdlib helpers were added to
+[scripts/performance_measurement.py](../../../scripts/performance_measurement.py)
+with existing collector/evaluator APIs untouched:
+
+- `parse_pyperf_benchmark(payload, *, expected_workload_sha256, expected_source_revision)`:
+  strict JSON/mapping parser rejecting malformed/duplicate-key/non-finite/bool/negative/zero-duration/zero-iteration
+  inputs, unknown units, profiling contamination markers (`profiler`, `tracing`,
+  `coverage`, `scalene`, `cprofile`), and missing or mismatched bindings, while
+  grouping repeated runs and iterations into ONE block (`block_count: 1`,
+  `independent_pairs_emitted: 0`).
+- `validate_stage_coverage(declared_stages, observed_stages)`: fail-closed check
+  requiring every declared stage (default `('setup', 'parse', 'compute', 'export')`)
+  with non-negative finite durations and rejecting missing, unknown, skipped,
+  empty-success, or zero-work indicators.
+- `assert_comparable_environment(baseline_env, candidate_env)`: fail-closed
+  comparability check over `cpu_model`, `architecture`, `os`, `python_version`,
+  `thread_count`, `allocator`, and any extra declared keys to block
+  cross-model/cross-architecture pooling.
+
+Synthetic and unit verification in
+[tests/test_performance_measurement.py](../../../tests/test_performance_measurement.py)
+passed 24/24 tests locally on Python 3.15.1. PE01, PE03–PE06, PE07 hosted
+receiving, PE08 consumer execution, PE09 sustained maturity, actual consumer
+pyperf/native output mapping, and external receipt authentication remain open.
+All four readiness flags in `metadata.json` remain `false`.

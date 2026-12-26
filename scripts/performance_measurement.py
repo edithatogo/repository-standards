@@ -5,8 +5,11 @@ a process-group resource guard, profiler, source attestation or acceptance gate.
 """
 
 import base64
+from collections.abc import Mapping
+from decimal import Decimal, InvalidOperation
 import hashlib
 import json
+import math
 import os
 import re
 import sys
@@ -305,3 +308,519 @@ def evaluate_blocks(blocks, *, context_sha256, budget_basis_points, expected_pai
     if len(blocks) > expected_pairs:
         raise ValueError('invalid_measurement_cohort')
     return {**result, 'attempted_blocks': len(blocks), 'block_summaries': summaries}
+
+
+DEFAULT_REQUIRED_STAGES = ('setup', 'parse', 'compute', 'export')
+PROFILING_CONTAMINATION_MARKERS = ('profiler', 'tracing', 'coverage', 'scalene', 'cprofile')
+_PROFILING_MARKER_RE = re.compile(r'profiler|tracing|coverage|scalene|cprofile', re.IGNORECASE)
+_ABSENCE_MARKERS = frozenset({'', 'none', 'false', 'off', 'disabled'})
+_PYPERF_UNITS = {
+    'second': 1_000_000_000,
+    'seconds': 1_000_000_000,
+    's': 1_000_000_000,
+    'millisecond': 1_000_000,
+    'milliseconds': 1_000_000,
+    'ms': 1_000_000,
+    'microsecond': 1_000,
+    'microseconds': 1_000,
+    'us': 1_000,
+    'nanosecond': 1,
+    'nanoseconds': 1,
+    'ns': 1,
+}
+_STAGE_DURATION_UNITS = {
+    'duration_ns': ('ns', 1),
+    'duration_us': ('us', 1_000),
+    'duration_ms': ('ms', 1_000_000),
+    'duration_seconds': ('second', 1_000_000_000),
+    'duration': ('unspecified', None),
+}
+_STAGE_WORK_COUNT_FIELDS = (
+    'work_units',
+    'items_processed',
+    'records_processed',
+    'rows_processed',
+    'bytes_processed',
+)
+_STAGE_NAME_RE = re.compile(r'\A[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\Z', re.ASCII)
+_ENV_KEY_RE = re.compile(r'\A[a-z][a-z0-9_]{0,63}\Z', re.ASCII)
+_ENV_PLACEHOLDERS = frozenset({'unknown', 'n/a', 'na', 'none', 'any', 'unspecified', 'tbd'})
+COMPARABLE_ENV_FIELDS = (
+    'cpu_model',
+    'architecture',
+    'os',
+    'python_version',
+    'thread_count',
+    'allocator',
+)
+MAX_PYPERF_BYTES = 4 * 1024 * 1024
+MAX_PYPERF_BENCHMARKS = 64
+MAX_PYPERF_RUNS = 256
+MAX_PYPERF_VALUES = 1024
+MAX_METADATA_DEPTH = 8
+
+
+def _revision_digest(value):
+    return (type(value) is str
+            and re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', value) is not None
+            and bool(value.strip('0')))
+
+
+def _strict_finite_number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def _reject_duplicate_keys(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError('duplicate_json_key')
+        obj[key] = value
+    return obj
+
+
+def _reject_nonfinite_constant(_constant):
+    raise ValueError('nonfinite_json_constant')
+
+
+def _to_nanoseconds(value, factor):
+    try:
+        scaled = Decimal(str(value)) * Decimal(factor)
+    except (InvalidOperation, ValueError):
+        raise ValueError('invalid_pyperf_value') from None
+    if not scaled.is_finite():
+        raise ValueError('invalid_pyperf_value')
+    rounded = int(scaled.to_integral_value())
+    if rounded > MAX_NS:
+        raise ValueError('invalid_pyperf_value')
+    return rounded
+
+
+def _is_declared_absent(value):
+    if value is False or value is None:
+        return True
+    return type(value) is str and value.strip().lower() in _ABSENCE_MARKERS
+
+
+def _check_profiling_contamination(obj, *, depth=0, key_hint=None):
+    if depth > MAX_METADATA_DEPTH:
+        raise ValueError('invalid_pyperf_metadata')
+    if isinstance(obj, Mapping):
+        for raw_key, raw_value in obj.items():
+            if type(raw_key) is not str:
+                raise ValueError('invalid_pyperf_metadata')
+            if _PROFILING_MARKER_RE.search(raw_key) is not None:
+                if not _is_declared_absent(raw_value):
+                    raise ValueError('profiling_contamination_detected')
+                continue
+            _check_profiling_contamination(raw_value, depth=depth + 1, key_hint=raw_key)
+    elif isinstance(obj, list):
+        if len(obj) > MAX_PYPERF_VALUES:
+            raise ValueError('invalid_pyperf_metadata')
+        for item in obj:
+            _check_profiling_contamination(item, depth=depth + 1, key_hint=key_hint)
+    elif type(obj) is str:
+        if _PROFILING_MARKER_RE.search(obj) is not None:
+            raise ValueError('profiling_contamination_detected')
+    elif obj is not None and type(obj) is not bool and not _strict_finite_number(obj):
+        raise ValueError('invalid_pyperf_metadata')
+
+
+def _resolve_binding(top_meta, bench_meta, field, expected, validator):
+    top_present = field in top_meta
+    bench_present = field in bench_meta
+    if not top_present and not bench_present:
+        raise ValueError('pyperf_binding_mismatch')
+    top_val = top_meta.get(field) if top_present else None
+    bench_val = bench_meta.get(field) if bench_present else None
+    if top_present and (not validator(top_val) or top_val != expected):
+        raise ValueError('pyperf_binding_mismatch')
+    if bench_present and (not validator(bench_val) or bench_val != expected):
+        raise ValueError('pyperf_binding_mismatch')
+
+
+def parse_pyperf_benchmark(payload, *, expected_workload_sha256, expected_source_revision):
+    """Strictly parse a pyperf-format JSON payload into ONE grouped block summary.
+
+    Repeated runs and iterations remain grouped inside this single block and are
+    never emitted as independent matched pairs. Rejects malformed payloads, empty
+    or zero-iteration benchmarks, non-finite/bool/negative values, profiling
+    contamination markers, unknown units, and missing or mismatched workload or
+    source bindings. Does not verify external provenance or authorize acceptance.
+    """
+    if not _digest(expected_workload_sha256) or not _revision_digest(expected_source_revision):
+        raise ValueError('invalid_expected_binding')
+
+    if type(payload) is bytes:
+        if not payload or len(payload) > MAX_PYPERF_BYTES:
+            raise ValueError('invalid_pyperf_payload')
+        try:
+            text = payload.decode('utf-8')
+        except UnicodeDecodeError:
+            raise ValueError('invalid_pyperf_payload') from None
+        try:
+            data = json.loads(
+                text,
+                parse_constant=_reject_nonfinite_constant,
+                object_pairs_hook=_reject_duplicate_keys,
+            )
+        except RecursionError:
+            raise ValueError('invalid_pyperf_payload') from None
+        except ValueError as exc:
+            if str(exc) in ('duplicate_json_key', 'nonfinite_json_constant'):
+                raise
+            raise ValueError('invalid_pyperf_payload') from None
+    elif type(payload) is str:
+        if not payload or len(payload.encode('utf-8')) > MAX_PYPERF_BYTES:
+            raise ValueError('invalid_pyperf_payload')
+        try:
+            data = json.loads(
+                payload,
+                parse_constant=_reject_nonfinite_constant,
+                object_pairs_hook=_reject_duplicate_keys,
+            )
+        except RecursionError:
+            raise ValueError('invalid_pyperf_payload') from None
+        except ValueError as exc:
+            if str(exc) in ('duplicate_json_key', 'nonfinite_json_constant'):
+                raise
+            raise ValueError('invalid_pyperf_payload') from None
+    elif isinstance(payload, Mapping):
+        data = dict(payload)
+    else:
+        raise ValueError('invalid_pyperf_payload')
+
+    if not isinstance(data, Mapping):
+        raise ValueError('invalid_pyperf_payload')
+    top_meta_raw = data.get('metadata', {})
+    if not isinstance(top_meta_raw, Mapping):
+        raise ValueError('invalid_pyperf_metadata')
+    _check_profiling_contamination(top_meta_raw)
+
+    benchmarks_raw = data.get('benchmarks')
+    if type(benchmarks_raw) is not list or not 1 <= len(benchmarks_raw) <= MAX_PYPERF_BENCHMARKS:
+        raise ValueError('empty_or_invalid_pyperf_benchmarks')
+
+    parsed_benchmarks = []
+    seen_names = set()
+    total_runs = 0
+    total_iterations = 0
+
+    for entry in benchmarks_raw:
+        if not isinstance(entry, Mapping):
+            raise ValueError('invalid_pyperf_benchmark')
+        bench_meta = entry.get('metadata', {})
+        if not isinstance(bench_meta, Mapping):
+            raise ValueError('invalid_pyperf_metadata')
+        _check_profiling_contamination(bench_meta)
+
+        _resolve_binding(
+            top_meta_raw, bench_meta, 'workload_sha256', expected_workload_sha256, _digest
+        )
+        _resolve_binding(
+            top_meta_raw, bench_meta, 'source_revision', expected_source_revision, _revision_digest
+        )
+
+        name = bench_meta.get('name', entry.get('name'))
+        if not _text(name, 256) or name != name.strip() or name in seen_names:
+            raise ValueError('invalid_or_duplicate_pyperf_benchmark')
+        seen_names.add(name)
+
+        if 'unit' in bench_meta:
+            raw_unit = bench_meta['unit']
+        elif 'unit' in top_meta_raw:
+            raw_unit = top_meta_raw['unit']
+        else:
+            raw_unit = 'second'
+        if type(raw_unit) is not str or raw_unit.lower() not in _PYPERF_UNITS:
+            raise ValueError('invalid_pyperf_unit')
+        unit_name = raw_unit.lower()
+        factor = _PYPERF_UNITS[unit_name]
+
+        if 'loops' in bench_meta and (type(bench_meta['loops']) is not int or bench_meta['loops'] < 1):
+            raise ValueError('invalid_pyperf_loops')
+        if 'inner_loops' in bench_meta and (
+            type(bench_meta['inner_loops']) is not int or bench_meta['inner_loops'] < 1
+        ):
+            raise ValueError('invalid_pyperf_loops')
+
+        runs_raw = entry.get('runs')
+        if type(runs_raw) is not list or not 1 <= len(runs_raw) <= MAX_PYPERF_RUNS:
+            raise ValueError('empty_or_invalid_pyperf_runs')
+
+        grouped_runs = []
+        all_values = []
+        all_values_ns = []
+        warmup_count = 0
+
+        for run_index, run in enumerate(runs_raw):
+            if not isinstance(run, Mapping):
+                raise ValueError('invalid_pyperf_run')
+            run_meta = run.get('metadata', {})
+            if not isinstance(run_meta, Mapping):
+                raise ValueError('invalid_pyperf_metadata')
+            _check_profiling_contamination(run_meta)
+
+            if 'loops' in run_meta and (type(run_meta['loops']) is not int or run_meta['loops'] < 1):
+                raise ValueError('invalid_pyperf_loops')
+            if 'inner_loops' in run_meta and (
+                type(run_meta['inner_loops']) is not int or run_meta['inner_loops'] < 1
+            ):
+                raise ValueError('invalid_pyperf_loops')
+            if 'loops' in run and (type(run['loops']) is not int or run['loops'] < 1):
+                raise ValueError('invalid_pyperf_loops')
+
+            values = run.get('values')
+            if type(values) is not list or not 1 <= len(values) <= MAX_PYPERF_VALUES:
+                raise ValueError('empty_or_zero_iteration_benchmark')
+            run_values = []
+            run_values_ns = []
+            for value in values:
+                if not _strict_finite_number(value):
+                    raise ValueError('invalid_pyperf_value')
+                if value < 0:
+                    raise ValueError('negative_pyperf_value')
+                if value == 0:
+                    raise ValueError('zero_pyperf_duration')
+                ns = _to_nanoseconds(value, factor)
+                if ns <= 0:
+                    raise ValueError('zero_pyperf_duration')
+                run_values.append(value)
+                run_values_ns.append(ns)
+
+            warmups = run.get('warmups')
+            run_warmups = 0
+            if warmups is not None:
+                if type(warmups) is not list or len(warmups) > MAX_PYPERF_VALUES:
+                    raise ValueError('invalid_pyperf_warmups')
+                for pair in warmups:
+                    if type(pair) not in (list, tuple) or len(pair) != 2:
+                        raise ValueError('invalid_pyperf_warmups')
+                    loops, wval = pair
+                    if type(loops) is not int or loops < 1:
+                        raise ValueError('invalid_pyperf_warmups')
+                    if not _strict_finite_number(wval) or wval < 0:
+                        raise ValueError('invalid_pyperf_warmups')
+                    run_warmups += 1
+
+            warmup_count += run_warmups
+            all_values.extend(run_values)
+            all_values_ns.extend(run_values_ns)
+            grouped_runs.append({
+                'run_index': run_index,
+                'iteration_count': len(run_values),
+                'warmup_count': run_warmups,
+                'values': run_values,
+                'values_ns': run_values_ns,
+            })
+
+        if not all_values_ns:
+            raise ValueError('empty_or_zero_iteration_benchmark')
+        sorted_ns = sorted(all_values_ns)
+        median_ns = sorted_ns[len(sorted_ns) // 2]
+        total_runs += len(grouped_runs)
+        total_iterations += len(all_values_ns)
+        parsed_benchmarks.append({
+            'name': name,
+            'unit': unit_name,
+            'run_count': len(grouped_runs),
+            'iteration_count': len(all_values_ns),
+            'warmup_count': warmup_count,
+            'values': all_values,
+            'values_ns': all_values_ns,
+            'median_ns': median_ns,
+            'min_ns': sorted_ns[0],
+            'max_ns': sorted_ns[-1],
+            'runs': grouped_runs,
+        })
+
+    return {
+        'schema_version': 1,
+        'source_format': 'pyperf',
+        'workload_sha256': expected_workload_sha256,
+        'source_revision': expected_source_revision,
+        'block_count': 1,
+        'independent_pairs_emitted': 0,
+        'block_grouped': True,
+        'benchmarks': parsed_benchmarks,
+        'total_runs': total_runs,
+        'total_iterations': total_iterations,
+        'instrumentation_clean': True,
+        'provenance_verified': False,
+        'independent_blocks_verified': False,
+        'acceptance_authorized': False,
+    }
+
+
+def validate_stage_coverage(declared_stages, observed_stages):
+    """Fail-closed check verifying every declared stage is present with valid duration.
+
+    Accepts a non-empty list/tuple of unique stage names (for example
+    ``DEFAULT_REQUIRED_STAGES = ('setup', 'parse', 'compute', 'export')``) and a
+    mapping of ``stage_name -> duration`` or ``stage_name -> record``. Rejects
+    missing stages, unknown/undeclared stages, non-finite/bool/negative durations,
+    and empty-success, zero-work, or skipped indicators.
+    """
+    if type(declared_stages) not in (list, tuple) or not declared_stages:
+        raise ValueError('invalid_declared_stages')
+    declared = []
+    declared_set = set()
+    for stage in declared_stages:
+        if type(stage) is not str or _STAGE_NAME_RE.fullmatch(stage) is None or stage in declared_set:
+            raise ValueError('invalid_declared_stages')
+        declared.append(stage)
+        declared_set.add(stage)
+
+    if not isinstance(observed_stages, Mapping):
+        raise ValueError('invalid_observed_stages')
+    observed_keys = set()
+    for key in observed_stages:
+        if type(key) is not str:
+            raise ValueError('invalid_observed_stages')
+        observed_keys.add(key)
+
+    missing = [stage for stage in declared if stage not in observed_keys]
+    if missing:
+        raise ValueError('missing_required_stages')
+    unknown = sorted(observed_keys - declared_set)
+    if unknown:
+        raise ValueError('unknown_observed_stages')
+
+    stage_durations = {}
+    stage_units = set()
+    normalized_ns = {}
+    all_convertible = True
+
+    for stage in declared:
+        record = observed_stages[stage]
+        if _strict_finite_number(record):
+            if record < 0:
+                raise ValueError('negative_stage_duration')
+            stage_durations[stage] = record
+            stage_units.add('unspecified')
+            all_convertible = False
+            continue
+        if not isinstance(record, Mapping):
+            raise ValueError('invalid_stage_duration')
+
+        if 'empty_success' in record and record['empty_success'] is not False:
+            raise ValueError('empty_success_stage')
+        if 'zero_work' in record and record['zero_work'] is not False:
+            raise ValueError('zero_work_stage')
+        if 'skipped' in record and record['skipped'] is not False:
+            raise ValueError('skipped_stage')
+        if 'status' in record and record['status'] != 'completed':
+            raise ValueError('incomplete_stage_status')
+
+        for work_field in _STAGE_WORK_COUNT_FIELDS:
+            if work_field in record:
+                count = record[work_field]
+                if type(count) is not int or count <= 0:
+                    raise ValueError('zero_work_stage')
+
+        present_duration_fields = [field for field in _STAGE_DURATION_UNITS if field in record]
+        if len(present_duration_fields) != 1:
+            raise ValueError('invalid_stage_duration')
+        d_field = present_duration_fields[0]
+        duration = record[d_field]
+        if not _strict_finite_number(duration):
+            raise ValueError('invalid_stage_duration')
+        if duration < 0:
+            raise ValueError('negative_stage_duration')
+
+        unit, factor = _STAGE_DURATION_UNITS[d_field]
+        stage_durations[stage] = duration
+        stage_units.add(unit)
+        if factor is None:
+            all_convertible = False
+        else:
+            try:
+                scaled = Decimal(str(duration)) * Decimal(factor)
+            except (InvalidOperation, ValueError):
+                raise ValueError('invalid_stage_duration') from None
+            if not scaled.is_finite():
+                raise ValueError('invalid_stage_duration')
+            ns = int(scaled.to_integral_value())
+            if ns > MAX_NS:
+                raise ValueError('invalid_stage_duration')
+            normalized_ns[stage] = ns
+
+    return {
+        'valid': True,
+        'declared_stages': declared,
+        'observed_stages': list(declared),
+        'missing_stages': [],
+        'unknown_stages': [],
+        'stage_durations': stage_durations,
+        'stage_durations_ns': normalized_ns if all_convertible else None,
+        'total_duration_ns': sum(normalized_ns.values()) if all_convertible else None,
+        'rejection_reasons': [],
+        'provenance_verified': False,
+        'acceptance_authorized': False,
+    }
+
+
+def _normalize_env(env, *, side):
+    if not isinstance(env, Mapping):
+        raise ValueError(f'invalid_environment:{side}')
+    normalized = {}
+    for key, value in env.items():
+        if type(key) is not str or _ENV_KEY_RE.fullmatch(key) is None:
+            raise ValueError(f'invalid_environment:{side}')
+        if key == 'thread_count':
+            if type(value) is not int or value < 1:
+                raise ValueError('invalid_environment_field:thread_count')
+            normalized[key] = value
+        elif key in COMPARABLE_ENV_FIELDS:
+            if (type(value) is not str or not 1 <= len(value) <= 256
+                    or not value.isascii() or not value.isprintable()
+                    or value != value.strip()
+                    or value.lower() in _ENV_PLACEHOLDERS):
+                raise ValueError(f'invalid_environment_field:{key}')
+            normalized[key] = value
+        else:
+            if type(value) is bool:
+                normalized[key] = value
+            elif type(value) is int:
+                normalized[key] = value
+            elif type(value) is float:
+                if not math.isfinite(value):
+                    raise ValueError(f'invalid_environment_field:{key}')
+                normalized[key] = value
+            elif type(value) is str:
+                if (not 1 <= len(value) <= 256 or not value.isascii()
+                        or not value.isprintable() or value != value.strip()
+                        or value.lower() in _ENV_PLACEHOLDERS):
+                    raise ValueError(f'invalid_environment_field:{key}')
+                normalized[key] = value
+            else:
+                raise ValueError(f'invalid_environment_field:{key}')
+    for required in COMPARABLE_ENV_FIELDS:
+        if required not in normalized:
+            raise ValueError(f'missing_environment_field:{required}')
+    return normalized
+
+
+def assert_comparable_environment(baseline_env, candidate_env):
+    """Fail-closed environment comparability check blocking cross-model/arch pooling.
+
+    Requires ``cpu_model``, ``architecture``, ``os``, ``python_version``,
+    ``thread_count``, and ``allocator`` (plus any extra declared environment keys)
+    to be present, valid, non-placeholder, and strictly equal across both arms.
+    """
+    base = _normalize_env(baseline_env, side='baseline')
+    cand = _normalize_env(candidate_env, side='candidate')
+    all_keys = sorted(set(base) | set(cand))
+    for key in all_keys:
+        if key not in base or key not in cand:
+            raise ValueError(f'incomparable_environment:{key}')
+        if type(base[key]) is not type(cand[key]) or base[key] != cand[key]:
+            raise ValueError(f'incomparable_environment:{key}')
+    return {
+        'comparable': True,
+        'environment_sha256': _sha(_canonical(base)),
+        'fields': dict(sorted(base.items())),
+        'cross_architecture_pooling_blocked': True,
+        'provenance_verified': False,
+        'acceptance_authorized': False,
+    }
