@@ -22,5 +22,8 @@
   "reception_observed_at_main": "03f68385b2d90602031dd3290a3bf1dd34f4668e",
   "hosted_pilot_verified": true,
   "hosted_refresh": "https://github.com/edithatogo/repository-standards/actions/runs/51923651483",
-  "registry_update_received": false
+  "registry_update_received": false,
+  "registry_workflow": ".github/workflows/huggingface-registry.yml",
+  "registry_oidc_resource": "datasets/edithatogo/dataset-estate-registry",
+  "registry_authorisation": "unverified"
 }

@@ -18,3 +18,9 @@ access, provenance and licence decisions.
 
 [Runbook and rollback](../../../docs/dataset-catalogue.md) ·
 [Qualification and reception](qualification.md)
+
+[GitHub delivery and authorisation](../../../docs/dataset-catalogue.md#deliver-reviewed-registry-metadata-from-github)
+uses a dataset-scoped Trusted Publisher. Check the
+[workflow summary](https://github.com/edithatogo/repository-standards/actions/workflows/huggingface-registry.yml)
+for actual write permission and proposal readback. Keep upstream acceptance
+open until the registry main branch contains the reviewed files.

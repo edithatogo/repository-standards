@@ -1,0 +1,208 @@
+"""Offline tests for the reviewed GitHub-to-Hub metadata proposal."""
+
+import os
+import unittest
+from hashlib import sha256
+from importlib.util import find_spec
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+import huggingface_registry as bridge
+
+
+class DeliveryTests(unittest.TestCase):
+    def test_only_expected_workflow_and_dataset(self):
+        env = {
+            "GITHUB_ACTIONS": "true",
+            "GITHUB_REPOSITORY": "edithatogo/repository-standards",
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_EVENT_NAME": "push",
+            "GITHUB_WORKFLOW_REF": "edithatogo/repository-standards/.github/workflows/huggingface-registry.yml@refs/heads/main",
+            "HF_OIDC_RESOURCE": "datasets/edithatogo/dataset-estate-registry",
+        }
+        with patch.dict(os.environ, env, clear=True):
+            bridge.check_identity()
+            for key, bad in (
+                ("GITHUB_ACTIONS", "false"),
+                ("GITHUB_REPOSITORY", "other/repo"),
+                ("GITHUB_REF", "refs/heads/topic"),
+                ("GITHUB_EVENT_NAME", "pull_request_target"),
+                ("GITHUB_WORKFLOW_REF", "other.yml"),
+                ("HF_OIDC_RESOURCE", "edithatogo"),
+                ("HF_TOKEN", "dummy"),
+                ("HF_OIDC_ID_TOKEN", "dummy"),
+                ("HF_ENDPOINT", "https://example.org"),
+            ):
+                with (
+                    self.subTest(key=key),
+                    patch.dict(os.environ, {key: bad}),
+                    self.assertRaises(ValueError),
+                ):
+                    bridge.check_identity()
+
+    def test_reviewed_additions(self):
+        rows = bridge.additions()
+        self.assertEqual(len(rows), 31)
+        self.assertEqual(sum(r["access"] == "gated" for r in rows), 1)
+        self.assertTrue(all(r["status"] == "discovery_only" for r in rows))
+
+    def test_corrupt_or_extra_files_cannot_be_proposed(self):
+        for files in ({}, {"catalog.json": b"changed"}, {"other.py": b"x"}):
+            with self.assertRaises(ValueError):
+                bridge.verify_files(files)
+
+    def test_moved_or_restricted_parent(self):
+        api = Mock()
+        for sha, private, gated in [
+            ("f" * 40, False, False),
+            (bridge.PARENT, True, False),
+            (bridge.PARENT, False, "manual"),
+        ]:
+            api.repo_info.return_value = SimpleNamespace(
+                sha=sha, private=private, gated=gated
+            )
+            with self.assertRaises(ValueError):
+                bridge.check_parent(api)
+        api.create_commit.assert_not_called()
+
+    def test_snapshot_holds_on_missing_gated_or_private_registry(self):
+        api = Mock()
+        for rows in (
+            [],
+            [
+                SimpleNamespace(
+                    id=bridge.TARGET, sha=bridge.PARENT, private=False, gated="auto"
+                )
+            ],
+            [
+                SimpleNamespace(
+                    id=bridge.TARGET, sha=bridge.PARENT, private=True, gated=False
+                )
+            ],
+        ):
+            api.list_datasets.return_value = rows
+            with self.assertRaises(bridge.Hold):
+                bridge.listing(api)
+
+    def test_input_corruption_holds(self):
+        with self.assertRaises(bridge.Hold):
+            bridge.checked(b"corrupt", "f" * 64)
+
+    def test_public_readback_must_match(self):
+        with (
+            patch.object(bridge, "read", return_value=b"moved"),
+            self.assertRaises(bridge.Hold),
+        ):
+            bridge.readback("refs/pr/12")
+
+    def test_outbound_validator_matches_pin(self):
+        validator = bridge.ROOT / "scripts/validate_hf_registry.py"
+        self.assertEqual(
+            sha256(validator.read_bytes()).hexdigest(),
+            bridge.OUTPUT["validate_registry.py"],
+        )
+
+
+@unittest.skipUnless(
+    find_spec("huggingface_hub") and find_spec("jsonschema"),
+    "Run with the pinned Hub environment",
+)
+class SDKTests(unittest.TestCase):
+    def setUp(self):
+        self.api = Mock()
+        self.api.get_repo_discussions.return_value = []
+        self.api.repo_info.return_value = SimpleNamespace(
+            sha=bridge.PARENT, private=False, gated=False
+        )
+        self.api.create_commit.return_value = SimpleNamespace(pr_revision="refs/pr/42")
+        self.files = {name: name.encode() for name in bridge.OUTPUT}
+        digests = {name: sha256(data).hexdigest() for name, data in self.files.items()}
+        self.enterContext(patch.object(bridge, "OUTPUT", digests))
+        self.enterContext(patch.dict(os.environ, {"GITHUB_SHA": "1" * 40}))
+        self.readback = self.enterContext(patch.object(bridge, "readback"))
+
+    def test_propose_pins_parent_only_creates_pr_and_checks_bytes(self):
+        self.assertIn("discussions/42", bridge.propose(self.api, self.files))
+        args = self.api.create_commit.call_args.kwargs
+        self.assertTrue(args["create_pr"])
+        self.assertEqual(
+            (
+                args["repo_id"],
+                args["repo_type"],
+                args["parent_commit"],
+                args["revision"],
+            ),
+            ("edithatogo/dataset-estate-registry", "dataset", bridge.PARENT, "main"),
+        )
+        self.assertEqual(
+            {op.path_in_repo: op.path_or_fileobj for op in args["operations"]},
+            self.files,
+        )
+        self.readback.assert_called_once_with("refs/pr/42")
+
+    def test_duplicate_draft_is_verified_instead_of_resubmitted(self):
+        self.api.get_repo_discussions.return_value = [
+            SimpleNamespace(title=bridge.TITLE, status="draft", num=8)
+        ]
+        self.assertIn("already exists", bridge.propose(self.api, self.files))
+        self.readback.assert_called_once_with("refs/pr/8")
+        self.api.create_commit.assert_not_called()
+
+    def test_closed_proposal_is_not_reopened(self):
+        self.api.get_repo_discussions.return_value = [
+            SimpleNamespace(title=bridge.TITLE, status="closed", num=8)
+        ]
+        with self.assertRaises(bridge.Hold):
+            bridge.propose(self.api, self.files)
+        self.api.create_commit.assert_not_called()
+
+    def test_unexpected_output_blocks_write(self):
+        with self.assertRaises(bridge.Hold):
+            bridge.propose(self.api, {**self.files, "data.parquet": b"example"})
+        self.api.create_commit.assert_not_called()
+
+    def simulate(self, mode, received=False):
+        with (
+            patch.object(bridge, "check_identity"),
+            patch.object(
+                bridge, "prepare", return_value=None if received else self.files
+            ),
+            patch("huggingface_hub.HfApi", return_value=self.api),
+        ):
+            return bridge.run(mode)
+
+    def test_check_does_not_request_permission(self):
+        self.simulate("check")
+        self.api.auth_check.assert_not_called()
+        self.api.create_commit.assert_not_called()
+
+    def test_verify_checks_write_permission_without_uploading(self):
+        self.simulate("verify")
+        self.api.auth_check.assert_called_once_with(**bridge.REPO, write=True)
+        self.api.create_commit.assert_not_called()
+
+    def test_untrusted_workflow_never_publishes(self):
+        from httpx2 import Request, Response
+        from huggingface_hub.errors import HfHubHTTPError
+
+        response = Response(
+            400,
+            request=Request("POST", "https://huggingface.co/oauth/token"),
+            json={"error": "invalid_grant"},
+        )
+        self.api.auth_check.side_effect = HfHubHTTPError("rejected", response=response)
+        self.assertIn("No Hub submission", self.simulate("auto"))
+        for mode in ("verify", "propose"):
+            with self.assertRaises(HfHubHTTPError):
+                self.simulate(mode)
+        self.api.create_commit.assert_not_called()
+
+    def test_received_is_a_noop(self):
+        self.assertIn("already present", self.simulate("auto", received=True))
+        self.api.auth_check.assert_not_called()
+        self.api.create_commit.assert_not_called()
+
+    def test_accepted_permission_submits_only_the_reviewed_files(self):
+        self.assertIn("discussions/42", self.simulate("auto"))
+        self.api.auth_check.assert_called_once_with(**bridge.REPO, write=True)
+        self.api.create_commit.assert_called_once()

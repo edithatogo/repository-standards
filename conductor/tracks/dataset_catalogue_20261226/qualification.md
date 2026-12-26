@@ -71,3 +71,16 @@ SHA-256 `1eac3715a460e63c92e5c96d0200e45ed7294b4ce84ebbbe5f89d58b412324a5`.
 The 14-day retention limit applies. This verifies the main-branch run.
 The first scheduled invocation and upstream registry acceptance are separate
 observations.
+
+## Registry publisher qualification
+
+The GitHub delivery client uses the hash-locked Hugging Face Hub 2.8.0
+client in a separate CPython 3.15.1 environment. A clean pip installation
+passed dependency validation. All 17 offline delivery tests passed with
+the Hub client installed. Anonymous validation checked 108 public listings
+twice and reproduced all three reviewed output hashes. The proposal still
+adds 31 discovery records, including one gated listing.
+
+The local test did not mint a GitHub Actions identity. A verified hosted
+write check, proposal readback and acceptance on the Hub are distinct
+observations. The earlier catalogue refresh provides no publishing grant.
