@@ -49,7 +49,7 @@ class RcagentPathRegistryTests(unittest.TestCase):
 
     def test_registry_budget_accepts_limit_and_rejects_one_more_byte(self):
         raw = scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes()
-        limit = 256 * 1024
+        limit = 272 * 1024
         self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, limit)
         self.assertLessEqual(len(raw), limit)
         expected = scanner.load_reviewed_findings()

@@ -71,7 +71,7 @@ class AlignReviewRegistryTests(unittest.TestCase):
         self.assertGreaterEqual(len(entries), 306)
         self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size,
                              scanner.MAX_REVIEW_REGISTRY_BYTES)
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 256 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 272 * 1024)
 
 
 class AlignCanaryOutputTests(unittest.TestCase):

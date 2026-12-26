@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import os
@@ -58,10 +59,49 @@ class PublicReviewTests(unittest.TestCase):
             self.assertNotIn((*identity[:-1], "sensitive"), reviewed)
             self.assertNotIn(("0" * 40, *identity[1:]), reviewed)
 
+    def test_receipt_metadata_does_not_generalise(self):
+        rows = json.loads(secrets_scan.TRUSTED_REVIEWED_FINDINGS.read_bytes())["findings"]
+        self.assertEqual(
+            digest(rows[:368]),
+            "3d7c90ae19762b711487548de6e985e8f8049d703d633fb112ec055690c2938e",
+        )
+        self.assertEqual(
+            digest(rows[368:406]),
+            "da855b924e5cbca98839340673a628233b5c4c1242530813bbfd6c6a26830b38",
+        )
+        registered = secrets_scan.load_reviewed_findings()
+        for row in rows[368:406]:
+            identity = tuple(row[k] for k in ("commit", "path", "rule_id", "line", "value_sha256"))
+            self.assertIn(identity, registered)
+            for i, changed in enumerate(("0" * 40, "other.json", "other-rule", 1, "0" * 64)):
+                self.assertNotIn((*identity[:i], changed, *identity[i + 1:]), registered)
+
+    def test_inventory_field_requires_exact_blob_and_span(self):
+        rows = json.loads(privacy_scan.TRUSTED_PRIVACY_REVIEWS.read_bytes())["findings"]
+        self.assertEqual(
+            digest(rows[:273]),
+            "6d9c8d43c1d3914620bdbec5f998c707ea48361916b6da444e8e91178bf437e9",
+        )
+        self.assertEqual(
+            digest(rows[273:274]),
+            "9f22d6b9f9c3add4393a7abe9d35fbb39284ced21b30165ec2381fd7fda4164b",
+        )
+        reviewed = privacy_scan.load_privacy_reviews()
+        identity = tuple(rows[273][k] for k in (
+            "blob", "path", "entity", "line", "start", "end", "value_sha256", "profile",
+        ))
+        self.assertIn(identity, reviewed)
+        self.assertEqual(identity[2:6], ("PHONE_NUMBER", 4, 491, 497))
+        for i, changed in enumerate(("0" * 40, "other.csv", "EMAIL_ADDRESS", 5,
+                                     490, 498, "0" * 64, "sensitive")):
+            self.assertNotIn((*identity[:i], changed, *identity[i + 1:]), reviewed)
+
 
 # Optional immutable-source replay. No network checkout or application execution.
 # Each row pins the commit, history matches, text reviews, scanned files, skips, advisories.
 SOURCES = {
+    "atlas-health-policy-anz": ("a7dce641ba206a31a3d7c8127e5d71ffcd9eeb62", 3, 1, 442, 25, 26),
+    "dapane": ("4ce8611de68d80b306a27d29db5cbbe536a34659", 36, 54, 2860, 10, 2137),
     "glkvm-8021x": ("ee29ffbb89b9eb6d85db760fcf0be51c4dc5358a", 1, 0, 29, 1, 3),
     "populate": ("88024d12691a0284a912bd4aef2b55e8ba138593", 4, 0, 71, 0, 1),
     "substack-cli-ts": ("3f4bed6a3e8096b6f0998dac7ded88bd799993f1", 2, 0, 1058, 4, 74),
@@ -78,6 +118,44 @@ EXTRA_HISTORY = {"fyi-cli": "69a32f518aff2b8c26cfbd97387654219840f5f9"}
 
 @unittest.skipUnless(os.environ.get("PUBLIC_PRIVACY_CANARY_ROOT"), "Local source mirrors not supplied")
 class NativePublicReviewTests(unittest.TestCase):
+    def verify_source_fields(self, name, read_blob):
+        """Derive metadata identities again from public, immutable source objects."""
+        records = json.loads(secrets_scan.TRUSTED_REVIEWED_FINDINGS.read_bytes())["findings"]
+        if name == "atlas-health-policy-anz":
+            for row in records[368:371]:
+                observed = json.loads(read_blob(row["commit"], row["path"]))["pins"]["authentext"]
+                self.assertRegex(observed, "^[a-f0-9]{40}$")
+                self.assertEqual(hashlib.sha256(observed.encode()).hexdigest(), row["value_sha256"])
+                self.assertIn("https://github.com/edithatogo/authentext/commit/" + observed,
+                              row["evidence_urls"])
+            span = json.loads(privacy_scan.TRUSTED_PRIVACY_REVIEWS.read_bytes())["findings"][273]
+            source = read_blob(SOURCES[name][0], span["path"]).decode("utf-8-sig")
+            count = list(csv.DictReader(source.splitlines()))[span["line"] - 2]["bytes"]
+            self.assertTrue(count.isascii() and count.isdecimal())
+            self.assertEqual(source[span["start"]:span["end"]], count)
+            self.assertEqual(hashlib.sha256(count.encode()).hexdigest(), span["value_sha256"])
+        elif name == "dapane":
+            receipts = 0
+            source_files = {".github/workflows/privacy-secrets.yml",
+                            "benchmarks/static/fixtures/cases/duplicate-json-key.json"}
+            for row in records[371:406]:
+                raw = read_blob(row["commit"], row["path"])
+                if row["path"].endswith("/spec.md"):
+                    self.assertIn(b"access, effective/knowledge dates", raw.splitlines()[row["line"] - 1])
+                    self.assertEqual(hashlib.sha256(b"effective/knowledge").hexdigest(), row["value_sha256"])
+                    continue
+                source = json.loads(raw)["source"]
+                self.assertIs(source["clean"], True)
+                self.assertRegex(source["sha"], "^[a-f0-9]{40}$")
+                line = raw.splitlines()[row["line"] - 1].strip().rstrip(b",")
+                field, = json.loads(b"{" + line + b"}")
+                self.assertIn(field, source_files)
+                actual = hashlib.sha256(read_blob(source["sha"], field)).hexdigest()
+                self.assertEqual(actual, source["files"][field])
+                self.assertEqual(hashlib.sha256(actual.encode()).hexdigest(), row["value_sha256"])
+                receipts += 1
+            self.assertEqual(receipts, 34)
+
     def test_reviewed_sources(self):
         mirrors = Path(os.environ["PUBLIC_PRIVACY_CANARY_ROOT"]).resolve(strict=True)
         binary = os.environ["GITLEAKS_BINARY"]
@@ -88,7 +166,7 @@ class NativePublicReviewTests(unittest.TestCase):
                 source = (mirrors / name).resolve(strict=True)
                 self.assertEqual(source.parent, mirrors)
 
-                def git(*args):
+                def git(*args, raw=False):
                     result = subprocess.run(
                         ["git", "-C", str(root), "-c", "protocol.allow=never",
                          "-c", "protocol.file.allow=always", *args],
@@ -96,7 +174,7 @@ class NativePublicReviewTests(unittest.TestCase):
                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False,
                     )
                     self.assertEqual(result.returncode, 0, "Pinned local source unavailable")
-                    return result.stdout.decode().strip()
+                    return result.stdout if raw else result.stdout.decode().strip()
 
                 git("init", "--quiet", "--initial-branch=review")
                 git("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", str(source), revision)
@@ -107,6 +185,10 @@ class NativePublicReviewTests(unittest.TestCase):
                     git("update-ref", "refs/heads/fixture", extra)
                 self.assertEqual(git("rev-parse", "HEAD"), revision)
                 self.assertEqual(git("rev-parse", "--is-shallow-repository"), "false")
+                if name in ("atlas-health-policy-anz", "dapane"):
+                    self.verify_source_fields(
+                        name, lambda commit, path: git("cat-file", "blob", f"{commit}:{path}", raw=True)
+                    )
                 code, history = secrets_scan.scan(root, binary=binary, full_history=True)
                 self.assertEqual(code, 0)
                 self.assertEqual(history["detected_finding_count"], secrets)

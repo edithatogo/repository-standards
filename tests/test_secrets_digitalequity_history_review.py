@@ -257,9 +257,9 @@ class DigitalEquityHistoryRegistryTests(unittest.TestCase):
             if row[0] in {entry[0] for entry in EXPECTED}
         }
         self.assertEqual(selected, EXPECTED)
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 256 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 272 * 1024)
         self.assertLessEqual(
-            scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 256 * 1024
+            scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 272 * 1024
         )
 
     def test_external_payload_limits_remain_in_each_relevant_review(self):

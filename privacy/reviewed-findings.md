@@ -1,5 +1,13 @@
 # Reviewed nonsecret findings
 
+## Public dependency and receipt metadata, 26 December 2026
+
+The [additional scheduled replays](public-replay-20261226.md#additional-scheduled-failures)
+bind 38 exact historical identities. All 368 earlier records retain their
+order and contents. The 406-entry registry requires 276,865 bytes. A fixed
+272 KiB limit replaces 256 KiB. The boundary test accepts exactly that
+limit and rejects one additional byte. No rule, path or suffix is excluded.
+
 ## Public fixture and documentation checks, 26 December 2026
 
 The [public replay](public-replay-20261226.md) records 17 historical matches

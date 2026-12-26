@@ -1,5 +1,15 @@
 # Plan and evidence
 
+## Additional public schedules — 26 December 2026
+
+The [Atlas and Dapane replay](../../../privacy/public-replay-20261226.md#additional-scheduled-failures)
+records 38 exact history reviews and a single CSV field. Before the patch,
+two new identity tests failed and the previous registry size rejected
+the candidate. The changed records now pass the exact-identity tests
+and the pinned nine-source replay. Keep the public receiving checks,
+independent review and the 35 binary gaps distinct. This work changes no
+consumer pin, schedule, permissions, severity or sensitivity profile.
+
 ## Innovate alert 44 review candidate — 17 November 2026
 
 Chat `01a1e448-3a28-7653-a681-cd3fdb41f498` owns the isolated clone
