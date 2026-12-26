@@ -230,8 +230,21 @@ both prior pins together on rollback and hold affected builds.
 - [x] Reproduce the preparation failure from run 51318424295, preserve the
   package identities, source index evidence and all base checks, then verify
   a fresh preparation using the corrected Debian download locations.
-- [ ] Require independent review and hosted image qualification before
+- [x] Require independent review and hosted image qualification before
   receiving this repair. Leave consumer deployment and runner gates unchanged.
+  - *Observed evidence (26 December 2026):* PR `#671` merged at
+    `03f68385b2d90602031dd3290a3bf1dd34f4668e`; post-merge `workflow_dispatch`
+    `offline-image-qualification.yml`
+    [run 51926708862](https://github.com/edithatogo/repository-standards/actions/runs/51926708862)
+    on `main` (`7ab6f2616de67c2ddba7c786df97e2137504be56`) passed `image-controls`
+    (job `160546243733`, Debian OS package preparation repair for issue `#663`).
+    The separate `dapane-image-controls` job (`160546243996`, pinned producer
+    ref) failed (`Wolfi image review found unresolved or ignored advisories`,
+    exit code 2, image
+    `localhost/offline-ai-security@sha256:d227bf99dfae2d3d6e734797f5d7a737caef3994efeb47261f1444c632a50f1f`),
+    which remains a separate unresolved Wolfi advisory hold. Overall
+    workflow-wide image acceptance, consumer deployment, and runner gates remain
+    open.
 
 The [failed hosted preparation](https://github.com/edithatogo/repository-standards/actions/runs/51318424295)
 and a fresh local preparation stopped at downloads using the same catalogue.
