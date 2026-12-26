@@ -107,6 +107,28 @@ class GitFixture(unittest.TestCase):
         return code, json.loads(raw), raw
 
 
+class ReportLimitTests(GitFixture):
+    def test_truncated_report_prioritizes_blockers_without_changing_counts(self):
+        self.put("fixture.txt", "synthetic")
+        self.commit()
+        rows = [
+            {"severity": level, "line": line, "count": line}
+            for line, level in enumerate(
+                ["advisory", "reviewed_nonidentifier", "blocking", "blocking"], 1
+            )
+        ]
+        with patch.object(privacy_scan, "MAX_REPORTED_FINDINGS", 3), patch.object(
+            privacy_scan, "analyze_text", return_value=rows
+        ):
+            report = privacy_scan.scan_repository(self.root, recognizers=[])
+        self.assertEqual(report["status"], "blocking_findings")
+        self.assertEqual(report["findings"], [rows[2], rows[3], rows[0]])
+        self.assertEqual(report["findings_omitted"], 1)
+        self.assertEqual(report["blocking_findings"], 7)
+        self.assertEqual(report["advisory_findings"], 1)
+        self.assertEqual(report["reviewed_nonidentifier_count"], 2)
+
+
 class GitBatchIOTests(GitFixture):
     def test_large_batch_input_and_output_do_not_deadlock(self) -> None:
         # A cat-file-like child may produce output before it has consumed all

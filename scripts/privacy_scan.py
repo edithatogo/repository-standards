@@ -525,6 +525,10 @@ def scan_repository(
                 )
             )
             scanned += 1
+    if len(findings) > MAX_REPORTED_FINDINGS:
+        # Stable within a severity. A long advisory prefix must not hide blockers.
+        priority = {"blocking": 0, "advisory": 1, "reviewed_nonidentifier": 2}
+        findings.sort(key=lambda row: priority[row["severity"]])
     blocked = sum(f["count"] for f in findings if f["severity"] == "blocking")
     advisory = sum(f["count"] for f in findings if f["severity"] == "advisory")
     reviewed_count = sum(

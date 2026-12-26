@@ -553,3 +553,22 @@ registry occupies 238,021 bytes under the existing Digital Equity 240 KiB
 contract. The earlier CTW 232 KiB/236,522-byte observation remains historical.
 Fresh affected controls and current-base hosted checks are required before
 protected producer reception; no consumer pin is advanced by this merge.
+
+## Public full-history and tracked-text qualification, 26 December 2026
+
+- [x] Reproduce truncation that hides every blocking row behind advisories.
+  Keep bounded value-free reporting, the full counts and the scan policy.
+- [x] Replay public histories and tracked blobs using the locked native tools.
+  Bind only individually proven fixtures and numerical nonidentifiers. Preserve
+  all prior decisions, changed-coordinate rejection and unsupported file counts.
+- [ ] Require independent review, local policy and native tests, hosted
+  qualification, then explicit receiving pull requests and full reruns.
+  Keep unresolved histories and ambiguous source data under review.
+
+The [bounded replay](../../../privacy/public-replay-20261226.md) compares seven
+public repositories. Complete local histories and tracked text reproduced all
+17 historical and nine numerical matches. The pinned source replay also passed
+after including a separate FYI fixture commit outside default-branch ancestry.
+On a larger report, the original 1,000-row prefix showed zero of 87 blocking
+matches. The same native scan now represents all 87 with identical totals,
+skip counts and 737 omitted rows. No unresolved matches were waived.
