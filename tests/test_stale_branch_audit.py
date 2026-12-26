@@ -653,6 +653,174 @@ class StaleBranchClassificationTests(unittest.TestCase):
         self.assertEqual(len(report["errors"]), 1)
         self.assertEqual(report["errors"][0]["branch"], "automation/conflict-canary/old")
 
+    def test_squash_merged_exact_sha_pr_is_pruned_and_mismatches_held(self) -> None:
+        deleted_urls: list[str] = []
+
+        def fake_request_json(self_client, url: str, method: str = "GET"):
+            if method == "DELETE":
+                deleted_urls.append(url)
+                return None, {}
+            if url.endswith("/repos/edithatogo/repository-standards"):
+                return {"default_branch": "main"}, {}
+            if "/branches?" in url:
+                return [
+                    {"name": "main", "protected": True, "commit": {"sha": "1" * 40}},
+                    {"name": "feat/squash-exact", "protected": False, "commit": {"sha": "2" * 40}},
+                    {"name": "feat/squash-moved", "protected": False, "commit": {"sha": "3" * 40}},
+                    {"name": "feat/closed-unmerged", "protected": False, "commit": {"sha": "4" * 40}},
+                    {"name": "feat/fork-squash", "protected": False, "commit": {"sha": "5" * 40}},
+                ], {}
+            if "/branches/feat%2Fsquash-exact" in url:
+                return {"name": "feat/squash-exact", "protected": False, "commit": {"sha": "2" * 40}}, {}
+            if "state=closed&head=edithatogo%3Afeat%2Fsquash-exact&base=main" in url:
+                return [
+                    {
+                        "number": 701,
+                        "merged_at": "2026-10-02T00:00:00Z",
+                        "base": {"ref": "main"},
+                        "head": {
+                            "ref": "feat/squash-exact",
+                            "sha": "2" * 40,
+                            "repo": {"full_name": "edithatogo/repository-standards"},
+                        },
+                    }
+                ], {}
+            if "state=closed&head=edithatogo%3Afeat%2Fsquash-moved&base=main" in url:
+                return [
+                    {
+                        "number": 702,
+                        "merged_at": "2026-10-02T00:00:00Z",
+                        "base": {"ref": "main"},
+                        "head": {
+                            "ref": "feat/squash-moved",
+                            "sha": "9" * 40,
+                            "repo": {"full_name": "edithatogo/repository-standards"},
+                        },
+                    }
+                ], {}
+            if "state=closed&head=edithatogo%3Afeat%2Fclosed-unmerged&base=main" in url:
+                return [
+                    {
+                        "number": 703,
+                        "merged_at": None,
+                        "base": {"ref": "main"},
+                        "head": {
+                            "ref": "feat/closed-unmerged",
+                            "sha": "4" * 40,
+                            "repo": {"full_name": "edithatogo/repository-standards"},
+                        },
+                    }
+                ], {}
+            if "state=closed&head=edithatogo%3Afeat%2Ffork-squash&base=main" in url:
+                return [
+                    {
+                        "number": 704,
+                        "merged_at": "2026-10-02T00:00:00Z",
+                        "base": {"ref": "main"},
+                        "head": {
+                            "ref": "feat/fork-squash",
+                            "sha": "5" * 40,
+                            "repo": {"full_name": "other-owner/repository-standards"},
+                        },
+                    }
+                ], {}
+            if "/pulls?" in url:
+                return [], {}
+            if "/commits/" in url:
+                return {"commit": {"committer": {"date": "2026-09-01T00:00:00Z"}}}, {}
+            if "/compare/" in url:
+                return {"status": "diverged", "ahead_by": 2, "behind_by": 10}, {}
+            raise AssertionError(f"Unexpected URL: {method} {url}")
+
+        stdout = io.StringIO()
+        with patch.dict("os.environ", {"GH_TOKEN": "tok_test"}, clear=False), patch.object(
+            sba.GitHubBranchClient, "_request_json", new=fake_request_json
+        ), patch("sys.stdout", new=stdout):
+            rc = sba.main(
+                [
+                    "--repo",
+                    "edithatogo/repository-standards",
+                    "--now",
+                    "2026-12-16T12:00:00Z",
+                    "--prune",
+                ]
+            )
+        self.assertEqual(rc, 0)
+        report = json.loads(stdout.getvalue())
+        self.assertEqual([item["name"] for item in report["pruned"]], ["feat/squash-exact"])
+        by_name = {item["name"]: item for item in report["branches"]}
+        self.assertEqual(by_name["feat/squash-exact"]["merged_pr_number"], 701)
+        self.assertIn("PR #701", by_name["feat/squash-exact"]["reason"])
+        for held in ("feat/squash-moved", "feat/closed-unmerged", "feat/fork-squash"):
+            self.assertEqual(by_name[held]["classification"], "review_stale_unmerged")
+        self.assertEqual(
+            deleted_urls,
+            ["https://api.github.com/repos/edithatogo/repository-standards/git/refs/heads/feat/squash-exact"],
+        )
+
+    def test_live_prune_revalidation_fails_closed_if_merged_pr_check_errors(self) -> None:
+        deleted_urls: list[str] = []
+        pr_calls = 0
+
+        def fake_request_json(self_client, url: str, method: str = "GET"):
+            nonlocal pr_calls
+            if method == "DELETE":
+                deleted_urls.append(url)
+                return None, {}
+            if url.endswith("/repos/edithatogo/repository-standards"):
+                return {"default_branch": "main"}, {}
+            if "/branches?" in url:
+                return [
+                    {"name": "main", "protected": True, "commit": {"sha": "1" * 40}},
+                    {"name": "feat/squash-err", "protected": False, "commit": {"sha": "2" * 40}},
+                ], {}
+            if "/branches/feat%2Fsquash-err" in url:
+                return {"name": "feat/squash-err", "protected": False, "commit": {"sha": "2" * 40}}, {}
+            if "state=closed&head=edithatogo%3Afeat%2Fsquash-err&base=main" in url:
+                pr_calls += 1
+                if pr_calls == 1:
+                    return [
+                        {
+                            "number": 801,
+                            "merged_at": "2026-10-02T00:00:00Z",
+                            "base": {"ref": "main"},
+                            "head": {
+                                "ref": "feat/squash-err",
+                                "sha": "2" * 40,
+                                "repo": {"full_name": "edithatogo/repository-standards"},
+                            },
+                        }
+                    ], {}
+                err = urllib.error.HTTPError(url, 503, "Service Unavailable", {}, None)
+                self.addCleanup(err.close)
+                raise err
+            if "/pulls?" in url:
+                return [], {}
+            if "/commits/" in url:
+                return {"commit": {"committer": {"date": "2026-09-01T00:00:00Z"}}}, {}
+            if "/compare/" in url:
+                return {"status": "diverged", "ahead_by": 1, "behind_by": 5}, {}
+            raise AssertionError(f"Unexpected URL: {method} {url}")
+
+        stdout = io.StringIO()
+        with patch.dict("os.environ", {"GH_TOKEN": "tok_test"}, clear=False), patch.object(
+            sba.GitHubBranchClient, "_request_json", new=fake_request_json
+        ), patch("sys.stdout", new=stdout):
+            rc = sba.main(
+                [
+                    "--repo",
+                    "edithatogo/repository-standards",
+                    "--now",
+                    "2026-12-16T12:00:00Z",
+                    "--prune",
+                ]
+            )
+        self.assertEqual(rc, 1)
+        self.assertEqual(deleted_urls, [])
+        report = json.loads(stdout.getvalue())
+        self.assertEqual(report["skipped_on_revalidation"][0]["reason"], "revalidation_error")
+        self.assertIn("merged PR check", report["errors"][0]["error"])
+
 
 class StaleBranchWorkflowContractTests(unittest.TestCase):
     def test_workflow_pins_triggers_and_zizmor_safety(self) -> None:
@@ -663,6 +831,12 @@ class StaleBranchWorkflowContractTests(unittest.TestCase):
         self.assertIn("persist-credentials: false", raw)
         self.assertIn("retention-days: 14", raw)
         self.assertIn("github.event_name == 'workflow_dispatch'", raw)
+        self.assertIn("github.event_name == 'schedule'", raw)
+        self.assertEqual(raw.count("github.repository_id == '1318044577'"), 2)
+        self.assertEqual(raw.count("github.event.repository.private == false"), 2)
+        prune_section = raw.split("\n  prune:\n", 1)[1]
+        self.assertIn("github.event_name == 'schedule'", prune_section)
+        self.assertIn("github.run_attempt == 1", prune_section)
         self.assertIn("github.ref == 'refs/heads/main'", raw)
         self.assertIn("inputs.dry_run == false", raw)
         self.assertNotIn("--include-unmerged", raw)

@@ -479,7 +479,8 @@ def evaluate_pull_request(
     *,
     expected_owner: str,
     base_branch: str = DEFAULT_BASE_BRANCH,
-    required_label: str = REQUIRED_LABEL,
+    required_label: str | None = REQUIRED_LABEL,
+    allowed_bot_logins: frozenset[str] = frozenset(),
     repo_settings_eligible: bool = True,
     repo_settings_reasons: tuple[str, ...] | list[str] = (),
     app_operation: VerifiedAppOperation | None = None,
@@ -559,8 +560,16 @@ def evaluate_pull_request(
         if (type(app_operation) is not VerifiedAppOperation or not author_login
                 or not app_operation.matches(pr, expected_owner)):
             reasons.append("unverified_app_operation")
-    elif author_login is None or author_login != expected_owner:
-        reasons.append("author_not_owner")
+    else:
+        is_owner = author_login is not None and author_login == expected_owner
+        is_allowed_bot = (
+            bool(allowed_bot_logins)
+            and type(author_obj) is dict
+            and author_obj.get("__typename") == "Bot"
+            and author_login in allowed_bot_logins
+        )
+        if not (is_owner or is_allowed_bot):
+            reasons.append("author_not_owner")
 
     labels_list: list[str] = []
     labels_obj = pr.get("labels")
@@ -582,7 +591,11 @@ def evaluate_pull_request(
         if any(label.casefold() in {"agent:hold", "hold", "do not merge", "do-not-merge", "blocked"}
                for label in labels_list):
             reasons.append("merge_on_hold")
-        if required_label not in labels_list and labels_obj["pageInfo"]["hasNextPage"] is False:
+        if (
+            required_label is not None
+            and required_label not in labels_list
+            and labels_obj["pageInfo"]["hasNextPage"] is False
+        ):
             reasons.append("missing_automerge_label")
 
     unresolved_count: int | None = None
@@ -829,12 +842,27 @@ def _apply_decision(
         errors.append(f"pr_{pr_num}_enable_automerge_unconfirmed")
 
 
+def validate_allowed_bot_logins(raw: Any) -> frozenset[str]:
+    """Validate an allowlist of explicit GitHub Bot logins."""
+    if raw is None:
+        return frozenset()
+    if not isinstance(raw, (frozenset, set, list, tuple)):
+        raise ValueError("invalid_allowed_bot")
+    bots: set[str] = set()
+    for item in raw:
+        if not isinstance(item, str) or not item or not OWNER_RE.fullmatch(item):
+            raise ValueError("invalid_allowed_bot")
+        bots.add(item)
+    return frozenset(bots)
+
+
 def run_guard(
     *,
     repo: str,
     owner: str | None = None,
     base_branch: str = DEFAULT_BASE_BRANCH,
-    required_label: str = REQUIRED_LABEL,
+    required_label: str | None = REQUIRED_LABEL,
+    allowed_bot_logins: frozenset[str] | set[str] | list[str] | tuple[str, ...] = frozenset(),
     pr_number: int | None = None,
     apply: bool = False,
     client: GitHubGraphQLClient,
@@ -848,8 +876,9 @@ def run_guard(
         raise ValueError("unbound_app_operation")
     if not isinstance(base_branch, str) or not base_branch.strip():
         raise ValueError("invalid_base_branch")
-    if not isinstance(required_label, str) or not required_label.strip():
+    if required_label is not None and (not isinstance(required_label, str) or not required_label.strip()):
         raise ValueError("invalid_required_label")
+    allowed_bots = validate_allowed_bot_logins(allowed_bot_logins)
 
     errors: list[str] = []
     decisions: list[dict[str, Any]] = []
@@ -880,6 +909,7 @@ def run_guard(
                 expected_owner=expected_owner,
                 base_branch=base_branch,
                 required_label=required_label,
+                allowed_bot_logins=allowed_bots,
                 repo_settings_eligible=ok,
                 repo_settings_reasons=reasons,
                 app_operation=app_operation,
@@ -948,6 +978,7 @@ def run_guard(
     }
 
     return {
+        "allowed_bot_logins": sorted(allowed_bots),
         "base_branch": base_branch,
         "decisions": decisions,
         "errors": errors,
@@ -1014,6 +1045,17 @@ def main(argv: list[str] | None = None) -> int:
         help="Exact opt-in label required on eligible PRs (default: automerge).",
     )
     parser.add_argument(
+        "--no-required-label",
+        action="store_true",
+        help="Do not require an opt-in label; hold labels still block eligibility.",
+    )
+    parser.add_argument(
+        "--allow-bot",
+        action="append",
+        default=[],
+        help="Explicit GitHub Bot login (e.g. renovate, dependabot) permitted alongside owner (repeatable).",
+    )
+    parser.add_argument(
         "--pr-number",
         default="",
         help="Optional positive PR number to evaluate exclusively.",
@@ -1035,14 +1077,17 @@ def main(argv: list[str] | None = None) -> int:
         help="Primary environment variable holding the GitHub API token (default: GITHUB_TOKEN).",
     )
     args = parser.parse_args(argv)
+    effective_label: str | None = None if args.no_required_label else args.label
 
     try:
         repo_owner, repo_name, expected_owner = validate_repo_and_owner(
             args.repo, args.owner or None
         )
         pr_num = parse_pr_number(args.pr_number or None)
+        allowed_bots = validate_allowed_bot_logins(args.allow_bot)
     except ValueError as exc:
         failure = {
+            "allowed_bot_logins": [],
             "base_branch": args.base_branch,
             "decisions": [],
             "errors": [str(exc)],
@@ -1060,7 +1105,7 @@ def main(argv: list[str] | None = None) -> int:
             },
             "repository": args.repo,
             "repository_owner": args.owner,
-            "required_label": args.label,
+            "required_label": effective_label,
             "schema_version": SCHEMA_VERSION,
             "summary": _empty_summary(1),
         }
@@ -1071,6 +1116,7 @@ def main(argv: list[str] | None = None) -> int:
     token = resolve_github_token(env_vars=(args.token_env, "GH_TOKEN")) or ""
     if not token.strip():
         failure = {
+            "allowed_bot_logins": sorted(allowed_bots),
             "base_branch": args.base_branch,
             "decisions": [],
             "errors": ["missing_github_token"],
@@ -1088,7 +1134,7 @@ def main(argv: list[str] | None = None) -> int:
             },
             "repository": f"{repo_owner}/{repo_name}",
             "repository_owner": expected_owner,
-            "required_label": args.label,
+            "required_label": effective_label,
             "schema_version": SCHEMA_VERSION,
             "summary": _empty_summary(1),
         }
@@ -1101,7 +1147,8 @@ def main(argv: list[str] | None = None) -> int:
         repo=f"{repo_owner}/{repo_name}",
         owner=expected_owner,
         base_branch=args.base_branch,
-        required_label=args.label,
+        required_label=effective_label,
+        allowed_bot_logins=allowed_bots,
         pr_number=pr_num,
         apply=args.apply,
         client=client,

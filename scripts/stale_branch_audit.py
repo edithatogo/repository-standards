@@ -72,6 +72,7 @@ class BranchInput:
     compare_status: str | None = None
     ahead_by: int | None = None
     behind_by: int | None = None
+    merged_pr_number: int | None = None
 
 
 @dataclass(frozen=True)
@@ -99,6 +100,7 @@ class BranchAuditRecord:
     reason: str
     eligible_default_prune: bool
     eligible_unmerged_prune: bool
+    merged_pr_number: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         payload = asdict(self)
@@ -262,17 +264,30 @@ def classify_branch(
             eligible_unmerged_prune=False,
         )
 
-    merged = is_merged_into_default(branch.compare_status, branch.ahead_by)
+    merged_by_compare = is_merged_into_default(branch.compare_status, branch.ahead_by)
+    merged_by_pr = type(branch.merged_pr_number) is int and branch.merged_pr_number > 0
+    merged = merged_by_compare or merged_by_pr
     if merged or ephemeral:
         if merged and ephemeral:
-            reason = (
-                f"ephemeral and merged ({branch.compare_status}) with "
-                f"age {age_days:.2f}d >= {max_age_days}d"
-            )
-        elif merged:
+            if merged_by_compare:
+                reason = (
+                    f"ephemeral and merged ({branch.compare_status}) with "
+                    f"age {age_days:.2f}d >= {max_age_days}d"
+                )
+            else:
+                reason = (
+                    f"ephemeral and squash-merged into {default_branch} via "
+                    f"PR #{branch.merged_pr_number} with age {age_days:.2f}d >= {max_age_days}d"
+                )
+        elif merged_by_compare:
             reason = (
                 f"merged into {default_branch} ({branch.compare_status}) with "
                 f"age {age_days:.2f}d >= {max_age_days}d"
+            )
+        elif merged_by_pr:
+            reason = (
+                f"squash-merged into {default_branch} via PR #{branch.merged_pr_number} "
+                f"with age {age_days:.2f}d >= {max_age_days}d"
             )
         else:
             reason = f"ephemeral prefix with age {age_days:.2f}d >= {max_age_days}d"
@@ -292,6 +307,7 @@ def classify_branch(
             reason=reason,
             eligible_default_prune=True,
             eligible_unmerged_prune=True,
+            merged_pr_number=branch.merged_pr_number if merged_by_pr else None,
         )
 
     status_desc = branch.compare_status or "unknown"
@@ -315,6 +331,7 @@ def classify_branch(
         ),
         eligible_default_prune=False,
         eligible_unmerged_prune=True,
+        merged_pr_number=None,
     )
 
 
@@ -656,6 +673,49 @@ class GitHubBranchClient:
         behind = data.get("behind_by") if isinstance(data.get("behind_by"), int) else None
         return status, ahead, behind
 
+    def find_merged_pr_for_branch(
+        self,
+        branch_name: str,
+        head_sha: str,
+        default_branch: str,
+        *,
+        raise_on_error: bool = False,
+    ) -> int | None:
+        if not head_sha:
+            return None
+        owner = self.repo.split("/", 1)[0]
+        head_q = urllib.parse.quote(f"{owner}:{branch_name}", safe="")
+        base_q = urllib.parse.quote(default_branch, safe="")
+        try:
+            closed_prs = self._get_paginated(
+                f"/repos/{self.repo}/pulls?state=closed&head={head_q}&base={base_q}&per_page=100"
+            )
+        except (GitHubAPIError, urllib.error.HTTPError):
+            if raise_on_error:
+                raise
+            return None
+        matches: list[int] = []
+        for item in closed_prs:
+            if not isinstance(item, dict):
+                continue
+            merged_at = item.get("merged_at")
+            if not isinstance(merged_at, str) or not merged_at.strip():
+                continue
+            base = item.get("base") or {}
+            head = item.get("head") or {}
+            if base.get("ref") != default_branch or head.get("ref") != branch_name:
+                continue
+            if head.get("sha") != head_sha:
+                continue
+            head_repo = head.get("repo")
+            head_full_name = head_repo.get("full_name") if isinstance(head_repo, dict) else None
+            if not isinstance(head_full_name, str) or head_full_name.lower() != self.repo.lower():
+                continue
+            number = item.get("number")
+            if type(number) is int and number > 0:
+                matches.append(number)
+        return min(matches) if matches else None
+
     def delete_branch(self, branch_name: str) -> None:
         ref_path = urllib.parse.quote(branch_name, safe="/")
         url = f"{self.api_base}/repos/{self.repo}/git/refs/heads/{ref_path}"
@@ -700,6 +760,8 @@ def load_fixture(path: Path) -> tuple[str, str, datetime | None, list[BranchInpu
     for item in raw.get("branches", []):
         if not isinstance(item, dict):
             continue
+        raw_merged_pr = item.get("merged_pr_number")
+        merged_pr_number = raw_merged_pr if (type(raw_merged_pr) is int and raw_merged_pr > 0) else None
         branches.append(
             BranchInput(
                 name=str(item["name"]),
@@ -709,6 +771,7 @@ def load_fixture(path: Path) -> tuple[str, str, datetime | None, list[BranchInpu
                 compare_status=item.get("compare_status"),
                 ahead_by=item.get("ahead_by"),
                 behind_by=item.get("behind_by"),
+                merged_pr_number=merged_pr_number,
             )
         )
     return repository, default_branch, fixture_now, branches, open_prs
@@ -746,8 +809,13 @@ def fetch_live_inputs(
         compare_status: str | None = None
         ahead_by: int | None = None
         behind_by: int | None = None
+        merged_pr_number: int | None = None
         if age_days is not None and age_days >= max_age_days:
             compare_status, ahead_by, behind_by = client.compare_branch(default_branch, name)
+            if not is_merged_into_default(compare_status, ahead_by) and not is_ephemeral_branch(
+                name, ephemeral_prefixes
+            ):
+                merged_pr_number = client.find_merged_pr_for_branch(name, sha, default_branch)
 
         branches.append(
             BranchInput(
@@ -758,6 +826,7 @@ def fetch_live_inputs(
                 compare_status=compare_status,
                 ahead_by=ahead_by,
                 behind_by=behind_by,
+                merged_pr_number=merged_pr_number,
             )
         )
     return default_branch, branches, open_prs
@@ -896,6 +965,17 @@ def revalidate_live_candidate(
             return _revalidation_error(candidate, stage="compare check", observed_sha=live_sha, exc=exc)
 
         if not is_merged_into_default(live_status, live_ahead):
+            if candidate.merged_pr_number is not None:
+                try:
+                    live_merged_pr = client.find_merged_pr_for_branch(
+                        candidate.name, live_sha, default_branch, raise_on_error=True
+                    )
+                except (GitHubAPIError, urllib.error.HTTPError, OSError, RuntimeError) as exc:
+                    return _revalidation_error(
+                        candidate, stage="merged PR check", observed_sha=live_sha, exc=exc
+                    )
+                if live_merged_pr is not None:
+                    return True, None, None
             return (
                 False,
                 {
