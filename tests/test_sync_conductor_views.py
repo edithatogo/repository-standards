@@ -575,6 +575,207 @@ class TestSyncConductorViews(unittest.TestCase):
         self.assertIn("persist-credentials: false", text)
         self.assertIn("contents: read", text)
 
+    @staticmethod
+    def _valid_publication_receipt() -> dict:
+        return {
+            "schema_version": 1,
+            "receipt_id": "pub-canary-01",
+            "state": "validated",
+            "validation_checks": {
+                "citations": "pass",
+                "numeric_parity": "pass",
+                "figure_provenance": "pass",
+                "layout": "pass",
+                "accessibility": "pass",
+                "audience_rights": "pass",
+            },
+            "editorial_shadow": {"approval_granted": False},
+            "release_authorized": False,
+            "scientific_acceptance_inferred": False,
+        }
+
+    def test_optional_publication_profile_receipt_v1_audit_and_views(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            conductor = root / "conductor"
+            (conductor / "tracks").mkdir(parents=True)
+            valid_receipt = self._valid_publication_receipt()
+            _write_track(
+                conductor,
+                "with_pub_20261226",
+                {
+                    "track_id": "with_pub_20261226",
+                    "status": "in_progress",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                    "publication_profile": {
+                        "profile": "continuous-publication-v1",
+                        "enabled": True,
+                        "receipt_path": "conductor/tracks/with_pub_20261226/receipt.json",
+                    },
+                },
+                heading="With publication profile",
+                plan_text="- [ ] Step 1\n",
+                extra_files={"receipt.json": json.dumps(valid_receipt) + "\n"},
+            )
+            _write_track(
+                conductor,
+                "without_pub_20261226",
+                {
+                    "track_id": "without_pub_20261226",
+                    "status": "new",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                },
+                heading="Without publication profile",
+                plan_text="- [ ] Step 1\n",
+            )
+            result = scv.audit_conductor(conductor, use_tracks_md=False, repo_root=root)
+            self.assertTrue(result.ok, result.findings)
+            payload = result.to_dict()
+            self.assertEqual(payload["authority"], scv.AUTHORITY_READONLY)
+            by_id = {t["track_id"]: t for t in payload["tracks"]}
+            self.assertEqual(
+                by_id["with_pub_20261226"]["publication_profile"],
+                {
+                    "profile": "continuous-publication-v1",
+                    "enabled": True,
+                    "receipt_path": "conductor/tracks/with_pub_20261226/receipt.json",
+                    "receipt_state": "validated",
+                    "release_authorized": False,
+                },
+            )
+            self.assertNotIn("publication_profile", by_id["without_pub_20261226"])
+
+            # Invalid configs and receipt invariants fail closed.
+            _write_track(
+                conductor,
+                "bad_extra_20261226",
+                {
+                    "track_id": "bad_extra_20261226",
+                    "status": "in_progress",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                    "publication_profile": {
+                        "profile": "continuous-publication-v1",
+                        "enabled": 1,
+                        "extra": True,
+                    },
+                },
+                heading="Bad extra and bool",
+                plan_text="- [ ] Step 1\n",
+            )
+            _write_track(
+                conductor,
+                "bad_prof_20261226",
+                {
+                    "track_id": "bad_prof_20261226",
+                    "status": "in_progress",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                    "publication_profile": {
+                        "profile": "..",
+                        "enabled": True,
+                        "receipt_path": "a\nb.json",
+                    },
+                },
+                heading="Bad profile and control char",
+                plan_text="- [ ] Step 1\n",
+            )
+            bad_rel = self._valid_publication_receipt()
+            bad_rel["release_authorized"] = True
+            _write_track(
+                conductor,
+                "bad_rel_20261226",
+                {
+                    "track_id": "bad_rel_20261226",
+                    "status": "in_progress",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                    "publication_profile": {
+                        "profile": "continuous-publication-v1",
+                        "enabled": True,
+                        "receipt_path": "conductor/tracks/bad_rel_20261226/receipt.json",
+                    },
+                },
+                heading="Bad release flag",
+                plan_text="- [ ] Step 1\n",
+                extra_files={"receipt.json": json.dumps(bad_rel) + "\n"},
+            )
+            bad_shadow = self._valid_publication_receipt()
+            bad_shadow["editorial_shadow"] = {"approval_granted": True}
+            _write_track(
+                conductor,
+                "bad_shadow_20261226",
+                {
+                    "track_id": "bad_shadow_20261226",
+                    "status": "in_progress",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                    "publication_profile": {
+                        "profile": "continuous-publication-v1",
+                        "enabled": True,
+                        "receipt_path": "conductor/tracks/bad_shadow_20261226/receipt.json",
+                    },
+                },
+                heading="Bad shadow",
+                plan_text="- [ ] Step 1\n",
+                extra_files={"receipt.json": json.dumps(bad_shadow) + "\n"},
+            )
+            bad_gate = self._valid_publication_receipt()
+            bad_gate["validation_checks"]["layout"] = "fail"
+            bad_gate["schema_version"] = True
+            bad_gate["scientific_acceptance_inferred"] = True
+            _write_track(
+                conductor,
+                "bad_gate_20261226",
+                {
+                    "track_id": "bad_gate_20261226",
+                    "status": "in_progress",
+                    "created_at": "2026-12-26",
+                    "updated_at": "2026-12-26",
+                    "publication_profile": {
+                        "profile": "continuous-publication-v1",
+                        "enabled": True,
+                        "receipt_path": "conductor/tracks/bad_gate_20261226/receipt.json",
+                    },
+                },
+                heading="Bad gate",
+                plan_text="- [ ] Step 1\n",
+                extra_files={"receipt.json": json.dumps(bad_gate) + "\n"},
+            )
+            with tempfile.TemporaryDirectory() as outside:
+                ext = Path(outside)
+                (ext / "receipt.json").write_text(json.dumps(valid_receipt) + "\n", encoding="utf-8")
+                (root / "symdir").symlink_to(ext, target_is_directory=True)
+                _write_track(
+                    conductor,
+                    "bad_sym_20261226",
+                    {
+                        "track_id": "bad_sym_20261226",
+                        "status": "in_progress",
+                        "created_at": "2026-12-26",
+                        "updated_at": "2026-12-26",
+                        "publication_profile": {
+                            "profile": "continuous-publication-v1",
+                            "enabled": True,
+                            "receipt_path": "symdir/receipt.json",
+                        },
+                    },
+                    heading="Bad symlink",
+                    plan_text="- [ ] Step 1\n",
+                )
+                bad_res = scv.audit_conductor(conductor, use_tracks_md=False, repo_root=root)
+                self.assertFalse(bad_res.ok)
+                self.assertTrue(any(f.track_id == "bad_sym_20261226" and f.code == "unsafe_path" for f in bad_res.findings))
+                self.assertTrue(any(f.track_id == "bad_prof_20261226" and f.code == "unsafe_path" for f in bad_res.findings))
+                self.assertTrue(any(f.track_id == "bad_prof_20261226" and f.code == "malformed_metadata" for f in bad_res.findings))
+                for tid in ("bad_extra_20261226", "bad_rel_20261226", "bad_shadow_20261226", "bad_gate_20261226"):
+                    self.assertTrue(
+                        any(f.track_id == tid and f.code == "malformed_metadata" for f in bad_res.findings),
+                        f"expected malformed_metadata for {tid}",
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()

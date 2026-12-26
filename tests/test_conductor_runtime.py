@@ -176,6 +176,108 @@ class ConductorRuntimeTests(unittest.TestCase):
         self.assertEqual(self.git(self.module, 'rev-parse', 'HEAD'), old)
         self.assertEqual(audit(self.root, 'example'), [])
 
+    @staticmethod
+    def _valid_publication_receipt():
+        return {
+            'schema_version': 1,
+            'receipt_id': 'pub-canary-01',
+            'state': 'validated',
+            'validation_checks': {
+                'citations': 'pass',
+                'numeric_parity': 'pass',
+                'figure_provenance': 'pass',
+                'layout': 'pass',
+                'accessibility': 'pass',
+                'audience_rights': 'pass',
+            },
+            'editorial_shadow': {'approval_granted': False},
+            'release_authorized': False,
+            'scientific_acceptance_inferred': False,
+        }
+
+    def test_optional_publication_profile_accepts_valid_receipt_v1(self):
+        track = self.root / 'conductor/tracks/example'
+        (track / 'receipt.json').write_text(json.dumps(self._valid_publication_receipt()) + '\n')
+        (track / 'metadata.json').write_text(json.dumps({
+            'track_id': 'example',
+            'status': 'in_progress',
+            'publication_profile': {
+                'profile': 'continuous-publication-v1',
+                'enabled': True,
+                'receipt_path': 'conductor/tracks/example/receipt.json',
+            },
+        }))
+        self.assertEqual(audit(self.root, 'example'), [])
+
+        # Null editorial_shadow is also accepted.
+        rec_null = self._valid_publication_receipt()
+        rec_null['editorial_shadow'] = None
+        (track / 'receipt.json').write_text(json.dumps(rec_null) + '\n')
+        self.assertEqual(audit(self.root, 'example'), [])
+
+    def test_optional_publication_profile_rejects_invalid_configs_and_receipts(self):
+        track = self.root / 'conductor/tracks/example'
+        meta_path = track / 'metadata.json'
+        rec_path = track / 'receipt.json'
+
+        def _set_cfg(cfg):
+            meta_path.write_text(json.dumps({
+                'track_id': 'example',
+                'status': 'in_progress',
+                'publication_profile': cfg,
+            }))
+
+        # Config errors: unknown key, non-bool enabled, invalid profile, traversal/control-char path.
+        for cfg, needle in (
+            ({'profile': 'continuous-publication-v1', 'enabled': True, 'extra': 1}, 'unsupported keys'),
+            ({'profile': 'continuous-publication-v1', 'enabled': 1}, 'boolean'),
+            ({'profile': '..', 'enabled': True}, 'identifier'),
+            ({'profile': 'continuous-publication-v1', 'enabled': True, 'receipt_path': '../outside.json'}, 'safe repository-relative'),
+            ({'profile': 'continuous-publication-v1', 'enabled': True, 'receipt_path': 'a\nb.json'}, 'safe repository-relative'),
+        ):
+            with self.subTest(cfg=cfg):
+                _set_cfg(cfg)
+                self.assertTrue(any(needle in e for e in audit(self.root, 'example')))
+
+        # Symlink receipt_path rejected.
+        with tempfile.TemporaryDirectory() as outside:
+            ext = Path(outside) / 'receipt.json'
+            ext.write_text(json.dumps(self._valid_publication_receipt()))
+            (track / 'sym.json').symlink_to(ext)
+            _set_cfg({
+                'profile': 'continuous-publication-v1',
+                'enabled': True,
+                'receipt_path': 'conductor/tracks/example/sym.json',
+            })
+            self.assertTrue(any('symlink' in e for e in audit(self.root, 'example')))
+            (track / 'sym.json').unlink()
+
+        # Receipt payload invariant failures.
+        _set_cfg({
+            'profile': 'continuous-publication-v1',
+            'enabled': True,
+            'receipt_path': 'conductor/tracks/example/receipt.json',
+        })
+        mutations = []
+        r = self._valid_publication_receipt(); r['schema_version'] = True; mutations.append((r, 'schema_version'))
+        r = self._valid_publication_receipt(); r['scientific_acceptance_inferred'] = True; mutations.append((r, 'scientific_acceptance_inferred'))
+        r = self._valid_publication_receipt(); r['release_authorized'] = True; mutations.append((r, 'release_authorized'))
+        r = self._valid_publication_receipt(); r['validation_checks']['citations'] = 'fail'; mutations.append((r, 'citations'))
+        r = self._valid_publication_receipt(); r['editorial_shadow'] = {'approval_granted': True}; mutations.append((r, 'approval_granted'))
+        for payload, needle in mutations:
+            with self.subTest(needle=needle):
+                rec_path.write_text(json.dumps(payload))
+                self.assertTrue(any(needle in e for e in audit(self.root, 'example')))
+
+        # Duplicate JSON keys and NaN rejected.
+        for raw, needle in (
+            ('{"schema_version":1,"schema_version":1}', 'duplicate JSON key'),
+            ('{"schema_version":NaN}', 'non-finite'),
+        ):
+            with self.subTest(raw=raw):
+                rec_path.write_text(raw)
+                self.assertTrue(any(needle in e for e in audit(self.root, 'example')))
+
 
 if __name__ == '__main__':
     unittest.main()
