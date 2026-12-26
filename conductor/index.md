@@ -1,5 +1,7 @@
 # Repository standards Conductor
 
+- [Continuous documentation and academic publishing](tracks/continuous_publication_20261226/index.md)
+
 - [Remaining-track implementation plan and Ponytail prompts (20 December 2026)](prompts/remaining-tracks-20261220/README.md)
 
 - [Current code-scanning remediation](code-scanning-remediation-20261216.md)
