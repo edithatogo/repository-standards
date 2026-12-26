@@ -178,6 +178,12 @@ Default-branch pushes, scheduled catch-up and manual reconciliation remain
 available. Renaming an upstream workflow requires a corresponding caller update;
 the renderer does not infer or continuously rewrite these subscriptions.
 
+The generated job disables cache access with `cache-mode: none`. When
+replacing a legacy caller, remove its direct `pull_request_target` event
+and wildcard subscription together. Confirm a successful default-branch
+run and a wakeup from a named workflow. A failed startup may produce zero
+jobs, so also check the Actions suite on the exact commit.
+
 The `workflow_run` trigger carries a narrow `dangerous-triggers` exception following a
 source-to-sink review. This is a deliberately retained event type, not a
 general declaration that the triggers are safe. Each caller has exactly one

@@ -695,3 +695,20 @@ Owner-directed extension: [document alignment maintenance](../../../docs/documen
 - [x] Compare the nine reference workflow blobs and retain local decisions. Rebind the three changed Typst workflows after matching their identities and eight native push jobs.
 - [x] Repeat the configured plan. Both previews remain read-only, with the separate scholarly governance hold intact. Record ten historical consumer pin decisions in the [public review](../../../docs/public-maintenance-sources.md).
 - [ ] Recheck the received revision and both live targets before considering any enrollment. The existing commissioning gates remain open.
+
+### 26 December — workflow startup evidence
+
+[A public receiving PR](https://github.com/edithatogo/oncoreg-nlp/pull/27)
+had three failed Actions suites with no jobs. The merge refresh now checks
+the bounded native suite list alongside required statuses on the same head.
+The observer renderer also disables job caching like the central caller.
+The local regressions cover the empty failed suite and omitted cache setting.
+Verify each receiving workflow on its default branch before claiming repair.
+These changes grant no new write permission or agent authority.
+
+Independent review identified the blocked enrollment path. A regression
+reached the mutation with incomplete checks before the fix. Apply the same
+evidence requirement before enrollment and after any transition to clean.
+The full local gate also exposed a timing assumption in the receipt test.
+Check real worker results against measured durations and test equal times
+using fixed inputs.

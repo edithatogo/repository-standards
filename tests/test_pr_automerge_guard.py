@@ -310,7 +310,11 @@ def passing_checks(pr):
     }}
     return {"node": {
         "id": pr["id"], "headRefOid": pr["headRefOid"],
-        "commits": {"nodes": [{"commit": {"oid": pr["headRefOid"], "statusCheckRollup": checks}}]},
+        "commits": {"nodes": [{"commit": {
+            "oid": pr["headRefOid"], "statusCheckRollup": checks,
+            "checkSuites": {"pageInfo": {"hasNextPage": False}, "totalCount": 1,
+                            "nodes": [{"status": "COMPLETED", "conclusion": "SUCCESS"}]},
+        }}]},
     }}
 
 
@@ -370,6 +374,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
                     return {"repository": make_repo_payload([pr])}
                 if query == guard.SINGLE_PR_QUERY:
                     return single(latest if enabled else pr)
+                if query == guard.REQUIRED_CHECKS_QUERY:
+                    return passing_checks(pr)
                 self.assertEqual(query, guard.ENABLE_AUTOMERGE_MUTATION)
                 enabled.append(variables)
                 raise guard.GuardAPIError("graphql_pr_in_clean_status")
@@ -390,8 +396,67 @@ class AutoMergeExecutionTests(unittest.TestCase):
                 self.assertIn(ref + "Name", query)
         for query in (estate.REFRESH, guard.REQUIRED_CHECKS_QUERY):
             self.assertIn("isRequired(pullRequestId:$id)", query)
+            self.assertIn("checkSuites(first:100, filterBy:{appId:15368})", query)
+            self.assertIn("nodes { status conclusion }", query)
+        self.assertNotIn("checkSuites(", estate.PUBLIC_PRS)
         for query in guard.ALLOWED_MUTATIONS:
             self.assertIn("expectedHeadOid: $expectedHeadOid", query)
+
+    def test_empty_startup_failure_never_disappears_behind_passing_contexts(self):
+        pr = make_pr(mergeStateStatus="CLEAN")
+        good = {"status": "COMPLETED", "conclusion": "SUCCESS"}
+        base = {"pageInfo": {"hasNextPage": False}, "totalCount": 1, "nodes": [good]}
+        for suites in [
+            None, {}, {**base, "totalCount": True}, {**base, "nodes": []},
+            {**base, "totalCount": 101, "nodes": [good] * 101},
+            {**base, "pageInfo": {"hasNextPage": True}}, {**base, "nodes": [None]},
+            {**base, "nodes": [{**good, "status": "QUEUED"}]},
+            {**base, "totalCount": 2,
+             "nodes": [good, {"status": "COMPLETED", "conclusion": "STARTUP_FAILURE"}]},
+            *({**base, "nodes": [{**good, "conclusion": code}]}
+              for code in ["CANCELLED", "FAILURE", "TIMED_OUT", "ACTION_REQUIRED", None, [], "FUTURE"]),
+        ]:
+            evidence = passing_checks(pr)["node"]
+            evidence["commits"]["nodes"][0]["commit"]["checkSuites"] = suites
+            with self.subTest(suites=suites):
+                self.assertFalse(guard.verified_required_checks(evidence, pr["id"], pr["headRefOid"]))
+
+    def test_native_suites_preserve_external_checks_and_permitted_optional_skips(self):
+        pr = make_pr(mergeStateStatus="CLEAN")
+        for outcomes in [[], ["SUCCESS"], ["SUCCESS", "NEUTRAL", "SKIPPED"]]:
+            evidence = passing_checks(pr)["node"]
+            evidence["commits"]["nodes"][0]["commit"]["checkSuites"] = {
+                "pageInfo": {"hasNextPage": False}, "totalCount": len(outcomes),
+                "nodes": [{"status": "COMPLETED", "conclusion": c} for c in outcomes],
+            }
+            with self.subTest(outcomes=outcomes):
+                self.assertTrue(guard.verified_required_checks(evidence, pr["id"], pr["headRefOid"]))
+
+    def test_blocked_enrollment_waits_for_bound_required_success_and_native_suites(self):
+        pr = make_pr(mergeStateStatus="BLOCKED")
+        failed_start = passing_checks(pr)
+        failed_start["node"]["commits"]["nodes"][0]["commit"]["checkSuites"]["nodes"][0][
+            "conclusion"
+        ] = "STARTUP_FAILURE"
+        pending = passing_checks(pr)
+        pending["node"]["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["state"] = "PENDING"
+        for evidence in ({}, passing_checks(dict(pr, id="other")),
+                         passing_checks(dict(pr, headRefOid="f" * 40)), failed_start, pending):
+            def respond(query, variables):
+                if query == guard.OPEN_PRS_QUERY:
+                    return {"repository": make_repo_payload([pr])}
+                if query == guard.SINGLE_PR_QUERY:
+                    return single(pr)
+                self.assertEqual(query, guard.REQUIRED_CHECKS_QUERY)
+                self.assertEqual(variables, {"id": pr["id"]})
+                return evidence
+
+            client = FakeGraphQLClient(respond, allow_mutations=True)
+            receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client)
+            self.assertEqual(receipt["summary"]["skipped"], 1)
+            self.assertEqual(receipt["summary"]["eligible"], 0)
+            self.assertIn("required_checks_unverified", receipt["decisions"][0]["reasons"])
+            self.assertFalse(any(q in guard.ALLOWED_MUTATIONS for q, _ in client.calls))
 
     def test_no_clean_merge_without_bound_required_success(self):
         pr = make_pr(mergeStateStatus="CLEAN")
@@ -486,6 +551,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
                 return {"repository": make_repo_payload(prs)}
             if query == guard.SINGLE_PR_QUERY:
                 return single(prs[0])
+            if query == guard.REQUIRED_CHECKS_QUERY:
+                return passing_checks(prs[0])
             if query == guard.ENABLE_AUTOMERGE_MUTATION:
                 mutated_ids.append(variables["pullRequestId"])
                 return {
@@ -527,7 +594,7 @@ class AutoMergeExecutionTests(unittest.TestCase):
             if query == guard.SINGLE_PR_QUERY:
                 return single(next(p for p in prs if p["number"] == variables["number"]))
             if query == guard.REQUIRED_CHECKS_QUERY:
-                return passing_checks(prs[0])
+                return passing_checks(next(p for p in prs if p["id"] == variables["id"]))
             if query == guard.MERGE_CLEAN_PR_MUTATION:
                 merge_calls.append(variables)
                 return {
@@ -631,6 +698,7 @@ class AutoMergeExecutionTests(unittest.TestCase):
             [
                 guard.OPEN_PRS_QUERY,
                 guard.SINGLE_PR_QUERY,
+                guard.REQUIRED_CHECKS_QUERY,
                 guard.ENABLE_AUTOMERGE_MUTATION,
                 guard.SINGLE_PR_QUERY,
                 guard.REQUIRED_CHECKS_QUERY,
@@ -685,6 +753,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
                         body = {"data": {"repository": make_repo_payload([pr])}}
                     elif payload["query"] == guard.SINGLE_PR_QUERY:
                         body = {"data": single(pr)}
+                    elif payload["query"] == guard.REQUIRED_CHECKS_QUERY:
+                        body = {"data": passing_checks(pr)}
                     elif payload["query"] == guard.ENABLE_AUTOMERGE_MUTATION:
                         body = {"data": None, "errors": gql_errors}
                     else:
@@ -698,7 +768,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
 
                 self.assertEqual(
                     seen_queries,
-                    [guard.OPEN_PRS_QUERY, guard.SINGLE_PR_QUERY, guard.ENABLE_AUTOMERGE_MUTATION],
+                    [guard.OPEN_PRS_QUERY, guard.SINGLE_PR_QUERY, guard.REQUIRED_CHECKS_QUERY,
+                     guard.ENABLE_AUTOMERGE_MUTATION],
                 )
                 self.assertEqual(receipt["summary"]["errors"], 1)
                 self.assertEqual(receipt["summary"]["merged_clean_pr"], 0)
@@ -813,6 +884,9 @@ class AutoMergeExecutionTests(unittest.TestCase):
                 return {"repository": make_repo_payload([make_pr(number=7, id="PR_7")])}
             if query == guard.SINGLE_PR_QUERY:
                 return single(make_pr(number=7, id="PR_7"))
+            if query == guard.REQUIRED_CHECKS_QUERY:
+                return passing_checks(make_pr(number=7, id="PR_7"))
+            self.assertEqual(query, guard.ENABLE_AUTOMERGE_MUTATION)
             return {
                 "enablePullRequestAutoMerge": {
                     "pullRequest": {

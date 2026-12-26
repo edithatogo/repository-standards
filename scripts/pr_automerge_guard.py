@@ -10,7 +10,8 @@ and, only when explicitly invoked with ``--apply``:
   ``CLEAN`` merge state (or when ``enablePullRequestAutoMerge`` returns
   GitHub's ``"Pull request is in clean status"`` error and a fresh read agrees).
 
-Both mutations require a fresh eligible snapshot with matching live branch tips.
+Both mutations require a fresh eligible snapshot with matching live branch tips,
+verified Actions suites and successful required checks.
 This is not an atomic base lease; strict native protections must remain in force.
 
 Never force-merges, never bypasses branch protection or required status checks,
@@ -152,8 +153,15 @@ mutation($pullRequestId: ID!, $expectedHeadOid: GitObjectID!) {
 }
 """.strip()
 
+# Only GitHub Actions (app 15368). Other apps can leave empty, queued suites
+# indefinitely. Their actual checks are still required to pass in the rollup.
 CHECK_FIELDS = """
-commits(last:1) { nodes { commit { oid statusCheckRollup {
+commits(last:1) { nodes { commit { oid
+checkSuites(first:100, filterBy:{appId:15368}) {
+  totalCount pageInfo { hasNextPage }
+  nodes { status conclusion }
+}
+statusCheckRollup {
   state
   contexts(first:100) {
     totalCount pageInfo { hasNextPage }
@@ -434,27 +442,45 @@ def live_branch_matches(pr: dict[str, Any], field: str) -> bool:
     )
 
 
+def _complete_check_page(page: Any) -> list[dict[str, Any]] | None:
+    """Reject incomplete or malformed evidence for either bounded connection."""
+    if not isinstance(page, dict) or not isinstance(page.get("pageInfo"), dict):
+        return None
+    nodes = page.get("nodes")
+    if (page["pageInfo"].get("hasNextPage") is not False or not isinstance(nodes, list)
+            or type(page.get("totalCount")) is not int or page["totalCount"] != len(nodes)
+            or len(nodes) > 100 or not all(isinstance(node, dict) for node in nodes)):
+        return None
+    return nodes
+
+
+def native_suites_pass(suites: Any) -> bool:
+    """A workflow startup failure can have no jobs and no rollup context."""
+    nodes = _complete_check_page(suites)
+    return nodes is not None and all(
+        suite.get("status") == "COMPLETED"
+        and suite.get("conclusion") in ("SUCCESS", "NEUTRAL", "SKIPPED")
+        for suite in nodes
+    )
+
+
 def required_checks_pass(rollup: Any) -> bool:
     """Require a complete green rollup and at least one actually passing required check."""
     if not isinstance(rollup, dict) or rollup.get("state") != "SUCCESS":
         return False
-    contexts = rollup.get("contexts")
-    if not isinstance(contexts, dict) or not isinstance(contexts.get("pageInfo"), dict):
-        return False
-    nodes = contexts.get("nodes")
-    if (contexts["pageInfo"].get("hasNextPage") is not False or not isinstance(nodes, list)
-            or type(contexts.get("totalCount")) is not int or contexts["totalCount"] != len(nodes)):
+    nodes = _complete_check_page(rollup.get("contexts"))
+    if nodes is None:
         return False
     required = False
     for check in nodes:
-        if not isinstance(check, dict) or type(check.get("isRequired")) is not bool:
+        if type(check.get("isRequired")) is not bool:
             return False
         required |= check["isRequired"]
         if check.get("__typename") == "StatusContext":
             if check.get("state") != "SUCCESS":
                 return False
         elif check.get("__typename") == "CheckRun" and check.get("status") == "COMPLETED":
-            allowed = {"SUCCESS"} if check["isRequired"] else {"SUCCESS", "NEUTRAL", "SKIPPED"}
+            allowed = ("SUCCESS",) if check["isRequired"] else ("SUCCESS", "NEUTRAL", "SKIPPED")
             if check.get("conclusion") not in allowed:
                 return False
         else:
@@ -469,7 +495,8 @@ def verified_required_checks(pr: Any, pr_id: str, head: str) -> bool:
     try:
         (node,) = pr["commits"]["nodes"]
         commit = node["commit"]
-        return commit["oid"] == head and required_checks_pass(commit["statusCheckRollup"])
+        return (commit["oid"] == head and native_suites_pass(commit["checkSuites"])
+                and required_checks_pass(commit["statusCheckRollup"]))
     except (KeyError, TypeError, ValueError):
         return False
 
@@ -703,9 +730,18 @@ def _fetch_repository_and_prs(
     return repo_data, all_nodes, incomplete_listing
 
 
+def _fresh_checks_pass(client: GitHubGraphQLClient, pr_id: str, expected_head_oid: str) -> bool:
+    if not isinstance(expected_head_oid, str) or not SHA_RE.fullmatch(expected_head_oid):
+        raise GuardAPIError("invalid_expected_head_oid")
+    checks = client.execute(REQUIRED_CHECKS_QUERY, {"id": pr_id})
+    return verified_required_checks(checks.get("node"), pr_id, expected_head_oid)
+
+
 def _enable_automerge(
     client: GitHubGraphQLClient, *, pr_id: str, pr_number: int, expected_head_oid: str
 ) -> bool:
+    if not _fresh_checks_pass(client, pr_id, expected_head_oid):
+        raise GuardAPIError("required_checks_unverified")
     data = client.execute(
         ENABLE_AUTOMERGE_MUTATION, {"pullRequestId": pr_id, "expectedHeadOid": expected_head_oid}
     )
@@ -729,10 +765,7 @@ def _merge_clean_pr(
     expected_head_oid: str,
 ) -> bool:
     """Execute a protected squash merge bound strictly to ``expectedHeadOid``."""
-    if not isinstance(expected_head_oid, str) or not SHA_RE.fullmatch(expected_head_oid):
-        raise GuardAPIError("invalid_expected_head_oid")
-    checks = client.execute(REQUIRED_CHECKS_QUERY, {"id": pr_id})
-    if not verified_required_checks(checks.get("node"), pr_id, expected_head_oid):
+    if not _fresh_checks_pass(client, pr_id, expected_head_oid):
         raise GuardAPIError("required_checks_unverified")
     data = client.execute(
         MERGE_CLEAN_PR_MUTATION,
@@ -815,6 +848,11 @@ def _apply_decision(
     except GuardAPIError as exc:
         if exc.code == "graphql_pr_in_clean_status":
             _run_protected_clean_merge()
+            return
+        if exc.code == "required_checks_unverified":
+            # A blocked PR may still be running checks. Wait for the next sweep.
+            decision.update(eligible=False, action="skip")
+            decision["reasons"].append(exc.code)
             return
         decision["action"] = "error"
         decision["reasons"].append(f"enable_automerge_{exc.code}")

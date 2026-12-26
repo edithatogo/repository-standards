@@ -251,13 +251,13 @@ class PolicyGateRunnerTests(unittest.TestCase):
             _create_fixture_repo(
                 root,
                 {
-                    "test_b_slower.py": (
-                        "import time, unittest\n"
+                    "test_b.py": (
+                        "import unittest\n"
                         "class B(unittest.TestCase):\n"
-                        "    def test_1(self): time.sleep(0.12)\n"
+                        "    def test_1(self): self.assertTrue(True)\n"
                         "    def test_2(self): self.assertTrue(True)\n"
                     ),
-                    "test_a_faster.py": (
+                    "test_a.py": (
                         "import unittest\n"
                         "class A(unittest.TestCase):\n"
                         "    def test_1(self): self.assertTrue(True)\n"
@@ -285,10 +285,29 @@ class PolicyGateRunnerTests(unittest.TestCase):
             }
             self.assertEqual(set(receipt.keys()), required_top)
             self.assertEqual(receipt["schema_version"], gate.SCHEMA_VERSION)
-            self.assertEqual([m["module"] for m in receipt["modules"]], ["test_a_faster.py", "test_b_slower.py"])
-            self.assertEqual(receipt["slowest_modules"][0]["module"], "test_b_slower.py")
+            self.assertEqual([m["module"] for m in receipt["modules"]], ["test_a.py", "test_b.py"])
+            self.assertCountEqual(
+                [(m["module"], m["duration_s"]) for m in receipt["slowest_modules"]],
+                [(m["module"], m["duration_s"]) for m in receipt["modules"]],
+            )
+            durations = [m["duration_s"] for m in receipt["slowest_modules"]]
+            self.assertEqual(durations, sorted(durations, reverse=True))
             self.assertEqual(receipt["test_summary"]["tests_run"], 3)
             self.assertGreaterEqual(receipt["total_duration_s"], 0.0)
+
+    def test_slowest_modules_use_duration_then_name_without_wall_clock_assumptions(self):
+        # A sleep in one parallel worker cannot control scheduling on a busy host.
+        modules = [
+            gate.ModuleResult(module=name, status="pass", returncode=0, tests_run=1,
+                              failures=0, errors=0, skipped=0, duration_s=duration)
+            for name, duration in [("test_c.py", 2.0), ("test_a.py", 1.0), ("test_b.py", 2.0)]
+        ]
+        receipt = gate.build_receipt(
+            mode="full", workers=2, python_executable=sys.executable, static_checks=[],
+            module_results=modules, test_wall_s=3.0, total_duration_s=3.0,
+        )
+        self.assertEqual([m["module"] for m in receipt["slowest_modules"]],
+                         ["test_b.py", "test_c.py", "test_a.py"])
 
     def test_fast_mode_and_modules_targeting(self):
         with tempfile.TemporaryDirectory(prefix="policy-gate-fast-") as tmp:

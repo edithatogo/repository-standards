@@ -179,7 +179,20 @@ tips must match on refresh. GitHub enforces protection and receives the
 expected head for the single squash mutation. Inspect an ambiguous result
 in GitHub before any new dispatch. Replays cannot apply.
 
-The producer has its own guard. Renovate remains the dependency writer.
+The pre-merge refresh also reads GitHub Actions suites on the same head.
+A workflow that fails to start can have zero jobs and no rollup entry.
+Both guards hold the merge if a suite is incomplete or its conclusion falls
+outside `SUCCESS`, `NEUTRAL` and `SKIPPED`. The required checks themselves
+must succeed. More than 100 suites or 100 contexts requires manual review.
+The suite filter selects GitHub Actions (app ID 15368) because other apps
+can leave empty suites queued indefinitely. Their actual checks still
+participate in the rollup. Discovery remains read-only and unchanged.
+
+The producer guard also requires that evidence before enabling GitHub
+auto-merge on a blocked PR. Pending checks defer enrollment to a later
+sweep. If GitHub reports a transition to clean, the guard refreshes the PR
+and checks again before a direct merge. Existing auto-merge requests remain
+subject to native branch protection. Renovate remains the dependency writer.
 Possible duplicate dependency PRs with matching file scope are advisory.
 This sweep never approves, closes, rebases or enables auto-merge on PRs.
 Leave `apply` false to inspect only. If observation needs to stop, disable

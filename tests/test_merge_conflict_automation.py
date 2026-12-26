@@ -31,9 +31,8 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(set(workflow['jobs']), {'reconcile'})
         job = workflow['jobs']['reconcile']
         expected = {'if', 'uses', 'with'}
-        if central:
-            expected.add('cache-mode')
-            self.assertEqual(job.get('cache-mode'), 'none')
+        expected.add('cache-mode')
+        self.assertEqual(job.get('cache-mode'), 'none')
         self.assertEqual(set(job), expected)
         self.assertEqual(set(job['with']), {'standards_revision'})
         if central:
@@ -136,6 +135,19 @@ class AutomationTests(unittest.TestCase):
         self.assertIn('push', workflow['on'])
         self.assertIn('schedule', workflow['on'])
         self.assertIn("!= 'Merge conflict reconciliation'", job['if'])
+
+    def test_rendered_observer_rejects_missing_or_permissive_cache_mode(self):
+        for mode in (None, 'read', 'write'):
+            with self.subTest(mode=mode):
+                content = render('a' * 40, 'main', ['Quality'])
+                workflow = yaml.load(content, Loader=yaml.BaseLoader)
+                job = workflow['jobs']['reconcile']
+                if mode is None:
+                    job.pop('cache-mode', None)
+                else:
+                    job['cache-mode'] = mode
+                with self.assertRaises(AssertionError):
+                    self.assert_observer_caller(workflow, workflow_names=['Quality'])
 
     def test_consumer_rejects_mutable_pin_and_yaml_branch_injection(self):
         for revision, branch in (('main', 'main'), ('a' * 40, "main']\npermissions: write-all")):

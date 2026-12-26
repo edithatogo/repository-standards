@@ -105,7 +105,9 @@ def check(pr_node=None, result="SUCCESS", required=True):
     contexts = connection(
         [{"__typename": "CheckRun", "isRequired": required, "status": "COMPLETED", "conclusion": result}]
     )
-    node["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["contexts"] = contexts
+    commit = node["commits"]["nodes"][0]["commit"]
+    commit["statusCheckRollup"]["contexts"] = contexts
+    commit["checkSuites"] = connection([{"status": "COMPLETED", "conclusion": "SUCCESS"}])
     return {"repository": metadata() | {"pullRequest": node}, "rateLimit": {"remaining": 700}}
 
 
@@ -277,6 +279,10 @@ class PublicSweep(unittest.TestCase):
                 self.assertFalse(self.mutations)
 
     def test_fresh_required_native_success_is_mandatory(self):
+        failed_start = check()
+        failed_start["repository"]["pullRequest"]["commits"]["nodes"][0]["commit"]["checkSuites"] = connection(
+            [{"status": "COMPLETED", "conclusion": "STARTUP_FAILURE"}]
+        )
         missing = check()
         missing["repository"]["pullRequest"]["commits"]["nodes"][0]["commit"]["statusCheckRollup"][
             "contexts"
@@ -288,6 +294,7 @@ class PublicSweep(unittest.TestCase):
             check(pr(headRefOid="f" * 40)),
             check(pr(isDraft=True)),
             missing,
+            failed_start,
         ]:
             self.assertNotEqual(self.run_sweep([page(pr()), evidence], env=self.target()), 0)
             self.assertFalse(self.mutations)
