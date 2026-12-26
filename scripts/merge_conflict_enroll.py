@@ -13,11 +13,7 @@ OBSERVER_NAMES = frozenset({'Merge conflict reconciliation', 'Estate merge confl
                             'Reusable merge conflict reconciliation'})
 
 
-def render(revision, default_branch, workflow_names):
-    require_sha(revision)
-    if (type(default_branch) is not str or not re.fullmatch(r'[A-Za-z0-9_./-]{1,200}', default_branch)
-            or any(part in ('', '.', '..') for part in default_branch.split('/'))):
-        raise ControllerError('invalid_default_branch')
+def require_workflow_names(workflow_names):
     if (type(workflow_names) not in (list, tuple) or not 1 <= len(workflow_names) <= 8
             or any(type(name) is not str or not 1 <= len(name) <= 100
                    or name != name.strip() or any(ord(char) < 32 for char in name)
@@ -25,6 +21,14 @@ def render(revision, default_branch, workflow_names):
                    or name in OBSERVER_NAMES for name in workflow_names)
             or len(set(workflow_names)) != len(workflow_names)):
         raise ControllerError('invalid_upstream_workflows')
+
+
+def render(revision, default_branch, workflow_names):
+    require_sha(revision)
+    if (type(default_branch) is not str or not re.fullmatch(r'[A-Za-z0-9_./-]{1,200}', default_branch)
+            or any(part in ('', '.', '..') for part in default_branch.split('/'))):
+        raise ControllerError('invalid_default_branch')
+    require_workflow_names(workflow_names)
     # The source pin is repeated deliberately: the reusable workflow and the
     # checked-out central implementation must be the same reviewed revision.
     return Template('''name: Merge conflict reconciliation

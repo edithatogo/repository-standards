@@ -492,7 +492,7 @@ def next_schedule_at(crons: list[str], after: datetime) -> datetime:
     raise EvidenceError('schedule_horizon_unresolved')
 
 
-def workflow_crons(raw: bytes) -> list[str]:
+def workflow_document(raw: bytes) -> dict[str, Any]:
     """Parse data only, rejecting aliases/tags/duplicate keys and bounded by size/depth."""
     try:
         import yaml
@@ -531,7 +531,13 @@ def workflow_crons(raw: bytes) -> list[str]:
         document = yaml.load(text, Loader=Loader)
     except (UnicodeError, yaml.YAMLError, RecursionError):
         raise EvidenceError('invalid_workflow_yaml') from None
-    triggers = document.get('on') if isinstance(document, dict) else None
+    if not isinstance(document, dict):
+        raise EvidenceError('invalid_workflow_triggers')
+    return document
+
+
+def workflow_crons(raw: bytes) -> list[str]:
+    triggers = workflow_document(raw).get('on')
     if isinstance(triggers, str) and triggers and triggers != 'schedule':
         return []
     if (isinstance(triggers, list) and triggers and all(isinstance(item, str) and item for item in triggers)

@@ -719,3 +719,20 @@ evidence requirement before enrollment and after any transition to clean.
 The full local gate also exposed a timing assumption in the receipt test.
 Check real worker results against measured durations and test equal times
 using fixed inputs.
+
+### Public PR workflow coverage
+
+The same integrator owns the observer renderer and its read-only verification.
+Several public installations watched a disabled workflow or one that only ran
+on a schedule. A successful manual observer run did not test that connection.
+Verify the active workflow list, default commit and named source files before
+proposing an edit and again after receipt. Reuse the F01 data-only workflow
+parser and tree witness. Keep unknown observations separate from missing PR
+coverage. The check must never start a workflow or change settings.
+
+The first live pass conservatively held four explicit branch lists. A local
+regression reproduced the multi-branch case and verified the correction
+against those public defaults. A positive result requires the target branch
+in the list and no exclusion or path filter. All 40 proposed subscriptions
+assessed in the initial pass had an active PR route. The proposals include
+local edits. They do not establish deployment or a successful hosted run.

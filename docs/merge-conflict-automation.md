@@ -211,6 +211,40 @@ credential capabilities.
 
 ## Enrollment and rollout
 
+Check a proposed subscription against the public default branch before
+rendering. Use the repository's numeric GitHub ID and the exact default
+commit from the inventory. This example checks a historical receiving commit.
+Substitute a fresh head if the default branch has moved.
+
+```sh
+.venv/bin/python scripts/merge_conflict_wakeups.py \
+  --repository edithatogo/glkvm-8021x --repository-id 1509334985 \
+  --head 7582cb71ac7df6df378f21f040d7ed89c59db3d6 \
+  --workflow-name 'Lint & Smoke Test'
+```
+
+Omit **all** `--workflow-name` flags to check the installed observer after
+receipt. The two modes have separate labels in the JSON result. Both use
+public GET requests and compare the repository identity, default commit and
+workflow registrations twice. Source files must match regular Git tree entries
+and their recorded blob IDs. No token or consumer checkout is required.
+
+* Exit 0 (`covered`) requires at least one unique active workflow with the
+  default `pull_request` events, unfiltered or explicitly including the
+  default branch without exclusions. The other subscriptions keep their
+  individual results.
+* Exit 1 (`gap`) means none of the named workflows established that route.
+  Check for disabled, missing, duplicate, scheduled-only or filtered entries.
+  Preserve intentional filters and keep disabled workflows disabled.
+* Exit 2 (`unknown`) holds the decision when the source or identity cannot
+  be verified, the inventory changes, or the caller uses an unsupported
+  configuration such as a wildcard or direct PR trigger.
+
+The check evaluates event declarations. It cannot establish that a job will
+run, that access is permitted, or that a conflicted PR will start normal CI.
+Verify each receiving revision, including a real workflow completion and a
+scheduled catch-up. Keep any permission, protection or runtime hold in force.
+
 Render the caller using the reviewed receiving revision:
 
 ```sh
