@@ -68,12 +68,14 @@ jobs:
           set -euo pipefail
           tools_dir="$RUNNER_TEMP/cpub-tools"
           mkdir -p "$tools_dir/bin"
-          curl --fail --location --silent --show-error --output "$tools_dir/typst.tar.xz" \
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 \
+            --output "$tools_dir/typst.tar.xz" \
             https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz
           echo "$TYPST_SHA256  $tools_dir/typst.tar.xz" | sha256sum --check -
           tar -xf "$tools_dir/typst.tar.xz" -C "$tools_dir"
           install -m 0755 "$tools_dir/typst-x86_64-unknown-linux-musl/typst" "$tools_dir/bin/typst"
-          curl --fail --location --silent --show-error --output "$tools_dir/bin/typstyle" \
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 \
+            --output "$tools_dir/bin/typstyle" \
             https://github.com/typstyle-rs/typstyle/releases/download/v0.15.4/typstyle-x86_64-unknown-linux-musl
           echo "$TYPSTYLE_SHA256  $tools_dir/bin/typstyle" | sha256sum --check -
           chmod 0755 "$tools_dir/bin/typstyle"
@@ -96,10 +98,17 @@ jobs:
           cmp "$out_dir/brief-1.pdf" "$out_dir/brief-2.pdf"
           test -s "$out_dir/brief-1.pdf"
           qpdf --check "$out_dir/brief-1.pdf"
-          pdf_text="$(pdftotext "$out_dir/brief-1.pdf" -)"
-          for token in sample_count 42 mean_score 0.75 fig-synthetic-01; do
-            grep -Fq "$token" <<<"$pdf_text"
-          done
+          pdftotext -enc UTF-8 "$out_dir/brief-1.pdf" "$out_dir/brief.txt"
+          python - "$out_dir/brief.txt" <<'PY'
+          from pathlib import Path
+          import sys
+
+          raw = Path(sys.argv[1]).read_text(encoding="utf-8")
+          normalized = raw.replace("\ufb01", "fi").replace("\ufb02", "fl")
+          for token in ("sample_count", "42", "mean_score", "0.75", "fig-synthetic-01"):
+              if token not in normalized:
+                  raise SystemExit(f"missing expected token in compiled PDF text: {token}")
+          PY
           sha256sum "$out_dir/brief-1.pdf" | awk '{print $1}' > "$out_dir/brief.sha256"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -234,7 +243,7 @@ jobs:
           print(json.dumps(evidence, indent=2, sort_keys=True))
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: success()
         with:
           name: continuous-publication-canary-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/cpub-canary/evidence.json

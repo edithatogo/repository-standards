@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import re
 import unittest
+from pathlib import Path
 
 import yaml
 
@@ -17,7 +17,7 @@ PINNED_USES_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]
 def _load_yaml(path: Path) -> dict:
     doc = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(doc, dict):
-        raise AssertionError(f"{path} did not parse as a mapping")
+        raise TypeError(f"{path} did not parse as a mapping")
     return doc
 
 
