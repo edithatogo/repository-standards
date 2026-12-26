@@ -448,6 +448,171 @@ class ContinuousPublicationFixtureAndShadowTests(unittest.TestCase):
         self.assertEqual(res_w["status"], "withheld")
         self.assertIn("unsupported_claim:proves", res_w["unsupported_claims_withheld"])
 
+    def test_source_edits_update_input_fingerprint_and_receipt_id(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            d_base = self._copy_fixtures(root / "base")
+            r_base = cp.qualify_inert_fixtures(d_base)
+
+            d_typ = self._copy_fixtures(root / "typ")
+            typ_path = d_typ / "typst-brief.typ"
+            typ_path.write_text(typ_path.read_text(encoding="utf-8") + "\nAdditional neutral note.\n", encoding="utf-8")
+            r_typ = cp.qualify_inert_fixtures(d_typ)
+            self.assertEqual(r_typ["state"], "validated")
+            self.assertNotEqual(r_base["input_fingerprint_sha256"], r_typ["input_fingerprint_sha256"])
+            self.assertNotEqual(r_base["receipt_id"], r_typ["receipt_id"])
+
+            d_astro = self._copy_fixtures(root / "astro")
+            astro_path = d_astro / "astro-page.md"
+            astro_path.write_text(astro_path.read_text(encoding="utf-8") + "\nAdditional neutral note.\n", encoding="utf-8")
+            r_astro = cp.qualify_inert_fixtures(d_astro)
+            self.assertEqual(r_astro["state"], "validated")
+            self.assertNotEqual(r_base["input_fingerprint_sha256"], r_astro["input_fingerprint_sha256"])
+            self.assertNotEqual(r_base["receipt_id"], r_astro["receipt_id"])
+
+    def test_html_comments_stripped_and_numeric_tokens_not_truncated(self) -> None:
+        # Unit checks on complete numeric tokens including thousands separators and scientific notation.
+        self.assertFalse(cp._rendered_body_contains_metric("sample_count 42,000", "sample_count", 42.0))
+        self.assertTrue(cp._rendered_body_contains_metric("sample_count 42,000", "sample_count", 42000.0))
+        self.assertTrue(cp._rendered_body_contains_metric("sample_count 1,000", "sample_count", 1000.0))
+        self.assertFalse(cp._rendered_body_contains_metric("sample_count 42,00", "sample_count", 42.0))
+        self.assertTrue(cp._rendered_body_contains_metric("mean_score 1e-5", "mean_score", 1e-5))
+        self.assertFalse(cp._rendered_body_contains_metric("mean_score 1e-5", "mean_score", 1.0))
+        self.assertFalse(cp._rendered_body_contains_metric("mean_score 1e999", "mean_score", 1.0))
+        self.assertTrue(cp._rendered_body_contains_metric("mean_score 0.75.", "mean_score", 0.75))
+        self.assertFalse(cp._rendered_body_contains_metric("mean_score 0.99.", "mean_score", 0.75))
+        self.assertFalse(cp._rendered_body_contains_metric("mean_score 0.75.2", "mean_score", 0.75))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            # Thousands separator mismatch (42,000 must not truncate to 42).
+            d_num = self._copy_fixtures(root / "num")
+            p_num = d_num / "astro-page.md"
+            p_num.write_text(p_num.read_text(encoding="utf-8").replace("sample_count 42", "sample_count 42,000"), encoding="utf-8")
+            r_num = cp.qualify_inert_fixtures(d_num)
+            self.assertEqual(r_num["state"], "failed")
+            self.assertEqual(r_num["validation_checks"]["numeric_parity"], "fail")
+
+            # Citation inside HTML comment cannot satisfy citations check.
+            d_cit = self._copy_fixtures(root / "cit")
+            p_cit = d_cit / "astro-page.md"
+            p_cit.write_text(p_cit.read_text(encoding="utf-8").replace("[@fictional2026b]", "<!-- [@fictional2026b] -->"), encoding="utf-8")
+            r_cit = cp.qualify_inert_fixtures(d_cit)
+            self.assertEqual(r_cit["validation_checks"]["citations"], "fail")
+
+            # H1 heading inside HTML comment cannot satisfy heading hierarchy.
+            d_hd = self._copy_fixtures(root / "hd")
+            p_hd = d_hd / "astro-page.md"
+            p_hd.write_text(
+                p_hd.read_text(encoding="utf-8").replace("# Fictional Publication Page", "<!-- # Fictional Publication Page -->"),
+                encoding="utf-8",
+            )
+            r_hd = cp.qualify_inert_fixtures(d_hd)
+            self.assertEqual(r_hd["validation_checks"]["layout"], "fail")
+
+            # Image inside HTML comment cannot satisfy accessibility.
+            d_img = self._copy_fixtures(root / "img")
+            p_img = d_img / "astro-page.md"
+            img_line = "![Bar summary of synthetic sample_count 42 and mean_score 0.75](figures/fig1.meta.json)"
+            p_img.write_text(p_img.read_text(encoding="utf-8").replace(img_line, f"<!-- {img_line} -->"), encoding="utf-8")
+            r_img = cp.qualify_inert_fixtures(d_img)
+            self.assertEqual(r_img["validation_checks"]["accessibility"], "fail")
+
+            # Figure token inside HTML comment cannot satisfy figure provenance.
+            d_fig = self._copy_fixtures(root / "fig")
+            p_fig = d_fig / "astro-page.md"
+            p_fig.write_text(p_fig.read_text(encoding="utf-8").replace("fig-synthetic-01", "<!-- fig-synthetic-01 -->"), encoding="utf-8")
+            r_fig = cp.qualify_inert_fixtures(d_fig)
+            self.assertEqual(r_fig["validation_checks"]["figure_provenance"], "fail")
+
+            # Unsafe link inside HTML comment is ignored (while metric comments still parse).
+            d_lnk = self._copy_fixtures(root / "lnk")
+            p_lnk = d_lnk / "astro-page.md"
+            p_lnk.write_text(p_lnk.read_text(encoding="utf-8") + "\n<!-- [bad](../../etc/passwd) -->\n", encoding="utf-8")
+            r_lnk = cp.qualify_inert_fixtures(d_lnk)
+            self.assertEqual(r_lnk["state"], "validated")
+            self.assertEqual(r_lnk["validation_checks"]["layout"], "pass")
+
+    def test_shadow_editorial_detects_reassigned_metric_pairs(self) -> None:
+        cases = [
+            (
+                "sample_count is 42 and mean_score is 0.75.",
+                "mean_score is 42 and sample_count is 0.75.",
+            ),
+            (
+                "alpha = 10 and beta = 20.",
+                "beta = 10 and alpha = 20.",
+            ),
+            (
+                "alpha: 10 and beta: 20.",
+                "beta: 10 and alpha: 20.",
+            ),
+            (
+                "alpha was 10 and beta was 20.",
+                "beta was 10 and alpha was 20.",
+            ),
+            (
+                "alpha 10 and beta 20.",
+                "beta 10 and alpha 20.",
+            ),
+            (
+                "sample_count is 1,000 and p_value is 1e-5.",
+                "p_value is 1,000 and sample_count is 1e-5.",
+            ),
+            (
+                "sample_count is 42 and mean_score is 0.75.",
+                "mean_score is 42 and 0.75 items were observed.",
+            ),
+            (
+                "alpha 1, beta 2, alpha 1.",
+                "alpha 1, alpha 2, beta 1.",
+            ),
+        ]
+        for base_text, draft_text in cases:
+            with self.subTest(base_text=base_text, draft_text=draft_text):
+                res = cp.compare_editorial_shadow(
+                    {"text": base_text, "citations": []},
+                    {"text": draft_text, "citations": [], "evidence_refs": ["src-metrics"]},
+                )
+                self.assertEqual(res["status"], "rejected")
+                self.assertTrue(res["numeric_drift_detected"])
+
+        ok_res = cp.compare_editorial_shadow(
+            {"text": "sample_count = 42 and mean_score = 0.75.", "citations": []},
+            {"text": "sample_count is 42 and mean_score is 0.75.", "citations": [], "evidence_refs": ["src-metrics"]},
+        )
+        self.assertEqual(ok_res["status"], "advisory_ok")
+        self.assertFalse(ok_res["numeric_drift_detected"])
+
+    def test_strip_typst_comments_preserves_urls_and_delimiters_in_strings(self) -> None:
+        sample = (
+            'caption: "See https://example.com and /* literal */", '
+            'note: "Escaped \\"https://escaped.example\\" \\\\" // trailing comment\n'
+            '/* outer /* nested */ comment */ alt: "Chart"\n'
+        )
+        cleaned = cp._strip_typst_comments(sample)
+        self.assertIn('"See https://example.com and /* literal */"', cleaned)
+        self.assertIn('"Escaped \\"https://escaped.example\\" \\\\"', cleaned)
+        self.assertNotIn("trailing comment", cleaned)
+        self.assertNotIn("outer", cleaned)
+        self.assertNotIn("nested", cleaned)
+        self.assertIn('alt: "Chart"', cleaned)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = self._copy_fixtures(Path(tmp) / "url")
+            p = d / "typst-brief.typ"
+            orig = p.read_text(encoding="utf-8")
+            updated = orig.replace(
+                '  caption: [Synthetic aggregate summary table.],\n  alt: "Two-row summary table showing sample_count 42 and mean_score 0.75 from synthetic fixture data.",',
+                '  caption: "See https://example.com", alt: "Two-row summary table showing sample_count 42 and mean_score 0.75 from synthetic fixture data.",',
+            )
+            self.assertNotEqual(orig, updated)
+            p.write_text(updated, encoding="utf-8")
+            receipt = cp.qualify_inert_fixtures(d)
+            self.assertEqual(receipt["state"], "validated")
+            self.assertEqual(receipt["validation_checks"]["accessibility"], "pass")
+
 
 class ContinuousPublicationReconcilerAndEstateTests(unittest.TestCase):
     def test_reconcile_dedup_lock_retry_terminal_failure_and_strict_prior(self) -> None:
@@ -567,6 +732,128 @@ class ContinuousPublicationReconcilerAndEstateTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         payload = json.loads(proc.stdout)
         self.assertEqual(payload["state"], "validated")
+
+    def test_reconcile_blocks_tampered_exhaustion_validates_state_and_caps_seen_events(self) -> None:
+        fp = "c" * 64
+        rev = "2" * 40
+        base_ev = {
+            "scope": "repo-docs",
+            "event_id": "ev-tamper-1",
+            "input_fingerprint_sha256": fp,
+            "writer_id": "writer-a",
+            "outcome": "transient_failure",
+            "revision_sha": rev,
+            "timestamp": "2026-12-26T02:00:00Z",
+        }
+
+        # Key in closed_failed_keys must never schedule retries even if attempts_by_key was tampered to 0.
+        tampered_closed = {
+            "scope": "repo-docs",
+            "active_writer": None,
+            "seen_event_ids": ["ev-old"],
+            "attempts_by_key": {fp: 0},
+            "failed_receipts": [],
+            "closed_failed_keys": [fp],
+            "last_verified_revision": rev,
+            "last_verified_fingerprint": "d" * 64,
+            "current_state": "failed",
+            "serving_stale_last_verified": True,
+        }
+        res_closed = cp.reconcile_publication_state(base_ev, tampered_closed, max_retries=3)
+        self.assertEqual(res_closed["action"], "rejected_after_terminal_failure")
+        self.assertFalse(res_closed["retry_allowed"])
+        self.assertEqual(res_closed["attempts_by_key"][fp], 0)
+        self.assertEqual(res_closed["failed_receipts"], [])
+
+        # prev_attempts >= max_retries must never schedule retries even if closed_failed_keys was wiped.
+        tampered_attempts = {
+            "scope": "repo-docs",
+            "active_writer": None,
+            "seen_event_ids": ["ev-old"],
+            "attempts_by_key": {fp: 2},
+            "failed_receipts": [],
+            "closed_failed_keys": [],
+            "last_verified_revision": rev,
+            "last_verified_fingerprint": "d" * 64,
+            "current_state": "failed",
+            "serving_stale_last_verified": True,
+        }
+        res_exhausted = cp.reconcile_publication_state(base_ev, tampered_attempts, max_retries=2)
+        self.assertEqual(res_exhausted["action"], "failed_retry_exhausted")
+        self.assertFalse(res_exhausted["retry_allowed"])
+        self.assertIn(fp, res_exhausted["closed_failed_keys"])
+        self.assertEqual(res_exhausted["attempts_by_key"][fp], 2)
+        self.assertEqual(res_exhausted["failed_receipts"], [])
+
+        # Invalid current_state rejected against LIFECYCLE_STATES.
+        for bad_state in ("bogus_state", 123, None):
+            bad_prior = dict(tampered_closed, current_state=bad_state)
+            with self.assertRaisesRegex(cp.PublicationError, "current_state invalid"):
+                cp.reconcile_publication_state(base_ev, bad_prior)
+
+        # seen_event_ids above MAX_SEEN_EVENTS rejected; at cap, dedup works but new events fail closed.
+        over_cap = dict(tampered_attempts, attempts_by_key={}, seen_event_ids=[f"e-{i}" for i in range(cp.MAX_SEEN_EVENTS + 1)])
+        with self.assertRaisesRegex(cp.PublicationError, "seen_event_ids exceeds bound"):
+            cp.reconcile_publication_state(base_ev, over_cap)
+
+        at_cap = dict(tampered_attempts, attempts_by_key={}, seen_event_ids=[f"e-{i}" for i in range(cp.MAX_SEEN_EVENTS)])
+        dup_at_cap = cp.reconcile_publication_state(dict(base_ev, event_id="e-0"), at_cap)
+        self.assertEqual(dup_at_cap["action"], "deduplicated_noop")
+        with self.assertRaisesRegex(cp.PublicationError, "seen_event_ids ceiling reached"):
+            cp.reconcile_publication_state(dict(base_ev, event_id="e-new"), at_cap)
+
+    def test_cli_classify_estate_rejects_output_matching_input(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inv = root / "inv.jsonl"
+            original = '{"name":"demo-docs","visibility":"public","topics":["docs"]}\n'
+            inv.write_text(original, encoding="utf-8")
+
+            # Identical path.
+            proc_same = subprocess.run(
+                [sys.executable, str(SCRIPTS / "continuous_publication.py"), "classify-estate", str(inv), "--output", str(inv)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_same.returncode, 2)
+            self.assertEqual(inv.read_text(encoding="utf-8"), original)
+
+            # Symlink pointing to input inventory.
+            sym = root / "inv-link.jsonl"
+            os.symlink(inv, sym)
+            proc_sym = subprocess.run(
+                [sys.executable, str(SCRIPTS / "continuous_publication.py"), "classify-estate", str(inv), "--output", str(sym)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_sym.returncode, 2)
+            self.assertEqual(inv.read_text(encoding="utf-8"), original)
+
+            # Hard link pointing to input inventory.
+            hard = root / "inv-hard.jsonl"
+            os.link(inv, hard)
+            proc_hard = subprocess.run(
+                [sys.executable, str(SCRIPTS / "continuous_publication.py"), "classify-estate", str(inv), "--output", str(hard)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_hard.returncode, 2)
+            self.assertEqual(inv.read_text(encoding="utf-8"), original)
+
+            # Distinct output path still succeeds.
+            out = root / "report.json"
+            proc_ok = subprocess.run(
+                [sys.executable, str(SCRIPTS / "continuous_publication.py"), "classify-estate", str(inv), "--output", str(out)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stderr)
+            report = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(report["counts"]["software_docs"], 1)
 
 
 if __name__ == "__main__":

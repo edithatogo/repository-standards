@@ -369,7 +369,9 @@ class PE02HelpersTests(unittest.TestCase):
                 self.assertTrue(parsed['block_grouped'])
                 self.assertEqual(parsed['total_runs'], 2)
                 self.assertEqual(parsed['total_iterations'], 6)
-                self.assertTrue(parsed['instrumentation_clean'])
+                self.assertNotIn('instrumentation_clean', parsed)
+                self.assertEqual(parsed['instrumentation'], 'none_declared')
+                self.assertTrue(parsed['metadata_markers_clean'])
                 self.assertFalse(parsed['provenance_verified'])
                 self.assertFalse(parsed['independent_blocks_verified'])
                 self.assertFalse(parsed['acceptance_authorized'])
@@ -377,7 +379,7 @@ class PE02HelpersTests(unittest.TestCase):
                 self.assertEqual(bench['warmup_count'], 2)
                 self.assertEqual(bench['iteration_count'], 6)
                 self.assertEqual(bench['values_ns'], [2_000_000, 2_100_000, 1_900_000, 2_200_000, 2_000_000, 2_050_000])
-                self.assertEqual(bench['median_ns'], 2_050_000)
+                self.assertEqual(bench['median_ns'], 2_025_000)
 
     def test_parse_pyperf_supports_units_default_second_and_sha256_revision(self):
         rev64 = 'd' * 64
@@ -416,16 +418,87 @@ class PE02HelpersTests(unittest.TestCase):
         )
         self.assertEqual(parsed['benchmarks'][0]['unit'], 'second')
 
+    def test_parse_pyperf_single_benchmark_name_fallback_and_calibration_and_median(self):
+        suite_named = self._pyperf_payload(
+            top_meta={
+                'workload_sha256': self.WORKLOAD,
+                'source_revision': self.REVISION,
+                'name': 'coverage_report',
+            },
+            bench_meta={'unit': 'ns'},
+            runs=[
+                {'warmups': [[1, 100], [2, 95]]},
+                {'values': [1, 2], 'warmups': [[1, 90]]},
+            ],
+        )
+        parsed = measurement.parse_pyperf_benchmark(
+            suite_named,
+            expected_workload_sha256=self.WORKLOAD,
+            expected_source_revision=self.REVISION,
+        )
+        self.assertEqual(parsed['total_runs'], 1)
+        self.assertEqual(parsed['total_iterations'], 2)
+        bench = parsed['benchmarks'][0]
+        self.assertEqual(bench['name'], 'coverage_report')
+        self.assertEqual(bench['warmup_count'], 3)
+        self.assertEqual(bench['median_ns'], 1.5)
+
+        entry_named = self._pyperf_payload(
+            bench_meta={'unit': 'ns'},
+            runs=[{'values': [10, 20, 30, 40]}],
+        )
+        entry_named['benchmarks'][0]['name'] = 'py_spy_parser'
+        parsed_entry = measurement.parse_pyperf_benchmark(
+            entry_named,
+            expected_workload_sha256=self.WORKLOAD,
+            expected_source_revision=self.REVISION,
+        )
+        self.assertEqual(parsed_entry['benchmarks'][0]['name'], 'py_spy_parser')
+        self.assertEqual(parsed_entry['benchmarks'][0]['median_ns'], 25)
+
+        multi_missing_name = copy.deepcopy(suite_named)
+        multi_missing_name['benchmarks'].append(copy.deepcopy(suite_named['benchmarks'][0]))
+        with self.assertRaisesRegex(ValueError, 'invalid_or_duplicate_pyperf_benchmark'):
+            measurement.parse_pyperf_benchmark(
+                multi_missing_name,
+                expected_workload_sha256=self.WORKLOAD,
+                expected_source_revision=self.REVISION,
+            )
+
+        for empty_runs in (
+            [{'warmups': [[1, 0.01]]}],
+            [{'warmups': [[1, 0.01]]}, {'warmups': [[2, 0.009]]}],
+            [{}],
+            [{'warmups': [[1, 0.01]]}, {'values': []}],
+        ):
+            with self.subTest(empty_runs=empty_runs), self.assertRaisesRegex(
+                ValueError, 'empty_or_zero_iteration_benchmark'
+            ):
+                measurement.parse_pyperf_benchmark(
+                    self._pyperf_payload(runs=empty_runs),
+                    expected_workload_sha256=self.WORKLOAD,
+                    expected_source_revision=self.REVISION,
+                )
+
+        with self.assertRaisesRegex(ValueError, 'invalid_pyperf_warmups'):
+            measurement.parse_pyperf_benchmark(
+                self._pyperf_payload(runs=[{'warmups': [[0, 0.01]]}, {'values': [0.001]}]),
+                expected_workload_sha256=self.WORKLOAD,
+                expected_source_revision=self.REVISION,
+            )
+
     def test_parse_pyperf_rejects_malformed_empty_nonfinite_bool_and_negative(self):
         bad_payloads = [
             '',
             b'',
             b'\xff\xfe',
+            '\ud800',
             '{not json',
             '[]',
             '{"metadata": {}, "metadata": {}, "benchmarks": []}',
             '{"metadata": {}, "benchmarks": [{"metadata": {"name": "a"}, "runs": [{"values": [NaN]}]}]}',
             '{"metadata": {}, "benchmarks": [{"metadata": {"name": "a"}, "runs": [{"values": [Infinity]}]}]}',
+            '{"metadata": {}, "benchmarks": [{"metadata": {"name": "a"}, "runs": [{"values": [1e500]}]}]}',
             '[' * 2000 + ']' * 2000,
             None,
             123,
@@ -437,6 +510,11 @@ class PE02HelpersTests(unittest.TestCase):
             self._pyperf_payload(runs=[{'values': [float('nan')]}]),
             self._pyperf_payload(runs=[{'values': [float('inf')]}]),
             self._pyperf_payload(runs=[{'values': [float('-inf')]}]),
+            self._pyperf_payload(runs=[{'values': [10**5000]}]),
+            self._pyperf_payload(runs=[{'values': [0.001], 'warmups': [[1, 10**5000]]}]),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'huge': 10**5000}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'loops': 0}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'inner_loops': True}),
             self._pyperf_payload(runs=[{'values': [-0.001]}]),
             self._pyperf_payload(runs=[{'values': [0.0]}]),
             self._pyperf_payload(runs=[{'values': [1e-12]}]),
@@ -444,6 +522,8 @@ class PE02HelpersTests(unittest.TestCase):
             self._pyperf_payload(runs=[{'values': ['0.001']}]),
             self._pyperf_payload(runs=[{'values': [0.001], 'loops': 0}]),
             self._pyperf_payload(runs=[{'values': [0.001], 'loops': True}]),
+            self._pyperf_payload(runs=[{'values': [0.001], 'inner_loops': 0}]),
+            self._pyperf_payload(runs=[{'values': [0.001], 'inner_loops': False}]),
             self._pyperf_payload(runs=[{'values': [0.001], 'warmups': [[0, 0.001]]}]),
             self._pyperf_payload(runs=[{'values': [0.001], 'warmups': [[1, -0.001]]}]),
             self._pyperf_payload(runs=[{'values': [0.001], 'warmups': [[True, 0.001]]}]),
@@ -455,13 +535,20 @@ class PE02HelpersTests(unittest.TestCase):
         dup = self._pyperf_payload()
         dup['benchmarks'].append(copy.deepcopy(dup['benchmarks'][0]))
         bad_payloads.append(dup)
-        for bad in bad_payloads:
-            with self.subTest(bad=repr(bad)[:80]), self.assertRaises(ValueError):
+        for index, bad in enumerate(bad_payloads):
+            with self.subTest(case=index), self.assertRaises(ValueError):
                 measurement.parse_pyperf_benchmark(
                     bad,
                     expected_workload_sha256=self.WORKLOAD,
                     expected_source_revision=self.REVISION,
                 )
+
+        with self.assertRaisesRegex(ValueError, 'nonfinite_json_constant'):
+            measurement.parse_pyperf_benchmark(
+                '{"metadata": {}, "benchmarks": [{"metadata": {"name": "a"}, "runs": [{"values": [1e500]}]}]}',
+                expected_workload_sha256=self.WORKLOAD,
+                expected_source_revision=self.REVISION,
+            )
 
     def test_parse_pyperf_rejects_profiling_contamination_markers(self):
         contaminated = [
@@ -470,10 +557,27 @@ class PE02HelpersTests(unittest.TestCase):
             self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'coverage': '7.6'}),
             self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'scalene': True}),
             self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'cprofile': 'on'}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'py_spy': True}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'py-spy': '1'}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'memray': True}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'tracemalloc': 1}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'yappi': True}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'pyinstrument': True}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'viztracer': True}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'sys_monitoring': True}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'PYTHONPROFILEIMPORTTIME': '1'}),
             self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'args': ['-m', 'cProfile', 'bench.py']}),
+            self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': self.REVISION, 'env': {'PYTHONPROFILEIMPORTTIME': '1'}}),
             self._pyperf_payload(bench_meta={'name': 'x', 'description': 'captured under scalene'}),
             self._pyperf_payload(runs=[{'values': [0.001], 'metadata': {'note': 'with tracing enabled'}}]),
+            self._pyperf_payload(runs=[{'values': [0.001], 'profiler': 'memray'}]),
         ]
+        top_level_dirty = self._pyperf_payload()
+        top_level_dirty['viztracer'] = True
+        contaminated.append(top_level_dirty)
+        entry_dirty = self._pyperf_payload()
+        entry_dirty['benchmarks'][0]['tracemalloc'] = True
+        contaminated.append(entry_dirty)
         for payload in contaminated:
             with self.subTest(payload=payload), self.assertRaisesRegex(ValueError, 'profiling_contamination_detected'):
                 measurement.parse_pyperf_benchmark(
@@ -483,6 +587,24 @@ class PE02HelpersTests(unittest.TestCase):
                 )
 
     def test_parse_pyperf_rejects_missing_or_mismatched_bindings(self):
+        matching_run_meta = self._pyperf_payload(
+            runs=[{
+                'values': [0.001],
+                'metadata': {
+                    'workload_sha256': self.WORKLOAD,
+                    'source_revision': self.REVISION,
+                },
+            }]
+        )
+        self.assertEqual(
+            measurement.parse_pyperf_benchmark(
+                matching_run_meta,
+                expected_workload_sha256=self.WORKLOAD,
+                expected_source_revision=self.REVISION,
+            )['total_iterations'],
+            1,
+        )
+
         cases = [
             self._pyperf_payload(top_meta={'source_revision': self.REVISION}),
             self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD}),
@@ -490,6 +612,9 @@ class PE02HelpersTests(unittest.TestCase):
             self._pyperf_payload(top_meta={'workload_sha256': self.WORKLOAD, 'source_revision': 'e' * 40}),
             self._pyperf_payload(bench_meta={'name': 'x', 'workload_sha256': digest(b'conflict')}),
             self._pyperf_payload(bench_meta={'name': 'x', 'source_revision': 'f' * 40}),
+            self._pyperf_payload(runs=[{'values': [0.001], 'metadata': {'workload_sha256': digest(b'run-conflict')}}]),
+            self._pyperf_payload(runs=[{'values': [0.001], 'metadata': {'source_revision': 'f' * 40}}]),
+            self._pyperf_payload(runs=[{'warmups': [[1, 0.01]], 'metadata': {'source_revision': 'f' * 40}}, {'values': [0.001]}]),
         ]
         for payload in cases:
             with self.subTest(payload=payload), self.assertRaisesRegex(ValueError, 'pyperf_binding_mismatch'):
@@ -506,6 +631,9 @@ class PE02HelpersTests(unittest.TestCase):
             )
 
     def test_validate_stage_coverage_positive_and_negative_cases(self):
+        class SubStr(str):
+            pass
+
         res = measurement.validate_stage_coverage(
             measurement.DEFAULT_REQUIRED_STAGES, self._valid_stages()
         )
@@ -532,6 +660,8 @@ class PE02HelpersTests(unittest.TestCase):
             (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': True}, 'invalid_stage_duration'),
             (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': float('nan')}, 'invalid_stage_duration'),
             (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': float('inf')}, 'invalid_stage_duration'),
+            (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': 10**5000}, 'invalid_stage_duration'),
+            (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': {'duration_ms': 10**5000}}, 'invalid_stage_duration'),
             (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': {'duration_ms': 1, 'duration_ns': 2}}, 'invalid_stage_duration'),
             (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': {'duration_ms': 1, 'empty_success': True}}, 'empty_success_stage'),
             (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': {'duration_ms': 1, 'zero_work': True}}, 'zero_work_stage'),
@@ -539,6 +669,7 @@ class PE02HelpersTests(unittest.TestCase):
             (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': {'duration_ms': 1, 'rows_processed': True}}, 'zero_work_stage'),
             (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': {'duration_ms': 1, 'skipped': True}}, 'skipped_stage'),
             (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': {'duration_ms': 1, 'status': 'skipped'}}, 'incomplete_stage_status'),
+            (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': {'duration_ms': 1, 'status': SubStr('completed')}}, 'incomplete_stage_status'),
             (measurement.DEFAULT_REQUIRED_STAGES, {**self._valid_stages(), 'setup': {'duration_seconds': 1e9}}, 'invalid_stage_duration'),
             (measurement.DEFAULT_REQUIRED_STAGES, ['not-a-mapping'], 'invalid_observed_stages'),
         ]
