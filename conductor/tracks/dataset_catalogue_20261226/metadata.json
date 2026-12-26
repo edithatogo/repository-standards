@@ -1,0 +1,16 @@
+{
+  "track_id": "dataset_catalogue_20261226",
+  "type": "feature",
+  "status": "in_progress",
+  "created_at": "2026-12-26",
+  "updated_at": "2026-12-26",
+  "description": "Reconcile dataset discovery and qualify pinned public tables with Unity Catalog",
+  "related_tracks": [
+    "continuous_publication_20261226",
+    "frontier_01_evidence_inventory_20261113",
+    "frontier_04_verification_harness_20261113"
+  ],
+  "source_qualified": true,
+  "received_on_main": false,
+  "estate_rollout_verified": false
+}

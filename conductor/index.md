@@ -1,5 +1,7 @@
 # Repository standards Conductor
 
+- [Dataset catalogue and Unity Catalog pilot](tracks/dataset_catalogue_20261226/index.md)
+
 - [Continuous documentation and academic publishing](tracks/continuous_publication_20261226/index.md)
 
 - [Remaining-track implementation plan and Ponytail prompts (20 December 2026)](prompts/remaining-tracks-20261220/README.md)

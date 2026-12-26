@@ -1,0 +1,578 @@
+[
+  {
+    "repo_id": "edithatogo/global-medicines-atlas-catalogue",
+    "revision": "b0ee765f5134a19044dbb8167f08f34aa53db42d",
+    "project": "edithatogo/global-medicines-atlas",
+    "catalog": "medicines",
+    "schema": "global_atlas_bronze",
+    "configurations": [
+      {
+        "name": "source_inventory",
+        "rows": 172,
+        "files": [
+          {
+            "path": "inventory/source-inventory.parquet",
+            "sha256": "61af7a75818eb4dd9ef94804956c88a18d1d65d8832a9999690f0c5c15fb8325"
+          }
+        ]
+      }
+    ],
+    "registry_binding": "c772aac3c7c60af7ec09a89ae77578cd7c1f569301045fe694cf534bbf4bd89c"
+  },
+  {
+    "repo_id": "edithatogo/nz-health-appropriations",
+    "revision": "3abd3e1715c65f338d8ce01826089a86d3c1735e",
+    "project": "edithatogo/archive-govt-nz",
+    "catalog": "health_economics",
+    "schema": "nz_appropriations",
+    "configurations": [
+      {
+        "name": "health_spending_gdp_share",
+        "rows": 24,
+        "files": [
+          {
+            "path": "data/gold/health_spending_gdp_share.parquet",
+            "sha256": "c082e86b69e2beeacf04aef7459e6d1c93de704f9b2a5fa86414edf927551463"
+          }
+        ]
+      },
+      {
+        "name": "historical_nominal",
+        "rows": 24,
+        "files": [
+          {
+            "path": "data/gold/historical_nominal.parquet",
+            "sha256": "2e41c623d72acd2420488c4febc410681c1a3bf50a75ee46bd15995c9544ae46"
+          }
+        ]
+      },
+      {
+        "name": "historical_yoy",
+        "rows": 24,
+        "files": [
+          {
+            "path": "data/gold/historical_yoy.parquet",
+            "sha256": "5962371b95bcd42edb29145b8d47d030bd87e17938976d22c270bdaccfb843d9"
+          }
+        ]
+      },
+      {
+        "name": "recent_classification_trends",
+        "rows": 16,
+        "files": [
+          {
+            "path": "data/gold/recent_classification_trends.parquet",
+            "sha256": "7531882b3930220782e4c53468616f236d87e6a1f9f7e45ccf9a89dc96729365"
+          }
+        ]
+      },
+      {
+        "name": "recent_functional_breakdown",
+        "rows": 4,
+        "files": [
+          {
+            "path": "data/gold/recent_functional_breakdown.parquet",
+            "sha256": "a58a02215dcbe8450f6f0314e12de7e15897302e4af3b842173ab2ca5e99b919"
+          }
+        ]
+      },
+      {
+        "name": "donor_facts",
+        "rows": 312,
+        "files": [
+          {
+            "path": "data/silver/donor_facts.parquet",
+            "sha256": "63071e4d808fcbb2097bab90f79feb8f24809e9ab1cfdb7b90a2c7bc98a18a05"
+          }
+        ]
+      },
+      {
+        "name": "field_lineage",
+        "rows": 1699,
+        "files": [
+          {
+            "path": "data/silver/field_lineage.parquet",
+            "sha256": "6526d6422eb305a8da4749a44cf59ae0714472fb85d3af47ef7813c126617cc4"
+          }
+        ]
+      },
+      {
+        "name": "budget_2007_2008_appropriation_fact",
+        "rows": 375,
+        "files": [
+          {
+            "path": "data/silver/budget_2007_2008/2007/appropriation_fact.parquet",
+            "sha256": "98bd02735983588cb8254ff763a96d3ddd8a5ffdc08163ef8d6550553073aec2"
+          },
+          {
+            "path": "data/silver/budget_2007_2008/2008/appropriation_fact.parquet",
+            "sha256": "587f4e9293025e4a39a02239e324e8f36a848ce8118465a9777c5e3fd7a444a5"
+          }
+        ]
+      },
+      {
+        "name": "budget_2007_2008_field_lineage",
+        "rows": 4875,
+        "files": [
+          {
+            "path": "data/silver/budget_2007_2008/2007/field_lineage.parquet",
+            "sha256": "bcebb1c2d580ab5060d28cfc2f17ca0f0eb589d7ec20f9cd68ef9c46469b0924"
+          },
+          {
+            "path": "data/silver/budget_2007_2008/2008/field_lineage.parquet",
+            "sha256": "a9ba3ac2d2abd819bdc8affb22a1b72c353a946d4ac32b50ab8ef7d18213db1e"
+          }
+        ]
+      },
+      {
+        "name": "budget_2007_2008_numeric_evidence",
+        "rows": 1500,
+        "files": [
+          {
+            "path": "data/silver/budget_2007_2008/2007/numeric_evidence.parquet",
+            "sha256": "1061e753cf156f7f915fcffd2ddfb77b17bcb188e351bfd2a25469b170fb42f4"
+          },
+          {
+            "path": "data/silver/budget_2007_2008/2008/numeric_evidence.parquet",
+            "sha256": "bb7c3469544e3a0a53cf6bc36f4088e1e3019f7926b1a45d12f436bc0ba7e8d5"
+          }
+        ]
+      },
+      {
+        "name": "budget_2007_2019_revenue_field_lineage",
+        "rows": 12141,
+        "files": [
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2007/field_lineage.parquet",
+            "sha256": "07cca45654da0c0fcb5fe6ac6fee7ee0f1df75fcd907e653ff3789805ad3cbf7"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2008/field_lineage.parquet",
+            "sha256": "efd63d7ac86d6fa1a87004b8ce14edd53734e21c642aac45da5e32d894f4430f"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2009/field_lineage.parquet",
+            "sha256": "a4f26201099c27044e80542468420f3452d4e25eca5634d0f23ab0c790f6ff66"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2010/field_lineage.parquet",
+            "sha256": "22309c656211bbe414e6b4517f38634627648096ef6b1e5ecd3c38e0c4c3e87a"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2011/field_lineage.parquet",
+            "sha256": "76b408f110ef09c4bef5a4d2577703a78696d976d30ca3a754becf8fef145050"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2012/field_lineage.parquet",
+            "sha256": "aa1b6765ad04d22aeeff0aa024ce8c797e1145e5760621e5845f20e3c84b6e8a"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2013/field_lineage.parquet",
+            "sha256": "7385ac2f470cd3e8832028258d2e1bea16f2ec6aa6660842b9f630fe2c7454c8"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2014/field_lineage.parquet",
+            "sha256": "04fe2dbd5a4ae28faadc6c7e04d9a70fb09911fa077a8d1acfd22c0ff5fd376e"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2015/field_lineage.parquet",
+            "sha256": "b4a1ed53163f00b4b5aeeb0711d1621bcfc1a48f2153b15f9434f3ccd3368e27"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2016/field_lineage.parquet",
+            "sha256": "55f4d4cae3c6eb94d0f807929a3d70371f90e4f3b9af7ce13bbc110c42297b3b"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2017/field_lineage.parquet",
+            "sha256": "6201433ece28d2914645f068636ad509ad36ec6ce853787df9eda2a59e660ba6"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2018/field_lineage.parquet",
+            "sha256": "818481f8d95318830eb8a3f5903fbe27e577dacc2fc47d9b5d3380587973a209"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2019/field_lineage.parquet",
+            "sha256": "a7aa1e4dd1b9c9afaa27b83e65cee613df3a137467f14e5033a313cf54c7fb19"
+          }
+        ]
+      },
+      {
+        "name": "budget_2007_2019_revenue_numeric_evidence",
+        "rows": 2761,
+        "files": [
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2007/numeric_evidence.parquet",
+            "sha256": "00359601327335fbd201b832695100566c6b3399a09a0426211c16fdaaa9aa8a"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2008/numeric_evidence.parquet",
+            "sha256": "ef9320d3b9ec74005be35d5bb140eb3d0a1fbbc1cf16a456712e3893dc5533f2"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2009/numeric_evidence.parquet",
+            "sha256": "de0c98f62f4168d278b29ce4bb86f113003e3f27550c19ba473b7c044d70a3ef"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2010/numeric_evidence.parquet",
+            "sha256": "2edfec3fcc258760151ed89b5d3d2bb3521bb2add5d988e808a37604c86c30b0"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2011/numeric_evidence.parquet",
+            "sha256": "b0b145730fe5905cf32c56779d8215f1e595403c7a25270ba4903ba1a2c449c5"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2012/numeric_evidence.parquet",
+            "sha256": "c1501005699ae5f319f8183f44dd290d86c68279ca307f13aa270632b6c369e2"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2013/numeric_evidence.parquet",
+            "sha256": "160f7481ea28501037d3bd65cbfc7848c4f1def6dcbf56fa137cc8612c71ef53"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2014/numeric_evidence.parquet",
+            "sha256": "e1fa769e29d98651c2f7710881bc247e031a2b05739b99b8f0e2c4a98474405c"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2015/numeric_evidence.parquet",
+            "sha256": "94e8f8a1ada2636443bf8e53479257e4359f6a2d02fe2ff4652d8a30ad39b305"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2016/numeric_evidence.parquet",
+            "sha256": "9287596d00972f9d45f34db54038cce2eb61221df49c7dfcc84ab71bf08dd369"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2017/numeric_evidence.parquet",
+            "sha256": "c922999a1162c8718643626225e03c54bf9300bff11a7ba0b18d3d21043db598"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2018/numeric_evidence.parquet",
+            "sha256": "6fadd9968aa7a63e36b24962919337bfd109a542ae2d19a64b7bba25b03f1d3b"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2019/numeric_evidence.parquet",
+            "sha256": "488369d4943f5311e7b544b167f3ec4b19b386c00d021d2658b7e05a81b8f84f"
+          }
+        ]
+      },
+      {
+        "name": "budget_2007_2019_revenue_revenue_fact",
+        "rows": 825,
+        "files": [
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2007/revenue_fact.parquet",
+            "sha256": "b31f82ca8c7805c1c13f88583e818963fa8d4f12af2653da680e35b8649e3fa7"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2008/revenue_fact.parquet",
+            "sha256": "bbea20f9e5a23faaed7ddefe2c6c522b9d4239dba3bf99ef0d1864616d476b1e"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2009/revenue_fact.parquet",
+            "sha256": "0a53334bda9d86976c7195de84ca2ef895b63d5f073807d99f4c9a38b062003f"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2010/revenue_fact.parquet",
+            "sha256": "8275ada0b81bd1510d65f7309d2421d91b04d03573cc9abd502f4462f0fd1293"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2011/revenue_fact.parquet",
+            "sha256": "44c2f3ad2ed9222e378b6c980107bc74f35603c0e30cc90ced6574d9a83fec11"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2012/revenue_fact.parquet",
+            "sha256": "1dbe75e9fcd8dbcf5337c623c2e518fce71209923e9992eadd1ab5d5b00a5882"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2013/revenue_fact.parquet",
+            "sha256": "483f3a9ba4a3e2029d1c323859e3ba5c8a825e95f8d1a964376390495b265b07"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2014/revenue_fact.parquet",
+            "sha256": "96f647ded69b5967695736e6db2bcbfe0c8392c63324c778c7c03e60f0d32abb"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2015/revenue_fact.parquet",
+            "sha256": "a85ca09ed59236ca1abb786aa713029ae349573c3e586d7b4da734289dd5b0fb"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2016/revenue_fact.parquet",
+            "sha256": "5c62e0bb2b8af6ed715eb78e5b838183c91f4360ff4e88020ee2a2a346f7f9fd"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2017/revenue_fact.parquet",
+            "sha256": "ac33d9ee21914da64a8c61a5091474f5dda4bac423374ac1211540be937da514"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2018/revenue_fact.parquet",
+            "sha256": "2f8bc920b0ac9f1e343384be4575342bf41f4c0f89867595bd8c8d398722667b"
+          },
+          {
+            "path": "data/silver/budget_2007_2019_revenue/2019/revenue_fact.parquet",
+            "sha256": "08bb995b877553c9d030d63e2d66846509964b491884b15650462ce87d76d4e7"
+          }
+        ]
+      },
+      {
+        "name": "budget_2009_2019_expenses_appropriation_fact",
+        "rows": 3414,
+        "files": [
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2009/appropriation_fact.parquet",
+            "sha256": "4684fb50c91cb65f8828063001be80295fca2a9618b80444f0aca7f0c8c1a11e"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2010/appropriation_fact.parquet",
+            "sha256": "e53dc633f88d2ecf758260bcc3ced9a3b64183bd3bce50277bba5dd5dc028405"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2011/appropriation_fact.parquet",
+            "sha256": "949282fccb090e118993b542500bc91ae56be489496441a75c7ed2b88bdc1e89"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2012/appropriation_fact.parquet",
+            "sha256": "d6f9b29f72499bbe854bb00781918bd36fee12c2325965e3d234d20b5acac128"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2013/appropriation_fact.parquet",
+            "sha256": "62a10b2a9a06271a3e10a27d44b228a7526f069bcedd1a5d447c7324260352e6"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2014/appropriation_fact.parquet",
+            "sha256": "853fdc4158c637117bc4de603e17b76dd660f7c4255df8a8b30e9bbed1829b4c"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2015/appropriation_fact.parquet",
+            "sha256": "ee2116e93bf9d66686bcdffe84dbbf255e83c6195bb1e1f39f2a1989ca39fc5e"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2016/appropriation_fact.parquet",
+            "sha256": "bb93715c19319a5b50fcd2fcffb0da3b7d8cfc3c7a9ce4d0f28e72feccfb898c"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2017/appropriation_fact.parquet",
+            "sha256": "2d6c99dd078b72147df67eca951865fa0ea0f90048254ea3a2607f147b745245"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2018/appropriation_fact.parquet",
+            "sha256": "a51a73fd8d16016c5e6a85a285417f6f1387c17f43315672df806abf27905571"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2019/appropriation_fact.parquet",
+            "sha256": "1f4443034950c5b3c898de105a497f49fee028b68fbd7b2d782ec4d5b8e80725"
+          }
+        ]
+      },
+      {
+        "name": "budget_2009_2019_expenses_field_lineage",
+        "rows": 76823,
+        "files": [
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2009/field_lineage.parquet",
+            "sha256": "553814d5d97bc56ddb63204b51ed7da3c6051b81686efbbd0ea6bf5861ca8d88"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2010/field_lineage.parquet",
+            "sha256": "55ccb30684a3419c364abbf76b73cde49c11f745f80d1910d44890cbfcdbb6dd"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2011/field_lineage.parquet",
+            "sha256": "ca1f19a99fb73eb00f720f8243aa58ba2d3a90b9afcc252aa638c2d5f42ca40d"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2012/field_lineage.parquet",
+            "sha256": "3888d096846d7001ee3f35bd66af4b4eaf8e56d604e721e64ab8810846bb222f"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2013/field_lineage.parquet",
+            "sha256": "ce77dd90ca7cad91ef4fc95ed5ce822c718b775311b4d8ae734b237a733b89de"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2014/field_lineage.parquet",
+            "sha256": "21a86b21062710b42e1834fbf871e11f39d63e4a9e0fa6b79abff565189f5e60"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2015/field_lineage.parquet",
+            "sha256": "9154b20a410ed14ffc002388ebc0c6a1292af4eac439685ce51e685edd69387a"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2016/field_lineage.parquet",
+            "sha256": "db817d0695aa3b46e184183d54820c54df5159b690811b87c8809fa86c30cd77"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2017/field_lineage.parquet",
+            "sha256": "81fa1af1e1a77511fd3fbd50c573fe86a069251fe9693e3276bd885753817e4c"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2018/field_lineage.parquet",
+            "sha256": "11d677a29fbd3079ca3a9aea205157e1c4fca12b60863e995b18d8aa26fa963f"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2019/field_lineage.parquet",
+            "sha256": "5493268939013d98716af06c30679bce62945488f0e919b24ddafe811b665b23"
+          }
+        ]
+      },
+      {
+        "name": "budget_2009_2019_expenses_numeric_evidence",
+        "rows": 14921,
+        "files": [
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2009/numeric_evidence.parquet",
+            "sha256": "5bd417d9f9360b424dd8f5496fb548b80e6bc8b64be643506c0319d64dc0b165"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2010/numeric_evidence.parquet",
+            "sha256": "94acccdea9cf3269c2e1546e8fcca266f306855f0d50ef6436e3570b08bce6bc"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2011/numeric_evidence.parquet",
+            "sha256": "c820560166c34e0be5d4149f2c953ee8991d88972f0c5ff57f52245896198341"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2012/numeric_evidence.parquet",
+            "sha256": "88836a181196b7dee4286967d00d939d5af21857d9b8432e981c778b8b4ab917"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2013/numeric_evidence.parquet",
+            "sha256": "e8331dd6b5e236e1a5144f2b4396c24a4a77f41197e6049a22ce0ddad4122774"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2014/numeric_evidence.parquet",
+            "sha256": "261c61be2f6ca4de46327b660090a93afc27ee27921ee726d3ad699f17e1d760"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2015/numeric_evidence.parquet",
+            "sha256": "c6b0285503377ad4db8ea97062fdfc4f6ca2dc62eee362c4b8c7885551b87476"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2016/numeric_evidence.parquet",
+            "sha256": "6df04200e7753279b5220c9cedb41738135f550fc72328af8254f26732e6faeb"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2017/numeric_evidence.parquet",
+            "sha256": "e1d739abd1264236733bade0db7ffa4073e549fd5ae5d4ef2ae57f680d66b838"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2018/numeric_evidence.parquet",
+            "sha256": "724acd2b85ed6903ef3469da6fe173ea213d94b847f2edfe7b88d9d6cd9bf38c"
+          },
+          {
+            "path": "data/silver/budget_2009_2019_expenses/2019/numeric_evidence.parquet",
+            "sha256": "085f676532b3ebcd5a74951b3e9093c5d17bc8d1466974e2fb5c92bfd8f8224e"
+          }
+        ]
+      },
+      {
+        "name": "budget_2025_revenue_field_lineage",
+        "rows": 621,
+        "files": [
+          {
+            "path": "data/silver/budget_2025_revenue/2025/field_lineage.parquet",
+            "sha256": "291d1f33a5b0e18c3ffe25211eecc1616a7be5557123cf4d20c77e2b6641b89d"
+          }
+        ]
+      },
+      {
+        "name": "budget_2025_revenue_revenue_fact",
+        "rows": 69,
+        "files": [
+          {
+            "path": "data/silver/budget_2025_revenue/2025/revenue_fact.parquet",
+            "sha256": "5198cfac16a42db876564eaeb6e1dc2e10463eaea1bdd0bcb462045e611fae40"
+          }
+        ]
+      }
+    ],
+    "registry_binding": "3262b9a88854b041d1f47fbc277cdc30c9f8016b4fc14aac31c8daffa273a632"
+  },
+  {
+    "repo_id": "edithatogo/reimbursement-atlas",
+    "revision": "cb4b988e5d51cf932d8ab1426ec2494f9a701a76",
+    "project": "edithatogo/reimbursement-atlas",
+    "catalog": "medicines",
+    "schema": "reimbursement",
+    "configurations": [
+      {
+        "name": "catalogue_b0",
+        "rows": 64,
+        "files": [
+          {
+            "path": "data/medallion/catalogue_b0/data.jsonl",
+            "sha256": "c27b998f9425714c42da0a9c8192e6fb5a613031210548cc0eb8b44388aaa8c4"
+          }
+        ]
+      },
+      {
+        "name": "acquisition_b1",
+        "rows": 2076,
+        "files": [
+          {
+            "path": "data/medallion/acquisition_b1/data.jsonl",
+            "sha256": "0bd2f7661037b620a21943ed6d7f2dd28a93437d43072d6ceabf3411b5840da1"
+          }
+        ]
+      },
+      {
+        "name": "evidence_b2",
+        "rows": 2056,
+        "files": [
+          {
+            "path": "data/medallion/evidence_b2/data.jsonl",
+            "sha256": "d7d33a8b0b6bd5cf507639286348b53e79d76e59347ef9575ff555a1e66f68c5"
+          }
+        ]
+      },
+      {
+        "name": "silver",
+        "rows": 17,
+        "files": [
+          {
+            "path": "data/medallion/silver/data.jsonl",
+            "sha256": "299b3721f72af235dc80a9b96f590a39ef8fe0b683618764ad56af713e1848a1"
+          }
+        ]
+      },
+      {
+        "name": "gold",
+        "rows": 2,
+        "files": [
+          {
+            "path": "data/medallion/gold/data.jsonl",
+            "sha256": "a4d3a99d9b6db9dff6a9e267e73806460b082d8ee8fbdefb55a3c7d077d85532"
+          }
+        ]
+      },
+      {
+        "name": "platinum",
+        "rows": 3,
+        "files": [
+          {
+            "path": "data/medallion/platinum/data.jsonl",
+            "sha256": "82aa16098cbbdedb8d6583caf367c8a41b34ca00f448e354a3921b12592dc9d6"
+          }
+        ]
+      },
+      {
+        "name": "lineage",
+        "rows": 17,
+        "files": [
+          {
+            "path": "data/medallion/lineage/data.jsonl",
+            "sha256": "9d73e2f79b44f221486b4ad0e1df576cdbd18763d1aa3fa7adb8e6fe526e639f"
+          }
+        ]
+      },
+      {
+        "name": "promotion_decisions",
+        "rows": 2145,
+        "files": [
+          {
+            "path": "data/medallion/promotion_decisions/data.jsonl",
+            "sha256": "03036720150f163e471445b594d21eeb51f95e4bd7db1070b74afc27b7d8c5c7"
+          }
+        ]
+      }
+    ],
+    "registry_binding": "4f8950c4405ef48f54577b7282f1318c52ad94bcdace7ee6687dedf2713d6214"
+  }
+]
