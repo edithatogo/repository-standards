@@ -76,5 +76,13 @@
     "hosted_sigstore_oidc_attestation",
     "hosted_grype_release_rescan",
     "downstream_canary_verification"
-  ]
+  ],
+  "central_pr_520_receipt": {
+    "pull_request": 520,
+    "merge_commit_sha": "401a34fa053f3766e99a7e64db928c0dcc02692d",
+    "merged_at": "2026-12-16T09:50:04Z",
+    "pr_policy_gate_run_id": 49767474487,
+    "pr_estate_conformance_run_id": 49767474737,
+    "push_note": "Separate push Merge conflict reconciliation run 49769938186 failed (49768627913 and 49768157438 cancelled); live release tag, Sigstore attestation, Grype release-SBOM rescan, and consumer canary remain open."
+  }
 }

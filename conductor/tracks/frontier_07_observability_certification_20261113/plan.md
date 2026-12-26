@@ -22,8 +22,10 @@ Independent review is read-only.
   inventing owner attestations or treating unknown history as compliant.
 - [ ] Independently review the candidate, run canonical policy and applicable
   native checks, receive the reviewed head, then verify main.
+  - *Observed evidence (reconciled 26 December 2026):* [#524](https://github.com/edithatogo/repository-standards/pull/524) merged at `2e326c7de60f722a9e54fc0c8c009f0968097355` (`2026-12-16T10:48:10Z`) after passing PR `Policy gate` [49777996301](https://github.com/edithatogo/repository-standards/actions/runs/49777996301), `Estate conformance` [49777996345](https://github.com/edithatogo/repository-standards/actions/runs/49777996345), and `Grype policy controls` [49777996154](https://github.com/edithatogo/repository-standards/actions/runs/49777996154); main push `Estate conformance` [49778800016](https://github.com/edithatogo/repository-standards/actions/runs/49778800016) and `Estate merge conflict reconciliation` [49778800024](https://github.com/edithatogo/repository-standards/actions/runs/49778800024) passed (separate push `Conflict transaction qualification` [49778799971](https://github.com/edithatogo/repository-standards/actions/runs/49778799971) failed).
 - [ ] Save supported answers and verify external persistence. Close alert #9 only
   after the provider receives a supported badge; otherwise report exact gaps.
+  - *26 December 2026 observation:* `code-scanning/alerts/9` returned HTTP `403` in the read-only live audit; alert #9 and external OpenSSF persistence remain open alongside persistent destination, rollback anchor, off-host restore, recurrence/backfill, and real-outcome gates below.
 
 This increment does not activate F01/F03, release an optional scanner image,
 commission the unqualified Rust socket adapter, change credentials or introduce

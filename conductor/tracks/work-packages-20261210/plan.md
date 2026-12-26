@@ -55,3 +55,10 @@ skips remain explicit. The same socket limitation was reproduced in the unchange
 focused socket suite. The 36 new core tests passed. No test or gate was weakened.
 The [qualification record](qualification.json) binds source review and observed
 results; exact candidate hosted policy checks and receiving remain required.
+
+## 26 December 2026 reconciliation
+
+- Central PR [#406](https://github.com/edithatogo/repository-standards/pull/406) (`e7d5680ec18d5b2748381f5a60f770db4eacf015`) passed `Policy gate` [48479283026](https://github.com/edithatogo/repository-standards/actions/runs/48479283026) and merged at `71a715290062489467f625d87ee887336133e411` (`2026-12-10T05:28:37Z`). Subsequent `scripts/work_packages.py` updates `#438` (`90c23a8dd9f8790e67894981361b152d1d9484bf`, `2026-12-13`) and `#591` (`724e194448b56edec31b384528c1d054eb419a7e`, `2026-12-19`) are received on `main`.
+- `edithatogo/rare-venomics` `conductor/work-packages/WP-MAINT-01.json` is present on public `main` at `6fd9cca998ceb7980f2213c3b24b3c8580ebc39f`.
+- Recent central merged PR cadence spans `#648`–`#682` (`2026-12-21` through `2026-12-26`).
+- Comparable longitudinal pilot measurements (`sustained_pr_reduction: null`, `ci_minutes_per_accepted_capability: null`) and broader estate adoption (`estate_rollout_verified: false`, `implementation_complete: false`) remain open.

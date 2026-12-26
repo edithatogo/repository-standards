@@ -34,12 +34,36 @@
     "seconds": 140.356,
     "cause": "Three existing offline-DLP socket tests cannot create Unix sockets in this environment (PermissionError). The same limitation was reproduced in the unchanged socket-specific suite. No gate or test was waived.",
     "log_sha256": "7cbd3e78506815fee814f092ee370f622b8bbf3c2a43a18fb0ac75c34cd5f9f0",
-    "hosted_status": "required_pending"
+    "hosted_status": "passed_on_pr_406",
+    "hosted_policy_gate_run_id": 48479283026,
+    "hosted_policy_gate_url": "https://github.com/edithatogo/repository-standards/actions/runs/48479283026"
+  },
+  "central_reception": {
+    "introducing_pr": 406,
+    "merge_commit_sha": "71a715290062489467f625d87ee887336133e411",
+    "merged_at": "2026-12-10T05:28:37Z",
+    "pr_head_sha": "e7d5680ec18d5b2748381f5a60f770db4eacf015",
+    "pr_policy_gate_run_id": 48479283026,
+    "followup_prs": [
+      {
+        "number": 438,
+        "merge_commit_sha": "90c23a8dd9f8790e67894981361b152d1d9484bf",
+        "date": "2026-12-13"
+      },
+      {
+        "number": 591,
+        "merge_commit_sha": "724e194448b56edec31b384528c1d054eb419a7e",
+        "date": "2026-12-19"
+      }
+    ],
+    "recent_merged_pr_cadence": "#648-#682 (2026-12-21 through 2026-12-26; 0 open PRs observed at 2026-12-26T10:59Z audit window before #678-#682)"
   },
   "consumer_pilot": {
     "repository": "edithatogo/rare-venomics",
     "package": "WP-MAINT-01",
-    "status": "implementation and independent review; hosted/receiving pending"
+    "status": "present_on_public_main_longitudinal_measurements_open",
+    "observed_main_head": "6fd9cca998ceb7980f2213c3b24b3c8580ebc39f",
+    "observed_path": "conductor/work-packages/WP-MAINT-01.json"
   },
   "sustained_pr_reduction": null,
   "ci_minutes_per_accepted_capability": null,
@@ -51,9 +75,7 @@
     "provider activation"
   ],
   "remaining": [
-    "current-head hosted policy gates",
-    "exact receiving-main confirmation",
-    "qualified consumer adoption",
-    "longitudinal outcome measurement"
+    "comparable longitudinal pilot measurements",
+    "broader estate adoption"
   ]
 }

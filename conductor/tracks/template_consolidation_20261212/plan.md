@@ -78,3 +78,10 @@ The [offline handoff](offline-security-handoff.md) remains an open deployment
 dependency even when obsolete donor drafts close. It does not prevent importing
 reviewed source under the owner's explicit supersession decision. Failed or
 unavailable native build checks are not converted into passes by that decision.
+
+## 26 December 2026 reconciliation
+
+- Preserved `#675` CI-only npm evidence above intact. Merged public consumer PR: [unimelb-thesis-template-typst#44](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/44) (`173e178cf6b01c06fde78ed8d8cc3497826edb28`, `2026-12-15T11:26:25Z`).
+- Closed central issues: [#5](https://github.com/edithatogo/repository-standards/issues/5) (`completed`, `2026-12-22T12:00:36Z`) and [#663](https://github.com/edithatogo/repository-standards/issues/663) (`completed`, `2026-12-26T09:53:54Z`).
+- Open issues retained: [unimelb-thesis-template-typst#15](https://github.com/edithatogo/unimelb-thesis-template-typst/issues/15) (`open`, reopened) and central [#7](https://github.com/edithatogo/repository-standards/issues/7), [#8](https://github.com/edithatogo/repository-standards/issues/8), [#18](https://github.com/edithatogo/repository-standards/issues/18), [#22](https://github.com/edithatogo/repository-standards/issues/22), [#23](https://github.com/edithatogo/repository-standards/issues/23), [#65](https://github.com/edithatogo/repository-standards/issues/65), and [#115](https://github.com/edithatogo/repository-standards/issues/115).
+- All `[!]` private code donor billing holds, Mac-only eligible donor retirement, and `offline_deployment_accepted: false` remain explicitly open.

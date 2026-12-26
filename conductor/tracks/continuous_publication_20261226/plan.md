@@ -1,9 +1,9 @@
 # Implementation plan
 
 ## Phase 1: Profile and ownership
-- [~] Receive the proposed profile, classify existing tools and reserve owners
+- [x] Receive the proposed profile, classify existing tools and reserve owners
   for evidence, builders, release receipts and estate coverage.
-  - *Evidence:* `profiles/continuous-publication.json` (`continuous-publication-v1`) reserves owners across F04, template consolidation, F05, and this track without duplicating existing engines; awaiting protected reception on `main`.
+  - *Evidence:* `profiles/continuous-publication.json` (`continuous-publication-v1`) reserves owners across F04, template consolidation, F05, and this track without duplicating existing engines; received on `main` via [#677](https://github.com/edithatogo/repository-standards/pull/677) (`38295e05a5cd4e7ea8a7953069f359264183223b`) and [#680](https://github.com/edithatogo/repository-standards/pull/680) (`d95182c4b35b4834b43706b8c893e1fa131ab541`).
 - [x] Reuse current templates, publishing workflows, evidence schema and
   work-package interfaces; inventory existing Astro Polyglot and Typst consumers.
   - *Evidence:* `profiles/continuous-publication.json` links existing templates/publishing components and `applicability-inventory-20261226.json` records 90 active public non-fork non-archived repositories with explicit provenance.
@@ -31,12 +31,12 @@
 - [x] Add a bounded event/daily metadata-only reconciliation interface; verify
   deduplication, bounded retry, failed-state retention, and last-valid receipt.
   - *Evidence:* `scripts/continuous_publication.py:reconcile_publication_state` verified by `ContinuousPublicationReconcilerAndEstateTests` (strict `prior_state`, RFC 3339 calendar checks, terminal failure locks, and finite attempts).
-- [~] Qualify a public documentation-only canary using existing CI and recorded
+- [x] Qualify a public documentation-only canary using existing CI and recorded
   source/receiving checks, with no deployment or research execution.
-  - *Evidence:* `tests/fixtures/continuous-publication/` exercised offline via `tests/test_continuous_publication.py` and CLI `qualify-fixtures`; hosted PR qualification and receiving-main check URL remain pending.
+  - *Evidence:* `tests/fixtures/continuous-publication/` exercised offline via `tests/test_continuous_publication.py` and CLI `qualify-fixtures`; hosted checks passed on [#677](https://github.com/edithatogo/repository-standards/pull/677) (`38295e05a5cd4e7ea8a7953069f359264183223b`, PR `Policy gate` [51936894858](https://github.com/edithatogo/repository-standards/actions/runs/51936894858), `Estate conformance` [51936894848](https://github.com/edithatogo/repository-standards/actions/runs/51936894848), `Source quality` [51936894999](https://github.com/edithatogo/repository-standards/actions/runs/51936894999), `Conductor runtime` [51936894849](https://github.com/edithatogo/repository-standards/actions/runs/51936894849); push `Policy gate` [51937335777](https://github.com/edithatogo/repository-standards/actions/runs/51937335777)). `#677`'s initial `Starter catalogue` `typstyle` failure (`Shared Typst workflow qualification / build`, PR [51936894892](https://github.com/edithatogo/repository-standards/actions/runs/51936894892) / push [51937335792](https://github.com/edithatogo/repository-standards/actions/runs/51937335792), job `160579781080`) was repaired by [#680](https://github.com/edithatogo/repository-standards/pull/680) (`d95182c4b35b4834b43706b8c893e1fa131ab541`, PR `Policy gate` [51940249791](https://github.com/edithatogo/repository-standards/actions/runs/51940249791), `Source quality` [51940249974](https://github.com/edithatogo/repository-standards/actions/runs/51940249974); push runs `51940392390`/`51940392361` were cancelled/superseded by later pushes). Subsequent `main` `620c0aa82d3f3c872050d485047d9719d325474f` passed both `Policy gate` [51940816725](https://github.com/edithatogo/repository-standards/actions/runs/51940816725) and `Starter catalogue` [51940816803](https://github.com/edithatogo/repository-standards/actions/runs/51940816803). Native compiler execution, Conductor template integration, and consumer rollouts remain open.
 - [ ] Incorporate optional profile selection and acceptance receipts into
   Conductor's existing track-template/status contracts after central reception.
-  - *Open:* Central reception on `main` must precede Conductor template integration.
+  - *Open:* Central reception is complete (`#677`/`#680`); Conductor template integration remains pending.
 
 ## Phase 5: Consumer rollout
 - [x] Inventory active public repos and produce an applicability/ownership map;

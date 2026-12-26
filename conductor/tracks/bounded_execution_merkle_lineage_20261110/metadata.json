@@ -3,7 +3,7 @@
   "type": "policy",
   "status": "in_progress",
   "created_at": "2026-11-10",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-26",
   "central_policy_implemented": true,
   "consumer_runtime_accepted": false,
   "automatic_rollout": false,
@@ -37,6 +37,15 @@
     "tests/test_lineage_manifest.py",
     "tests/test_bounded_execution_standard.py"
   ],
+  "reconciliation_20261226": {
+    "merged_public_prs": [
+      "edithatogo/rcagent#260 (f28cf70fe33f57b89a5cadd612ce5f04eb17456f, 2026-12-12)",
+      "edithatogo/rcagent#261 (a9a322a0938d5f2f84b132163681f1fb37efecaa, 2026-12-12)"
+    ],
+    "closed_issues": [
+      "#19 (completed 2026-12-08T08:33:43Z)"
+    ]
+  },
   "remaining_gates": [
     "Downstream consumer runtime acceptance and hosted receipts in edithatogo/tobac, archive-govt-nz, voiage, innovate, and kairos remain separate and open",
     "Cross-repository byte-encoding parity qualification beyond candidate algorithm sha256-merkle-candidate-v1 remains open"

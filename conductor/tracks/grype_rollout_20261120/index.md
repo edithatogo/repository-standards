@@ -34,3 +34,8 @@ is included. Keep this track open until actual consumer integration is observed.
 ## 30 November 2026 — receiving checkpoint
 
 #236 coordination received; #231 action dependency changes received. Consumer release execution and independent residual findings remain open. [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).
+
+## 26 December 2026 reconciliation
+
+- Central issue [#663](https://github.com/edithatogo/repository-standards/issues/663) is `closed` (`completed`, `2026-12-26T09:53:54Z`) following `#670` and `#671`.
+- Separate Dapane Wolfi advisory hold (`dapane-image-controls` job `160546243996` in [run 51926708862](https://github.com/edithatogo/repository-standards/actions/runs/51926708862)), consumer release execution, vulnerability baselines, private storage qualification, and `estate_rollout_verified: false` remain open.
