@@ -1,4 +1,6 @@
-# Local qualification, 26 December 2026
+# Pilot qualification and reception, 26 December 2026
+
+## Local verification
 
 CPython 3.15.1, DuckDB 2.0.1 and the digest-pinned Unity Catalog 0.8.0
 container were used. The public Hub registry at
@@ -22,3 +24,50 @@ checks in both paths. The inventory query found 172 source records covering
 Keep the portable files for direct consumption. Use UC for cross-project
 discovery and controlled registration. A persistent shared deployment, user
 grants and rollout to private collections require their own receiving evidence.
+
+## Source verification and external gates
+
+The [Atlas reader](https://github.com/edithatogo/global-medicines-atlas/pull/1530)
+was received on main at `1606cd548383870c803228aadee008b1b71f9d00`.
+The anonymous check covered all 108 public listings. The Hub rejected the
+separate metadata pull request for lack of write access. Its 31 additions
+remain proposals until the registry owner receives them.
+
+The [catalogue source](https://github.com/edithatogo/repository-standards/pull/668)
+at `8b61fde4c1480fb054bc99b46599f5a890fae9cb` passed 13 pilot tests and
+the local policy suite (3,915 tests in 392 seconds, 105 optional-tool or
+fixture skips). Independent comparison against Hub file metadata matched
+88 LFS digests and eight Git blob IDs. A fresh instance survived restart
+and resolved the same 31 tables. That scan observed 112 public repositories,
+including 18 forks, with the same 90 original active trees and 809 candidates.
+
+On that first revision the [catalogue contracts](https://github.com/edithatogo/repository-standards/actions/runs/51918922092)
+and [policy gate](https://github.com/edithatogo/repository-standards/actions/runs/51918922067)
+passed. The [starter checks](https://github.com/edithatogo/repository-standards/actions/runs/51918922082)
+reproduced two npm audit failures also present on main. The
+[starter repair](https://github.com/edithatogo/repository-standards/pull/670)
+was received separately. The original failures remain in the history.
+
+## Main branch and first hosted refresh
+
+The catalogue landed at `0008eb5ba34ce7da9fb7aa7516228151b2acfd75`.
+All 17 paths matched the qualified source at receipt and at
+`03f68385b2d90602031dd3290a3bf1dd34f4668e`. The 13 pilot tests and
+the 17-path preflight passed on the latter revision.
+
+The [push run](https://github.com/edithatogo/repository-standards/actions/runs/51923651483)
+passed contracts and refresh on an isolated runner. It observed 108 Hub
+listings, 105 public GitHub repositories and 809 candidate files. Counts of
+repositories reflect each observation time. The registry still had 31 gaps.
+A local refresh on the received code matched those inventory counts and the
+registry revision. The 27 analytical tables contained 126,980 rows in total.
+The four metadata tables included candidates from 27 public projects.
+
+The runner created 38 objects and compared 31 tables. Repeating the same
+registration created zero objects. Anonymous requests were denied on both
+passes. The replay measured 135 ms directly and 785 ms through the catalogue.
+The workflow uploaded public metadata and a verification receipt with archive
+SHA-256 `1eac3715a460e63c92e5c96d0200e45ed7294b4ce84ebbbe5f89d58b412324a5`.
+The 14-day retention limit applies. This verifies the main-branch run.
+The first scheduled invocation and upstream registry acceptance are separate
+observations.
