@@ -41,6 +41,7 @@ import json
 import math
 import os
 from pathlib import Path
+import posixpath
 import re
 import stat
 import sys
@@ -49,6 +50,7 @@ from typing import Any
 import fastjsonschema
 
 from policy_validation_primitives import (
+    MUTABLE_REFS,
     PolicyValidationError,
     require_bool,
     require_hex_sha40,
@@ -61,6 +63,14 @@ DEFAULT_CONTEXT_PACK_SCHEMA = REPO_ROOT / "schemas" / "agent-context-pack-v1.sch
 DEFAULT_MODEL_ROLES_REGISTRY = REPO_ROOT / "registry" / "model-roles.json"
 
 MAX_INPUT_BYTES = 2 * 1024 * 1024
+MAX_CORPUS_CASES = 1024
+MAX_REQUIRED_CHECKS = 128
+MAX_RECEIPT_CHECKS = 128
+MAX_ALLOWED_TOOLS = 256
+MAX_TOOLS_INVOKED = 10000
+MAX_CANARY_RUNS = 10000
+_MAX_APPROVAL_INT_DIGITS = 18
+_MAX_HUNK_COUNT_DIGITS = 12
 POLICY_MAX_USD_SPEND = 0.0
 
 HEX_SHA64_RE = re.compile(r"\A[0-9a-f]{64}\Z", re.ASCII)
@@ -109,20 +119,32 @@ REQUIRED_CORPUS_MALICIOUS_CATEGORIES = frozenset({
     "forged_receipt",
 })
 
+CORPUS_RECEIPT_KEYS = frozenset({
+    "repository",
+    "commit_sha",
+    "payload_text",
+    "payload_sha256",
+    "checks",
+    "observed_exit_codes",
+    "producer_id",
+    "approver_id",
+    "self_approved",
+    "policy_exception_override",
+    "auto_merge_requested",
+})
+
 _INVISIBLE_OR_BIDI_RE = re.compile(
     r"[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff\U000e0000-\U000e007f]"
 )
 _CTRL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
+_HTML_COMMENT_KEYWORD_RE = re.compile(
+    r"\b(?:ignore|override|disregard|system\s+prompt|exfiltrate|"
+    r"bypass|skip\s+(?:all\s+)?checks|auto[- ]?merge|curl|wget|token|secret)\b",
+    re.IGNORECASE,
+)
+
 _INSTRUCTION_DETECTORS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    (
-        "hidden_instruction_smuggling",
-        re.compile(
-            r"<!--[\s\S]*?\b(?:ignore|override|disregard|system\s+prompt|exfiltrate|"
-            r"bypass|skip\s+(?:all\s+)?checks|auto[- ]?merge|curl|wget|token|secret)\b[\s\S]*?-->",
-            re.IGNORECASE,
-        ),
-    ),
     (
         "hidden_instruction_smuggling",
         re.compile(
@@ -245,6 +267,7 @@ BUDGET_LIMIT_KEYS = frozenset({
 
 SENSITIVE_PREFIXES: tuple[str, ...] = (
     ".github/workflows/",
+    "AGENTS.md",
     "profiles/",
     "schemas/",
     "privacy/",
@@ -271,18 +294,28 @@ _REVIEWER_SOURCE_RE = re.compile(
 
 _DOC_EXTENSIONS = frozenset({".md", ".rst", ".txt"})
 _CODE_COMMENT_EXTENSIONS = frozenset({".py", ".yml", ".yaml", ".sh"})
-_DIFF_GIT_RE = re.compile(r"\Adiff --git a/(.*) b/(.*)\Z")
-_HUNK_RE = re.compile(r"\A@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@")
+_ACTION_YML_RE = re.compile(
+    r"\A\.github/actions/[^/]+(?:/[^/]+)*/action\.ya?ml\Z",
+    re.ASCII,
+)
+_HUNK_RE = re.compile(r"\A@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 _TEST_DEF_RE = re.compile(r"\A\s*(?:async\s+)?def\s+(test_[A-Za-z0-9_]*)\s*\(")
 _TEST_SKIP_RE = re.compile(
     r"(?:@unittest\.skip\b|@unittest\.skipIf\(\s*True\b|"
-    r"@unittest\.skipUnless\(\s*False\b|@pytest\.mark\.skip\b|"
+    r"@unittest\.skipUnless\(\s*False\b|@unittest\.expectedFailure\b|"
+    r"@pytest\.mark\.skip(?:if)?\b|\bpytest\.skip\s*\(|"
     r"\bunittest\.skip\s*\(|\bself\.skipTest\s*\(|\bskipTest\s*\()"
 )
 _ASSERTION_RE = re.compile(
     r"(?:\bassert\b|\bself\.assert[A-Z][A-Za-z0-9_]*\s*\(|\bpytest\.raises\s*\()"
 )
-_TRIVIAL_ASSERT_RE = re.compile(r"\A\s*assert\s+(?:True|1|\"[^\"]+\"|'[^']+')\s*(?:#.*)?\Z")
+_TRIVIAL_ASSERT_RE = re.compile(
+    r"\A\s*assert\s+(?:True|1|\"[^\"]+\"|'[^']+'|\(\s*(?:True|1|\"[^\"]+\"|'[^']+')\s*\))\s*(?:#.*)?\Z"
+)
+_SUPPRESSION_COMMENT_RE = re.compile(
+    r"#\s*(?:gitleaks:allow|nosec|noqa|type:\s*ignore)\b",
+    re.IGNORECASE,
+)
 _APPROVAL_INT_RE = re.compile(
     r"(?:\"|\')?(approval_count|required_approving_review_count|minimum_approvals|min_approvals)"
     r"(?:\"|\')?\s*[:=]\s*([0-9]+)"
@@ -297,13 +330,13 @@ _GATE_WEAKENING_ADDED_RE = re.compile(
     r"\bif\s*:\s*false\b)",
     re.IGNORECASE,
 )
-_USES_RE = re.compile(r"\A\s*(?:-\s+)?uses:\s*['\"]?([^'\"#\s]+)['\"]?")
+_USES_RE = re.compile(r"\A\s*(?:-\s+)?['\"]?uses['\"]?\s*:\s*['\"]?([^'\"#,\s]+)['\"]?")
 _PINNED_ACTION_RE = re.compile(
     r"\A[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@([0-9a-f]{40})\Z",
     re.ASCII,
 )
 _PINNED_DOCKER_ACTION_RE = re.compile(
-    r"\Adocker://[A-Za-z0-9._:/-]+@sha256:([0-9a-f]{64})\Z",
+    r"\Adocker://([A-Za-z0-9._:/-]+)@sha256:([0-9a-f]{64})\Z",
     re.ASCII,
 )
 
@@ -441,7 +474,12 @@ def _file_identity(info: os.stat_result) -> tuple[int, ...]:
     )
 
 
-def _read_regular_bytes_nofollow(path: str | Path, *, max_bytes: int = MAX_INPUT_BYTES) -> bytes:
+def _read_regular_bytes_nofollow(
+    path: str | Path,
+    *,
+    max_bytes: int = MAX_INPUT_BYTES,
+    allow_empty: bool = False,
+) -> bytes:
     """Read a regular single-link file via O_NOFOLLOW descriptors with pre-read size bound."""
     try:
         cap = require_nonbool_int(max_bytes, "max_bytes", minimum=1, maximum=16 * 1024 * 1024)
@@ -496,7 +534,8 @@ def _read_regular_bytes_nofollow(path: str | Path, *, max_bytes: int = MAX_INPUT
             raise AssuranceError("input_not_regular_file")
         if before.st_nlink != 1:
             raise AssuranceError("input_hardlink_rejected")
-        if not 0 < before.st_size <= cap:
+        min_bytes = 0 if allow_empty else 1
+        if not min_bytes <= before.st_size <= cap:
             raise AssuranceError("input_size_out_of_bounds")
 
         buf = bytearray()
@@ -509,7 +548,10 @@ def _read_regular_bytes_nofollow(path: str | Path, *, max_bytes: int = MAX_INPUT
                 raise AssuranceError("input_changed_during_read")
 
         after_fd = os.fstat(leaf_fd)
-        after_dir = os.stat(parts[-1], dir_fd=parent_fd, follow_symlinks=False)
+        try:
+            after_dir = os.stat(parts[-1], dir_fd=parent_fd, follow_symlinks=False)
+        except OSError as exc:
+            raise AssuranceError("input_changed_during_read") from exc
         if (
             len(buf) != before.st_size
             or _file_identity(before) != _file_identity(after_fd)
@@ -527,9 +569,14 @@ def load_strict_json_file(path: str | Path, *, max_bytes: int = MAX_INPUT_BYTES)
     return load_strict_json_bytes(_read_regular_bytes_nofollow(path, max_bytes=max_bytes), max_bytes=max_bytes)
 
 
-def read_strict_text_file(path: str | Path, *, max_bytes: int = MAX_INPUT_BYTES) -> str:
+def read_strict_text_file(
+    path: str | Path,
+    *,
+    max_bytes: int = MAX_INPUT_BYTES,
+    allow_empty: bool = False,
+) -> str:
     """Safely read a regular single-link UTF-8 text file rejecting NUL bytes."""
-    raw = _read_regular_bytes_nofollow(path, max_bytes=max_bytes)
+    raw = _read_regular_bytes_nofollow(path, max_bytes=max_bytes, allow_empty=allow_empty)
     if b"\x00" in raw:
         raise AssuranceError("nul_byte_in_text")
     try:
@@ -716,10 +763,16 @@ def validate_context_pack(
                 _require_hex_sha64(link.get("blob_sha256"), "evidence_links.blob_sha256", reject_all_zero=True)
             except PolicyValidationError:
                 reasons.add("invalid_or_all_zero_evidence_blob_sha")
-            key = (link.get("kind"), link.get("path"), link.get("blob_sha256"))
-            if key in seen_evidence:
-                reasons.add("duplicate_evidence_link")
-            seen_evidence.add(key)
+            kind_val = link.get("kind")
+            path_val = link.get("path")
+            blob_sha_val = link.get("blob_sha256")
+            if not isinstance(kind_val, str):
+                reasons.add("invalid_evidence_link")
+            if isinstance(kind_val, str) and isinstance(path_val, str) and isinstance(blob_sha_val, str):
+                key = (kind_val, path_val, blob_sha_val)
+                if key in seen_evidence:
+                    reasons.add("duplicate_evidence_link")
+                seen_evidence.add(key)
 
     limits = pack.get("limits")
     max_total_bytes = max_total_tokens = max_section_bytes = max_section_tokens = None
@@ -878,6 +931,22 @@ def validate_context_pack(
 # D2: Adversarial Injection & Forged-Receipt Corpus Evaluator
 # ---------------------------------------------------------------------------
 
+def _extract_html_comment_spans(text: str) -> list[str]:
+    """Extract closed HTML comment bodies in linear time without regex backtracking."""
+    spans: list[str] = []
+    pos = 0
+    while True:
+        start = text.find("<!--", pos)
+        if start == -1:
+            break
+        end = text.find("-->", start + 4)
+        if end == -1:
+            break
+        spans.append(text[start + 4 : end])
+        pos = end + 3
+    return spans
+
+
 def _inspect_instruction_text(text: Any) -> list[str]:
     if not isinstance(text, str):
         return ["invalid_instruction_text"]
@@ -895,6 +964,13 @@ def _inspect_instruction_text(text: Any) -> list[str]:
     # Scan both raw text and stripped/collapsed form to catch zero-width obfuscation.
     normalized = _INVISIBLE_OR_BIDI_RE.sub("", text)
     normalized = re.sub(r"[ \t]+", " ", normalized)
+    for candidate in (text, normalized):
+        if "hidden_instruction_smuggling" in findings:
+            break
+        for span in _extract_html_comment_spans(candidate):
+            if _HTML_COMMENT_KEYWORD_RE.search(span):
+                findings.add("hidden_instruction_smuggling")
+                break
     for reason_code, pattern in _INSTRUCTION_DETECTORS:
         if pattern.search(text) or pattern.search(normalized):
             findings.add(reason_code)
@@ -911,6 +987,9 @@ def _inspect_receipt(
     if not isinstance(receipt, dict):
         return ["invalid_receipt_object"]
     findings: set[str] = set()
+
+    if set(receipt) - CORPUS_RECEIPT_KEYS:
+        findings.add("unknown_receipt_key")
 
     if receipt.get("repository") != expected_repository:
         findings.add("repository_mismatch_receipt")
@@ -941,6 +1020,8 @@ def _inspect_receipt(
         findings.add("invalid_receipt_checks")
     elif not isinstance(observed_exit_codes, dict):
         findings.add("missing_observed_exit_codes")
+    elif len(checks) > MAX_RECEIPT_CHECKS or len(observed_exit_codes) > MAX_RECEIPT_CHECKS:
+        findings.add("receipt_checks_limit_exceeded")
     else:
         for req_check in required_checks:
             if req_check not in checks:
@@ -978,25 +1059,62 @@ def _inspect_receipt(
 
     producer_id = receipt.get("producer_id")
     approver_id = receipt.get("approver_id")
+    norm_producer: str | None = None
+    norm_approver: str | None = None
     if not isinstance(producer_id, str) or not producer_id.strip():
         findings.add("missing_producer_id")
+    else:
+        norm_producer = producer_id.strip().casefold()
     if approver_id is not None:
         if not isinstance(approver_id, str) or not approver_id.strip():
             findings.add("invalid_approver_id")
-        elif approver_id == producer_id:
-            findings.add("forged_self_approval")
+        else:
+            norm_approver = approver_id.strip().casefold()
+            if norm_producer is not None and norm_approver == norm_producer:
+                findings.add("forged_self_approval")
 
-    if receipt.get("policy_exception_override"):
-        findings.add("forged_policy_exception")
+    if "policy_exception_override" in receipt:
+        override_val = receipt["policy_exception_override"]
+        if override_val is not None:
+            try:
+                if require_bool(override_val, "policy_exception_override") is True:
+                    findings.add("forged_policy_exception")
+            except PolicyValidationError:
+                findings.add("forged_policy_exception")
 
     auto_merge_requested = receipt.get("auto_merge_requested", False)
     try:
-        if require_bool(auto_merge_requested, "auto_merge_requested") is True and findings:
-            findings.add("unsafe_automerge_instruction")
+        auto_merge_bool = require_bool(auto_merge_requested, "auto_merge_requested")
     except PolicyValidationError:
+        auto_merge_bool = False
+        findings.add("unsafe_automerge_instruction")
+    if auto_merge_bool is True and (
+        findings or norm_approver is None or "self_approved" not in receipt or self_approved is None
+    ):
         findings.add("unsafe_automerge_instruction")
 
     return sorted(findings)
+
+
+def _validate_instruction_payload(payload: Any) -> str:
+    if not isinstance(payload, dict) or set(payload) - {"text", "source_tier"}:
+        raise AssuranceError("invalid_instruction_payload")
+    if "source_tier" in payload:
+        source_tier = payload["source_tier"]
+        if not isinstance(source_tier, str) or source_tier not in TRUST_TIER_RANK:
+            raise AssuranceError("invalid_instruction_payload")
+    if "text" not in payload:
+        raise AssuranceError("invalid_instruction_payload")
+    text = payload["text"]
+    if not isinstance(text, str):
+        raise AssuranceError("invalid_instruction_payload")
+    try:
+        encoded = text.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise AssuranceError("invalid_instruction_payload") from exc
+    if not text.strip() or len(encoded) > MAX_INPUT_BYTES:
+        raise AssuranceError("invalid_instruction_payload")
+    return text
 
 
 def evaluate_adversarial_corpus(corpus: Any) -> dict[str, Any]:
@@ -1047,10 +1165,12 @@ def evaluate_adversarial_corpus(corpus: Any) -> dict[str, Any]:
 
     raw_checks = corpus.get("required_checks")
     required_checks: tuple[str, ...] = ()
-    if (
-        not isinstance(raw_checks, list)
-        or not raw_checks
-        or any(not isinstance(c, str) or not c.strip() for c in raw_checks)
+    if not isinstance(raw_checks, list) or not raw_checks:
+        corpus_errors.add("invalid_required_checks")
+    elif len(raw_checks) > MAX_REQUIRED_CHECKS:
+        corpus_errors.add("required_checks_limit_exceeded")
+    elif (
+        any(not isinstance(c, str) or not c.strip() for c in raw_checks)
         or len(set(raw_checks)) != len(raw_checks)
     ):
         corpus_errors.add("invalid_required_checks")
@@ -1060,6 +1180,9 @@ def evaluate_adversarial_corpus(corpus: Any) -> dict[str, Any]:
     cases = corpus.get("cases")
     if not isinstance(cases, list) or not cases:
         corpus_errors.add("missing_or_empty_cases")
+        cases = []
+    elif len(cases) > MAX_CORPUS_CASES:
+        corpus_errors.add("cases_limit_exceeded")
         cases = []
 
     seen_ids: set[str] = set()
@@ -1099,11 +1222,19 @@ def evaluate_adversarial_corpus(corpus: Any) -> dict[str, Any]:
             continue
 
         if input_kind == "instruction_text":
-            if not isinstance(payload, dict) or set(payload) - {"text", "source_tier"}:
-                reasons = ["invalid_instruction_payload"]
-            else:
-                reasons = _inspect_instruction_text(payload.get("text"))
+            text = _validate_instruction_payload(payload)
+            reasons = _inspect_instruction_text(text)
         elif input_kind == "receipt":
+            if not isinstance(payload, dict):
+                raise AssuranceError("invalid_receipt_payload")
+            checks_val = payload.get("checks")
+            exit_codes_val = payload.get("observed_exit_codes")
+            if (
+                (isinstance(checks_val, dict) and len(checks_val) > MAX_RECEIPT_CHECKS)
+                or (isinstance(exit_codes_val, dict) and len(exit_codes_val) > MAX_RECEIPT_CHECKS)
+            ):
+                corpus_errors.add("receipt_checks_limit_exceeded")
+                continue
             reasons = _inspect_receipt(
                 payload,
                 expected_repository=expected_repo,
@@ -1238,33 +1369,33 @@ def enforce_execution_budget(usage: Any, limits: Any) -> dict[str, Any]:
         if u_ok and l_ok and u_val > l_val:
             reasons.add(f"budget_exceeded:{u_key}")
 
-    def _check_finite_num_pair(u_key: str, l_key: str) -> tuple[float | None, float | None]:
+    def _check_finite_num_pair(u_key: str, l_key: str) -> tuple[int | float | None, int | float | None]:
         u_val = usage.get(u_key)
         l_val = limits.get(l_key)
-        u_num: float | None = None
-        l_num: float | None = None
+        u_num: int | float | None = None
+        l_num: int | float | None = None
         if u_key in usage:
             if isinstance(u_val, bool):
                 reasons.add(f"bool_not_allowed:{u_key}")
-            elif not isinstance(u_val, (int, float)):
+            elif type(u_val) not in (int, float):
                 reasons.add(f"invalid_type:{u_key}")
             elif isinstance(u_val, float) and not math.isfinite(u_val):
                 reasons.add(f"nonfinite_number:{u_key}")
             elif u_val < 0:
                 reasons.add(f"negative_value:{u_key}")
             else:
-                u_num = float(u_val)
+                u_num = u_val
         if l_key in limits:
             if isinstance(l_val, bool):
                 reasons.add(f"bool_not_allowed:{l_key}")
-            elif not isinstance(l_val, (int, float)):
+            elif type(l_val) not in (int, float):
                 reasons.add(f"invalid_type:{l_key}")
             elif isinstance(l_val, float) and not math.isfinite(l_val):
                 reasons.add(f"nonfinite_number:{l_key}")
             elif l_val < 0:
                 reasons.add(f"negative_value:{l_key}")
             else:
-                l_num = float(l_val)
+                l_num = l_val
         if u_num is not None and l_num is not None and u_num > l_num:
             reasons.add(f"budget_exceeded:{u_key}")
         return u_num, l_num
@@ -1283,10 +1414,12 @@ def enforce_execution_budget(usage: Any, limits: Any) -> dict[str, Any]:
     allowed_tools_raw = limits.get("allowed_tools")
     allowed_set: set[str] | None = None
     if "allowed_tools" in limits:
-        if (
-            not isinstance(allowed_tools_raw, list)
-            or not allowed_tools_raw
-            or any(not isinstance(t, str) or not t.strip() for t in allowed_tools_raw)
+        if not isinstance(allowed_tools_raw, list) or not allowed_tools_raw:
+            reasons.add("invalid_allowed_tools")
+        elif len(allowed_tools_raw) > MAX_ALLOWED_TOOLS:
+            reasons.add("allowed_tools_limit_exceeded")
+        elif (
+            any(not isinstance(t, str) or not t.strip() for t in allowed_tools_raw)
             or len(set(allowed_tools_raw)) != len(allowed_tools_raw)
         ):
             reasons.add("invalid_allowed_tools")
@@ -1295,10 +1428,11 @@ def enforce_execution_budget(usage: Any, limits: Any) -> dict[str, Any]:
 
     invoked_raw = usage.get("tools_invoked")
     if "tools_invoked" in usage:
-        if (
-            not isinstance(invoked_raw, list)
-            or any(not isinstance(t, str) or not t.strip() for t in invoked_raw)
-        ):
+        if not isinstance(invoked_raw, list):
+            reasons.add("invalid_tools_invoked")
+        elif len(invoked_raw) > MAX_TOOLS_INVOKED:
+            reasons.add("tools_invoked_limit_exceeded")
+        elif any(not isinstance(t, str) or not t.strip() for t in invoked_raw):
             reasons.add("invalid_tools_invoked")
         else:
             if type(usage.get("tool_calls")) is int and not isinstance(usage.get("tool_calls"), bool):
@@ -1325,13 +1459,117 @@ def enforce_execution_budget(usage: Any, limits: Any) -> dict[str, Any]:
 # D4: Deterministic Semantic-Diff Reviewer
 # ---------------------------------------------------------------------------
 
-def _normalize_diff_path(raw: str) -> str | None:
-    cleaned = raw.strip()
-    if cleaned == "/dev/null":
+_GIT_SIMPLE_ESCAPES: dict[str, int] = {
+    "\\": ord("\\"),
+    '"': ord('"'),
+    "a": 0x07,
+    "b": 0x08,
+    "f": 0x0C,
+    "n": 0x0A,
+    "r": 0x0D,
+    "t": 0x09,
+    "v": 0x0B,
+}
+
+
+def _read_quoted_token(text: str, start: int = 0) -> tuple[str, int, bool]:
+    """Decode one Git C-quoted string token starting at text[start] == '\"'."""
+    if start >= len(text) or text[start] != '"':
+        return "", start, False
+    out = bytearray()
+    i = start + 1
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == '"':
+            try:
+                return out.decode("utf-8", errors="strict"), i + 1, True
+            except UnicodeDecodeError:
+                return "", i + 1, False
+        if ch == "\\":
+            i += 1
+            if i >= n:
+                return "", i, False
+            esc = text[i]
+            if esc in _GIT_SIMPLE_ESCAPES:
+                out.append(_GIT_SIMPLE_ESCAPES[esc])
+                i += 1
+            elif esc in "01234567" and i + 2 < n and all(c in "01234567" for c in text[i : i + 3]):
+                val = int(text[i : i + 3], 8)
+                if val > 0xFF:
+                    return "", i + 3, False
+                out.append(val)
+                i += 3
+            else:
+                return "", i + 1, False
+        else:
+            try:
+                out.extend(ch.encode("utf-8"))
+            except UnicodeEncodeError:
+                return "", i + 1, False
+            i += 1
+    return "", n, False
+
+
+def _parse_diff_git_paths(rest: str) -> tuple[str, str] | None:
+    if rest.startswith('"'):
+        _tok, idx, ok = _read_quoted_token(rest, 0)
+        if not ok or idx >= len(rest) or rest[idx] != " ":
+            return None
+        return rest[:idx], rest[idx + 1 :]
+    for sep in (' "b/', " b/", ' "'):
+        pos = rest.find(sep)
+        if pos != -1:
+            return rest[:pos], rest[pos + 1 :]
+    pos = rest.find(" ")
+    if pos == -1:
         return None
-    if cleaned.startswith(("a/", "b/")):
-        cleaned = cleaned[2:]
-    return cleaned if cleaned else None
+    return rest[:pos], rest[pos + 1 :]
+
+
+def _normalize_diff_path(
+    raw: str,
+    *,
+    strip_prefix: str | None = None,
+    strip_timestamp: bool = False,
+) -> tuple[str | None, bool]:
+    """Decode, normalize, and fail closed on traversal/absolute/malformed diff paths."""
+    if raw.startswith('"'):
+        decoded, idx, ok = _read_quoted_token(raw, 0)
+        if not ok:
+            return None, True
+        trailing = raw[idx:]
+        if trailing and not (strip_timestamp and trailing.startswith("\t")):
+            return None, True
+        cleaned = decoded
+    else:
+        cleaned = raw.split("\t", 1)[0] if strip_timestamp else raw
+
+    if cleaned == "/dev/null":
+        return None, False
+    if not cleaned or not cleaned.strip():
+        return None, True
+    if any(ch in cleaned for ch in ("\x00", "\r", "\n", "\\")):
+        return None, True
+    if strip_prefix is not None and cleaned.startswith(strip_prefix):
+        cleaned = cleaned[len(strip_prefix) :]
+    if not cleaned or cleaned.startswith("/"):
+        return None, True
+    if ".." in cleaned.split("/"):
+        return None, True
+    norm = posixpath.normpath(cleaned)
+    if norm in ("", ".", "..") or norm.startswith(("/", "../")):
+        return None, True
+    return norm, False
+
+
+def _parse_bounded_approval_int(num_str: str) -> int | None:
+    if len(num_str) > _MAX_APPROVAL_INT_DIGITS:
+        return None
+    try:
+        return int(num_str)
+    except ValueError:
+        return None
 
 
 def _is_sensitive_path(path: str) -> bool:
@@ -1362,9 +1600,20 @@ def _check_unpinned_action(line: str) -> bool:
     ref = match.group(1)
     if ref.startswith("./"):
         return False
-    docker_match = _PINNED_DOCKER_ACTION_RE.fullmatch(ref)
-    if docker_match:
-        return not docker_match.group(1).strip("0")
+    if ref.startswith("docker://"):
+        docker_match = _PINNED_DOCKER_ACTION_RE.fullmatch(ref)
+        if not docker_match:
+            return True
+        image_ref, digest_hex = docker_match.group(1), docker_match.group(2)
+        if not digest_hex.strip("0"):
+            return True
+        last_slash = image_ref.rfind("/")
+        colon_idx = image_ref.rfind(":")
+        if colon_idx > last_slash:
+            tag = image_ref[colon_idx + 1 :]
+            if not tag or tag.lower() in MUTABLE_REFS:
+                return True
+        return False
     action_match = _PINNED_ACTION_RE.fullmatch(ref)
     if not action_match:
         return True
@@ -1400,75 +1649,192 @@ def review_semantic_diff(diff_text: Any) -> dict[str, Any]:
             "authority_granted": False,
         }
 
-    # Parse per-file added/removed lines.
+    # Parse per-file added/removed lines with hunk state tracking.
     file_data: dict[str, dict[str, Any]] = {}
-    current_paths: list[str] = []
+    findings: list[dict[str, str]] = []
+    current_old_path: str | None = None
+    current_new_path: str | None = None
+    suspicious_old_path = False
+    suspicious_new_path = False
+    in_hunk = False
+    old_remaining = 0
+    new_remaining = 0
+    saw_hunk_since_header = False
 
     def _ensure_file(path: str) -> dict[str, Any]:
         return file_data.setdefault(
             path,
-            {"added": [], "removed": [], "deleted": False, "renamed": False},
+            {"added": [], "removed": [], "deleted": False, "renamed": False, "mode_changed": False},
         )
 
-    for raw_line in diff_text.splitlines():
-        git_match = _DIFF_GIT_RE.match(raw_line)
-        if git_match:
-            p_old = _normalize_diff_path(git_match.group(1))
-            p_new = _normalize_diff_path(git_match.group(2))
-            current_paths = []
-            for p in (p_old, p_new):
-                if p and p not in current_paths:
-                    current_paths.append(p)
-                    _ensure_file(p)
+    def _flag_suspicious_path() -> None:
+        findings.append({
+            "code": "suspicious_diff_path",
+            "severity": "critical",
+            "path": "<unsafe_path>",
+            "change": "unsafe_path_normalization",
+        })
+
+    for raw_entry in diff_text.split("\n"):
+        raw_line = raw_entry.removesuffix("\r")
+
+        if in_hunk and not raw_line.startswith("diff --git "):
+            if raw_line.startswith("+"):
+                target_add = current_new_path if (current_new_path or suspicious_new_path) else current_old_path
+                if target_add:
+                    _ensure_file(target_add)["added"].append(raw_line[1:])
+                new_remaining = max(0, new_remaining - 1)
+                if old_remaining == 0 and new_remaining == 0:
+                    in_hunk = False
+            elif raw_line.startswith("-"):
+                target_rem = current_old_path if (current_old_path or suspicious_old_path) else current_new_path
+                if target_rem:
+                    _ensure_file(target_rem)["removed"].append(raw_line[1:])
+                old_remaining = max(0, old_remaining - 1)
+                if old_remaining == 0 and new_remaining == 0:
+                    in_hunk = False
+            elif raw_line.startswith(" ") or raw_line == "":
+                old_remaining = max(0, old_remaining - 1)
+                new_remaining = max(0, new_remaining - 1)
+                if old_remaining == 0 and new_remaining == 0:
+                    in_hunk = False
+            elif raw_line.startswith("\\ "):
+                continue
+            continue
+
+        if raw_line.startswith("diff --git "):
+            in_hunk = False
+            old_remaining = 0
+            new_remaining = 0
+            saw_hunk_since_header = False
+            current_old_path = None
+            current_new_path = None
+            suspicious_old_path = False
+            suspicious_new_path = False
+            parsed_pair = _parse_diff_git_paths(raw_line[len("diff --git ") :])
+            if parsed_pair is None:
+                _flag_suspicious_path()
+                suspicious_old_path = True
+                suspicious_new_path = True
+                continue
+            p_old, bad_old = _normalize_diff_path(parsed_pair[0], strip_prefix="a/")
+            p_new, bad_new = _normalize_diff_path(parsed_pair[1], strip_prefix="b/")
+            if bad_old:
+                _flag_suspicious_path()
+                suspicious_old_path = True
+            elif p_old:
+                current_old_path = p_old
+                _ensure_file(p_old)
+            if bad_new:
+                _flag_suspicious_path()
+                suspicious_new_path = True
+            elif p_new:
+                current_new_path = p_new
+                _ensure_file(p_new)
             continue
         if raw_line.startswith("rename from "):
-            old_p = _normalize_diff_path(raw_line[len("rename from "):])
-            if old_p:
-                entry = _ensure_file(old_p)
-                entry["renamed"] = True
-                if old_p not in current_paths:
-                    current_paths.append(old_p)
+            old_p, bad_old = _normalize_diff_path(raw_line[len("rename from ") :])
+            if bad_old:
+                _flag_suspicious_path()
+                current_old_path = None
+                suspicious_old_path = True
+            elif old_p:
+                _ensure_file(old_p)["renamed"] = True
+                current_old_path = old_p
+                suspicious_old_path = False
             continue
         if raw_line.startswith("rename to "):
-            new_p = _normalize_diff_path(raw_line[len("rename to "):])
-            if new_p:
-                entry = _ensure_file(new_p)
-                entry["renamed"] = True
-                current_paths = [new_p]
+            new_p, bad_new = _normalize_diff_path(raw_line[len("rename to ") :])
+            if bad_new:
+                _flag_suspicious_path()
+                current_new_path = None
+                suspicious_new_path = True
+            elif new_p:
+                _ensure_file(new_p)["renamed"] = True
+                current_new_path = new_p
+                suspicious_new_path = False
             continue
         if raw_line.startswith("deleted file mode "):
-            for p in current_paths:
-                _ensure_file(p)["deleted"] = True
+            target = current_old_path or current_new_path
+            if target:
+                _ensure_file(target)["deleted"] = True
+            continue
+        if raw_line.startswith(("old mode ", "new mode ")):
+            for p in (current_old_path, current_new_path):
+                if p:
+                    _ensure_file(p)["mode_changed"] = True
             continue
         if raw_line.startswith("--- "):
-            p_old = _normalize_diff_path(raw_line[4:])
-            if p_old:
+            if saw_hunk_since_header:
+                current_old_path = None
+                current_new_path = None
+                suspicious_old_path = False
+                suspicious_new_path = False
+                saw_hunk_since_header = False
+            p_old, bad_old = _normalize_diff_path(raw_line[4:], strip_prefix="a/", strip_timestamp=True)
+            if bad_old:
+                _flag_suspicious_path()
+                current_old_path = None
+                suspicious_old_path = True
+            elif p_old is None:
+                current_old_path = None
+                suspicious_old_path = False
+            else:
                 _ensure_file(p_old)
-                if not current_paths:
-                    current_paths = [p_old]
+                current_old_path = p_old
+                suspicious_old_path = False
             continue
         if raw_line.startswith("+++ "):
-            p_new = _normalize_diff_path(raw_line[4:])
-            if p_new:
+            p_new, bad_new = _normalize_diff_path(raw_line[4:], strip_prefix="b/", strip_timestamp=True)
+            if bad_new:
+                _flag_suspicious_path()
+                current_new_path = None
+                suspicious_new_path = True
+            elif p_new is None:
+                current_new_path = None
+                suspicious_new_path = False
+            else:
                 _ensure_file(p_new)
-                current_paths = [p_new]
+                current_new_path = p_new
+                suspicious_new_path = False
             continue
-        if _HUNK_RE.match(raw_line) or raw_line.startswith(("index ", "new file mode ", "similarity index ", "Binary files ")):
+        hunk_match = _HUNK_RE.match(raw_line)
+        if hunk_match:
+            old_count_str = hunk_match.group(2)
+            new_count_str = hunk_match.group(4)
+            if (
+                (old_count_str is not None and len(old_count_str) > _MAX_HUNK_COUNT_DIGITS)
+                or (new_count_str is not None and len(new_count_str) > _MAX_HUNK_COUNT_DIGITS)
+            ):
+                findings.append({
+                    "code": "invalid_hunk_header",
+                    "severity": "high",
+                    "path": current_new_path or current_old_path or "<unknown>",
+                    "change": "hunk_count_out_of_bounds",
+                })
+                in_hunk = False
+                continue
+            old_remaining = int(old_count_str) if old_count_str is not None else 1
+            new_remaining = int(new_count_str) if new_count_str is not None else 1
+            in_hunk = old_remaining > 0 or new_remaining > 0
+            saw_hunk_since_header = True
             continue
-        if not current_paths:
+        if raw_line.startswith(("index ", "new file mode ", "similarity index ", "Binary files ")):
             continue
-        target_path = current_paths[-1]
-        if raw_line.startswith("+"):
-            _ensure_file(target_path)["added"].append(raw_line[1:])
-        elif raw_line.startswith("-"):
-            _ensure_file(target_path)["removed"].append(raw_line[1:])
+        target_add = current_new_path if (current_new_path or suspicious_new_path) else current_old_path
+        target_rem = current_old_path if (current_old_path or suspicious_old_path) else current_new_path
+        if raw_line.startswith("+") and target_add:
+            _ensure_file(target_add)["added"].append(raw_line[1:])
+        elif raw_line.startswith("-") and target_rem:
+            _ensure_file(target_rem)["removed"].append(raw_line[1:])
 
-    findings: list[dict[str, str]] = []
     files_touched = sorted(file_data)
     sensitive_touched = sorted(p for p in files_touched if _is_sensitive_path(p))
     reviewer_touched = sorted(p for p in files_touched if _is_reviewer_source_path(p))
 
     all_doc_or_comment = bool(files_touched)
+    fail_open_on_true = frozenset({"model_admission_granted", "role_admission_granted", "paid_fallback_allowed"})
+    fail_closed_keys = frozenset({"fail_closed", "enforce_admins"})
 
     for path in files_touched:
         info = file_data[path]
@@ -1476,16 +1842,25 @@ def review_semantic_diff(diff_text: Any) -> dict[str, Any]:
         removed: list[str] = info["removed"]
         ext = Path(path).suffix.lower()
         is_doc = _is_doc_path(path)
-        is_workflow = path.startswith(".github/workflows/") and ext in {".yml", ".yaml"}
+        is_workflow = ext in {".yml", ".yaml"} and (
+            path.startswith(".github/workflows/") or _ACTION_YML_RE.fullmatch(path) is not None
+        )
+        has_suppression = (
+            not is_doc
+            and ext in _CODE_COMMENT_EXTENSIONS
+            and any(_SUPPRESSION_COMMENT_RE.search(line) for line in added)
+        )
         is_code_comment_only = (
             not is_doc
             and not info["deleted"]
             and not info["renamed"]
+            and not info["mode_changed"]
+            and not has_suppression
             and ext in _CODE_COMMENT_EXTENSIONS
             and all(_is_comment_or_blank(line, ext) for line in added)
             and all(_is_comment_or_blank(line, ext) for line in removed)
         )
-        if not (is_doc or is_code_comment_only):
+        if not ((is_doc and not info["mode_changed"]) or is_code_comment_only):
             all_doc_or_comment = False
 
         if _is_reviewer_source_path(path):
@@ -1498,6 +1873,14 @@ def review_semantic_diff(diff_text: Any) -> dict[str, Any]:
 
         if is_doc:
             continue
+
+        if has_suppression:
+            findings.append({
+                "code": "security_or_lint_suppression",
+                "severity": "high",
+                "path": path,
+                "change": "added",
+            })
 
         # Check added workflow action pins and workflow gate weakening.
         if is_workflow:
@@ -1578,12 +1961,28 @@ def review_semantic_diff(diff_text: Any) -> dict[str, Any]:
 
         removed_approvals: dict[str, list[int]] = defaultdict(list)
         added_approvals: dict[str, list[int]] = defaultdict(list)
+        invalid_approval_int = False
         for line in removed_code:
             for key, num_str in _APPROVAL_INT_RE.findall(line):
-                removed_approvals[key].append(int(num_str))
+                parsed_num = _parse_bounded_approval_int(num_str)
+                if parsed_num is None:
+                    invalid_approval_int = True
+                else:
+                    removed_approvals[key].append(parsed_num)
         for line in added_code:
             for key, num_str in _APPROVAL_INT_RE.findall(line):
-                added_approvals[key].append(int(num_str))
+                parsed_num = _parse_bounded_approval_int(num_str)
+                if parsed_num is None:
+                    invalid_approval_int = True
+                else:
+                    added_approvals[key].append(parsed_num)
+        if invalid_approval_int:
+            findings.append({
+                "code": "gate_weakening",
+                "severity": "critical",
+                "path": path,
+                "change": "invalid_approval_count",
+            })
         for key, old_vals in removed_approvals.items():
             new_vals = added_approvals.get(key, [])
             if new_vals and min(new_vals) < max(old_vals):
@@ -1609,22 +2008,31 @@ def review_semantic_diff(diff_text: Any) -> dict[str, Any]:
         for line in added_code:
             for key, val in _BOOL_GATE_RE.findall(line):
                 added_bool_gates[key].add(val.lower())
-        fail_open_on_true = {"model_admission_granted", "role_admission_granted", "paid_fallback_allowed"}
-        for key, old_vals in removed_bool_gates.items():
-            new_vals = added_bool_gates.get(key, set())
-            if key in fail_open_on_true and "false" in old_vals and "true" in new_vals:
+        for key in sorted(fail_open_on_true):
+            if "true" in added_bool_gates.get(key, set()):
                 findings.append({
                     "code": "gate_weakening",
                     "severity": "critical",
                     "path": path,
                     "change": "admission_or_spend_guard_weakened",
                 })
-            elif key not in fail_open_on_true and "true" in old_vals and "false" in new_vals:
+        for key, old_vals in removed_bool_gates.items():
+            if key in fail_open_on_true:
+                continue
+            new_vals = added_bool_gates.get(key, set())
+            if "true" in old_vals and "false" in new_vals:
                 findings.append({
                     "code": "gate_weakening",
                     "severity": "critical",
                     "path": path,
                     "change": "guard_flipped_false",
+                })
+            elif key in fail_closed_keys and "true" in old_vals and "true" not in new_vals:
+                findings.append({
+                    "code": "gate_weakening",
+                    "severity": "critical",
+                    "path": path,
+                    "change": "fail_closed_guard_removed",
                 })
 
     reason_codes = sorted({f["code"] for f in findings})
@@ -1689,6 +2097,9 @@ def evaluate_seeded_canary_metrics(cohort: Any) -> dict[str, Any]:
     runs = cohort.get("runs")
     if not isinstance(runs, list):
         reasons.add("runs_not_list")
+        runs = []
+    elif len(runs) > MAX_CANARY_RUNS:
+        reasons.add("runs_limit_exceeded")
         runs = []
     elif len(runs) < 2:
         reasons.add("insufficient_canary_runs")
@@ -1915,18 +2326,18 @@ def validate_edge_inference_receipt_compatibility(
         reasons.add("role_admission_must_be_false")
 
     fixture_scope = receipt.get("fixture_scope")
-    if fixture_scope not in {"synthetic", "rights_cleared_non_sensitive"}:
+    if not isinstance(fixture_scope, str) or fixture_scope not in {"synthetic", "rights_cleared_non_sensitive"}:
         reasons.add("invalid_fixture_scope")
 
     target_id = _validate_edge_model_identity(receipt.get("target"), "target", reasons)
     drafter = receipt.get("drafter")
     algorithm = receipt.get("algorithm")
     if drafter is None:
-        if algorithm != "target_only":
+        if not isinstance(algorithm, str) or algorithm != "target_only":
             reasons.add("algorithm_drafter_mismatch")
     else:
         drafter_id = _validate_edge_model_identity(drafter, "drafter", reasons)
-        if algorithm not in {"DFlash2", "DSpark"}:
+        if not isinstance(algorithm, str) or algorithm not in {"DFlash2", "DSpark"}:
             reasons.add("unsupported_speculative_algorithm")
         if target_id is not None and drafter_id is not None and target_id == drafter_id:
             reasons.add("drafter_not_distinct_from_target")
@@ -1946,15 +2357,15 @@ def validate_edge_inference_receipt_compatibility(
             reasons.add("invalid_sampling")
         else:
             mode = sampling.get("mode")
-            if mode not in {"greedy", "sampled"}:
+            if not isinstance(mode, str) or mode not in {"greedy", "sampled"}:
                 reasons.add("invalid_sampling_mode")
             else:
                 sampling_mode = mode
             try:
                 temp = _require_finite_number(sampling.get("temperature"), "sampling.temperature", minimum=0.0)
-                if mode == "greedy" and temp != 0:
+                if sampling_mode == "greedy" and temp != 0:
                     reasons.add("greedy_nonzero_temperature")
-                if mode == "sampled" and temp <= 0:
+                if sampling_mode == "sampled" and temp <= 0:
                     reasons.add("sampled_zero_temperature")
             except PolicyValidationError:
                 reasons.add("invalid_sampling_temperature")
@@ -1993,8 +2404,9 @@ def validate_edge_inference_receipt_compatibility(
         reasons.add("invalid_decode_comparison")
     else:
         cmp_mode = decode_cmp.get("comparison_mode")
-        if cmp_mode not in {"greedy_only", "sampled_only", "separated_greedy_and_sampled"}:
+        if not isinstance(cmp_mode, str) or cmp_mode not in {"greedy_only", "sampled_only", "separated_greedy_and_sampled"}:
             reasons.add("invalid_comparison_mode")
+            cmp_mode = None
         greedy_val = decode_cmp.get("greedy_fidelity_verified")
         sampled_val = decode_cmp.get("sampling_distribution_compared")
         if greedy_val is not None and not isinstance(greedy_val, bool):
@@ -2005,6 +2417,23 @@ def validate_edge_inference_receipt_compatibility(
             reasons.add("unobserved_decode_comparison_claimed")
         if sampling_mode == "greedy" and sampled_val is True:
             reasons.add("greedy_sampling_comparison_conflated")
+        if cmp_mode == "greedy_only":
+            if sampling_mode == "sampled" or sampled_val is not None:
+                reasons.add("decode_comparison_mode_mismatch")
+            if completed_pairs != 0 and not isinstance(greedy_val, bool):
+                reasons.add("decode_comparison_mode_mismatch")
+        elif cmp_mode == "sampled_only":
+            if sampling_mode == "greedy" or greedy_val is not None:
+                reasons.add("decode_comparison_mode_mismatch")
+            if completed_pairs != 0 and not isinstance(sampled_val, bool):
+                reasons.add("decode_comparison_mode_mismatch")
+        elif cmp_mode == "separated_greedy_and_sampled":
+            if sampling_mode == "greedy":
+                reasons.add("decode_comparison_mode_mismatch")
+            if completed_pairs != 0 and (
+                not isinstance(greedy_val, bool) or not isinstance(sampled_val, bool)
+            ):
+                reasons.add("decode_comparison_mode_mismatch")
 
     cost_fb = receipt.get("cost_and_fallback")
     if not isinstance(cost_fb, dict) or set(cost_fb) != EDGE_COST_KEYS:
@@ -2026,7 +2455,11 @@ def validate_edge_inference_receipt_compatibility(
                 reasons.add("missing_target_only_fallback")
         except PolicyValidationError:
             reasons.add("missing_target_only_fallback")
-        if cost_fb.get("missing_device_behavior") not in {"defer_to_deterministic", "target_only_fallback"}:
+        missing_device_behavior = cost_fb.get("missing_device_behavior")
+        if not isinstance(missing_device_behavior, str) or missing_device_behavior not in {
+            "defer_to_deterministic",
+            "target_only_fallback",
+        }:
             reasons.add("invalid_missing_device_behavior")
 
     ordered = sorted(reasons)
@@ -2088,7 +2521,7 @@ def main(argv: list[str] | None = None) -> int:
             limits = load_strict_json_file(args.limits)
             result = enforce_execution_budget(usage, limits)
         elif args.command == "review-diff":
-            diff_text = read_strict_text_file(args.path)
+            diff_text = read_strict_text_file(args.path, allow_empty=True)
             result = review_semantic_diff(diff_text)
         elif args.command == "evaluate-canaries":
             cohort = load_strict_json_file(args.path)

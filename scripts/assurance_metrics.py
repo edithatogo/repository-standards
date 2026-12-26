@@ -102,31 +102,31 @@ METRIC_DICTIONARY = {
     'schema_version': 1,
     'statuses': {
         'pass': {
-            'description': 'Required evidence was observed and satisfied the defined control predicate.',
+            'description': 'Required evidence was observed and satisfied the defined control predicate; revokes certification only if an active hard blocker is flagged on the control.',
             'counts_as_pass': True,
             'revokes_certification': False,
             'included_in_pass_denominator': True,
         },
         'fail': {
-            'description': 'Observed evidence violated the defined control predicate.',
+            'description': 'Observed evidence violated the defined control predicate; revokes certification when required=True or linked to a hard blocker.',
             'counts_as_pass': False,
             'revokes_certification': True,
             'included_in_pass_denominator': True,
         },
         'blocked': {
-            'description': 'Evaluation could not complete because of an unresolved dependency, API error, missing entitlement, or hard blocker.',
+            'description': 'Evaluation could not complete because of an unresolved dependency, API error, missing entitlement, or hard blocker; revokes certification when required=True or linked to a hard blocker.',
             'counts_as_pass': False,
             'revokes_certification': True,
             'included_in_pass_denominator': False,
         },
         'inapplicable': {
-            'description': 'Control does not apply to the scoped target with explicit justification; never waives a required gate or hard blocker.',
+            'description': 'Control does not apply to the scoped target with explicit non-empty justification; revokes certification when required=True or linked to a hard blocker (never waives a required gate or hard blocker).',
             'counts_as_pass': False,
             'revokes_certification': False,
             'included_in_pass_denominator': False,
         },
         'unknown': {
-            'description': 'Evidence is missing, unlabelled, stale, or unverified; unknown never collapses into pass or zero.',
+            'description': 'Evidence is missing, unlabelled, stale, or unverified; unknown never collapses into pass or zero, and revokes certification when required=True or linked to a hard blocker.',
             'counts_as_pass': False,
             'revokes_certification': True,
             'included_in_pass_denominator': False,
@@ -230,7 +230,13 @@ METRIC_DICTIONARY = {
 
 
 def _finite_number(value, *, error_code, positive=False, minimum=None, maximum=None):
-    if isinstance(value, bool) or type(value) not in (int, float) or not math.isfinite(value):
+    if isinstance(value, bool) or type(value) not in (int, float):
+        raise MetricsError(error_code)
+    try:
+        finite = math.isfinite(value)
+    except OverflowError:
+        raise MetricsError(error_code) from None
+    if not finite:
         raise MetricsError(error_code)
     if positive and value <= 0:
         raise MetricsError(error_code)
@@ -238,17 +244,26 @@ def _finite_number(value, *, error_code, positive=False, minimum=None, maximum=N
         raise MetricsError(error_code)
     if maximum is not None and value > maximum:
         raise MetricsError(error_code)
-    return float(value)
+    try:
+        return float(value)
+    except OverflowError:
+        raise MetricsError(error_code) from None
 
 
-def evaluate_risk_weighted_scorecard(controls, *, trend_score=None):
+def evaluate_risk_weighted_scorecard(
+    controls, *, trend_score=None, allow_partial_hard_blockers=False
+):
     """Evaluate a risk-weighted scorecard enforcing non-bypassable hard blockers.
 
     A high or perfect ``trend_score`` (for example ``100``) never masks an active
-    hard blocker or a ``fail``, ``blocked``, or ``unknown`` required control.
-    ``unknown`` never collapses into ``pass``. Offline eligibility never grants
-    certification, provenance verification, or write authority.
+    hard blocker, a ``fail``, ``blocked``, ``unknown``, or ``inapplicable``
+    required control, or missing hard-blocker controls unless
+    ``allow_partial_hard_blockers=True`` is explicitly passed. ``unknown`` never
+    collapses into ``pass``. Offline eligibility never grants certification,
+    provenance verification, or write authority.
     """
+    if type(allow_partial_hard_blockers) is not bool:
+        raise MetricsError('invalid_allow_partial_hard_blockers')
     validated_trend = None
     if trend_score is not None:
         validated_trend = _finite_number(
@@ -295,7 +310,11 @@ def evaluate_risk_weighted_scorecard(controls, *, trend_score=None):
         if blocker_active and hard_blocker is None:
             raise MetricsError('invalid_hard_blocker')
 
-        if 'justification' in row and row['justification'] is not None:
+        if status == 'inapplicable':
+            justification = row.get('justification')
+            if type(justification) is not str or not justification.strip() or len(justification) > 500:
+                raise MetricsError('invalid_justification')
+        elif 'justification' in row and row['justification'] is not None:
             justification = row['justification']
             if type(justification) is not str or not justification.strip() or len(justification) > 500:
                 raise MetricsError('invalid_justification')
@@ -311,7 +330,7 @@ def evaluate_risk_weighted_scorecard(controls, *, trend_score=None):
                 if control_id not in revoking_controls:
                     revoking_controls.append(control_id)
 
-        if required and status in ('fail', 'blocked', 'unknown'):
+        if required and status in ('fail', 'blocked', 'unknown', 'inapplicable'):
             if control_id not in revoking_controls:
                 revoking_controls.append(control_id)
 
@@ -323,12 +342,24 @@ def evaluate_risk_weighted_scorecard(controls, *, trend_score=None):
     else:
         weighted_score = None
 
-    revoked = bool(active_hard_blockers or revoking_controls or applicable_weight == 0)
+    hard_blockers_not_supplied = [b for b in HARD_BLOCKERS if b not in observed_hard_blockers]
+    revocation_reasons = []
+    if active_hard_blockers:
+        revocation_reasons.append('active_hard_blocker')
+    if revoking_controls:
+        revocation_reasons.append('revoking_controls')
+    if applicable_weight == 0:
+        revocation_reasons.append('zero_applicable_weight')
+    if hard_blockers_not_supplied and not allow_partial_hard_blockers:
+        revocation_reasons.append('missing_hard_blocker_controls')
+
+    revoked = bool(revocation_reasons)
     return {
         'schema_version': 1,
         'status': 'revoked' if revoked else 'eligible',
         'eligible_for_certification': not revoked,
         'certification_revoked': revoked,
+        'revocation_reasons': revocation_reasons,
         'weighted_score': weighted_score,
         'trend_score': validated_trend,
         'trend_override_rejected': bool(revoked and validated_trend is not None),
@@ -337,7 +368,7 @@ def evaluate_risk_weighted_scorecard(controls, *, trend_score=None):
         'applicable_weight': applicable_weight,
         'active_hard_blockers': sorted(active_hard_blockers),
         'hard_blockers_observed': sorted(observed_hard_blockers),
-        'hard_blockers_not_supplied': [b for b in HARD_BLOCKERS if b not in observed_hard_blockers],
+        'hard_blockers_not_supplied': hard_blockers_not_supplied,
         'revoking_controls': sorted(revoking_controls),
         'certified': False,
         'input_provenance_verified': False,
@@ -355,10 +386,10 @@ def _evaluate_canary_case(kind, payload, evaluated_dt):
         for field in ('exception_owner', 'exception_scope', 'exception_reason'):
             if not _nonempty_text(payload.get(field)):
                 reasons.append(f'missing_or_invalid_{field}')
-        if payload.get('targets_hard_blocker') is True:
+        if 'targets_hard_blocker' not in payload or type(payload['targets_hard_blocker']) is not bool:
+            raise MetricsError('invalid_targets_hard_blocker')
+        if payload['targets_hard_blocker'] is True:
             reasons.append('exception_targets_hard_blocker')
-        elif 'targets_hard_blocker' in payload and type(payload['targets_hard_blocker']) is not bool:
-            reasons.append('invalid_targets_hard_blocker')
         raw_expiry = payload.get('exception_expires_at')
         if type(raw_expiry) is not str:
             reasons.append('missing_or_invalid_exception_expiry')
@@ -397,7 +428,10 @@ def _evaluate_canary_case(kind, payload, evaluated_dt):
         }
     elif kind == 'failed_scheduled_check':
         check_status = payload.get('check_status')
-        if check_status == 'pass':
+        if type(check_status) is not str:
+            reasons.append('scheduled_check_unknown')
+            control_status = 'unknown'
+        elif check_status == 'pass':
             control_status = 'pass'
         elif check_status in ('fail', 'failed'):
             reasons.append('scheduled_check_failed')
@@ -416,9 +450,11 @@ def _evaluate_canary_case(kind, payload, evaluated_dt):
             'hard_blocker': 'missing_required_gate',
         }
     else:  # false_green_snapshot
+        if 'active_hard_blocker' not in payload:
+            raise MetricsError('missing_active_hard_blocker')
         reported = payload.get('reported_status')
         observed = payload.get('observed_control_status')
-        active_blocker = payload.get('active_hard_blocker')
+        active_blocker = payload['active_hard_blocker']
         reported_green = (type(reported) is str and reported.strip().lower() in ('pass', 'green')) or reported is True
         if type(observed) is not str or observed not in CONTROL_STATUSES:
             reasons.append('invalid_observed_control_status')
@@ -495,7 +531,9 @@ def evaluate_adversarial_drift_canaries(canaries):
 
         trend_score = entry.get('trend_score')
         control, reasons = _evaluate_canary_case(kind, payload, evaluated_dt)
-        scorecard = evaluate_risk_weighted_scorecard([control], trend_score=trend_score)
+        scorecard = evaluate_risk_weighted_scorecard(
+            [control], trend_score=trend_score, allow_partial_hard_blockers=True
+        )
         rejected = scorecard['certification_revoked']
         if rejected:
             rejected_count += 1
