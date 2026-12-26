@@ -287,3 +287,10 @@ all eight controls, the exact installed files and complete image review.
 Each advisory remains pending unless that review verifies the installed
 backport. No scanner filter, runtime package exclusion or release policy
 changes here.
+
+The build, installation and final image checks all require the same
+SQLite 3.55.0 behaviour. A real search must return row 1 and the
+expected highlighted prefix. The hidden column now has SQL type `null`.
+The existing negative check still requires rejection, with the current
+exact diagnostic and no cursor number. An unexpected success or a
+different diagnostic fails qualification.

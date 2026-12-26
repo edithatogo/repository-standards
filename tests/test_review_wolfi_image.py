@@ -100,6 +100,16 @@ class WolfiReviewTests(unittest.TestCase):
         self.write_scan(matches)
         self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=complete)["status"], "blocked")
 
+    def test_each_runtime_probe_checks_row_identity_and_real_search_output(self):
+        query = "SELECT rowid, typeof(t1), substr(highlight(t1,0,'[',']'),1,7) FROM t1('alpha')"
+        for file in ("Base.Dockerfile", "build-sqlite.sh", "review_wolfi_image.py"):
+            with self.subTest(source=file):
+                data = (REVIEW.SQLITE.parent / file).read_text()
+                self.assertEqual(data.count(query), 1)
+                self.assertIn("[(1, 'null', '[alpha]')]", data)
+                self.assertIn("no such cursor", data)
+                self.assertNotIn("no such cursor:", data)
+
     def test_sqlite_requires_exact_backport_proof(self):
         catalog = json.loads(REVIEW.SQLITE.read_bytes())
         match = {
@@ -130,7 +140,7 @@ class WolfiReviewTests(unittest.TestCase):
              patch.object(REVIEW.subprocess, "check_call", return_value=0) as probe:
             self.assertEqual(REVIEW.verify_image_backports(IMAGE)["sqlite-libs"], catalog)
             self.assertEqual(command.call_args.args[0][-5:], [IMAGE, "--", *files])
-            self.assertIn("no such cursor: 2", probe.call_args.args[0][-1])
+            self.assertIn("str(exc) == 'no such cursor'", probe.call_args.args[0][-1])
         for name, digest in files.items():
             wrong = "f" * 64
             with self.subTest(name=name), patch.object(

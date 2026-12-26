@@ -53,14 +53,14 @@ con.execute("CREATE VIRTUAL TABLE t1 USING fts5(x)")
 con.execute("CREATE VIRTUAL TABLE t2 USING fts5(y)")
 con.execute("INSERT INTO t1 VALUES(replace(hex(zeroblob(1024)), '00', 'alpha beta '))")
 con.execute("INSERT INTO t2 VALUES(2)")
-assert con.execute("SELECT t1 FROM t1('alpha')").fetchall() == [(1,)]
+assert con.execute("SELECT rowid, typeof(t1), substr(highlight(t1,0,'[',']'),1,7) FROM t1('alpha')").fetchall() == [(1, 'null', '[alpha]')]
 try:
     con.execute(
         "SELECT (SELECT sum(rowid) FROM (SELECT rowid FROM t1('alpha OR beta') ORDER BY rank)), "
         "(SELECT length(highlight(y, 0, '[', ']')) FROM t2)"
     ).fetchall()
 except sqlite3.OperationalError as exc:
-    assert str(exc) == "no such cursor: 2", repr(str(exc))
+    assert str(exc) == "no such cursor", repr(str(exc))
 else:
     raise SystemExit("CVE-2026-152923 probe did not reject exhausted FTS5 cursor")
 PY
