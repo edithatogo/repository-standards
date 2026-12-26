@@ -479,7 +479,7 @@ def plan_publication_build(
             continue
 
         cached_state = entry.get("state")
-        if cached_state is not None and cached_state != "validated":
+        if cached_state != "validated":
             rebuild_ids.append(oid)
             reasons[oid] = "cache_entry_not_validated"
             continue
@@ -723,7 +723,7 @@ def _format_metric_display(val: float) -> str:
 def _rendered_body_contains_metric(body: str, key: str, value: float) -> bool:
     """Verify rendered body mentions key with value and contains no contradicting value."""
     pair_re = re.compile(
-        rf"(?s)\b{re.escape(key)}\b(?:\s*\]\s*,\s*\[|\s*(?:=|is|was|:|\s)\s*)(?<![A-Za-z0-9_.])([-+]?\d+(?:\.\d+)?)(?![A-Za-z0-9_.])"
+        rf"(?s)\b{re.escape(key)}\b(?:\s*\]\s*,\s*\[|\s*\|\s*|\s*(?:=|is|was|:|\s)\s*)(?<![A-Za-z0-9_.])([-+]?\d+(?:\.\d+)?)(?![A-Za-z0-9_.])"
     )
     matches = pair_re.findall(body)
     if not matches:
@@ -841,15 +841,15 @@ def qualify_inert_fixtures(
     fig_token_re = (
         re.compile(rf"(?<![A-Za-z0-9_-]){re.escape(fig_id)}(?![A-Za-z0-9_-])") if fig_id_ok else None
     )
+    projection_source_pairs = {(s["commit_sha"], s["artifact_sha256"]) for s in projection["sources"]}
     fig_provenance_ok = (
         fig_token_re is not None
         and isinstance(fig_sha, str)
         and HEX_SHA64_NONZERO_RE.fullmatch(fig_sha) is not None
-        and fig_sha in projection_digests
         and isinstance(fig_commit, str)
         and pvp.HEX_SHA40_RE.fullmatch(fig_commit) is not None
         and bool(fig_commit.strip("0"))
-        and fig_commit in projection_commits
+        and (fig_commit, fig_sha) in projection_source_pairs
         and fig_token_re.search(typst_clean) is not None
         and fig_token_re.search(astro_body_no_fences) is not None
     )
@@ -978,12 +978,16 @@ def _validate_prior_state(prior_state: Mapping[str, Any], scope: str) -> dict[st
         raise PublicationError("prior_state.failed_receipts invalid or exceeds bound")
     exhausted_raw = prior_state.get("closed_failed_keys", [])
     closed_failed_keys = _strict_str_list(exhausted_raw, "prior_state.closed_failed_keys")
+    for key in closed_failed_keys:
+        _check_sha256_nonzero(key, "prior_state.closed_failed_keys entry")
     last_rev = prior_state.get("last_verified_revision")
     if last_rev is not None:
         pvp.require_hex_sha40(last_rev, "prior_state.last_verified_revision", reject_all_zero=True)
     last_fp = prior_state.get("last_verified_fingerprint")
     if last_fp is not None:
         _check_sha256_nonzero(last_fp, "prior_state.last_verified_fingerprint")
+    raw_serving = prior_state.get("serving_stale_last_verified", False)
+    pvp.require_bool(raw_serving, "prior_state.serving_stale_last_verified")
     return {
         "scope": scope,
         "active_writer": active_writer,
@@ -994,7 +998,7 @@ def _validate_prior_state(prior_state: Mapping[str, Any], scope: str) -> dict[st
         "last_verified_revision": last_rev,
         "last_verified_fingerprint": last_fp,
         "current_state": str(prior_state.get("current_state", "discovered")),
-        "serving_stale_last_verified": bool(prior_state.get("serving_stale_last_verified", False)),
+        "serving_stale_last_verified": raw_serving,
     }
 
 
@@ -1176,11 +1180,21 @@ def classify_estate_applicability(
             buckets["held_or_unknown"].append({"name": None, "reason": "ambiguous_visibility_metadata"})
             continue
 
+        explicit_public = (
+            (raw_private is False and (raw_vis is None or raw_vis.strip().lower() == "public"))
+            or (raw_vis is not None and raw_vis.strip().lower() == "public" and raw_private is None)
+        )
         is_private = raw_private is True or (raw_vis is not None and raw_vis.strip().lower() != "public")
         if is_private or raw_unavail is True:
             redacted_non_public += 1
             buckets["held_or_unknown"].append(
                 {"name": None, "reason": "private_or_unavailable_redacted"}
+            )
+            continue
+        if not explicit_public:
+            redacted_non_public += 1
+            buckets["held_or_unknown"].append(
+                {"name": None, "reason": "ambiguous_visibility_metadata"}
             )
             continue
 

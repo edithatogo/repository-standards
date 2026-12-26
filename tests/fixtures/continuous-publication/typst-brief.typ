@@ -17,5 +17,5 @@ Figure reference: fig-synthetic-01.
     [mean_score], [0.75],
   ),
   caption: [Synthetic aggregate summary table.],
-  alt: "Two-row summary table showing sample_count 42 and mean_score 0.75 from synthetic fixture data."
+  alt: "Two-row summary table showing sample_count 42 and mean_score 0.75 from synthetic fixture data.",
 )
