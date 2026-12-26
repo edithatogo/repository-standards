@@ -95,8 +95,9 @@ and Codecov patch check, and was merged at
 - [x] Record the final local suite and schema acceptance results below.
 - [x] Observe hosted checks for the final shared-action head before consumer
   workflows adopt its exact SHA.
-- [ ] Record each consumer's own `community-standards` result separately from
+- [x] Record each consumer's own `community-standards` result separately from
   GitHub's default-branch Community Standards score.
+  - *Observed evidence (26 December 2026):* 13/13 accessible public targets pass `community-standards` on default branch (see snapshot below); 1 inaccessible/non-public target omitted.
 - [ ] Enable the required-check setting after an actual run, when authenticated
   repository-administration access is available; workflow delivery alone does
   not establish a merge requirement.
@@ -235,3 +236,23 @@ request.
   and [Paignia](https://github.com/edithatogo/paignia/blob/main/docs/integrations/downstream-game-intake.md).
   This shared repository gate adds no solver, ontology class or application
   migration claim.
+
+### Consumer rollout snapshot — 26 December 2026
+
+Read-only live public audit (`2026-12-26T10:57:03.085282+00:00`): **13/13** accessible public targets pass `community-standards` on their default branch; **1** inaccessible/non-public target is omitted per privacy rules. Shared defaults PR [edithatogo/.github#9](https://github.com/edithatogo/.github/pull/9) is merged (`078000775f7fa5349e315cd56e3521ca0615313f`). `paignia` ruleset `27976609` (`Protect main history`) already requires `community-standards` (`integration_id: 15368`); the 12 other accessible public repositories do not yet require it in active rulesets (classic branch protection returned HTTP `403`, recorded as unknown). Central tracking issues [#10](https://github.com/edithatogo/repository-standards/issues/10), [#18](https://github.com/edithatogo/repository-standards/issues/18), and [#40](https://github.com/edithatogo/repository-standards/issues/40) remain `open`.
+
+| Repository | Default branch head | Latest `community-standards` run | Active ruleset requires check | Classic BP | Tracked PR |
+| --- | --- | --- | --- | --- | --- |
+| `UOGTO` | `main@765142ac` | [51917100853](https://github.com/edithatogo/UOGTO/actions/runs/51917100853) `success` | No in active ruleset | HTTP `403` (unknown) | — |
+| `paignia` | `main@573e2cbf` | [51917235580](https://github.com/edithatogo/paignia/actions/runs/51917235580) `success` | Yes — ruleset `27976609` (`Protect main history`, `integration_id: 15368`) | HTTP `403` (unknown) | — |
+| `innovate` | `main@8fa5d6d7` | [51808437210](https://github.com/edithatogo/innovate/actions/runs/51808437210) `success` | No in active ruleset | HTTP `403` (unknown) | — |
+| `nhra_game` | `main@5644733f` | [51917059080](https://github.com/edithatogo/nhra_game/actions/runs/51917059080) `success` | No in active ruleset | HTTP `403` (unknown) | — |
+| `gtpcnz` | `main@ce762057` | [51918484252](https://github.com/edithatogo/gtpcnz/actions/runs/51918484252) `success` | No in active ruleset | HTTP `403` (unknown) | — |
+| `new-drug-reimbursement-game` | `main@c6c15b57` | [51916991008](https://github.com/edithatogo/new-drug-reimbursement-game/actions/runs/51916991008) `success` | No in active ruleset | HTTP `403` (unknown) | — |
+| `ginsim` | `main@a6876fac` | [51782049082](https://github.com/edithatogo/ginsim/actions/runs/51782049082) `success` | No in active ruleset | HTTP `403` (unknown) | — |
+| `tobac` | `main@d5e8be51` | [51924846126](https://github.com/edithatogo/tobac/actions/runs/51924846126) `success` | No in active ruleset | HTTP `403` (unknown) | — |
+| `vop_poc_nz` | `main@7d033225` | [51917381188](https://github.com/edithatogo/vop_poc_nz/actions/runs/51917381188) `success` | No in active ruleset | HTTP `403` (unknown) | — |
+| `archive-govt-nz` | `main@b69e1dc4` | [51916623184](https://github.com/edithatogo/archive-govt-nz/actions/runs/51916623184) `success` | No in active ruleset | HTTP `403` (unknown) | [#885](https://github.com/edithatogo/archive-govt-nz/pull/885) merged (`0a612aeb`) |
+| `voiage` | `main@63898755` | [51925018940](https://github.com/edithatogo/voiage/actions/runs/51925018940) `success` | No in active ruleset | HTTP `403` (unknown) | [#1392](https://github.com/edithatogo/voiage/pull/1392) merged (`1ac24933`) |
+| `kairos` | `main@fd0cd335` | [51811910066](https://github.com/edithatogo/kairos/actions/runs/51811910066) `success` | No in active ruleset | HTTP `403` (unknown) | [#417](https://github.com/edithatogo/kairos/pull/417) merged (`3597c013`) |
+| `dapane` | `main@4ce8611d` | [51779141877](https://github.com/edithatogo/dapane/actions/runs/51779141877) `success` | No in active ruleset | HTTP `403` (unknown) | — |

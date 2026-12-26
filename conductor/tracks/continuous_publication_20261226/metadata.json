@@ -13,7 +13,15 @@
     "work-packages-20261210"
   ],
   "source_qualified": true,
-  "received_on_main": false,
+  "received_on_main": true,
+  "delivery_pull_requests": [
+    "#677",
+    "#680"
+  ],
+  "receiving_commits": [
+    "38295e05a5cd4e7ea8a7953069f359264183223b",
+    "d95182c4b35b4834b43706b8c893e1fa131ab541"
+  ],
   "consumer_runner_verified": false,
   "estate_rollout_verified": false,
   "public_applicability_inventory": "applicability-inventory-20261226.json",

@@ -255,3 +255,8 @@ inventory and supported hosts remain unchanged. The new regression failed for
 both packages on the old catalogue. All 27 preparation tests passed after the
 repair. A fresh preparation verified eight packages and the pinned Git archive.
 This is a download and integrity receipt. Hosted image checks are separate.
+
+## 26 December 2026 reconciliation
+
+- Central issue [#663](https://github.com/edithatogo/repository-standards/issues/663) is `closed` (`completed`, `2026-12-26T09:53:54Z`); the `#675` evidence block above is preserved intact.
+- Open holds preserved: `dapane-image-controls` Wolfi advisory failure (`160546243996` in [run 51926708862](https://github.com/edithatogo/repository-standards/actions/runs/51926708862)), isolated `ai-security-offline` runner issue [#180](https://github.com/edithatogo/repository-standards/issues/180) (`open`), overall workflow-wide image acceptance, and consumer qualifications.

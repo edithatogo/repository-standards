@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "track_id": "scientific_ecosystem_alignment_20261029",
+  "generated_at_utc": "2026-12-26T10:57:03.085282+00:00",
+  "finished_at_utc": "2026-12-26T10:59:01.692145+00:00",
+  "source": "public GitHub REST API read-only live audit",
+  "target_repo_count": 7,
+  "public_accessible_count": 7,
+  "scope_note": "Public default-branch heads and root manifest presence/sizes/Git blob SHAs only. Feature-choice, transitive-dependency, and active-owner edge classifications remain open under A.2-A.4.",
+  "repositories": {
+    "kairos": {
+      "accessible": true,
+      "default_branch": "main",
+      "main_head": {
+        "sha": "fd0cd3350a8e7bdf85a9a4c285b41ce235e5530a",
+        "branch": "main",
+        "committed_date": "2026-12-25T16:06:52Z",
+        "authored_date": "2026-12-25T16:06:52Z",
+        "headline": "perf(pdes): validate durable proof batches in one read snapshot (#520)",
+        "html_url": "https://github.com/edithatogo/kairos/commit/fd0cd3350a8e7bdf85a9a4c285b41ce235e5530a"
+      },
+      "root_manifests": {
+        "Cargo.toml": {
+          "present": true,
+          "size": 1384,
+          "sha": "277c5ef8f800d257b69a86b88cd42d213e2f4974"
+        },
+        "Cargo.lock": {
+          "present": true,
+          "size": 152996,
+          "sha": "62224269d1ca202d75e5821ccbdf8c143ba4c6dc"
+        },
+        "pyproject.toml": {
+          "present": false
+        },
+        "uv.lock": {
+          "present": false
+        }
+      }
+    },
+    "innovate": {
+      "accessible": true,
+      "default_branch": "main",
+      "main_head": {
+        "sha": "8fa5d6d7b912d5e54cc5074f09380b5708ba4488",
+        "branch": "main",
+        "committed_date": "2026-12-25T15:38:37Z",
+        "authored_date": "2026-12-25T15:38:37Z",
+        "headline": "fix(core): repeat-use balance extremes and subnormal Bass values (#837)",
+        "html_url": "https://github.com/edithatogo/innovate/commit/8fa5d6d7b912d5e54cc5074f09380b5708ba4488"
+      },
+      "root_manifests": {
+        "Cargo.toml": {
+          "present": true,
+          "size": 1386,
+          "sha": "078ebce108ecb23d824f765ba822bd9fbc20725d"
+        },
+        "Cargo.lock": {
+          "present": true,
+          "size": 62757,
+          "sha": "692ecba9646d0bfd8c965245b9c9a8e577b2f27a"
+        },
+        "pyproject.toml": {
+          "present": true,
+          "size": 2661,
+          "sha": "6569c0572a50cd6bf25e24e44dc9a72faa329d74"
+        },
+        "uv.lock": {
+          "present": true,
+          "size": 184113,
+          "sha": "b28674808e4165e683f4d8393cdcd644a6420873"
+        }
+      }
+    },
+    "voiage": {
+      "accessible": true,
+      "default_branch": "main",
+      "main_head": {
+        "sha": "638987559d20e6718fb8494680b590d68b8af763",
+        "branch": "main",
+        "committed_date": "2026-12-26T08:58:39Z",
+        "authored_date": "2026-12-26T08:58:39Z",
+        "headline": "chore(deps): update dependency astro to v7.5.3 (#1470)",
+        "html_url": "https://github.com/edithatogo/voiage/commit/638987559d20e6718fb8494680b590d68b8af763"
+      },
+      "root_manifests": {
+        "Cargo.toml": {
+          "present": false
+        },
+        "Cargo.lock": {
+          "present": false
+        },
+        "pyproject.toml": {
+          "present": true,
+          "size": 10882,
+          "sha": "f8e123811c6357d89d68f27d195820a13f791b2a"
+        },
+        "uv.lock": {
+          "present": true,
+          "size": 408838,
+          "sha": "91361a76c364f5a268d154fcab383133029988ff"
+        }
+      }
+    },
+    "careops-sim": {
+      "accessible": true,
+      "default_branch": "main",
+      "main_head": {
+        "sha": "66123485c2f30bf11d9d8ca3e68c05b472144b55",
+        "branch": "main",
+        "committed_date": "2026-12-25T21:30:50Z",
+        "authored_date": "2026-12-25T21:30:50Z",
+        "headline": "fix: regenerate Cargo.lock for sha2 0.11.3 (#227)",
+        "html_url": "https://github.com/edithatogo/careops-sim/commit/66123485c2f30bf11d9d8ca3e68c05b472144b55"
+      },
+      "root_manifests": {
+        "Cargo.toml": {
+          "present": true,
+          "size": 2111,
+          "sha": "5155373773d4d84a082524fb7c30139aa656e59a"
+        },
+        "Cargo.lock": {
+          "present": true,
+          "size": 103397,
+          "sha": "86acbdcbb9127a2c369144b9049477154932f024"
+        },
+        "pyproject.toml": {
+          "present": false
+        },
+        "uv.lock": {
+          "present": false
+        }
+      }
+    },
+    "tobac": {
+      "accessible": true,
+      "default_branch": "main",
+      "main_head": {
+        "sha": "d5e8be51a615bb42f865e346fcc5f6b499bf32d9",
+        "branch": "main",
+        "committed_date": "2026-12-26T08:56:52Z",
+        "authored_date": "2026-12-26T08:56:52Z",
+        "headline": "Update dependency types-jsonschema to v4.26.0.20261223 (#225)",
+        "html_url": "https://github.com/edithatogo/tobac/commit/d5e8be51a615bb42f865e346fcc5f6b499bf32d9"
+      },
+      "root_manifests": {
+        "Cargo.toml": {
+          "present": false
+        },
+        "Cargo.lock": {
+          "present": false
+        },
+        "pyproject.toml": {
+          "present": true,
+          "size": 819,
+          "sha": "03e2b05d1b46d220666ca61c26f05b18a3ea51ae"
+        },
+        "uv.lock": {
+          "present": false
+        }
+      }
+    },
+    "vop_poc_nz": {
+      "accessible": true,
+      "default_branch": "main",
+      "main_head": {
+        "sha": "7d0332256b63d57f10bd4b930f124879d3eb3352",
+        "branch": "main",
+        "committed_date": "2026-12-26T07:45:51Z",
+        "authored_date": "2026-12-26T07:45:51Z",
+        "headline": "security: adopt offline four-layer CI profile (#90)",
+        "html_url": "https://github.com/edithatogo/vop_poc_nz/commit/7d0332256b63d57f10bd4b930f124879d3eb3352"
+      },
+      "root_manifests": {
+        "Cargo.toml": {
+          "present": false
+        },
+        "Cargo.lock": {
+          "present": false
+        },
+        "pyproject.toml": {
+          "present": true,
+          "size": 5243,
+          "sha": "5d0daba40a0d8c6383b0d81e37af4d6bc46501aa"
+        },
+        "uv.lock": {
+          "present": true,
+          "size": 170077,
+          "sha": "06b4997fd9826ed6d73f7413a1829cd9e3845869"
+        }
+      }
+    },
+    "paignia": {
+      "accessible": true,
+      "default_branch": "main",
+      "main_head": {
+        "sha": "573e2cbf76282a137465e51a92f7657b1d95bcff",
+        "branch": "main",
+        "committed_date": "2026-12-26T07:44:29Z",
+        "authored_date": "2026-12-26T07:44:29Z",
+        "headline": "security: incorporate pinned Qodana OpenGrep profiles (#117)",
+        "html_url": "https://github.com/edithatogo/paignia/commit/573e2cbf76282a137465e51a92f7657b1d95bcff"
+      },
+      "root_manifests": {
+        "Cargo.toml": {
+          "present": true,
+          "size": 400,
+          "sha": "8bff27d4bc62bb3923026d3f5f6372466a1b0319"
+        },
+        "Cargo.lock": {
+          "present": true,
+          "size": 11528,
+          "sha": "05b5d16e1a4dc7498be711e867e09ee62627b2ca"
+        },
+        "pyproject.toml": {
+          "present": false
+        },
+        "uv.lock": {
+          "present": false
+        }
+      }
+    }
+  }
+}

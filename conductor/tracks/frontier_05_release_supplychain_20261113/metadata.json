@@ -4,7 +4,7 @@
   "priority": "P1",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-26",
   "dependencies": [
     "frontier_03_managed_remediation_20261113",
     "frontier_04_verification_harness_20261113"
@@ -17,12 +17,19 @@
   "workflow_wiring_increment": "Wired scripts/release_supply_chain.py fail-closed offline contract verification into .github/workflows/supply-chain-evidence.yml, reconciled managed-files/templates/slsa-verification.yml with F05 v1 contract and injection-safe verification controls, updated docs/assurance-scorecards.md, and added executable workflow/template negative-control tests in tests/test_release_supply_chain.py",
   "local_verification_passed": true,
   "workflow_wiring_local_verified": true,
-  "hosted_validation_passed": false,
+  "hosted_validation_passed": true,
+  "central_pr_520_receipt": {
+    "pull_request": 520,
+    "merge_commit_sha": "401a34fa053f3766e99a7e64db928c0dcc02692d",
+    "merged_at": "2026-12-16T09:50:04Z",
+    "pr_policy_gate_run_id": 49767474487,
+    "pr_estate_conformance_run_id": 49767474737,
+    "push_note": "Separate push Merge conflict reconciliation run 49769938186 failed (49768627913 and 49768157438 cancelled); live release tag, Sigstore attestation, Grype release-SBOM rescan, and consumer canary remain open."
+  },
   "live_release_tag_verified": false,
   "hosted_sigstore_oidc_attestation_verified": false,
   "hosted_grype_release_rescan_verified": false,
   "open_external_gates": [
-    "hosted_policy_suite_and_independent_review",
     "live_release_tag_and_build",
     "hosted_sigstore_oidc_attestation",
     "hosted_grype_release_rescan",
