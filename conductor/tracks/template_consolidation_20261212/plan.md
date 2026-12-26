@@ -16,8 +16,25 @@ The separate offline image preparation issue retains its own acceptance gate.
 - [x] Independent review confirmed the two archives and the evidence hashes.
   Both freshly generated projects passed native verification with Node 26.15.0,
   npm 12.2.3 and the runtime and reconstruction audits.
-- [ ] Verify the full policy checks and hosted reception.
+- [x] Verify the full policy checks and hosted reception.
   Remove the restriction only after reviewing and qualifying a fixed graph.
+  - *Observed evidence (26 December 2026):* PR `#670` merged at
+    `09d010bed106929d6f48c802b5607f38a254007a`. Hosted push runs passed:
+    `npm-tooling-security.yml`
+    [run 51923729524](https://github.com/edithatogo/repository-standards/actions/runs/51923729524)
+    (job `160536813594`) and `publication-tools.yml`
+    [run 51923729498](https://github.com/edithatogo/repository-standards/actions/runs/51923729498)
+    (all 8 jobs, IDs `160536813029`–`160537567798`). Subsequent `main` runs
+    passed: `policy-gate.yml`
+    [run 51923784696](https://github.com/edithatogo/repository-standards/actions/runs/51923784696)
+    on `03f6838` (3/3 jobs) and
+    [run 51924892800](https://github.com/edithatogo/repository-standards/actions/runs/51924892800)
+    on `7ab6f26` (3/3 jobs), plus `template-catalog.yml`
+    [run 51924892795](https://github.com/edithatogo/repository-standards/actions/runs/51924892795)
+    on `7ab6f26` (8/8 jobs including `Native starter (node)` `160540506106` and
+    `Native starter (docs)` `160540506076`). Built-in package initialization
+    remains disabled until an upstream fixed `init-package-json`/`promzard`
+    graph is qualified. All `[!]` donor and retirement blockers remain unchanged.
 
 ## Source reception
 

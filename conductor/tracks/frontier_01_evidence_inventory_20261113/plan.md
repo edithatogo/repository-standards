@@ -16,9 +16,23 @@ Existing private entries and historical evidence remain outside this change.
   issuance and collection and distinguish public counts from adoption. A local
   read-only rehearsal matched all 94 public originals among 112 public
   repositories. It made no publication or credential changes.
-- [ ] Verify hosted public collection and publication separately. Failure leaves
+- [x] Verify hosted public collection and publication separately. Failure leaves
   the last verified issue block untouched and its existing expiry in force.
   Keep F03 apply disabled.
+  - *Observed evidence (26 December 2026):* `estate-conformance.yml` push
+    [run 51923209726](https://github.com/edithatogo/repository-standards/actions/runs/51923209726)
+    on `a43af7746d8ad99a9a44a7604f59f97866f34ea2` (`#669`) passed all 4 jobs:
+    `maintenance-inventory` (`160535148321`), `validate-policy` (`160535148614`),
+    `reconcile-estate` (`160536959350`), and `publish-aggregate` (`160538561962`).
+    The [Issue #16](https://github.com/edithatogo/repository-standards/issues/16)
+    managed block updated (`105` observed owned public repositories, `90` active
+    non-fork registered public, `0` unmatched active non-fork public, `9` unmatched
+    active public forks, `4` registered archived public, `2` unmatched archived
+    public; `94` bound to registry ID, `0` resolved by name/alias; generated
+    `2026-12-26T08:48:40.372223+00:00`, expires `2026-12-26T09:00:00+00:00`).
+    Private/full-estate inventory (`unobservable owned total is unknown`),
+    independent attestation verification, native lifecycle lineage canary, and
+    F03 apply remain open or disabled.
 
 ## Incremental deliverables
 1. Add coverage-denominator/scope reconciler and typed evidence schema: repository ID, classification, risk, source, observed_at, commit, run, result and explicit unknown status.
