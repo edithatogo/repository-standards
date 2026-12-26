@@ -87,19 +87,19 @@
           "privacy": {
             "id": 413011578,
             "path": ".github/workflows/privacy-secrets.yml",
-            "blob": "8bf38ff5d45a13b99e9e7f2b71fd355037b5a5c0",
+            "blob": "24231c5eeb6ae421f944561f101c1fb6f2a09a68",
             "jobs": ["privacy-and-secrets"]
           },
           "python-test": {
             "id": 418364203,
             "path": ".github/workflows/maintenance.yml",
-            "blob": "b669b86bc5f0da322810a76aa9417a6e5fc5618d",
+            "blob": "924976fccdb5f4402a2c18c3ca58972f58a4c491",
             "jobs": ["Python validation coverage"]
           },
           "typst-build": {
             "id": 418358686,
             "path": ".github/workflows/quality.yml",
-            "blob": "63e42e5ec709e37462e8f45efec0f424db6b95c9",
+            "blob": "1ab293f6c84ed2cfbea5da800b85784a0f7726d3",
             "jobs": [
               "Verify template and properties",
               "Workflow lint",
