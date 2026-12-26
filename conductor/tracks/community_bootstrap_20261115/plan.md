@@ -95,9 +95,9 @@ and Codecov patch check, and was merged at
 - [x] Record the final local suite and schema acceptance results below.
 - [x] Observe hosted checks for the final shared-action head before consumer
   workflows adopt its exact SHA.
-- [x] Record each consumer's own `community-standards` result separately from
+- [~] Record each consumer's own `community-standards` result separately from
   GitHub's default-branch Community Standards score.
-  - *Observed evidence (26 December 2026):* 13/13 accessible public targets pass `community-standards` on default branch (see snapshot below); 1 inaccessible/non-public target omitted.
+  - *Observed evidence (26 December 2026):* 13/13 accessible public targets pass `community-standards` on default branch (see snapshot below); 1 inaccessible/non-public target remains omitted from public tracking and tracked only in private evidence.
 - [ ] Enable the required-check setting after an actual run, when authenticated
   repository-administration access is available; workflow delivery alone does
   not establish a merge requirement.
