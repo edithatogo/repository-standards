@@ -19,6 +19,22 @@ and reads repository metadata again before each write. Unexpected changes hold
 the update. It completes each PR listing before writing to avoid shifting the
 remaining page offsets.
 
+The updater compares the public listing with the account's numeric owner ID,
+login and public repository count before applying the repository selector or
+exclusions. If a page fails, the count changes, or the identity check fails,
+the inventory stays incomplete and no PR is inspected. A count match cannot
+rule out two simultaneous changes with no net change in the number of
+repositories. Each write still needs current repository and PR evidence.
+
+Repository pages, the public count and PR listings permit up to three GET
+attempts after a timeout or HTTP 408, 500, 502, 503 or 504. The updater discards
+partial output, waits one second and then two seconds between attempts, and
+starts at the first page again. Rate limits stop the sweep. Permission
+failures, unclassified errors and writes are never retried. A failed PR
+listing leaves that repository incomplete. The summary separates inventory
+failure from the count of failed PR listings. Logs identify the stage,
+attempt and a fixed error category without emitting remote text.
+
 Manual runs can select one owned `repository` and optionally one `pull_request`
 number. A PR number always requires its repository. The workflow finishes listing
 that repository before selecting the exact PR; it never substitutes an eligible

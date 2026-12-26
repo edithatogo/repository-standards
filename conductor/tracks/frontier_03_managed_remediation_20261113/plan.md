@@ -736,3 +736,19 @@ against those public defaults. A positive result requires the target branch
 in the list and no exclusion or path filter. All 40 proposed subscriptions
 assessed in the initial pass had an active PR route. The proposals include
 local edits. They do not establish deployment or a successful hosted run.
+
+### Public updater inventory recovery
+
+- [~] [Run 51966365341](https://github.com/edithatogo/repository-standards/actions/runs/51966365341)
+  stopped during discovery. No repository or PR was processed. The generic
+  error did not identify the HTTP status. Preserve that uncertainty.
+- [x] Exercise partial pages, transient read errors, count and identity
+  changes, rate limits and ambiguous writes. Require failed reads to drop
+  all partial output and keep mutations single-attempt. All 45 updater
+  tests passed locally. A read-only CLI run verified all 105 public
+  repositories, excluded 16 and listed all 89 eligible repositories.
+  There were no open non-draft PRs in that run.
+- [ ] Observe the received scheduled sweep and a nonempty inspection.
+  Keep existing commissioning, native protections and the separate
+  read-only merge sweep unchanged. No automatic review or write approval
+  follows from this rehearsal.

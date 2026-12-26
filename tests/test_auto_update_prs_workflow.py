@@ -43,18 +43,21 @@ GH_STUB = r"""import json, os, sys
 from pathlib import Path
 sys.path.insert(0, os.environ['FIXTURE_TEST_DIR'])
 from test_auto_update_prs_workflow import _execute_gh_stub
+scenario = json.loads(os.environ['FIXTURE_SCENARIO_JSON'])
+history = Path(os.environ['FIXTURE_CALLS'])
 calls = []
+if scenario.get('read_incident') and history.is_file():
+    calls = [json.loads(row) for row in history.read_text(encoding='utf-8').splitlines()]
 rc = _execute_gh_stub(
     sys.argv[1:],
-    json.loads(os.environ['FIXTURE_SCENARIO_JSON']),
+    scenario,
     os.environ.get('GH_TOKEN', ''),
     calls,
     sys.stdout,
     sys.stderr,
 )
-with Path(os.environ['FIXTURE_CALLS']).open('a', encoding='utf-8') as log:
-    for call in calls:
-        log.write(json.dumps(call) + '\n')
+with history.open('a', encoding='utf-8') as log:
+    log.write(json.dumps(calls[-1]) + '\n')
 sys.exit(rc)
 """
 
@@ -124,6 +127,13 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                              if arg.lstrip('/').startswith(('users/', 'repos/', 'rate_limit'))), '')
             parsed = urlsplit(endpoint)
             query = parse_qs(parsed.query)
+            # Include partial output before a failing page. Attempts must never concatenate it.
+            incident = scenario.get('read_incident', {})
+            if parsed.path == incident.get('path') and calls.count(list(args)) <= incident['failures']:
+                assert args[:3] == ['api', '--method', 'GET']
+                print('PRIVATE-DETAIL-SENTINEL', file=out)
+                print('gh: PRIVATE-DETAIL-SENTINEL ' + incident['error'], file=err)
+                return incident.get('exit', 1)
             if parsed.path == 'rate_limit':
                 print(scenario.get('remaining', 5000), file=out)
             elif parsed.path.endswith('/update-branch'):
@@ -133,6 +143,7 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                     print('HTTP 422: PRIVATE-DETAIL-SENTINEL stale head', file=err)
                     return 1
                 if scenario['prs'][url].get('mutation_error'):
+                    print('gh: PRIVATE-DETAIL-SENTINEL (HTTP 503)', file=err)
                     return 1
             elif '/compare/' in parsed.path:
                 print(scenario.get('compare_status', 'ahead'), file=out)
@@ -142,6 +153,12 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                     print('PRIVATE-DETAIL-SENTINEL', file=err)
                     return 1
                 print(json.dumps(scenario['home_record']), file=out)
+            elif parsed.path == f'users/{OWNER}':
+                assert '--paginate' not in args and 'public_repos' in args[-1]
+                count = sum(row['owner']['login'].lower() == OWNER
+                            for page in scenario['repo_pages'] for row in page)
+                profile = {'login': OWNER, 'id': 15080672, 'public_repos': scenario.get('public_count', count)}
+                print(json.dumps(profile | scenario.get('owner_change', {})), file=out)
             elif parsed.path == f'users/{OWNER}/repos':
                 assert '--jq' in args, args
                 assert query.get('type') == ['owner'], args
@@ -206,7 +223,7 @@ def _read_fifo_request(path: Path) -> tuple[str, list[str]]:
 
 def repository(name=REPO, private=False):
     return {'full_name': name, 'owner': {'login': name.split('/')[0]},
-            'id': 1 + sum(map(ord, name)), 'private': private, 'visibility': 'public',
+            'id': 1 + sum(map(ord, name)), 'owner_id': 15080672, 'private': private, 'visibility': 'public',
             'fork': False, 'archived': False, 'disabled': False, 'has_pull_requests': True}
 
 
@@ -243,11 +260,11 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
     def run_workflow(self, scenario, *, token='synthetic-fixture-token',
                      apply=True, scope='', requested=False, rotation=0,
                      pull_request='', expected_head='', mode=None, event=None,
-                     dispatch_inputs=None, read_token='', home='', timeout=60):
+                     dispatch_inputs=None, read_token='', home='', timeout=60, portable=False):
         with tempfile.TemporaryDirectory(prefix='auto-update-prs-test-') as directory:
             root = Path(directory)
             stub = root / 'gh'
-            use_fifo = hasattr(os, 'mkfifo') and shutil.which('sh') is not None
+            use_fifo = not portable and hasattr(os, 'mkfifo') and shutil.which('sh') is not None
             calls = []
             server = None
             req_fifo = root / 'gh.req.fifo'
@@ -303,6 +320,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 'GH_TOKEN': token,
                 'PR_READ_TOKEN': read_token,
                 'GITHUB_REPOSITORY': home,
+                'GITHUB_REPOSITORY_OWNER_ID': '15080672',
                 'PR_OWNER': home.split('/')[0] if home else OWNER,
                 'PR_APPLY_REQUESTED': str(requested).lower(),
                 'PR_UPDATE_MODE': ('apply' if apply else '') if mode is None else mode,
@@ -776,6 +794,80 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assert_success(result)
         self.assertEqual(mutations, [])
         self.assertFalse(inspections(calls))
+
+    def test_listing_transient_read_discards_partial_pages_before_retry(self):
+        for path, stage, error, rc in (
+            (f'users/{OWNER}/repos', 'repository inventory', '(HTTP 502)', 1),
+            (f'users/{OWNER}', 'public count', 'HTTP 503: busy', 1),
+            (f'repos/{REPO}/pulls', 'PR listing', '', 124),
+        ):
+            with self.subTest(stage=stage):
+                scenario, urls = scenario_for([(REPO, {}, {})])
+                scenario['read_incident'] = dict(path=path, failures=1, error=error, exit=rc)
+                # A separate process per call must preserve the retry history too.
+                result, calls, mutations, summary = self.run_workflow(
+                    scenario, portable=stage == 'public count')
+                self.assert_success(result)
+                self.assertEqual(inspections(calls), urls)
+                self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+                self.assertIn(stage, result.stderr)
+                self.assertIn('attempt 1', result.stderr)
+                self.assertIn('timeout' if rc == 124 else error.split('HTTP ')[1][:3], result.stderr)
+                self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr + summary)
+
+    def test_listing_bounds_retries_and_holds_after_exhaustion(self):
+        scenario, _ = scenario_for([(REPO, {}, {})])
+        scenario['read_incident'] = dict(path=f'users/{OWNER}/repos', failures=3, error='(HTTP 504)')
+        result, calls, mutations, summary = self.run_workflow(scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(sum('--paginate' in args for args in calls), 3)
+        self.assertFalse(inspections(calls) or mutations)
+        self.assertIn('attempt 3', result.stderr)
+        self.assertIn('Inventory: listing failed', summary)
+        self.assertIn('Coverage: incomplete', summary)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr + summary)
+
+    def test_listing_rate_limits_access_errors_and_unknown_fail_without_retry(self):
+        for error in ('(HTTP 401)', '(HTTP 403)', '(HTTP 404)', '(HTTP 429)',
+                      'secondary rate limit (HTTP 403)', 'unrecognized CLI error'):
+            with self.subTest(error=error):
+                scenario, _ = scenario_for([(REPO, {}, {})])
+                scenario['read_incident'] = dict(path=f'users/{OWNER}/repos', failures=1, error=error)
+                result, calls, mutations, summary = self.run_workflow(scenario)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(sum('--paginate' in args for args in calls), 1)
+                self.assertIn('repository inventory', result.stderr)
+                self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr + summary)
+                self.assertFalse(mutations or inspections(calls))
+
+    def test_listing_count_is_checked_before_scope_or_eligibility(self):
+        for count in (None, 1, 3, '2', True, 1.5):
+            with self.subTest(count=count):
+                scenario, _ = scenario_for([(REPO, {}, {})], repositories=[
+                    repository(), repository(f'{OWNER}/excluded') | {'has_pull_requests': False}])
+                scenario['public_count'] = count
+                result, calls, mutations, summary = self.run_workflow(scenario, scope=REPO)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(mutations or inspections(calls))
+                self.assertIn('Coverage: incomplete', summary)
+
+    def test_listing_holds_on_owner_rename_or_transfer(self):
+        for profile, row in (({'login': 'elsewhere'}, {}), ({'id': 42}, {}), ({}, {'owner_id': 41})):
+            with self.subTest(profile=profile, row=row):
+                scenario, _ = scenario_for([(REPO, {}, {})], repositories=[repository() | row])
+                scenario['owner_change'] = profile
+                result, calls, mutations, summary = self.run_workflow(scenario)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(mutations or inspections(calls))
+                self.assertIn('Coverage: incomplete', summary)
+
+    def test_listing_does_not_retry_a_transient_mutation_failure(self):
+        scenario, _ = scenario_for([(REPO, {}, {'mutation_error': True})])
+        result, calls, mutations, summary = self.run_workflow(scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(sum('--method' in a and 'PUT' in a for a in calls), 1)
+        self.assertEqual(len(mutations), 1)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr + summary)
 
     def test_partial_repository_discovery_is_not_treated_as_complete(self):
         scenario, _ = scenario_for([(REPO, {}, {})])
