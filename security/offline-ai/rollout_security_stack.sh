@@ -40,6 +40,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: offline-ai-security-\${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: \${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
 jobs:
   offline-ai-security:
     uses: $OWNER/repository-standards/.github/workflows/reusable-ai-sec-pipeline.yml@$CENTRAL_SHA
