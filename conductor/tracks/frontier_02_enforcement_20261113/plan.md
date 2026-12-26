@@ -54,7 +54,7 @@ review and recovery gates. No activation or change to production settings.
   and the missing head lease on enabling auto-merge. Require matching live
   tips, a fresh eligibility check at the central mutation boundary and an
   expected head. The legacy caller must supply the new fields too.
-- [x] Verify independent review, PR dry run and receiving checks against
+- [ ] Verify independent review, PR dry run and receiving checks against
   the candidate. Revert the source change through protected review if needed;
   never restore the temporary rule or treat a prior check as a fresh lease.
   - *Observed evidence (reconciled 26 December 2026):* Central candidate [#600](https://github.com/edithatogo/repository-standards/pull/600) merged at `abd55a6af6798dc75c98aa6946c3ec579c5b0dfa` (`2026-12-19T08:03:39Z`) with PR `Policy gate` [50462489795](https://github.com/edithatogo/repository-standards/actions/runs/50462489795) and receiving-main push `Policy gate` [50463080601](https://github.com/edithatogo/repository-standards/actions/runs/50463080601) passing.
@@ -72,7 +72,7 @@ review and recovery gates. No activation or change to production settings.
   the required F04 suite; keep focused PR validation and full pre-collection checks.
 - [x] Exercise the receipt example and private test fixtures; align the setup
   instructions and move the PR updater runbook out of the README.
-- [x] Run the full suite and independent review. Verify hosted checks, receiving
+- [ ] Run the full suite and independent review. Verify hosted checks, receiving
   main and operational consumer evidence separately. No consumer writes,
   settings changes, release or grant of rollout authority.
   - *Observed evidence (reconciled 26 December 2026):* Central candidate [#574](https://github.com/edithatogo/repository-standards/pull/574) merged at `dff2806c2cb4abbd4db5b9c37e48acd45967c7ff` (`2026-12-18T13:13:03Z`) with PR `Policy gate` [50300396252](https://github.com/edithatogo/repository-standards/actions/runs/50300396252) and `Estate conformance` [50300396203](https://github.com/edithatogo/repository-standards/actions/runs/50300396203), plus receiving-main push `Policy gate` [50302563353](https://github.com/edithatogo/repository-standards/actions/runs/50302563353), `Estate conformance` [50302563340](https://github.com/edithatogo/repository-standards/actions/runs/50302563340), `Estate merge conflict reconciliation` [50304134602](https://github.com/edithatogo/repository-standards/actions/runs/50304134602), and `Estate PR Auto-Merge` [50304165667](https://github.com/edithatogo/repository-standards/actions/runs/50304165667) passing. Operational consumer enforcement remains open separately.

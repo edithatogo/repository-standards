@@ -66,9 +66,13 @@ MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 MD_HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.MULTILINE)
 TYPST_ALT_RE = re.compile(r'\balt\s*:\s*"([^"]*)"')
 TYPST_HEADING_RE = re.compile(r"^(=+)\s+(.+?)\s*$", re.MULTILINE)
-NUMBER_TOKEN_RE = re.compile(
-    r"(?<![A-Za-z0-9_])[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?%?(?![A-Za-z0-9_])",
-    re.ASCII,
+NUMERIC_VALUE_PATTERN = r"[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?"
+NUMBER_TOKEN_PATTERN = rf"(?<![A-Za-z0-9_]){NUMERIC_VALUE_PATTERN}%?(?![A-Za-z0-9_]|,\d|\.\d)"
+NUMBER_TOKEN_RE = re.compile(NUMBER_TOKEN_PATTERN, re.ASCII)
+METRIC_PAIR_SEP_PATTERN = r"(?:\s*\]\s*,\s*\[\s*|\s*\|\s*|\s*(?:=|:)\s*|\s+(?:is|was)\s+|\s+)"
+METRIC_PAIR_RE = re.compile(
+    rf"\b([A-Za-z](?:[A-Za-z0-9_.-]*[A-Za-z0-9_])?){METRIC_PAIR_SEP_PATTERN}({NUMBER_TOKEN_PATTERN})",
+    re.ASCII | re.IGNORECASE,
 )
 CLAIM_TOKEN_RE = re.compile(
     r"\b(?:(not|never|no)\s+)?(statistically significant|proves|causes|certified|approved for clinical use|guarantees)\b",
@@ -79,8 +83,7 @@ RFC3339_RE = re.compile(
     re.ASCII,
 )
 FENCED_BLOCK_RE = re.compile(r"```.*?```|~~~.*?~~~", re.DOTALL)
-TYPST_LINE_COMMENT_RE = re.compile(r"//[^\n]*")
-TYPST_BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 DOC_TOPIC_KEYWORDS = frozenset(
     {"docs", "documentation", "astro", "starlight", "polyglot", "website", "mkdocs", "sphinx"}
@@ -116,6 +119,19 @@ META_REPO_NAMES = frozenset({".github", "repository-standards"})
 CLI_ONLY_MARKERS = ("-cli-",)
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_FAILED_RECEIPTS = 100
+MAX_SEEN_EVENTS = 10_000
+LIFECYCLE_STATES = (
+    "discovered",
+    "held",
+    "eligible",
+    "planned",
+    "rendered",
+    "validated",
+    "reviewed",
+    "release_authorized",
+    "released",
+    "failed",
+)
 
 
 class PublicationError(ValueError):
@@ -591,8 +607,55 @@ def _strip_frontmatter(text: str) -> tuple[str, str]:
 
 
 def _strip_typst_comments(text: str) -> str:
-    without_block = TYPST_BLOCK_COMMENT_RE.sub("", text)
-    return TYPST_LINE_COMMENT_RE.sub("", without_block)
+    """Strip Typst // and /* ... */ comments outside double-quoted string literals."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    in_str = False
+    escaped = False
+    while i < n:
+        ch = text[i]
+        if in_str:
+            out.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n:
+            nxt = text[i + 1]
+            if nxt == "/":
+                nl = text.find("\n", i + 2)
+                if nl == -1:
+                    break
+                out.append("\n")
+                i = nl + 1
+                continue
+            if nxt == "*":
+                depth = 1
+                j = i + 2
+                while j < n and depth > 0:
+                    if text[j] == "/" and j + 1 < n and text[j + 1] == "*":
+                        depth += 1
+                        j += 2
+                    elif text[j] == "*" and j + 1 < n and text[j + 1] == "/":
+                        depth -= 1
+                        j += 2
+                    else:
+                        j += 1
+                i = j
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
 
 
 def _extract_typst_figure_alts(text: str) -> list[str]:
@@ -653,6 +716,14 @@ def _strict_str_list(value: Any, label: str, *, require_nonempty_items: bool = T
     return result
 
 
+def _extract_editorial_metric_pairs(text: str) -> dict[str, list[str]]:
+    pairs: dict[str, list[str]] = {}
+    for match in METRIC_PAIR_RE.finditer(text):
+        key = match.group(1).lower()
+        pairs.setdefault(key, []).append(match.group(2))
+    return pairs
+
+
 def compare_editorial_shadow(
     baseline_view: Mapping[str, Any],
     draft_view: Mapping[str, Any],
@@ -677,7 +748,13 @@ def compare_editorial_shadow(
 
     baseline_numbers = NUMBER_TOKEN_RE.findall(baseline_text)
     draft_numbers = NUMBER_TOKEN_RE.findall(draft_text)
-    numeric_drift = baseline_numbers != draft_numbers
+    baseline_pairs = _extract_editorial_metric_pairs(baseline_text)
+    draft_pairs = _extract_editorial_metric_pairs(draft_text)
+    pair_drift = any(
+        baseline_pairs[key] != draft_pairs[key]
+        for key in set(baseline_pairs) & set(draft_pairs)
+    )
+    numeric_drift = (baseline_numbers != draft_numbers) or pair_drift
     citation_drift = baseline_citations != draft_citations
 
     withheld: list[str] = []
@@ -723,12 +800,19 @@ def _format_metric_display(val: float) -> str:
 def _rendered_body_contains_metric(body: str, key: str, value: float) -> bool:
     """Verify rendered body mentions key with value and contains no contradicting value."""
     pair_re = re.compile(
-        rf"(?s)\b{re.escape(key)}\b(?:\s*\]\s*,\s*\[|\s*\|\s*|\s*(?:=|is|was|:|\s)\s*)(?<![A-Za-z0-9_.])([-+]?\d+(?:\.\d+)?)(?![A-Za-z0-9_.])"
+        rf"\b{re.escape(key)}\b{METRIC_PAIR_SEP_PATTERN}(?<![A-Za-z0-9_.])({NUMERIC_VALUE_PATTERN})(?![A-Za-z0-9_]|,\d|\.\d)",
+        re.DOTALL | re.ASCII,
     )
     matches = pair_re.findall(body)
     if not matches:
         return False
-    return all(float(token) == value for token in matches)
+    parsed: list[float] = []
+    for token in matches:
+        num = float(token.replace(",", ""))
+        if not math.isfinite(num):
+            return False
+        parsed.append(num)
+    return all(num == value for num in parsed)
 
 
 def _validate_target_file_link(root: Path, raw_target: str, reasons: list[str]) -> bool:
@@ -795,8 +879,9 @@ def qualify_inert_fixtures(
     typst_clean = _strip_typst_comments(typst_text)
     frontmatter, astro_body = _strip_frontmatter(astro_text)
     astro_body_no_fences = FENCED_BLOCK_RE.sub("", astro_body)
+    astro_rendered_text = HTML_COMMENT_RE.sub("", astro_body_no_fences)
     typst_cits = set(CIT_TYPST_RE.findall(typst_clean))
-    astro_cits = set(CIT_MD_RE.findall(astro_body_no_fences))
+    astro_cits = set(CIT_MD_RE.findall(astro_rendered_text))
     expected_cits = set(_strict_str_list(table_data.get("citations", []), "table_data.citations"))
     if expected_cits and typst_cits == astro_cits == expected_cits:
         citations_status = "pass"
@@ -818,7 +903,6 @@ def qualify_inert_fixtures(
 
     typst_metrics = _extract_typst_metrics(typst_text)
     astro_metrics = _extract_md_metrics(astro_body_no_fences)
-    astro_rendered_text = re.sub(r"<!--.*?-->", "", astro_body_no_fences, flags=re.DOTALL)
     rendered_ok = all(
         _rendered_body_contains_metric(typst_clean, k, v)
         and _rendered_body_contains_metric(astro_rendered_text, k, v)
@@ -850,7 +934,7 @@ def qualify_inert_fixtures(
         and bool(fig_commit.strip("0"))
         and (fig_commit, fig_sha) in projection_source_pairs
         and fig_token_re.search(typst_clean) is not None
-        and fig_token_re.search(astro_body_no_fences) is not None
+        and fig_token_re.search(astro_rendered_text) is not None
     )
     if fig_provenance_ok:
         figure_status = "pass"
@@ -862,16 +946,16 @@ def qualify_inert_fixtures(
     if not fig_rights_ok:
         reasons.append(f"figure_rights_not_eligible:{fig_rights}")
 
-    # 4. Layout (headings hierarchy outside code fences + relative link & image target checks).
-    md_heading_levels = [len(m.group(1)) for m in MD_HEADING_RE.finditer(astro_body_no_fences)]
+    # 4. Layout (headings hierarchy outside code fences/comments + relative link & image target checks).
+    md_heading_levels = [len(m.group(1)) for m in MD_HEADING_RE.finditer(astro_rendered_text)]
     typst_heading_levels = [len(m.group(1)) for m in TYPST_HEADING_RE.finditer(typst_clean)]
     links_ok = True
-    for link in MD_LINK_RE.findall(astro_body_no_fences):
+    for link in MD_LINK_RE.findall(astro_rendered_text):
         if link.startswith(("#", "https://", "http://", "mailto:")):
             continue
         if not _validate_target_file_link(root, link, reasons):
             links_ok = False
-    md_imgs = MD_IMG_RE.findall(astro_body_no_fences)
+    md_imgs = MD_IMG_RE.findall(astro_rendered_text)
     for _, img_target in md_imgs:
         if img_target.startswith(("https://", "http://")):
             continue
@@ -930,6 +1014,8 @@ def qualify_inert_fixtures(
             "plan_sha256": build_plan["plan_sha256"],
             "table_sha256": sha256_bytes(table_bytes),
             "figure_meta_sha256": sha256_bytes(fig_bytes),
+            "typst_source_sha256": sha256_bytes(typst_bytes),
+            "astro_source_sha256": sha256_bytes(astro_bytes),
         }
     )
     sorted_commits = sorted(projection_commits)
@@ -965,6 +1051,8 @@ def _validate_prior_state(prior_state: Mapping[str, Any], scope: str) -> dict[st
     if active_writer is not None:
         active_writer = pvp.require_nonempty_str(active_writer, "prior_state.active_writer")
     seen_ids = _strict_str_list(prior_state.get("seen_event_ids", []), "prior_state.seen_event_ids")
+    if len(seen_ids) > MAX_SEEN_EVENTS:
+        raise PublicationError("prior_state.seen_event_ids exceeds bound")
     attempts_raw = prior_state.get("attempts_by_key", {})
     if not isinstance(attempts_raw, Mapping):
         raise PublicationError("prior_state.attempts_by_key must be an object")
@@ -985,6 +1073,9 @@ def _validate_prior_state(prior_state: Mapping[str, Any], scope: str) -> dict[st
     last_fp = prior_state.get("last_verified_fingerprint")
     if last_fp is not None:
         _check_sha256_nonzero(last_fp, "prior_state.last_verified_fingerprint")
+    current_state = prior_state.get("current_state", "discovered")
+    if not isinstance(current_state, str) or current_state not in LIFECYCLE_STATES:
+        raise PublicationError(f"prior_state.current_state invalid: {current_state!r}")
     raw_serving = prior_state.get("serving_stale_last_verified", False)
     pvp.require_bool(raw_serving, "prior_state.serving_stale_last_verified")
     return {
@@ -996,7 +1087,7 @@ def _validate_prior_state(prior_state: Mapping[str, Any], scope: str) -> dict[st
         "closed_failed_keys": closed_failed_keys,
         "last_verified_revision": last_rev,
         "last_verified_fingerprint": last_fp,
-        "current_state": str(prior_state.get("current_state", "discovered")),
+        "current_state": current_state,
         "serving_stale_last_verified": raw_serving,
     }
 
@@ -1062,6 +1153,8 @@ def reconcile_publication_state(
         candidate_rev = pvp.require_hex_sha40(
             event.get("revision_sha"), "event.revision_sha", reject_all_zero=True
         )
+        if len(seen_ids) >= MAX_SEEN_EVENTS:
+            raise PublicationError("seen_event_ids ceiling reached")
         seen_ids.append(event_id)
         attempts_by_key[input_key] = prev_attempts + 1
         return {
@@ -1080,6 +1173,8 @@ def reconcile_publication_state(
         }
 
     if outcome == "hold":
+        if len(seen_ids) >= MAX_SEEN_EVENTS:
+            raise PublicationError("seen_event_ids ceiling reached")
         seen_ids.append(event_id)
         has_last_verified = state["last_verified_revision"] is not None
         return {
@@ -1097,6 +1192,25 @@ def reconcile_publication_state(
             "reason": reason_text,
         }
 
+    if input_key in closed_failed_keys:
+        return {
+            **state,
+            "retry_allowed": False,
+            "action": "rejected_after_terminal_failure",
+            "reason": f"terminal_failure_recorded:{input_key}",
+        }
+    if prev_attempts >= max_retries:
+        closed_failed_keys.add(input_key)
+        return {
+            **state,
+            "closed_failed_keys": sorted(closed_failed_keys),
+            "retry_allowed": False,
+            "action": "failed_retry_exhausted",
+            "reason": f"retry_attempts_exhausted:{input_key}",
+        }
+
+    if len(seen_ids) >= MAX_SEEN_EVENTS:
+        raise PublicationError("seen_event_ids ceiling reached")
     new_attempts = prev_attempts + 1
     seen_ids.append(event_id)
     attempts_by_key[input_key] = new_attempts
@@ -1350,6 +1464,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(json.dumps(result, indent=2, sort_keys=True))
             return 0 if result["action"] in ("accepted_validated", "deduplicated_noop") else 1
         if args.command == "classify-estate":
+            if args.output is not None:
+                same_path = args.inventory.resolve() == args.output.resolve()
+                same_file = (
+                    args.inventory.exists()
+                    and args.output.exists()
+                    and os.path.samefile(args.inventory, args.output)
+                )
+                if same_path or same_file:
+                    raise PublicationError("output path must not match input inventory path")
             repos = _load_inventory_strict(args.inventory)
             report = classify_estate_applicability(
                 repos,
@@ -1357,7 +1480,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 source_label=args.source_label,
             )
             payload = json.dumps(report, indent=2, sort_keys=True) + "\n"
-            if args.output:
+            if args.output is not None:
                 args.output.write_text(payload, encoding="utf-8")
             else:
                 sys.stdout.write(payload)

@@ -14,6 +14,9 @@ permissions:
   contents: read
 jobs:
   offline-security:
+    defaults:
+      run:
+        shell: bash
     runs-on: ${{ fromJSON(inputs.qualify_archive && '"ubuntu-24.04"' || '["self-hosted","linux","x64","ai-security-offline"]') }}
     timeout-minutes: ${{ inputs.qualify_archive && 90 || 45 }}
     steps:

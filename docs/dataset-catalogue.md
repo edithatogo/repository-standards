@@ -157,6 +157,17 @@ offers two manual runs on main. Choose **verify** to test write permission
 without sending files. Choose **propose** to check permission, open the Hub
 pull request and verify its three file hashes. Both stop on missing access.
 
+The permission check uses the Hub's
+[upload planning endpoint](https://huggingface.co/.well-known/openapi.md)
+for this dataset on main. The request contains the validator filename,
+its size and an empty sample. It must fail anonymously with HTTP 401 or
+403, then return a regular file plan for that exact path under the workflow
+identity. This operation stores no content. Discovery, proposal listing
+and readback use public access. The only commit call requests a pull
+request against the reviewed parent. If planning or submission fails,
+check the stage and HTTP status before retrying. A plan alone does not
+confirm a delivered proposal.
+
 A push of reviewed publisher inputs to main or the daily 16:53 UTC run tries
 delivery automatically. An automatic run with a rejected publisher grant
 reports a warning and sends nothing. Check the delivery summary for the

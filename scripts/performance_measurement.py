@@ -311,8 +311,35 @@ def evaluate_blocks(blocks, *, context_sha256, budget_basis_points, expected_pai
 
 
 DEFAULT_REQUIRED_STAGES = ('setup', 'parse', 'compute', 'export')
-PROFILING_CONTAMINATION_MARKERS = ('profiler', 'tracing', 'coverage', 'scalene', 'cprofile')
-_PROFILING_MARKER_RE = re.compile(r'profiler|tracing|coverage|scalene|cprofile', re.IGNORECASE)
+PROFILING_CONTAMINATION_MARKERS = (
+    'profiler',
+    'tracing',
+    'coverage',
+    'scalene',
+    'cprofile',
+    'py_spy',
+    'py-spy',
+    'memray',
+    'tracemalloc',
+    'yappi',
+    'pyinstrument',
+    'viztracer',
+    'sys_monitoring',
+    'PYTHONPROFILEIMPORTTIME',
+)
+_PROFILING_MARKER_RE = re.compile(
+    r'profiler|tracing|coverage|scalene|cprofile|py[-_]spy|memray|'
+    r'tracemalloc|yappi|pyinstrument|viztracer|sys[._]monitoring|'
+    r'pythonprofileimporttime',
+    re.IGNORECASE,
+)
+_STRING_SCAN_KEY_RE = re.compile(
+    r'(?:^|_)(?:args|argv|cmd|cmdline|command|command_line|description|'
+    r'env|environ|environment|env_vars|executable|instrument(?:ation|ed)?|'
+    r'launcher|ld_preload|notes?|profil(?:e|ing)|python_flags|python_options|'
+    r'pythonpath|runner|tools?|wrapper)(?:$|_)',
+    re.IGNORECASE,
+)
 _ABSENCE_MARKERS = frozenset({'', 'none', 'false', 'off', 'disabled'})
 _PYPERF_UNITS = {
     'second': 1_000_000_000,
@@ -367,7 +394,12 @@ def _revision_digest(value):
 
 
 def _strict_finite_number(value):
-    return type(value) in (int, float) and math.isfinite(value)
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def _reject_duplicate_keys(pairs):
@@ -383,10 +415,36 @@ def _reject_nonfinite_constant(_constant):
     raise ValueError('nonfinite_json_constant')
 
 
+def _parse_finite_float(raw):
+    try:
+        value = float(raw)
+    except (ValueError, OverflowError):
+        raise ValueError('nonfinite_json_constant') from None
+    if not math.isfinite(value):
+        raise ValueError('nonfinite_json_constant')
+    return value
+
+
+def _load_pyperf_json(text):
+    try:
+        return json.loads(
+            text,
+            parse_float=_parse_finite_float,
+            parse_constant=_reject_nonfinite_constant,
+            object_pairs_hook=_reject_duplicate_keys,
+        )
+    except (RecursionError, OverflowError):
+        raise ValueError('invalid_pyperf_payload') from None
+    except ValueError as exc:
+        if str(exc) in ('duplicate_json_key', 'nonfinite_json_constant'):
+            raise
+        raise ValueError('invalid_pyperf_payload') from None
+
+
 def _to_nanoseconds(value, factor):
     try:
         scaled = Decimal(str(value)) * Decimal(factor)
-    except (InvalidOperation, ValueError):
+    except (InvalidOperation, ValueError, OverflowError):
         raise ValueError('invalid_pyperf_value') from None
     if not scaled.is_finite():
         raise ValueError('invalid_pyperf_value')
@@ -402,28 +460,59 @@ def _is_declared_absent(value):
     return type(value) is str and value.strip().lower() in _ABSENCE_MARKERS
 
 
-def _check_profiling_contamination(obj, *, depth=0, key_hint=None):
+def _check_profiling_contamination(obj, *, depth=0, scan_strings=False, skip_keys=()):
     if depth > MAX_METADATA_DEPTH:
         raise ValueError('invalid_pyperf_metadata')
     if isinstance(obj, Mapping):
         for raw_key, raw_value in obj.items():
             if type(raw_key) is not str:
                 raise ValueError('invalid_pyperf_metadata')
+            if depth == 0 and raw_key in skip_keys:
+                continue
             if _PROFILING_MARKER_RE.search(raw_key) is not None:
                 if not _is_declared_absent(raw_value):
                     raise ValueError('profiling_contamination_detected')
                 continue
-            _check_profiling_contamination(raw_value, depth=depth + 1, key_hint=raw_key)
+            child_scan = scan_strings or _STRING_SCAN_KEY_RE.search(raw_key) is not None
+            _check_profiling_contamination(
+                raw_value, depth=depth + 1, scan_strings=child_scan
+            )
     elif isinstance(obj, list):
         if len(obj) > MAX_PYPERF_VALUES:
             raise ValueError('invalid_pyperf_metadata')
         for item in obj:
-            _check_profiling_contamination(item, depth=depth + 1, key_hint=key_hint)
+            _check_profiling_contamination(
+                item, depth=depth + 1, scan_strings=scan_strings
+            )
     elif type(obj) is str:
-        if _PROFILING_MARKER_RE.search(obj) is not None:
+        if scan_strings and _PROFILING_MARKER_RE.search(obj) is not None:
             raise ValueError('profiling_contamination_detected')
     elif obj is not None and type(obj) is not bool and not _strict_finite_number(obj):
         raise ValueError('invalid_pyperf_metadata')
+
+
+def _validate_loops(mapping):
+    for field in ('loops', 'inner_loops'):
+        if field in mapping and (type(mapping[field]) is not int or mapping[field] < 1):
+            raise ValueError('invalid_pyperf_loops')
+
+
+def _validate_warmups(warmups):
+    if warmups is None:
+        return 0
+    if type(warmups) is not list or len(warmups) > MAX_PYPERF_VALUES:
+        raise ValueError('invalid_pyperf_warmups')
+    run_warmups = 0
+    for pair in warmups:
+        if type(pair) not in (list, tuple) or len(pair) != 2:
+            raise ValueError('invalid_pyperf_warmups')
+        loops, wval = pair
+        if type(loops) is not int or loops < 1:
+            raise ValueError('invalid_pyperf_warmups')
+        if not _strict_finite_number(wval) or wval < 0:
+            raise ValueError('invalid_pyperf_warmups')
+        run_warmups += 1
+    return run_warmups
 
 
 def _resolve_binding(top_meta, bench_meta, field, expected, validator):
@@ -458,33 +547,15 @@ def parse_pyperf_benchmark(payload, *, expected_workload_sha256, expected_source
             text = payload.decode('utf-8')
         except UnicodeDecodeError:
             raise ValueError('invalid_pyperf_payload') from None
-        try:
-            data = json.loads(
-                text,
-                parse_constant=_reject_nonfinite_constant,
-                object_pairs_hook=_reject_duplicate_keys,
-            )
-        except RecursionError:
-            raise ValueError('invalid_pyperf_payload') from None
-        except ValueError as exc:
-            if str(exc) in ('duplicate_json_key', 'nonfinite_json_constant'):
-                raise
-            raise ValueError('invalid_pyperf_payload') from None
+        data = _load_pyperf_json(text)
     elif type(payload) is str:
-        if not payload or len(payload.encode('utf-8')) > MAX_PYPERF_BYTES:
-            raise ValueError('invalid_pyperf_payload')
         try:
-            data = json.loads(
-                payload,
-                parse_constant=_reject_nonfinite_constant,
-                object_pairs_hook=_reject_duplicate_keys,
-            )
-        except RecursionError:
+            encoded_len = len(payload.encode('utf-8'))
+        except UnicodeEncodeError:
             raise ValueError('invalid_pyperf_payload') from None
-        except ValueError as exc:
-            if str(exc) in ('duplicate_json_key', 'nonfinite_json_constant'):
-                raise
-            raise ValueError('invalid_pyperf_payload') from None
+        if not payload or encoded_len > MAX_PYPERF_BYTES:
+            raise ValueError('invalid_pyperf_payload')
+        data = _load_pyperf_json(payload)
     elif isinstance(payload, Mapping):
         data = dict(payload)
     else:
@@ -492,10 +563,12 @@ def parse_pyperf_benchmark(payload, *, expected_workload_sha256, expected_source
 
     if not isinstance(data, Mapping):
         raise ValueError('invalid_pyperf_payload')
+    _check_profiling_contamination(data, skip_keys=('metadata', 'benchmarks'))
     top_meta_raw = data.get('metadata', {})
     if not isinstance(top_meta_raw, Mapping):
         raise ValueError('invalid_pyperf_metadata')
     _check_profiling_contamination(top_meta_raw)
+    _validate_loops(top_meta_raw)
 
     benchmarks_raw = data.get('benchmarks')
     if type(benchmarks_raw) is not list or not 1 <= len(benchmarks_raw) <= MAX_PYPERF_BENCHMARKS:
@@ -509,6 +582,7 @@ def parse_pyperf_benchmark(payload, *, expected_workload_sha256, expected_source
     for entry in benchmarks_raw:
         if not isinstance(entry, Mapping):
             raise ValueError('invalid_pyperf_benchmark')
+        _check_profiling_contamination(entry, skip_keys=('metadata', 'runs'))
         bench_meta = entry.get('metadata', {})
         if not isinstance(bench_meta, Mapping):
             raise ValueError('invalid_pyperf_metadata')
@@ -521,7 +595,14 @@ def parse_pyperf_benchmark(payload, *, expected_workload_sha256, expected_source
             top_meta_raw, bench_meta, 'source_revision', expected_source_revision, _revision_digest
         )
 
-        name = bench_meta.get('name', entry.get('name'))
+        if 'name' in bench_meta:
+            name = bench_meta['name']
+        elif 'name' in entry:
+            name = entry['name']
+        elif len(benchmarks_raw) == 1 and 'name' in top_meta_raw:
+            name = top_meta_raw['name']
+        else:
+            name = None
         if not _text(name, 256) or name != name.strip() or name in seen_names:
             raise ValueError('invalid_or_duplicate_pyperf_benchmark')
         seen_names.add(name)
@@ -537,12 +618,7 @@ def parse_pyperf_benchmark(payload, *, expected_workload_sha256, expected_source
         unit_name = raw_unit.lower()
         factor = _PYPERF_UNITS[unit_name]
 
-        if 'loops' in bench_meta and (type(bench_meta['loops']) is not int or bench_meta['loops'] < 1):
-            raise ValueError('invalid_pyperf_loops')
-        if 'inner_loops' in bench_meta and (
-            type(bench_meta['inner_loops']) is not int or bench_meta['inner_loops'] < 1
-        ):
-            raise ValueError('invalid_pyperf_loops')
+        _validate_loops(bench_meta)
 
         runs_raw = entry.get('runs')
         if type(runs_raw) is not list or not 1 <= len(runs_raw) <= MAX_PYPERF_RUNS:
@@ -556,19 +632,32 @@ def parse_pyperf_benchmark(payload, *, expected_workload_sha256, expected_source
         for run_index, run in enumerate(runs_raw):
             if not isinstance(run, Mapping):
                 raise ValueError('invalid_pyperf_run')
+            _check_profiling_contamination(run, skip_keys=('metadata', 'values', 'warmups'))
             run_meta = run.get('metadata', {})
             if not isinstance(run_meta, Mapping):
                 raise ValueError('invalid_pyperf_metadata')
             _check_profiling_contamination(run_meta)
 
-            if 'loops' in run_meta and (type(run_meta['loops']) is not int or run_meta['loops'] < 1):
-                raise ValueError('invalid_pyperf_loops')
-            if 'inner_loops' in run_meta and (
-                type(run_meta['inner_loops']) is not int or run_meta['inner_loops'] < 1
+            if 'workload_sha256' in run_meta and (
+                not _digest(run_meta['workload_sha256'])
+                or run_meta['workload_sha256'] != expected_workload_sha256
             ):
-                raise ValueError('invalid_pyperf_loops')
-            if 'loops' in run and (type(run['loops']) is not int or run['loops'] < 1):
-                raise ValueError('invalid_pyperf_loops')
+                raise ValueError('pyperf_binding_mismatch')
+            if 'source_revision' in run_meta and (
+                not _revision_digest(run_meta['source_revision'])
+                or run_meta['source_revision'] != expected_source_revision
+            ):
+                raise ValueError('pyperf_binding_mismatch')
+
+            _validate_loops(run_meta)
+            _validate_loops(run)
+
+            if 'values' not in run:
+                run_warmups = _validate_warmups(run.get('warmups'))
+                if run_warmups == 0:
+                    raise ValueError('empty_or_zero_iteration_benchmark')
+                warmup_count += run_warmups
+                continue
 
             values = run.get('values')
             if type(values) is not list or not 1 <= len(values) <= MAX_PYPERF_VALUES:
@@ -588,20 +677,7 @@ def parse_pyperf_benchmark(payload, *, expected_workload_sha256, expected_source
                 run_values.append(value)
                 run_values_ns.append(ns)
 
-            warmups = run.get('warmups')
-            run_warmups = 0
-            if warmups is not None:
-                if type(warmups) is not list or len(warmups) > MAX_PYPERF_VALUES:
-                    raise ValueError('invalid_pyperf_warmups')
-                for pair in warmups:
-                    if type(pair) not in (list, tuple) or len(pair) != 2:
-                        raise ValueError('invalid_pyperf_warmups')
-                    loops, wval = pair
-                    if type(loops) is not int or loops < 1:
-                        raise ValueError('invalid_pyperf_warmups')
-                    if not _strict_finite_number(wval) or wval < 0:
-                        raise ValueError('invalid_pyperf_warmups')
-                    run_warmups += 1
+            run_warmups = _validate_warmups(run.get('warmups'))
 
             warmup_count += run_warmups
             all_values.extend(run_values)
@@ -617,7 +693,12 @@ def parse_pyperf_benchmark(payload, *, expected_workload_sha256, expected_source
         if not all_values_ns:
             raise ValueError('empty_or_zero_iteration_benchmark')
         sorted_ns = sorted(all_values_ns)
-        median_ns = sorted_ns[len(sorted_ns) // 2]
+        mid = len(sorted_ns) // 2
+        if len(sorted_ns) % 2 == 1:
+            median_ns = sorted_ns[mid]
+        else:
+            pair_sum = sorted_ns[mid - 1] + sorted_ns[mid]
+            median_ns = pair_sum // 2 if pair_sum % 2 == 0 else pair_sum / 2
         total_runs += len(grouped_runs)
         total_iterations += len(all_values_ns)
         parsed_benchmarks.append({
@@ -645,7 +726,8 @@ def parse_pyperf_benchmark(payload, *, expected_workload_sha256, expected_source
         'benchmarks': parsed_benchmarks,
         'total_runs': total_runs,
         'total_iterations': total_iterations,
-        'instrumentation_clean': True,
+        'instrumentation': 'none_declared',
+        'metadata_markers_clean': True,
         'provenance_verified': False,
         'independent_blocks_verified': False,
         'acceptance_authorized': False,
@@ -709,7 +791,7 @@ def validate_stage_coverage(declared_stages, observed_stages):
             raise ValueError('zero_work_stage')
         if 'skipped' in record and record['skipped'] is not False:
             raise ValueError('skipped_stage')
-        if 'status' in record and record['status'] != 'completed':
+        if 'status' in record and (type(record['status']) is not str or record['status'] != 'completed'):
             raise ValueError('incomplete_stage_status')
 
         for work_field in _STAGE_WORK_COUNT_FIELDS:
@@ -736,7 +818,7 @@ def validate_stage_coverage(declared_stages, observed_stages):
         else:
             try:
                 scaled = Decimal(str(duration)) * Decimal(factor)
-            except (InvalidOperation, ValueError):
+            except (InvalidOperation, ValueError, OverflowError):
                 raise ValueError('invalid_stage_duration') from None
             if not scaled.is_finite():
                 raise ValueError('invalid_stage_duration')

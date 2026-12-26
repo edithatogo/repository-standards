@@ -7,7 +7,76 @@
   "implementation_complete": false,
   "estate_rollout_verified": false,
   "evidence_record": "plan.md",
+  "latest_hosted_evidence": {
+    "observed_at": "2026-12-26",
+    "merged_central_prs": [
+      {
+        "pr_number": 406,
+        "merge_commit_sha": "71a715290062489467f625d87ee887336133e411",
+        "pr_head_policy_gate_run_id": 48479283026,
+        "pr_head_sha": "e7d5680ec18d5b2748381f5a60f770db4eacf015",
+        "python_version": "3.15.2",
+        "tests_run": 2108,
+        "skipped": 42,
+        "conclusion": "success"
+      },
+      {
+        "pr_number": 438,
+        "merge_commit_sha": "90c23a8dd9f8790e67894981361b152d1d9484bf",
+        "pr_head_policy_gate_run_id": 49053591615,
+        "pr_head_sha": "80f56f50e4149f3dcacb6e89025068c0d61a281a",
+        "python_version": "3.15.2",
+        "tests_run": 2341,
+        "skipped": 52,
+        "conclusion": "success"
+      },
+      {
+        "pr_number": 591,
+        "merge_commit_sha": "724e194448b56edec31b384528c1d054eb419a7e",
+        "main_push_policy_gate_run_id": 50461874220,
+        "python_version": "3.15.3",
+        "modules": "290/290",
+        "tests_run": 3595,
+        "skipped": 79,
+        "conclusion": "success"
+      }
+    ],
+    "main_policy_gate_runs": [
+      {
+        "run_id": 51931782699,
+        "job_id": 160562213539,
+        "event": "push",
+        "source_sha": "55b95ffb9e0589f5b027f1ee36c95f82b3e37324",
+        "python_version": "3.15.1",
+        "modules": "317/317",
+        "tests_run": 3956,
+        "skipped": 115,
+        "conclusion": "success"
+      },
+      {
+        "run_id": 51930416108,
+        "job_id": 160557908611,
+        "event": "push",
+        "source_sha": "d6af91bafc69b41fff95175468e46a078c0381f5",
+        "python_version": "3.15.1",
+        "modules": "316/316",
+        "tests_run": 3939,
+        "skipped": 106,
+        "conclusion": "success"
+      }
+    ],
+    "observed_consumer_pilot": {
+      "repository": "edithatogo/rare-venomics",
+      "pr_number": 199,
+      "package": "WP-MAINT-01",
+      "merge_commit_sha": "a7d2b29f2136c8817450c51099d0987463c89a12",
+      "strict_ci_push_run_id": 48514570997,
+      "strict_ci_conclusion": "success",
+      "formal_reception_reconciled": false
+    }
+  },
   "open_external_gates": [
+    "Current-source hosted qualification and receiving evidence",
     "Consumer pilot qualification",
     "Comparable pilot measurements and broader adoption"
   ]

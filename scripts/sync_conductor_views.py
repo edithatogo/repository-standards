@@ -23,6 +23,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import sys
 import tempfile
 from typing import Any
@@ -107,12 +108,101 @@ READINESS_MATRIX_FLAGS = (
 
 STANDARD_TRACK_DOCS = ("index.md", "spec.md", "plan.md", "ledger.md")
 
+PUB_PROFILE_KEYS = frozenset({"profile", "enabled", "receipt_path"})
+PUB_RECEIPT_STATES = frozenset({
+    "discovered", "held", "eligible", "planned", "rendered",
+    "validated", "reviewed", "release_authorized", "released", "failed",
+})
+PUB_VALIDATED_STATES = frozenset({"validated", "reviewed", "release_authorized", "released"})
+PUB_RELEASE_STATES = frozenset({"release_authorized", "released"})
+PUB_CHECK_KEYS = (
+    "citations",
+    "numeric_parity",
+    "figure_provenance",
+    "layout",
+    "accessibility",
+    "audience_rights",
+)
+PUB_CHECK_VALUES = frozenset({"pass", "fail", "skipped", "unknown"})
+
 AUTHORITY_READONLY = {
     "write_authorized": False,
     "live_gate_evaluated": False,
     "external_state_mutated": False,
     "status_mutated": False,
 }
+
+
+def _validate_publication_receipt_payload(receipt: Any) -> list[str]:
+    """Validate core receipt invariants matching schemas/publication-review-receipt-v1.schema.json."""
+    if not isinstance(receipt, dict):
+        return ["publication_profile receipt must be a JSON object"]
+    errors: list[str] = []
+    ver = receipt.get("schema_version")
+    if type(ver) is not int or ver != 1:
+        errors.append("publication_profile receipt schema_version must be integer 1")
+    receipt_id = receipt.get("receipt_id")
+    if not isinstance(receipt_id, str) or not TRACK_ID_RE.fullmatch(receipt_id):
+        errors.append("publication_profile receipt_id must be a valid identifier")
+    state = receipt.get("state")
+    if not isinstance(state, str) or state not in PUB_RECEIPT_STATES:
+        errors.append("publication_profile receipt state is unsupported")
+    if receipt.get("scientific_acceptance_inferred") is not False:
+        errors.append("publication_profile receipt scientific_acceptance_inferred must be false")
+    ra = receipt.get("release_authorized")
+    if type(ra) is not bool:
+        errors.append("publication_profile receipt release_authorized must be a boolean")
+    elif isinstance(state, str) and state in PUB_RECEIPT_STATES and (state in PUB_RELEASE_STATES) != ra:
+        errors.append("publication_profile receipt release_authorized conflicts with state")
+    checks = receipt.get("validation_checks")
+    if not isinstance(checks, dict) or set(checks.keys()) != set(PUB_CHECK_KEYS):
+        errors.append("publication_profile receipt validation_checks must contain all required gate keys")
+    else:
+        for key in PUB_CHECK_KEYS:
+            val = checks[key]
+            if not isinstance(val, str) or val not in PUB_CHECK_VALUES:
+                errors.append(f"publication_profile receipt validation_checks.{key} is invalid")
+            elif isinstance(state, str) and state in PUB_VALIDATED_STATES and val != "pass":
+                errors.append(f"publication_profile receipt validation_checks.{key} must pass for state {state}")
+    shadow = receipt.get("editorial_shadow")
+    if shadow is not None and (not isinstance(shadow, dict) or shadow.get("approval_granted") is not False):
+        errors.append("publication_profile receipt editorial_shadow.approval_granted must be false")
+    return errors
+
+
+def _read_single_link_bounded_file(boundary: Path, rel_path: str, label: str) -> bytes:
+    """Read a regular single-link file under boundary using per-component O_NOFOLLOW."""
+    if os.name != "posix" or not hasattr(os, "O_NOFOLLOW"):
+        raise ConductorSyncError(f"{label}: POSIX O_NOFOLLOW is required")
+    parts = rel_path.split("/")
+    if not parts or any(part in ("", ".", "..") for part in parts):
+        raise ConductorSyncError(f"{label}: invalid relative path")
+    root_abs = boundary.resolve(strict=True)
+    dir_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    try:
+        fd = os.open(root_abs.anchor, dir_flags)
+        try:
+            for part in (*root_abs.parts[1:], *parts[:-1]):
+                nxt = os.open(part, dir_flags, dir_fd=fd)
+                os.close(fd)
+                fd = nxt
+            file_fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+            os.close(fd)
+            fd = file_fd
+            meta = os.fstat(fd)
+            if not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:
+                raise ConductorSyncError(f"{label}: must be a regular single-link file")
+            if meta.st_size > MAX_FILE_BYTES:
+                raise ConductorSyncError(f"{label}: file exceeds {MAX_FILE_BYTES} bytes")
+            with os.fdopen(fd, "rb", closefd=False) as handle:
+                data = handle.read(MAX_FILE_BYTES + 1)
+            if len(data) > MAX_FILE_BYTES:
+                raise ConductorSyncError(f"{label}: file exceeds {MAX_FILE_BYTES} bytes")
+            return data
+        finally:
+            os.close(fd)
+    except OSError as exc:
+        raise ConductorSyncError(f"{label}: unavailable or symlinked ({exc})") from None
 
 
 class ConductorSyncError(ValueError):
@@ -168,9 +258,10 @@ class TrackRecord:
     tracks_md_status: str | None = None
     tracks_md_checkbox: str | None = None
     tracks_md_drift: bool = False
+    publication_profile: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "track_id": self.track_id,
             "directory": self.directory,
             "frontier_code": self.frontier_code,
@@ -194,6 +285,9 @@ class TrackRecord:
             "tracks_md_checkbox": self.tracks_md_checkbox,
             "tracks_md_drift": self.tracks_md_drift,
         }
+        if self.publication_profile is not None:
+            payload["publication_profile"] = dict(self.publication_profile)
+        return payload
 
 
 @dataclass
@@ -702,6 +796,84 @@ def _validate_metadata_object(
                 elif rel_display is not None and rel_display not in seen_artifacts:
                     seen_artifacts.add(rel_display)
                     artifacts.append(rel_display)
+
+    if "publication_profile" in meta and meta["publication_profile"] is not None:
+        pub_cfg = meta["publication_profile"]
+        if not isinstance(pub_cfg, dict):
+            errors.append("publication_profile must be a JSON object")
+        else:
+            pub_ok = True
+            unknown_pub_keys = sorted(set(pub_cfg.keys()) - PUB_PROFILE_KEYS)
+            if unknown_pub_keys:
+                errors.append(
+                    f"publication_profile contains unsupported keys: {', '.join(unknown_pub_keys)}"
+                )
+                pub_ok = False
+            pub_profile = pub_cfg.get("profile")
+            if (
+                not isinstance(pub_profile, str)
+                or not TRACK_ID_RE.fullmatch(pub_profile)
+            ):
+                errors.append(
+                    f"publication_profile.profile must be a valid identifier; got {pub_profile!r}"
+                )
+                pub_ok = False
+            pub_enabled = pub_cfg.get("enabled")
+            if type(pub_enabled) is not bool:
+                errors.append(
+                    f"publication_profile.enabled must be a boolean; got {pub_enabled!r}"
+                )
+                pub_ok = False
+            pub_summary: dict[str, Any] = {
+                "profile": pub_profile,
+                "enabled": pub_enabled,
+            }
+            receipt_rel = pub_cfg.get("receipt_path")
+            if receipt_rel is not None:
+                rel_display, ref_err = _validate_relative_artifact(
+                    receipt_rel,
+                    repo_root,
+                    repo_root,
+                    "publication_profile.receipt_path",
+                    allow_parent_within_boundary=False,
+                )
+                if ref_err is not None:
+                    pub_ok = False
+                    code = (
+                        "missing_linked_artifact"
+                        if ref_err.startswith("publication_profile.receipt_path target does not exist:")
+                        else "unsafe_path"
+                    )
+                    findings.append(Finding(
+                        code=code,
+                        severity="error",
+                        track_id=dir_name,
+                        message=ref_err,
+                    ))
+                elif rel_display is not None:
+                    try:
+                        rec_bytes = _read_single_link_bounded_file(
+                            repo_root, rel_display, "publication_profile.receipt_path"
+                        )
+                        rec_obj = _load_strict_json_bytes(
+                            rec_bytes, "publication_profile.receipt_path"
+                        )
+                        rec_errors = _validate_publication_receipt_payload(rec_obj)
+                        if rec_errors:
+                            errors.extend(rec_errors)
+                            pub_ok = False
+                        else:
+                            pub_summary["receipt_path"] = rel_display
+                            pub_summary["receipt_state"] = rec_obj["state"]
+                            pub_summary["release_authorized"] = rec_obj["release_authorized"]
+                            if rel_display not in seen_artifacts:
+                                seen_artifacts.add(rel_display)
+                                artifacts.append(rel_display)
+                    except ConductorSyncError as exc:
+                        errors.append(str(exc))
+                        pub_ok = False
+            if pub_ok:
+                record.publication_profile = pub_summary
 
     record.linked_artifacts = artifacts
 
