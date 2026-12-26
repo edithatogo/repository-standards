@@ -22,8 +22,10 @@ Independent review is read-only.
   inventing owner attestations or treating unknown history as compliant.
 - [ ] Independently review the candidate, run canonical policy and applicable
   native checks, receive the reviewed head, then verify main.
+  - *Observed evidence (reconciled 26 December 2026):* [#524](https://github.com/edithatogo/repository-standards/pull/524) merged at `2e326c7de60f722a9e54fc0c8c009f0968097355` (`2026-12-16T10:48:10Z`) after passing PR `Policy gate` [49777996301](https://github.com/edithatogo/repository-standards/actions/runs/49777996301), `Estate conformance` [49777996345](https://github.com/edithatogo/repository-standards/actions/runs/49777996345), and `Grype policy controls` [49777996154](https://github.com/edithatogo/repository-standards/actions/runs/49777996154); main push `Estate conformance` [49778800016](https://github.com/edithatogo/repository-standards/actions/runs/49778800016) and `Estate merge conflict reconciliation` [49778800024](https://github.com/edithatogo/repository-standards/actions/runs/49778800024) passed (separate push `Conflict transaction qualification` [49778799971](https://github.com/edithatogo/repository-standards/actions/runs/49778799971) failed).
 - [ ] Save supported answers and verify external persistence. Close alert #9 only
   after the provider receives a supported badge; otherwise report exact gaps.
+  - *26 December 2026 observation:* `code-scanning/alerts/9` returned HTTP `403` in the read-only live audit; alert #9 and external OpenSSF persistence remain open alongside persistent destination, rollback anchor, off-host restore, recurrence/backfill, and real-outcome gates below.
 
 This increment does not activate F01/F03, release an optional scanner image,
 commission the unqualified Rust socket adapter, change credentials or introduce
@@ -143,3 +145,25 @@ provider and artifact identities. No runtime repair is supported by this
 observation; no retry, workflow activation or broader permission was applied.
 All four implementation, hosted-canary, estate and certification flags in
 track metadata remain false. The earlier receipts retain their original scope.
+
+## 26 December — central D1, D2, and D4 scorecard and drift-canary helpers
+
+- [x] Central source and synthetic unit tests added in
+  [scripts/assurance_metrics.py](../../../scripts/assurance_metrics.py),
+  [tests/test_assurance_metrics.py](../../../tests/test_assurance_metrics.py),
+  and [docs/assurance-scorecards.md](../../../docs/assurance-scorecards.md),
+  preserving `summarize()` unchanged: `METRIC_DICTIONARY` (Deliverable 1),
+  `evaluate_risk_weighted_scorecard` enforcing the five non-bypassable hard
+  blockers even at `trend_score=100` (Deliverable 2), and
+  `evaluate_adversarial_drift_canaries` covering `invalid_exception`,
+  `expired_pin`, `failed_scheduled_check`, and `false_green_snapshot`
+  (Deliverable 4). Verified locally on Python 3.15.1 (11 tests passed in
+  `tests/test_assurance_metrics.py`).
+- [ ] Complete hosted PR full-suite receiving, persistent off-host placement,
+  independent rollback anchor, scheduled recurrence/backfill reconciliation,
+  live Deliverable 3/5 retention and quarterly review, and real outcome labels.
+
+All four readiness flags (`implementation_complete`, `hosted_canary_verified`,
+`estate_rollout_verified`, `frontier_certified`) remain `false`; offline
+scorecard eligibility does not issue certification, provenance verification, or
+write authority.

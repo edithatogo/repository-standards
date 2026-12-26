@@ -14,3 +14,13 @@
 - [x] Check the received files and [first hosted refresh](https://github.com/edithatogo/repository-standards/actions/runs/51923651483) against the local pilot.
 - [~] Submit the validated 31 public discovery records when registry write access is available.
 - [ ] Confirm upstream registry reception and recheck public coverage.
+
+## Phase 4. GitHub delivery to Hugging Face
+- [x] Pin the Hub client and validate only the reviewed registry files.
+- [x] Isolate main-branch OIDC publishing from read-only catalogue discovery.
+- [ ] Verify the dataset's Trusted Publisher grant on a hosted runner.
+- [ ] Read back the proposed bytes and reconcile the accepted parent separately.
+
+## 26 December 2026 reconciliation
+
+`#676` (`55b95ffb9e0589f5b027f1ee36c95f82b3e37324`, merged `2026-12-26T10:01:25Z`) is preserved intact; push `Policy gate` [51931782699](https://github.com/edithatogo/repository-standards/actions/runs/51931782699) passed (`policy-gate` `160562213539`, `policy-coverage` `160563239892`). Hugging Face Trusted Publisher grant verification (`registry_authorisation: "unverified"`), upstream registry reception (`registry_update_received: false`), byte read-back, and `estate_rollout_verified: false` remain open.

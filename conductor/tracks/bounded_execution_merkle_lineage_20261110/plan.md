@@ -26,3 +26,9 @@
 
 - [x] Record the scientific metamorphic property testing standard (semigroup subdivision, mass conservation, dominance monotonicity, and Blackwell garbling non-negativity under `derandomize=True`) and cross-reference `edithatogo/tobac` (`tests/engineering/test_properties.py`), `edithatogo/voiage`, `edithatogo/innovate`, and `edithatogo/kairos`.
   - *Observed evidence:* Recorded in `docs/bounded-execution-merkle-lineage.md` (`B03`), bound in `profiles/scientific-native.json` (`bounded_execution_and_lineage.metamorphic_property_gate` with `@settings(derandomize=True, deadline=None)` and deterministic `proptest` seeds), and verified by central policy tests in `tests/test_bounded_execution_standard.py`.
+
+## 26 December 2026 reconciliation
+
+- Merged public consumer PRs: [rcagent#260](https://github.com/edithatogo/rcagent/pull/260) (`f28cf70fe33f57b89a5cadd612ce5f04eb17456f`, `2026-12-12`) and [rcagent#261](https://github.com/edithatogo/rcagent/pull/261) (`a9a322a0938d5f2f84b132163681f1fb37efecaa`, `2026-12-12`).
+- Central issue [#19](https://github.com/edithatogo/repository-standards/issues/19) is `closed` (`completed`, `2026-12-08T08:33:43Z`).
+- Downstream consumer runtime acceptance (`consumer_runtime_accepted: false`) and cross-repository byte-encoding parity beyond `sha256-merkle-candidate-v1` remain open.

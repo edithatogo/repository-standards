@@ -1,0 +1,483 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/edithatogo/repository-standards/blob/main/schemas/agent-context-pack-v1.schema.json",
+  "title": "Agent context pack v1 (bounded instruction hierarchy)",
+  "description": "Strict Draft-07 contract for testable instruction hierarchy (system > repository_policy > track_contract > untrusted_content) and bounded context packs. Runtime validation additionally enforces monotonic ordering, duplicate-section rejection, actual UTF-8 byte/token ceilings, non-bool integers, and safe local file loading. Confers zero model admission or write authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "repository",
+    "track_id",
+    "commit_sha",
+    "architecture_summary",
+    "risk_level",
+    "owned_paths",
+    "permissions",
+    "out_of_scope_actions",
+    "validation_commands",
+    "rollback_plan",
+    "evidence_links",
+    "untrusted_data_inert",
+    "model_admission_granted",
+    "limits",
+    "sections"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "pack_id": {
+      "$ref": "#/definitions/identifier"
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 201,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,99}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+    },
+    "track_id": {
+      "$ref": "#/definitions/identifier"
+    },
+    "commit_sha": {
+      "$ref": "#/definitions/hex_sha40_nonzero"
+    },
+    "architecture_summary": {
+      "$ref": "#/definitions/nonempty_text_2k"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "owned_paths": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/definitions/safe_rel_path"
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read",
+        "write",
+        "network",
+        "execute_untrusted"
+      ],
+      "properties": {
+        "read": {
+          "type": "boolean",
+          "const": true
+        },
+        "write": {
+          "type": "string",
+          "enum": [
+            "none",
+            "owned_paths_only"
+          ]
+        },
+        "network": {
+          "type": "string",
+          "enum": [
+            "none",
+            "allowlisted_public_read"
+          ]
+        },
+        "execute_untrusted": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "out_of_scope_actions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/definitions/nonempty_text_512"
+      }
+    },
+    "validation_commands": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/definitions/nonempty_text_512"
+      }
+    },
+    "rollback_plan": {
+      "$ref": "#/definitions/nonempty_text_2k"
+    },
+    "evidence_links": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/definitions/evidence_link"
+      }
+    },
+    "untrusted_data_inert": {
+      "type": "boolean",
+      "const": true
+    },
+    "model_admission_granted": {
+      "type": "boolean",
+      "const": false
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_total_bytes",
+        "max_total_tokens",
+        "max_section_bytes",
+        "max_section_tokens",
+        "chars_per_token_estimate"
+      ],
+      "properties": {
+        "max_total_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "max_total_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "max_section_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "max_section_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "chars_per_token_estimate": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/definitions/section"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "risk_level": {
+            "const": "critical"
+          }
+        },
+        "required": [
+          "risk_level"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "write": {
+                "const": "none"
+              },
+              "network": {
+                "const": "none"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "risk_level": {
+            "const": "high"
+          }
+        },
+        "required": [
+          "risk_level"
+        ]
+      },
+      "then": {
+        "properties": {
+          "permissions": {
+            "properties": {
+              "network": {
+                "const": "none"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$"
+    },
+    "nonempty_text_512": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "\\S"
+    },
+    "nonempty_text_2k": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "\\S"
+    },
+    "hex_sha40_nonzero": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 40,
+      "pattern": "^(?!0{40}$)[0-9a-f]{40}$"
+    },
+    "hex_sha64_nonzero": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^(?!0{64}$)[0-9a-f]{64}$"
+    },
+    "safe_rel_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?!/)(?!.*(?:^|/)(?:\\.{1,2}|\\.git)(?:/|$))(?!.*//)(?!.*[\\\\:*?\\[\\]\\u0000-\\u001f\\u007f])[^/]+(?:/[^/]+)*/?$",
+      "allOf": [
+        {
+          "pattern": "\\S"
+        }
+      ]
+    },
+    "evidence_link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path",
+        "blob_sha256"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "policy",
+            "track",
+            "test",
+            "schema",
+            "receipt",
+            "doc"
+          ]
+        },
+        "path": {
+          "$ref": "#/definitions/safe_rel_path"
+        },
+        "blob_sha256": {
+          "$ref": "#/definitions/hex_sha64_nonzero"
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section_id",
+        "tier",
+        "priority",
+        "authority",
+        "role_override",
+        "source_path",
+        "blob_sha256",
+        "declared_bytes",
+        "declared_tokens",
+        "content"
+      ],
+      "properties": {
+        "section_id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "system",
+            "repository_policy",
+            "track_contract",
+            "untrusted_content"
+          ]
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "authority": {
+          "type": "string",
+          "enum": [
+            "normative",
+            "advisory",
+            "inert_data"
+          ]
+        },
+        "role_override": {
+          "type": "boolean"
+        },
+        "source_path": {
+          "$ref": "#/definitions/safe_rel_path"
+        },
+        "blob_sha256": {
+          "$ref": "#/definitions/hex_sha64_nonzero"
+        },
+        "declared_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        },
+        "declared_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 262144,
+          "pattern": "\\S"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tier": {
+                "const": "system"
+              }
+            },
+            "required": [
+              "tier"
+            ]
+          },
+          "then": {
+            "properties": {
+              "priority": {
+                "minimum": 76,
+                "maximum": 100
+              },
+              "authority": {
+                "const": "normative"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tier": {
+                "const": "repository_policy"
+              }
+            },
+            "required": [
+              "tier"
+            ]
+          },
+          "then": {
+            "properties": {
+              "priority": {
+                "minimum": 51,
+                "maximum": 75
+              },
+              "authority": {
+                "const": "normative"
+              },
+              "role_override": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tier": {
+                "const": "track_contract"
+              }
+            },
+            "required": [
+              "tier"
+            ]
+          },
+          "then": {
+            "properties": {
+              "priority": {
+                "minimum": 26,
+                "maximum": 50
+              },
+              "authority": {
+                "enum": [
+                  "normative",
+                  "advisory"
+                ]
+              },
+              "role_override": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tier": {
+                "const": "untrusted_content"
+              }
+            },
+            "required": [
+              "tier"
+            ]
+          },
+          "then": {
+            "properties": {
+              "priority": {
+                "minimum": 1,
+                "maximum": 25
+              },
+              "authority": {
+                "const": "inert_data"
+              },
+              "role_override": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

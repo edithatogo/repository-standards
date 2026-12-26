@@ -1,0 +1,77 @@
+name: Hugging Face registry
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/huggingface-registry.yml'
+      - 'profiles/huggingface-registry/**'
+      - 'scripts/huggingface_registry.py'
+      - 'scripts/validate_hf_registry.py'
+      - 'scripts/dataset_catalogue.py'
+      - 'tests/test_huggingface_registry.py'
+      - 'tooling/huggingface-requirements.*'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/huggingface-registry.yml'
+      - 'profiles/huggingface-registry/**'
+      - 'scripts/huggingface_registry.py'
+      - 'scripts/validate_hf_registry.py'
+      - 'tooling/huggingface-requirements.*'
+  schedule:
+    - cron: '53 16 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check write permission or open the reviewed Hub pull request
+        type: choice
+        default: verify
+        options: [verify, propose]
+permissions:
+  contents: read
+concurrency:
+  group: huggingface-registry-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - name: Install the locked Hub client and CLI
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r tooling/huggingface-requirements.txt
+          hf version
+      - name: Exercise the offline delivery contract
+        run: PYTHONPATH=scripts python -m unittest discover -s tests -p test_huggingface_registry.py -v
+      - name: Validate the reviewed proposal anonymously
+        run: python scripts/huggingface_registry.py check
+  deliver:
+    needs: validate
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r tooling/huggingface-requirements.txt
+      - name: Check the dataset grant and deliver only the approved files
+        env:
+          HF_OIDC_RESOURCE: datasets/edithatogo/dataset-estate-registry
+          MODE: ${{ inputs.mode || 'auto' }}
+        run: python scripts/huggingface_registry.py "$MODE"

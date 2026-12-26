@@ -106,3 +106,8 @@ incompatibilities and continues adoption one repository at a time.
 ## 30 November 2026 — receiving checkpoint
 
 #154 merged at 10b7d90677979485052575051b05bb958197e27e. [Explicit-target canary](https://github.com/edithatogo/repository-standards/actions/runs/46417124880/job/141842546737) ran both entry points with 68 rules and complete 2/2 tracked benign targets. Keep the parser completeness, historical registry parity, independent receiving consumer and enforcement gates open. rcagent #200 is still open; its OpenGrep check succeeded, separate offline security checks queued. [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).
+
+## 26 December 2026 reconciliation
+
+- [rcagent#200](https://github.com/edithatogo/rcagent/pull/200) is now `merged` (`f9fd8e997d75fe2731326bee214fae402144de67`, `2026-11-30T14:21:40Z`).
+- Open gates preserved: parser/target coverage qualification, historical registry parity and retained finding disposition, other consumer rollouts, required-check enforcement after observed consumer acceptance, `implementation_complete: false`, and `estate_rollout_verified: false`.

@@ -6,8 +6,10 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import tomllib
 from urllib.request import Request, urlopen
@@ -17,6 +19,150 @@ COMMANDS = ('setup', 'newTrack', 'implement', 'status', 'review', 'revert')
 CONTEXT = ('index.md', 'product.md', 'product-guidelines.md', 'tech-stack.md', 'workflow.md', 'tracks.md')
 UPSTREAM = 'https://github.com/gemini-cli-extensions/conductor'
 RELEASE_API = 'https://api.github.com/repos/gemini-cli-extensions/conductor/releases/tags/'
+
+_PUB_ID_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+_PUB_PROFILE_KEYS = frozenset({'profile', 'enabled', 'receipt_path'})
+_PUB_RECEIPT_STATES = frozenset({
+    'discovered', 'held', 'eligible', 'planned', 'rendered',
+    'validated', 'reviewed', 'release_authorized', 'released', 'failed',
+})
+_PUB_VALIDATED_STATES = frozenset({'validated', 'reviewed', 'release_authorized', 'released'})
+_PUB_RELEASE_STATES = frozenset({'release_authorized', 'released'})
+_PUB_CHECK_KEYS = ('citations', 'numeric_parity', 'figure_provenance', 'layout', 'accessibility', 'audience_rights')
+_PUB_CHECK_VALUES = frozenset({'pass', 'fail', 'skipped', 'unknown'})
+
+
+def _reject_duplicate_json_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    obj: dict[str, object] = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f'duplicate JSON key in publication receipt: {key}')
+        obj[key] = value
+    return obj
+
+
+def _reject_nonfinite_json(token: str) -> object:
+    raise ValueError(f'non-finite JSON value in publication receipt: {token}')
+
+
+def _load_strict_json_bounded(path: Path, max_bytes: int = 1_048_576) -> object:
+    """Load a regular single-link JSON file without following symlinks or blocking on FIFOs."""
+    target = Path(path).absolute()
+    if any(part in ('.', '..') for part in target.parts):
+        raise ValueError(f'publication_profile.receipt_path must not contain dot segments: {path}')
+    if os.name != 'posix' or not hasattr(os, 'O_NOFOLLOW'):
+        raise ValueError('POSIX O_NOFOLLOW is required to read publication receipts')
+    dir_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = os.open(target.anchor, dir_flags)
+    try:
+        for part in target.parts[1:-1]:
+            nxt = os.open(part, dir_flags, dir_fd=fd)
+            os.close(fd)
+            fd = nxt
+        file_fd = os.open(target.parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+        os.close(fd)
+        fd = file_fd
+        meta = os.fstat(fd)
+        if not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:
+            raise ValueError('publication_profile.receipt_path must be a regular single-link file')
+        if meta.st_size > max_bytes:
+            raise ValueError('publication_profile.receipt_path exceeds maximum allowed size')
+        with os.fdopen(fd, 'rb', closefd=False) as handle:
+            raw = handle.read(max_bytes + 1)
+        if len(raw) > max_bytes:
+            raise ValueError('publication_profile.receipt_path exceeds maximum allowed size')
+    finally:
+        os.close(fd)
+    return json.loads(
+        raw.decode('utf-8'),
+        object_pairs_hook=_reject_duplicate_json_pairs,
+        parse_constant=_reject_nonfinite_json,
+    )
+
+
+def _validate_publication_receipt_payload(receipt: object) -> list[str]:
+    """Validate core receipt invariants matching schemas/publication-review-receipt-v1.schema.json."""
+    if not isinstance(receipt, dict):
+        return ['publication_profile receipt must be a JSON object']
+    errors: list[str] = []
+    ver = receipt.get('schema_version')
+    if type(ver) is not int or ver != 1:
+        errors.append('publication_profile receipt schema_version must be integer 1')
+    receipt_id = receipt.get('receipt_id')
+    if not isinstance(receipt_id, str) or not _PUB_ID_RE.fullmatch(receipt_id):
+        errors.append('publication_profile receipt_id must be a valid identifier')
+    state = receipt.get('state')
+    if not isinstance(state, str) or state not in _PUB_RECEIPT_STATES:
+        errors.append('publication_profile receipt state is unsupported')
+    if receipt.get('scientific_acceptance_inferred') is not False:
+        errors.append('publication_profile receipt scientific_acceptance_inferred must be false')
+    ra = receipt.get('release_authorized')
+    if type(ra) is not bool:
+        errors.append('publication_profile receipt release_authorized must be a boolean')
+    elif isinstance(state, str) and state in _PUB_RECEIPT_STATES and (state in _PUB_RELEASE_STATES) != ra:
+        errors.append('publication_profile receipt release_authorized conflicts with state')
+    checks = receipt.get('validation_checks')
+    if not isinstance(checks, dict) or set(checks.keys()) != set(_PUB_CHECK_KEYS):
+        errors.append('publication_profile receipt validation_checks must contain all required gate keys')
+    else:
+        for key in _PUB_CHECK_KEYS:
+            val = checks[key]
+            if not isinstance(val, str) or val not in _PUB_CHECK_VALUES:
+                errors.append(f'publication_profile receipt validation_checks.{key} is invalid')
+            elif isinstance(state, str) and state in _PUB_VALIDATED_STATES and val != 'pass':
+                errors.append(f'publication_profile receipt validation_checks.{key} must pass for state {state}')
+    shadow = receipt.get('editorial_shadow')
+    if shadow is not None and (not isinstance(shadow, dict) or shadow.get('approval_granted') is not False):
+        errors.append('publication_profile receipt editorial_shadow.approval_granted must be false')
+    return errors
+
+
+def _publication_profile_errors(root: Path, pub_cfg: object) -> list[str]:
+    """Validate optional track publication_profile metadata without granting authority."""
+    if not isinstance(pub_cfg, dict):
+        return ['publication_profile must be a JSON object']
+    errors: list[str] = []
+    unknown = sorted(set(pub_cfg.keys()) - _PUB_PROFILE_KEYS)
+    if unknown:
+        errors.append(f'publication_profile contains unsupported keys: {", ".join(unknown)}')
+    profile = pub_cfg.get('profile')
+    if not isinstance(profile, str) or not _PUB_ID_RE.fullmatch(profile):
+        errors.append('publication_profile.profile must be a valid identifier')
+    enabled = pub_cfg.get('enabled')
+    if type(enabled) is not bool:
+        errors.append('publication_profile.enabled must be a boolean')
+    receipt_rel = pub_cfg.get('receipt_path')
+    if receipt_rel is not None:
+        if (
+            not isinstance(receipt_rel, str)
+            or not receipt_rel
+            or receipt_rel != receipt_rel.strip()
+            or len(receipt_rel) > 1024
+            or receipt_rel.startswith('/')
+            or '\\' in receipt_rel
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in receipt_rel)
+        ):
+            errors.append('publication_profile.receipt_path must be a safe repository-relative path')
+        else:
+            parts = receipt_rel.split('/')
+            if any(part in ('', '.', '..') for part in parts):
+                errors.append('publication_profile.receipt_path must be a safe repository-relative path')
+            else:
+                try:
+                    cursor = root.resolve(strict=True)
+                    for part in parts:
+                        cursor = cursor / part
+                        if cursor.is_symlink():
+                            raise ValueError('publication_profile.receipt_path must not traverse symlinks')
+                    resolved = checked_path(root, receipt_rel)
+                    if not os.path.lexists(resolved):
+                        errors.append('publication_profile.receipt_path does not exist')
+                    else:
+                        receipt = _load_strict_json_bounded(resolved)
+                        errors.extend(_validate_publication_receipt_payload(receipt))
+                except (OSError, ValueError, UnicodeDecodeError, RecursionError) as error:
+                    errors.append(str(error))
+    return errors
 
 
 def checked_path(root: Path, relative: str) -> Path:
@@ -189,6 +335,8 @@ def audit(root: Path = ROOT, track: str | None = None) -> list[str]:
                 errors.append('track metadata identifier differs from its directory')
             if metadata.get('status') not in ('new', 'in_progress', 'blocked', 'completed'):
                 errors.append('track has an unsupported status')
+            if 'publication_profile' in metadata and metadata['publication_profile'] is not None:
+                errors.extend(_publication_profile_errors(root, metadata['publication_profile']))
             plan = checked_path(root, f'conductor/tracks/{track}/plan.md').read_text()
             if metadata.get('status') == 'completed' and re.search(r'^\s*- \[[ ~!]\]', plan, re.MULTILINE):
                 errors.append('completed track still contains unfinished tasks')

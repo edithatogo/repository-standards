@@ -3,10 +3,16 @@
   "type": "security",
   "status": "in_progress",
   "created_at": "2026-11-20",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-26",
   "implementation_complete": false,
   "estate_rollout_verified": false,
   "evidence_record": "index.md",
+  "reconciliation_20261226": {
+    "closed_issues": [
+      "#663 (completed 2026-12-26T09:53:54Z)"
+    ],
+    "note": "Debian OS package downloads (#671) and npm CI-only fix (#670) resolved #663; separate Dapane Wolfi advisory hold in run 51926708862 (job 160546243996) remains open."
+  },
   "open_external_gates": [
     "Consumer release execution and receiving verification",
     "Current vulnerability baselines and finding disposition",

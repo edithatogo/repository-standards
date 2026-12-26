@@ -4,7 +4,7 @@
   "priority": "P0",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-26",
   "dependencies": [
     "frontier_01_evidence_inventory_20261113",
     "privacy_secrets_rollout_20261110"
@@ -51,6 +51,28 @@
       47641160680
     ],
     "scope": "offline lifecycle preview only (Deliverable 6); Deliverables 1-5 remain unbuilt; not live enforcement canary or estate acceptance"
+  },
+  "reconciled_central_candidates": {
+    "pr_522": {
+      "merge_commit_sha": "4f35f01b43d916e3a5b6205d242b5988324cecbe",
+      "merged_at": "2026-12-16T10:13:54Z",
+      "pr_policy_gate_run_id": 49771427409,
+      "pr_estate_conformance_run_id": 49771427455
+    },
+    "pr_574": {
+      "merge_commit_sha": "dff2806c2cb4abbd4db5b9c37e48acd45967c7ff",
+      "merged_at": "2026-12-18T13:13:03Z",
+      "pr_policy_gate_run_id": 50300396252,
+      "pr_estate_conformance_run_id": 50300396203,
+      "push_policy_gate_run_id": 50302563353,
+      "push_estate_conformance_run_id": 50302563340
+    },
+    "pr_600": {
+      "merge_commit_sha": "abd55a6af6798dc75c98aa6946c3ec579c5b0dfa",
+      "merged_at": "2026-12-19T08:03:39Z",
+      "pr_policy_gate_run_id": 50462489795,
+      "push_policy_gate_run_id": 50463080601
+    }
   },
   "central_deliverables": {
     "deliverable_1_enforcement_contract": "complete_central_source",

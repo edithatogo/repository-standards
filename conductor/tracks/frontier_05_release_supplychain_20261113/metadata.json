@@ -4,7 +4,7 @@
   "priority": "P1",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-26",
   "dependencies": [
     "frontier_03_managed_remediation_20261113",
     "frontier_04_verification_harness_20261113"
@@ -21,11 +21,68 @@
   "live_release_tag_verified": false,
   "hosted_sigstore_oidc_attestation_verified": false,
   "hosted_grype_release_rescan_verified": false,
+  "latest_hosted_evidence": {
+    "observed_at": "2026-12-26",
+    "main_policy_gate_runs": [
+      {
+        "run_id": 51931782699,
+        "job_id": 160562213539,
+        "event": "push",
+        "source_sha": "55b95ffb9e0589f5b027f1ee36c95f82b3e37324",
+        "python_version": "3.15.1",
+        "conclusion": "success",
+        "modules": "317/317",
+        "tests": 3956,
+        "skipped": 115,
+        "f05_module_tests": 40
+      },
+      {
+        "run_id": 51930416108,
+        "job_id": 160557908611,
+        "event": "push",
+        "source_sha": "d6af91bafc69b41fff95175468e46a078c0381f5",
+        "python_version": "3.15.1",
+        "conclusion": "success",
+        "modules": "316/316",
+        "tests": 3939,
+        "skipped": 106
+      }
+    ],
+    "latest_canary_run": {
+      "workflow": "f05-supply-chain-canary.yml",
+      "run_id": 50613331366,
+      "job_id": 156174443692,
+      "event": "pull_request",
+      "pr_number": 633,
+      "head_sha": "a7e5876f746d807b96d73102a52fd419869c53dd",
+      "evaluated_source_sha": "69070cf2f00cafce7b172d700816ad18b25a3bce",
+      "merged_commit_sha": "63bc3cb879fedd23a1f924a5b80913bf791d4702",
+      "python_version": "3.15.1",
+      "conclusion": "success",
+      "tests_run": 40,
+      "hosted_attestation_verified": false,
+      "publish_authorized": false,
+      "write_authorized": false
+    },
+    "review_on_exact_receiving_commit_verified": false,
+    "github_releases_count": 0,
+    "supply_chain_evidence_runs_count": 0,
+    "grype_release_rescan_runs_count": 0,
+    "note": "Offline F05 contract suite passes in hosted policy-gate (CPython 3.15.1) and PR-scoped canary run 50613331366, but exact receiving-commit independent code/security review, live release tagging/Sigstore attestation, Grype release-SBOM rescan, and downstream consumer canary consumption remain open."
+  },
   "open_external_gates": [
     "hosted_policy_suite_and_independent_review",
     "live_release_tag_and_build",
     "hosted_sigstore_oidc_attestation",
     "hosted_grype_release_rescan",
     "downstream_canary_verification"
-  ]
+  ],
+  "central_pr_520_receipt": {
+    "pull_request": 520,
+    "merge_commit_sha": "401a34fa053f3766e99a7e64db928c0dcc02692d",
+    "merged_at": "2026-12-16T09:50:04Z",
+    "pr_policy_gate_run_id": 49767474487,
+    "pr_estate_conformance_run_id": 49767474737,
+    "push_note": "Separate push Merge conflict reconciliation run 49769938186 failed (49768627913 and 49768157438 cancelled); live release tag, Sigstore attestation, Grype release-SBOM rescan, and consumer canary remain open."
+  }
 }

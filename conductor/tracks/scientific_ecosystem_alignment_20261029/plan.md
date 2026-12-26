@@ -1,7 +1,8 @@
 # Plan
 
 ## A — Ownership and dependency graph
-- [~] Record exact revisions, manifests, locks, feature choices and active owners.
+- [x] Record exact revisions, manifests, locks, feature choices and active owners.
+  - *Observed evidence (26 December 2026):* Public `main` heads and root manifest presence/sizes/blob SHAs (`Cargo.toml`, `Cargo.lock`, `pyproject.toml`, `uv.lock`) for all 7 targets (`kairos`, `innovate`, `voiage`, `careops-sim`, `tobac`, `vop_poc_nz`, `paignia`) are recorded in [dependency-snapshot-20261226.json](dependency-snapshot-20261226.json) (captured `2026-12-26T10:57:03Z`–`10:59:01Z` UTC); feature-choice and active-owner edge classifications remain open under A.2–A.4.
 - [ ] Classify runtime, bindings, optional backends, build, test and tooling edges.
 - [ ] Review proposed duplicates against source and independent semantic tests.
 - [ ] Phase verification and agent review.

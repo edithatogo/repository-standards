@@ -71,3 +71,32 @@ SHA-256 `1eac3715a460e63c92e5c96d0200e45ed7294b4ce84ebbbe5f89d58b412324a5`.
 The 14-day retention limit applies. This verifies the main-branch run.
 The first scheduled invocation and upstream registry acceptance are separate
 observations.
+
+## Registry publisher qualification
+
+The GitHub delivery client uses the hash-locked Hugging Face Hub 2.8.0
+client in a separate CPython 3.15.1 environment. A clean pip installation
+passed dependency validation. All 17 offline delivery tests passed with
+the Hub client installed. Anonymous validation checked 108 public listings
+twice and reproduced all three reviewed output hashes. The proposal still
+adds 31 discovery records, including one gated listing.
+
+The local test did not mint a GitHub Actions identity. A verified hosted
+write check, proposal readback and acceptance on the Hub are distinct
+observations. The earlier catalogue refresh provides no publishing grant.
+
+## Trusted Publisher setup and permission check
+
+The owner approved a GitHub Actions publisher for the registry dataset.
+The Hub settings readback confirmed the repository, main ref, full workflow
+ref and repository content write permission. The temporary owner login
+was removed. The [first hosted permission check](https://github.com/edithatogo/repository-standards/actions/runs/51945059752/attempts/1)
+validated the three reviewed files against 108 listings. The client returned
+`RepositoryNotFoundError` during its account permission check. No proposal
+was made by that attempt.
+
+Verify the workload identity with the Hub's upload planning operation.
+Require anonymous denial, an authenticated regular file plan and the existing
+pinned-parent and output checks before proposing a change. The anonymous
+metadata-only planning request returned HTTP 401 locally. Only hosted
+readback can establish that the workflow delivered the proposal.

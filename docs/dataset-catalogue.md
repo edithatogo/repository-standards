@@ -107,3 +107,87 @@ plan and local files, subject to current access and rights. To disable the pilot
 stop the container and revert this work package. The container retains local
 database state across stops. Its deletion discards that state. The source
 artifacts remain at their original URLs.
+
+## Deliver reviewed registry metadata from GitHub
+
+The [registry workflow](../.github/workflows/huggingface-registry.yml)
+connects this repository to the existing
+[dataset estate registry](https://huggingface.co/datasets/edithatogo/dataset-estate-registry).
+The catalogue discovery workflow remains read-only. The publisher may open
+a Hub pull request for exactly three metadata files. Hub main stays under
+the registry owner's control.
+
+### Authorise this one dataset
+
+With write access to the dataset, open
+[Settings](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/settings),
+choose **Trusted Publishers**, then **Add trusted publisher**. Configure
+the [GitHub Actions provider](https://huggingface.co/docs/hub/trusted-publishers).
+
+| Field | Exact value |
+| --- | --- |
+| Repository | `edithatogo/repository-standards` |
+| Branch | `main` |
+| Workflow | `huggingface-registry.yml` |
+| Read-only | Unchecked |
+
+The workflow filename is the basename. Scope all three claims. GitHub issues
+an identity token to the delivery job. The Hub client exchanges it for a
+one-hour grant to `datasets/edithatogo/dataset-estate-registry`. There is no
+personal token or Git credential to copy into GitHub. Remove this publisher
+in the same settings to block future exchanges. A previously issued grant
+can remain valid for up to an hour.
+
+### Validate, activate and recover
+
+Use CPython 3.15.1 and a dedicated environment in the repository root.
+
+```sh
+uv venv --python 3.15.1 .generated/huggingface-env
+uv pip install --python .generated/huggingface-env/bin/python --only-binary=:all: --require-hashes -r tooling/huggingface-requirements.txt
+source .generated/huggingface-env/bin/activate
+hf version
+PYTHONPATH=scripts python -m unittest discover -s tests -p test_huggingface_registry.py -v
+python scripts/huggingface_registry.py check
+```
+
+The local command and GitHub pull requests only check the proposal. The
+[Actions page](https://github.com/edithatogo/repository-standards/actions/workflows/huggingface-registry.yml)
+offers two manual runs on main. Choose **verify** to test write permission
+without sending files. Choose **propose** to check permission, open the Hub
+pull request and verify its three file hashes. Both stop on missing access.
+
+The permission check uses the Hub's
+[upload planning endpoint](https://huggingface.co/.well-known/openapi.md)
+for this dataset on main. The request contains the validator filename,
+its size and an empty sample. It must fail anonymously with HTTP 401 or
+403, then return a regular file plan for that exact path under the workflow
+identity. This operation stores no content. Discovery, proposal listing
+and readback use public access. The only commit call requests a pull
+request against the reviewed parent. If planning or submission fails,
+check the stage and HTTP status before retrying. A plan alone does not
+confirm a delivered proposal.
+
+A push of reviewed publisher inputs to main or the daily 16:53 UTC run tries
+delivery automatically. An automatic run with a rejected publisher grant
+reports a warning and sends nothing. Check the delivery summary for the
+verified PR number. A green validation job alone proves no write access.
+An existing matching proposal is read back. A changed parent, incompatible
+inventory or closed proposal requires a new review. Once all approved files
+are on Hub main, reruns only check their contents and coverage.
+
+The [client](../scripts/huggingface_registry.py) fetches the pinned registry
+and prior report anonymously. It keeps existing records in memory and appends
+the [31 approved public records](../profiles/huggingface-registry/additions.json).
+It checks the schema and two live listings. The output allowlist covers
+`catalog.json`, `reconciliation-report.md` and `validate_registry.py`.
+GitHub stores the public additions, a report heading and the reviewed
+validator. The full registry and source datasets stay out of workflow
+artifacts. No dataset gates, identifiers or licensing decisions change.
+
+For a new batch, review the current Hub revision, update the public inputs,
+timestamp, proposal title and hash pins together, then run validation and
+submit to GitHub. Do not refresh pins to silence a mismatch. Regenerate the
+client lock with `uv pip compile --python 3.15.1 --generate-hashes --only-binary :all: --no-header -o tooling/huggingface-requirements.txt tooling/huggingface-requirements.in`.
+To stop delivery, disable the publisher workflow and remove its trust entry.
+Close any unwanted unmerged Hub proposal separately.
