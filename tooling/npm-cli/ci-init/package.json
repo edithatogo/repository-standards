@@ -1,0 +1,8 @@
+{
+  "name": "@repository-standards/ci-init",
+  "version": "1.0.0",
+  "description": "Reject built-in npm init for the CI-only npm distribution",
+  "main": "index.js",
+  "private": true,
+  "license": "Apache-2.0"
+}

@@ -83,6 +83,20 @@ def main() -> None:
 
     report["node_version"] = run([str(node), "--version"], fixture).stdout.strip()
     check("version command preserves npm 12.2.3", cli("--version", cwd=fixture).stdout.strip() == "12.2.3")
+    blank = fixture / "blank"
+    blank.mkdir()
+    disabled = cli("init", "--yes", "--ignore-scripts", cwd=blank, expected=1)
+    check("package initialization fails explicitly before writing a manifest",
+          "EINITDISABLED" in disabled.stderr and not list(blank.iterdir()))
+    resolution = run([str(node), "-e", """
+const resolve = require("node:module").createRequire(process.argv[1]).resolve;
+const pkg = require(resolve("init-package-json/package.json"));
+if (pkg.name !== "@repository-standards/ci-init" || pkg.private !== true) process.exit(1);
+try { resolve("promzard"); process.exit(1) }
+catch (error) { if (error.code !== "MODULE_NOT_FOUND") throw error }
+console.log("restricted");
+""", str(npm)], blank)
+    check("CLI resolves the reviewed adapter without promzard", resolution.stdout.strip() == "restricted")
     archives = []
     for patch in (0, 1):
         directory = fixture / ("package-" + str(patch))

@@ -294,13 +294,13 @@
     }
   },
   "evidence_files": {
-    "README.md": "565424954e214d5bcc8618d1ed9478e8fe0713960deec3da83dfa15b0b0dbefa",
+    "README.md": "dbadb81c25271f26b0a95292332e17e78f89405c4d9e3a8b766553774f793fea",
     "audit_upstream_backport.py": "9715ff08414db8e1cb1e52d6b6bd50bbce13a2cc1d2974b4007842dba7828cab",
     "build-tools/package-lock.json": "9a7f1a7a28b569c5c2d719e52b0c64b4d36509f1817b5c8dc011d0c6227be7f6",
     "build-tools/package.json": "f474525120d0ad1b3c3d62d3b0772e4faeae51b6476a1d424157a4cf711b0b3b",
     "ordinary_stream_matrix.mjs": "687deab1d5fc78fa605a388049e013884bf571c00971fe93097d92172978d153",
-    "package-lock.json": "cf2310bb715c96d08fd403c74184c3f2db3ef42e9191f07d7f855c43f1917118",
-    "package.json": "ebde0e858e8e1da1aeff747129c35ec3316f26f33e907524bf76647c5253c2f1",
+    "package-lock.json": "2cd3573ea19d130661870def92f8950312aca68f21f9c52ba305e90714abf079",
+    "package.json": "bde95e25150cabd09ce0416bfd65ed1e49b801fce78c1539e0e395a91e4f7cfc",
     "rebuild_distributions.py": "8b3d0b46671f4b33bf49fed1710118c6ae915a8edbf7e8d226fee1f4e37297ab",
     "test_backport_monitor.py": "150ebda7254c49d2100e7ed868cdf09aa66217d95465fd18143ec0b677667b08",
     "upstream-release.json": "27fd501ec6010590471033eb92f03e310917a122edafb1af9b170bd10858449e",
@@ -330,9 +330,11 @@
     "vendor/upstream-advisories.json": "ae0cb1a54fe059b5d49f9a0ee674c10774c077aa6c13b455238872898e2b13df",
     "vendor/upstream-test-identity.json": "ef6adc1631cf6351636ffa07a5396919c8eb6d1eb39b13234276a435545ea9b5",
     "vendor/upstream-test-origins.json": "7e40e6f00e7a4fd8d7834ed6fe10025a91805eb2ccbb1b39384aca88198094c5",
-    "verify_npm_cli.py": "e2cd45dbd311597d983111f385b95d88224952d21f682361eb309295bd6c4874",
+    "verify_npm_cli.py": "2954dfb008ffc1b6e9bbc34be3aceb1938abfa2aaeca1a551b7cd4092442f4cd",
     "vendor/metadata-representation-qualification.json": "eceba7f4beb54d6aec505009069c4f7da123bad2421202124549c9d87344071c",
-    "vendor/advisory-record-review-20261222.json": "554946a776598f7d34bd8fdfb1b4f5fde0c3277bfe8362308fee3c2a9f3e6206"
+    "vendor/advisory-record-review-20261222.json": "554946a776598f7d34bd8fdfb1b4f5fde0c3277bfe8362308fee3c2a9f3e6206",
+    "ci-init/index.js": "2f808f611811f2a7c7dfdb5c4812ccf703bdb10ee3e1818493abcf3d5c5fce44",
+    "ci-init/package.json": "7b7da24fbaaae1f239ffa5072eacbfe6f116567506c25568e99e915709e3965a"
   },
   "reconstruction": {
     "script": "rebuild_distributions.py",

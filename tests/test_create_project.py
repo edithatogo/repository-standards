@@ -41,6 +41,8 @@ class CreateProjectTests(unittest.TestCase):
             'README.md': b'# Reconstruction and advisory monitoring\n',
             'rebuild_distributions.py': b'# reproducible distribution recipe\n',
             'upstream-release.json': b'{"npm":"12.2.3"}\n',
+            'ci-init/package.json': b'{"private":true,"name":"@repository-standards/ci-init"}\n',
+            'ci-init/index.js': b'module.exports = () => { throw Error("disabled") }\n',
             'build-tools/package.json': b'{"private":true,"dependencies":{}}\n',
             'build-tools/package-lock.json': b'{"lockfileVersion":3,"packages":{}}\n',
             'upstream/provenance.json': b'{"source":"reviewed upstream"}\n',
@@ -124,6 +126,18 @@ class CreateProjectTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     create_project(self.root, 'example', self.dest, initialize_conductor=True)
                 self.assertFalse(self.dest.exists())
+
+    def test_starter_cli_excludes_interactive_dependencies_from_the_entire_lock(self):
+        root = Path(__file__).resolve().parents[1] / 'tooling/npm-cli'
+        manifest = json.loads((root / 'package.json').read_text())
+        lock = json.loads((root / 'package-lock.json').read_text())['packages']
+        self.assertEqual(manifest['dependencies']['init-package-json'], 'file:ci-init')
+        self.assertEqual(manifest['overrides']['init-package-json'], '$init-package-json')
+        self.assertEqual(lock['node_modules/init-package-json'], {'resolved':'ci-init', 'link':True})
+        self.assertEqual(lock['ci-init']['name'], '@repository-standards/ci-init')
+        for path, package in lock.items():
+            self.assertNotEqual(Path(path).name, 'promzard')
+            self.assertNotIn('promzard', package.get('dependencies', {}))
 
     def test_node_and_docs_copy_only_the_complete_reviewed_npm_distribution(self):
         for profile in ('node', 'docs'):
@@ -236,6 +250,7 @@ class CreateProjectTests(unittest.TestCase):
         variants.append({**self.npm_manifest, 'npm_distribution': self.npm_manifest['distribution']})
         for name in ('package.json', 'package-lock.json', 'audit_upstream_backport.py',
                      'rebuild_distributions.py', 'README.md', 'upstream-release.json',
+                     'ci-init/index.js', 'ci-init/package.json',
                      'build-tools/package.json', 'build-tools/package-lock.json'):
             evidence = dict(self.npm_manifest['evidence_files'])
             evidence.pop(name)

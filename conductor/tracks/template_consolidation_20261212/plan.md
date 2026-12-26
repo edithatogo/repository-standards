@@ -1,5 +1,24 @@
 # Implementation plan
 
+## CI-only npm distribution repair, 26 December 2026
+
+One integrator owns the [locked distribution](../../../tooling/npm-cli/README.md),
+its starter copy checks and CLI exercises for the npm portion of
+[issue #663](https://github.com/edithatogo/repository-standards/issues/663).
+The separate offline image preparation issue retains its own acceptance gate.
+
+- [x] Remove the interactive package-initialization graph from the isolated CI
+  distribution, retain both upstream archives and enforce explicit failure for
+  built-in package initialization. Preserve all audit gates and issue tracking.
+- [x] Verify byte-bound adapter delivery, clean installs with lifecycle scripts
+  disabled, actual CLI operations, native generated Node and docs runs, and
+  the runtime and reconstruction audits.
+- [x] Independent review confirmed the two archives and the evidence hashes.
+  Both freshly generated projects passed native verification with Node 26.15.0,
+  npm 12.2.3 and the runtime and reconstruction audits.
+- [ ] Verify the full policy checks and hosted reception.
+  Remove the restriction only after reviewing and qualifying a fixed graph.
+
 ## Source reception
 
 - [x] Audit the fifteen named template repositories and their receiving boundaries.
