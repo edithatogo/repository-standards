@@ -12,3 +12,15 @@ Prove exact file digests, separate configurations, reproducible schemas and
 counts, direct DuckDB parity with UC-resolved Parquet, anonymous denial and
 a second run with zero creates. CI must use read-only provider permissions and
 keep payloads out of artifacts. Rollback must leave all publishers intact.
+
+## Registry delivery
+
+The owner authorised GitHub to send the reviewed public registry additions
+to the existing Hub dataset. Keep the discovery workflow read-only. Only
+`huggingface-registry.yml` on `edithatogo/repository-standards` main may
+request a short-lived, dataset-scoped GitHub Actions identity. Require
+a write-access check before opening one Hub pull request. Require a pinned
+parent and reviewed output digests. Hold on drift, repeat proposals or
+missing permission. Never mirror the repository, merge a Hub proposal,
+change gates or put the full registry in GitHub logs or artifacts. Record
+installation, successful authorisation and upstream receipt separately.
