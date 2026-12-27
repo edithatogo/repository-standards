@@ -7,3 +7,5 @@ Privacy and secrets run 60 in reimbursement-atlas reported five blocking PHONE_N
 Only the five exact blob, path, line and span identities in reviewed-privacy-findings.json are reviewed. No entity, profile, severity, scanner rule or threshold was changed.
 
 Evidence: https://github.com/edithatogo/reimbursement-atlas/actions/runs/52072964995
+
+The two generated research-package files use line-exact reviewed identities (path, entity, line, span, value hash and full-line hash) because regeneration changes unrelated embedded hashes and therefore the whole-file blob. The exact reviewed line must still match.

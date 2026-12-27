@@ -15,7 +15,7 @@ import privacy_scan
 import secrets_scan
 
 
-# Public metadata was appended after the two intervening upstream reviews.
+# Public metadata was appended after the upstream reviews.
 # The source replay and the identity tests must use the same immutable groups.
 RECEIPT_ROWS = slice(370, 408)
 INVENTORY_ROW = slice(278, 279)
@@ -94,7 +94,7 @@ class PublicReviewTests(unittest.TestCase):
         )
         self.assertEqual(
             digest(rows[:INVENTORY_ROW.start]),
-            "92e2d52f7368524c0f465d4db1e85f890ff2d9367e39efe25c2573ce2d31a917",
+            "01c4b8a153b411a81a23a55c1b76adbd77a6f43639d8a8b4790420ea8ccc788f",
         )
         self.assertEqual(
             digest(rows[INVENTORY_ROW]),
