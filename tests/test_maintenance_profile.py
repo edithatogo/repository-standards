@@ -551,7 +551,7 @@ class InventoryTests(unittest.TestCase):
                 for name, blob in SOURCES[repo].items()]
 
         def read():
-            branch = {"commit": {"sha": "a"*40}}
+            branch = {"name": "main", "commit": {"sha": "a"*40}}
             values = iter((meta, branch, rows, branch, meta))
             return observe(lambda path: next(values), target)
 

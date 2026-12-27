@@ -35,7 +35,7 @@ class PublicRotationTests(unittest.TestCase):
             if path in routes:
                 return routes[path]
             if path.endswith("/branches/main"):
-                return {"commit": {"sha": "a" * 40}}
+                return {"name": "main", "commit": {"sha": "a" * 40}}
             if path.endswith("/contents/.github/workflows?ref=" + "a" * 40):
                 return [{"name": "ci.yml", "type": "file", "sha": "b" * 40, "path": ".github/workflows/ci.yml"}]
             self.fail("unexpected repository request")
@@ -87,6 +87,22 @@ class PublicRotationTests(unittest.TestCase):
         self.assertEqual(report["discovery_error"], {"stage": "discovery", "http_status": 403})
         self.assertNotIn("response text", json.dumps(report))
 
+    def test_discovery_does_not_coerce_booleans_and_numeric_lookalikes(self):
+        for wrong in (True, 1.0):
+            with self.subTest(public_repos=wrong):
+                def malformed(path, call):
+                    if path == "/users/edithatogo":
+                        return {"id": inventory.OWNER_ID, "login": inventory.OWNER, "public_repos": wrong}
+                result = self.run_inventory([row()], [registry_entry()], override=malformed, expected=1)
+                self.assertFalse(result["public_scope"]["discovery_complete"])
+                self.assert_no_repository_read()
+        for first, last in ((1, True), (True, 1), (1.0, True)):
+            with self.subTest(first=first, last=last):
+                result = self.run_inventory([dict(row(), has_pull_requests=first)], [registry_entry()],
+                                            second=[dict(row(), has_pull_requests=last)], expected=1)
+                self.assertFalse(result["public_scope"]["discovery_complete"])
+                self.assert_no_repository_read()
+
     def test_untrusted_status_does_not_enter_diagnostics(self):
         def broken(path, call):
             raise inventory.GitHubAPIError("response text", status="unverified")
@@ -131,12 +147,27 @@ class PublicRotationTests(unittest.TestCase):
                     if at == 1:
                         self.assertFalse(any("/branches/" in p for p in self.requests))
 
+    def test_missing_or_wrong_branch_on_either_read_is_incomplete(self):
+        for at, stage in ((1, "branch"), (2, "branch_recheck")):
+            for data in ({}, {"name": "other"}):
+                with self.subTest(at=at, data=data):
+                    def change(path, call):
+                        if path.endswith("/branches/main") and call == at:
+                            return dict(data, commit={"sha": "a" * 40})
+                    result = self.run_inventory([row()], [registry_entry()], override=change, expected=1)
+                    self.assertFalse(result["observation_complete"])
+                    bad, = result["observations"]
+                    self.assertEqual((bad["state"], bad["stage"]), ("unknown", stage))
+                    self.assertNotIn("repository", bad)
+                    self.assertNotIn("workflow_blobs", bad)
+                    self.assertEqual(sum("/contents/" in p for p in self.requests), at - 1)
+
     def test_changed_head_is_incomplete_for_the_whole_sample(self):
         public = [row(), row("edithatogo/other", 12)]
 
         def change(path, call):
             if path.endswith("paper/branches/main") and call == 2:
-                return {"commit": {"sha": "d" * 40}}
+                return {"name": "main", "commit": {"sha": "d" * 40}}
         result = self.run_inventory(public, list(map(entry, public)), override=change, expected=1)
         self.assertTrue(result["public_scope"]["discovery_complete"])
         self.assertFalse(result["observation_complete"])

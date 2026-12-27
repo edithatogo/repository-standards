@@ -56,9 +56,16 @@ def observe(get, entry):
             raise ValueError("invalid repository metadata")
         if eligibility(meta, entry, complete=True) not in OBSERVABLE:
             return {"target_sha256": key, "state": "out_of_scope"}
+
+        def head():
+            branch = entry["default_branch"]
+            response = get(path + "/branches/" + quote(branch, safe=""))
+            if response["name"] != branch:
+                raise ValueError("wrong branch")
+            return sha(response["commit"]["sha"])
+
         stage = "branch"
-        branch_path = path + "/branches/" + quote(meta["default_branch"], safe="")
-        revision = sha(get(branch_path)["commit"]["sha"])
+        revision = head()
         stage = "workflows"
         rows = get(path + "/contents/.github/workflows?ref=" + revision)
         if not isinstance(rows, list) or len(rows) >= 1000:
@@ -73,7 +80,7 @@ def observe(get, entry):
                 raise ValueError("ambiguous workflow identity")
             files[name] = sha(row["sha"])
         stage = "branch_recheck"
-        if sha(get(branch_path)["commit"]["sha"]) != revision:
+        if head() != revision:
             raise ValueError("branch changed during observation")
         stage = "repository_recheck"
         if eligibility(get(path), entry, complete=True) not in OBSERVABLE:
@@ -138,9 +145,10 @@ def discover(get, registry):
     if any(not estate.valid_repo(r) for r in first.items + rows):
         raise ValueError("malformed_inventory")
     complete = (first.complete and second.complete and user["id"] == OWNER_ID and user["login"] == OWNER
-                and user["public_repos"] == len(rows) > 0
-                and all(r["owner"]["id"] == OWNER_ID and r["private"] is False and
-                        r["visibility"] == "public" for r in first.items + rows)
+                and type(user["public_repos"]) is int and user["public_repos"] == len(rows) > 0
+                and all(r["owner"]["id"] == OWNER_ID and r["private"] is False
+                        and r["visibility"] == "public" and type(r.get("has_pull_requests")) is bool
+                        for r in first.items + rows)
                 and estate.inventory_identity(first.items) == estate.inventory_identity(rows)
                 and {r["id"]: r.get("has_pull_requests") for r in first.items}
                     == {r["id"]: r.get("has_pull_requests") for r in rows})
