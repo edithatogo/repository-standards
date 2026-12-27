@@ -1,0 +1,40 @@
+name: tmp-reimbursement-privacy
+on:
+  push:
+    branches: [fix/reimbursement-privacy-review]
+    paths: [.github/workflows/tmp-reimbursement-privacy.yml]
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: fix/reimbursement-privacy-review
+      - run: |
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('privacy/reviewed-privacy-findings.json')
+          text=p.read_text(); d=json.loads(text); rows=d['reviewed_findings']
+          reason='Reviewed exact span: byte_size metadata for a public licence-review source file; the six-digit size resembles an AU 13 number and is not a phone number.'
+          ev=['https://github.com/edithatogo/reimbursement-atlas/actions/runs/52072964995']
+          sha='944416528919d8bd703dab2416c33d6fb47c39cc459c6c0dca00735a85eaf78f'
+          specs=[('fe29464700733fc2035111bdcb23151c6727b155','apps/dashboard/public/data/licence_review_queue.csv',5,837,843),('fe29464700733fc2035111bdcb23151c6727b155','data/derived/licence_review/licence_review_queue.csv',5,837,843),('0e7606f8151fc0afb55ec61745c74ddd3d74b57c','data/derived/licence_review/licence_review_queue.jsonl',4,1408,1414),('6819fd9af48d04a83593bcf6feae5fd2661d5467','data/derived/research_package/datapackage.json',658,22858,22864),('06d12027b58e396867bb5953ec24c62a6e2b4da0','data/derived/research_package/ro-crate-metadata.json',1295,50139,50145)]
+          keys={(r['blob'],r['path'],r['start'],r['end']) for r in rows}
+          new=[{'blob':b,'path':pa,'entity':'PHONE_NUMBER','line':l,'start':s,'end':e,'value_sha256':sha,'profile':'repository','reason':reason,'evidence_urls':ev} for b,pa,l,s,e in specs if (b,pa,s,e) not in keys]
+          if new:
+              stripped=text.rstrip(); assert stripped.endswith(']') or stripped.endswith('}')
+              idx=stripped.rfind(']')
+              addition=',\n    '+',\n    '.join(json.dumps(r,separators=(',', ':')) for r in new)+'\n  '
+              p.write_text(stripped[:idx].rstrip()+addition+stripped[idx:]+'\n')
+              json.loads(p.read_text())
+          pathlib.Path('privacy/reimbursement-atlas-byte-size-review.md').write_text('# Reimbursement Atlas byte-size privacy review\n\nVelma annotation: public repositories only; no weakening.\n\nPrivacy and secrets run 60 in reimbursement-atlas reported five blocking PHONE_NUMBER findings. Each exact span is the same byte_size metadata value for a public licence-review source file. The six-digit size resembles an Australian 13 number; it is not a phone number.\n\nOnly the five exact blob, path, line and span identities in reviewed-privacy-findings.json are reviewed. No entity, profile, severity, scanner rule or threshold was changed.\n\nEvidence: https://github.com/edithatogo/reimbursement-atlas/actions/runs/52072964995\n')
+          pathlib.Path('tests/test_privacy_reimbursement_byte_size.py').write_text('import json\nfrom pathlib import Path\n\nROOT=Path(__file__).resolve().parents[1]\nSPECS={("apps/dashboard/public/data/licence_review_queue.csv",5,837,843),("data/derived/licence_review/licence_review_queue.csv",5,837,843),("data/derived/licence_review/licence_review_queue.jsonl",4,1408,1414),("data/derived/research_package/datapackage.json",658,22858,22864),("data/derived/research_package/ro-crate-metadata.json",1295,50139,50145)}\n\ndef test_reimbursement_byte_size_reviews_are_exact():\n    data=json.loads((ROOT/"privacy/reviewed-privacy-findings.json").read_text())\n    found={(r["path"],r["line"],r["start"],r["end"]) for r in data["reviewed_findings"] if r["entity"]=="PHONE_NUMBER" and r["value_sha256"]=="944416528919d8bd703dab2416c33d6fb47c39cc459c6c0dca00735a85eaf78f"}\n    assert SPECS <= found\n')
+          PY
+          rm .github/workflows/tmp-reimbursement-privacy.yml
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -m 'privacy: review reimbursement byte-size findings'
+          git push origin HEAD:fix/reimbursement-privacy-review
