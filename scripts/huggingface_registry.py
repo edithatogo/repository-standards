@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import quote
@@ -19,6 +20,9 @@ TARGET = "edithatogo/dataset-estate-registry"
 REPO = {"repo_id": TARGET, "repo_type": "dataset"}
 PARENT = "2747e50cdb910bd8d4b22e0eaba1426cfd51e0e5"
 TITLE = "Reconcile 31 public dataset listings and validate public access separately"
+PR2_TIP = "860c4897de8b63260ab0913c4c0e5a884f58acb6"
+PR2_MODE = "accept-pr-2-860c4897"
+PR2_EXPIRES = datetime(2026, 12, 27, 12, tzinfo=UTC)
 OUTPUT = {
     "catalog.json": "85580185268243e33f7686b20236a17b8b90b84f6fa972ad6ff2cd9c8dab1120",
     "reconciliation-report.md": "22c951852a6c4de89a49439303ece1a0da3c018951828073596fd44608c7af84",
@@ -256,12 +260,71 @@ def propose(api, files):
     return f"Opened and verified https://huggingface.co/datasets/{TARGET}/discussions/{number}"
 
 
+def check_pr2_operator():
+    """Only the owner can invoke this temporary command on a fresh manual run."""
+    require(
+        os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+        and os.environ.get("GITHUB_ACTOR") == "edithatogo"
+        and os.environ.get("GITHUB_ACTOR_ID") == "15080672"
+        and os.environ.get("GITHUB_TRIGGERING_ACTOR") == "edithatogo"
+        and os.environ.get("GITHUB_RUN_ATTEMPT") == "1"
+        and datetime.now(UTC) < PR2_EXPIRES,
+        "Outside the owner dispatch for PR 2",
+    )
+
+
+def check_pr2(api, files):
+    """Check the reviewed immutable commit, including paths outside the allowlist."""
+    verify_files(files)
+    pr = api.get_discussion_details(**REPO, discussion_num=2, token=False)
+    require(
+        pr.num == 2
+        and pr.status == "open"
+        and pr.is_pull_request
+        and pr.author == "edithatogo"
+        and pr.title == TITLE
+        and pr.target_branch == "refs/heads/main"
+        and pr.conflicting_files == []
+        and [e.oid for e in pr.events if e.type == "commit"] == [PR2_TIP],
+        "PR 2 identity or state changed",
+    )
+
+    def blobs(ref, expected):
+        info = api.repo_info(**REPO, revision=ref, files_metadata=True, token=False)
+        require(
+            info.sha == expected and info.private is False and info.gated is False,
+            "Registry reference or access changed",
+        )
+        result = {f.rfilename: f.blob_id for f in info.siblings}
+        require(
+            len(result) == len(info.siblings) and all(result.values()),
+            "Incomplete file listing",
+        )
+        return result
+
+    before = blobs("main", PARENT)
+    after = blobs("refs/pr/2", PR2_TIP)
+    require(
+        before.keys() == after.keys()
+        and {k for k in before if before[k] != after[k]} == OUTPUT.keys()
+        and readback(PR2_TIP) == files,
+        "PR 2 differs from the approved changes",
+    )
+    check_parent(api)
+    require(
+        api.repo_info(**REPO, revision="refs/pr/2", token=False).sha == PR2_TIP,
+        "PR 2 moved before submission",
+    )
+
+
 def run(mode):
     from huggingface_hub import HfApi
     from huggingface_hub.errors import HfHubHTTPError
 
     if mode != "check":
         check_identity()
+    if mode == PR2_MODE:
+        check_pr2_operator()
     files = prepare(HfApi(token=False, endpoint=dc.HF))
     if files is None and mode != "verify":
         return "Reviewed files already present on Hub main. No change."
@@ -285,6 +348,15 @@ def run(mode):
     confirmation = "Anonymous request denied. Dataset-scoped OIDC upload plan verified."
     if mode == "verify":
         return f"{confirmation} No Hub submission."
+    if mode == PR2_MODE:
+        check_pr2(api, files)
+        check_pr2_operator()
+        try:
+            api.merge_pull_request(**REPO, discussion_num=2)
+        except HfHubHTTPError as exc:
+            status = exc.response.status_code if exc.response is not None else "unknown"
+            raise Hold(f"Hub PR 2 merge failed, HTTP {status}") from None
+        return f"{confirmation} Submitted PR 2 merge. Verify the receiving revision."
     require(
         mode in {"propose", "auto"} and files is not None, "Invalid submission mode"
     )
@@ -304,7 +376,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "mode",
-        choices=["check", "verify", "propose", "auto"],
+        choices=["check", "verify", "propose", "auto", PR2_MODE],
         nargs="?",
         default="check",
     )

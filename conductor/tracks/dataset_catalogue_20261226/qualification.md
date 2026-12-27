@@ -120,6 +120,18 @@ or unlisted entries. No dataset contents or access rules changed.
 
 The registry's main branch remained at
 `2747e50cdb910bd8d4b22e0eaba1426cfd51e0e5` with 77 matches.
-The [GitHub readback run](https://github.com/edithatogo/repository-standards/actions/runs/51954878269)
-checks the existing proposal separately. Only a new check against registry
-main can establish acceptance.
+The [GitHub readback](https://github.com/edithatogo/repository-standards/actions/runs/51954878269)
+and [scheduled publisher check](https://github.com/edithatogo/repository-standards/actions/runs/52004565137)
+both verified the existing PR without creating a duplicate. The first
+[scheduled catalogue refresh](https://github.com/edithatogo/repository-standards/actions/runs/52007761418)
+observed the same parent, 108 listings, 31 missing and none held.
+
+### Pre-merge comparison
+
+On 26 December at 22:24 UTC, the independent
+[Atlas registry reader](https://github.com/edithatogo/global-medicines-atlas/blob/bae536cf3d2dc0c8be6a5cc274c53adf07571785/scripts/qualify_hf_public_registry_gap.py)
+found the same 31 missing IDs across two anonymous scans. Its missing set
+equalled the public additions in PR #2. The connector returned 108 public
+listings over two pages. The proposal matched 105 open and three gated
+listings by ID and access. The local Unity Catalog view still reported 77
+listed and 31 missing at the parent revision.

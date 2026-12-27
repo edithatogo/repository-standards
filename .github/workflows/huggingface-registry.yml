@@ -22,10 +22,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Check write permission or open the reviewed Hub pull request
+        description: Verify, propose, or manually accept the owner-approved PR 2 before 12 UTC on 27 December 2026
         type: choice
         default: verify
-        options: [verify, propose]
+        options: [verify, propose, accept-pr-2-860c4897]
 permissions:
   contents: read
 concurrency:
