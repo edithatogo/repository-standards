@@ -261,6 +261,22 @@ after checking the consumer's instructions, active path ownership and CI. Both
 the `uses` reference and `standards_revision` must be the same exact revision.
 No `secrets: inherit`, model downloads or consumer dependency changes are needed.
 Existing files are not silently overwritten by the renderer.
+
+For a consumer that permits the reviewed `astral-sh/setup-uv` pin but
+rejects `actions/setup-python`, add `--uv-runtime`. This selects
+[`reusable-merge-conflict-reconcile-uv.yml`](../.github/workflows/reusable-merge-conflict-reconcile-uv.yml).
+GitHub checks action permissions before the first step runs, so a conditional
+step in the standard job would still include the rejected action. Select
+the workflow at enrollment and verify all three action pins against the
+consumer policy. Keep the standard workflow for other consumers.
+
+The alternate workflow checks its own identity and prepares CPython 3.15.1
+with uv 0.13.6 before the metadata step receives its read token. The Linux
+x64 archive checksum, approved action revision and interpreter are reviewed
+together. It uses no project environment or Actions cache. Both workflows
+check out only the pinned central source. Their metadata command and report
+are identical. A successful manual observation does not replace a named
+completion and a scheduled observation on the receiving default branch.
 Supply one to eight exact upstream workflow names observed in the consumer.
 Empty lists, duplicate names, glob patterns, expression syntax and reconciliation
 workflow names are rejected. The example names are not universal defaults.

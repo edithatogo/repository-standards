@@ -110,6 +110,50 @@ class AutomationTests(unittest.TestCase):
             '  --output "$RUNNER_TEMP/conflict-reconciliation"',
         ])
 
+    def test_uv_caller_only_changes_the_reviewed_workflow_path(self):
+        args = ('a' * 40, 'main', ['Quality', 'Pull request integration plan'])
+        original = render(*args)
+        self.assertEqual(render(*args, uv_runtime=False), original)
+        self.assertEqual(render(*args, uv_runtime=True), original.replace(
+            'reusable-merge-conflict-reconcile.yml@',
+            'reusable-merge-conflict-reconcile-uv.yml@',
+        ))
+        for value in (None, 0, 1, 'false', 'another.yml'):
+            with self.subTest(value=value), self.assertRaises(ControllerError):
+                render(*args, uv_runtime=value)
+
+    def test_uv_observer_keeps_the_complete_reconciliation_contract(self):
+        standard = 'reusable-merge-conflict-reconcile.yml'
+        alternate = 'reusable-merge-conflict-reconcile-uv.yml'
+        expected = self.load(standard)
+        self.assert_observer_reusable(expected)
+        steps = expected['jobs']['reconcile']['steps']
+        steps[0]['run'] = steps[0]['run'].replace(standard, alternate)
+        steps[2] = {
+            'uses': 'astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2',
+            'with': {
+                'version': '0.13.6',
+                'checksum': 'f29c3e94ffabd7e6f3ba521dba169a9b7ec12100bf3257087f0f24f6123f3645',
+                'enable-cache': 'false',
+            },
+        }
+        # No token or project configuration is necessary to make the isolated venv.
+        steps[3]['run'] = steps[3]['run'].replace(
+            'python -I -m venv --without-pip standards/.venv\n', '')
+        steps.insert(3, {
+            'name': 'Prepare the isolated observer interpreter',
+            'shell': 'bash',
+            'run': (
+                'set -euo pipefail\numask 077\n'
+                '[[ "$(uv --version)" == "uv 0.13.6 "* ]]\n'
+                'uv --no-config --no-cache venv --no-project --managed-python '
+                '--python 3.15.1 standards/.venv\n'
+            ),
+        })
+        self.assertEqual(self.load(alternate), expected)
+        qualifier = self.load('conflict-controller-qualification.yml')
+        self.assertIn('.github/workflows/' + alternate, qualifier['on']['pull_request']['paths'])
+
     def test_actual_central_caller_has_only_the_reviewed_read_only_job(self):
         self.assert_observer_caller(self.load('merge-conflict-reconcile.yml'), central=True)
         for mode in (None, 'read', 'write'):

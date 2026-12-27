@@ -827,3 +827,18 @@ local edits. They do not establish deployment or a successful hosted run.
   Keep existing commissioning, native protections and the separate
   read-only merge sweep unchanged. No automatic review or write approval
   follows from this rehearsal.
+
+### Observer on selected-action repositories
+
+- [x] Reproduce the zero-job failure. The [public caller run](https://github.com/edithatogo/neocam-code/actions/runs/51948636404)
+  rejected the pinned Python setup action. Its existing CI uses an approved
+  uv action with CPython 3.15.1. Keep the consumer policy unchanged.
+- [x] Verify the opt-in uv reusable workflow and caller renderer locally.
+  All 34 focused tests passed. The pinned Linux archive matched its release
+  digest. A fresh environment ignored conflicting project configuration and
+  contained CPython 3.15.1 with zero installed distributions. The contract
+  test compares both workflow documents outside the reviewed differences
+  in bootstrap and workflow identity.
+- [ ] Verify a real public caller at the reviewed producer pin, then check
+  the received default, named completion and scheduled catch-up separately.
+  One manual run cannot authorize a writer or confirm deployment.

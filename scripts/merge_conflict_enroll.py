@@ -23,8 +23,10 @@ def require_workflow_names(workflow_names):
         raise ControllerError('invalid_upstream_workflows')
 
 
-def render(revision, default_branch, workflow_names):
+def render(revision, default_branch, workflow_names, *, uv_runtime=False):
     require_sha(revision)
+    if type(uv_runtime) is not bool:
+        raise ControllerError('invalid_uv_runtime')
     if (type(default_branch) is not str or not re.fullmatch(r'[A-Za-z0-9_./-]{1,200}', default_branch)
             or any(part in ('', '.', '..') for part in default_branch.split('/'))):
         raise ControllerError('invalid_default_branch')
@@ -60,11 +62,11 @@ jobs:
       (github.event.workflow_run.name != 'Merge conflict reconciliation' &&
        github.event.workflow_run.name != 'Estate merge conflict reconciliation' &&
        github.event.workflow_run.name != 'Reusable merge conflict reconciliation')
-    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@$REVISION
+    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile$RUNTIME.yml@$REVISION
     with:
       standards_revision: $REVISION
 ''').substitute(DEFAULT_BRANCH=json.dumps(default_branch), REVISION=revision,
-               UPSTREAM_WORKFLOWS=json.dumps(list(workflow_names)))
+               RUNTIME='-uv' if uv_runtime else '', UPSTREAM_WORKFLOWS=json.dumps(list(workflow_names)))
 
 
 def main(argv=None):
@@ -73,9 +75,11 @@ def main(argv=None):
     parser.add_argument('--default-branch', required=True)
     parser.add_argument('--workflow-name', action='append', required=True,
                         help='Exact consumer CI workflow name; repeat for up to eight upstream workflows')
+    parser.add_argument('--uv-runtime', action='store_true',
+                        help='Use the reviewed uv variant for consumers whose action policy requires it')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
-    output = render(args.revision, args.default_branch, args.workflow_name)
+    output = render(args.revision, args.default_branch, args.workflow_name, uv_runtime=args.uv_runtime)
     with args.output.open('x', encoding='utf-8') as stream:
         stream.write(output)
     return 0

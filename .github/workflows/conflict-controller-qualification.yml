@@ -7,6 +7,7 @@ on:
       - '.github/workflows/estate-merge-conflicts.yml'
       - '.github/workflows/merge-conflict-reconcile.yml'
       - '.github/workflows/reusable-merge-conflict-reconcile.yml'
+      - '.github/workflows/reusable-merge-conflict-reconcile-uv.yml'
       - 'scripts/merge_conflict_*.py'
       - 'tests/test_merge_conflict_*.py'
   workflow_dispatch:
