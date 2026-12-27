@@ -3,6 +3,13 @@
   "extends": [
     "github>edithatogo/renovate-config"
   ],
+  "hostRules": [
+    {
+      "matchHost": "repo.maven.apache.org",
+      "concurrentRequestLimit": 1,
+      "maxRequestsPerSecond": 1
+    }
+  ],
   "git-submodules": {
     "includePaths": [".gitmodules"]
   },
@@ -200,6 +207,14 @@
       "matchManagers": ["cargo"],
       "matchFileNames": ["templates/rust/**"],
       "groupName": "templates-rust",
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Isolate OpenRewrite Gradle recipe updates from all-non-major and require manual review",
+      "matchManagers": ["gradle"],
+      "matchFileNames": ["tooling/openrewrite/**"],
+      "groupName": "tooling-openrewrite",
       "automerge": false,
       "platformAutomerge": false
     }

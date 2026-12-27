@@ -481,7 +481,7 @@ workflow's permissions and [reusable CI contract](reusable-ci-security.md).
 | Input | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
 | `working-directory` | string | Optional; `.` | Git working tree to inspect |
-| `reviewed-gitlink` | string | Optional; empty string | Explicit reviewed external gitlink path@40-hex-object ID; its contents remain unscanned |
+| `reviewed-gitlink` | string | Optional; empty string | One or more newline-separated explicit reviewed external gitlink path@40-hex-object ID entries; their contents remain unscanned |
 | `reviewed-immutable-markdown` | string | Optional; empty string | Tracked JSON declaration of independently reviewed immutable Markdown paths and SHA256 values; those exact bytes are not Markdown-linted |
 
 ### Reusable workflows

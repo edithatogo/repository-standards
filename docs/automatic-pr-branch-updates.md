@@ -2,9 +2,9 @@
 
 [Auto-Update PR Branches](../.github/workflows/auto-update-prs.yml) runs every
 30 minutes (at minutes 7 and 37). Without `GH_PAT` and with commissioning
-unset, each scheduled run checks **only this repository**, using the job's
-read-only GitHub token. It lists PRs and evaluates update eligibility but cannot
-write. Both the warning and summary identify the limited scope. A green run
+unset, each scheduled run checks **only this repository**. It uses the job's
+GitHub token to list PRs and evaluate eligibility. This mode issues no branch
+updates. The warning and summary identify the limited scope. A green run
 in this mode does not establish estate coverage, private visibility or readiness
 to write. An explicit manual dry-run for `edithatogo/repository-standards` can
 use the same path. Unscoped manual requests, other repositories, requested writes
@@ -19,11 +19,16 @@ and reads repository metadata again before each write. Unexpected changes hold
 the update. It completes each PR listing before writing to avoid shifting the
 remaining page offsets.
 
-The updater uses the job's read token for discovery, verification and
-confirmation when available. Only the guarded native update uses the write
-client in that mode. A read failure never switches clients. The updater
-still needs explicit commissioning for writes. A scheduled branch update
-and a scheduled merge have separate permissions and eligibility rules.
+The updater uses the job's GitHub token for discovery, verification and
+confirmation when available. In that mode only the guarded native update
+uses `GH_PAT`. A read failure never switches clients. A branch update
+requires explicit commissioning.
+
+The updater and the [estate merge sweep](../.github/workflows/estate-pr-automerge.yml)
+both grant their job tokens `contents: write` and `pull-requests: write`
+in this repository, including during dry runs. The code limits which operations
+it sends. Verify the permissions and the decision to apply separately.
+A successful dry run alone cannot qualify a writer.
 
 The updater compares the public listing with the account's numeric owner ID,
 login and public repository count before applying the repository selector or
@@ -195,7 +200,8 @@ pull requests, checks and statuses; the updater does not use the estate audit Ap
 
 [Estate PR Auto-Merge](../.github/workflows/estate-pr-automerge.yml) inspects
 public PRs every two hours. The [single-repository guard](../.github/workflows/pr-automerge-when-clean.yml)
-inspects this repository hourly. Both schedules are read-only in this revision.
+inspects this repository hourly. Both schedules observe PRs without requesting
+merges or enabling auto-merge in this revision.
 The old `ESTATE_PR_AUTOMERGE_MODE=apply` setting has no effect. Neither
 schedule commissions a writer. The public sweep rejects `INCLUDE_PRIVATE`.
 

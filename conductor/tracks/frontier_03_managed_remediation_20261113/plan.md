@@ -878,3 +878,19 @@ local edits. They do not establish deployment or a successful hosted run.
 - [ ] Verify a natural schedule on the received revision. Check its scope,
   inspection counts, completion and read-only mode. A local replay does
   not restore API capacity or commission the controller.
+
+### 27 December 2026 — reconcile controller failure tests
+
+- [x] Reconcile the two workflow tests introduced by [PR 708](https://github.com/edithatogo/repository-standards/pull/708).
+  Keep the rate limit, single-attempt, recovery position and shared deadline
+  checks. Exercise writes only with eligible fixtures. Verify the bot and
+  pending cases separately. Leave the dependency graph changes intact.
+- [x] Correct the updater guide to distinguish the job permissions granted
+  in [PR 705](https://github.com/edithatogo/repository-standards/pull/705)
+  from the read and write operations that the policy permits. Preserve the
+  job scopes. No live mutation, rollout or change to commissioning.
+- [x] Reproduced both failures on the initial merge. The two tests passed
+  with the corrected fixtures. All 175 tests in the eight focused modules
+  passed locally, including the unchanged dependency graph tests.
+- [ ] Verify the hosted policy gate on the proposed head. Keep scheduled
+  execution and the receiving default as separate checks.

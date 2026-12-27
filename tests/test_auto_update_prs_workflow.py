@@ -173,6 +173,9 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                 if scenario['prs'][url].get('head_at_update', scenario['prs'][url]['data']['headRefOid']) != scenario['prs'][url]['data']['headRefOid']:
                     print('HTTP 422: PRIVATE-DETAIL-SENTINEL stale head', file=err)
                     return 1
+                if scenario['prs'][url].get('mutation_rate_limited'):
+                    print('HTTP 429: PRIVATE-DETAIL-SENTINEL rate limit', file=err)
+                    return 1
                 if scenario['prs'][url].get('mutation_error'):
                     if scenario['prs'][url].get('mutation_error_502'):
                         print('HTTP 502: PRIVATE-DETAIL-SENTINEL bad gateway', file=err)
@@ -240,6 +243,9 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
             assert args[args.index('--json') + 1] == 'headRefOid'
             print(scenario['prs'][args[2]].get('verified_head', 'c' * 40), file=out)
         elif args[:2] in (['pr', 'comment'], ['pr', 'update-branch']):
+            if scenario['prs'][args[2]].get('mutation_rate_limited'):
+                print('HTTP 429: PRIVATE-DETAIL-SENTINEL rate limit', file=err)
+                return 1
             print('PRIVATE-DETAIL-SENTINEL ' + args[2], file=out)
             print('PRIVATE-DETAIL-SENTINEL branch-name', file=err)
             if scenario['prs'][args[2]].get('mutation_error'):
@@ -828,7 +834,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
 
     def test_scheduled_and_explicit_home_reads_need_no_estate_secret(self):
         job = self.workflow['jobs']['update-prs']
-        self.assertEqual(job['permissions'], {'contents': 'read', 'pull-requests': 'read',
+        self.assertEqual(job['permissions'], {'contents': 'write', 'pull-requests': 'write',
                                              'checks': 'read', 'statuses': 'read'})
         self.assertEqual(self.step['env']['PR_READ_TOKEN'], '${{ github.token }}')
         rows = [(HOME_REPO, {'author': {'login': login}}, {})
@@ -1247,6 +1253,37 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 self.assertIn('rate limit', (result.stdout + result.stderr).lower())
                 for marker in ('fixture-read', 'fixture-write', 'PRIVATE-DETAIL-SENTINEL'):
                     self.assertNotIn(marker, result.stdout + result.stderr)
+
+    def test_mutation_rate_limit_stops_without_touching_next_pr(self):
+        rows = [
+            (REPO, {'author': {'login': 'renovate[bot]'}}, {'mutation_rate_limited': True}),
+            (REPO, {}, {'mutation_rate_limited': True}),
+            (REPO, {}, {}),
+        ]
+        scenario, urls = scenario_for(rows)
+        scenario['expected_tokens'] = {
+            'read': 'fixture-read-token',
+            'write': 'fixture-write-pat',
+        }
+        result, calls, mutations, summary = self.run_workflow(
+            scenario,
+            token='fixture-write-pat',
+            read_token='fixture-read-token',
+            mode='apply',
+            event='schedule',
+        )
+        self.assertNotEqual(result.returncode, 0)
+        # Leave the bot branch alone. Limit the first eligible write to one
+        # native request and stop before inspecting the following PR.
+        self.assertEqual(inspections(calls), [urls[0], urls[1], urls[1]])
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[1]]])
+        self.assertFalse(any(c[:2] in (['pr', 'comment'], ['pr', 'update-branch']) for c in calls))
+        self.assertIn('complete=false', result.stdout)
+        self.assertIn('| Branch update requests accepted | 0 |', summary)
+        self.assertIn('rate limit', result.stdout.lower())
+        self.assertNotIn('fixture-write-pat', result.stdout + result.stderr)
+        self.assertNotIn('fixture-read-token', result.stdout + result.stderr)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
 
 
 if __name__ == '__main__':
