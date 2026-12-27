@@ -13,7 +13,7 @@
 - [x] Validate local policy and verify immutable files against the Hub.
 - [x] Check the received files and [first hosted refresh](https://github.com/edithatogo/repository-standards/actions/runs/51923651483) against the local pilot.
 - [x] Submit the 31 reviewed discovery records in [Hub PR #2](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/2).
-- [ ] Confirm upstream registry reception and recheck public coverage.
+- [~] Confirm upstream registry reception and recheck public coverage.
 
 ## Phase 4. GitHub delivery to Hugging Face
 - [x] Pin the Hub client and validate only the reviewed registry files.
