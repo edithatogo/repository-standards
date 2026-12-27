@@ -71,6 +71,10 @@ set -eu
 LC_ALL=C
 dir={quoted_root}
 tok=${{GH_TOKEN-}}
+client=${{0##*/}}
+if [ "$client" = python3 ] && [ "$3" != --query ]; then
+  cat > "$dir/guard.stdin"
+fi
 {{
   printf '%d\\n' "${{#tok}}"
   printf '%s' "$tok"
@@ -80,7 +84,7 @@ tok=${{GH_TOKEN-}}
     printf '%s' "$arg"
   done
 }} > "$dir/gh.req.bin"
-printf 'go\\n' > "$dir/gh.req.fifo"
+printf '%s\\n' "$client" > "$dir/gh.req.fifo"
 IFS= read -r rc < "$dir/gh.resp.fifo"
 if [ -s "$dir/gh.out" ]; then cat "$dir/gh.out"; fi
 if [ -s "$dir/gh.err" ]; then cat "$dir/gh.err" >&2; fi
@@ -307,20 +311,30 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
             err_file = root / 'gh.err'
 
             if use_fifo:
+                # Reuse this interpreter for the real guard on the POSIX fast
+                # path. Portable cases exercise the same CLI as a subprocess.
+                import pr_branch_update_guard
+
                 os.mkfifo(req_fifo, 0o600)
                 os.mkfifo(resp_fifo, 0o600)
 
-                def _serve_gh():
+                def _serve_tools():
                     while True:
                         with req_fifo.open('r', encoding='utf-8') as rf:
                             cmd = rf.readline().strip()
-                        if cmd != 'go':
+                        if cmd not in ('gh', 'python3'):
                             break
                         out_buf = io.StringIO()
                         err_buf = io.StringIO()
                         try:
                             gh_token, args = _read_fifo_request(req_bin)
-                            rc = _execute_gh_stub(args, scenario, gh_token, calls, out_buf, err_buf)
+                            if cmd == 'gh':
+                                rc = _execute_gh_stub(args, scenario, gh_token, calls, out_buf, err_buf)
+                            else:
+                                self.assertEqual(args[:2], [
+                                    '-B', str(ROOT / 'scripts/pr_branch_update_guard.py')])
+                                raw = b'' if args[2:] == ['--query'] else (root / 'guard.stdin').read_bytes()
+                                rc = pr_branch_update_guard.main(args[2:], io.BytesIO(raw), out_buf)
                         except Exception:
                             traceback.print_exc(file=err_buf)
                             rc = 1
@@ -329,12 +343,13 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                         with resp_fifo.open('w', encoding='utf-8') as wf:
                             wf.write(f'{rc}\n')
 
-                server = threading.Thread(target=_serve_gh, daemon=True)
+                server = threading.Thread(target=_serve_tools, daemon=True)
                 server.start()
                 stub.write_text(
                     GH_FIFO_CLIENT_TEMPLATE.format(quoted_root=shlex.quote(str(root))),
                     encoding='utf-8',
                 )
+                (root / 'python3').symlink_to(stub)
             else:
                 stub.write_text(f'#!{sys.executable} -B\n' + GH_STUB, encoding='utf-8')
             stub.chmod(0o700)
@@ -552,6 +567,24 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertNotIn('PRIVATE-DETAIL-SENTINEL', rendered)
         for field in ('PR_SCOPE', 'PR_NUMBER', 'PR_EXPECTED_HEAD'):
             self.assertNotIn(field, self.step['env'])
+
+    def test_external_guard_matches_fifo_policy_and_refresh(self):
+        entries = [
+            (REPO, {}, {}),
+            (REPO, {}, {'refresh': {'rollup': 'PENDING'}}),
+            (REPO, {'labels': None}, {}),
+            (REPO, {}, {'raw': '{"data":{},"data":{}}'}),
+        ]
+        scenario, urls = scenario_for(entries)
+        observed = []
+        for portable in (True, False):
+            result, calls, mutations, summary = self.run_workflow(scenario, portable=portable)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+            self.assertIn('PR inspection incomplete', summary)
+            self.assertIn('branch tips or eligibility changed', result.stdout)
+            observed.append((result.stdout, result.stderr, summary, calls))
+        self.assertEqual(*observed)
 
     def test_checks_and_local_holds_block_writes(self):
         changes = [

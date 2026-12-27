@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from typing import Any
+from typing import Any, BinaryIO, TextIO
 
 import pr_automerge_guard as guard
 
@@ -86,19 +86,19 @@ def decide(
     return f"merge:{head}:{pr['baseRefOid']}"
 
 
-def main(args: list[str]) -> int:
+def main(args: list[str], source: BinaryIO, output: TextIO) -> int:
     if args == ["--query"]:
-        print(QUERY)
+        print(QUERY, file=output)
         return 0
     try:
         raw, number, node_id = args
         expected = guard.strict_json_loads(raw)
-        response = guard.strict_json_loads(sys.stdin.buffer.read(guard.MAX_RESPONSE_BYTES + 1))
-        print(decide(response, expected, int(number), node_id))
+        response = guard.strict_json_loads(source.read(guard.MAX_RESPONSE_BYTES + 1))
+        print(decide(response, expected, int(number), node_id), file=output)
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         return 1
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    raise SystemExit(main(sys.argv[1:], sys.stdin.buffer, sys.stdout))

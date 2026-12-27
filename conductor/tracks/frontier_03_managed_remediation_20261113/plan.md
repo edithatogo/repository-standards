@@ -41,6 +41,11 @@ receipt cannot grant permission to apply.
 - [x] Rehearse the updater with a separate read-only command wrapper. It
   inspected 15 non-draft PRs across all 89 eligible public originals.
   None qualified. This result cannot establish a live update or deployment.
+- [x] The updater preflight exceeded 120 seconds. Preserve the timeout and
+  the 102-PR pagination test. Use the same decision function in the existing
+  POSIX harness and compare it with the separate CLI process. All 56 tests
+  passed, including identical command traces and outcomes on both paths.
+  Local duration fell from 116 to 44 seconds in consecutive isolated runs.
 - [ ] Verify both schedules, actual scope and skip decisions after protected
   reception. Keep settings, write commissioning and model use separate.
 
