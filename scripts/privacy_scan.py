@@ -453,6 +453,9 @@ def analyze_text(
     seen: set[tuple[str, int, int]] = set()
     counts: Counter[tuple[int, str, str]] = Counter()
     sensitive = is_sensitive_path(path)
+    has_line_reviews = any(
+        entry[1] == path and entry[0].startswith("line:") for entry in reviewed
+    )
     newlines = [i for i, char in enumerate(text) if char == "\n"]
     step = CHUNK_SIZE - CHUNK_OVERLAP
     with recognizer_diagnostics() as diagnostics:
@@ -492,17 +495,14 @@ def analyze_text(
                             digest,
                             profile,
                         )
-                        line_identity = (
-                            "line:" + reviewed_line_digest(text, newlines, line),
-                            path,
-                            match.entity_type,
-                            line,
-                            start,
-                            end,
-                            digest,
-                            profile,
-                        )
-                        if identity in reviewed or line_identity in reviewed:
+                        if identity in reviewed or (
+                            has_line_reviews
+                            and (
+                                "line:" + reviewed_line_digest(text, newlines, line),
+                                *identity[1:],
+                            )
+                            in reviewed
+                        ):
                             level = "reviewed_nonidentifier"
                     counts[(line, match.entity_type, level)] += 1
             if offset + CHUNK_SIZE >= len(text):
