@@ -73,9 +73,9 @@ class Hold(ValueError):
 class TimedAPI:
     """Leave time for the receipt even if a repository has many pages or candidates."""
 
-    def __init__(self, api):
+    def __init__(self, api, *, deadline: float | None = None):
         self.api = api
-        self.deadline = time.monotonic() + 1500
+        self.deadline = (time.monotonic() + 1500) if deadline is None else deadline
 
     def check(self):
         if time.monotonic() >= self.deadline:
@@ -297,7 +297,10 @@ def candidate(row, meta, pr, *, refresh=False, duplicate_prs=frozenset()):
     return None
 
 
-def inspect_repo(api, row, report, number, expected, apply, max_actions):
+def inspect_repo(
+    api, row, report, number, expected, apply, max_actions=DEFAULT_MAX_ACTIONS, *, write_api=None
+):
+    mutation_api = api if write_api is None else write_api
     meta, prs = pull_requests(api, row)
     if number and number not in prs:
         raise Hold("selected_pr_unavailable")
@@ -346,7 +349,7 @@ def inspect_repo(api, row, report, number, expected, apply, max_actions):
                 raise Hold("invalid_expected_head")
             if fresh_action == "would_merge_clean":
                 try:
-                    response = api.graphql(
+                    response = mutation_api.graphql(
                         guard.MERGE_CLEAN_PR_MUTATION,
                         {"pullRequestId": pr["id"], "expectedHeadOid": head_oid},
                         max_retries=0,
@@ -369,7 +372,7 @@ def inspect_repo(api, row, report, number, expected, apply, max_actions):
                 report["merged"] += 1
             else:
                 try:
-                    response = api.graphql(
+                    response = mutation_api.graphql(
                         guard.ENABLE_AUTOMERGE_MUTATION,
                         {"pullRequestId": pr["id"], "expectedHeadOid": head_oid},
                         max_retries=0,
@@ -400,7 +403,7 @@ def limited(exc):
     )
 
 
-def sweep(api, report, env):
+def sweep(api, report, env, *, write_api=None):
     # Do not render potentially private manual selectors in the Actions preamble.
     if env.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and env.get("GITHUB_EVENT_PATH"):
         inputs = json.loads(Path(env["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))["inputs"]
@@ -449,6 +452,11 @@ def sweep(api, report, env):
         raise Hold("invalid_scope_or_apply")
     report["apply"] = apply
     api = TimedAPI(api)
+    mutation_api = (
+        api
+        if (write_api is None or write_api is api.api)
+        else TimedAPI(write_api, deadline=api.deadline)
+    )
     total, rows = inventory(api)
     report.update(discovered=total, excluded=total - len(rows), deferred=len(rows))
     if target:
@@ -464,7 +472,16 @@ def sweep(api, report, env):
     for row in rows[:count]:
         report["next_id"] = row["id"]
         try:
-            inspect_repo(api, row, report, int(number or "0"), expected, apply, max_actions)
+            inspect_repo(
+                api,
+                row,
+                report,
+                int(number or "0"),
+                expected,
+                apply,
+                max_actions,
+                write_api=mutation_api,
+            )
         except (GitHubAPIError, ValueError, AttributeError, LookupError, TypeError) as exc:
             # A broken repository must not starve later ones. Quota exhaustion
             # and ambiguous writes stop the entire attempt immediately.
@@ -525,8 +542,8 @@ def main():
         token = os.environ.get("GH_TOKEN", "").strip()
         if not token:
             raise Hold("missing_token")
-        api = GitHubAPIClient(
-            token,
+        read_token = os.environ.get("READ_TOKEN", "").strip()
+        client_kwargs = dict(
             max_retries=1,
             timeout=30,
             max_retry_after=15,
@@ -534,7 +551,13 @@ def main():
             allowed_hosts=guard.ALLOWED_API_HOSTS,
             strict_json=True,
         )
-        sweep(api, report, os.environ)
+        write_api = GitHubAPIClient(token, **client_kwargs)
+        read_api = (
+            GitHubAPIClient(read_token, **client_kwargs)
+            if read_token and read_token != token
+            else write_api
+        )
+        sweep(read_api, report, os.environ, write_api=write_api)
     except Hold as exc:
         report["error"] = str(exc)
     except GitHubAPIError as exc:
