@@ -135,3 +135,24 @@ equalled the public additions in PR #2. The connector returned 108 public
 listings over two pages. The proposal matched 105 open and three gated
 listings by ID and access. The local Unity Catalog view still reported 77
 listed and 31 missing at the parent revision.
+
+## Owner request for PR #2
+
+[PR #698](https://github.com/edithatogo/repository-standards/pull/698)
+provided one time-limited manual command for PR #2 at the reviewed commit.
+No workflow grant, event trigger or scheduled behaviour changed. At
+`669372a53943f3850358bcb9da1771f82353440e` the 26 delivery tests and
+[policy checks](https://github.com/edithatogo/repository-standards/actions/runs/52063261842)
+passed. Local discovery ran 4,095 tests with 124 skips in 513.703 seconds.
+
+The owner [dispatched the command](https://github.com/edithatogo/repository-standards/actions/runs/52064143887/job/160984042062)
+on `fe8c48a195e1bb211b74d595cb8a0df6859f02fa`. It checked the original
+parent, PR commit, exact file changes, three reviewed hashes and 108 public
+listings. The dataset identity passed upload planning. The merge endpoint
+returned HTTP 401. At 05:42 UTC on 27 December the public API still reported
+PR #2 open and main at `2747e50cdb910bd8d4b22e0eaba1426cfd51e0e5`.
+
+The workflow, publisher client and tests were restored to their exact
+pre-dispatch versions. The next check must read the merged commit from the
+Hub, match the three file hashes on main and compare public IDs, access
+labels and canonical references against two stable inventory scans.

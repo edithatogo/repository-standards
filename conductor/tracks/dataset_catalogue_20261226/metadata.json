@@ -3,7 +3,7 @@
   "type": "feature",
   "status": "in_progress",
   "created_at": "2026-12-26",
-  "updated_at": "2026-12-26",
+  "updated_at": "2026-12-27",
   "description": "Reconcile dataset discovery and qualify pinned public tables with Unity Catalog",
   "related_tracks": [
     "continuous_publication_20261226",
@@ -32,5 +32,8 @@
   "registry_proposal": "https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/2",
   "registry_proposal_commit": "860c4897de8b63260ab0913c4c0e5a884f58acb6",
   "registry_proposal_submitted_by": "registry_owner",
-  "registry_proposal_files_verified": true
+  "registry_proposal_files_verified": true,
+  "registry_proposal_readback": "https://github.com/edithatogo/repository-standards/actions/runs/51954878269",
+  "registry_owner_dispatch": "https://github.com/edithatogo/repository-standards/actions/runs/52064143887",
+  "registry_owner_dispatch_http_status": 401
 }

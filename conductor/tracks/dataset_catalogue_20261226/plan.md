@@ -37,3 +37,12 @@ The [hosted upload plan](https://github.com/edithatogo/repository-standards/acti
 passed. The owner opened the proposal after the Hub denied automated PR
 creation. [Verification evidence](qualification.md#registry-proposal-and-readback)
 covers the proposal only. Registry acceptance and wider rollout remain open.
+
+## 27 December 2026 owner decision
+
+The owner requested acceptance of the reviewed PR #2. The
+[manual attempt](https://github.com/edithatogo/repository-standards/actions/runs/52064143887)
+received HTTP 401 from the Hub merge endpoint. The temporary command was
+removed. Keep the two receipt checks open until the Hub reports PR #2
+merged and the [public audit](qualification.md#owner-request-for-pr-2)
+passes against the receiving revision.
