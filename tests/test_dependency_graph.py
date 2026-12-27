@@ -1229,6 +1229,228 @@ class DependencyGraphTests(unittest.TestCase):
             with self.subTest(bad_endpoint=bad_endpoint), self.assertRaises(ValueError):
                 bdg.rest_get(bad_endpoint)
 
+    def test_rest_get_timeout_bad_json_non_dict_and_interruptible_abort(self) -> None:
+        import subprocess
+        import threading
+        from unittest import mock
+
+        # Timeout retry + exhaustion
+        bdg._SECONDARY_COOLDOWN_UNTIL = 0.0
+        with (
+            mock.patch.object(bdg.subprocess, "run", side_effect=subprocess.TimeoutExpired(["gh"], 1.0)) as run_mock,
+            mock.patch.object(bdg.time, "sleep") as sleep_mock,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "timed out"):
+                bdg.rest_get("repos/edithatogo/alpha/dependency-graph/sbom", retries=2, timeout=1.0)
+        self.assertEqual(run_mock.call_count, 2)
+        sleep_mock.assert_called_once_with(2)
+
+        # Malformed JSON retry + exhaustion
+        with (
+            mock.patch.object(
+                bdg.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(["gh"], 0, stdout="{not-json", stderr=""),
+            ) as run_mock,
+            mock.patch.object(bdg.time, "sleep") as sleep_mock,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Invalid JSON"):
+                bdg.rest_get("repos/edithatogo/alpha/dependency-graph/sbom", retries=2)
+        self.assertEqual(run_mock.call_count, 2)
+        sleep_mock.assert_called_once_with(2)
+
+        # Non-dict JSON payload retry + exhaustion
+        with (
+            mock.patch.object(
+                bdg.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(["gh"], 0, stdout="[]", stderr=""),
+            ) as run_mock,
+            mock.patch.object(bdg.time, "sleep") as sleep_mock,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Invalid REST response payload"):
+                bdg.rest_get("repos/edithatogo/alpha/dependency-graph/sbom", retries=2)
+        self.assertEqual(run_mock.call_count, 2)
+        sleep_mock.assert_called_once_with(2)
+
+        # abort_event interrupts secondary cooldown wait without calling time.sleep
+        ev = threading.Event()
+        bdg._SECONDARY_COOLDOWN_UNTIL = 0.0
+        try:
+            with (
+                mock.patch.object(
+                    bdg.subprocess,
+                    "run",
+                    return_value=subprocess.CompletedProcess(
+                        ["gh"],
+                        1,
+                        stdout="",
+                        stderr="You have exceeded a secondary rate limit (HTTP 403)",
+                    ),
+                ),
+                mock.patch.object(bdg.time, "sleep") as sleep_mock,
+                mock.patch.object(ev, "wait", side_effect=lambda _d: (ev.set(), True)[1]) as wait_mock,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "aborted"):
+                    bdg.rest_get("repos/edithatogo/alpha/dependency-graph/sbom", retries=3, abort_event=ev)
+            sleep_mock.assert_not_called()
+            wait_mock.assert_called_once_with(60)
+        finally:
+            bdg._SECONDARY_COOLDOWN_UNTIL = 0.0
+
+    def test_fetch_repo_manifest_headers_sbom_and_combined_graph(self) -> None:
+        import threading
+        from unittest import mock
+
+        # Multi-page manifest headers
+        with mock.patch.object(
+            bdg,
+            "gql",
+            side_effect=[
+                {
+                    "repository": {
+                        "dependencyGraphManifests": {
+                            "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                            "nodes": [{"filename": "pyproject.toml", "exceedsMaxSize": False, "parseable": True}],
+                        }
+                    }
+                },
+                {
+                    "repository": {
+                        "dependencyGraphManifests": {
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [{"filename": "Cargo.toml", "exceedsMaxSize": False, "parseable": True}],
+                        }
+                    }
+                },
+            ],
+        ):
+            headers = bdg._fetch_repo_manifest_headers("alpha")
+        self.assertIsNotNone(headers)
+        assert headers is not None
+        self.assertFalse(headers["pageInfo"]["hasNextPage"])
+        self.assertEqual([n["filename"] for n in headers["nodes"]], ["pyproject.toml", "Cargo.toml"])
+
+        # Repeated cursor breaks fail-closed
+        with mock.patch.object(
+            bdg,
+            "gql",
+            side_effect=[
+                {
+                    "repository": {
+                        "dependencyGraphManifests": {
+                            "pageInfo": {"hasNextPage": True, "endCursor": "dup"},
+                            "nodes": [{"filename": "a", "exceedsMaxSize": False, "parseable": True}],
+                        }
+                    }
+                },
+                {
+                    "repository": {
+                        "dependencyGraphManifests": {
+                            "pageInfo": {"hasNextPage": True, "endCursor": "dup"},
+                            "nodes": [{"filename": "b", "exceedsMaxSize": False, "parseable": True}],
+                        }
+                    }
+                },
+            ],
+        ):
+            headers = bdg._fetch_repo_manifest_headers("alpha")
+        assert headers is not None
+        self.assertTrue(headers["pageInfo"]["hasNextPage"])
+        self.assertIsNone(headers["pageInfo"]["endCursor"])
+        self.assertEqual([n["filename"] for n in headers["nodes"]], ["a", "b"])
+
+        # First-page transient error -> None; second-page transient -> partial nodes with hasNextPage=True
+        with mock.patch.object(bdg, "gql", side_effect=RuntimeError("HTTP 502 Bad Gateway")):
+            self.assertIsNone(bdg._fetch_repo_manifest_headers("alpha"))
+        with mock.patch.object(
+            bdg,
+            "gql",
+            side_effect=[
+                {
+                    "repository": {
+                        "dependencyGraphManifests": {
+                            "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                            "nodes": [{"filename": "a", "exceedsMaxSize": False, "parseable": True}],
+                        }
+                    }
+                },
+                RuntimeError("HTTP 503 Service Unavailable"),
+            ],
+        ):
+            partial = bdg._fetch_repo_manifest_headers("alpha")
+        assert partial is not None
+        self.assertTrue(partial["pageInfo"]["hasNextPage"])
+        self.assertEqual(len(partial["nodes"]), 1)
+
+        # Fatal error propagates; pre-set abort_event returns None without calling gql
+        with mock.patch.object(bdg, "gql", side_effect=RuntimeError("HTTP 401 Bad credentials")):
+            with self.assertRaisesRegex(RuntimeError, "401"):
+                bdg._fetch_repo_manifest_headers("alpha")
+        aborted = threading.Event()
+        aborted.set()
+        with mock.patch.object(bdg, "gql") as gql_mock:
+            self.assertIsNone(bdg._fetch_repo_manifest_headers("alpha", abort_event=aborted))
+            gql_mock.assert_not_called()
+
+        # _fetch_repo_sbom: happy path, transient -> None, fatal propagates, pre-set abort -> None
+        sbom_payload = {
+            "sbom": {
+                "documentDescribes": ["SPDXRef-Root"],
+                "packages": [
+                    {"SPDXID": "SPDXRef-Root", "name": "edithatogo/alpha"},
+                    {
+                        "SPDXID": "SPDXRef-1",
+                        "name": "pypdf",
+                        "versionInfo": "7.0.0",
+                        "externalRefs": [
+                            {"referenceType": "purl", "referenceLocator": "pkg:pypi/pypdf@7.0.0"}
+                        ],
+                    },
+                ],
+            }
+        }
+        with mock.patch.object(bdg, "rest_get", return_value=sbom_payload):
+            deps = bdg._fetch_repo_sbom("alpha")
+        assert deps is not None
+        self.assertEqual(len(deps), 1)
+        self.assertEqual(deps[0]["packageName"], "pypdf")
+        with mock.patch.object(bdg, "rest_get", side_effect=RuntimeError("HTTP 502 Bad Gateway")):
+            self.assertIsNone(bdg._fetch_repo_sbom("alpha"))
+        with mock.patch.object(bdg, "rest_get", side_effect=RuntimeError("HTTP 403 forbidden")):
+            with self.assertRaisesRegex(RuntimeError, "403"):
+                bdg._fetch_repo_sbom("alpha")
+        with mock.patch.object(bdg, "rest_get") as rest_mock:
+            self.assertIsNone(bdg._fetch_repo_sbom("alpha", abort_event=aborted))
+            rest_mock.assert_not_called()
+
+        # _fetch_repo_dependency_graph merges headers + SBOM and returns None if either is None
+        with (
+            mock.patch.object(
+                bdg,
+                "_fetch_repo_manifest_headers",
+                return_value={
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [{"filename": "pyproject.toml", "exceedsMaxSize": False, "parseable": True}],
+                },
+            ),
+            mock.patch.object(bdg, "_fetch_repo_sbom", return_value=deps),
+        ):
+            combined = bdg._fetch_repo_dependency_graph("alpha")
+        assert combined is not None
+        self.assertEqual([n["filename"] for n in combined["nodes"]], ["pyproject.toml", "dependency-graph/sbom"])
+        with mock.patch.object(bdg, "_fetch_repo_manifest_headers", return_value=None):
+            self.assertIsNone(bdg._fetch_repo_dependency_graph("alpha"))
+        with (
+            mock.patch.object(
+                bdg,
+                "_fetch_repo_manifest_headers",
+                return_value={"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []},
+            ),
+            mock.patch.object(bdg, "_fetch_repo_sbom", return_value=None),
+        ):
+            self.assertIsNone(bdg._fetch_repo_dependency_graph("alpha"))
+
 
 if __name__ == "__main__":
     unittest.main()

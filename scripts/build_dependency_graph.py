@@ -106,11 +106,22 @@ def _is_secondary_rate_limit_error(text: str) -> bool:
     return "secondary rate limit" in text.lower()
 
 
-def _wait_for_secondary_cooldown() -> None:
+def _sleep_interruptible(delay: float, abort_event: threading.Event | None = None) -> bool:
+    """Sleep for ``delay`` seconds; return True if ``abort_event`` is set."""
+    if delay <= 0:
+        return abort_event is not None and abort_event.is_set()
+    if abort_event is not None:
+        return abort_event.wait(delay)
+    time.sleep(delay)
+    return False
+
+
+def _wait_for_secondary_cooldown(abort_event: threading.Event | None = None) -> bool:
     with _SECONDARY_COOLDOWN_LOCK:
         remaining = _SECONDARY_COOLDOWN_UNTIL - time.monotonic()
     if remaining > 0:
-        time.sleep(remaining)
+        return _sleep_interruptible(remaining, abort_event)
+    return abort_event is not None and abort_event.is_set()
 
 
 def _record_secondary_cooldown(delay: float) -> float:
@@ -179,22 +190,32 @@ def _redact_error(text: str) -> str:
     return redact_secrets(text)
 
 
-def gql(query: str, retries: int = 4, hawkeye: bool = False, timeout: float = 60.0) -> dict[str, Any]:
+def gql(
+    query: str,
+    retries: int = 4,
+    hawkeye: bool = False,
+    timeout: float = 60.0,
+    *,
+    abort_event: threading.Event | None = None,
+) -> dict[str, Any]:
     cmd = ["gh", "api", "graphql"]
     if hawkeye:
         cmd.extend(["-H", "Accept: application/vnd.github.hawkeye-preview+json"])
     cmd.extend(["-f", f"query={query}"])
-    just_waited_secondary = False
+    waited_secondary = False
     for attempt in range(retries):
-        if not just_waited_secondary:
-            _wait_for_secondary_cooldown()
-        just_waited_secondary = False
+        if abort_event is not None and abort_event.is_set():
+            raise RuntimeError("aborted")
+        if not waited_secondary and _wait_for_secondary_cooldown(abort_event):
+            raise RuntimeError("aborted")
+        waited_secondary = False
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=timeout)
         except subprocess.TimeoutExpired as exc:
             if attempt == retries - 1:
                 raise RuntimeError(f"gh api graphql timed out after {timeout}s") from exc
-            time.sleep(min(16, 2 * (2 ** attempt)))
+            if _sleep_interruptible(min(16, 2 * (2 ** attempt)), abort_event):
+                raise RuntimeError("aborted") from exc
             continue
         if proc.returncode == 0:
             try:
@@ -202,20 +223,23 @@ def gql(query: str, retries: int = 4, hawkeye: bool = False, timeout: float = 60
             except json.JSONDecodeError as exc:
                 if attempt == retries - 1:
                     raise RuntimeError(f"Invalid JSON from gh api graphql: {exc}") from exc
-                time.sleep(min(16, 2 * (2 ** attempt)))
+                if _sleep_interruptible(min(16, 2 * (2 ** attempt)), abort_event):
+                    raise RuntimeError("aborted") from exc
                 continue
             if not isinstance(payload, dict):
                 if attempt == retries - 1:
                     raise RuntimeError("Invalid GraphQL response payload")
-                time.sleep(min(16, 2 * (2 ** attempt)))
+                if _sleep_interruptible(min(16, 2 * (2 ** attempt)), abort_event):
+                    raise RuntimeError("aborted")
                 continue
             if payload.get("errors"):
                 err_text = json.dumps(payload["errors"])
                 if _is_secondary_rate_limit_error(err_text):
                     if attempt < retries - 1:
                         delay = _record_secondary_cooldown(min(120, 60 * (attempt + 1)))
-                        time.sleep(delay)
-                        just_waited_secondary = True
+                        if _sleep_interruptible(delay, abort_event):
+                            raise RuntimeError("aborted")
+                        waited_secondary = True
                         continue
                     raise RuntimeError(f"GraphQL error: {_redact_error(err_text)}")
                 if _is_fatal_gql_error(err_text):
@@ -223,30 +247,40 @@ def gql(query: str, retries: int = 4, hawkeye: bool = False, timeout: float = 60
                 if not payload.get("data"):
                     if attempt == retries - 1 or _is_permanent_gql_error(err_text):
                         raise RuntimeError(f"GraphQL error: {_redact_error(err_text)}")
-                    time.sleep(min(16, 2 * (2 ** attempt)))
+                    if _sleep_interruptible(min(16, 2 * (2 ** attempt)), abort_event):
+                        raise RuntimeError("aborted")
                     continue
             data = payload.get("data")
             if not isinstance(data, dict):
                 if attempt == retries - 1:
                     raise RuntimeError("Missing GraphQL data object")
-                time.sleep(min(16, 2 * (2 ** attempt)))
+                if _sleep_interruptible(min(16, 2 * (2 ** attempt)), abort_event):
+                    raise RuntimeError("aborted")
                 continue
             return data
         stderr = proc.stderr.strip()
         if _is_secondary_rate_limit_error(stderr):
             if attempt < retries - 1:
                 delay = _record_secondary_cooldown(min(120, 60 * (attempt + 1)))
-                time.sleep(delay)
-                just_waited_secondary = True
+                if _sleep_interruptible(delay, abort_event):
+                    raise RuntimeError("aborted")
+                waited_secondary = True
                 continue
             raise RuntimeError(_redact_error(stderr) or f"gh api graphql exited {proc.returncode}")
         if attempt == retries - 1 or _is_permanent_gql_error(stderr):
             raise RuntimeError(_redact_error(stderr) or f"gh api graphql exited {proc.returncode}")
-        time.sleep(min(16, 2 * (2 ** attempt)))
+        if _sleep_interruptible(min(16, 2 * (2 ** attempt)), abort_event):
+            raise RuntimeError("aborted")
     raise RuntimeError("unreachable")
 
 
-def rest_get(endpoint: str, retries: int = 4, timeout: float = 60.0) -> dict[str, Any]:
+def rest_get(
+    endpoint: str,
+    retries: int = 4,
+    timeout: float = 60.0,
+    *,
+    abort_event: threading.Event | None = None,
+) -> dict[str, Any]:
     if (
         not isinstance(endpoint, str)
         or not endpoint
@@ -256,17 +290,20 @@ def rest_get(endpoint: str, retries: int = 4, timeout: float = 60.0) -> dict[str
     ):
         raise ValueError("Invalid REST API endpoint path")
     cmd = ["gh", "api", "--method", "GET", "--", endpoint]
-    just_waited_secondary = False
+    waited_secondary = False
     for attempt in range(retries):
-        if not just_waited_secondary:
-            _wait_for_secondary_cooldown()
-        just_waited_secondary = False
+        if abort_event is not None and abort_event.is_set():
+            raise RuntimeError("aborted")
+        if not waited_secondary and _wait_for_secondary_cooldown(abort_event):
+            raise RuntimeError("aborted")
+        waited_secondary = False
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=timeout)
         except subprocess.TimeoutExpired as exc:
             if attempt == retries - 1:
                 raise RuntimeError(f"gh api {endpoint} timed out after {timeout}s") from exc
-            time.sleep(min(16, 2 * (2 ** attempt)))
+            if _sleep_interruptible(min(16, 2 * (2 ** attempt)), abort_event):
+                raise RuntimeError("aborted") from exc
             continue
         if proc.returncode == 0:
             try:
@@ -274,25 +311,29 @@ def rest_get(endpoint: str, retries: int = 4, timeout: float = 60.0) -> dict[str
             except json.JSONDecodeError as exc:
                 if attempt == retries - 1:
                     raise RuntimeError(f"Invalid JSON from gh api {endpoint}: {exc}") from exc
-                time.sleep(min(16, 2 * (2 ** attempt)))
+                if _sleep_interruptible(min(16, 2 * (2 ** attempt)), abort_event):
+                    raise RuntimeError("aborted") from exc
                 continue
             if not isinstance(payload, dict):
                 if attempt == retries - 1:
                     raise RuntimeError(f"Invalid REST response payload from {endpoint}")
-                time.sleep(min(16, 2 * (2 ** attempt)))
+                if _sleep_interruptible(min(16, 2 * (2 ** attempt)), abort_event):
+                    raise RuntimeError("aborted")
                 continue
             return payload
         stderr = proc.stderr.strip()
         if _is_secondary_rate_limit_error(stderr):
             if attempt < retries - 1:
                 delay = _record_secondary_cooldown(min(120, 60 * (attempt + 1)))
-                time.sleep(delay)
-                just_waited_secondary = True
+                if _sleep_interruptible(delay, abort_event):
+                    raise RuntimeError("aborted")
+                waited_secondary = True
                 continue
             raise RuntimeError(_redact_error(stderr) or f"gh api {endpoint} exited {proc.returncode}")
         if attempt == retries - 1 or _is_permanent_gql_error(stderr):
             raise RuntimeError(_redact_error(stderr) or f"gh api {endpoint} exited {proc.returncode}")
-        time.sleep(min(16, 2 * (2 ** attempt)))
+        if _sleep_interruptible(min(16, 2 * (2 ** attempt)), abort_event):
+            raise RuntimeError("aborted")
     raise RuntimeError("unreachable")
 
 
@@ -602,10 +643,13 @@ def _paginate_manifest_deps(
                     }}
                     """,
                     hawkeye=True,
+                    abort_event=abort_event,
                 )
             except RuntimeError as exc:
                 if _is_fatal_gql_error(str(exc)):
                     raise
+                if abort_event is not None and abort_event.is_set():
+                    return
                 page_info = {**page_info, "hasNextPage": True, "endCursor": None}
                 break
             node_obj = data.get("node")
@@ -649,10 +693,13 @@ def _paginate_manifest_deps(
                 }}
                 """,
                 hawkeye=True,
+                abort_event=abort_event,
             )
         except RuntimeError as exc:
             if _is_fatal_gql_error(str(exc)):
                 raise
+            if abort_event is not None and abort_event.is_set():
+                return
             page_info = {**page_info, "hasNextPage": True, "endCursor": None}
             break
         repo = data.get("repository")
@@ -714,10 +761,13 @@ def _paginate_manifests(
                 }}
                 """,
                 hawkeye=True,
+                abort_event=abort_event,
             )
         except RuntimeError as exc:
             if _is_fatal_gql_error(str(exc)):
                 raise
+            if abort_event is not None and abort_event.is_set():
+                return
             page_info = {**page_info, "hasNextPage": True, "endCursor": None}
             break
         repo = data.get("repository")
@@ -769,10 +819,13 @@ def _fetch_repo_manifest_headers(
                 }}
                 """,
                 hawkeye=True,
+                abort_event=abort_event,
             )
         except RuntimeError as exc:
             if _is_fatal_gql_error(str(exc)):
                 raise
+            if abort_event is not None and abort_event.is_set():
+                return None
             if first_page:
                 return None
             page_info = {**page_info, "hasNextPage": True, "endCursor": None}
@@ -801,10 +854,12 @@ def _fetch_repo_sbom(
     if abort_event is not None and abort_event.is_set():
         return None
     try:
-        payload = rest_get(f"repos/{OWNER}/{repo_name}/dependency-graph/sbom")
+        payload = rest_get(f"repos/{OWNER}/{repo_name}/dependency-graph/sbom", abort_event=abort_event)
     except RuntimeError as exc:
         if _is_fatal_gql_error(str(exc)):
             raise
+        if abort_event is not None and abort_event.is_set():
+            return None
         return None
     return parse_sbom_dependencies(repo_name, payload)
 
@@ -896,23 +951,27 @@ def _fetch_repo_details(
             return {}
         fields = [_build_meta_field(idx, rinfo["name"]) for idx, rinfo in enumerate(chunk)]
         try:
-            data = gql("query {\n" + "\n".join(fields) + "\n}", hawkeye=False)
+            data = gql("query {\n" + "\n".join(fields) + "\n}", hawkeye=False, abort_event=abort_event)
         except RuntimeError as exc:
             if _is_fatal_gql_error(str(exc)):
                 abort_event.set()
                 raise
+            if abort_event.is_set():
+                return {}
             # Retry one repo at a time and mark unrecoverable repos unavailable.
             data = {}
             for idx, field in enumerate(fields):
                 if abort_event.is_set():
                     return {}
                 try:
-                    single = gql("query {\n" + field + "\n}", hawkeye=False)
+                    single = gql("query {\n" + field + "\n}", hawkeye=False, abort_event=abort_event)
                     data[f"r{idx}"] = single.get(f"r{idx}")
                 except RuntimeError as single_exc:
                     if _is_fatal_gql_error(str(single_exc)):
                         abort_event.set()
                         raise
+                    if abort_event.is_set():
+                        return {}
                     data[f"r{idx}"] = None
         return {rinfo["name"]: data.get(f"r{idx}") for idx, rinfo in enumerate(chunk)}
 

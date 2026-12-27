@@ -141,6 +141,9 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                 if scenario['prs'][url].get('head_at_update', scenario['prs'][url]['data']['headRefOid']) != scenario['prs'][url]['data']['headRefOid']:
                     print('HTTP 422: PRIVATE-DETAIL-SENTINEL stale head', file=err)
                     return 1
+                if scenario['prs'][url].get('mutation_rate_limited'):
+                    print('HTTP 429: PRIVATE-DETAIL-SENTINEL rate limit', file=err)
+                    return 1
                 if scenario['prs'][url].get('mutation_error'):
                     if scenario['prs'][url].get('mutation_error_502'):
                         print('HTTP 502: PRIVATE-DETAIL-SENTINEL bad gateway', file=err)
@@ -198,6 +201,9 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
             assert args[args.index('--json') + 1] == 'headRefOid'
             print(scenario['prs'][args[2]].get('verified_head', 'c' * 40), file=out)
         elif args[:2] in (['pr', 'comment'], ['pr', 'update-branch']):
+            if scenario['prs'][args[2]].get('mutation_rate_limited'):
+                print('HTTP 429: PRIVATE-DETAIL-SENTINEL rate limit', file=err)
+                return 1
             print('PRIVATE-DETAIL-SENTINEL ' + args[2], file=out)
             print('PRIVATE-DETAIL-SENTINEL branch-name', file=err)
             if scenario['prs'][args[2]].get('mutation_error'):
@@ -970,6 +976,30 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 ['pr', 'comment', urls[2], '--body', '@dependabot rebase'],
             ],
         )
+
+    def test_mutation_rate_limit_stops_without_touching_next_pr(self):
+        rows = [
+            (REPO, {'author': {'login': 'renovate[bot]'}}, {'mutation_rate_limited': True}),
+            (REPO, {'author': {'login': 'renovate[bot]'}}, {}),
+        ]
+        scenario, urls = scenario_for(rows)
+        scenario['expected_tokens'] = {
+            'read': 'fixture-read-token',
+            'write': 'fixture-write-pat',
+        }
+        result, _, mutations, _ = self.run_workflow(
+            scenario,
+            token='fixture-write-pat',
+            read_token='fixture-read-token',
+            mode='apply',
+            event='schedule',
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0], '--rebase']])
+        self.assertIn('rate limit', result.stdout.lower())
+        self.assertNotIn('fixture-write-pat', result.stdout + result.stderr)
+        self.assertNotIn('fixture-read-token', result.stdout + result.stderr)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
 
 
 if __name__ == '__main__':
