@@ -776,6 +776,12 @@ Owner-directed extension: [document alignment maintenance](../../../docs/documen
 - [x] Repeat the configured plan. Both previews remain read-only, with the separate scholarly governance hold intact. Record ten historical consumer pin decisions in the [public review](../../../docs/public-maintenance-sources.md).
 - [ ] Recheck the received revision and both live targets before considering any enrollment. The existing commissioning gates remain open.
 
+## 27 December 2026 — public maintenance sample
+
+- [x] Verify the public listing before selecting references and the rotating sample. Recheck scope and revision during each observation. Keep registration and delivery separate.
+- [x] Review the two [changed references](../../../docs/public-maintenance-sources.md) and retain their repository-specific settings. Replay the sampled metadata across five rotation days.
+- [ ] Confirm full observation on a scheduled run of the received change. Keep both configured adoption previews on hold and all write gates unchanged.
+
 ## 26 December 2026 — receiving-main and PelicanBench reconciliation
 
 - `#667` (`d47df4a675e0bb36ba05193f2cc9d025568d7811`, merged `2026-12-26T08:00:33Z`): receiving-main push passed `Policy gate` [51918872626](https://github.com/edithatogo/repository-standards/actions/runs/51918872626), `Conductor runtime` [51918872609](https://github.com/edithatogo/repository-standards/actions/runs/51918872609), `Source quality` [51918872655](https://github.com/edithatogo/repository-standards/actions/runs/51918872655), `Privacy and secrets` [51918872522](https://github.com/edithatogo/repository-standards/actions/runs/51918872522), `Scorecard supply-chain security` [51918872530](https://github.com/edithatogo/repository-standards/actions/runs/51918872530), `GitHub Actions security lint` [51918872484](https://github.com/edithatogo/repository-standards/actions/runs/51918872484), and dispatch `Estate PR Auto-Merge` [51920354758](https://github.com/edithatogo/repository-standards/actions/runs/51920354758) (pre-`#671` `Starter catalogue` [51918872594](https://github.com/edithatogo/repository-standards/actions/runs/51918872594) failed prior to the Debian package URL repair).

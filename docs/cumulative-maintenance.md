@@ -350,13 +350,23 @@ consumer's actual scheduled or dispatched scan.
 
 ## How improvements enter the profile
 
-The existing estate conformance workflow reads public workflow metadata on its
-normal schedule. It checks [reference workflows](../profiles/maintenance-sources.json)
-and enrolled consumers each time, plus a rotating group of 16 other public
-registry entries per UTC day. It records new candidate names, exact file
-identities, revision changes and unavailable targets. Match an unknown target
-against the SHA-256 of its registry slug. A recorded workflow is a review lead.
-No remote code is imported or executed. Private repositories are excluded.
+The scheduled estate conformance job compares two public owner listings and
+the account's public count before looking up any named repository. Only active
+public originals with PRs enabled, a matching registry name, numeric ID and
+default branch can enter the observation sample. The producer and account
+defaults stay outside it. A governance hold permits observation only.
+
+Within that set the job checks [reference workflows](../profiles/maintenance-sources.json)
+and profile consumers each time, plus up to 16 other repositories per UTC day.
+Missing entries take no rotation slots. The job reads workflow metadata at
+the recorded commit and checks the head and repository identity again.
+It discards names on a failed check. An unknown result records the read stage
+and the HTTP error status when available. A partial or empty sample returns
+failure with `observation_complete` set to false. The independent public
+aggregate retains its own coverage and expiry.
+
+Changed files and new candidate names are review leads. No remote workflow
+code is imported or executed. Observation grants no enrollment or write access.
 
 | Reference | Reusable behaviour |
 | --- | --- |

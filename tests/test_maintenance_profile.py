@@ -543,15 +543,17 @@ class InventoryTests(unittest.TestCase):
 
     def test_incomplete_and_changed_inputs_are_not_clean(self):
         from maintenance_inventory import observe, SOURCES
+        from test_maintenance_inventory import registry_entry, row
         repo = next(iter(SOURCES))
-        meta = {"private": False, "full_name": repo, "fork": False, "archived": False,
-                "disabled": False, "default_branch": "main"}
+        meta = row(repo)
+        target = dict(registry_entry(), repository=repo)
         rows = [{"name": name, "path": ".github/workflows/" + name, "type": "file", "sha": blob}
                 for name, blob in SOURCES[repo].items()]
 
         def read():
-            values = iter((meta, {"commit": {"sha": "a"*40}}, rows))
-            return observe(lambda path: next(values), repo)
+            branch = {"commit": {"sha": "a"*40}}
+            values = iter((meta, branch, rows, branch, meta))
+            return observe(lambda path: next(values), target)
 
         self.assertEqual(read()["baseline_changes"], [])
         rows.pop()
@@ -561,4 +563,4 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(len(read()["target_sha256"]), 64)
         meta["private"] = True
         self.assertEqual(read()["state"], "out_of_scope")
-        self.assertEqual(observe(lambda path: None, repo)["state"], "unknown")
+        self.assertEqual(observe(lambda path: None, target)["state"], "unknown")

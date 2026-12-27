@@ -1,14 +1,14 @@
 {
   "edithatogo/rare-venomics": {
     "a05-fuzz-and-mutation.yml": "ea097b1051d26946571d62ee289ae8b4479ba610",
-    "repository-assurance.yml": "d7551440d7712205e6bee94a08469f9e01146281"
+    "repository-assurance.yml": "3b92f0b3bca9f98e11b6fa5a466f8db631cc4023"
   },
   "edithatogo/pelican-bench": {
     "mutation.yml": "361b3da4ceb426523c7e41f078bf9ea67fecaa27",
     "repository-maintenance.yml": "6b19a6ea94752a109114a3c80118a2668a798dda"
   },
   "edithatogo/searchright": {
-    "coverage.yml": "9d10812942e7257760d0fd77a16841104831dcb1",
+    "coverage.yml": "f78003e85ada76fccf22d51582ca92d6ebd6c7d0",
     "github-control-plane.yml": "704514440269988ff9bd5110c14b1996c03ba693"
   },
   "edithatogo/rcagent": {
