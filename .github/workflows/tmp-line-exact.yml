@@ -48,8 +48,13 @@ jobs:
           rep('PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str]', 'PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str, str]')
           rep('set(entry) != {', 'set(entry) - {"line_sha256"} != {')
           rep('or not re.fullmatch(r"[0-9a-f]{64}", digest)', 'or not re.fullmatch(r"[0-9a-f]{64}", digest)\n            or not isinstance(entry.get("line_sha256", ""), str)\n            or (entry.get("line_sha256") and not re.fullmatch(r"[0-9a-f]{64}", entry["line_sha256"]))')
-          rep('        identity = (blob, path, entity, line, start, end, digest, profile)', '        line_digest = entry.get("line_sha256", "")\n        identity = ("" if line_digest else blob, path, entity, line, start, end, digest, profile, line_digest)')
-          rep('                identity = (\n                    blob_oid, path, match.entity_type, line, start, end, digest, profile\n                )\n                if identity in reviewed:', '                line_digest = hashlib.sha256(text.splitlines()[line - 1].encode("utf-8")).hexdigest()\n                identity = (blob_oid, path, match.entity_type, line, start, end, digest, profile, "")\n                line_identity = ("", path, match.entity_type, line, start, end, digest, profile, line_digest)\n                if identity in reviewed or line_identity in reviewed:')
+          rep('identity = (blob, path, entity, line, start, end, digest, profile)', 'line_digest = entry.get("line_sha256", "")\n        identity = ("" if line_digest else blob, path, entity, line, start, end, digest, profile, line_digest)')
+          rep('blob_oid, path, match.entity_type, line, start, end, digest, profile', 'blob_oid, path, match.entity_type, line, start, end, digest, profile, ""')
+          needle = 'if identity in reviewed:'
+          idx = src.rfind(needle)
+          assert idx > 0
+          indent = src[src.rfind('\n', 0, idx) + 1:idx]
+          src = src[:idx] + 'line_identity = ("", path, match.entity_type, line, start, end, digest, profile, hashlib.sha256(text.splitlines()[line - 1].encode("utf-8")).hexdigest())\n' + indent + 'if identity in reviewed or line_identity in reviewed:' + src[idx + len(needle):]
           scanner.write_text(src)
           registry = Path('privacy/reviewed-privacy-findings.json')
           reg_lines = registry.read_text().splitlines()
