@@ -18,7 +18,7 @@ jobs:
       - run: |
           set -euo pipefail
           python3 - <<'PY'
-          import hashlib, json, re, urllib.request
+          import hashlib, json, urllib.request
           from pathlib import Path
           targets = [
               ('data/derived/research_package/datapackage.json', 658, 22858, 22864),
@@ -26,8 +26,7 @@ jobs:
           ]
           infos = []
           for path, line_no, start, end in targets:
-              url = 'https://raw.githubusercontent.com/edithatogo/reimbursement-atlas/main/' + path
-              raw = urllib.request.urlopen(url).read()
+              raw = urllib.request.urlopen('https://raw.githubusercontent.com/edithatogo/reimbursement-atlas/main/' + path).read()
               text = raw.decode()
               lines = text.splitlines()
               line = lines[line_no - 1]
@@ -48,49 +47,9 @@ jobs:
               src = src.replace(old, new, 1)
           rep('PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str]', 'PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str, str]')
           rep('set(entry) != {', 'set(entry) - {"line_sha256"} != {')
-          m = re.search(r'reviewed\.add\(\((.*?)\)\)', src, re.S)
-          assert m, 'reviewed.add not found'
-          print('LOADER IDENTITY:', m.group(0))
-          elems = [e.strip().rstrip(',') for e in m.group(1).strip().split(',\n')]
-          elems = [e for e in elems if e]
-          assert len(elems) == 8, elems
-          elems[0] = '"" if entry.get("line_sha256") else ' + elems[0]
-          elems.append('entry.get("line_sha256", "")')
-          src = src[:m.start()] + 'reviewed.add((\n            ' + ',\n            '.join(elems) + ',\n        ))' + src[m.end():]
-          candidates = []
-          for mm in re.finditer(r'(?m)^(\s*)identity = \((.*?)\)', src, re.S):
-              body = mm.group(2)
-              parts = [e.strip().rstrip(',') for e in body.strip().split(',\n')]
-              parts = [e for e in parts if e]
-              print('IDENTITY CANDIDATE:', mm.group(0), parts)
-              if len(parts) == 8 and 'entry[' not in body:
-                  candidates.append((mm, parts))
-          assert len(candidates) == 1, candidates
-          mm, parts = candidates[0]
-          indent = mm.group(1)
-          before = src[:mm.start()]
-          defs = list(re.finditer(r'(?m)^def (\w+)\((.*?)\)', before, re.S))
-          print('ENCLOSING DEF:', defs[-1].group(0) if defs else None)
-          params = defs[-1].group(2) if defs else ''
-          textvar = next((name for name in ('text', 'content', 'source_text', 'decoded', 'value') if re.search(r'\b' + name + r'\b', params)), None)
-          if textvar is None:
-              assigns = re.findall(r'(?m)^\s*(\w+) = .*\.decode\(', before)
-              textvar = assigns[-1] if assigns else None
-          assert textvar, params
-          line_expr = parts[3]
-          replacement = (
-              indent + '_line_raw = ' + textvar + '.splitlines()[' + line_expr + ' - 1]\n'
-              + indent + '_line_digest = hashlib.sha256(_line_raw if isinstance(_line_raw, bytes) else _line_raw.encode()).hexdigest()\n'
-              + indent + 'identity = (' + ', '.join(parts) + ', "")\n'
-              + indent + 'line_identity = ("", ' + ', '.join(parts[1:]) + ', _line_digest)'
-          )
-          src = src[:mm.start()] + replacement + src[mm.end():]
-          if 'identity not in reviewed' in src:
-              src = src.replace('identity not in reviewed', '(identity not in reviewed and line_identity not in reviewed)', 1)
-          elif 'identity in reviewed' in src:
-              src = src.replace('identity in reviewed', '(identity in reviewed or line_identity in reviewed)', 1)
-          else:
-              raise AssertionError('reviewed membership check not found')
+          rep('or not re.fullmatch(r"[0-9a-f]{64}", digest)', 'or not re.fullmatch(r"[0-9a-f]{64}", digest)\n            or not isinstance(entry.get("line_sha256", ""), str)\n            or (entry.get("line_sha256") and not re.fullmatch(r"[0-9a-f]{64}", entry["line_sha256"]))')
+          rep('        identity = (blob, path, entity, line, start, end, digest, profile)', '        line_digest = entry.get("line_sha256", "")\n        identity = ("" if line_digest else blob, path, entity, line, start, end, digest, profile, line_digest)')
+          rep('                identity = (\n                    blob_oid, path, match.entity_type, line, start, end, digest, profile\n                )\n                if identity in reviewed:', '                line_digest = hashlib.sha256(text.splitlines()[line - 1].encode("utf-8")).hexdigest()\n                identity = (blob_oid, path, match.entity_type, line, start, end, digest, profile, "")\n                line_identity = ("", path, match.entity_type, line, start, end, digest, profile, line_digest)\n                if identity in reviewed or line_identity in reviewed:')
           scanner.write_text(src)
           registry = Path('privacy/reviewed-privacy-findings.json')
           reg_lines = registry.read_text().splitlines()
