@@ -64,6 +64,7 @@ class ScanError(Exception):
 
 def load_privacy_reviews() -> set[PrivacyFindingIdentity]:
     """Load exact, trusted blob-span reviews; never read a consumer override."""
+
     def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         result: dict[str, Any] = {}
         for key, value in pairs:
@@ -92,9 +93,17 @@ def load_privacy_reviews() -> set[PrivacyFindingIdentity]:
         raise ScanError("invalid_privacy_reviews")
     reviewed: set[PrivacyFindingIdentity] = set()
     for entry in registry["findings"]:
-        if not isinstance(entry, dict) or set(entry) != {
-            "blob", "path", "entity", "line", "start", "end", "value_sha256",
-            "profile", "reason", "evidence_urls",
+        if not isinstance(entry, dict) or set(entry) - {"line_sha256"} != {
+            "blob",
+            "path",
+            "entity",
+            "line",
+            "start",
+            "end",
+            "value_sha256",
+            "profile",
+            "reason",
+            "evidence_urls",
         }:
             raise ScanError("invalid_privacy_reviews")
         blob, path, entity = entry["blob"], entry["path"], entry["entity"]
@@ -122,6 +131,11 @@ def load_privacy_reviews() -> set[PrivacyFindingIdentity]:
             or not 0 <= start < end <= MAX_FILE_BYTES
             or not isinstance(digest, str)
             or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            or not isinstance(entry.get("line_sha256", ""), str)
+            or (
+                entry.get("line_sha256")
+                and not re.fullmatch(r"[0-9a-f]{64}", entry["line_sha256"])
+            )
             or profile != "repository"
             or not isinstance(reason, str)
             or not 20 <= len(reason.strip()) <= 2048
@@ -130,13 +144,25 @@ def load_privacy_reviews() -> set[PrivacyFindingIdentity]:
             or any(
                 not isinstance(url, str)
                 or len(url) > 1024
-                or not url.startswith(("https://github.com/", "https://api.github.com/"))
+                or not url.startswith(
+                    ("https://github.com/", "https://api.github.com/")
+                )
                 or any(ord(char) < 32 for char in url)
                 for url in urls
             )
         ):
             raise ScanError("invalid_privacy_reviews")
-        identity = (blob, path, entity, line, start, end, digest, profile)
+        line_digest = entry.get("line_sha256", "")
+        identity = (
+            "line:" + line_digest if line_digest else blob,
+            path,
+            entity,
+            line,
+            start,
+            end,
+            digest,
+            profile,
+        )
         if identity in reviewed:
             raise ScanError("invalid_privacy_reviews")
         reviewed.add(identity)
@@ -213,7 +239,9 @@ def git_command(root: Path, *args: str) -> list[str]:
 def git(root: Path, *args: str, input_data: bytes | None = None) -> bytes:
     # Large cat-file batches can deadlock when the caller fills an input pipe
     # while Git fills its output pipe. The input contains only Git object IDs.
-    with tempfile.TemporaryFile() if input_data is not None else nullcontext() as source:
+    with (
+        tempfile.TemporaryFile() if input_data is not None else nullcontext() as source
+    ):
         if input_data is not None:
             source.write(input_data)
             source.seek(0)
@@ -406,6 +434,12 @@ def severity(
     return "blocking" if formatted or contextual else "advisory"
 
 
+def reviewed_line_digest(text: str, newlines: list[int], line: int) -> str:
+    start = newlines[line - 2] + 1 if line > 1 else 0
+    end = newlines[line - 1] if line - 1 < len(newlines) else len(text)
+    return hashlib.sha256(text[start:end].rstrip("\r").encode("utf-8")).hexdigest()
+
+
 def analyze_text(
     text: str,
     path: str,
@@ -413,7 +447,8 @@ def analyze_text(
     profile: str,
     *,
     blob_oid: str | None = None,
-    reviewed: set[PrivacyFindingIdentity] | frozenset[PrivacyFindingIdentity] = frozenset(),
+    reviewed: set[PrivacyFindingIdentity]
+    | frozenset[PrivacyFindingIdentity] = frozenset(),
 ) -> list[dict[str, Any]]:
     seen: set[tuple[str, int, int]] = set()
     counts: Counter[tuple[int, str, str]] = Counter()
@@ -444,11 +479,30 @@ def analyze_text(
                         match.entity_type, text, start, end, sensitive, profile
                     )
                     if level == "blocking" and blob_oid is not None:
-                        digest = hashlib.sha256(text[start:end].encode("utf-8")).hexdigest()
+                        digest = hashlib.sha256(
+                            text[start:end].encode("utf-8")
+                        ).hexdigest()
                         identity = (
-                            blob_oid, path, match.entity_type, line, start, end, digest, profile
+                            blob_oid,
+                            path,
+                            match.entity_type,
+                            line,
+                            start,
+                            end,
+                            digest,
+                            profile,
                         )
-                        if identity in reviewed:
+                        line_identity = (
+                            "line:" + reviewed_line_digest(text, newlines, line),
+                            path,
+                            match.entity_type,
+                            line,
+                            start,
+                            end,
+                            digest,
+                            profile,
+                        )
+                        if identity in reviewed or line_identity in reviewed:
                             level = "reviewed_nonidentifier"
                     counts[(line, match.entity_type, level)] += 1
             if offset + CHUNK_SIZE >= len(text):
