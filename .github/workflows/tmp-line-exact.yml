@@ -48,16 +48,14 @@ jobs:
               src = src.replace(old, new, 1)
           rep('PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str]', 'PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str, str]')
           rep('set(entry) != {', 'set(entry) - {"line_sha256"} != {')
-          src, n = re.subn(r'(?m)^(\s*)if set\(entry\) - \{"line_sha256"\}', r'\1line_digest = entry.get("line_sha256", "")\n\1if not isinstance(line_digest, str) or (line_digest and (len(line_digest) != 64 or not SHA_PATTERN.fullmatch(line_digest))):\n\1    raise ValueError("invalid line_sha256")\n\1if set(entry) - {"line_sha256"}', src, count=1)
-          assert n == 1, 'entry validation anchor not found'
           m = re.search(r'reviewed\.add\(\((.*?)\)\)', src, re.S)
           assert m, 'reviewed.add not found'
           print('LOADER IDENTITY:', m.group(0))
           elems = [e.strip().rstrip(',') for e in m.group(1).strip().split(',\n')]
           elems = [e for e in elems if e]
           assert len(elems) == 8, elems
-          elems[0] = '"" if line_digest else ' + elems[0]
-          elems.append('line_digest')
+          elems[0] = '"" if entry.get("line_sha256") else ' + elems[0]
+          elems.append('entry.get("line_sha256", "")')
           src = src[:m.start()] + 'reviewed.add((\n            ' + ',\n            '.join(elems) + ',\n        ))' + src[m.end():]
           candidates = []
           for mm in re.finditer(r'(?m)^(\s*)identity = \((.*?)\)', src, re.S):
