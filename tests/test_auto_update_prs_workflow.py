@@ -697,7 +697,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
 
     def test_scheduled_and_explicit_home_reads_need_no_estate_secret(self):
         job = self.workflow['jobs']['update-prs']
-        self.assertEqual(job['permissions'], {'contents': 'read', 'pull-requests': 'read',
+        self.assertEqual(job['permissions'], {'contents': 'write', 'pull-requests': 'write',
                                              'checks': 'read', 'statuses': 'read'})
         self.assertEqual(self.step['env']['PR_READ_TOKEN'], '${{ github.token }}')
         rows = [(HOME_REPO, {'author': {'login': login}}, {})

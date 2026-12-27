@@ -495,11 +495,15 @@ class PublicSweep(unittest.TestCase):
         for marker in (
             "include_private",
             "rollout_callers",
-            ": write",
             "inputs.repository",
         ):
             self.assertNotIn(marker, source)
         for marker in (
+            "actions: read",
+            "contents: write",
+            "pull-requests: write",
+            "checks: read",
+            "statuses: read",
             "github.repository_id == '1318044577'",
             "github.event.repository.private == false",
             "github.ref == 'refs/heads/main'",

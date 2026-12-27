@@ -94,7 +94,10 @@ class ManagedPlannerTests(unittest.TestCase):
         workflow = yaml.safe_load((ROOT / '.github/workflows/managed-remediation.yml').read_text())
         job = workflow['jobs']['plan']
         steps = job['steps']
-        self.assertEqual(job['if'], "github.ref == 'refs/heads/main'")
+        self.assertEqual(
+            job['if'],
+            "github.ref == 'refs/heads/main' && inputs.mode != 'canary_apply' && inputs.mode != 'canary_rollback'",
+        )
         refusal = next(i for i, s in enumerate(steps) if s.get('name') == 'Refuse unimplemented write mode')
         credential_use = next(i for i, s in enumerate(steps)
                               if 'ESTATE_AUDIT_TOKEN' in s.get('env', {}))
