@@ -76,7 +76,7 @@ jobs:
             exit 2
           fi
 
-          if [[ -z "$ARTIFACT_PATH" || "$ARTIFACT_PATH" == -* || "$ARTIFACT_PATH" == *$'\n'* || "$ARTIFACT_PATH" == *$'\r'* || "$ARTIFACT_PATH" == *..* ]]; then
+          if [[ -z "$ARTIFACT_PATH" || "$ARTIFACT_PATH" == /* || "$ARTIFACT_PATH" == -* || "$ARTIFACT_PATH" == *$'\n'* || "$ARTIFACT_PATH" == *$'\r'* || "/$ARTIFACT_PATH/" == */../* ]]; then
             echo "Invalid artifact-path input" >&2
             exit 2
           fi
@@ -91,7 +91,7 @@ jobs:
             exit 0
           fi
 
-          if [[ "$CONTRACT_PATH" == /* || "$CONTRACT_PATH" == -* || "$CONTRACT_PATH" == *$'\n'* || "$CONTRACT_PATH" == *$'\r'* || "$CONTRACT_PATH" == *..* ]]; then
+          if [[ "$CONTRACT_PATH" == /* || "$CONTRACT_PATH" == -* || "$CONTRACT_PATH" == *$'\n'* || "$CONTRACT_PATH" == *$'\r'* || "/$CONTRACT_PATH/" == */../* ]]; then
             echo "contract-path must be a clean repository-relative path" >&2
             exit 2
           fi
@@ -277,6 +277,8 @@ jobs:
           except ValueError as exc:
               raise SystemExit(f"Contract verifier returned non-JSON output (rc={proc.returncode})") from exc
 
+          if not isinstance(verdict, dict):
+              raise SystemExit(f"Contract verifier returned non-object JSON (rc={proc.returncode})")
           if proc.returncode != 1:
               reason = verdict.get("reason", verdict.get("status", "unexpected_exit"))
               raise SystemExit(f"F05 contract verification failed closed (rc={proc.returncode}, reason={reason})")

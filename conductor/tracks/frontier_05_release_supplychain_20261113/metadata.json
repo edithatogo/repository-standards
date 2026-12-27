@@ -25,6 +25,18 @@
     "observed_at": "2026-12-26",
     "main_policy_gate_runs": [
       {
+        "run_id": 51961228114,
+        "job_id": 160654743827,
+        "event": "push",
+        "source_sha": "64c36923787563bf2e93d0b2b4961787e300536b",
+        "python_version": "3.15.1",
+        "conclusion": "success",
+        "modules": "320/320",
+        "tests": 4065,
+        "skipped": 120,
+        "f05_module_tests": 40
+      },
+      {
         "run_id": 51931782699,
         "job_id": 160562213539,
         "event": "push",
@@ -50,16 +62,15 @@
     ],
     "latest_canary_run": {
       "workflow": "f05-supply-chain-canary.yml",
-      "run_id": 50613331366,
-      "job_id": 156174443692,
-      "event": "pull_request",
-      "pr_number": 633,
-      "head_sha": "a7e5876f746d807b96d73102a52fd419869c53dd",
-      "evaluated_source_sha": "69070cf2f00cafce7b172d700816ad18b25a3bce",
-      "merged_commit_sha": "63bc3cb879fedd23a1f924a5b80913bf791d4702",
+      "run_id": 52019274104,
+      "job_id": 160839566003,
+      "event": "workflow_dispatch",
+      "source_sha": "64c36923787563bf2e93d0b2b4961787e300536b",
+      "artifact_id": 17940590059,
+      "artifact_name": "f05-supply-chain-canary-52019274104-1",
+      "artifact_sha256": "85037ffff04befc3309d528810150fdb45770c446320ce514184ef968c6dbf11",
       "python_version": "3.15.1",
       "conclusion": "success",
-      "tests_run": 40,
       "hosted_attestation_verified": false,
       "publish_authorized": false,
       "write_authorized": false
@@ -68,7 +79,7 @@
     "github_releases_count": 0,
     "supply_chain_evidence_runs_count": 0,
     "grype_release_rescan_runs_count": 0,
-    "note": "Offline F05 contract suite passes in hosted policy-gate (CPython 3.15.1) and PR-scoped canary run 50613331366, but exact receiving-commit independent code/security review, live release tagging/Sigstore attestation, Grype release-SBOM rescan, and downstream consumer canary consumption remain open."
+    "note": "Historical pre-fix baseline runs on 64c36923787563bf2e93d0b2b4961787e300536b (receiving-main Policy gate 51961228114 and dispatched main canary 52019274104) predate this work package's changes to the verifier, workflow template, and tests. Independent exact-head code/security review uncovered M1-M4 and L1-L8; M1-M4, L1-L5/L7, and RFC 3339 timezone offset parity in slsa-verification.yml are remediated with regression tests in this work package. Hosted qualification on the repaired receiving commit, live release tagging/Sigstore attestation, Grype release-SBOM rescan, and downstream consumer canary consumption remain open."
   },
   "open_external_gates": [
     "hosted_policy_suite_and_independent_review",
