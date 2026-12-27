@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
@@ -14,7 +15,59 @@ import subprocess
 from conductor_runtime import checked_path
 
 ROOT = Path(__file__).resolve().parents[1]
+_PUB_PROFILE_ID_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
+_PUB_PROFILE_MAX_BYTES = 1_048_576
 AGENT_CONTEXT = '''\n## Agent-led development\n\nRead `conductor/index.md` and the active track before material work. One maintainer\nauthorizes outcomes; agents implement, validate and review within that authority.\nKeep mandatory human approvals at zero. Assign overlapping edits one owner.\nPreserve native checks, licences, privacy and publication decisions. Receive only\nthe reviewed commit after applicable checks, then reconcile the track.\nUse `python scripts/conductor_runtime.py check --track bootstrap` to verify the\ninstalled Conductor and context. The pinned official protocol is available through\n`python scripts/conductor_runtime.py prompt implement`.\n'''
+
+
+def _reject_nonfinite_json(token: str) -> object:
+    raise ValueError(f'non-finite JSON constant in publication profile: {token}')
+
+
+def _resolve_publication_profile(root: Path, publication_profile: str) -> str:
+    """Validate an opt-in publication profile ID against repo-owned profiles/continuous-publication.json."""
+    if not isinstance(publication_profile, str) or not _PUB_PROFILE_ID_RE.fullmatch(publication_profile):
+        raise ValueError(f'invalid publication profile identifier: {publication_profile!r}')
+    if os.name != 'posix' or not hasattr(os, 'O_NOFOLLOW'):
+        raise ValueError('POSIX O_NOFOLLOW is required to read publication profiles')
+    dir_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    file_flags = os.O_RDONLY | os.O_NOFOLLOW | getattr(os, 'O_NONBLOCK', 0)
+    root_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        profiles_fd = os.open('profiles', dir_flags, dir_fd=root_fd)
+        try:
+            file_fd = os.open('continuous-publication.json', file_flags, dir_fd=profiles_fd)
+            try:
+                st = os.fstat(file_fd)
+                if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+                    raise ValueError('publication profile must be a regular file with one link')
+                if st.st_size > _PUB_PROFILE_MAX_BYTES:
+                    raise ValueError('publication profile exceeds 1 MiB')
+                chunks: list[bytes] = []
+                total = 0
+                while True:
+                    chunk = os.read(file_fd, min(65_536, _PUB_PROFILE_MAX_BYTES + 1 - total))
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+                    total += len(chunk)
+                    if total > _PUB_PROFILE_MAX_BYTES:
+                        raise ValueError('publication profile exceeds 1 MiB')
+            finally:
+                os.close(file_fd)
+        finally:
+            os.close(profiles_fd)
+    finally:
+        os.close(root_fd)
+    raw = b''.join(chunks).decode('utf-8')
+    doc = json.loads(raw, object_pairs_hook=_unique_json_object, parse_constant=_reject_nonfinite_json)
+    if (not isinstance(doc, dict)
+            or type(doc.get('schema_version')) is not int
+            or doc['schema_version'] != 1
+            or not isinstance(doc.get('profile_id'), str)
+            or doc['profile_id'] != publication_profile):
+        raise ValueError(f'unsupported or mismatched publication profile: {publication_profile!r}')
+    return publication_profile
 
 
 def _npm_relative_path(name: str) -> PurePosixPath:
@@ -106,8 +159,14 @@ def collect_npm_tooling(root: Path) -> dict[str, tuple[bytes, int]]:
     return files
 
 
-def collect_files(root: Path, profile: str) -> dict[str, tuple[bytes, int]]:
+def collect_files(
+    root: Path,
+    profile: str,
+    *,
+    publication_profile: str | None = None,
+) -> dict[str, tuple[bytes, int]]:
     """Prepare all bytes before creating a destination; never follow source links."""
+    resolved_pub = None if publication_profile is None else _resolve_publication_profile(root, publication_profile)
     lock = json.loads(checked_path(root, 'tooling/conductor-lock.json').read_text())
     if (not isinstance(lock, dict)
             or lock.get('repository') != 'https://github.com/gemini-cli-extensions/conductor'
@@ -131,6 +190,11 @@ def collect_files(root: Path, profile: str) -> dict[str, tuple[bytes, int]]:
             files[str(relative)] = (path.read_bytes(), 0o755 if path.stat().st_mode & 0o111 else 0o644)
     original = files.get('AGENTS.md', (b'# Agent instructions\n', 0o644))[0]
     files['AGENTS.md'] = (original + AGENT_CONTEXT.encode(), 0o644)
+    plan_text = '# Plan\n\n- [ ] Define the product and acceptance criteria.\n- [ ] Rename package identity, source imports, documentation and locks together.\n- [ ] Run the native verification command and qualify changed dependencies.\n- [ ] Implement the first useful behavior with appropriate tests.\n- [ ] Receive reviewed changes and record actual main-branch verification.\n'
+    metadata: dict[str, object] = {'track_id': 'bootstrap', 'type': 'feature', 'status': 'new', 'profile': profile}
+    if resolved_pub is not None:
+        plan_text += f'- [ ] Qualify optional publication profile (`{resolved_pub}`) with immutable review receipts before any release authorization.\n'
+        metadata['publication_profile'] = {'profile': resolved_pub, 'enabled': True}
     context = {
         'index.md': '# Project context\n\n- [Product](product.md)\n- [Guidelines](product-guidelines.md)\n- [Technology](tech-stack.md)\n- [Workflow](workflow.md)\n- [Tracks](tracks.md)\n',
         'product.md': f'# Product\n\nThis is a {profile} starter. Record the actual user need and product boundary\nbefore adding application behavior. A passing starter is not a finished product.\n',
@@ -140,8 +204,8 @@ def collect_files(root: Path, profile: str) -> dict[str, tuple[bytes, int]]:
         'tracks.md': '# Tracks\n\n- [ ] [Initialize this project](tracks/bootstrap/index.md)\n',
         'tracks/bootstrap/index.md': '# Project initialization\n\n- [Specification](spec.md)\n- [Plan](plan.md)\n- [Metadata](metadata.json)\n',
         'tracks/bootstrap/spec.md': '# Specification\n\nDefine the real project, preserve the starter contracts and establish native\nvalidation before implementing domain behavior.\n',
-        'tracks/bootstrap/plan.md': '# Plan\n\n- [ ] Define the product and acceptance criteria.\n- [ ] Rename package identity, source imports, documentation and locks together.\n- [ ] Run the native verification command and qualify changed dependencies.\n- [ ] Implement the first useful behavior with appropriate tests.\n- [ ] Receive reviewed changes and record actual main-branch verification.\n',
-        'tracks/bootstrap/metadata.json': json.dumps({'track_id': 'bootstrap', 'type': 'feature', 'status': 'new', 'profile': profile}, indent=2) + '\n',
+        'tracks/bootstrap/plan.md': plan_text,
+        'tracks/bootstrap/metadata.json': json.dumps(metadata, indent=2) + '\n',
     }
     additions = {f'conductor/{name}': (text.encode(), 0o644) for name, text in context.items()}
     for name in ('scripts/conductor_runtime.py', 'tooling/conductor-lock.json'):
@@ -163,14 +227,21 @@ def collect_files(root: Path, profile: str) -> dict[str, tuple[bytes, int]]:
     return files
 
 
-def create_project(root: Path, profile: str, destination: Path, *, initialize_conductor: bool = False) -> dict:
+def create_project(
+    root: Path,
+    profile: str,
+    destination: Path,
+    *,
+    initialize_conductor: bool = False,
+    publication_profile: str | None = None,
+) -> dict:
     """Materialize a new starter; optional Git initialization installs Conductor."""
     destination = destination.absolute()
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f'destination already exists: {destination}')
     if destination.resolve().is_relative_to(root.resolve()):
         raise ValueError('create the project outside the standards checkout')
-    files = collect_files(root, profile)
+    files = collect_files(root, profile, publication_profile=publication_profile)
     destination.mkdir(parents=True, exist_ok=False)
     for name, (data, mode) in files.items():
         path = destination / name
@@ -183,22 +254,39 @@ def create_project(root: Path, profile: str, destination: Path, *, initialize_co
         subprocess.run(['git', '-C', str(destination), 'submodule', 'add', '--quiet', lock['repository'] + '.git', lock['path']], check=True, timeout=180)
         subprocess.run(['git', '-C', str(destination / lock['path']), 'checkout', '--quiet', '--detach', lock['commit']], check=True, timeout=30)
         subprocess.run(['git', '-C', str(destination), 'add', '--', '.gitmodules', lock['path']], check=True, timeout=30)
-    return {'profile': profile, 'files': len(files), 'conductor': 'installed_pinned' if initialize_conductor else 'requires_initialization',
-            'sha256': {name: hashlib.sha256(data).hexdigest() for name, (data, _) in sorted(files.items())}}
+    receipt = {'profile': profile, 'files': len(files), 'conductor': 'installed_pinned' if initialize_conductor else 'requires_initialization',
+               'sha256': {name: hashlib.sha256(data).hexdigest() for name, (data, _) in sorted(files.items())}}
+    if publication_profile is not None:
+        receipt['publication_profile'] = publication_profile
+    return receipt
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('profile')
     parser.add_argument('destination', type=Path)
     parser.add_argument('--init-conductor', action='store_true', help='initialize a standalone Git repository and clone the pinned official extension')
+    parser.add_argument('--publication-profile', default=None, help='opt-in publication profile ID validated against profiles/continuous-publication.json')
     parser.add_argument('--dry-run', action='store_true')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         if args.dry_run:
-            print(json.dumps({'profile': args.profile, 'planned_files': sorted(collect_files(ROOT, args.profile)), 'writes_performed': False}, indent=2))
+            payload: dict[str, object] = {
+                'profile': args.profile,
+                'planned_files': sorted(collect_files(ROOT, args.profile, publication_profile=args.publication_profile)),
+                'writes_performed': False,
+            }
+            if args.publication_profile is not None:
+                payload['publication_profile'] = args.publication_profile
+            print(json.dumps(payload, indent=2))
         else:
-            print(json.dumps(create_project(ROOT, args.profile, args.destination, initialize_conductor=args.init_conductor), indent=2))
+            print(json.dumps(create_project(
+                ROOT,
+                args.profile,
+                args.destination,
+                initialize_conductor=args.init_conductor,
+                publication_profile=args.publication_profile,
+            ), indent=2))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         parser.exit(1, f'Starter creation failed: {error}\nExisting files were not overwritten; inspect any newly created destination before retrying.\n')
     return 0

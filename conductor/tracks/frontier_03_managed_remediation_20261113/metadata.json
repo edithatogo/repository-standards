@@ -4,7 +4,7 @@
   "priority": "P0",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-26",
   "dependencies": [
     "frontier_01_evidence_inventory_20261113",
     "frontier_02_enforcement_20261113"
@@ -32,5 +32,19 @@
     "merged_at": "2026-12-13",
     "summary": "Keep uncommissioned PR sweeps read-only and limited to repository-standards (following #424 continuation publication at fff559d, #434 hosted CI continuation wiring at 5cf0c89, and transaction refusal evidence clarification at a23be11).",
     "scope": "source increments received; hosted continuation qualification, remote stale-OID proof, and writer activation remain open"
+  },
+  "reconciliation_20261226": {
+    "pr_667_merge_sha": "d47df4a675e0bb36ba05193f2cc9d025568d7811",
+    "pr_667_policy_gate_push_run_id": 51918872626,
+    "pr_674_merge_sha": "eae661fa9254ff0424b0808513a315f035cc98e1",
+    "pr_674_policy_gate_push_status": "cancelled_superseded_by_pr_673_35s_later",
+    "pr_673_merge_sha": "f94e23c96bc1a5804a15a0c13d718cc304c72c40",
+    "pr_673_policy_gate_push_run_id": 51927117658,
+    "pelican_bench_main_head": "71457d35183ea76e4fc788d646072658e6d9155e",
+    "pelican_bench_merged_prs": [265, 266, 272, 274, 275],
+    "open_holds": [
+      "issue_24_atomic_stale_refusal",
+      "issue_192_production_writer_and_model_holds"
+    ]
   }
 }

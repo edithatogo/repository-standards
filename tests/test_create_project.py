@@ -267,6 +267,155 @@ class CreateProjectTests(unittest.TestCase):
         (self.npm / 'backport-manifest.json').write_text(duplicate)
         self.assert_npm_rejected_before_writes()
 
+    def _write_publication_profile(self, payload: str | None = None) -> Path:
+        profiles_dir = self.root / 'profiles'
+        profiles_dir.mkdir(exist_ok=True)
+        path = profiles_dir / 'continuous-publication.json'
+        text = json.dumps({'schema_version': 1, 'profile_id': 'continuous-publication-v1'}) if payload is None else payload
+        path.write_text(text, encoding='utf-8')
+        return path
+
+    def test_default_omits_publication_profile_even_when_present(self):
+        self._write_publication_profile()
+        receipt = create_project(self.root, 'example', self.dest)
+        self.assertNotIn('publication_profile', receipt)
+        meta = json.loads((self.dest / 'conductor/tracks/bootstrap/metadata.json').read_text(encoding='utf-8'))
+        self.assertNotIn('publication_profile', meta)
+        plan = (self.dest / 'conductor/tracks/bootstrap/plan.md').read_text(encoding='utf-8')
+        self.assertNotIn('continuous-publication-v1', plan)
+
+    def test_opt_in_publication_profile_validates_with_conductor_hooks_on_fixture_and_real_starters(self):
+        import conductor_runtime
+        import sync_conductor_views
+
+        self._write_publication_profile()
+        receipt = create_project(self.root, 'example', self.dest, publication_profile='continuous-publication-v1')
+        self.assertEqual(receipt['publication_profile'], 'continuous-publication-v1')
+        meta = json.loads((self.dest / 'conductor/tracks/bootstrap/metadata.json').read_text(encoding='utf-8'))
+        self.assertEqual(meta['publication_profile'], {'profile': 'continuous-publication-v1', 'enabled': True})
+        plan = (self.dest / 'conductor/tracks/bootstrap/plan.md').read_text(encoding='utf-8')
+        self.assertIn('Qualify optional publication profile (`continuous-publication-v1`)', plan)
+        self.assertEqual(conductor_runtime._publication_profile_errors(self.dest, meta['publication_profile']), [])
+        audit = sync_conductor_views.audit_conductor(self.dest / 'conductor', use_tracks_md=False, repo_root=self.dest)
+        self.assertTrue(audit.ok, audit.findings)
+        pub_view = audit.to_dict()['tracks'][0]['publication_profile']
+        self.assertEqual(pub_view, {'profile': 'continuous-publication-v1', 'enabled': True})
+        self.assertNotIn('receipt_state', pub_view)
+        self.assertNotIn('release_authorized', pub_view)
+
+        repo_root = Path(__file__).resolve().parents[1]
+        for starter in ('docs', 'typst'):
+            with self.subTest(starter=starter):
+                starter_dest = self.base / f'real-{starter}'
+                starter_receipt = create_project(
+                    repo_root,
+                    starter,
+                    starter_dest,
+                    publication_profile='continuous-publication-v1',
+                )
+                self.assertEqual(starter_receipt['publication_profile'], 'continuous-publication-v1')
+                starter_meta = json.loads(
+                    (starter_dest / 'conductor/tracks/bootstrap/metadata.json').read_text(encoding='utf-8')
+                )
+                self.assertEqual(
+                    conductor_runtime._publication_profile_errors(starter_dest, starter_meta['publication_profile']),
+                    [],
+                )
+                starter_audit = sync_conductor_views.audit_conductor(
+                    starter_dest / 'conductor',
+                    use_tracks_md=False,
+                    repo_root=starter_dest,
+                )
+                self.assertTrue(starter_audit.ok, starter_audit.findings)
+                starter_pub = starter_audit.to_dict()['tracks'][0]['publication_profile']
+                self.assertEqual(starter_pub, {'profile': 'continuous-publication-v1', 'enabled': True})
+                self.assertNotIn('receipt_state', starter_pub)
+                self.assertNotIn('release_authorized', starter_pub)
+
+    def test_publication_profile_negative_controls_fail_before_writes(self):
+        # Missing profiles/continuous-publication.json
+        with self.assertRaises((OSError, ValueError)):
+            create_project(self.root, 'example', self.dest, publication_profile='continuous-publication-v1')
+        self.assertFalse(self.dest.exists())
+
+        profile_path = self._write_publication_profile()
+        for bad_id in ('unknown-v1', '', '   ', '../evil', 'a/b', 'bad id', '-leading', 123, True):
+            with self.subTest(bad_id=bad_id):
+                with self.assertRaises(ValueError):
+                    create_project(self.root, 'example', self.dest, publication_profile=bad_id)
+                self.assertFalse(self.dest.exists())
+
+        for bad_json in (
+            '{"schema_version": 1, "profile_id": "continuous-publication-v1", "profile_id": "continuous-publication-v1"}',
+            '{"schema_version": 1, "profile_id": "continuous-publication-v1", "extra": NaN}',
+            '{"schema_version": 2, "profile_id": "continuous-publication-v1"}',
+            '{"schema_version": true, "profile_id": "continuous-publication-v1"}',
+        ):
+            with self.subTest(bad_json=bad_json):
+                profile_path.write_text(bad_json, encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    create_project(self.root, 'example', self.dest, publication_profile='continuous-publication-v1')
+                self.assertFalse(self.dest.exists())
+
+        # Hardlink rejection
+        valid_json = json.dumps({'schema_version': 1, 'profile_id': 'continuous-publication-v1'})
+        external = self.base / 'external-profile.json'
+        external.write_text(valid_json, encoding='utf-8')
+        profile_path.unlink()
+        os.link(external, profile_path)
+        try:
+            with self.assertRaises(ValueError):
+                create_project(self.root, 'example', self.dest, publication_profile='continuous-publication-v1')
+            self.assertFalse(self.dest.exists())
+        finally:
+            profile_path.unlink()
+
+        # Symlinked file rejection
+        profile_path.symlink_to(external)
+        try:
+            with self.assertRaises((OSError, ValueError)):
+                create_project(self.root, 'example', self.dest, publication_profile='continuous-publication-v1')
+            self.assertFalse(self.dest.exists())
+        finally:
+            profile_path.unlink()
+            external.unlink()
+
+        # Symlinked profiles/ directory rejection
+        profiles_dir = self.root / 'profiles'
+        moved = self.base / 'moved-profiles'
+        (moved).mkdir()
+        (moved / 'continuous-publication.json').write_text(valid_json, encoding='utf-8')
+        profiles_dir.rmdir()
+        profiles_dir.symlink_to(moved, target_is_directory=True)
+        try:
+            with self.assertRaises((OSError, ValueError)):
+                create_project(self.root, 'example', self.dest, publication_profile='continuous-publication-v1')
+            self.assertFalse(self.dest.exists())
+        finally:
+            profiles_dir.unlink()
+
+    def test_cli_dry_run_with_publication_profile_creates_nothing(self):
+        import io
+        from contextlib import redirect_stdout
+        from create_project import main as cli_main
+
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            rc = cli_main(['typst', str(self.dest), '--dry-run', '--publication-profile', 'continuous-publication-v1'])
+        self.assertEqual(rc, 0)
+        payload = json.loads(stdout.getvalue())
+        self.assertEqual(payload['publication_profile'], 'continuous-publication-v1')
+        self.assertIs(payload['writes_performed'], False)
+        self.assertFalse(self.dest.exists())
+
+        stdout_default = io.StringIO()
+        with redirect_stdout(stdout_default):
+            rc_default = cli_main(['typst', str(self.dest), '--dry-run'])
+        self.assertEqual(rc_default, 0)
+        payload_default = json.loads(stdout_default.getvalue())
+        self.assertNotIn('publication_profile', payload_default)
+        self.assertFalse(self.dest.exists())
+
 
 if __name__ == '__main__':
     unittest.main()

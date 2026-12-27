@@ -13,7 +13,21 @@
     "work-packages-20261210"
   ],
   "source_qualified": true,
-  "received_on_main": false,
+  "received_on_main": true,
+  "delivery_pull_requests": [
+    "#677",
+    "#680",
+    "#684",
+    "#686",
+    "#692"
+  ],
+  "receiving_commits": [
+    "38295e05a5cd4e7ea8a7953069f359264183223b",
+    "d95182c4b35b4834b43706b8c893e1fa131ab541",
+    "a922531e379b68294db0fd430295f568cc07e9cc",
+    "e039110f7c27d25cefc6933f58a1917d44af8589",
+    "64c36923787563bf2e93d0b2b4961787e300536b"
+  ],
   "consumer_runner_verified": false,
   "estate_rollout_verified": false,
   "public_applicability_inventory": "applicability-inventory-20261226.json",

@@ -19,6 +19,10 @@ from unittest.mock import patch
 import secrets_scan as scanner
 
 
+# Independent of the implementation. Every review fixture shares this hard limit.
+EXPECTED_REVIEW_REGISTRY_BYTES = 288 * 1024
+
+
 class RepositoryCase(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory(prefix="test-secrets-")

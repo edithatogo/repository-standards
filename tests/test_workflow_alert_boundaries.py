@@ -20,7 +20,10 @@ class ManagedRemediationCredentialTests(unittest.TestCase):
             (ROOT / '.github/workflows/managed-remediation.yml').read_text())
         job = workflow['jobs']['plan']
         self.assertEqual(workflow['permissions'], {'contents': 'read'})
-        self.assertEqual(job['if'], "github.ref == 'refs/heads/main'")
+        self.assertEqual(
+            job['if'],
+            "github.ref == 'refs/heads/main' && inputs.mode != 'canary_apply' && inputs.mode != 'canary_rollback'",
+        )
         self.assertNotIn('env', job)
         audit = next(step for step in job['steps']
                      if step.get('name') == 'Audit current estate')

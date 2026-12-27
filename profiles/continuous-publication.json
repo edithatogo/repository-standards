@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "profile_id": "continuous-publication-v1",
-  "status": "central_source_implemented_pending_reception",
+  "status": "central_received_pending_consumer_rollout",
   "authority": {
     "write_authorized": false,
     "release_authorized": false,

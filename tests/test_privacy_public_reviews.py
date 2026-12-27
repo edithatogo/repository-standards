@@ -15,6 +15,12 @@ import privacy_scan
 import secrets_scan
 
 
+# Public metadata was appended after the two intervening upstream reviews.
+# The source replay and the identity tests must use the same immutable groups.
+RECEIPT_ROWS = slice(370, 408)
+INVENTORY_ROW = slice(278, 279)
+
+
 def digest(records):
     canonical = json.dumps(records, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
@@ -66,11 +72,15 @@ class PublicReviewTests(unittest.TestCase):
             "3d7c90ae19762b711487548de6e985e8f8049d703d633fb112ec055690c2938e",
         )
         self.assertEqual(
-            digest(rows[368:406]),
+            digest(rows[:RECEIPT_ROWS.start]),
+            "51b4849b9d4f2a1d0ced079871d8ad9a8144278b50745729720b5476d8d92b05",
+        )
+        self.assertEqual(
+            digest(rows[RECEIPT_ROWS]),
             "da855b924e5cbca98839340673a628233b5c4c1242530813bbfd6c6a26830b38",
         )
         registered = secrets_scan.load_reviewed_findings()
-        for row in rows[368:406]:
+        for row in rows[RECEIPT_ROWS]:
             identity = tuple(row[k] for k in ("commit", "path", "rule_id", "line", "value_sha256"))
             self.assertIn(identity, registered)
             for i, changed in enumerate(("0" * 40, "other.json", "other-rule", 1, "0" * 64)):
@@ -83,11 +93,15 @@ class PublicReviewTests(unittest.TestCase):
             "6d9c8d43c1d3914620bdbec5f998c707ea48361916b6da444e8e91178bf437e9",
         )
         self.assertEqual(
-            digest(rows[273:274]),
+            digest(rows[:INVENTORY_ROW.start]),
+            "92e2d52f7368524c0f465d4db1e85f890ff2d9367e39efe25c2573ce2d31a917",
+        )
+        self.assertEqual(
+            digest(rows[INVENTORY_ROW]),
             "9f22d6b9f9c3add4393a7abe9d35fbb39284ced21b30165ec2381fd7fda4164b",
         )
         reviewed = privacy_scan.load_privacy_reviews()
-        identity = tuple(rows[273][k] for k in (
+        identity = tuple(rows[INVENTORY_ROW.start][k] for k in (
             "blob", "path", "entity", "line", "start", "end", "value_sha256", "profile",
         ))
         self.assertIn(identity, reviewed)
@@ -122,13 +136,13 @@ class NativePublicReviewTests(unittest.TestCase):
         """Derive metadata identities again from public, immutable source objects."""
         records = json.loads(secrets_scan.TRUSTED_REVIEWED_FINDINGS.read_bytes())["findings"]
         if name == "atlas-health-policy-anz":
-            for row in records[368:371]:
+            for row in records[RECEIPT_ROWS][:3]:
                 observed = json.loads(read_blob(row["commit"], row["path"]))["pins"]["authentext"]
                 self.assertRegex(observed, "^[a-f0-9]{40}$")
                 self.assertEqual(hashlib.sha256(observed.encode()).hexdigest(), row["value_sha256"])
                 self.assertIn("https://github.com/edithatogo/authentext/commit/" + observed,
                               row["evidence_urls"])
-            span = json.loads(privacy_scan.TRUSTED_PRIVACY_REVIEWS.read_bytes())["findings"][273]
+            span = json.loads(privacy_scan.TRUSTED_PRIVACY_REVIEWS.read_bytes())["findings"][INVENTORY_ROW.start]
             source = read_blob(SOURCES[name][0], span["path"]).decode("utf-8-sig")
             count = list(csv.DictReader(source.splitlines()))[span["line"] - 2]["bytes"]
             self.assertTrue(count.isascii() and count.isdecimal())
@@ -138,7 +152,7 @@ class NativePublicReviewTests(unittest.TestCase):
             receipts = 0
             source_files = {".github/workflows/privacy-secrets.yml",
                             "benchmarks/static/fixtures/cases/duplicate-json-key.json"}
-            for row in records[371:406]:
+            for row in records[RECEIPT_ROWS][3:]:
                 raw = read_blob(row["commit"], row["path"])
                 if row["path"].endswith("/spec.md"):
                     self.assertIn(b"access, effective/knowledge dates", raw.splitlines()[row["line"] - 1])

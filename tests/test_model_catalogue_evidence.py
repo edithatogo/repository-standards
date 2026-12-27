@@ -258,6 +258,61 @@ class CatalogueEvidenceTests(unittest.TestCase):
             with self.subTest(listing=listing), self.assertRaises(EvidenceError):
                 select_monthly_run(lambda *_: listing, repository=REPO, repository_id=REPO_ID, now=NOW)
 
+    def test_inverted_chronology_quarantined_and_validated(self):
+        inv = {
+            'id': 'org/inverted',
+            'revision': 'c' * 40,
+            'created_at': None,
+            'reported_created_at': '2026-12-23T07:37:55+00:00',
+            'creation_date_status': 'inverted_chronology',
+            'last_modified': '2026-12-23T07:36:56+00:00',
+            'declared_licenses': ['apache-2.0'],
+            'status': 'unqualified',
+            'format_hints': ['safetensors'],
+            'parameter_count_hint': 100_000_000,
+            'pipeline_tag': 'text-ranking',
+            'screening_holds': ['chronology_review'],
+        }
+        self.report['roles']['reranking']['candidates'].append(inv)
+        result = self.verify()
+        self.assertTrue(result['producer_attestation_verified'])
+        rerank = result['roles']['reranking']
+        self.assertEqual(rerank['screening_clear_count'], 0)
+        self.assertIsNone(rerank['review_queue']['discovery_lead'])
+
+        # Missing chronology_review hold -> contradictory_screening
+        bad_holds = copy.deepcopy(inv)
+        bad_holds['screening_holds'] = []
+        self.report['roles']['reranking']['candidates'][-1] = bad_holds
+        with self.assertRaisesRegex(EvidenceError, 'contradictory_screening'):
+            self.verify()
+
+        # Inverted claiming provider_reported or non-None created_at -> invalid_creation_date
+        for field, value in (('creation_date_status', 'provider_reported'),
+                             ('created_at', '2026-12-23T07:37:55+00:00')):
+            with self.subTest(field=field):
+                bad_date = copy.deepcopy(inv)
+                bad_date[field] = value
+                self.report['roles']['reranking']['candidates'][-1] = bad_date
+                with self.assertRaisesRegex(EvidenceError, 'invalid_creation_date'):
+                    self.verify()
+
+        # Non-inverted claiming inverted_chronology -> invalid_creation_date
+        normal_bad_status = copy.deepcopy(inv)
+        normal_bad_status['reported_created_at'] = '2026-12-23T07:35:00+00:00'
+        self.report['roles']['reranking']['candidates'][-1] = normal_bad_status
+        with self.assertRaisesRegex(EvidenceError, 'invalid_creation_date'):
+            self.verify()
+
+        # Non-inverted with chronology_review hold -> contradictory_screening
+        normal_bad_hold = copy.deepcopy(inv)
+        normal_bad_hold['reported_created_at'] = '2026-12-23T07:35:00+00:00'
+        normal_bad_hold['created_at'] = '2026-12-23T07:35:00+00:00'
+        normal_bad_hold['creation_date_status'] = 'provider_reported'
+        self.report['roles']['reranking']['candidates'][-1] = normal_bad_hold
+        with self.assertRaisesRegex(EvidenceError, 'contradictory_screening'):
+            self.verify()
+
 
 if __name__ == '__main__':
     unittest.main()

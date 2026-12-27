@@ -1,7 +1,9 @@
 # Continuous documentation and research publication profile
 
-Status: central source implemented and tested locally (pending hosted reception
-and consumer rollout).
+Status: central source, hosted native Typst PDF/HTML, Astro static site-build
+canary, and optional Conductor track-template propagation received on main
+(consumer rollout and native Typst HTML accessibility/navigation parity remain
+open).
 This profile extends the existing [typesetting acceptance](typesetting-acceptance.md),
 [research evidence standard](research-experiment-evidence-standard.md),
 [work-package contract](work-package-standard.md) and

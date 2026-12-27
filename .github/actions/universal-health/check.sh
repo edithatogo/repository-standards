@@ -10,7 +10,25 @@ checkout="$(pwd -P)"
 git ls-files --stage -z > "$inventory"
 mapfile -d '' -t entries < "$inventory"
 reviewed="${HEALTH_REVIEWED_GITLINK:-}"
-reviewed_seen=0
+declare -A reviewed_oids=()
+declare -A reviewed_seen=()
+if [[ -n "$reviewed" ]]; then
+    raw="$reviewed"
+    if [[ "$raw" == *$'\n' ]]; then
+        raw="${raw%$'\n'}"
+    fi
+    [[ -n "$raw" && "$raw" != *$'\n' ]] || { echo "invalid reviewed gitlink declaration"; exit 2; }
+    while IFS= read -r item; do
+        [[ "$item" =~ ^([A-Za-z0-9._/-]+)@([0-9a-f]{40})$ ]] || {
+            echo "invalid reviewed gitlink declaration"; exit 2;
+        }
+        rpath="${BASH_REMATCH[1]}"
+        roid="${BASH_REMATCH[2]}"
+        [[ -z "${reviewed_oids[$rpath]+x}" ]] || { echo "duplicate reviewed gitlink declaration"; exit 2; }
+        reviewed_oids["$rpath"]="$roid"
+        reviewed_seen["$rpath"]=0
+    done <<< "$raw"
+fi
 alias_path="${HEALTH_REVIEWED_GITLINK_ALIAS:-}"
 alias_seen=0
 immutable_markdown=()
@@ -28,24 +46,30 @@ for entry in "${entries[@]}"; do
     read -r mode oid stage extra <<< "$metadata"
     [[ "$stage" == 0 && -z "$extra" ]] || { echo "unmerged or invalid index entry"; exit 2; }
     if [[ "$mode" == 160000 ]]; then
-        # Exclude only one explicitly reviewed external Git object, never its contents.
-        [[ "$reviewed_seen" == 0 && "$reviewed" == "$file@$oid" &&
+        # Exclude only explicitly reviewed external Git objects, never their contents.
+        [[ -n "${reviewed_oids[$file]+x}" && "${reviewed_seen[$file]}" == 0 &&
+           "${reviewed_oids[$file]}" == "$oid" &&
            "$file" =~ ^[A-Za-z0-9._/-]+$ && "$oid" =~ ^[0-9a-f]{40}$ &&
            ! -L "$file" && ( ! -e "$file" || -d "$file" ) ]] || {
             echo "tracked gitlink: review exact path and object applicability"; exit 2;
         }
         printf 'reviewed gitlink excluded: %s@%s (not scanned)\n' "$file" "$oid"
-        reviewed_seen=1
+        reviewed_seen["$file"]=1
         continue
     fi
     if [[ "$mode" == 120000 && -n "$alias_path" && "$alias_path" == "$file" ]]; then
         # Admit only an exact tracked alias to the separately checked external pin.
-        [[ -n "$reviewed" && "$alias_seen" == 0 && -L "$file" &&
+        (( ${#reviewed_oids[@]} == 1 )) || { echo "unverified external gitlink alias"; exit 2; }
+        alias_target=""
+        for rpath in "${!reviewed_oids[@]}"; do
+            alias_target="$rpath"
+        done
+        [[ "$alias_seen" == 0 && -L "$file" &&
            "$file" =~ ^[A-Za-z0-9._/-]+$ &&
            "$(realpath -e -- "$(dirname -- "$file")")" == "$checkout/$(dirname -- "$file")" &&
            "$(readlink -n -- "$file" | git hash-object --stdin)" == "$oid" &&
-           "$(readlink -- "$file")" == "$(realpath -ms --relative-to="$(dirname -- "$file")" -- "${reviewed%@*}")" &&
-           "$(realpath -m -- "$file")" == "$checkout/${reviewed%@*}" ]] || {
+           "$(readlink -- "$file")" == "$(realpath -ms --relative-to="$(dirname -- "$file")" -- "$alias_target")" &&
+           "$(realpath -m -- "$file")" == "$checkout/$alias_target" ]] || {
             echo "unverified external gitlink alias"; exit 2;
         }
         alias_seen=1
@@ -81,7 +105,11 @@ for entry in "${entries[@]}"; do
         *.yml|*.yaml) yaml+=("$path") ;;
     esac
 done
-[[ -z "$reviewed" || "$reviewed_seen" == 1 ]] || { echo "reviewed gitlink absent"; exit 2; }
+if (( ${#reviewed_oids[@]} )); then
+    for rpath in "${!reviewed_oids[@]}"; do
+        [[ "${reviewed_seen[$rpath]}" == 1 ]] || { echo "reviewed gitlink absent"; exit 2; }
+    done
+fi
 
 [[ -z "$alias_path" || "$alias_seen" == 1 ]] || { echo "reviewed gitlink alias absent"; exit 2; }
 if (( ${#workflows[@]} )); then actionlint "${workflows[@]}"; else echo 'actionlint: N/A (no workflows)'; fi

@@ -1,5 +1,29 @@
 # Reviewed nonsecret findings
 
+## Rare Venomics public BioStudies accession, 27 December 2026
+
+The [study source review](https://github.com/edithatogo/rare-venomics/blob/c83f449d9552c76c4877328ac6a8afb92273a099/research/qualification/pmc-published-original-scope-2026-12-27/source-review.json#L325)
+and [inactive scope proposal](https://github.com/edithatogo/rare-venomics/blob/c83f449d9552c76c4877328ac6a8afb92273a099/research/qualification/pmc-published-original-scope-2026-12-27/scope-adoption.pending.json#L134)
+reference the same public EMBL-EBI BioStudies submission. The field identifies
+a catalogue entry. The [earlier acquisition receipt](https://github.com/edithatogo/rare-venomics/blob/66feb3bd6c807fc71b86689975454cfbfda42cf4/research/qualification/bronze-backup-reconciliation-2026-12-19/pmc-supplement-byte-receiving.json#L83-L88)
+and [member ledger](https://github.com/edithatogo/rare-venomics/blob/66feb3bd6c807fc71b86689975454cfbfda42cf4/research/qualification/bronze-backup-reconciliation-2026-12-19/pmc-supplement-member-ledger.json#L47-L49)
+bind that identifier to the study's file URL. Reconstructing the identifier
+from the article's PMCID reproduces the matched-value digest. On 27 December
+the BioStudies study and public information endpoints confirmed the submission
+and its single supplement. The filename and byte count agreed with the receipt.
+A separate Europe PMC lookup returned one matching article. The study response
+SHA-256 was `2f61ab6936edacf9ebe21c3d20f287f2f82412e8d2186777602198806daa6842`.
+No original supplement or personal data is required for the replay.
+
+The [native test](../tests/test_secrets_rare_venomics_biostudies_review.py)
+pins both original blobs and the prior 368 decisions. On the original range
+the base blocks both findings. Each single review still blocks the other.
+Both reviews together leave two detections and zero blocking findings there.
+The temporary merge produces four detections with two still blocking.
+Staging the two original files also blocks both findings. No merge-copy
+binding, rule change or change to the 256 KiB bound is included. The
+257,056-byte registry grants no scientific, publication or data-use approval.
+
 ## Public dependency and receipt metadata, 26 December 2026
 
 The [additional scheduled replays](public-replay-20261226.md#additional-scheduled-failures)

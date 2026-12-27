@@ -281,6 +281,29 @@ class RenovateTemplatesCoverageTests(unittest.TestCase):
         self.assertIn("katex >= 0.18.2", katex_notes)
         self.assertIn("PR #508", katex_notes)
 
+    def test_maven_host_rule_and_openrewrite_isolation(self) -> None:
+        host_rules = self.config.get("hostRules", [])
+        maven_rules = [
+            rule
+            for rule in host_rules
+            if isinstance(rule, dict) and rule.get("matchHost") == "repo.maven.apache.org"
+        ]
+        self.assertEqual(len(maven_rules), 1)
+        self.assertEqual(maven_rules[0].get("concurrentRequestLimit"), 1)
+        self.assertEqual(maven_rules[0].get("maxRequestsPerSecond"), 1)
+
+        rules = self.config.get("packageRules", [])
+        openrewrite_rules = [
+            rule
+            for rule in rules
+            if rule.get("matchManagers") == ["gradle"]
+            and rule.get("matchFileNames") == ["tooling/openrewrite/**"]
+        ]
+        self.assertEqual(len(openrewrite_rules), 1)
+        self.assertEqual(openrewrite_rules[0].get("groupName"), "tooling-openrewrite")
+        self.assertIs(openrewrite_rules[0].get("automerge"), False)
+        self.assertIs(openrewrite_rules[0].get("platformAutomerge"), False)
+
 
 if __name__ == "__main__":
     unittest.main()

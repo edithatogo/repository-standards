@@ -5,7 +5,7 @@ import unittest
 from hashlib import sha256
 from importlib.util import find_spec
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import huggingface_registry as bridge
 
@@ -110,6 +110,7 @@ class DeliveryTests(unittest.TestCase):
 class SDKTests(unittest.TestCase):
     def setUp(self):
         self.api = Mock()
+        self.plan = self.enterContext(patch.object(bridge, "check_upload_plan"))
         self.api.get_repo_discussions.return_value = []
         self.api.repo_info.return_value = SimpleNamespace(
             sha=bridge.PARENT, private=False, gated=False
@@ -123,6 +124,12 @@ class SDKTests(unittest.TestCase):
 
     def test_propose_pins_parent_only_creates_pr_and_checks_bytes(self):
         self.assertIn("discussions/42", bridge.propose(self.api, self.files))
+        self.api.get_repo_discussions.assert_called_once_with(
+            **bridge.REPO, discussion_type="pull_request", token=False
+        )
+        self.api.repo_info.assert_called_once_with(
+            **bridge.REPO, revision="main", token=False
+        )
         args = self.api.create_commit.call_args.kwargs
         self.assertTrue(args["create_pr"])
         self.assertEqual(
@@ -173,12 +180,12 @@ class SDKTests(unittest.TestCase):
 
     def test_check_does_not_request_permission(self):
         self.simulate("check")
-        self.api.auth_check.assert_not_called()
+        self.plan.assert_not_called()
         self.api.create_commit.assert_not_called()
 
     def test_verify_checks_write_permission_without_uploading(self):
         self.simulate("verify")
-        self.api.auth_check.assert_called_once_with(**bridge.REPO, write=True)
+        self.plan.assert_called_once_with()
         self.api.create_commit.assert_not_called()
 
     def test_untrusted_workflow_never_publishes(self):
@@ -190,19 +197,102 @@ class SDKTests(unittest.TestCase):
             request=Request("POST", "https://huggingface.co/oauth/token"),
             json={"error": "invalid_grant"},
         )
-        self.api.auth_check.side_effect = HfHubHTTPError("rejected", response=response)
+        self.plan.side_effect = HfHubHTTPError("rejected", response=response)
         self.assertIn("No Hub submission", self.simulate("auto"))
         for mode in ("verify", "propose"):
-            with self.assertRaises(HfHubHTTPError):
+            with self.assertRaisesRegex(bridge.Hold, "HTTP 400"):
                 self.simulate(mode)
         self.api.create_commit.assert_not_called()
 
     def test_received_is_a_noop(self):
         self.assertIn("already present", self.simulate("auto", received=True))
-        self.api.auth_check.assert_not_called()
+        self.plan.assert_not_called()
         self.api.create_commit.assert_not_called()
 
     def test_accepted_permission_submits_only_the_reviewed_files(self):
         self.assertIn("discussions/42", self.simulate("auto"))
-        self.api.auth_check.assert_called_once_with(**bridge.REPO, write=True)
+        self.plan.assert_called_once_with()
         self.api.create_commit.assert_called_once()
+
+    def test_denied_plan_never_reaches_commit(self):
+        self.plan.side_effect = bridge.Hold("Permission denied")
+        for mode in ("auto", "verify", "propose"):
+            with self.assertRaises(bridge.Hold):
+                self.simulate(mode)
+        self.api.create_commit.assert_not_called()
+
+
+@unittest.skipUnless(
+    find_spec("huggingface_hub"), "Run with the pinned Hub environment"
+)
+class DeliveryPreflightTests(unittest.TestCase):
+    def setUp(self):
+        from httpx2 import Request, Response
+
+        self.endpoint = "https://huggingface.co/api/datasets/edithatogo/dataset-estate-registry/preupload/main"
+        self.request = Request("POST", self.endpoint)
+        self.response = Response
+        self.headers = self.enterContext(
+            patch("huggingface_hub.utils.build_hf_headers", return_value={})
+        )
+        self.http = self.enterContext(
+            patch("huggingface_hub.utils.get_session")
+        ).return_value
+        self.file = {
+            "path": "validate_registry.py",
+            "uploadMode": "regular",
+            "shouldIgnore": False,
+        }
+
+    def responses(self, status, files=None, anonymous=401):
+        self.http.post.side_effect = [
+            self.response(anonymous, request=self.request, json={}),
+            self.response(status, request=self.request, json={"files": files}),
+        ]
+
+    def test_metadata_only_plan_targets_exact_dataset(self):
+        self.responses(200, [self.file])
+        bridge.check_upload_plan()
+        self.assertEqual(
+            self.headers.call_args_list, [call(token=False), call(token=True)]
+        )
+        expected = call(
+            self.endpoint,
+            headers={},
+            json={
+                "files": [{"path": "validate_registry.py", "sample": "", "size": 2180}]
+            },
+            follow_redirects=False,
+            timeout=20,
+        )
+        self.assertEqual(self.http.post.call_args_list, [expected, expected])
+
+    def test_missing_negative_control_stops_before_oidc(self):
+        self.responses(200, [self.file], anonymous=200)
+        with self.assertRaises(bridge.Hold):
+            bridge.check_upload_plan()
+        self.headers.assert_called_once_with(token=False)
+
+    def test_unauthorised_and_redirect_do_not_prove_access(self):
+        from huggingface_hub.errors import HfHubHTTPError
+
+        for status in (301, 401, 403, 404, 503):
+            self.responses(status)
+            with (
+                self.subTest(status=status),
+                self.assertRaises((bridge.Hold, HfHubHTTPError)),
+            ):
+                bridge.check_upload_plan()
+
+    def test_unexpected_or_ignored_file_does_not_prove_access(self):
+        for files in (
+            [],
+            [{}],
+            [self.file, self.file],
+            [dict(self.file, shouldIgnore=True)],
+            [dict(self.file, path="other")],
+            [dict(self.file, uploadMode="lfs")],
+        ):
+            self.responses(200, files)
+            with self.assertRaises(bridge.Hold):
+                bridge.check_upload_plan()

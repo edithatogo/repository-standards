@@ -6,17 +6,17 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: Merge one explicitly selected eligible owner PR
+        description: Apply bounded auto-merge/squash-merge on eligible public PRs (or one pinned PR if repository, pull_request, and expected_head are supplied)
         default: false
         type: boolean
       repository:
-        description: Public owner/repository (required for apply)
+        description: Public owner/repository (required for pinned single-PR apply)
         type: string
       pull_request:
-        description: PR number in that repository (required for apply)
+        description: PR number in that repository (required for pinned single-PR apply)
         type: string
       expected_head:
-        description: Exact lowercase PR head SHA (required for apply)
+        description: Exact lowercase PR head SHA (required for pinned single-PR apply)
         type: string
       repo_limit:
         description: Maximum repositories to inspect (0 = all)
@@ -36,13 +36,15 @@ jobs:
       github.repository_id == '1318044577' &&
       github.event.repository.private == false &&
       github.ref == 'refs/heads/main' &&
-      (inputs.apply != true || github.run_attempt == 1)
+      (github.run_attempt == 1 ||
+       (github.event_name == 'workflow_dispatch' && inputs.apply != true) ||
+       (github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE != 'apply'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       actions: read
-      contents: read
-      pull-requests: read
+      contents: write
+      pull-requests: write
       checks: read
       statuses: read
     steps:
@@ -56,16 +58,16 @@ jobs:
         with:
           python-version: '3.15.2'
 
-      - name: Inspect public PRs
+      - name: Inspect and apply public PR auto-merge
         id: sweep
         env:
-          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true && secrets.GH_PAT || '' }}
+          GH_TOKEN: ${{ ((github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply') || (github.event_name == 'workflow_dispatch' && inputs.apply == true)) && secrets.GH_PAT || '' }}
           READ_TOKEN: ${{ github.token }}
-          APPLY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true }}
+          APPLY_MODE: ${{ (github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply') || (github.event_name == 'workflow_dispatch' && inputs.apply == true) }}
+          MAX_ACTIONS_PER_RUN: '10'
           SWEEP_REPORT: ${{ runner.temp }}/public-pr-sweep.json
         run: |
-          if [[ "$APPLY_MODE" == false ]]; then export GH_TOKEN="$READ_TOKEN"; fi
-          unset READ_TOKEN
+          if [[ "$APPLY_MODE" == false ]]; then export GH_TOKEN="$READ_TOKEN"; unset READ_TOKEN; fi
           python3 scripts/estate_pr_automerge.py
 
       - name: Save public coverage and resume hint

@@ -67,3 +67,7 @@ Use the README's hash-verified tooling on the verified local Python 3.15.2
 interpreter. Capability skips are explicit missing scanner evidence. No evidence
 schema or executable-policy change is part of this leaf, so schema acceptance is
 not claimed from these documentation edits.
+
+## Current-base reconciliation — 26 December 2026
+
+Reconciled against live public audit (`2026-12-26T10:57:03.085282+00:00`): **19** accessible public targets have merged PRs (`foi-process#144` closed unmerged, superseded by merged `#170`, plus 18 merged PRs). **1** inaccessible/non-public target is omitted per privacy rules. Recent non-success default-branch workflow runs were observed on `kairos` (`nightly` failure `51931250094`), `careops-sim` (`ci` failure `51850885110`, `Privacy protection` failure `51850885055`), `dapane` (`Privacy and secrets` failure `51924045343`, `Merge conflict reconciliation` cancelled `51787825714`), `paignia` (Dependabot workflow failure `51917249447`), `standards_check` (`Privacy and secrets` failure `51930837576`), and cancelled reconciliation/mutation runs on `mailweft`, `CiteLattice`, `tobac`, `UOGTO`, and `sourceright`; see [ledger.md](ledger.md#2026-12-26-reconciliation) for exact run IDs and SHAs. Track remains `in_progress` with `implementation_complete: false` and `estate_rollout_verified: false`.

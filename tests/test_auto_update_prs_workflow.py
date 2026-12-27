@@ -92,6 +92,15 @@ def inspections(calls):
 def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
     """In-process equivalent of GH_STUB for fast POSIX FIFO dispatch."""
     calls.append(list(args))
+    if expected_tokens := scenario.get('expected_tokens'):
+        is_mutation = (
+            args[:2] in (['pr', 'comment'], ['pr', 'update-branch'])
+            or (args[:1] == ['api'] and any(a.endswith('/update-branch') for a in args[1:]))
+        )
+        expected_tok = expected_tokens['write'] if is_mutation else expected_tokens['read']
+        assert gh_token == expected_tok, (
+            f'wrong token for {args[:3]}: got {gh_token!r}, want {expected_tok!r}'
+        )
     try:
         if args[:2] == ['api', 'graphql']:
             url = inspection_url(args)
@@ -132,7 +141,12 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                 if scenario['prs'][url].get('head_at_update', scenario['prs'][url]['data']['headRefOid']) != scenario['prs'][url]['data']['headRefOid']:
                     print('HTTP 422: PRIVATE-DETAIL-SENTINEL stale head', file=err)
                     return 1
+                if scenario['prs'][url].get('mutation_rate_limited'):
+                    print('HTTP 429: PRIVATE-DETAIL-SENTINEL rate limit', file=err)
+                    return 1
                 if scenario['prs'][url].get('mutation_error'):
+                    if scenario['prs'][url].get('mutation_error_502'):
+                        print('HTTP 502: PRIVATE-DETAIL-SENTINEL bad gateway', file=err)
                     return 1
             elif '/compare/' in parsed.path:
                 print(scenario.get('compare_status', 'ahead'), file=out)
@@ -147,6 +161,13 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                 assert query.get('type') == ['owner'], args
                 assert all(key in args[args.index('--jq')+1] for key in ('id','private','visibility','fork','archived','disabled','has_pull_requests'))
                 assert query.get('per_page') == ['100'], args
+                if scenario.get('discovery_transient_failures', 0) > 0:
+                    scenario['discovery_transient_failures'] -= 1
+                    print('HTTP 502: PRIVATE-DETAIL-SENTINEL bad gateway', file=err)
+                    return 1
+                if scenario.get('rate_limit_discovery'):
+                    print('HTTP 429: PRIVATE-DETAIL-SENTINEL rate limit', file=err)
+                    return 1
                 pages = scenario['repo_pages']
                 if '--paginate' not in args:
                     pages = pages[:1]
@@ -180,6 +201,9 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
             assert args[args.index('--json') + 1] == 'headRefOid'
             print(scenario['prs'][args[2]].get('verified_head', 'c' * 40), file=out)
         elif args[:2] in (['pr', 'comment'], ['pr', 'update-branch']):
+            if scenario['prs'][args[2]].get('mutation_rate_limited'):
+                print('HTTP 429: PRIVATE-DETAIL-SENTINEL rate limit', file=err)
+                return 1
             print('PRIVATE-DETAIL-SENTINEL ' + args[2], file=out)
             print('PRIVATE-DETAIL-SENTINEL branch-name', file=err)
             if scenario['prs'][args[2]].get('mutation_error'):
@@ -679,7 +703,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
 
     def test_scheduled_and_explicit_home_reads_need_no_estate_secret(self):
         job = self.workflow['jobs']['update-prs']
-        self.assertEqual(job['permissions'], {'contents': 'read', 'pull-requests': 'read',
+        self.assertEqual(job['permissions'], {'contents': 'write', 'pull-requests': 'write',
                                              'checks': 'read', 'statuses': 'read'})
         self.assertEqual(self.step['env']['PR_READ_TOKEN'], '${{ github.token }}')
         rows = [(HOME_REPO, {'author': {'login': login}}, {})
@@ -888,6 +912,94 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         result, _, mutations, _ = self.run_workflow(scenario, rotation=1)
         self.assert_success(result)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[1]], ['pr', 'update-branch', urls[0]]])
+
+    def test_transient_discovery_retry_rate_limit_and_no_mutation_retry(self):
+        if not (hasattr(os, 'mkfifo') and shutil.which('sh')):
+            self.skipTest('FIFO harness required for stateful retry counts')
+        scenario, urls = scenario_for([(REPO, {}, {})])
+        scenario['discovery_transient_failures'] = 1
+        result, calls, mutations, _ = self.run_workflow(scenario)
+        self.assert_success(result)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        discovery_calls = [c for c in calls if any(f'users/{OWNER}/repos' in a for a in c)]
+        self.assertEqual(len(discovery_calls), 2)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
+
+        rl_scenario, _ = scenario_for([(REPO, {}, {})])
+        rl_scenario['rate_limit_discovery'] = True
+        result, calls, mutations, _ = self.run_workflow(rl_scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(mutations, [])
+        self.assertIn('rate limit', result.stdout.lower())
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
+
+        mut_scenario, urls = scenario_for([(REPO, {}, {'mutation_error': True, 'mutation_error_502': True})])
+        result, _, mutations, _ = self.run_workflow(mut_scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        self.assertIn('reason=http_5xx', result.stdout)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
+
+    def test_estate_apply_uses_read_token_for_reads_and_pat_only_for_mutations(self):
+        rows = [
+            (REPO, {'author': {'login': 'edithatogo'}}, {}),
+            (REPO, {'author': {'login': 'renovate[bot]'}}, {}),
+            (REPO, {'author': {'login': 'dependabot[bot]'}}, {}),
+        ]
+        scenario, urls = scenario_for(rows)
+        scenario['expected_tokens'] = {
+            'read': 'fixture-read-token',
+            'write': 'fixture-write-pat',
+        }
+        result, calls, mutations, _ = self.run_workflow(
+            scenario,
+            token='fixture-write-pat',
+            read_token='fixture-read-token',
+            mode='apply',
+            event='schedule',
+        )
+        self.assert_success(result)
+        self.assertEqual(len(mutations), 3)
+        self.assertTrue(any('rate_limit' in c for c in calls))
+        self.assertTrue(any(f'users/{OWNER}/repos' in a for c in calls for a in c))
+        self.assertTrue(any(c[:2] == ['api', 'graphql'] for c in calls))
+        self.assertTrue(any(c[:2] == ['pr', 'view'] for c in calls))
+        self.assertTrue(any('/compare/' in a for c in calls for a in c))
+        self.assertNotIn('fixture-read-token', result.stdout + result.stderr)
+        self.assertNotIn('fixture-write-pat', result.stdout + result.stderr)
+        self.assertEqual(
+            mutations,
+            [
+                ['pr', 'update-branch', urls[0]],
+                ['pr', 'update-branch', urls[1], '--rebase'],
+                ['pr', 'comment', urls[2], '--body', '@dependabot rebase'],
+            ],
+        )
+
+    def test_mutation_rate_limit_stops_without_touching_next_pr(self):
+        rows = [
+            (REPO, {'author': {'login': 'renovate[bot]'}}, {'mutation_rate_limited': True}),
+            (REPO, {'author': {'login': 'renovate[bot]'}}, {}),
+        ]
+        scenario, urls = scenario_for(rows)
+        scenario['expected_tokens'] = {
+            'read': 'fixture-read-token',
+            'write': 'fixture-write-pat',
+        }
+        result, _, mutations, _ = self.run_workflow(
+            scenario,
+            token='fixture-write-pat',
+            read_token='fixture-read-token',
+            mode='apply',
+            event='schedule',
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0], '--rebase']])
+        self.assertIn('rate limit', result.stdout.lower())
+        self.assertNotIn('fixture-write-pat', result.stdout + result.stderr)
+        self.assertNotIn('fixture-read-token', result.stdout + result.stderr)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
 
 
 if __name__ == '__main__':

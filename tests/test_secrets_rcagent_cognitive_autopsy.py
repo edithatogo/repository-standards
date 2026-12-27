@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import secrets_scan as scanner
-from test_secrets_scan import GITLEAKS_BINARY
+from test_secrets_scan import EXPECTED_REVIEW_REGISTRY_BYTES, GITLEAKS_BINARY
 
 BASE = "3d4e767256101b50d6fdb77b373371a8b70bcce9"
 COMMITS = (
@@ -49,7 +49,7 @@ class RcagentPathRegistryTests(unittest.TestCase):
 
     def test_registry_budget_accepts_limit_and_rejects_one_more_byte(self):
         raw = scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes()
-        limit = 272 * 1024
+        limit = EXPECTED_REVIEW_REGISTRY_BYTES
         self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, limit)
         self.assertLessEqual(len(raw), limit)
         expected = scanner.load_reviewed_findings()

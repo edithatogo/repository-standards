@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import patch
 
 import secrets_scan as scanner
-from test_secrets_scan import GITLEAKS_BINARY, RepositoryCase
+from test_secrets_scan import EXPECTED_REVIEW_REGISTRY_BYTES, GITLEAKS_BINARY, RepositoryCase
 
 
 CONSUMER_REVISION = "dc04b89d04131cb5461fa61f07f8e0717e49b262"
@@ -71,7 +71,7 @@ class AlignReviewRegistryTests(unittest.TestCase):
         self.assertGreaterEqual(len(entries), 306)
         self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size,
                              scanner.MAX_REVIEW_REGISTRY_BYTES)
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 272 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, EXPECTED_REVIEW_REGISTRY_BYTES)
 
 
 class AlignCanaryOutputTests(unittest.TestCase):

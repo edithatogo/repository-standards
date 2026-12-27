@@ -182,13 +182,17 @@ class PublicSweep(unittest.TestCase):
             self.assertFalse(self.queries)
             self.assertNotIn("confidential", self.output + json.dumps(self.report))
 
-    def test_private_and_bulk_apply_inputs_are_refused(self):
+    def test_private_and_invalid_apply_inputs_are_refused(self):
         for options in [
             {"INCLUDE_PRIVATE": "true"},
-            {"APPLY_MODE": "true"},
+            {"GITHUB_EVENT_NAME": "push", "APPLY_MODE": "true"},
+            {"APPLY_MODE": "true", "PR_TARGET": TARGET},
             self.target() | {"PR_NUMBER": ""},
             self.target() | {"EXPECTED_HEAD": ""},
             self.target() | {"PR_TARGET": "other/consumer"},
+            {"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "0"},
+            {"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "51"},
+            {"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "ten"},
             {"GH_TOKEN": ""},
         ]:
             with self.subTest(options=set(options)):
@@ -210,6 +214,7 @@ class PublicSweep(unittest.TestCase):
         self.assertEqual(self.run_sweep([data]), 0)
         self.assertEqual(self.report["duplicate_groups"], 1)
         self.assertEqual(self.report["merged"], 0)
+        self.assertEqual(self.report["enabled_auto_merge"], 0)
         self.assertTrue(all(call.args[0] == "GET" for call in self.reads))
         self.assertFalse(self.mutations)
         self.assertEqual(self.report["prs_checked"], 4)
@@ -260,21 +265,133 @@ class PublicSweep(unittest.TestCase):
             pr(baseRefOid="d" * 40),
             pr(headRefOid="d" * 40),
             pr(mergeStateStatus="BEHIND"),
-            pr(mergeStateStatus="BLOCKED"),
-            pr(author={"login": "renovate", "__typename": "Bot"}),
+            pr(
+                mergeStateStatus="BLOCKED",
+                commits={"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {"state": "FAILURE"}}}]},
+            ),
+            pr(
+                mergeStateStatus="BLOCKED",
+                commits={"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {"state": "ERROR"}}}]},
+            ),
+            pr(author={"login": "renovate", "__typename": "User"}),
+            pr(author={"login": "unknown-bot", "__typename": "Bot"}),
             pr(reviewDecision="CHANGES_REQUESTED"),
-            pr(labels=connection([])),
-            pr(labels=connection([{"name": "automerge"}, {"name": "agent:hold"}])),
+            pr(labels=connection([{"name": "agent:hold"}])),
+            pr(labels=connection([{"name": "hold"}])),
+            pr(labels=connection([{"name": "do-not-merge"}])),
+            pr(labels=connection([{"name": "blocked"}])),
             pr(reviewThreads=connection([{"isResolved": False}])),
             pr(commits={"nodes": []}),
-            pr(labels=connection([{"name": "automerge"}], True)),
+            pr(labels=connection([], True)),
             pr(autoMergeRequest={"enabledAt": "now"}),
         ]
         for row in scenarios:
             with self.subTest(fields=list(row)):
                 self.assertNotEqual(self.run_sweep([page(row)], env=self.target()), 0)
                 self.assertEqual(self.report["merged"], 0)
+                self.assertEqual(self.report["enabled_auto_merge"], 0)
                 self.assertFalse(self.mutations)
+
+    def test_scheduled_apply_handles_clean_merge_pending_automerge_duplicates_and_cap(self):
+        clean_owner = pr(1, labels=connection([]), mergeStateStatus="CLEAN")
+        pending_renovate = pr(
+            2,
+            author={"login": "renovate", "__typename": "Bot"},
+            labels=connection([]),
+            mergeStateStatus="BLOCKED",
+            commits={"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {"state": "PENDING"}}}]},
+        )
+        failing_renovate = pr(
+            3,
+            author={"login": "renovate", "__typename": "Bot"},
+            labels=connection([]),
+            mergeStateStatus="BLOCKED",
+            commits={"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {"state": "FAILURE"}}}]},
+        )
+        dup_a = pr(
+            4,
+            author={"login": "renovate", "__typename": "Bot"},
+            title="chore(deps): update dependency pytest to v9.1.3",
+            labels=connection([]),
+            mergeStateStatus="CLEAN",
+        )
+        dup_b = pr(
+            5,
+            author={"login": "dependabot", "__typename": "Bot"},
+            title="Bump pytest from 9.1.2 to 9.1.3",
+            labels=connection([]),
+            mergeStateStatus="CLEAN",
+        )
+        enabled_reply = {
+            "enablePullRequestAutoMerge": {
+                "pullRequest": {
+                    "id": "PR_test_2",
+                    "number": 2,
+                    "autoMergeRequest": {"enabledAt": "2026-12-26T00:00:00Z", "mergeMethod": "SQUASH"},
+                }
+            }
+        }
+        code = self.run_sweep(
+            [
+                page(clean_owner, pending_renovate, failing_renovate, dup_a, dup_b),
+                check(clean_owner),
+                confirmed(),
+                check(pending_renovate, result="IN_PROGRESS"),
+                enabled_reply,
+            ],
+            env={"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "5"},
+        )
+        self.assertEqual(code, 0, self.output)
+        self.assertTrue(self.report["complete"])
+        self.assertEqual(self.report["duplicate_groups"], 1)
+        self.assertEqual(self.report["merged"], 1)
+        self.assertEqual(self.report["enabled_auto_merge"], 1)
+        self.assertFalse(self.report["action_cap_reached"])
+        self.assertEqual(len(self.mutations), 2)
+        self.assertEqual(self.mutations[0].args[0], guard.MERGE_CLEAN_PR_MUTATION)
+        self.assertEqual(self.mutations[0].args[1], {"pullRequestId": "PR_test_1", "expectedHeadOid": HEAD})
+        self.assertEqual(self.mutations[0].kwargs["max_retries"], 0)
+        self.assertEqual(self.mutations[1].args[0], guard.ENABLE_AUTOMERGE_MUTATION)
+        self.assertEqual(self.mutations[1].args[1], {"pullRequestId": "PR_test_2", "expectedHeadOid": HEAD})
+        self.assertEqual(self.mutations[1].kwargs["max_retries"], 0)
+
+        # Verify MAX_ACTIONS_PER_RUN stops before a second mutation and keeps repo as resume cursor.
+        rows = [repo(), repo("second", 22)]
+        capped = self.run_sweep(
+            [
+                page(clean_owner, pending_renovate, row=rows[0]),
+                check(clean_owner),
+                confirmed(),
+                check(pending_renovate, result="IN_PROGRESS"),
+            ],
+            rows=rows,
+            env={"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "1"},
+        )
+        self.assertEqual(capped, 0, self.output)
+        self.assertEqual(self.report["merged"], 1)
+        self.assertEqual(self.report["enabled_auto_merge"], 0)
+        self.assertEqual(len(self.report["eligible"]), 1)
+        self.assertTrue(self.report["action_cap_reached"])
+        self.assertEqual(self.report["next_id"], 21)
+        self.assertFalse(self.report["estate_complete"])
+        self.assertEqual(len(self.mutations), 1)
+
+        # Ambiguous mutation failure must stop the sweep before visiting the next repository.
+        ambig = self.run_sweep(
+            [
+                page(clean_owner, row=rows[0]),
+                check(clean_owner),
+                GitHubAPIError("uncertain", status=502),
+                page(row=rows[1]),
+            ],
+            rows=rows,
+            env={"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "5"},
+        )
+        self.assertEqual(ambig, 1)
+        self.assertEqual(self.report["error"], "mutation_outcome_unknown")
+        self.assertEqual(self.report["next_id"], 21)
+        self.assertEqual(self.report["visited"], 0)
+        self.assertEqual(len(self.mutations), 1)
 
     def test_fresh_required_native_success_is_mandatory(self):
         missing = check()
@@ -373,23 +490,27 @@ class PublicSweep(unittest.TestCase):
             )
             self.assertEqual(len(self.mutations), 1)
 
-    def test_workflow_read_only_schedule_bound_apply_and_reporting(self):
+    def test_workflow_scheduled_public_apply_bound_and_reporting(self):
         source = (SOURCE / ".github/workflows" / estate.WORKFLOW).read_text()
         for marker in (
-            "ESTATE_PR_AUTOMERGE_MODE",
             "include_private",
             "rollout_callers",
-            ": write",
             "inputs.repository",
         ):
             self.assertNotIn(marker, source)
         for marker in (
+            "actions: read",
+            "contents: write",
+            "pull-requests: write",
+            "checks: read",
+            "statuses: read",
             "github.repository_id == '1318044577'",
             "github.event.repository.private == false",
             "github.ref == 'refs/heads/main'",
             "github.run_attempt == 1",
-            "github.event_name == 'workflow_dispatch' && inputs.apply == true && secrets.GH_PAT || ''",
-            "APPLY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true }}",
+            "vars.ESTATE_PR_AUTOMERGE_MODE == 'apply'",
+            "MAX_ACTIONS_PER_RUN: '10'",
+            "secrets.GH_PAT || ''",
             'export GH_TOKEN="$READ_TOKEN"',
             "always() && steps.sweep.outputs.next_id",
             "public-pr-sweep-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.sweep.outputs.next_id }}",
@@ -424,3 +545,209 @@ class PublicSweep(unittest.TestCase):
                 self.assertEqual(self.report["error"], "time_budget")
                 self.assertFalse(self.mutations)
                 self.assertEqual(self.report["next_id"], 21)
+
+    def test_apply_uses_read_token_for_reads_and_gh_token_only_for_mutations(self):
+        def make_clients(read_replies, write_replies=()):
+            read_client = Mock()
+            write_client = Mock()
+            inventory = [repo()]
+            read_client.request_json.side_effect = [
+                (inventory, {}),
+                {"login": "edithatogo", "id": estate.OWNER_ID, "public_repos": len(inventory)},
+            ]
+            read_client.graphql.side_effect = read_replies
+            write_client.graphql.side_effect = list(write_replies)
+
+            def factory(token, **_kwargs):
+                if token == "fixture-read":
+                    return read_client
+                if token == "fixture-write":
+                    return write_client
+                raise AssertionError(f"unexpected token {token!r}")
+
+            return read_client, write_client, factory
+
+        # 1. Zero eligible PRs: write_client is never called at all
+        read_client, write_client, factory = make_clients([page()])
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "summary.json"
+            with (
+                patch.dict(
+                    os.environ,
+                    {
+                        "GH_TOKEN": "fixture-write",
+                        "READ_TOKEN": "fixture-read",
+                        "PR_OWNER": "edithatogo",
+                        "GITHUB_EVENT_NAME": "schedule",
+                        "APPLY_MODE": "true",
+                        "SWEEP_REPORT": str(out),
+                    },
+                    clear=True,
+                ),
+                patch.object(estate, "GitHubAPIClient", side_effect=factory),
+                patch.object(estate, "restore_cursor", return_value=0),
+                redirect_stdout(io.StringIO()),
+            ):
+                rc = estate.main()
+            report = json.loads(out.read_text())
+        self.assertEqual(rc, 0)
+        self.assertTrue(report["complete"])
+        self.assertEqual(read_client.request_json.call_count, 2)
+        self.assertEqual(read_client.graphql.call_count, 1)
+        write_client.request_json.assert_not_called()
+        write_client.graphql.assert_not_called()
+
+        # 2. Eligible CLEAN PR: read_client performs inventory+PUBLIC_PRS+REFRESH,
+        # write_client performs only MERGE_CLEAN_PR_MUTATION with max_retries=0
+        read_client, write_client, factory = make_clients([page(pr()), check()], [confirmed()])
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "summary.json"
+            with (
+                patch.dict(
+                    os.environ,
+                    {
+                        "GH_TOKEN": "fixture-write",
+                        "READ_TOKEN": "fixture-read",
+                        "PR_OWNER": "edithatogo",
+                        "GITHUB_EVENT_NAME": "schedule",
+                        "APPLY_MODE": "true",
+                        "SWEEP_REPORT": str(out),
+                    },
+                    clear=True,
+                ),
+                patch.object(estate, "GitHubAPIClient", side_effect=factory),
+                patch.object(estate, "restore_cursor", return_value=0),
+                redirect_stdout(io.StringIO()),
+            ):
+                rc = estate.main()
+            report = json.loads(out.read_text())
+        self.assertEqual(rc, 0)
+        self.assertEqual(report["merged"], 1)
+        self.assertEqual(read_client.request_json.call_count, 2)
+        self.assertEqual(read_client.graphql.call_count, 2)
+        write_client.request_json.assert_not_called()
+        self.assertEqual(write_client.graphql.call_count, 1)
+        mut_call = write_client.graphql.call_args
+        self.assertEqual(mut_call.args[0], guard.MERGE_CLEAN_PR_MUTATION)
+        self.assertEqual(mut_call.kwargs["max_retries"], 0)
+
+        # 3. Missing GH_TOKEN still fails closed even when READ_TOKEN is present
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "summary.json"
+            with (
+                patch.dict(
+                    os.environ,
+                    {
+                        "GH_TOKEN": "",
+                        "READ_TOKEN": "fixture-read",
+                        "PR_OWNER": "edithatogo",
+                        "GITHUB_EVENT_NAME": "schedule",
+                        "APPLY_MODE": "true",
+                        "SWEEP_REPORT": str(out),
+                    },
+                    clear=True,
+                ),
+                patch.object(estate, "GitHubAPIClient", side_effect=factory),
+                redirect_stdout(io.StringIO()),
+            ):
+                rc = estate.main()
+            report = json.loads(out.read_text())
+        self.assertEqual(rc, 1)
+        self.assertEqual(report["error"], "missing_token")
+
+    def test_blocked_automerge_and_write_api_failures_and_shared_deadline(self):
+        def make_clients(rows, read_replies, write_effect):
+            read_client = Mock()
+            write_client = Mock()
+            read_client.request_json.side_effect = [
+                (rows, {}),
+                {"login": "edithatogo", "id": estate.OWNER_ID, "public_repos": len(rows)},
+            ]
+            read_client.graphql.side_effect = read_replies
+            write_client.graphql.side_effect = write_effect
+
+            def factory(token, **_kwargs):
+                if token == "fixture-read":
+                    return read_client
+                if token == "fixture-write":
+                    return write_client
+                raise AssertionError(f"unexpected token {token!r}")
+
+            return read_client, write_client, factory
+
+        def run_main(factory):
+            with tempfile.TemporaryDirectory() as d:
+                out = Path(d) / "summary.json"
+                with (
+                    patch.dict(
+                        os.environ,
+                        {
+                            "GH_TOKEN": "fixture-write",
+                            "READ_TOKEN": "fixture-read",
+                            "PR_OWNER": "edithatogo",
+                            "GITHUB_EVENT_NAME": "schedule",
+                            "APPLY_MODE": "true",
+                            "SWEEP_REPORT": str(out),
+                        },
+                        clear=True,
+                    ),
+                    patch.object(estate, "GitHubAPIClient", side_effect=factory),
+                    patch.object(estate, "restore_cursor", return_value=0),
+                    redirect_stdout(io.StringIO()),
+                ):
+                    rc = estate.main()
+                return rc, json.loads(out.read_text())
+
+        # 1. BLOCKED PR with PENDING rollup routes ENABLE_AUTOMERGE_MUTATION to write_client
+        blocked_pr = pr(
+            mergeStateStatus="BLOCKED",
+            commits={"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {"state": "PENDING"}}}]},
+        )
+        enabled_reply = {
+            "enablePullRequestAutoMerge": {
+                "pullRequest": {
+                    "id": "PR_test_1",
+                    "number": 1,
+                    "autoMergeRequest": {"mergeMethod": guard.MERGE_METHOD},
+                }
+            }
+        }
+        read_c, write_c, factory = make_clients(
+            [repo()], [page(blocked_pr), check(blocked_pr)], [enabled_reply]
+        )
+        rc, report = run_main(factory)
+        self.assertEqual(rc, 0)
+        self.assertEqual(report["enabled_auto_merge"], 1)
+        self.assertEqual(report["merged"], 0)
+        self.assertEqual(read_c.graphql.call_count, 2)
+        write_c.request_json.assert_not_called()
+        self.assertEqual(write_c.graphql.call_count, 1)
+        self.assertEqual(write_c.graphql.call_args.args[0], guard.ENABLE_AUTOMERGE_MUTATION)
+        self.assertEqual(write_c.graphql.call_args.kwargs["max_retries"], 0)
+
+        # 2. write_client rate-limit error stops sweep immediately, preserves next_id, skips repo 2
+        two_repos = [repo("consumer", 21), repo("second", 22)]
+        for status, expected_err in ((403, "rate_limit"), (429, "rate_limit"), (500, "mutation_outcome_unknown")):
+            with self.subTest(status=status):
+                msg = "API rate limit exceeded" if status in (403, 429) else "Internal Server Error"
+                read_c, write_c, factory = make_clients(
+                    two_repos,
+                    [page(pr(), row=two_repos[0]), check(), page(row=two_repos[1])],
+                    [GitHubAPIError(msg, status=status)],
+                )
+                rc, report = run_main(factory)
+                self.assertEqual(rc, 1)
+                self.assertFalse(report["complete"])
+                self.assertEqual(report["error"], expected_err)
+                self.assertEqual(report["next_id"], 21)
+                self.assertEqual(read_c.graphql.call_count, 2)
+                self.assertEqual(write_c.graphql.call_count, 1)
+
+        # 3. Shared TimedAPI deadline blocks write_client mutation if expired after REFRESH
+        read_c, write_c, factory = make_clients([repo()], [page(pr()), check()], [confirmed()])
+        with patch.object(estate.time, "monotonic", side_effect=[0, 0, 0, 0, 0, 1501]):
+            rc, report = run_main(factory)
+        self.assertEqual(rc, 1)
+        self.assertEqual(report["error"], "time_budget")
+        self.assertEqual(report["next_id"], 21)
+        write_c.graphql.assert_not_called()

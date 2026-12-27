@@ -35,7 +35,7 @@ class ContinuousPublicationSchemaTests(unittest.TestCase):
         profile = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
         self.assertEqual(profile["schema_version"], 1)
         self.assertEqual(profile["profile_id"], "continuous-publication-v1")
-        self.assertEqual(profile["status"], "central_source_implemented_pending_reception")
+        self.assertEqual(profile["status"], "central_received_pending_consumer_rollout")
         self.assertFalse(profile["authority"]["write_authorized"])
         self.assertFalse(profile["authority"]["release_authorized"])
         self.assertFalse(profile["authority"]["scientific_acceptance_inferred"])

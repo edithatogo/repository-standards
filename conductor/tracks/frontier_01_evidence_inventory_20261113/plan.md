@@ -513,3 +513,20 @@ future receiving result belongs only in owner receipts and issue status, without
 another source-only follow-up. No consumer tests, workflow changes, permissions,
 thresholds or private source publication are part of this data-only update.
 Issue #3 and F01 remain in progress.
+
+## 26 December 2026 — central reconciliation note
+
+Central [`scripts/estate_registry_reconciliation.py`](../../../scripts/estate_registry_reconciliation.py)
+and [`scripts/estate_evidence_freshness.py`](../../../scripts/estate_evidence_freshness.py)
+are merged and verified on `main` (most recently updated in `#617`
+`be847c7a31467143878f53e5a84abc9181ef750c` and `#669`
+`a43af7746d8ad99a9a44a7604f59f97866f34ea2`), with `#669` receiving-main
+`estate-conformance.yml` run
+[51923209726](https://github.com/edithatogo/repository-standards/actions/runs/51923209726)
+passing all four jobs as recorded intact from `#675` above. Private full-estate
+credentials (`full_estate_scope_verified: false`), independent attestation
+enforcement (`independent_attestation_verified: false`),
+`lifecycle_lineage_native_canary_verified: false`, Renovate issue
+[#2](https://github.com/edithatogo/repository-standards/issues/2) (open), and
+Codecov issue [#3](https://github.com/edithatogo/repository-standards/issues/3)
+(open) remain open.

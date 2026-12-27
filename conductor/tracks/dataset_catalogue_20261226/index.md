@@ -7,20 +7,18 @@
 - [F01 inventory](../frontier_01_evidence_inventory_20261113/index.md)
 - [F04 verification](../frontier_04_verification_harness_20261113/index.md)
 
+[Hub PR #2](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/2)
+merged on 27 December 2026. The [accepted registry](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/blob/15be17e7d05ef184cc0b2078bfae29dbdca3f8f6/catalog.json)
+covers all 108 public listings, including three gated datasets. The
+[Atlas AC-05 audit](https://github.com/edithatogo/global-medicines-atlas/pull/1531)
+matched every ID and access label. The [hosted catalogue refresh](https://github.com/edithatogo/repository-standards/actions/runs/52065502242)
+found zero missing and zero held records. All 31 pilot tables passed.
+
 [PR #668](https://github.com/edithatogo/repository-standards/pull/668)
-delivered discovery, the registration client and the CI workflow to main.
-The [first hosted refresh](https://github.com/edithatogo/repository-standards/actions/runs/51923651483)
-verified all 31 tables. The external registry change remains open.
-The separate
-[Atlas AC-05 repair](https://github.com/edithatogo/global-medicines-atlas/pull/1530)
-owns the public registry audit. Existing data publishers retain release,
-access, provenance and licence decisions.
+delivered the catalogue. [GitHub delivery](../../../docs/dataset-catalogue.md#deliver-reviewed-registry-metadata-from-github)
+uses a dataset-scoped Trusted Publisher for upload planning and proposal
+checks. The registry owner merged this batch. Future proposals still require
+owner acceptance. Each source retains its release, access and licence decisions.
 
 [Runbook and rollback](../../../docs/dataset-catalogue.md) ·
-[Qualification and reception](qualification.md)
-
-[GitHub delivery and authorisation](../../../docs/dataset-catalogue.md#deliver-reviewed-registry-metadata-from-github)
-uses a dataset-scoped Trusted Publisher. Check the
-[workflow summary](https://github.com/edithatogo/repository-standards/actions/workflows/huggingface-registry.yml)
-for actual write permission and proposal readback. Keep upstream acceptance
-open until the registry main branch contains the reviewed files.
+[Qualification and reception](qualification.md#accepted-registry-and-catalogue-refresh)

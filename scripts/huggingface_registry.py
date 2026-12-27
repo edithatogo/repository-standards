@@ -168,8 +168,51 @@ def check_identity():
     )
 
 
+def check_upload_plan():
+    """Check the Hub's write path without storing a file or sending any file bytes.
+
+    The repository publisher is a workflow identity. Use the documented main
+    preupload operation with no create_pr option, which requires push access.
+    The separate commit below always sets create_pr=True.
+    """
+    from huggingface_hub.utils import build_hf_headers, get_session, hf_raise_for_status
+
+    path = "validate_registry.py"
+    validator = checked(
+        (ROOT / "scripts/validate_hf_registry.py").read_bytes(), OUTPUT[path]
+    )
+
+    def plan(*, authenticated):
+        return get_session().post(
+            f"{dc.HF}/api/datasets/{TARGET}/preupload/main",
+            headers=build_hf_headers(token=authenticated),
+            json={"files": [{"path": path, "size": len(validator), "sample": ""}]},
+            follow_redirects=False,
+            timeout=20,
+        )
+
+    require(
+        plan(authenticated=False).status_code in {401, 403},
+        "Could not confirm anonymous upload planning is denied",
+    )
+    response = plan(authenticated=True)
+    if response.status_code >= 400:
+        hf_raise_for_status(response)
+    require(response.status_code == 200, "Unexpected upload-plan status")
+    files = response.json().get("files")
+    require(
+        isinstance(files, list)
+        and len(files) == 1
+        and isinstance(files[0], dict)
+        and files[0].get("path") == path
+        and files[0].get("shouldIgnore") is False
+        and files[0].get("uploadMode") == "regular",
+        "No matching regular-file upload plan",
+    )
+
+
 def check_parent(api):
-    head = api.repo_info(**REPO, revision="main")
+    head = api.repo_info(**REPO, revision="main", token=False)
     require(
         head.sha == PARENT and head.private is False and head.gated is False,
         "Registry parent or access changed",
@@ -180,7 +223,9 @@ def propose(api, files):
     from huggingface_hub import CommitOperationAdd
 
     verify_files(files)
-    for pr in api.get_repo_discussions(**REPO, discussion_type="pull_request"):
+    for pr in api.get_repo_discussions(
+        **REPO, discussion_type="pull_request", token=False
+    ):
         if pr.title == TITLE:
             require(
                 pr.status in {"open", "draft"},
@@ -224,7 +269,7 @@ def run(mode):
         return "Read-only validation passed. No authorisation requested."
     api = HfApi(token=True, endpoint=dc.HF)
     try:
-        api.auth_check(**REPO, write=True)
+        check_upload_plan()
     except HfHubHTTPError as exc:
         response = exc.response
         if (
@@ -235,13 +280,21 @@ def run(mode):
             and response.json().get("error") == "invalid_grant"
         ):
             return "::warning::Trusted Publisher grant pending or mismatched. No Hub submission."
-        raise
+        status = response.status_code if response is not None else "unavailable"
+        raise Hold(f"Publisher preflight failed, HTTP {status}") from None
+    confirmation = "Anonymous request denied. Dataset-scoped OIDC upload plan verified."
     if mode == "verify":
-        return "Dataset-scoped OIDC write check passed. No Hub submission."
+        return f"{confirmation} No Hub submission."
     require(
         mode in {"propose", "auto"} and files is not None, "Invalid submission mode"
     )
-    return propose(api, files)
+    try:
+        return f"{confirmation} {propose(api, files)}"
+    except HfHubHTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else "unavailable"
+        raise Hold(
+            f"Hub proposal failed after upload planning, HTTP {status}"
+        ) from None
 
 
 if __name__ == "__main__":

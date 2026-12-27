@@ -65,6 +65,9 @@ jobs:
           args=(
             --repo "$TARGET_REPOSITORY"
             --owner "$REPOSITORY_OWNER"
+            --no-required-label
+            --allow-bot renovate
+            --allow-bot dependabot
             --output "$RUNNER_TEMP/pr-automerge-receipt.json"
           )
           if [ -n "${TARGET_PR_NUMBER:-}" ]; then
@@ -87,6 +90,7 @@ jobs:
       github.repository_id == '1318044577' &&
       github.event.repository.private == false &&
       github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 &&
       (github.event_name == 'schedule' ||
        (github.event_name == 'workflow_dispatch' && inputs.dry_run == false))
     runs-on: ubuntu-24.04
@@ -119,6 +123,9 @@ jobs:
           args=(
             --repo "$TARGET_REPOSITORY"
             --owner "$REPOSITORY_OWNER"
+            --no-required-label
+            --allow-bot renovate
+            --allow-bot dependabot
             --apply
             --output "$RUNNER_TEMP/pr-automerge-receipt.json"
           )

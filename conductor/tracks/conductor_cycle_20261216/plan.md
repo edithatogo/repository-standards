@@ -94,3 +94,7 @@ Fixture tests, source reception and operational qualification are separate
 evidence. Keep the operational tasks open until their actual executions pass.
 The [qualification record](qualification.md) preserves the local environment
 failures and actual model-startup blocker without treating them as passes.
+
+## 26 December 2026 reconciliation
+
+Central `main` advanced through `#675`–`#682` (including `#681` at `620c0aa82d3f3c872050d485047d9719d325474f`, passing `Policy gate` [51940816725](https://github.com/edithatogo/repository-standards/actions/runs/51940816725)). Phase 5 remains open: `actual_model_pilot_verified: false`, `consumer_runner_verified: false`, and `estate_rollout_verified: false`.

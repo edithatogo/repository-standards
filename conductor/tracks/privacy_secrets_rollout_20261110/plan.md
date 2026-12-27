@@ -1,5 +1,19 @@
 # Plan and evidence
 
+## Registry reconciliation after #709 and #710 — 27 December 2026
+
+The merged lists preserve all 370 history records and 278 privacy records
+on the receiving branch in their original order. The proposal appends its
+38 and one respectively, with no changes to the decisions. Tests verify
+the digests of both prefixes and both appended groups. The optional source
+replay uses the same groups.
+
+The 279,201-byte history file exceeded this proposal's initial 272 KiB
+limit by 673 bytes. The reader now caps that file at 288 KiB. Six fixture
+suites share one independent expected limit. The 11 focused checks passed,
+including acceptance at the boundary and rejection one byte above it.
+This reconciliation grants no new exceptions or consumer adoption.
+
 ## Additional public schedules — 26 December 2026
 
 The [Atlas and Dapane replay](../../../privacy/public-replay-20261226.md#additional-scheduled-failures)
@@ -582,3 +596,29 @@ after including a separate FYI fixture commit outside default-branch ancestry.
 On a larger report, the original 1,000-row prefix showed zero of 87 blocking
 matches. The same native scan now represents all 87 with identical totals,
 skip counts and 737 omitted rows. No unresolved matches were waived.
+
+## 26 December 2026 reconciliation
+
+- Central PR `#673` (`f94e23c96bc1a5804a15a0c13d718cc304c72c40`, `2026-12-26T09:17:45Z`) passed push `Policy gate` [51927117658](https://github.com/edithatogo/repository-standards/actions/runs/51927117658). Central PR `#682` (`09c2ff51241168a9000d2076a6280258304f13d9`) is preserved intact (`Privacy and secrets` push run [51940559133](https://github.com/edithatogo/repository-standards/actions/runs/51940559133) passed).
+- Merged public consumer PRs: [rare-venomics#447](https://github.com/edithatogo/rare-venomics/pull/447) (`682c55dec6a9929eed90ffb8bf2cc15cf0313836`, `2026-12-20T13:42:15Z`) and [unimelb-thesis-template-typst#42](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/42) (`0f134304e93a3d11b28d61dd8f4eeddeef990543`, `2026-12-06T12:27:14Z`).
+- Historical `2026-11-10` baseline fields (`inventory_counts` and `rollout_checkpoint`) in `metadata.json` are preserved verbatim; estate-wide consumer deployment and execution verification (`consumer_execution_verified: false`) remain open.
+
+## Rare Venomics public catalogue references, 27 December 2026
+
+- [x] Verify the [two BioStudies references](../../../privacy/reviewed-findings.md#rare-venomics-public-biostudies-accession-27-december-2026)
+  from the earlier public receipts, BioStudies metadata and the Europe PMC
+  article identity. Independent read-only R06 review confirmed both source
+  blobs, the identifier digest and its role. R06 deferred scanner identity
+  verification to the native test.
+- [x] Reproduce both native detections on the pinned original range. Preserve
+  the 368 preceding reviews. Test partial and full review, all coordinate
+  changes, a separate merge and staging. All four local checks passed on
+  Gitleaks 8.30.1. No scanner, merge registry or installer change is required.
+- [ ] Require normal shared policy and hosted qualification before producer
+  receiving. Require separate consumer pin adoption with a full native hook,
+  hosted checks and receiving on main. Preserve all earlier blocked runs.
+
+The privacy rollout integrator owns these two review records, the existing
+Rare Venomics qualification workflow, its bounded tests and documentation.
+The originating dataset proposal stays with its writer. This increment does
+not qualify the proposal or its current source for publication.
