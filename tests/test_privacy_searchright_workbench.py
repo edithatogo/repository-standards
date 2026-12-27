@@ -82,6 +82,19 @@ def report_counts(report):
     ))
 
 
+def verified_base_lookups(observed, source_bytes):
+    """Check both membership lookups against the pinned bytes before reporting blob identities."""
+    fallbacks = []
+    for identity in IDENTITIES:
+        path, line = identity[1], identity[3]
+        text = source_bytes[path].decode("utf-8-sig")
+        raw_line = text.split("\n")[line - 1].rstrip("\r").encode("utf-8")
+        fallbacks.append(("line:" + hashlib.sha256(raw_line).hexdigest(), *identity[1:]))
+    if observed != sorted([*IDENTITIES, *fallbacks]):
+        raise AssertionError("Pinned Workbench base lookup equality failed")
+    return [value for value in observed if value in IDENTITIES]
+
+
 def emit_verified_canary_receipt(observed, results) -> None:
     """Never turn assumed inventories or partial native results into success."""
     if observed != EXPECTED_OBSERVATIONS:
@@ -116,6 +129,31 @@ class MembershipObserver(set):
 
 
 class WorkbenchRegistryTests(unittest.TestCase):
+    def test_base_requires_exactly_one_matching_line_lookup_after_each_blob_miss(self):
+        raw = {}
+        lines = []
+        for identity in sorted(IDENTITIES):
+            path, line = identity[1], identity[3]
+            text = ("fixture " + str(line)).encode()
+            raw[path] = b"\xef\xbb\xbf" + b"header\r\n" * (line - 1) + text + b"\r\ntrailer"
+            lines.append(("line:" + hashlib.sha256(text).hexdigest(), *identity[1:]))
+        observed = sorted([*IDENTITIES, *lines])
+        self.assertEqual(verified_base_lookups(observed, raw), sorted(IDENTITIES))
+        changed = ("line:" + "0" * 64, *lines[0][1:])
+        for bad in (sorted(IDENTITIES), sorted([*IDENTITIES, *lines[1:]]),
+                    sorted([*observed, lines[0]]), sorted([*IDENTITIES, changed, *lines[1:]]),
+                    sorted([*lines, *sorted(IDENTITIES)[1:]])):
+            with self.assertRaises(AssertionError):
+                verified_base_lookups(bad, raw)
+
+    def test_successful_blob_matches_must_not_do_fallback_lookups(self):
+        extra = ("line:" + "a" * 64, *sorted(IDENTITIES)[0][1:])
+        unexpected = dict(EXPECTED_OBSERVATIONS, candidate=sorted([*IDENTITIES, extra]))
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), self.assertRaises(AssertionError):
+            emit_verified_canary_receipt(unexpected, EXPECTED_RESULTS)
+        self.assertEqual(output.getvalue(), "")
+
     def test_only_the_four_observed_exact_identities_are_registered(self):
         actual = {
             identity for identity in scanner.load_privacy_reviews()
@@ -251,7 +289,8 @@ class WorkbenchNativeSourceTests(fixtures.GitFixture):
         base_observed, base_report = self.scan(reviews=reviewed - IDENTITIES)
         candidate_observed, candidate_report = self.scan()
         emit_verified_canary_receipt(
-            {"base": base_observed, "candidate": candidate_observed},
+            {"base": verified_base_lookups(base_observed, self.source_bytes),
+             "candidate": candidate_observed},
             {"base": report_counts(base_report), "candidate": report_counts(candidate_report)},
         )
 

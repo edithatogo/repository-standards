@@ -1,5 +1,22 @@
 # Plan and evidence
 
+## Receiving the revised line identities in #711 — 27 December 2026
+
+The proposal keeps all 278 upstream privacy records in order, including
+the two updated by #711. The previously proposed row and the history
+registry are unchanged. The prefix test now covers the revised records.
+
+The [Workbench qualification](https://github.com/edithatogo/repository-standards/actions/runs/52182421267)
+failed its comparison of observed identities. After a blob miss the base
+now checks the corresponding line identity as well. Require all four
+fallback lookups against the independently verified source bytes before
+comparing the four blob identities. The candidate must still match all
+four blobs directly. No counts, source pins or decisions change.
+
+- [x] Verify the synthetic lookup cases, including missing, altered,
+  duplicate and unexpected lookups. Keep incomplete results on hold.
+- [ ] Confirm the native qualification on the exact proposed revision.
+
 ## Registry reconciliation after #709 and #710 — 27 December 2026
 
 The merged lists preserve all 370 history records and 278 privacy records
