@@ -21,17 +21,6 @@ to the existing Hub dataset. Keep the discovery workflow read-only. Only
 request a short-lived, dataset-scoped GitHub Actions identity. Require
 a write-access check before opening one Hub pull request. Require a pinned
 parent and reviewed output digests. Hold on drift, repeat proposals or
-missing permission. Never mirror the repository, change gates or put the full
-registry in GitHub logs or artifacts. Record installation, successful
-authorisation and upstream receipt separately.
-
-### Owner decision for PR #2
-
-Routine delivery cannot merge a Hub proposal. The owner explicitly requested
-the merge of [PR #2](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/2)
-at `860c4897de8b63260ab0913c4c0e5a884f58acb6`. The temporary manual
-command is limited to a first dispatch by the owner before 12:00 UTC on
-27 December 2026. It must verify the original parent and exact file changes,
-use the existing dataset grant and call only the Hub merge endpoint for #2.
-Remove the command after the attempt. Verify the resulting main revision
-and all public IDs independently. No other PR is authorised.
+missing permission. Never mirror the repository, merge a Hub proposal,
+change gates or put the full registry in GitHub logs or artifacts. Record
+installation, successful authorisation and upstream receipt separately.
