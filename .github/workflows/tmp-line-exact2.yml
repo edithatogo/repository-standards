@@ -1,0 +1,48 @@
+name: Temporary line-exact fix
+
+on:
+  push:
+    branches: [fix/privacy-line-exact]
+    paths: [.github/workflows/tmp-line-exact2.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          scanner = Path('scripts/privacy_scan.py')
+          src = scanner.read_text()
+          def rep(old, new):
+              global src
+              assert old in src, old
+              src = src.replace(old, new, 1)
+          rep('PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str, str]', 'PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str]')
+          rep('identity = ("" if line_digest else blob, path, entity, line, start, end, digest, profile, line_digest)', 'identity = (\n            "line:" + line_digest if line_digest else blob,\n            path,\n            entity,\n            line,\n            start,\n            end,\n            digest,\n            profile,\n        )')
+          rep('blob_oid, path, match.entity_type, line, start, end, digest, profile, ""', 'blob_oid, path, match.entity_type, line, start, end, digest, profile')
+          rep('def analyze_text(', 'def reviewed_line_digest(text: str, newlines: list[int], line: int) -> str:\n    start = newlines[line - 2] + 1 if line > 1 else 0\n    end = newlines[line - 1] if line - 1 < len(newlines) else len(text)\n    return hashlib.sha256(text[start:end].rstrip("\\r").encode("utf-8")).hexdigest()\n\n\ndef analyze_text(')
+          src, n = re.subn(r'(?m)^(\s*)line_identity = .*?$', lambda m: m.group(1) + 'line_identity = (\n' + m.group(1) + '    "line:" + reviewed_line_digest(text, newlines, line),\n' + m.group(1) + '    path,\n' + m.group(1) + '    match.entity_type,\n' + m.group(1) + '    line,\n' + m.group(1) + '    start,\n' + m.group(1) + '    end,\n' + m.group(1) + '    digest,\n' + m.group(1) + '    profile,\n' + m.group(1) + ')', src, count=1)
+          assert n == 1
+          scanner.write_text(src)
+          PY
+          python3 -m py_compile scripts/privacy_scan.py
+          python3 tests/test_privacy_line_exact.py -v
+          pip install -q ruff
+          ruff format scripts/privacy_scan.py tests/test_privacy_line_exact.py
+          ruff check scripts/privacy_scan.py tests/test_privacy_line_exact.py
+          rm .github/workflows/tmp-line-exact2.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --stat
+          git commit -m 'privacy: keep reviewed identity tuple shape for line-exact entries' -m 'Velma annotation: public repositories only; no weakening. Line-exact identity uses a line: prefix in the blob slot, preserving existing inventory baselines; line boundaries use newline offsets.'
+          git push origin HEAD:fix/privacy-line-exact
