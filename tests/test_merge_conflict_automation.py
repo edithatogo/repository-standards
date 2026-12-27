@@ -127,6 +127,9 @@ class AutomationTests(unittest.TestCase):
         alternate = 'reusable-merge-conflict-reconcile-uv.yml'
         expected = self.load(standard)
         self.assert_observer_reusable(expected)
+        # The pinned job also denies cache access for existing consumers whose
+        # older linter predates caller-side cache-mode. Never weaken the renderer.
+        expected['jobs']['reconcile']['cache-mode'] = 'none'
         steps = expected['jobs']['reconcile']['steps']
         steps[0]['run'] = steps[0]['run'].replace(standard, alternate)
         steps[2] = {'uses': './standards/.github/actions/observer-uv-runtime'}

@@ -178,7 +178,7 @@ Default-branch pushes, scheduled catch-up and manual reconciliation remain
 available. Renaming an upstream workflow requires a corresponding caller update;
 the renderer does not infer or continuously rewrite these subscriptions.
 
-The generated job disables cache access with `cache-mode: none`. When
+The generated caller disables cache access with `cache-mode: none`. When
 replacing a legacy caller, remove its direct `pull_request_target` event
 and wildcard subscription together. Confirm a successful default-branch
 run and a wakeup from a named workflow. A failed startup may produce zero
@@ -278,6 +278,15 @@ its read token. This [compatibility pin](release-supply-chain-standard.md#workfl
 is independent of general workflow upgrades. Verify the consumer's approval,
 Linux x64 archive checksum, action revision and interpreter together on any
 update. The action installs no project dependencies and uses no Actions cache.
+
+The uv variant also sets [`cache-mode: none`](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idcache-mode)
+on the execution job. Keep the explicit caller limit in newly rendered
+workflows. An existing caller pinned to actionlint 1.7.12 cannot parse
+that key at either level. For that installation, preserve the existing
+job options and update only the workflow path and the two revision pins.
+Verify the called job's denial at that exact revision. Add the caller
+limit once the native linter supports it. Do not suppress the newer
+linter's finding or replace an existing limit.
 
 Both workflows run the same metadata command and produce the same report.
 A successful manual observation does not replace a named completion and

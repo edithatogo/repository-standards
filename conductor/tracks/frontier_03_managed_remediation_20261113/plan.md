@@ -843,6 +843,10 @@ local edits. They do not establish deployment or a successful hosted run.
   runtime action passed the unchanged gate. All 42 focused tests passed
   including the complete action contract and the workflow identity checks.
   A second cold bootstrap returned the same Python build.
+- [x] Actionlint 1.7.12 rejected both positions of the caller cache key.
+  The current linter requires an explicit caller limit. Retain the limit
+  in the renderer and require the pinned uv job to deny access itself.
+  Keep the legacy caller finding visible until its native tool is updated.
 - [ ] Verify a real public caller at the reviewed producer pin, then check
   the received default, named completion and scheduled catch-up separately.
   One manual run cannot authorize a writer or confirm deployment.
