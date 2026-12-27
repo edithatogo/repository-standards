@@ -182,8 +182,9 @@ not prerequisites for the home-only dry-run:
 
 Save it in this repository under **Settings → Secrets and variables → Actions →
 New repository secret**, named **`GH_PAT`**. The workflow passes it to `gh` as
-`GH_TOKEN`. The job's own `GITHUB_TOKEN` has read access only to contents,
-pull requests, checks and statuses; the updater does not use the estate audit App.
+`GH_TOKEN` for the guarded update. The job's own `GITHUB_TOKEN` can write
+contents and pull requests in this repository and read checks and statuses.
+The updater does not use the estate audit App.
 
 ## Maintenance
 
