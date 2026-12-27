@@ -48,9 +48,8 @@ jobs:
               src = src.replace(old, new, 1)
           rep('PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str]', 'PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str, str]')
           rep('set(entry) != {', 'set(entry) - {"line_sha256"} != {')
-          src, n = re.subn(r'(?m)^(\s*)reason = entry\["reason"\]$', r'\1reason = entry["reason"]\n\1line_digest = entry.get("line_sha256", "")', src, count=1)
-          assert n == 1, 'reason line not found'
-          rep('or not isinstance(reason, str)', 'or not isinstance(reason, str)\n            or not isinstance(line_digest, str)\n            or (line_digest and (len(line_digest) != 64 or not SHA_PATTERN.fullmatch(line_digest)))')
+          src, n = re.subn(r'(?m)^(\s*)if set\(entry\) - \{"line_sha256"\}', r'\1line_digest = entry.get("line_sha256", "")\n\1if not isinstance(line_digest, str) or (line_digest and (len(line_digest) != 64 or not SHA_PATTERN.fullmatch(line_digest))):\n\1    raise ValueError("invalid line_sha256")\n\1if set(entry) - {"line_sha256"}', src, count=1)
+          assert n == 1, 'entry validation anchor not found'
           m = re.search(r'reviewed\.add\(\((.*?)\)\)', src, re.S)
           assert m, 'reviewed.add not found'
           print('LOADER IDENTITY:', m.group(0))
