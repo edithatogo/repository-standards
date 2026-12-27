@@ -430,7 +430,7 @@ class ReusableUVObserverIdentityGuardTests(ReusableMergeConflictIdentityGuardTes
         standard = ReusableMergeConflictIdentityGuardTests
         result = self._run_guard(
             WORKFLOW_FILE_PATH=standard.EXPECTED_FILE,
-            WORKFLOW_REF=f"{standard.EXPECTED_PATH}@{'0123456789abcdef' * 2}01234567",
+            WORKFLOW_REF=f"{standard.EXPECTED_PATH}@0123456789abcdef0123456789abcdef01234567",
         )
         self.assertNotEqual(result.returncode, 0)
 

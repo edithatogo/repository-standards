@@ -55,19 +55,8 @@ jobs:
           ref: ${{ inputs.standards_revision }}
           persist-credentials: false
           path: standards
-      # Retain the approved action revision and the Linux x64 archive checksum together.
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          version: '0.13.6'
-          checksum: 'f29c3e94ffabd7e6f3ba521dba169a9b7ec12100bf3257087f0f24f6123f3645'
-          enable-cache: false
-      - name: Prepare the isolated observer interpreter
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          [[ "$(uv --version)" == "uv 0.13.6 "* ]]
-          uv --no-config --no-cache venv --no-project --managed-python --python 3.15.1 standards/.venv
+      # This action comes from the verified central checkout, never from the target.
+      - uses: ./standards/.github/actions/observer-uv-runtime
       - name: Reconcile current repository metadata and bounded proposals
         env:
           GH_TOKEN: ${{ github.token }}

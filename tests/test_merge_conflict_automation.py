@@ -129,30 +129,40 @@ class AutomationTests(unittest.TestCase):
         self.assert_observer_reusable(expected)
         steps = expected['jobs']['reconcile']['steps']
         steps[0]['run'] = steps[0]['run'].replace(standard, alternate)
-        steps[2] = {
-            'uses': 'astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2',
-            'with': {
-                'version': '0.13.6',
-                'checksum': 'f29c3e94ffabd7e6f3ba521dba169a9b7ec12100bf3257087f0f24f6123f3645',
-                'enable-cache': 'false',
-            },
-        }
-        # No token or project configuration is necessary to make the isolated venv.
+        steps[2] = {'uses': './standards/.github/actions/observer-uv-runtime'}
         steps[3]['run'] = steps[3]['run'].replace(
             'python -I -m venv --without-pip standards/.venv\n', '')
-        steps.insert(3, {
-            'name': 'Prepare the isolated observer interpreter',
-            'shell': 'bash',
-            'run': (
-                'set -euo pipefail\numask 077\n'
-                '[[ "$(uv --version)" == "uv 0.13.6 "* ]]\n'
-                'uv --no-config --no-cache venv --no-project --managed-python '
-                '--python 3.15.1 standards/.venv\n'
-            ),
-        })
         self.assertEqual(self.load(alternate), expected)
         qualifier = self.load('conflict-controller-qualification.yml')
         self.assertIn('.github/workflows/' + alternate, qualifier['on']['pull_request']['paths'])
+
+    def test_uv_compatibility_action_has_only_the_approved_runtime(self):
+        manifest = '.github/actions/observer-uv-runtime/action.yml'
+        qualifier = self.load('conflict-controller-qualification.yml')
+        self.assertIn(manifest, qualifier['on']['pull_request']['paths'])
+        action = yaml.load((ROOT / manifest).read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(set(action), {'name', 'description', 'runs'})
+        self.assertEqual(action['runs'], {'using': 'composite', 'steps': [
+            {
+                'uses': 'astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2',
+                'with': {
+                    'version': '0.13.6',
+                    'checksum': 'f29c3e94ffabd7e6f3ba521dba169a9b7ec12100bf3257087f0f24f6123f3645',
+                    'enable-cache': 'false',
+                },
+            },
+            {
+                'name': 'Prepare the isolated observer interpreter',
+                'shell': 'bash',
+                'run': (
+                    'set -euo pipefail\numask 077\n'
+                    '[[ "$(uv --version)" == "uv 0.13.6 "* ]]\n'
+                    'uv --no-config --no-cache venv --no-project --managed-python '
+                    '--python 3.15.1 standards/.venv\n'
+                ),
+            },
+        ]})
+
 
     def test_actual_central_caller_has_only_the_reviewed_read_only_job(self):
         self.assert_observer_caller(self.load('merge-conflict-reconcile.yml'), central=True)

@@ -270,13 +270,18 @@ step in the standard job would still include the rejected action. Select
 the workflow at enrollment and verify all three action pins against the
 consumer policy. Keep the standard workflow for other consumers.
 
-The alternate workflow checks its own identity and prepares CPython 3.15.1
-with uv 0.13.6 before the metadata step receives its read token. The Linux
-x64 archive checksum, approved action revision and interpreter are reviewed
-together. It uses no project environment or Actions cache. Both workflows
-check out only the pinned central source. Their metadata command and report
-are identical. A successful manual observation does not replace a named
-completion and a scheduled observation on the receiving default branch.
+The alternate workflow checks its own identity before checking out the
+pinned central source into `standards`. Its [runtime action](../.github/actions/observer-uv-runtime/action.yml)
+uses `astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2` to
+prepare CPython 3.15.1 with uv 0.13.6 before the metadata step receives
+its read token. This [compatibility pin](release-supply-chain-standard.md#workflow-and-composite-action-pins)
+is independent of general workflow upgrades. Verify the consumer's approval,
+Linux x64 archive checksum, action revision and interpreter together on any
+update. The action installs no project dependencies and uses no Actions cache.
+
+Both workflows run the same metadata command and produce the same report.
+A successful manual observation does not replace a named completion and
+a scheduled observation on the receiving default branch.
 Supply one to eight exact upstream workflow names observed in the consumer.
 Empty lists, duplicate names, glob patterns, expression syntax and reconciliation
 workflow names are rejected. The example names are not universal defaults.

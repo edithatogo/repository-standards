@@ -839,6 +839,10 @@ local edits. They do not establish deployment or a successful hosted run.
   contained CPython 3.15.1 with zero installed distributions. The contract
   test compares both workflow documents outside the reviewed differences
   in bootstrap and workflow identity.
+- [x] The direct setup step failed the workflow-wide pin check. The separate
+  runtime action passed the unchanged gate. All 42 focused tests passed
+  including the complete action contract and the workflow identity checks.
+  A second cold bootstrap returned the same Python build.
 - [ ] Verify a real public caller at the reviewed producer pin, then check
   the received default, named completion and scheduled catch-up separately.
   One manual run cannot authorize a writer or confirm deployment.
