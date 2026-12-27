@@ -400,15 +400,10 @@ def sweep(api, report, env):
     if not re.fullmatch(r"[0-9]{1,3}", raw_max_actions):
         raise Hold("invalid_scope_or_apply")
     max_actions = int(raw_max_actions)
-    valid_apply = False
-    if apply:
-        if event_name == "schedule" and not target and not number and not expected:
-            valid_apply = True
-        elif event_name == "workflow_dispatch":
-            if target and number and expected:
-                valid_apply = True
-            elif not number and not expected:
-                valid_apply = True
+    # A scheduled read must stay read-only even under an earlier apply setting.
+    valid_apply = event_name == "workflow_dispatch" and (
+        (target and number and expected) or (not number and not expected)
+    )
     if (
         env.get("PR_OWNER", OWNER) != OWNER
         or env.get("INCLUDE_PRIVATE", "false").lower() != "false"

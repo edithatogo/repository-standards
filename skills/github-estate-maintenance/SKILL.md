@@ -33,9 +33,9 @@ GitHub estate safely using deterministic workflows from
 
 | Workflow | Mode / Vars | Concurrency | Safe Dispatch Rule |
 |---|---|---|---|
-| `estate-pr-automerge.yml` | cron `41 */2 * * *`, `ESTATE_PR_AUTOMERGE_MODE=apply` (public only, capped) | 1 job | Dispatch read-only when idle via helper; scheduled apply requires attempt 1, `GH_PAT`, explicit owner PR opt-in via `automerge` and verified checks. Leave dependency PRs to their manager. |
+| `estate-pr-automerge.yml` | cron `41 */2 * * *`, read-only | 1 job | Dispatch read-only when idle. Both this schedule and the single-repository merge guard only observe. Keep manual apply separate. |
 | `estate-merge-conflicts.yml` | `mode=reconcile`, cron `41 */6 * * *` | 1 job | Safe to dispatch when idle (`queued`/`in_progress` == 0). |
-| `auto-update-prs.yml` | cron `7,37 * * * *`, public scope only | 1 job | Let cron pace it; manual `workflow_dispatch` with `apply=true` requires a single `repository` input. |
+| `auto-update-prs.yml` | cron `7,37 * * * *`, public scope only | 1 job | Keep commissioning separate. Only opted-in owner PRs with verified passing checks can receive a native update. Dependency managers retain their own branches. |
 
 **Do NOT bulk-dispatch downstream per-repo CI workflows** across all public
 repos: GitHub's free-tier cap is **20 concurrent jobs account-wide**.

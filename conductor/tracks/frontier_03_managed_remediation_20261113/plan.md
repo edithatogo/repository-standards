@@ -19,6 +19,31 @@ private evidence commissioning gates closed. Recovery keeps observation read-onl
 - [ ] Verify protected reception and hosted observation separately. A local
   read or PR check cannot commission a write.
 
+## Branch update checks and scheduled observation, 27 December 2026
+
+The same F03 integrator owns this change to both merge schedules and the
+updater, the shared PR checks, offline fixtures and operating instructions.
+Keep the commissioning and public scope boundaries above. A successful
+receipt cannot grant permission to apply.
+
+- [x] Reproduce an attempted branch update with no checks, failed checks or
+  a hold label using the offline CLI harness. It also selected the separate
+  Renovate and Dependabot owners. Pending checks already prevented a write.
+- [x] Require owner opt-in, current head and default base, complete successful
+  required checks and no hold. Recheck before a single head-bound update.
+  With the CLI stub, 55 updater tests passed including swapped identities,
+  late holds, 102 PRs across paginated listings and a lost write response.
+- [x] Keep both merge schedules read-only. Preserve manual controls, bounded
+  sweeps, the resume cursor and duplicate advice. Review also identified a
+  future default rename. Check the event default and compare the live default
+  again on refresh. The new checks reproduced 14 failures before correction.
+  All 73 merge, sweep and managed upgrade tests then passed.
+- [x] Rehearse the updater with a separate read-only command wrapper. It
+  inspected 15 non-draft PRs across all 89 eligible public originals.
+  None qualified. This result cannot establish a live update or deployment.
+- [ ] Verify both schedules, actual scope and skip decisions after protected
+  reception. Keep settings, write commissioning and model use separate.
+
 ## Reconciliation with #694, 26 December 2026
 
 [PR 694](https://github.com/edithatogo/repository-standards/pull/694) changed

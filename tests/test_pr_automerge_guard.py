@@ -457,6 +457,29 @@ class AutoMergeExecutionTests(unittest.TestCase):
             with self.subTest(outcomes=outcomes):
                 self.assertTrue(guard.verified_required_checks(evidence, pr["id"], pr["headRefOid"]))
 
+    def test_new_or_missing_default_branch_stops_manual_apply(self):
+        for state in ("CLEAN", "BLOCKED"):
+            pr = make_pr(mergeStateStatus=state)
+            for ref in (None, {}, {"name": "trunk"}):
+                for during_refresh in (False, True):
+                    def respond(query, variables):
+                        if query == guard.OPEN_PRS_QUERY:
+                            first = {"name": "main"} if during_refresh else ref
+                            return {"repository": make_repo_payload([pr], defaultBranchRef=first)}
+                        if query == guard.SINGLE_PR_QUERY:
+                            return single(pr, defaultBranchRef=ref)
+                        if query == guard.REQUIRED_CHECKS_QUERY:
+                            return passing_checks(pr)
+                        self.fail("unexpected writer")
+
+                    with self.subTest(state=state, ref=ref, refresh=during_refresh):
+                        client = FakeGraphQLClient(respond, allow_mutations=True)
+                        receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client)
+                        expected = "pr_eligibility_changed" if during_refresh else "default_branch_changed"
+                        self.assertIn(expected, receipt["decisions"][0]["reasons"])
+                        self.assertFalse(receipt["decisions"][0]["eligible"])
+                        self.assertFalse(any(q in guard.ALLOWED_MUTATIONS for q, _ in client.calls))
+
     def test_blocked_enrollment_waits_for_bound_required_success_and_native_suites(self):
         pr = make_pr(mergeStateStatus="BLOCKED")
         failed_start = passing_checks(pr)
@@ -1126,6 +1149,14 @@ class AutoMergeWorkflowContractTests(unittest.TestCase):
         self.assertIn("inputs.dry_run == false", raw)
         self.assertEqual(raw.count("github.repository_id == '1318044577'"), 2)
         self.assertEqual(raw.count("github.event.repository.private == false"), 2)
+        dry, write = raw.split("  automerge-apply:", 1)
+        self.assertIn("github.event_name == 'schedule'", dry)
+        self.assertIn("checks: read", dry)
+        self.assertIn("statuses: read", dry)
+        self.assertNotIn(": write", dry)
+        self.assertNotIn("github.event_name == 'schedule'", write)
+        self.assertIn("github.event.repository.default_branch == 'main'", write)
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.dry_run == false", write)
         apply_job = raw.split("pull-requests: write", 1)[1].split("steps:", 1)[0]
         self.assertIn("checks: read", apply_job)
         self.assertIn("statuses: read", apply_job)

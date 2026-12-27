@@ -31,7 +31,7 @@ output from that attempt. A retry starts with the first page again. A failed
 PR listing leaves that repository incomplete. The summary separates inventory
 failures from the count of failed PR listings. Logs identify the stage,
 attempt and a fixed error category without emitting remote text.
-Only the first run attempt can update a branch or request a rebase.
+Only the first run attempt can update a branch.
 Read-only reruns remain available. Check the outcome in GitHub before a
 new dispatch, especially if the previous request lost its response.
 
@@ -42,20 +42,28 @@ neighbor when the selected PR is missing, closed or draft. Duplicate appearances
 of the selected URL are processed once. An optional `expected_head` must be a
 40-character lowercase commit SHA paired with that repository and PR.
 
-The workflow requires an open, same-repository, non-draft PR with auto-merge
-already enabled, `MERGEABLE` mergeability and `BEHIND` merge state. Check runs
-must be `COMPLETED`; legacy statuses must be `SUCCESS`, `FAILURE` or `ERROR`.
-Active, waiting, expected, missing and unknown check states are skipped. An
-empty check list is allowed. GraphQL checks must belong to the current
-head. Missing, truncated or inconsistent check pages hold the update. Completed failing checks do not prevent a branch
-update; existing repository protections still determine merge eligibility.
+The [branch decision](../scripts/pr_branch_update_guard.py) permits a native
+update only when the following evidence agrees.
 
-- **Dependabot:** posts `@dependabot rebase`; skips the request when the latest
-  comment is already exactly that command. Dependabot performs the later rebase.
-- **Renovate:** runs `gh pr update-branch --rebase` to preserve linear history.
-- **Other authors:** uses the native GitHub REST branch-update endpoint with the
-  observed expected head SHA to reject stale-head writes (equivalent to the
-  normal merge-based `gh pr update-branch` operation).
+- The PR is open, non-draft and owned by the repository owner. Both refs
+  belong to this repository. The base is its default branch and the live
+  tips match the PR. GitHub reports `MERGEABLE` and `BEHIND`.
+- Auto-merge is already enabled. The exact `automerge` label is present, no
+  hold label applies, the review decision is clear and all review threads
+  are resolved. Incomplete label or thread pages hold the update.
+- The numbered PR matches the public listing's node ID. The current commit
+  has a successful check rollup with at least one passing required check.
+  The [shared merge guard](../scripts/pr_automerge_guard.py) also checks
+  complete GitHub Actions suites. Missing, failing or pending evidence
+  cannot authorize an update.
+
+The workflow verifies the repository again and repeats the PR decision
+immediately before updating. A changed head, changed base or lost eligibility
+holds the request. The native REST update uses the observed `expected_head_sha`
+to reject a head change at the server. It cannot lock the base, settings,
+labels or checks after the last read. Verify the resulting head and its
+checks separately. Renovate and Dependabot own their respective branch
+updates. The updater sends neither rebase comments nor CLI rebase requests.
 
 Runs cannot overlap, stop after thirty minutes, and log each update method or skip
 reason. Jobs run only in this repository on the default branch. Native API
@@ -64,7 +72,7 @@ rate-limit responses. Read-only calls retry at most twice after a timeout,
 a temporary network failure or HTTP 408, 500, 502, 503 or 504. They wait
 two seconds before the second attempt and four before the third. Permission
 errors, unclassified failures and writes are never retried. Malformed
-metadata and individual inspection, comment or update failures
+metadata and individual inspection or update failures
 warn and continue with the next PR, then fail the run after the sweep while
 retaining completed updates. Enumeration can be complete even when inspections
 or updates failed. Accepted updates still awaiting confirmation remain pending
@@ -75,7 +83,7 @@ run. No matching PRs is a successful no-op.
 
 The Actions summary separates attempted and successful inspections, eligible PRs,
 accepted update requests, confirmed base ancestry, pending confirmation,
-Dependabot requests, skips and failures. A successful command alone is not
+skips and failures. The legacy Dependabot request counter remains zero. A successful command alone is not
 confirmation. Confirmed means a changed head containing the previously observed
 base, not proof of causality or CI success. Enumeration completion and inspection
 coverage are reported separately. A timed-out or cancelled sweep is incomplete.
@@ -96,7 +104,7 @@ PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -p test_auto_u
 
 **Commissioning defaults to dry-run.** Scheduled and manual runs do not mutate
 PRs unless explicitly enabled. First qualify a read-only run and check complete
-coverage, failures and private check visibility. Use the optional `repository`
+coverage and failures on the intended public repositories. Use the optional `repository`
 input for one owned repository, or pair it with `pull_request` for a single-PR
 dry-run. For an otherwise eligible PR, supplying `expected_head` also checks that
 the observed PR head matches the selected commit; a mismatch fails without a
@@ -108,9 +116,8 @@ approved, set the repository Actions variable `PR_BRANCH_UPDATE_MODE` to
 `pull_request`, `expected_head` and `apply=true`. The selected PR must still pass
 every existing eligibility and check-state gate. Canary writes use only the
 native merge-based update route, whose `expected_head_sha` rejects a moved head
-atomically. Dependabot comment and Renovate CLI-rebase routes remain held in
-canary mode because those existing commands cannot bind the operator's expected
-head in the same way. A failed or ambiguous request is not retried.
+atomically. Bot branches stay with their dependency owner in all modes.
+A failed or ambiguous request is never retried.
 A canary apply run fails unless exactly one native update is accepted and its
 changed head is observed to contain the inspected base. An ineligible target,
 zero operation or accepted update still awaiting ancestry confirmation does not
@@ -134,11 +141,11 @@ gh workflow run auto-update-prs.yml --repo edithatogo/repository-standards \
 ```
 
 Set the variable to `apply` only after rollout acceptance to enable scheduled
-estate updates, including the established bot routes. Remove it to return to
+updates for explicitly opted-in owner PRs. Remove it to return to
 dry-run. A canary source test or accepted native update is not general rollout,
 CI success, auto-merge enrollment or custom conflict-repair authorization.
 Existing protections prevail; keep the PAT restricted to trusted workflow
-execution. Source qualification does not configure the missing `GH_PAT` secret
+execution. Source qualification does not configure a repository credential
 or perform a live write.
 
 Once the workflow is on the default branch, trigger a read-only run through
@@ -159,8 +166,8 @@ not prerequisites for the home-only dry-run:
 | Permission | Access | Purpose |
 | --- | --- | --- |
 | Contents | Read and write | Update PR branches. |
-| Pull requests | Read and write | Inspect PRs and post Dependabot commands. |
-| Workflows | Read and write | Update Renovate or human PRs that modify `.github/workflows/` files. |
+| Pull requests | Read and write | Inspect PRs and request a native branch update. |
+| Workflows | Read and write | Update opted-in owner PRs that modify `.github/workflows/` files. |
 
 Save it in this repository under **Settings → Secrets and variables → Actions →
 New repository secret**, named **`GH_PAT`**. The workflow passes it to `gh` as
@@ -180,13 +187,19 @@ pull requests, checks and statuses; the updater does not use the estate audit Ap
 
 ## Public merge sweep
 
-[Estate PR Auto-Merge](../.github/workflows/estate-pr-automerge.yml) scans
-public PRs every two hours. The default is read-only. A separately configured
-`ESTATE_PR_AUTOMERGE_MODE=apply` enables the scheduled write path on the first
-attempt only, capped by `MAX_ACTIONS_PER_RUN` (10 by default). Legacy private
-selectors have no effect. The sweep rejects `INCLUDE_PRIVATE`.
+[Estate PR Auto-Merge](../.github/workflows/estate-pr-automerge.yml) inspects
+public PRs every two hours. The [single-repository guard](../.github/workflows/pr-automerge-when-clean.yml)
+inspects this repository hourly. Both schedules are read-only in this revision.
+The old `ESTATE_PR_AUTOMERGE_MODE=apply` setting has no effect. Neither
+schedule commissions a writer. The public sweep rejects `INCLUDE_PRIVATE`.
 
-The producer has its [own guard](../.github/workflows/pr-automerge-when-clean.yml).
+Explicit manual application remains a separate operation. The estate input
+is `apply=true` and the single-repository input is `dry_run=false`. Both
+require a first attempt on `main` while it is still the default. The single-repository
+guard rechecks the default branch before a mutation. The public sweep enforces
+`MAX_ACTIONS_PER_RUN` (10 by default). The separate branch updater retains
+its own commissioning variable and policy above.
+
 Both workflows require an owner-authored PR with the exact `automerge` label.
 Removing the label stops new actions. A pre-existing auto-merge request
 remains governed by GitHub. The guard's `--allow-bot` and `--no-required-label`

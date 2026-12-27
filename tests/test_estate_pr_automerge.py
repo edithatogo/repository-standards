@@ -294,7 +294,7 @@ class PublicSweep(unittest.TestCase):
                 self.assertEqual(self.report["enabled_auto_merge"], 0)
                 self.assertFalse(self.mutations)
 
-    def test_scheduled_apply_handles_clean_merge_pending_automerge_duplicates_and_cap(self):
+    def test_manual_apply_handles_clean_merge_pending_automerge_duplicates_and_cap(self):
         clean_owner = pr(1, mergeStateStatus="CLEAN")
         checked_owner = pr(6, mergeStateStatus="BLOCKED")
         pending_renovate = pr(
@@ -342,7 +342,7 @@ class PublicSweep(unittest.TestCase):
                 check(checked_owner),
                 enabled_reply,
             ],
-            env={"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "5"},
+            env={"GITHUB_EVENT_NAME": "workflow_dispatch", "APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "5"},
         )
         self.assertEqual(code, 0, self.output)
         self.assertTrue(self.report["complete"])
@@ -368,7 +368,7 @@ class PublicSweep(unittest.TestCase):
                 check(checked_owner),
             ],
             rows=rows,
-            env={"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "1"},
+            env={"GITHUB_EVENT_NAME": "workflow_dispatch", "APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "1"},
         )
         self.assertEqual(capped, 0, self.output)
         self.assertEqual(self.report["merged"], 1)
@@ -388,7 +388,7 @@ class PublicSweep(unittest.TestCase):
                 page(row=rows[1]),
             ],
             rows=rows,
-            env={"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "5"},
+            env={"GITHUB_EVENT_NAME": "workflow_dispatch", "APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "5"},
         )
         self.assertEqual(ambig, 1)
         self.assertEqual(self.report["error"], "mutation_outcome_unknown")
@@ -396,7 +396,7 @@ class PublicSweep(unittest.TestCase):
         self.assertEqual(self.report["visited"], 0)
         self.assertEqual(len(self.mutations), 1)
 
-    def test_scheduled_apply_requires_an_explicit_owner_opt_in(self):
+    def test_manual_apply_requires_an_explicit_owner_opt_in(self):
         # No other controller gets to select a dependency owner's update type.
         for state in ("CLEAN", "BLOCKED"):
             for fields in (
@@ -408,7 +408,7 @@ class PublicSweep(unittest.TestCase):
                 with self.subTest(state=state, fields=fields):
                     row = pr(mergeStateStatus=state, **fields)
                     self.assertEqual(self.run_sweep(
-                        [page(row), check(row), confirmed()], env={"APPLY_MODE": "true"}
+                        [page(row), check(row), confirmed()], env={"GITHUB_EVENT_NAME": "workflow_dispatch", "APPLY_MODE": "true"}
                     ), 0)
                     self.assertFalse(self.mutations)
                     self.assertFalse(self.report["eligible"])
@@ -421,7 +421,7 @@ class PublicSweep(unittest.TestCase):
                 change = deepcopy(row)
                 commit = change["commits"]["nodes"][0]["commit"]
                 commit["statusCheckRollup"] = None if state is None else {"state": state}
-                self.assertEqual(self.run_sweep([page(change), check(row), {}], env={"APPLY_MODE": "true"}), 0)
+                self.assertEqual(self.run_sweep([page(change), check(row), {}], env={"GITHUB_EVENT_NAME": "workflow_dispatch", "APPLY_MODE": "true"}), 0)
                 self.assertFalse(self.mutations)
                 self.assertEqual(len(self.queries), 1)
         failed_start = check(row)
@@ -436,7 +436,7 @@ class PublicSweep(unittest.TestCase):
             check(row, result="IN_PROGRESS"), pending, removed,
         )):
             with self.subTest(case=i):
-                self.assertEqual(self.run_sweep([page(row), evidence, {}], env={"APPLY_MODE": "true"}), 0)
+                self.assertEqual(self.run_sweep([page(row), evidence, {}], env={"GITHUB_EVENT_NAME": "workflow_dispatch", "APPLY_MODE": "true"}), 0)
                 self.assertEqual(len(self.queries), 2)
                 self.assertFalse(self.mutations)
                 self.assertFalse(self.report["eligible"])
@@ -494,7 +494,7 @@ class PublicSweep(unittest.TestCase):
                 with self.subTest(state=state, payload=payload):
                     status = self.run_sweep(
                         [page(selected), check(selected), payload, page(pr(), row=rows[1]), second, confirmed()],
-                        rows=rows, env={"APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "1"},
+                        rows=rows, env={"GITHUB_EVENT_NAME": "workflow_dispatch", "APPLY_MODE": "true", "MAX_ACTIONS_PER_RUN": "1"},
                     )
                     self.assertEqual(status, 1)
                     self.assertFalse(self.report["complete"])
@@ -574,10 +574,18 @@ class PublicSweep(unittest.TestCase):
             )
             self.assertEqual(len(self.mutations), 1)
 
-    def test_workflow_scheduled_public_apply_bound_and_reporting(self):
+    def test_scheduled_sweep_cannot_write_even_with_old_apply_setting(self):
+        self.assertNotEqual(self.run_sweep(
+            [page(pr()), check(), confirmed()],
+            env={"GITHUB_EVENT_NAME": "schedule", "APPLY_MODE": "true"},
+        ), 0)
+        self.assertFalse(self.queries or self.mutations)
+
+    def test_workflow_scheduled_read_and_manual_apply_reporting(self):
         source = (SOURCE / ".github/workflows" / estate.WORKFLOW).read_text()
         for marker in (
             "include_private",
+            "vars.ESTATE_PR_AUTOMERGE_MODE",
             "rollout_callers",
             ": write",
             "inputs.repository",
@@ -587,8 +595,10 @@ class PublicSweep(unittest.TestCase):
             "github.repository_id == '1318044577'",
             "github.event.repository.private == false",
             "github.ref == 'refs/heads/main'",
+            "github.event.repository.default_branch == 'main'",
             "github.run_attempt == 1",
-            "vars.ESTATE_PR_AUTOMERGE_MODE == 'apply'",
+            "APPLY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true }}",
+            "GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true && secrets.GH_PAT || '' }}",
             "MAX_ACTIONS_PER_RUN: '10'",
             "secrets.GH_PAT || ''",
             'export GH_TOKEN="$READ_TOKEN"',

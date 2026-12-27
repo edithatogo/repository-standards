@@ -347,7 +347,7 @@ def _extract_strict_bool_setting(
 
 
 def evaluate_repo_settings(
-    repo_data: Any, expected_repo: str
+    repo_data: Any, expected_repo: str, *, expected_default: str | None = None
 ) -> tuple[bool, list[str], dict[str, Any]]:
     """Fail-closed validation of repository identity and auto-merge / squash settings."""
     reasons: list[str] = []
@@ -372,6 +372,11 @@ def evaluate_repo_settings(
         or name_with_owner.casefold() != expected_repo.casefold()
     ):
         reasons.append("repository_identity_mismatch")
+
+    if expected_default is not None:
+        default_ref = repo_data.get("defaultBranchRef")
+        if type(default_ref) is not dict or default_ref.get("name") != expected_default:
+            reasons.append("default_branch_changed")
 
     is_archived = repo_data.get("isArchived")
     if is_archived is not False:
@@ -444,7 +449,7 @@ def live_branch_matches(pr: dict[str, Any], field: str) -> bool:
     )
 
 
-def _complete_check_page(page: Any) -> list[dict[str, Any]] | None:
+def complete_check_page(page: Any) -> list[dict[str, Any]] | None:
     """Reject incomplete or malformed evidence for either bounded connection."""
     if not isinstance(page, dict) or not isinstance(page.get("pageInfo"), dict):
         return None
@@ -458,7 +463,7 @@ def _complete_check_page(page: Any) -> list[dict[str, Any]] | None:
 
 def native_suites_pass(suites: Any) -> bool:
     """A workflow startup failure can have no jobs and no rollup context."""
-    nodes = _complete_check_page(suites)
+    nodes = complete_check_page(suites)
     return nodes is not None and all(
         suite.get("status") == "COMPLETED"
         and suite.get("conclusion") in ("SUCCESS", "NEUTRAL", "SKIPPED")
@@ -470,7 +475,7 @@ def required_checks_pass(rollup: Any) -> bool:
     """Require a complete green rollup and at least one actually passing required check."""
     if not isinstance(rollup, dict) or rollup.get("state") != "SUCCESS":
         return False
-    nodes = _complete_check_page(rollup.get("contexts"))
+    nodes = complete_check_page(rollup.get("contexts"))
     if nodes is None:
         return False
     required = False
@@ -501,6 +506,62 @@ def verified_required_checks(pr: Any, pr_id: str, head: str) -> bool:
                 and required_checks_pass(commit["statusCheckRollup"]))
     except (KeyError, TypeError, ValueError):
         return False
+
+
+def review_evidence(
+    pr: dict[str, Any], required_label: str | None = REQUIRED_LABEL,
+) -> tuple[list[str], int | None, list[str]]:
+    """Use the same label and unresolved thread holds for every PR writer."""
+    reasons: list[str] = []
+    labels_list: list[str] = []
+    labels_obj = pr.get("labels")
+    if (
+        type(labels_obj) is not dict
+        or type(labels_obj.get("pageInfo")) is not dict
+        or type(labels_obj["pageInfo"].get("hasNextPage")) is not bool
+        or type(labels_obj.get("nodes")) is not list
+        or not all(
+            type(node) is dict and type(node.get("name")) is str
+            for node in labels_obj["nodes"]
+        )
+    ):
+        reasons.append("invalid_labels")
+    else:
+        labels_list = sorted({node["name"] for node in labels_obj["nodes"]})
+        if labels_obj["pageInfo"]["hasNextPage"] is True:
+            reasons.append("labels_truncated")
+        if any(label.casefold() in {"agent:hold", "hold", "do not merge", "do-not-merge", "blocked"}
+               for label in labels_list):
+            reasons.append("merge_on_hold")
+        if (
+            required_label is not None
+            and required_label not in labels_list
+            and labels_obj["pageInfo"]["hasNextPage"] is False
+        ):
+            reasons.append("missing_automerge_label")
+
+    unresolved_count: int | None = None
+    threads_obj = pr.get("reviewThreads")
+    if (
+        type(threads_obj) is not dict
+        or type(threads_obj.get("pageInfo")) is not dict
+        or type(threads_obj["pageInfo"].get("hasNextPage")) is not bool
+        or type(threads_obj.get("nodes")) is not list
+        or not all(
+            type(node) is dict and type(node.get("isResolved")) is bool
+            for node in threads_obj["nodes"]
+        )
+    ):
+        reasons.append("invalid_review_threads")
+    elif threads_obj["pageInfo"]["hasNextPage"] is not False:
+        reasons.append("review_threads_truncated")
+    else:
+        unresolved_count = sum(
+            1 for node in threads_obj["nodes"] if node["isResolved"] is False
+        )
+        if unresolved_count > 0:
+            reasons.append("unresolved_review_threads")
+    return labels_list, unresolved_count, reasons
 
 
 def evaluate_pull_request(
@@ -608,54 +669,8 @@ def evaluate_pull_request(
         if not (is_owner or is_allowed_bot):
             reasons.append("author_not_owner")
 
-    labels_list: list[str] = []
-    labels_obj = pr.get("labels")
-    if (
-        type(labels_obj) is not dict
-        or type(labels_obj.get("pageInfo")) is not dict
-        or type(labels_obj["pageInfo"].get("hasNextPage")) is not bool
-        or type(labels_obj.get("nodes")) is not list
-        or not all(
-            type(node) is dict and type(node.get("name")) is str
-            for node in labels_obj["nodes"]
-        )
-    ):
-        reasons.append("invalid_labels")
-    else:
-        labels_list = sorted({node["name"] for node in labels_obj["nodes"]})
-        if labels_obj["pageInfo"]["hasNextPage"] is True:
-            reasons.append("labels_truncated")
-        if any(label.casefold() in {"agent:hold", "hold", "do not merge", "do-not-merge", "blocked"}
-               for label in labels_list):
-            reasons.append("merge_on_hold")
-        if (
-            required_label is not None
-            and required_label not in labels_list
-            and labels_obj["pageInfo"]["hasNextPage"] is False
-        ):
-            reasons.append("missing_automerge_label")
-
-    unresolved_count: int | None = None
-    threads_obj = pr.get("reviewThreads")
-    if (
-        type(threads_obj) is not dict
-        or type(threads_obj.get("pageInfo")) is not dict
-        or type(threads_obj["pageInfo"].get("hasNextPage")) is not bool
-        or type(threads_obj.get("nodes")) is not list
-        or not all(
-            type(node) is dict and type(node.get("isResolved")) is bool
-            for node in threads_obj["nodes"]
-        )
-    ):
-        reasons.append("invalid_review_threads")
-    elif threads_obj["pageInfo"]["hasNextPage"] is not False:
-        reasons.append("review_threads_truncated")
-    else:
-        unresolved_count = sum(
-            1 for node in threads_obj["nodes"] if node["isResolved"] is False
-        )
-        if unresolved_count > 0:
-            reasons.append("unresolved_review_threads")
+    labels_list, unresolved_count, review_holds = review_evidence(pr, required_label)
+    reasons.extend(review_holds)
 
     if "autoMergeRequest" not in pr:
         reasons.append("automerge_state_unknown")
@@ -955,7 +970,7 @@ def run_guard(
             pr_number=target_pr,
         )
         repo_ok, repo_reasons, repo_settings_summary = evaluate_repo_settings(
-            repo_data, f"{repo_owner}/{repo_name}"
+            repo_data, f"{repo_owner}/{repo_name}", expected_default=base_branch
         )
 
         def evaluate(node, ok, reasons):
@@ -975,7 +990,9 @@ def run_guard(
             current_repo, (current,), _ = _fetch_repository_and_prs(
                 client, owner=repo_owner, repo_name=repo_name, pr_number=original["number"]
             )
-            ok, reasons, _ = evaluate_repo_settings(current_repo, repo)
+            ok, reasons, _ = evaluate_repo_settings(
+                current_repo, repo, expected_default=base_branch
+            )
             current_decision, current_id = evaluate(current, ok, reasons)
             return (
                 current_id == original["id"]

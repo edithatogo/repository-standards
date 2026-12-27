@@ -47,6 +47,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Read the default branch PR policy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+
       - name: Update eligible PR branches
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
@@ -386,27 +392,17 @@ jobs:
           ' <<< "$repositories")
           echo "Discovered $repositories_discovered owned repositories; enumerating all PR pages."
 
-          # Use explicit GraphQL fields across CLI versions. Never infer
-          # completion from just the first page of checks or a stale commit.
-          inspection=$(cat <<'GRAPHQL'
-          query($owner:String!, $name:String!, $number:Int!) {
-            repository(owner:$owner, name:$name, followRenames:false) {
-              databaseId nameWithOwner isPrivate isFork isDisabled isArchived visibility
-              pullRequest(number:$number) {
-                number state isDraft isCrossRepository headRefOid baseRefOid
-                mergeable mergeStateStatus autoMergeRequest { enabledAt }
-                author { login } comments(last:1) { nodes { body } }
-                commits(last:1) { nodes { commit { oid statusCheckRollup {
-                  contexts(first:100) {
-                    totalCount pageInfo { hasNextPage }
-                    nodes { ... on CheckRun { status } ... on StatusContext { state } }
-                  }
-                } } } }
-              }
-            }
+          guard="${GITHUB_WORKSPACE:-$PWD}/scripts/pr_branch_update_guard.py"
+          inspection=$(python3 -B "$guard" --query)
+          # The read-only guard never chooses a different PR. A second read
+          # must agree on eligibility and both revisions before a native PUT.
+          inspect_pr() {
+            local response
+            response=$(gh_read_call 'PR inspection' api graphql -f "query=$inspection" \
+              -f "owner=${repository%/*}" -f "name=${repository#*/}" \
+              -F "number=$number" -f "id=$node_id") || return $?
+            python3 -B "$guard" "$repository_record" "$number" "$node_id" <<< "$response"
           }
-          GRAPHQL
-          )
 
           while IFS= read -r repository_record; do
             write_summary progress
@@ -416,7 +412,7 @@ jobs:
             # Finish pagination before writes can auto-merge PRs and shift pages.
             if pr_pages=$(gh_read_call 'PR listing' api --method GET --paginate \
               "repos/$repository/pulls?state=open&per_page=100&sort=created&direction=asc" \
-              --jq 'if type == "array" then map({number, draft, html_url}) else null end'); then
+              --jq 'if type == "array" then map({number, node_id, draft, html_url}) else null end'); then
               :
             else
               stop_if_rate_limited "$?"
@@ -434,16 +430,19 @@ jobs:
               | if any(.[];
                   type != "object" or (.draft | type) != "boolean"
                   or (.number | type) != "number" or .number < 1 or .number != (.number | floor)
+                  or (.node_id | type) != "string" or (.node_id | test("^[A-Za-z0-9_+/=-]+$") | not)
+                  or (.node_id | test("[[:cntrl:]]"))
                   or (.html_url | type) != "string"
                   or (.html_url | ascii_downcase) !=
                     ("https://github.com/" + $repo + "/pull/" + (.number | tostring) | ascii_downcase))
                 then error("Invalid PR record") else . end
               | if any(group_by(.number)[]; length > 1 and
-                  ((.[0].number | tostring) != $selected or (unique_by(.draft) | length) != 1))
+                  ((.[0].number | tostring) != $selected or (unique_by(.draft, .node_id) | length) != 1))
+                or any(group_by(.node_id)[]; (unique_by(.number) | length) != 1)
                 then error("Ambiguous PR pagination") else . end
               | if $selected == "" then .
                 else map(select((.number | tostring) == $selected))[:1] end
-              | .[] | select(.draft == false) | .html_url
+              | .[] | select(.draft == false) | [.html_url, .node_id] | @tsv
             ' <<< "$pr_pages" 2>/dev/null); then
               listing_failures=$((listing_failures + 1))
               echo "::warning::SKIP $repository_label: incomplete or inconsistent PR pages discarded."
@@ -462,7 +461,7 @@ jobs:
             pr_count=$(printf '%s\n' "$pr_urls" | wc -l)
             prs_discovered=$((prs_discovered + pr_count))
 
-            while IFS= read -r url; do
+            while IFS=$'\t' read -r url node_id; do
               [[ -n "$url" ]] || continue
               write_summary progress
               attempted=$((attempted + 1))
@@ -474,73 +473,13 @@ jobs:
                 echo '::warning::SKIP: invalid pull-request identity.'
                 continue
               fi
-              if response=$(gh_read_call 'PR inspection' api graphql -f "query=$inspection" -f "owner=${repository%/*}" \
-                -f "name=${repository#*/}" -F "number=$number"); then
-                if ! pr=$(jq -ce --argjson expected "$repository_record" --argjson number "$number" '
-                  if .errors != null then error("Partial PR response") else .data.repository end
-                  | if .databaseId != $expected.id or .nameWithOwner != $expected.full_name
-                    or .isPrivate != false or .visibility != "PUBLIC" or .isFork != false
-                    or .isArchived != false or .isDisabled != false
-                    or .pullRequest.number != $number then error("PR identity changed")
-                    else .pullRequest end
-                  | .commits.nodes as $nodes
-                  | $nodes[0].commit.statusCheckRollup.contexts as $checks
-                  | .comments = .comments.nodes
-                  | .statusCheckRollup = (
-                      if ($nodes | length) == 1 and $nodes[0].commit.oid == .headRefOid
-                        and $checks.pageInfo.hasNextPage == false
-                        and $checks.totalCount == ($checks.nodes | length)
-                      then $checks.nodes else null end)
-                ' <<< "$response" 2>/dev/null); then
-                  inspection_failures=$((inspection_failures + 1))
-                  failed=$((failed + 1))
-                  echo "::warning::SKIP $pr_label: PR identity or response is incomplete."
-                  continue
-                fi
+              if decision=$(inspect_pr); then
+                :
               else
                 stop_if_rate_limited "$?"
                 inspection_failures=$((inspection_failures + 1))
                 failed=$((failed + 1))
-                echo "::warning::SKIP $pr_label: unable to inspect PR metadata or status checks (reason=$(read_gh_error))."
-                continue
-              fi
-
-              # Parse and route inside one guarded jq call; bad metadata affects one PR.
-              if ! decision=$(jq -er '
-                if type != "object" then error("Invalid PR metadata")
-                elif .state != "OPEN" then "skip:PR is no longer open or its state is unavailable"
-                elif .isDraft != false then "skip:PR is a draft or its draft state is unavailable"
-                elif .isCrossRepository != false then "skip:cross-repository or unverified PR"
-                elif .autoMergeRequest == null then "skip:auto-merge is not enabled"
-                elif (.autoMergeRequest | type) != "object" then error("Invalid auto-merge metadata")
-                elif .mergeable != "MERGEABLE" then "skip:PR is not mergeable or mergeability is unknown"
-                elif .mergeStateStatus != "BEHIND" then "skip:merge state is not BEHIND"
-                elif (.statusCheckRollup | type) != "array" then error("Status check information unavailable")
-                elif any(.statusCheckRollup[];
-                  if type != "object" then true
-                  elif .status != null then .status != "COMPLETED"
-                  else .state as $state | ["SUCCESS", "FAILURE", "ERROR"] | index($state) == null
-                  end
-                ) then "skip:checks are active, waiting, or unknown"
-                elif (.headRefOid | type) != "string" or (.baseRefOid | type) != "string" then error("Revision unavailable")
-                elif (.headRefOid | test("^[0-9a-f]{40}$") | not) or (.baseRefOid | test("^[0-9a-f]{40}$") | not) then error("Invalid revision")
-                elif (.author | type) != "object" then error("Author is unavailable")
-                elif (.author.login | type) != "string" or .author.login == "" then error("Invalid author")
-                elif (.comments | type) != "array" then error("Comments are unavailable")
-                elif any(.comments[]; type != "object" or (.body | type) != "string") then error("Invalid comments")
-                else .author.login as $author
-                  | if (["dependabot[bot]", "app/dependabot", "dependabot"] | index($author)) != null then
-                      if (.comments[-1].body // "") == "@dependabot rebase" then
-                        "skip:the most recent comment already requests @dependabot rebase"
-                      else "dependabot" end
-                    elif (["renovate[bot]", "app/renovate", "renovate"] | index($author)) != null then "renovate"
-                    else "merge"
-                    end
-                end
-              ' <<< "$pr" 2>/dev/null); then
-                inspection_failures=$((inspection_failures + 1))
-                failed=$((failed + 1))
-                echo "::warning::SKIP $pr_label: invalid or unavailable PR metadata."
+                echo "::warning::SKIP $pr_label: invalid or unavailable PR metadata or status checks."
                 continue
               fi
 
@@ -550,26 +489,26 @@ jobs:
                 echo "SKIP $pr_label: ${decision#skip:}."
                 continue
               fi
-              old_head=$(jq -r '.headRefOid' <<< "$pr")
+              if [[ ! "$decision" =~ ^merge:([0-9a-f]{40}):([0-9a-f]{40})$ ]]; then
+                inspection_failures=$((inspection_failures + 1))
+                failed=$((failed + 1))
+                echo '::warning::HOLD: invalid branch update decision.'
+                continue
+              fi
+              old_head=${BASH_REMATCH[1]}
+              old_base=${BASH_REMATCH[2]}
               if [[ -n "$PR_EXPECTED_HEAD" && "$old_head" != "$PR_EXPECTED_HEAD" ]]; then
                 skipped=$((skipped + 1))
                 failed=$((failed + 1))
                 echo "::warning::HOLD $pr_label: selected PR head changed."
                 continue
               fi
-              if [[ "$apply" == true && "${PR_UPDATE_MODE:-}" == canary && "$decision" != merge ]]; then
-                skipped=$((skipped + 1))
-                failed=$((failed + 1))
-                echo "::warning::HOLD $pr_label: canary route lacks atomic expected-head enforcement."
-                continue
-              fi
               planned=$((planned + 1))
               if [[ "$apply" != true || "$home_read" == true ]]; then
-                echo "WOULD UPDATE $pr_label: $decision."
+                echo "WOULD UPDATE $pr_label: merge."
                 continue
               fi
 
-              old_base=$(jq -r '.baseRefOid' <<< "$pr")
               sleep 1
               # Revalidate the repository ID and public scope immediately before
               # each write. A rename, transfer or visibility change is a hold.
@@ -585,35 +524,25 @@ jobs:
                 echo "::warning::HOLD: repository identity could not be refreshed (reason=$(read_gh_error))."
                 continue
               fi
-              case "$decision" in
-                dependabot)
-                  if gh_call pr comment "$url" --body "@dependabot rebase" >/dev/null; then
-                    requested=$((requested + 1))
-                    echo "REQUESTED $pr_label: Dependabot rebase comment accepted."
-                  else
-                    stop_if_rate_limited "$?"
-                    failed=$((failed + 1))
-                    echo "::warning::SKIP $pr_label: Dependabot rebase comment failed (reason=$(read_gh_error)); continuing."
-                  fi
-                  continue
-                  ;;
-                renovate)
-                  command_args=(pr update-branch "$url" --rebase)
-                  ;;
-                merge)
-                  # Native REST update rejects a moved head atomically.
-                  command_args=(api --method PUT "repos/$repository/pulls/$number/update-branch" -f "expected_head_sha=$old_head")
-                  ;;
-                *)
+              if refreshed=$(inspect_pr); then
+                if [[ "$refreshed" != "$decision" ]]; then
                   failed=$((failed + 1))
-                  echo "::warning::SKIP $pr_label: unrecognised eligibility result."
+                  echo "::warning::HOLD $pr_label: branch tips or eligibility changed."
                   continue
-                  ;;
-              esac
-              if gh_call "${command_args[@]}" >/dev/null; then
+                fi
+              else
+                stop_if_rate_limited "$?"
+                failed=$((failed + 1))
+                echo "::warning::HOLD $pr_label: PR could not be revalidated."
+                continue
+              fi
+              # Only native updates can reject a moved head atomically. Managed
+              # PRs stay with their dependency owner. No comments or CLI rebases.
+              if gh_call api --method PUT "repos/$repository/pulls/$number/update-branch" \
+                -f "expected_head_sha=$old_head" >/dev/null; then
                 accepted=$((accepted + 1))
                 pending=$((pending + 1))
-                echo "ACCEPTED $pr_label: $decision branch update request."
+                echo "ACCEPTED $pr_label: merge branch update request."
               else
                 stop_if_rate_limited "$?"
                 failed=$((failed + 1))
