@@ -4,7 +4,7 @@
   "priority": "P1",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-26",
+  "updated_at": "2026-12-27",
   "dependencies": [
     "frontier_03_managed_remediation_20261113",
     "frontier_04_verification_harness_20261113"
@@ -17,13 +17,37 @@
   "workflow_wiring_increment": "Wired scripts/release_supply_chain.py fail-closed offline contract verification into .github/workflows/supply-chain-evidence.yml, reconciled managed-files/templates/slsa-verification.yml with F05 v1 contract and injection-safe verification controls, updated docs/assurance-scorecards.md, and added executable workflow/template negative-control tests in tests/test_release_supply_chain.py",
   "local_verification_passed": true,
   "workflow_wiring_local_verified": true,
-  "hosted_validation_passed": false,
+  "hosted_validation_passed": true,
   "live_release_tag_verified": false,
   "hosted_sigstore_oidc_attestation_verified": false,
   "hosted_grype_release_rescan_verified": false,
   "latest_hosted_evidence": {
-    "observed_at": "2026-12-26",
+    "observed_at": "2026-12-27",
     "main_policy_gate_runs": [
+      {
+        "run_id": 52031914821,
+        "job_id": 160880177627,
+        "event": "push",
+        "source_sha": "4de73c08ee280fb299dbc6c342e97a918f174ce8",
+        "python_version": "3.15.1",
+        "conclusion": "success",
+        "modules": "320/320",
+        "tests": 4079,
+        "skipped": 120,
+        "f05_module_tests": 43
+      },
+      {
+        "run_id": 51961228114,
+        "job_id": 160654743827,
+        "event": "push",
+        "source_sha": "64c36923787563bf2e93d0b2b4961787e300536b",
+        "python_version": "3.15.1",
+        "conclusion": "success",
+        "modules": "320/320",
+        "tests": 4065,
+        "skipped": 120,
+        "f05_module_tests": 40
+      },
       {
         "run_id": 51931782699,
         "job_id": 160562213539,
@@ -50,28 +74,34 @@
     ],
     "latest_canary_run": {
       "workflow": "f05-supply-chain-canary.yml",
-      "run_id": 50613331366,
-      "job_id": 156174443692,
-      "event": "pull_request",
-      "pr_number": 633,
-      "head_sha": "a7e5876f746d807b96d73102a52fd419869c53dd",
-      "evaluated_source_sha": "69070cf2f00cafce7b172d700816ad18b25a3bce",
-      "merged_commit_sha": "63bc3cb879fedd23a1f924a5b80913bf791d4702",
+      "run_id": 52032156258,
+      "job_id": 160880976569,
+      "event": "workflow_dispatch",
+      "source_sha": "4de73c08ee280fb299dbc6c342e97a918f174ce8",
+      "artifact_id": 17944697127,
+      "artifact_name": "f05-supply-chain-canary-52032156258-1",
+      "artifact_sha256": "1b8110b5b7f2579dec6c809127c6c6ec6a448403b9abf315ce3976afdcdb13f0",
       "python_version": "3.15.1",
       "conclusion": "success",
-      "tests_run": 40,
       "hosted_attestation_verified": false,
       "publish_authorized": false,
       "write_authorized": false
     },
-    "review_on_exact_receiving_commit_verified": false,
+    "historical_pre_fix_canary_run": {
+      "workflow": "f05-supply-chain-canary.yml",
+      "run_id": 52019274104,
+      "job_id": 160839566003,
+      "source_sha": "64c36923787563bf2e93d0b2b4961787e300536b",
+      "artifact_id": 17940590059,
+      "artifact_sha256": "85037ffff04befc3309d528810150fdb45770c446320ce514184ef968c6dbf11"
+    },
+    "review_on_exact_receiving_commit_verified": true,
     "github_releases_count": 0,
     "supply_chain_evidence_runs_count": 0,
     "grype_release_rescan_runs_count": 0,
-    "note": "Offline F05 contract suite passes in hosted policy-gate (CPython 3.15.1) and PR-scoped canary run 50613331366, but exact receiving-commit independent code/security review, live release tagging/Sigstore attestation, Grype release-SBOM rescan, and downstream consumer canary consumption remain open."
+    "note": "PR #695 (4de73c08ee280fb299dbc6c342e97a918f174ce8) passed receiving-main Policy gate 52031914821 (job 160880177627, modules=320/320 tests=4079, test_release_supply_chain.py 43/43), dispatched main F05 supply-chain canary 52032156258 (job 160880976569, artifact 17944697127), CodeQL 52031914242, GitHub Actions security lint 52031914839, Source quality 52031915014, Conductor runtime 52031914833, Privacy and secrets 52031914789, Starter catalogue 52031914778, and independent exact-head/delta code and security review PASS. This reconciliation PR modifies only metadata.json and plan.md (zero changes to code, workflow, template, schema, or test bytes relative to 4de73c08ee280fb299dbc6c342e97a918f174ce8). Historical pre-fix baseline runs on 64c36923787563bf2e93d0b2b4961787e300536b (51961228114, 52019274104) are retained for history only. Live release tagging/Sigstore attestation, Grype release-SBOM rescan, and downstream consumer canary consumption remain strictly open."
   },
   "open_external_gates": [
-    "hosted_policy_suite_and_independent_review",
     "live_release_tag_and_build",
     "hosted_sigstore_oidc_attestation",
     "hosted_grype_release_rescan",
