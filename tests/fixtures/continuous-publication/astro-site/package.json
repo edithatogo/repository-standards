@@ -1,0 +1,21 @@
+{
+  "name": "cpub-astro-canary-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build"
+  },
+  "dependencies": {
+    "astro": "7.5.3"
+  },
+  "overrides": {
+    "svgo": {
+      "css-what": "8.1.0",
+      "css-select": "7.0.0"
+    },
+    "css-select": {
+      "css-what": "8.1.0",
+      "domutils": "4.1.2"
+    }
+  }
+}

@@ -73,6 +73,15 @@ class ContinuousPublicationCanaryWorkflowTests(unittest.TestCase):
             "typstyle --check",
             "markdownlint-cli2",
             "front_matter_title",
+            "cpub-astro-site",
+            "ASTRO_TELEMETRY_DISABLED=1",
+            "npm audit --prefix",
+            "--features html --format html",
+            '"typst_html_reproducible": True',
+            '"typst_html_sha256": typst_html_sha256',
+            '"astro_site_build_passed": True',
+            '"astro_reproducible": True',
+            '"astro_index_html_sha256": astro_index_sha256',
             "conductor_runtime._publication_profile_errors",
             "sync_conductor_views.audit_conductor",
             '"deployment_performed": False',
@@ -92,6 +101,19 @@ class ContinuousPublicationCanaryWorkflowTests(unittest.TestCase):
             "attestations: write",
         ):
             self.assertNotIn(forbidden, raw)
+
+    def test_astro_fixture_manifest_is_exact_pinned(self) -> None:
+        import json
+
+        astro_dir = ROOT / "tests" / "fixtures" / "continuous-publication" / "astro-site"
+        pkg_path = astro_dir / "package.json"
+        lock_path = astro_dir / "package-lock.json"
+        self.assertTrue(pkg_path.is_file())
+        self.assertTrue(lock_path.is_file())
+        pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
+        self.assertIs(pkg.get("private"), True)
+        astro_version = pkg.get("dependencies", {}).get("astro", "")
+        self.assertRegex(astro_version, r"^\d+\.\d+\.\d+$")
 
 
 if __name__ == "__main__":
