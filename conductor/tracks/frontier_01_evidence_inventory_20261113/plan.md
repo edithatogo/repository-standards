@@ -1,5 +1,22 @@
 # Execution plan — Fresh inventory and evidence-grade conformance
 
+## Public required results, 27 December 2026
+
+The public maintenance work package also owns the current CI observation in
+`scripts/estate_evidence.py`, its tests and the evidence standard. Keep it on
+the existing observer branch, which edits the same collector. The owner
+authorized public rollout without paid credits. No merge authority follows.
+
+- [x] Keep simultaneous checks from different workflow suites visible.
+- [x] Bind classic and effective branch requirements to the right check name
+  and GitHub App. Test incomplete and inconsistent public metadata.
+- [x] Check the candidate on synthetic fixtures and public metadata. All 130
+  focused tests passed after independent review and repair. Both readers
+  agreed on 361 required contexts across 89 public repositories, including
+  278 with an App specified. Offline replay kept each mixed result visible.
+- [ ] Verify the proposed commit in the hosted policy gate. Recheck after
+  receipt on the default branch. Keep scheduled acceptance separate.
+
 ## Public evidence and stable identities, 26 December 2026
 
 One integrator owns the public collection scope, evidence schemas, credential

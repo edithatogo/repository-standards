@@ -102,12 +102,27 @@ structured details. States are pass, fail, unknown, stale and not_applicable.
 Configuration presence, execution evidence and enforcement are separate. This
 collector never emits a successful enforcement claim.
 
-The exact default-branch head is read before and after collection. If it moves or
-becomes unreadable, current-commit claims are revoked. Latest check runs and
-legacy statuses are reconciled per producer/context; incomplete collections,
-missing required contexts and nonterminal/neutral/skipped/cancelled results cannot
-pass. The current-CI result is limited to observed checks, not all possible merge
-requirements or downstream consumers.
+The collector reads the default-branch head before and after collection. A
+changed or unreadable head revokes current-commit claims. For public repositories
+the collector combines classic required checks with the effective status rules
+on that branch. If a permissions or absence response prevents a detailed
+classic read, it checks the public branch summary at the same commit. This costs
+at most two additional read endpoints per public repository within the existing
+request budget. Rate limits still stop new requests. An incomplete summary, a
+full or truncated page of effective rules, or conflicting classic check lists
+leaves requirements unknown. The fallback grants no protection or enforcement
+claim.
+
+Keep every check returned by GitHub's latest filter, including simultaneous
+suites with the same name and App. A successful check needs a completion time.
+For legacy commit statuses use the latest update time per context, breaking
+ties by status ID. A legacy status cannot prove App identity. Each required
+name needs one result per specified App, or one result if the source is open.
+Missing, extra or mismatched results prevent a pass. A fresh observed failure
+takes precedence over unknown requirements. Pending, neutral, skipped and
+cancelled results cannot establish success. These observations cover the
+checks visible on the commit. Other merge conditions and downstream consumers
+require separate evidence.
 
 Schedule history first inspects each enumerated workflow's definition at the
 captured default-branch commit. Three bounded, nonrecursive Git-tree reads must

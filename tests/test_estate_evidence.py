@@ -435,6 +435,8 @@ class CollectorTests(unittest.TestCase):
                     'encoding': 'base64', 'size': len(source), 'sha': blob,
                     'content': base64.b64encode(source).decode()}),
                 e.Reply(200, {'total_count': 1, 'workflow_runs': [run()]}),
+                e.Reply(200, {'name': 'main', 'commit': {'sha': SHA}, 'protected': False, 'protection': {}}),
+                e.Reply(200, []),
                 e.Reply(200, {'object': {'sha': final_sha}})]
 
     def test_repository_capture_is_bound_to_head_and_run_without_claiming_enforcement(self):

@@ -743,36 +743,135 @@ def combine(items: list[dict[str, Any]], now: datetime, reason: str, sha: str | 
                        sha, details={'observations': items})
 
 
+def required_sources(api: Any, root: str, branch: str, sha: str, protection: Reply,
+                     public: bool) -> dict[str, set[int]] | None:
+    """Combine classic and effective requirements. Empty app sets allow any source."""
+    ref = urllib.parse.quote(branch, safe='')
+    classic = protection.value
+    if (public and protection.status in (403, 404)
+            and protection.reason in (None, f'http_{protection.status}')):
+        # The detailed protection endpoint may require administration access.
+        # Use only the public branch summary for visible check names and apps.
+        summary = api.get(root + '/branches/' + ref)
+        value = summary.value
+        if (summary.status != 200 or summary.reason or summary.more or not isinstance(value, dict)
+                or value.get('errors') or type(value.get('protected')) is not bool
+                or value.get('name') != branch or not isinstance(value.get('commit'), dict)
+                or value['commit'].get('sha') != sha):
+            return None
+        classic = value.get('protection')
+        if value['protected'] and not classic:
+            return None
+    elif protection.status != 200 or protection.reason or protection.more or not classic:
+        return None
+    if (not isinstance(classic, dict) or classic.get('errors')
+            or (classic and not classic.keys() & {'required_status_checks', 'required_pull_request_reviews',
+                                                  'enforce_admins', 'restrictions'})):
+        return None
+
+    required: dict[str, set[int]] = {}
+
+    def add(context: Any, app: Any = None) -> bool:
+        if (not isinstance(context, str) or not context.strip() or not context.isprintable()
+                or (app is not None and not positive_id(app) and not (type(app) is int and app == -1))):
+            return False
+        apps = required.setdefault(context, set())
+        if positive_id(app):
+            apps.add(app)
+        return True
+
+    settings = classic.get('required_status_checks')
+    if settings is not None:
+        if not isinstance(settings, dict) or not settings.keys() & {'checks', 'contexts'}:
+            return None
+        contexts, checks = settings.get('contexts', []), settings.get('checks', [])
+        if (not isinstance(contexts, list) or not isinstance(checks, list)
+                or not all(add(name) for name in contexts)
+                or not all(isinstance(item, dict) and 'integration_id' not in item
+                           and add(item.get('context'), item.get('app_id'))
+                           for item in checks)):
+            return None
+        if 'contexts' in settings and 'checks' in settings and set(contexts) != {c['context'] for c in checks}:
+            return None
+    if public:
+        # Rule entries have no unique object ID. One bounded page only.
+        reply = api.get(root + '/rules/branches/' + ref + '?per_page=100')
+        if (reply.status != 200 or reply.reason or reply.more or not isinstance(reply.value, list)
+                or len(reply.value) >= 100):
+            return None
+        for rule in reply.value:
+            if (not isinstance(rule, dict) or not isinstance(rule.get('type'), str)
+                    or not rule['type'].strip() or rule.get('errors')):
+                return None
+            if rule['type'] != 'required_status_checks':
+                continue
+            params = rule.get('parameters')
+            checks = params.get('required_status_checks') if isinstance(params, dict) else None
+            if (not isinstance(checks, list) or not checks
+                    or not all(isinstance(item, dict) and 'app_id' not in item
+                               and add(item.get('context'), item.get('integration_id'))
+                               for item in checks)):
+                return None
+    return required
+
+
 def check_observation(checks: Collection, statuses: Collection, now: datetime,
-                      sha: str, required: list[str]) -> dict[str, Any]:
+                      sha: str, required: list[str] | dict[str, set[int]] | None) -> dict[str, Any]:
     if not checks.complete or not statuses.complete:
         return observation('unknown', 'observed', now, 'partial_check_collection', sha)
-    latest: dict[tuple[Any, ...], dict[str, Any]] = {}
-    names: set[str] = set()
-    for check in checks.items:
-        if not isinstance(check.get('name'), str) or not isinstance(check.get('app'), dict):
-            return observation('unknown', 'observed', now, 'invalid_check_metadata', sha)
-        key = ('check', check['app'].get('id'), check['name'])
-        if key not in latest or check['id'] > latest[key]['id']:
-            latest[key] = check
-    for status in statuses.items:
-        if not isinstance(status.get('context'), str):
-            return observation('unknown', 'observed', now, 'invalid_status_metadata', sha)
-        key = ('status', status['context'])
-        if key not in latest or status['id'] > latest[key]['id']:
-            latest[key] = status
+    sources: dict[str, list[int | None]] = {}
     observations = []
-    for key, item in latest.items():
-        if key[0] == 'check':
-            names.add(item['name'])
-            normal = dict(item, updated_at=item.get('completed_at') or item.get('started_at'))
-        else:
-            names.add(item['context'])
-            normal = dict(item, head_sha=sha, status='queued' if item.get('state') == 'pending' else 'completed',
-                          conclusion={'success': 'success', 'failure': 'failure', 'error': 'failure'}.get(item.get('state')))
+    # filter=latest can still return separate check suites with the same name
+    # and App. A larger ID in another suite does not supersede a failing check.
+    for check in sorted(checks.items, key=lambda row: row['id']):
+        name, app = check.get('name'), check.get('app')
+        if (not isinstance(name, str) or not name.strip() or not isinstance(app, dict)
+                or not isinstance(check.get('status'), str)
+                or (check.get('conclusion') is not None and not isinstance(check['conclusion'], str))
+                or not positive_id(app.get('id'))):
+            observations.append(observation('unknown', 'observed', now, 'invalid_check_metadata', sha))
+            continue
+        sources.setdefault(name, []).append(app['id'])
+        normal = dict(check, updated_at=check.get('completed_at'))
         observations.append(run_observation(normal, now, sha))
-    if set(required) - names:
-        observations.append(observation('unknown', 'observed', now, 'required_context_missing', sha))
+
+    # The statuses endpoint returns history. Only its latest update per
+    # context is current, and it conveys no verified GitHub App identity.
+    latest: dict[str, tuple[datetime, int, dict[str, Any]]] = {}
+    for status in statuses.items:
+        name = status.get('context')
+        if (not isinstance(name, str) or not name.strip() or not positive_id(status.get('id'))
+                or not isinstance(status.get('state'), str)
+                or status.get('sha', sha) != sha or status.get('head_sha', sha) != sha):
+            observations.append(observation('unknown', 'observed', now, 'invalid_status_metadata', sha))
+            continue
+        try:
+            updated = stamp(status.get('updated_at'))
+        except (EvidenceError, OverflowError):
+            observations.append(observation('unknown', 'observed', now, 'invalid_status_metadata', sha))
+            continue
+        if name not in latest or (updated, status['id']) > latest[name][:2]:
+            latest[name] = (updated, status['id'], status)
+    for name, (_, _, item) in sorted(latest.items()):
+        sources.setdefault(name, []).append(None)
+        normal = dict(item, head_sha=sha, status='queued' if item.get('state') == 'pending' else 'completed',
+                      conclusion={'success': 'success', 'failure': 'failure', 'error': 'failure'}.get(item.get('state')))
+        observations.append(run_observation(normal, now, sha))
+
+    problems = set()
+    if required is None:
+        problems.add('required_checks_unavailable')
+    else:
+        if isinstance(required, list):
+            required = {name: set() for name in required}
+        for name, apps in required.items():
+            seen = sources.get(name, [])
+            if not seen or not apps.issubset(seen):
+                problems.add('required_context_missing')
+            elif len(seen) != (len(apps) or 1):
+                problems.add('required_context_ambiguous')
+    for problem in sorted(problems):
+        observations.append(observation('unknown', 'observed', now, problem, sha))
     return combine(observations, now, 'observed_checks_only_not_enforcement', sha)
 
 
@@ -815,22 +914,16 @@ def collect_repo(api: Any, repo: dict[str, Any], entry: dict[str, Any], now: dat
     rules = pages(api, root + '/rulesets?includes_parents=true')
     protection = api.get(root + '/branches/' + urllib.parse.quote(branch, safe='') + '/protection')
     row['observations']['protection'] = protection_observation(rules, protection, now, sha)
-    required = []
-    if protection.status == 200 and isinstance(protection.value, dict):
-        settings = protection.value.get('required_status_checks') or {}
-        if isinstance(settings, dict):
-            required = [name for name in settings.get('contexts', []) if isinstance(name, str)]
-            required += [item['context'] for item in settings.get('checks', [])
-                         if isinstance(item, dict) and isinstance(item.get('context'), str)]
     checks = pages(api, root + f'/commits/{sha}/check-runs?filter=latest', 'check_runs')
     statuses = pages(api, root + f'/commits/{sha}/statuses')
-    row['observations']['current_ci'] = check_observation(checks, statuses, now, sha, required)
     workflows = pages(api, root + '/actions/workflows', 'workflows', max_pages=20)
     source_cache: dict[str, Any] = {}
     scheduled = [schedule_observation(api, root, workflow, sha, branch, now, source_cache) for workflow in workflows.items]
     if not workflows.complete:
         scheduled.append(observation('unknown', 'observed', now, 'workflow_list_incomplete'))
     row['observations']['schedule_history'] = combine(scheduled, now, 'schedule_configuration_and_history', sha)
+    required = required_sources(api, root, branch, sha, protection, repo['private'] is False)
+    row['observations']['current_ci'] = check_observation(checks, statuses, now, sha, required)
     last = api.get(ref_path)
     last_sha = last.value.get('object', {}).get('sha') if isinstance(last.value, dict) else None
     row['head_stable'] = last.status == 200 and last_sha == sha
