@@ -26,6 +26,16 @@ updater, the shared PR checks, offline fixtures and operating instructions.
 Keep the commissioning and public scope boundaries above. A successful
 receipt cannot grant permission to apply.
 
+- [x] Reconcile the separate read and write clients received in #702. Leave
+  #701's issue labeling unchanged. Reproduce the two incompatible assumptions
+  in #702's tests about scheduled merging and updates to bot branches. Verify
+  credential routing on the permitted operations and keep the restriction on
+  scheduled merging. An interrupted read must preserve its stage and end the
+  attempt without switching clients. A separate client gets no extra time.
+  All 156 focused tests passed across the updater, merge controls, managed
+  upgrades and issue labels. On synthetic inputs the proposal retained all
+  89 positions through five failed lookups. No live write was tested.
+
 - [x] Reproduce an attempted branch update with no checks, failed checks or
   a hold label using the offline CLI harness. It also selected the separate
   Renovate and Dependabot owners. Pending checks already prevented a write.

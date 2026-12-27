@@ -104,6 +104,15 @@ def inspections(calls):
 def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
     """In-process equivalent of GH_STUB for fast POSIX FIFO dispatch."""
     calls.append(list(args))
+    if expected_tokens := scenario.get('expected_tokens'):
+        is_mutation = (
+            args[:2] in (['pr', 'comment'], ['pr', 'update-branch'])
+            or (args[:1] == ['api'] and any(a.endswith('/update-branch') for a in args[1:]))
+        )
+        expected_tok = expected_tokens['write'] if is_mutation else expected_tokens['read']
+        assert gh_token == expected_tok, (
+            f'wrong token for {args[:3]}: got {gh_token!r}, want {expected_tok!r}'
+        )
     try:
         if args[:2] == ['api', 'graphql']:
             url = inspection_url(args)
@@ -1192,6 +1201,52 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
         self.assertIn('reason=http_5xx', result.stdout)
         self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
+
+    def test_estate_apply_uses_read_token_for_reads_and_pat_only_for_mutations(self):
+        rows = [
+            (REPO, {'author': {'login': OWNER}}, {}),
+            (REPO, {'author': {'login': 'renovate[bot]', '__typename': 'Bot'}}, {}),
+            (REPO, {'author': {'login': 'dependabot[bot]', '__typename': 'Bot'}}, {}),
+        ]
+        scenario, urls = scenario_for(rows)
+        scenario['expected_tokens'] = {
+            'read': 'fixture-read-token',
+            'write': 'fixture-write-pat',
+        }
+        result, calls, mutations, _ = self.run_workflow(
+            scenario,
+            token='fixture-write-pat',
+            read_token='fixture-read-token',
+            mode='apply',
+            event='schedule',
+        )
+        self.assert_success(result)
+        # Only the enrolled owner's native branch may be updated.
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        self.assertEqual(len([c for c in calls if c[:3] == ['api', '--method', 'PUT']]), 1)
+        self.assertFalse(any(c[0] == 'pr' and c[1] in {'comment', 'update-branch'} for c in calls))
+        self.assertTrue(any('rate_limit' in c for c in calls))
+        self.assertTrue(any(f'users/{OWNER}/repos' in a for c in calls for a in c))
+        self.assertTrue(any(c[:2] == ['api', 'graphql'] for c in calls))
+        self.assertTrue(any(c[:2] == ['pr', 'view'] for c in calls))
+        self.assertTrue(any('/compare/' in a for c in calls for a in c))
+        self.assertNotIn('fixture-read-token', result.stdout + result.stderr)
+        self.assertNotIn('fixture-write-pat', result.stdout + result.stderr)
+
+    def test_failed_split_read_never_falls_back_to_the_write_client(self):
+        for portable in (False, True):
+            with self.subTest(portable=portable):
+                scenario, _ = scenario_for([(REPO, {}, {'rate_limited': True})])
+                scenario['expected_tokens'] = {'read': 'fixture-read', 'write': 'fixture-write'}
+                result, calls, mutations, _ = self.run_workflow(
+                    scenario, mode='apply', token='fixture-write',
+                    read_token='fixture-read', portable=portable)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(len([c for c in calls if c[:2] == ['api', 'graphql']]), 1)
+                self.assertFalse(mutations)
+                self.assertIn('rate limit', (result.stdout + result.stderr).lower())
+                for marker in ('fixture-read', 'fixture-write', 'PRIVATE-DETAIL-SENTINEL'):
+                    self.assertNotIn(marker, result.stdout + result.stderr)
 
 
 if __name__ == '__main__':

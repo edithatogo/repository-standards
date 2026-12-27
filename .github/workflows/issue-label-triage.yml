@@ -49,8 +49,8 @@ jobs:
   audit:
     if: >-
       github.repository == 'edithatogo/repository-standards' &&
-      (github.event_name == 'schedule' ||
-       (github.event_name == 'workflow_dispatch' && inputs.dry_run != false))
+      github.event_name == 'workflow_dispatch' &&
+      inputs.dry_run != false
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -97,7 +97,12 @@ jobs:
   apply:
     if: >-
       github.repository == 'edithatogo/repository-standards' &&
+      github.repository_id == '1318044577' &&
+      github.event.repository.private == false &&
       (github.event_name == 'issues' ||
+       (github.event_name == 'schedule' &&
+        github.ref == 'refs/heads/main' &&
+        github.run_attempt == 1) ||
        (github.event_name == 'workflow_dispatch' &&
         github.ref == 'refs/heads/main' &&
         inputs.dry_run == false))

@@ -67,8 +67,7 @@ jobs:
           MAX_ACTIONS_PER_RUN: '10'
           SWEEP_REPORT: ${{ runner.temp }}/public-pr-sweep.json
         run: |
-          if [[ "$APPLY_MODE" == false ]]; then export GH_TOKEN="$READ_TOKEN"; fi
-          unset READ_TOKEN
+          if [[ "$APPLY_MODE" == false ]]; then export GH_TOKEN="$READ_TOKEN"; unset READ_TOKEN; fi
           python3 scripts/estate_pr_automerge.py
 
       - name: Save public coverage and resume hint

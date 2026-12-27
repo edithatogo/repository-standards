@@ -719,3 +719,160 @@ class PublicSweep(unittest.TestCase):
                 self.assertEqual(self.report["error"], "time_budget")
                 self.assertFalse(self.mutations)
                 self.assertEqual(self.report["next_id"], 21)
+
+    def test_split_read_failure_keeps_the_inventory_stage_and_stops(self):
+        reader, writer = Mock(), Mock()
+        reader.request_json.side_effect = GitHubAPIError("rate limit exceeded", status=403)
+        env = self.target() | {"GH_TOKEN": "fixture-write", "READ_TOKEN": "fixture-read"}
+        with (
+            patch.dict(os.environ, env, clear=True),
+            patch.object(estate, "GitHubAPIClient", side_effect=lambda token, **_: {
+                "fixture-read": reader, "fixture-write": writer,
+            }[token]),
+            redirect_stdout(io.StringIO()) as output,
+        ):
+            self.assertEqual(estate.main(), 1)
+        report = json.loads(output.getvalue())
+        self.assertEqual((report["stage"], report["error"], report["visited"]), ("inventory", "rate_limit", 0))
+        self.assertFalse(report["complete"])
+        reader.request_json.assert_called_once()
+        reader.graphql.assert_not_called()
+        self.assertFalse(writer.method_calls)
+
+    def test_split_clients_share_the_same_time_budget(self):
+        reader, writer = Mock(), Mock()
+        reader.request_json.side_effect = [
+            ([repo()], {}),
+            {"login": "edithatogo", "id": estate.OWNER_ID, "public_repos": 1},
+        ]
+        reader.graphql.side_effect = [page(pr()), check()]
+        env = self.target() | {"GH_TOKEN": "fixture-write", "READ_TOKEN": "fixture-read"}
+        # A new budget for the writer would last until 1600. The original
+        # budget expires at 1500, immediately after the second read.
+        start = iter([0])
+
+        def clock():
+            return 1501 if reader.graphql.call_count >= 2 else next(start, 100)
+
+        with (
+            patch.dict(os.environ, env, clear=True),
+            patch.object(estate, "GitHubAPIClient", side_effect=lambda token, **_: {
+                "fixture-read": reader, "fixture-write": writer,
+            }[token]),
+            patch.object(estate.time, "monotonic", side_effect=clock),
+            redirect_stdout(io.StringIO()) as output,
+        ):
+            self.assertEqual(estate.main(), 1)
+        report = json.loads(output.getvalue())
+        self.assertFalse(report["complete"])
+        self.assertEqual(reader.graphql.call_count, 2)
+        self.assertFalse(writer.method_calls)
+        self.assertEqual(report["error"], "time_budget")
+        self.assertEqual((report["merged"], report["enabled_auto_merge"]), (0, 0))
+
+    def test_apply_uses_read_token_for_reads_and_gh_token_only_for_mutations(self):
+        def make_clients(read_replies, write_replies=()):
+            read_client = Mock()
+            write_client = Mock()
+            inventory = [repo()]
+            read_client.request_json.side_effect = [
+                (inventory, {}),
+                {"login": "edithatogo", "id": estate.OWNER_ID, "public_repos": len(inventory)},
+            ]
+            read_client.graphql.side_effect = read_replies
+            write_client.graphql.side_effect = list(write_replies)
+
+            def factory(token, **_kwargs):
+                if token == "fixture-read":
+                    return read_client
+                if token == "fixture-write":
+                    return write_client
+                raise AssertionError(f"unexpected token {token!r}")
+
+            return read_client, write_client, factory
+
+        # 1. Zero eligible PRs: write_client is never called at all
+        read_client, write_client, factory = make_clients([page()])
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "summary.json"
+            with (
+                patch.dict(
+                    os.environ,
+                    {
+                        "GH_TOKEN": "fixture-write",
+                        "READ_TOKEN": "fixture-read",
+                        "PR_OWNER": "edithatogo",
+                        "GITHUB_EVENT_NAME": "workflow_dispatch",
+                        "APPLY_MODE": "true",
+                        "SWEEP_REPORT": str(out),
+                    },
+                    clear=True,
+                ),
+                patch.object(estate, "GitHubAPIClient", side_effect=factory),
+                redirect_stdout(io.StringIO()),
+            ):
+                rc = estate.main()
+            report = json.loads(out.read_text())
+        self.assertEqual(rc, 0)
+        self.assertTrue(report["complete"])
+        self.assertEqual(read_client.request_json.call_count, 2)
+        self.assertEqual(read_client.graphql.call_count, 1)
+        write_client.request_json.assert_not_called()
+        write_client.graphql.assert_not_called()
+
+        # 2. Eligible CLEAN PR: read_client performs inventory+PUBLIC_PRS+REFRESH,
+        # write_client performs only MERGE_CLEAN_PR_MUTATION with max_retries=0
+        read_client, write_client, factory = make_clients([page(pr()), check()], [confirmed()])
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "summary.json"
+            with (
+                patch.dict(
+                    os.environ,
+                    {
+                        "GH_TOKEN": "fixture-write",
+                        "READ_TOKEN": "fixture-read",
+                        "PR_OWNER": "edithatogo",
+                        "GITHUB_EVENT_NAME": "workflow_dispatch",
+                        "APPLY_MODE": "true",
+                        "SWEEP_REPORT": str(out),
+                    },
+                    clear=True,
+                ),
+                patch.object(estate, "GitHubAPIClient", side_effect=factory),
+                redirect_stdout(io.StringIO()),
+            ):
+                rc = estate.main()
+            report = json.loads(out.read_text())
+        self.assertEqual(rc, 0)
+        self.assertEqual(report["merged"], 1)
+        self.assertEqual(read_client.request_json.call_count, 2)
+        self.assertEqual(read_client.graphql.call_count, 2)
+        write_client.request_json.assert_not_called()
+        self.assertEqual(write_client.graphql.call_count, 1)
+        mut_call = write_client.graphql.call_args
+        self.assertEqual(mut_call.args[0], guard.MERGE_CLEAN_PR_MUTATION)
+        self.assertEqual(mut_call.kwargs["max_retries"], 0)
+
+        # 3. Missing GH_TOKEN still fails closed even when READ_TOKEN is present
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "summary.json"
+            with (
+                patch.dict(
+                    os.environ,
+                    {
+                        "GH_TOKEN": "",
+                        "READ_TOKEN": "fixture-read",
+                        "PR_OWNER": "edithatogo",
+                        "GITHUB_EVENT_NAME": "workflow_dispatch",
+                        "APPLY_MODE": "true",
+                        "SWEEP_REPORT": str(out),
+                    },
+                    clear=True,
+                ),
+                patch.object(estate, "GitHubAPIClient", side_effect=factory),
+                redirect_stdout(io.StringIO()),
+            ):
+                rc = estate.main()
+            report = json.loads(out.read_text())
+        self.assertEqual(rc, 1)
+        self.assertEqual(report["error"], "missing_token")

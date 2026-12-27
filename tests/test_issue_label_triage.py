@@ -417,9 +417,19 @@ class IssueLabelTriageWorkflowContractTests(unittest.TestCase):
         self.assertIn("persist-credentials: false", raw)
         self.assertIn("ISSUE_NUMBER: ${{ github.event.issue.number }}", raw)
         self.assertIn("github.repository == 'edithatogo/repository-standards'", raw)
+        self.assertIn("github.repository_id == '1318044577'", raw)
+        self.assertIn("github.event.repository.private == false", raw)
         self.assertIn("github.event_name == 'issues'", raw)
+        self.assertIn("github.event_name == 'schedule'", raw)
+        self.assertIn("github.run_attempt == 1", raw)
         self.assertIn("inputs.dry_run == false", raw)
         self.assertIn("issues: write", raw)
+        audit_section, apply_section = raw.split("  apply:\n", 1)
+        self.assertNotIn("github.event_name == 'schedule'", audit_section)
+        self.assertIn("inputs.dry_run != false", audit_section)
+        self.assertIn("github.event_name == 'schedule'", apply_section)
+        self.assertIn("github.run_attempt == 1", apply_section)
+        self.assertIn("github.ref == 'refs/heads/main'", apply_section)
 
         # Ensure no ${{ ... }} expression appears inside any run: block.
         in_run = False

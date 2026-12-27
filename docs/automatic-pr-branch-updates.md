@@ -19,6 +19,12 @@ and reads repository metadata again before each write. Unexpected changes hold
 the update. It completes each PR listing before writing to avoid shifting the
 remaining page offsets.
 
+The updater uses the job's read token for discovery, verification and
+confirmation when available. Only the guarded native update uses the write
+client in that mode. A read failure never switches clients. The updater
+still needs explicit commissioning for writes. A scheduled branch update
+and a scheduled merge have separate permissions and eligibility rules.
+
 The updater compares the public listing with the account's numeric owner ID,
 login and public repository count before applying the repository selector or
 exclusions. If a page fails, the count changes, or the identity check fails,
@@ -252,5 +258,8 @@ a position as proof of coverage.
 Leave manual `apply` false for inspection. A separately approved dispatch
 can apply to the bounded public scope, one repository, or a single selected
 PR with `repository`, `pull_request` and `expected_head` supplied together.
-Apply requires the existing write credential. Read-only runs use the
+Apply requires the existing write credential. With both clients available,
+the workflow token handles reads and the write client handles only the
+approved mutation. Both share the same time limit. A failed read cannot
+trigger a second attempt through the write client. Read-only runs use the
 workflow token. Replays cannot apply.
