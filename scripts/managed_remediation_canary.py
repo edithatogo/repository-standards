@@ -216,20 +216,35 @@ def _verify_public_owned_repo(request: RequestFn, repo: str, expected_owner: str
     return meta
 
 
-def _delete_branch_if_matches(request: RequestFn, repo: str, branch: str, expected_sha: str) -> bool:
+def _reconcile_branch_cleanup(
+    request: RequestFn,
+    repo: str,
+    branch: str,
+    expected_sha: str,
+) -> tuple[str, str | None]:
     quoted_branch = urllib.parse.quote(branch, safe="/")
-    status, ref = request("GET", f"/repos/{repo}/git/ref/heads/{quoted_branch}", allow_404=True)
-    if status == 404:
-        return False
-    if (
-        status != 200
-        or not isinstance(ref, dict)
-        or not isinstance(ref.get("object"), dict)
-        or ref["object"].get("sha") != expected_sha
-    ):
-        return False
-    del_status, _ = request("DELETE", f"/repos/{repo}/git/refs/heads/{quoted_branch}")
-    return del_status in (200, 204)
+    try:
+        status, ref = request("GET", f"/repos/{repo}/git/ref/heads/{quoted_branch}", allow_404=True)
+        if status == 404:
+            return "absent", None
+        if (
+            status != 200
+            or not isinstance(ref, dict)
+            or not isinstance(ref.get("object"), dict)
+            or ref["object"].get("sha") != expected_sha
+        ):
+            return "drifted", "canary_ref_drifted"
+        del_status, _ = request("DELETE", f"/repos/{repo}/git/refs/heads/{quoted_branch}")
+        if del_status in (200, 204):
+            return "deleted", None
+        return "error", "canary_branch_delete_failed"
+    except CanaryError as rb_exc:
+        return "error", str(rb_exc)
+
+
+def _delete_branch_if_matches(request: RequestFn, repo: str, branch: str, expected_sha: str) -> bool:
+    outcome, _ = _reconcile_branch_cleanup(request, repo, branch, expected_sha)
+    return outcome == "deleted"
 
 
 def apply_canary(
@@ -337,18 +352,32 @@ def apply_canary(
         return receipt
 
     def _attempt_rollback(expected_sha: str) -> tuple[bool, str | None]:
-        try:
-            return _delete_branch_if_matches(request, canonical_repo, branch, expected_sha), None
-        except CanaryError as rb_exc:
-            return False, str(rb_exc)
+        cleanup_status, rb_err = _reconcile_branch_cleanup(request, canonical_repo, branch, expected_sha)
+        return cleanup_status == "deleted", rb_err
 
     # Step 1: Create canary branch at exact expected_base_sha.
-    create_ref_status, _ = request(
-        "POST",
-        f"/repos/{canonical_repo}/git/refs",
-        {"ref": f"refs/heads/{branch}", "sha": base_sha},
-    )
-    _require(create_ref_status == 201, "canary_branch_create_failed")
+    try:
+        create_ref_status, _ = request(
+            "POST",
+            f"/repos/{canonical_repo}/git/refs",
+            {"ref": f"refs/heads/{branch}", "sha": base_sha},
+        )
+        _require(create_ref_status == 201, "canary_branch_create_failed")
+    except CanaryError as exc:
+        cleanup_status, rb_err = _reconcile_branch_cleanup(request, canonical_repo, branch, base_sha)
+        receipt["error"] = "canary_branch_create_failed"
+        receipt["error_detail"] = str(exc)
+        receipt["rollback_branch_deleted"] = cleanup_status == "deleted"
+        if cleanup_status == "deleted":
+            receipt["outcome"] = "rolled_back_on_branch_create_error"
+        elif cleanup_status == "absent":
+            receipt["outcome"] = "branch_create_failed"
+            receipt["rollback_branch_absent"] = True
+        else:
+            receipt["outcome"] = "branch_create_error_rollback_incomplete"
+            if rb_err is not None:
+                receipt["rollback_error"] = rb_err
+        return receipt
 
     # Step 2: Commit deterministic canary file on the canary branch.
     put_payload: dict[str, Any] = {

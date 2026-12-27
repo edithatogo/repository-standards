@@ -214,6 +214,47 @@ class ManagedRemediationCanaryTests(unittest.TestCase):
         self.assertEqual(res3["rollback_error"], "github_transport_error")
         self.assertIn(res3["branch"], gh3.refs)
 
+        # Ambiguous POST /git/refs timeout where server actually created the ref at base_sha.
+        gh4 = FakeGitHub()
+        key4 = mrc.build_canary_key(REPO, "main", BASE_SHA, mrc.DEFAULT_CANARY_PATH)
+        branch4 = f"{mrc.BRANCH_PREFIX}{key4}"
+
+        def timeout_after_create(method: str, path: str, payload=None, *, allow_404: bool = False):  # noqa: ANN001
+            if method == "POST" and path == f"/repos/{REPO}/git/refs":
+                gh4.refs[branch4] = BASE_SHA
+                raise mrc.CanaryError("github_transport_error")
+            return gh4.request(method, path, payload, allow_404=allow_404)
+
+        res4 = mrc.apply_canary(timeout_after_create, repository=REPO, expected_base_sha=BASE_SHA)
+        self.assertEqual(res4["outcome"], "rolled_back_on_branch_create_error")
+        self.assertEqual(res4["branch"], branch4)
+        self.assertTrue(res4["rollback_branch_deleted"])
+        self.assertEqual(res4["error_detail"], "github_transport_error")
+        self.assertNotIn(branch4, gh4.refs)
+
+        # Ambiguous POST /git/refs timeout where ref was confirmed absent (safe to retry).
+        gh5 = FakeGitHub()
+        gh5.fail_on[("POST", "/git/refs")] = "github_transport_error"
+        res5 = mrc.apply_canary(gh5.request, repository=REPO, expected_base_sha=BASE_SHA)
+        self.assertEqual(res5["outcome"], "branch_create_failed")
+        self.assertFalse(res5["rollback_branch_deleted"])
+        self.assertTrue(res5["rollback_branch_absent"])
+        self.assertEqual(res5["error_detail"], "github_transport_error")
+
+        # Ambiguous POST /git/refs failure where ref exists at a drifted SHA (never deleted).
+        gh6 = FakeGitHub()
+        def timeout_with_drifted_ref(method: str, path: str, payload=None, *, allow_404: bool = False):  # noqa: ANN001
+            if method == "POST" and path == f"/repos/{REPO}/git/refs":
+                gh6.refs[branch4] = "f" * 40
+                raise mrc.CanaryError("github_transport_error")
+            return gh6.request(method, path, payload, allow_404=allow_404)
+
+        res6 = mrc.apply_canary(timeout_with_drifted_ref, repository=REPO, expected_base_sha=BASE_SHA)
+        self.assertEqual(res6["outcome"], "branch_create_error_rollback_incomplete")
+        self.assertFalse(res6["rollback_branch_deleted"])
+        self.assertEqual(res6["rollback_error"], "canary_ref_drifted")
+        self.assertIn(branch4, gh6.refs)
+
     def test_apply_fails_closed_on_policy_and_conflict_violations(self) -> None:
         for field, value, err in (
             ("private", True, "private_repo_refused"),
