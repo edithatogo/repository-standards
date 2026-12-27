@@ -471,6 +471,764 @@ class DependencyGraphTests(unittest.TestCase):
                 sleep_mock.assert_not_called()
                 self.assertNotIn("ghp_secret1234567890", str(ctx.exception))
 
+    def test_paginate_manifest_deps_uses_node_id_query_when_id_present(self) -> None:
+        from unittest import mock
+
+        seen_queries: list[tuple[str, bool]] = []
+        pages = [
+            {
+                "node": {
+                    "dependencies": {
+                        "pageInfo": {"hasNextPage": True, "endCursor": "c2"},
+                        "nodes": [
+                            {"packageName": "pkg2", "packageManager": "PIP", "requirements": "==2.0", "repository": None},
+                        ],
+                    }
+                }
+            },
+            {
+                "node": {
+                    "dependencies": {
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                        "nodes": [
+                            {"packageName": "pkg3", "packageManager": "PIP", "requirements": "==3.0", "repository": None},
+                        ],
+                    }
+                }
+            },
+        ]
+
+        def fake_gql(query: str, **kwargs: object) -> dict[str, object]:
+            seen_queries.append((query, bool(kwargs.get("hawkeye"))))
+            return pages[len(seen_queries) - 1]
+
+        manifest = {
+            "id": "DGM_123",
+            "filename": "requirements.txt",
+            "exceedsMaxSize": False,
+            "parseable": True,
+            "dependencies": {
+                "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                "nodes": [
+                    {"packageName": "pkg1", "packageManager": "PIP", "requirements": "==1.0", "repository": None},
+                ],
+            },
+        }
+        with mock.patch.object(bdg, "gql", side_effect=fake_gql):
+            bdg._paginate_manifest_deps("alpha", manifest)
+
+        self.assertEqual(len(seen_queries), 2)
+        for query, hawkeye in seen_queries:
+            self.assertTrue(hawkeye)
+            self.assertIn('node(id: "DGM_123")', query)
+            self.assertIn("dependencies(first: 100, after:", query)
+            self.assertNotIn("dependencyGraphManifests(first: 100)", query)
+        self.assertIn('after: "c1"', seen_queries[0][0])
+        self.assertIn('after: "c2"', seen_queries[1][0])
+        self.assertEqual(
+            [d["packageName"] for d in manifest["dependencies"]["nodes"]],
+            ["pkg1", "pkg2", "pkg3"],
+        )
+        self.assertFalse(manifest["dependencies"]["pageInfo"]["hasNextPage"])
+
+    def test_paginate_manifest_deps_node_id_null_or_transient_error_preserves_incomplete(self) -> None:
+        from unittest import mock
+
+        for effect in (
+            {"node": None},
+            RuntimeError("HTTP 502: Bad Gateway"),
+        ):
+            with self.subTest(effect=effect):
+                manifest = {
+                    "id": "DGM_999",
+                    "filename": "Cargo.toml",
+                    "exceedsMaxSize": False,
+                    "parseable": True,
+                    "dependencies": {
+                        "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                        "nodes": [],
+                    },
+                }
+                if isinstance(effect, Exception):
+                    patcher = mock.patch.object(bdg, "gql", side_effect=effect)
+                else:
+                    patcher = mock.patch.object(bdg, "gql", return_value=effect)
+                with patcher:
+                    bdg._paginate_manifest_deps("alpha", manifest)
+                self.assertTrue(manifest["dependencies"]["pageInfo"]["hasNextPage"])
+                self.assertIsNone(manifest["dependencies"]["pageInfo"]["endCursor"])
+                node = {
+                    "name": "alpha",
+                    "visibility": "PUBLIC",
+                    "defaultBranchRef": {"name": "main"},
+                    "dependencyGraphManifests": {
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                        "nodes": [manifest],
+                    },
+                }
+                graph = bdg.build_graph(
+                    {"schema_version": 1, "standards": {}, "variations": []},
+                    raw_repos=[{"name": "alpha", "visibility": "PUBLIC"}],
+                    repo_details=[node],
+                )
+                self.assertIn("incomplete_dependency_graph", {d["issue"] for d in graph["unannotated_drift"]})
+
+    def test_fetch_repo_details_decouples_metadata_and_preserves_repo_on_manifest_error(self) -> None:
+        from unittest import mock
+
+        raw_repos = [
+            {"name": "alpha", "visibility": "PUBLIC"},
+            {"name": "beta", "visibility": "PUBLIC"},
+            {"name": "gamma", "visibility": "PUBLIC"},
+        ]
+        for workers in (1, 2):
+            with self.subTest(workers=workers):
+                calls: list[tuple[str, bool]] = []
+                sbom_calls: list[str] = []
+
+                def fake_gql(query: str, **kwargs: object) -> dict[str, object]:
+                    hawkeye = bool(kwargs.get("hawkeye"))
+                    calls.append((query, hawkeye))
+                    if not hawkeye:
+                        self.assertNotIn("dependencyGraphManifests", query)
+                        return {
+                            "r0": {"name": "alpha", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}},
+                            "r1": {"name": "beta", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}},
+                            "r2": {"name": "gamma", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}},
+                        }
+                    self.assertIn("dependencyGraphManifests(first: 100)", query)
+                    self.assertNotIn("dependencies(", query)
+                    if '"alpha"' in query:
+                        raise RuntimeError("HTTP 502: Bad Gateway")
+                    return {
+                        "repository": {
+                            "dependencyGraphManifests": {
+                                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                                "nodes": [{"filename": "pyproject.toml", "exceedsMaxSize": False, "parseable": True}],
+                            }
+                        }
+                    }
+
+                def fake_rest_get(endpoint: str, **_kwargs: object) -> dict[str, object]:
+                    sbom_calls.append(endpoint)
+                    if "/gamma/" in endpoint:
+                        raise RuntimeError("HTTP 404: Not Found")
+                    return {"sbom": {"documentDescribes": [], "packages": []}}
+
+                with (
+                    mock.patch.object(bdg, "gql", side_effect=fake_gql),
+                    mock.patch.object(bdg, "rest_get", side_effect=fake_rest_get),
+                ):
+                    details = bdg._fetch_repo_details(raw_repos, max_workers=workers)
+
+                meta_calls = [c for c in calls if not c[1]]
+                manifest_calls = [c for c in calls if c[1]]
+                self.assertEqual(len(meta_calls), 1)
+                self.assertEqual(len(manifest_calls), 3)
+                self.assertEqual(len(sbom_calls), 2)
+                self.assertIsNotNone(details["alpha"])
+                self.assertIsNone(details["alpha"]["dependencyGraphManifests"])
+                self.assertEqual(len(details["beta"]["dependencyGraphManifests"]["nodes"]), 1)
+                self.assertIsNone(details["gamma"]["dependencyGraphManifests"])
+
+                graph = bdg.build_graph(
+                    {"schema_version": 1, "standards": {}, "variations": []},
+                    raw_repos=raw_repos,
+                    repo_details=[details["alpha"], details["beta"], details["gamma"]],
+                )
+                for missing in ("alpha", "gamma"):
+                    row = next(r for r in graph["repositories"] if r["repository"] == f"edithatogo/{missing}")
+                    self.assertEqual(row["status"], "observed")
+                    self.assertIn(
+                        {
+                            "repository": f"edithatogo/{missing}",
+                            "issue": "incomplete_dependency_graph",
+                            "detail": "dependencyGraphManifests was unavailable (null)",
+                        },
+                        graph["unannotated_drift"],
+                    )
+                self.assertEqual(graph["summary"]["unavailable_repositories"], 0)
+
+    def test_fetch_repo_details_propagates_fatal_auth_or_rate_limit_error(self) -> None:
+        from unittest import mock
+
+        raw_repos = [
+            {"name": "alpha", "visibility": "PUBLIC"},
+            {"name": "beta", "visibility": "PUBLIC"},
+        ]
+        # 1. Fatal error in metadata phase
+        with mock.patch.object(bdg, "gql", side_effect=RuntimeError("HTTP 429: rate limit exceeded")):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 429"):
+                bdg._fetch_repo_details(raw_repos, max_workers=2)
+
+        # 2. Fatal error in manifest header phase
+        def fake_gql(query: str, **kwargs: object) -> dict[str, object]:
+            if not kwargs.get("hawkeye"):
+                return {
+                    "r0": {"name": "alpha", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}},
+                    "r1": {"name": "beta", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}},
+                }
+            raise RuntimeError("HTTP 429: rate limit exceeded")
+
+        with mock.patch.object(bdg, "gql", side_effect=fake_gql):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 429"):
+                bdg._fetch_repo_details(raw_repos, max_workers=2)
+
+        # 3. Fatal error in REST SBOM phase
+        def ok_gql(_query: str, **kwargs: object) -> dict[str, object]:
+            if not kwargs.get("hawkeye"):
+                return {
+                    "r0": {"name": "alpha", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}},
+                    "r1": {"name": "beta", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}},
+                }
+            return {
+                "repository": {
+                    "dependencyGraphManifests": {
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                        "nodes": [],
+                    }
+                }
+            }
+
+        with (
+            mock.patch.object(bdg, "gql", side_effect=ok_gql),
+            mock.patch.object(bdg, "rest_get", side_effect=RuntimeError("HTTP 403: forbidden")),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
+                bdg._fetch_repo_details(raw_repos, max_workers=2)
+
+    def test_gql_raises_immediately_on_fatal_error_in_partial_payload(self) -> None:
+        import subprocess
+        from unittest import mock
+
+        for err_entry in (
+            {"type": "RATE_LIMITED", "message": "API rate limit exceeded"},
+            {"type": "FORBIDDEN", "message": "Resource not accessible by integration"},
+        ):
+            with (
+                self.subTest(err_entry=err_entry),
+                mock.patch.object(
+                    bdg.subprocess,
+                    "run",
+                    return_value=subprocess.CompletedProcess(
+                        ["gh"],
+                        0,
+                        stdout=json.dumps({"data": {"node": None}, "errors": [err_entry]}),
+                        stderr="",
+                    ),
+                ) as run_mock,
+                mock.patch.object(bdg.time, "sleep") as sleep_mock,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "GraphQL error"):
+                    bdg.gql("query { node(id: \"x\") { id } }")
+                self.assertEqual(run_mock.call_count, 1)
+                sleep_mock.assert_not_called()
+
+    def test_pagination_breaks_fail_closed_on_repeated_cursor(self) -> None:
+        from unittest import mock
+
+        # 1. node(id) dep pagination
+        manifest = {
+            "id": 'DGM_"quoted"',
+            "filename": "requirements.txt",
+            "exceedsMaxSize": False,
+            "parseable": True,
+            "dependencies": {
+                "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                "nodes": [],
+            },
+        }
+        seen_queries: list[str] = []
+
+        def repeat_node_gql(query: str, **_kw: object) -> dict[str, object]:
+            seen_queries.append(query)
+            return {
+                "node": {
+                    "dependencies": {
+                        "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                        "nodes": [],
+                    }
+                }
+            }
+
+        with mock.patch.object(bdg, "gql", side_effect=repeat_node_gql):
+            bdg._paginate_manifest_deps("alpha", manifest)
+        self.assertEqual(len(seen_queries), 1)
+        self.assertIn(json.dumps('DGM_"quoted"'), seen_queries[0])
+        self.assertTrue(manifest["dependencies"]["pageInfo"]["hasNextPage"])
+        self.assertIsNone(manifest["dependencies"]["pageInfo"]["endCursor"])
+
+        # 2. manifest list pagination
+        node = {
+            "dependencyGraphManifests": {
+                "pageInfo": {"hasNextPage": True, "endCursor": "m1"},
+                "nodes": [],
+            }
+        }
+        with mock.patch.object(
+            bdg,
+            "gql",
+            return_value={
+                "repository": {
+                    "dependencyGraphManifests": {
+                        "pageInfo": {"hasNextPage": True, "endCursor": "m1"},
+                        "nodes": [],
+                    }
+                }
+            },
+        ) as gql_mock:
+            bdg._paginate_manifests("alpha", node)
+        self.assertEqual(gql_mock.call_count, 1)
+        self.assertTrue(node["dependencyGraphManifests"]["pageInfo"]["hasNextPage"])
+        self.assertIsNone(node["dependencyGraphManifests"]["pageInfo"]["endCursor"])
+
+    def test_paginate_errors_transient_vs_fatal_across_paths(self) -> None:
+        from unittest import mock
+
+        # 1. _paginate_manifests transient preserves incomplete; fatal raises
+        node = {
+            "dependencyGraphManifests": {
+                "pageInfo": {"hasNextPage": True, "endCursor": "m1"},
+                "nodes": [],
+            }
+        }
+        with mock.patch.object(bdg, "gql", side_effect=RuntimeError("HTTP 503 Service Unavailable")):
+            bdg._paginate_manifests("alpha", node)
+        self.assertTrue(node["dependencyGraphManifests"]["pageInfo"]["hasNextPage"])
+        self.assertIsNone(node["dependencyGraphManifests"]["pageInfo"]["endCursor"])
+
+        node_fatal = {
+            "dependencyGraphManifests": {
+                "pageInfo": {"hasNextPage": True, "endCursor": "m1"},
+                "nodes": [],
+            }
+        }
+        with mock.patch.object(bdg, "gql", side_effect=RuntimeError("HTTP 401: Bad credentials")):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 401"):
+                bdg._paginate_manifests("alpha", node_fatal)
+
+        # 2. _paginate_manifest_deps fatal raises on node(id) and legacy paths
+        m_id = {
+            "id": "DGM_1",
+            "filename": "a.lock",
+            "dependencies": {"pageInfo": {"hasNextPage": True, "endCursor": "d1"}, "nodes": []},
+        }
+        with mock.patch.object(bdg, "gql", side_effect=RuntimeError("HTTP 403: forbidden")):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
+                bdg._paginate_manifest_deps("alpha", m_id)
+
+        m_legacy_fatal = {
+            "filename": "a.lock",
+            "dependencies": {"pageInfo": {"hasNextPage": True, "endCursor": "d1"}, "nodes": []},
+        }
+        with mock.patch.object(bdg, "gql", side_effect=RuntimeError("HTTP 403: forbidden")):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
+                bdg._paginate_manifest_deps("alpha", m_legacy_fatal)
+
+        # 3. Legacy transient error preserves incomplete
+        m_legacy_transient = {
+            "filename": "a.lock",
+            "dependencies": {"pageInfo": {"hasNextPage": True, "endCursor": "d1"}, "nodes": []},
+        }
+        with mock.patch.object(bdg, "gql", side_effect=RuntimeError("HTTP 502: Bad Gateway")):
+            bdg._paginate_manifest_deps("alpha", m_legacy_transient)
+        self.assertTrue(m_legacy_transient["dependencies"]["pageInfo"]["hasNextPage"])
+        self.assertIsNone(m_legacy_transient["dependencies"]["pageInfo"]["endCursor"])
+
+    def test_fetch_meta_chunk_fallback_and_abort_on_fatal_error(self) -> None:
+        from unittest import mock
+
+        raw_repos = [
+            {"name": "alpha", "visibility": "PUBLIC"},
+            {"name": "beta", "visibility": "PUBLIC"},
+        ]
+
+        # 1. Chunk query fails transiently -> falls back to single-repo queries
+        def fallback_gql(query: str, **kwargs: object) -> dict[str, object]:
+            if kwargs.get("hawkeye"):
+                return {
+                    "repository": {
+                        "dependencyGraphManifests": {
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [],
+                        }
+                    }
+                }
+            if '"alpha"' in query and '"beta"' in query:
+                raise RuntimeError("HTTP 502: Bad Gateway")
+            if '"alpha"' in query:
+                return {"r0": {"name": "alpha", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}}}
+            raise RuntimeError("HTTP 502: Bad Gateway")
+
+        with (
+            mock.patch.object(bdg, "gql", side_effect=fallback_gql),
+            mock.patch.object(bdg, "rest_get", return_value={"sbom": {"documentDescribes": [], "packages": []}}),
+        ):
+            details = bdg._fetch_repo_details(raw_repos, max_workers=1)
+        self.assertIsNotNone(details["alpha"])
+        self.assertIsNone(details["beta"])
+
+        # 2. Fatal error during single-repo fallback propagates immediately
+        def fallback_fatal_gql(query: str, **_kwargs: object) -> dict[str, object]:
+            if '"alpha"' in query and '"beta"' in query:
+                raise RuntimeError("HTTP 502: Bad Gateway")
+            raise RuntimeError("HTTP 401: Bad credentials")
+
+        with mock.patch.object(bdg, "gql", side_effect=fallback_fatal_gql):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 401"):
+                bdg._fetch_repo_details(raw_repos, max_workers=1)
+
+        # 3. Fatal manifest error cancels queued futures / skips remaining repos
+        many_repos = [{"name": f"repo{i}", "visibility": "PUBLIC"} for i in range(10)]
+        manifest_calls = 0
+
+        def abort_gql(query: str, **kwargs: object) -> dict[str, object]:
+            nonlocal manifest_calls
+            if not kwargs.get("hawkeye"):
+                return {
+                    f"r{i}": {"name": f"repo{i}", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}}
+                    for i in range(10)
+                }
+            manifest_calls += 1
+            raise RuntimeError("HTTP 429: rate limit exceeded")
+
+        with mock.patch.object(bdg, "gql", side_effect=abort_gql):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 429"):
+                bdg._fetch_repo_details(many_repos, max_workers=2)
+        self.assertLess(manifest_calls, len(many_repos))
+
+    def test_main_rejects_out_of_range_workers(self) -> None:
+        for bad in ("0", "-1", str(bdg.MAX_WORKERS + 1)):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit) as ctx:
+                bdg.main(["--workers", bad])
+            self.assertEqual(ctx.exception.code, 2)
+
+    def test_gql_backs_off_on_secondary_rate_limit_then_succeeds(self) -> None:
+        import subprocess
+        from unittest import mock
+
+        cases = (
+            subprocess.CompletedProcess(
+                ["gh"],
+                1,
+                stdout="",
+                stderr="gh: You have exceeded a secondary rate limit. Please wait a few minutes (HTTP 403)",
+            ),
+            subprocess.CompletedProcess(
+                ["gh"],
+                0,
+                stdout=json.dumps(
+                    {
+                        "data": {"node": None},
+                        "errors": [{"message": "You have exceeded a secondary rate limit"}],
+                    }
+                ),
+                stderr="",
+            ),
+        )
+        for first_resp in cases:
+            sleeps: list[float] = []
+            bdg._SECONDARY_COOLDOWN_UNTIL = 0.0
+            try:
+                with (
+                    self.subTest(returncode=first_resp.returncode),
+                    mock.patch.object(
+                        bdg.subprocess,
+                        "run",
+                        side_effect=[
+                            first_resp,
+                            subprocess.CompletedProcess(
+                                ["gh"],
+                                0,
+                                stdout=json.dumps({"data": {"ok": True}}),
+                                stderr="",
+                            ),
+                        ],
+                    ) as run_mock,
+                    mock.patch.object(bdg.time, "sleep", side_effect=sleeps.append),
+                ):
+                    self.assertEqual(bdg.gql("query { ok }"), {"ok": True})
+                    self.assertEqual(run_mock.call_count, 2)
+                    self.assertEqual(sleeps, [60])
+            finally:
+                bdg._SECONDARY_COOLDOWN_UNTIL = 0.0
+
+    def test_parse_sbom_dependencies_maps_purls_skips_root_and_extracts_internal_edges(self) -> None:
+        alpha_sbom = {
+            "sbom": {
+                "documentDescribes": ["SPDXRef-Root"],
+                "packages": [
+                    {
+                        "SPDXID": "SPDXRef-Root",
+                        "name": "com.github.edithatogo/alpha",
+                        "versionInfo": "main",
+                        "externalRefs": [
+                            {"referenceType": "purl", "referenceLocator": "pkg:github/edithatogo/alpha@main"}
+                        ],
+                    },
+                    {
+                        "SPDXID": "SPDXRef-SelfNoDescribe",
+                        "name": "com.github.edithatogo/alpha",
+                        "versionInfo": "main",
+                        "externalRefs": [
+                            {"referenceType": "purl", "referenceLocator": "pkg:github/edithatogo/alpha.git@main"}
+                        ],
+                    },
+                    {
+                        "SPDXID": "SPDXRef-Py",
+                        "name": "pypdf",
+                        "versionInfo": "6.1.0",
+                        "externalRefs": [
+                            {"referenceType": "purl", "referenceLocator": "pkg:pypi/pypdf@6.1.0"}
+                        ],
+                    },
+                    {
+                        "SPDXID": "SPDXRef-Npm",
+                        "name": "@scope/pkg",
+                        "versionInfo": "NOASSERTION",
+                        "externalRefs": [
+                            {"referenceType": "purl", "referenceLocator": "pkg:npm/%40scope/pkg@1.2.3"}
+                        ],
+                    },
+                    {
+                        "SPDXID": "SPDXRef-Cargo",
+                        "name": "serde",
+                        "versionInfo": "1.0.200",
+                        "externalRefs": [
+                            {"referenceType": "purl", "referenceLocator": "pkg:cargo/serde@1.0.200"}
+                        ],
+                    },
+                    {
+                        "SPDXID": "SPDXRef-Action",
+                        "name": "Edithatogo/repository-standards/.github/actions/privacy-secrets",
+                        "versionInfo": "deadbeef",
+                        "externalRefs": [
+                            {
+                                "referenceType": "purl",
+                                "referenceLocator": "pkg:githubactions/Edithatogo/repository-standards/.github/actions/privacy-secrets@deadbeef",
+                            }
+                        ],
+                    },
+                    {
+                        "SPDXID": "SPDXRef-GoInternal",
+                        "name": "github.com/edithatogo/beta/pkg",
+                        "versionInfo": "v1.0.0",
+                        "externalRefs": [
+                            {
+                                "referenceType": "purl",
+                                "referenceLocator": "pkg:golang/github.com/edithatogo/beta/pkg@v1.0.0",
+                            }
+                        ],
+                    },
+                    {
+                        "SPDXID": "SPDXRef-NoneVer",
+                        "name": "left-pad",
+                        "versionInfo": "NONE",
+                        "externalRefs": [
+                            {"referenceType": "purl", "referenceLocator": "pkg:npm/left-pad"}
+                        ],
+                    },
+                ],
+            }
+        }
+        beta_sbom = {
+            "sbom": {
+                "documentDescribes": [],
+                "packages": [
+                    {
+                        "SPDXID": "SPDXRef-Py",
+                        "name": "pypdf",
+                        "versionInfo": "7.0.0",
+                        "externalRefs": [
+                            {"referenceType": "purl", "referenceLocator": "pkg:pypi/pypdf@7.0.0"}
+                        ],
+                    }
+                ],
+            }
+        }
+        alpha_deps = bdg.parse_sbom_dependencies("alpha", alpha_sbom)
+        assert alpha_deps is not None
+        self.assertEqual([d["packageName"] for d in alpha_deps], [
+            "pypdf",
+            "@scope/pkg",
+            "serde",
+            "Edithatogo/repository-standards/.github/actions/privacy-secrets",
+            "github.com/edithatogo/beta/pkg",
+            "left-pad",
+        ])
+        by_name = {d["packageName"]: d for d in alpha_deps}
+        self.assertEqual(by_name["pypdf"]["packageManager"], "PIP")
+        self.assertEqual(by_name["@scope/pkg"]["packageManager"], "NPM")
+        self.assertEqual(by_name["@scope/pkg"]["requirements"], "")
+        self.assertEqual(by_name["left-pad"]["requirements"], "")
+        self.assertEqual(by_name["serde"]["packageManager"], "CARGO")
+        self.assertEqual(
+            by_name["Edithatogo/repository-standards/.github/actions/privacy-secrets"]["repository"],
+            {"nameWithOwner": "edithatogo/repository-standards"},
+        )
+        self.assertEqual(
+            by_name["github.com/edithatogo/beta/pkg"]["repository"],
+            {"nameWithOwner": "edithatogo/beta"},
+        )
+        self.assertIsNone(bdg.parse_sbom_dependencies("alpha", {}))
+
+        raw_repos = [
+            {"name": "alpha", "visibility": "PUBLIC"},
+            {"name": "beta", "visibility": "PUBLIC"},
+            {"name": "repository-standards", "visibility": "PUBLIC"},
+        ]
+        details = [
+            {
+                "name": "alpha",
+                "visibility": "PUBLIC",
+                "defaultBranchRef": {"name": "main"},
+                "dependencyGraphManifests": {
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [
+                        {
+                            "filename": "dependency-graph/sbom",
+                            "exceedsMaxSize": False,
+                            "parseable": True,
+                            "dependencies": {
+                                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                                "nodes": alpha_deps,
+                            },
+                        }
+                    ],
+                },
+            },
+            {
+                "name": "beta",
+                "visibility": "PUBLIC",
+                "defaultBranchRef": {"name": "main"},
+                "dependencyGraphManifests": {
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [
+                        {
+                            "filename": "dependency-graph/sbom",
+                            "exceedsMaxSize": False,
+                            "parseable": True,
+                            "dependencies": {
+                                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                                "nodes": bdg.parse_sbom_dependencies("beta", beta_sbom) or [],
+                            },
+                        }
+                    ],
+                },
+            },
+            {
+                "name": "repository-standards",
+                "visibility": "PUBLIC",
+                "defaultBranchRef": {"name": "main"},
+                "dependencyGraphManifests": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": []},
+            },
+        ]
+        graph = bdg.build_graph(
+            {"schema_version": 1, "standards": {}, "variations": []},
+            raw_repos=raw_repos,
+            repo_details=details,
+        )
+        self.assertEqual(
+            graph["edges"],
+            [
+                {"from": "edithatogo/alpha", "to": "edithatogo/beta", "kind": "manifest_dependency"},
+                {"from": "edithatogo/alpha", "to": "edithatogo/repository-standards", "kind": "manifest_dependency"},
+            ],
+        )
+        self.assertEqual(
+            graph["third_party_version_variations"],
+            [
+                {
+                    "package_manager": "PIP",
+                    "package_name": "pypdf",
+                    "versions": {
+                        "6.1.0": ["edithatogo/alpha"],
+                        "7.0.0": ["edithatogo/beta"],
+                    },
+                }
+            ],
+        )
+
+    def test_rest_get_retries_transient_and_secondary_limit_and_fails_fast_on_permanent(self) -> None:
+        import subprocess
+        from unittest import mock
+
+        # 1. Transient 502 retry succeeds
+        sleeps: list[float] = []
+        bdg._SECONDARY_COOLDOWN_UNTIL = 0.0
+        try:
+            with (
+                mock.patch.object(
+                    bdg.subprocess,
+                    "run",
+                    side_effect=[
+                        subprocess.CompletedProcess(["gh"], 1, stdout="", stderr="HTTP 502: Bad Gateway"),
+                        subprocess.CompletedProcess(["gh"], 0, stdout=json.dumps({"sbom": {}}), stderr=""),
+                    ],
+                ) as run_mock,
+                mock.patch.object(bdg.time, "sleep", side_effect=sleeps.append),
+            ):
+                self.assertEqual(bdg.rest_get("repos/edithatogo/alpha/dependency-graph/sbom"), {"sbom": {}})
+            self.assertEqual(run_mock.call_count, 2)
+            self.assertEqual(sleeps, [2])
+        finally:
+            bdg._SECONDARY_COOLDOWN_UNTIL = 0.0
+
+        # 2. Secondary rate limit backs off 60s then succeeds
+        sleeps.clear()
+        bdg._SECONDARY_COOLDOWN_UNTIL = 0.0
+        try:
+            with (
+                mock.patch.object(
+                    bdg.subprocess,
+                    "run",
+                    side_effect=[
+                        subprocess.CompletedProcess(
+                            ["gh"],
+                            1,
+                            stdout="",
+                            stderr="You have exceeded a secondary rate limit (HTTP 403)",
+                        ),
+                        subprocess.CompletedProcess(["gh"], 0, stdout=json.dumps({"sbom": {}}), stderr=""),
+                    ],
+                ) as run_mock,
+                mock.patch.object(bdg.time, "sleep", side_effect=sleeps.append),
+            ):
+                self.assertEqual(bdg.rest_get("repos/edithatogo/alpha/dependency-graph/sbom"), {"sbom": {}})
+            self.assertEqual(run_mock.call_count, 2)
+            self.assertEqual(sleeps, [60])
+        finally:
+            bdg._SECONDARY_COOLDOWN_UNTIL = 0.0
+
+        # 3. Permanent 401/429 fails immediately and redacts tokens
+        for msg in (
+            "HTTP 401: Bad credentials ghp_secret1234567890",
+            "HTTP 429: rate limit exceeded",
+        ):
+            bdg._SECONDARY_COOLDOWN_UNTIL = 0.0
+            try:
+                with (
+                    self.subTest(msg=msg),
+                    mock.patch.object(
+                        bdg.subprocess,
+                        "run",
+                        return_value=subprocess.CompletedProcess(["gh"], 1, stdout="", stderr=msg),
+                    ) as run_mock,
+                    mock.patch.object(bdg.time, "sleep") as sleep_mock,
+                ):
+                    with self.assertRaises(RuntimeError) as ctx:
+                        bdg.rest_get("repos/edithatogo/alpha/dependency-graph/sbom")
+                    self.assertEqual(run_mock.call_count, 1)
+                    sleep_mock.assert_not_called()
+                    self.assertNotIn("ghp_secret1234567890", str(ctx.exception))
+            finally:
+                bdg._SECONDARY_COOLDOWN_UNTIL = 0.0
+
+        # 4. Rejects invalid/unsafe endpoint paths without invoking gh
+        for bad_endpoint in ("-X", "repos/../secret", "https://example.com/a", "repos/a/b?x=1"):
+            with self.subTest(bad_endpoint=bad_endpoint), self.assertRaises(ValueError):
+                bdg.rest_get(bad_endpoint)
+
 
 if __name__ == "__main__":
     unittest.main()

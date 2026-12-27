@@ -2,7 +2,7 @@
 
 This repository tracks **canonical toolchain standards and annotated exceptions** in [`registry/toolchain-standards.json`](../registry/toolchain-standards.json).
 
-To respect the public/private boundary (`AGENTS.md`), **no per-repository private inventory snapshot is committed here**. Instead, dependency relationships are queried live on demand via GitHub GraphQL (`dependencyGraphManifests`) using [`scripts/build_dependency_graph.py`](../scripts/build_dependency_graph.py).
+To respect the public/private boundary (`AGENTS.md`), **no per-repository private inventory snapshot is committed here**. Instead, dependency relationships are queried live on demand via GitHub GraphQL (`dependencyGraphManifests` completeness headers and repository metadata) and the GitHub Dependency Graph SBOM API (`/dependency-graph/sbom`) using [`scripts/build_dependency_graph.py`](../scripts/build_dependency_graph.py).
 
 ## Usage
 

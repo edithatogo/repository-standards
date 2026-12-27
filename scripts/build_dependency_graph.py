@@ -1,8 +1,11 @@
 """Query and validate the estate dependency & toolchain graph.
 
 Uses only the Python standard library. Live queries run batched GitHub GraphQL
-requests (including `dependencyGraphManifests`) via `gh api graphql` on demand
-so no private repository inventory snapshot is committed to this public repo.
+requests for repository metadata and `dependencyGraphManifests` completeness
+headers, paired with GitHub's Dependency Graph SBOM API
+(`/dependency-graph/sbom`) for resolved package dependencies via `gh api` on
+demand so no private repository inventory snapshot is committed to this public
+repo.
 
 `--offline-validate` validates `registry/toolchain-standards.json` and, when
 `--graph-in` is provided, strictly validates a generated graph artifact.
@@ -15,19 +18,51 @@ import json
 import re
 import subprocess
 import sys
+import threading
 import time
+import urllib.parse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 OWNER = "edithatogo"
+DEFAULT_WORKERS = 4
+MAX_WORKERS = 6
+METADATA_BATCH_SIZE = 15
+MANIFEST_HEADER_PAGE_SIZE = 100
+MANIFEST_PAGE_SIZE = 10
+MANIFEST_INITIAL_DEPS_PAGE_SIZE = 50
+MANIFEST_EXTRA_DEPS_PAGE_SIZE = 100
+
+PURL_TYPE_TO_MANAGER = {
+    "cargo": "CARGO",
+    "composer": "COMPOSER",
+    "cran": "CRAN",
+    "gem": "RUBYGEMS",
+    "github": "GITHUB",
+    "githubactions": "ACTIONS",
+    "golang": "GO",
+    "julia": "JULIA",
+    "maven": "MAVEN",
+    "npm": "NPM",
+    "nuget": "NUGET",
+    "pub": "PUB",
+    "pypi": "PIP",
+    "rubygems": "RUBYGEMS",
+    "swift": "SWIFT",
+}
+
+_SECONDARY_COOLDOWN_LOCK = threading.Lock()
+_SECONDARY_COOLDOWN_UNTIL = 0.0
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_STANDARDS = ROOT / "registry" / "toolchain-standards.json"
 
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _RENOVATE_REF_RE = re.compile(r"^(?:github>|local>)?edithatogo/([A-Za-z0-9._-]+)")
 _WORKFLOW_USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?edithatogo/([A-Za-z0-9._-]+)")
+_GO_OWNER_REPO_RE = re.compile(r"^github\.com/edithatogo/([A-Za-z0-9._-]+)", re.IGNORECASE)
 
 RENOVATE_CONFIG_FILES = (
     ("renovate_json", "renovate.json"),
@@ -67,7 +102,27 @@ CONTROL_KEYS = (
 )
 
 
+def _is_secondary_rate_limit_error(text: str) -> bool:
+    return "secondary rate limit" in text.lower()
+
+
+def _wait_for_secondary_cooldown() -> None:
+    with _SECONDARY_COOLDOWN_LOCK:
+        remaining = _SECONDARY_COOLDOWN_UNTIL - time.monotonic()
+    if remaining > 0:
+        time.sleep(remaining)
+
+
+def _record_secondary_cooldown(delay: float) -> float:
+    global _SECONDARY_COOLDOWN_UNTIL
+    with _SECONDARY_COOLDOWN_LOCK:
+        _SECONDARY_COOLDOWN_UNTIL = max(_SECONDARY_COOLDOWN_UNTIL, time.monotonic() + delay)
+    return delay
+
+
 def _is_permanent_gql_error(text: str) -> bool:
+    if _is_secondary_rate_limit_error(text):
+        return False
     lower = text.lower()
     return any(
         marker in lower
@@ -92,6 +147,30 @@ def _is_permanent_gql_error(text: str) -> bool:
     )
 
 
+def _is_fatal_gql_error(text: str) -> bool:
+    """Return True for account-wide auth or rate-limit errors that should halt the sweep.
+
+    Note: ``http 403`` / ``forbidden`` are intentionally treated as fatal so
+    token-scope failures stop immediately rather than silently producing an
+    estate full of incomplete entries.
+    """
+    lower = text.lower()
+    return any(
+        marker in lower
+        for marker in (
+            "rate limit",
+            "rate_limited",
+            "http 429",
+            "http 401",
+            "http 403",
+            "bad credentials",
+            "unauthorized",
+            "forbidden",
+            "insufficient_scopes",
+        )
+    )
+
+
 def _redact_error(text: str) -> str:
     try:
         from _github_api import redact_secrets
@@ -105,7 +184,11 @@ def gql(query: str, retries: int = 4, hawkeye: bool = False, timeout: float = 60
     if hawkeye:
         cmd.extend(["-H", "Accept: application/vnd.github.hawkeye-preview+json"])
     cmd.extend(["-f", f"query={query}"])
+    just_waited_secondary = False
     for attempt in range(retries):
+        if not just_waited_secondary:
+            _wait_for_secondary_cooldown()
+        just_waited_secondary = False
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=timeout)
         except subprocess.TimeoutExpired as exc:
@@ -126,12 +209,22 @@ def gql(query: str, retries: int = 4, hawkeye: bool = False, timeout: float = 60
                     raise RuntimeError("Invalid GraphQL response payload")
                 time.sleep(min(16, 2 * (2 ** attempt)))
                 continue
-            if "errors" in payload and not payload.get("data"):
+            if payload.get("errors"):
                 err_text = json.dumps(payload["errors"])
-                if attempt == retries - 1 or _is_permanent_gql_error(err_text):
+                if _is_secondary_rate_limit_error(err_text):
+                    if attempt < retries - 1:
+                        delay = _record_secondary_cooldown(min(120, 60 * (attempt + 1)))
+                        time.sleep(delay)
+                        just_waited_secondary = True
+                        continue
                     raise RuntimeError(f"GraphQL error: {_redact_error(err_text)}")
-                time.sleep(min(16, 2 * (2 ** attempt)))
-                continue
+                if _is_fatal_gql_error(err_text):
+                    raise RuntimeError(f"GraphQL error: {_redact_error(err_text)}")
+                if not payload.get("data"):
+                    if attempt == retries - 1 or _is_permanent_gql_error(err_text):
+                        raise RuntimeError(f"GraphQL error: {_redact_error(err_text)}")
+                    time.sleep(min(16, 2 * (2 ** attempt)))
+                    continue
             data = payload.get("data")
             if not isinstance(data, dict):
                 if attempt == retries - 1:
@@ -140,10 +233,132 @@ def gql(query: str, retries: int = 4, hawkeye: bool = False, timeout: float = 60
                 continue
             return data
         stderr = proc.stderr.strip()
+        if _is_secondary_rate_limit_error(stderr):
+            if attempt < retries - 1:
+                delay = _record_secondary_cooldown(min(120, 60 * (attempt + 1)))
+                time.sleep(delay)
+                just_waited_secondary = True
+                continue
+            raise RuntimeError(_redact_error(stderr) or f"gh api graphql exited {proc.returncode}")
         if attempt == retries - 1 or _is_permanent_gql_error(stderr):
             raise RuntimeError(_redact_error(stderr) or f"gh api graphql exited {proc.returncode}")
         time.sleep(min(16, 2 * (2 ** attempt)))
     raise RuntimeError("unreachable")
+
+
+def rest_get(endpoint: str, retries: int = 4, timeout: float = 60.0) -> dict[str, Any]:
+    if (
+        not isinstance(endpoint, str)
+        or not endpoint
+        or endpoint.startswith("-")
+        or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+", endpoint)
+        or any(seg in {"", ".", ".."} for seg in endpoint.split("/"))
+    ):
+        raise ValueError("Invalid REST API endpoint path")
+    cmd = ["gh", "api", "--method", "GET", "--", endpoint]
+    just_waited_secondary = False
+    for attempt in range(retries):
+        if not just_waited_secondary:
+            _wait_for_secondary_cooldown()
+        just_waited_secondary = False
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=timeout)
+        except subprocess.TimeoutExpired as exc:
+            if attempt == retries - 1:
+                raise RuntimeError(f"gh api {endpoint} timed out after {timeout}s") from exc
+            time.sleep(min(16, 2 * (2 ** attempt)))
+            continue
+        if proc.returncode == 0:
+            try:
+                payload = json.loads(proc.stdout)
+            except json.JSONDecodeError as exc:
+                if attempt == retries - 1:
+                    raise RuntimeError(f"Invalid JSON from gh api {endpoint}: {exc}") from exc
+                time.sleep(min(16, 2 * (2 ** attempt)))
+                continue
+            if not isinstance(payload, dict):
+                if attempt == retries - 1:
+                    raise RuntimeError(f"Invalid REST response payload from {endpoint}")
+                time.sleep(min(16, 2 * (2 ** attempt)))
+                continue
+            return payload
+        stderr = proc.stderr.strip()
+        if _is_secondary_rate_limit_error(stderr):
+            if attempt < retries - 1:
+                delay = _record_secondary_cooldown(min(120, 60 * (attempt + 1)))
+                time.sleep(delay)
+                just_waited_secondary = True
+                continue
+            raise RuntimeError(_redact_error(stderr) or f"gh api {endpoint} exited {proc.returncode}")
+        if attempt == retries - 1 or _is_permanent_gql_error(stderr):
+            raise RuntimeError(_redact_error(stderr) or f"gh api {endpoint} exited {proc.returncode}")
+        time.sleep(min(16, 2 * (2 ** attempt)))
+    raise RuntimeError("unreachable")
+
+
+def parse_sbom_dependencies(repo_name: str, sbom_payload: dict[str, Any]) -> list[dict[str, Any]] | None:
+    """Normalize GitHub SPDX SBOM packages into `dependencyGraphManifests` node shape."""
+    sbom = sbom_payload.get("sbom")
+    if not isinstance(sbom, dict):
+        return None
+    packages = sbom.get("packages")
+    if not isinstance(packages, list):
+        return None
+    root_spdx_ids = {s for s in (sbom.get("documentDescribes") or []) if isinstance(s, str)}
+    self_purl_path = f"{OWNER}/{repo_name}".lower()
+    deps: list[dict[str, Any]] = []
+    for pkg in packages:
+        if not isinstance(pkg, dict) or pkg.get("SPDXID") in root_spdx_ids:
+            continue
+        purl = ""
+        for ref in pkg.get("externalRefs") or []:
+            if isinstance(ref, dict) and ref.get("referenceType") == "purl":
+                loc = ref.get("referenceLocator")
+                if isinstance(loc, str) and loc.strip():
+                    purl = loc.strip()
+                    break
+        purl_type = ""
+        purl_path = ""
+        if purl.startswith("pkg:"):
+            after_scheme = purl[4:].split("#", 1)[0].split("?", 1)[0]
+            purl_type_raw, _, remainder = after_scheme.partition("/")
+            purl_type = purl_type_raw.lower().strip()
+            remainder_no_ver = remainder.rsplit("@", 1)[0] if "@" in remainder.lstrip("@") else remainder
+            purl_path = urllib.parse.unquote(remainder_no_ver)
+        if purl_type == "github" and purl_path.lower().removesuffix(".git") == self_purl_path:
+            continue
+        mgr = PURL_TYPE_TO_MANAGER.get(purl_type, purl_type.upper() if purl_type else "UNKNOWN")
+        pkg_name = str(pkg.get("name") or "").strip()
+        if not pkg_name:
+            continue
+        version = str(pkg.get("versionInfo") or "").strip()
+        if version.upper() in {"NOASSERTION", "NONE"}:
+            version = ""
+        dep_repo: dict[str, str] | None = None
+        if purl_type in {"githubactions", "github"}:
+            m = (
+                re.match(_RENOVATE_REF_RE.pattern, pkg_name, re.IGNORECASE)
+                or re.match(_RENOVATE_REF_RE.pattern, purl_path, re.IGNORECASE)
+            )
+            if m:
+                target = m.group(1).removesuffix(".git")
+                if target:
+                    dep_repo = {"nameWithOwner": f"{OWNER}/{target}"}
+        elif purl_type == "golang":
+            m = _GO_OWNER_REPO_RE.match(pkg_name) or _GO_OWNER_REPO_RE.match(purl_path)
+            if m:
+                target = m.group(1).removesuffix(".git")
+                if target:
+                    dep_repo = {"nameWithOwner": f"{OWNER}/{target}"}
+        deps.append(
+            {
+                "packageName": pkg_name,
+                "packageManager": mgr,
+                "requirements": version,
+                "repository": dep_repo,
+            }
+        )
+    return deps
 
 
 def detect_ecosystems(node: dict[str, Any]) -> list[str]:
@@ -350,37 +565,96 @@ def collect_repositories(public_only: bool = True) -> list[dict[str, Any]]:
     return repos
 
 
-def _paginate_manifest_deps(repo_name: str, manifest_node: dict[str, Any]) -> None:
+def _paginate_manifest_deps(
+    repo_name: str,
+    manifest_node: dict[str, Any],
+    *,
+    abort_event: threading.Event | None = None,
+) -> None:
     deps_conn = manifest_node.get("dependencies") or {}
     page_info = deps_conn.get("pageInfo") or {}
     cursor = page_info.get("endCursor")
     if not page_info.get("hasNextPage") or not cursor:
         return
+    nodes = list(deps_conn.get("nodes") or [])
+    seen_cursors: set[str] = set()
+    manifest_id = manifest_node.get("id")
+    if isinstance(manifest_id, str) and manifest_id.strip():
+        while page_info.get("hasNextPage") and cursor:
+            if abort_event is not None and abort_event.is_set():
+                return
+            if cursor in seen_cursors:
+                page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+                break
+            seen_cursors.add(cursor)
+            try:
+                data = gql(
+                    f"""
+                    query {{
+                      node(id: {json.dumps(manifest_id)}) {{
+                        ... on DependencyGraphManifest {{
+                          dependencies(first: {MANIFEST_EXTRA_DEPS_PAGE_SIZE}, after: {json.dumps(cursor)}) {{
+                            pageInfo {{ hasNextPage endCursor }}
+                            nodes {{ packageName packageManager requirements repository {{ nameWithOwner }} }}
+                          }}
+                        }}
+                      }}
+                    }}
+                    """,
+                    hawkeye=True,
+                )
+            except RuntimeError as exc:
+                if _is_fatal_gql_error(str(exc)):
+                    raise
+                page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+                break
+            node_obj = data.get("node")
+            next_conn = node_obj.get("dependencies") if isinstance(node_obj, dict) else None
+            if not isinstance(next_conn, dict):
+                page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+                break
+            nodes.extend(next_conn.get("nodes") or [])
+            page_info = next_conn.get("pageInfo") or {"hasNextPage": True, "endCursor": None}
+            cursor = page_info.get("endCursor")
+        manifest_node["dependencies"] = {"nodes": nodes, "pageInfo": page_info}
+        return
+
     filename = manifest_node.get("filename") or ""
     if not filename:
         return
-    nodes = list(deps_conn.get("nodes") or [])
     while page_info.get("hasNextPage") and cursor:
-        data = gql(
-            f"""
-            query {{
-              repository(owner:"{OWNER}", name:"{repo_name}") {{
-                dependencyGraphManifests(first: 100) {{
-                  nodes {{
-                    filename
-                    exceedsMaxSize
-                    parseable
-                    dependencies(first: 50, after: "{cursor}") {{
-                      pageInfo {{ hasNextPage endCursor }}
-                      nodes {{ packageName packageManager requirements repository {{ nameWithOwner }} }}
+        if abort_event is not None and abort_event.is_set():
+            return
+        if cursor in seen_cursors:
+            page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+            break
+        seen_cursors.add(cursor)
+        try:
+            data = gql(
+                f"""
+                query {{
+                  repository(owner:{json.dumps(OWNER)}, name:{json.dumps(repo_name)}) {{
+                    dependencyGraphManifests(first: 100) {{
+                      nodes {{
+                        filename
+                        exceedsMaxSize
+                        parseable
+                        dependencies(first: {MANIFEST_INITIAL_DEPS_PAGE_SIZE}, after: {json.dumps(cursor)}) {{
+                          pageInfo {{ hasNextPage endCursor }}
+                          nodes {{ packageName packageManager requirements repository {{ nameWithOwner }} }}
+                        }}
+                      }}
                     }}
                   }}
                 }}
-              }}
-            }}
-            """,
-            hawkeye=True,
-        )
+                """,
+                hawkeye=True,
+            )
+        except RuntimeError as exc:
+            if _is_fatal_gql_error(str(exc)):
+                raise
+            page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+            break
         repo = data.get("repository")
         dgm = repo.get("dependencyGraphManifests") if isinstance(repo, dict) else None
         if not isinstance(dgm, dict):
@@ -398,35 +672,54 @@ def _paginate_manifest_deps(repo_name: str, manifest_node: dict[str, Any]) -> No
     manifest_node["dependencies"] = {"nodes": nodes, "pageInfo": page_info}
 
 
-def _paginate_manifests(repo_name: str, node: dict[str, Any]) -> None:
+def _paginate_manifests(
+    repo_name: str,
+    node: dict[str, Any],
+    *,
+    abort_event: threading.Event | None = None,
+) -> None:
     conn = node.get("dependencyGraphManifests")
     if conn is None:
         return
     nodes = list(conn.get("nodes") or [])
     page_info = conn.get("pageInfo") or {}
     cursor = page_info.get("endCursor")
+    seen_cursors: set[str] = set()
     while page_info.get("hasNextPage") and cursor:
-        data = gql(
-            f"""
-            query {{
-              repository(owner:"{OWNER}", name:"{repo_name}") {{
-                dependencyGraphManifests(first: 10, after: "{cursor}") {{
-                  pageInfo {{ hasNextPage endCursor }}
-                  nodes {{
-                    filename
-                    exceedsMaxSize
-                    parseable
-                    dependencies(first: 50) {{
+        if abort_event is not None and abort_event.is_set():
+            return
+        if cursor in seen_cursors:
+            page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+            break
+        seen_cursors.add(cursor)
+        try:
+            data = gql(
+                f"""
+                query {{
+                  repository(owner:{json.dumps(OWNER)}, name:{json.dumps(repo_name)}) {{
+                    dependencyGraphManifests(first: {MANIFEST_PAGE_SIZE}, after: {json.dumps(cursor)}) {{
                       pageInfo {{ hasNextPage endCursor }}
-                      nodes {{ packageName packageManager requirements repository {{ nameWithOwner }} }}
+                      nodes {{
+                        id
+                        filename
+                        exceedsMaxSize
+                        parseable
+                        dependencies(first: {MANIFEST_INITIAL_DEPS_PAGE_SIZE}) {{
+                          pageInfo {{ hasNextPage endCursor }}
+                          nodes {{ packageName packageManager requirements repository {{ nameWithOwner }} }}
+                        }}
+                      }}
                     }}
                   }}
                 }}
-              }}
-            }}
-            """,
-            hawkeye=True,
-        )
+                """,
+                hawkeye=True,
+            )
+        except RuntimeError as exc:
+            if _is_fatal_gql_error(str(exc)):
+                raise
+            page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+            break
         repo = data.get("repository")
         next_conn = repo.get("dependencyGraphManifests") if isinstance(repo, dict) else None
         if not isinstance(next_conn, dict):
@@ -436,11 +729,131 @@ def _paginate_manifests(repo_name: str, node: dict[str, Any]) -> None:
         page_info = next_conn.get("pageInfo") or {"hasNextPage": True, "endCursor": None}
         cursor = page_info.get("endCursor")
     for manifest_node in nodes:
-        _paginate_manifest_deps(repo_name, manifest_node)
+        if abort_event is not None and abort_event.is_set():
+            return
+        _paginate_manifest_deps(repo_name, manifest_node, abort_event=abort_event)
     node["dependencyGraphManifests"] = {"nodes": nodes, "pageInfo": page_info}
 
 
-def _fetch_repo_details(raw_repos: list[dict[str, Any]]) -> dict[str, dict[str, Any] | None]:
+def _fetch_repo_manifest_headers(
+    repo_name: str,
+    *,
+    abort_event: threading.Event | None = None,
+) -> dict[str, Any] | None:
+    if abort_event is not None and abort_event.is_set():
+        return None
+    nodes: list[dict[str, Any]] = []
+    page_info: dict[str, Any] = {"hasNextPage": True, "endCursor": None}
+    cursor: str | None = None
+    seen_cursors: set[str] = set()
+    first_page = True
+    while page_info.get("hasNextPage"):
+        if abort_event is not None and abort_event.is_set():
+            return None
+        if not first_page:
+            if not cursor or cursor in seen_cursors:
+                page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+                break
+            seen_cursors.add(cursor)
+        after = f", after: {json.dumps(cursor)}" if cursor else ""
+        try:
+            data = gql(
+                f"""
+                query {{
+                  repository(owner:{json.dumps(OWNER)}, name:{json.dumps(repo_name)}) {{
+                    dependencyGraphManifests(first: {MANIFEST_HEADER_PAGE_SIZE}{after}) {{
+                      pageInfo {{ hasNextPage endCursor }}
+                      nodes {{ filename exceedsMaxSize parseable }}
+                    }}
+                  }}
+                }}
+                """,
+                hawkeye=True,
+            )
+        except RuntimeError as exc:
+            if _is_fatal_gql_error(str(exc)):
+                raise
+            if first_page:
+                return None
+            page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+            break
+        repo = data.get("repository")
+        dgm = repo.get("dependencyGraphManifests") if isinstance(repo, dict) else None
+        if not isinstance(dgm, dict):
+            if first_page:
+                return None
+            page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+            break
+        nodes.extend(n for n in (dgm.get("nodes") or []) if isinstance(n, dict))
+        page_info = dgm.get("pageInfo") or {"hasNextPage": True, "endCursor": None}
+        cursor = page_info.get("endCursor")
+        first_page = False
+        if not page_info.get("hasNextPage"):
+            break
+    return {"pageInfo": page_info, "nodes": nodes}
+
+
+def _fetch_repo_sbom(
+    repo_name: str,
+    *,
+    abort_event: threading.Event | None = None,
+) -> list[dict[str, Any]] | None:
+    if abort_event is not None and abort_event.is_set():
+        return None
+    try:
+        payload = rest_get(f"repos/{OWNER}/{repo_name}/dependency-graph/sbom")
+    except RuntimeError as exc:
+        if _is_fatal_gql_error(str(exc)):
+            raise
+        return None
+    return parse_sbom_dependencies(repo_name, payload)
+
+
+def _fetch_repo_dependency_graph(
+    repo_name: str,
+    *,
+    abort_event: threading.Event | None = None,
+) -> dict[str, Any] | None:
+    headers = _fetch_repo_manifest_headers(repo_name, abort_event=abort_event)
+    if headers is None or (abort_event is not None and abort_event.is_set()):
+        return None
+    sbom_deps = _fetch_repo_sbom(repo_name, abort_event=abort_event)
+    if sbom_deps is None:
+        return None
+    normalized_nodes: list[dict[str, Any]] = [
+        {
+            "filename": m.get("filename"),
+            "exceedsMaxSize": m.get("exceedsMaxSize"),
+            "parseable": m.get("parseable"),
+            "dependencies": {
+                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                "nodes": [],
+            },
+        }
+        for m in headers["nodes"]
+    ]
+    if sbom_deps:
+        normalized_nodes.append(
+            {
+                "filename": "dependency-graph/sbom",
+                "exceedsMaxSize": False,
+                "parseable": True,
+                "dependencies": {
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": sbom_deps,
+                },
+            }
+        )
+    return {"pageInfo": headers["pageInfo"], "nodes": normalized_nodes}
+
+
+def _fetch_repo_details(
+    raw_repos: list[dict[str, Any]],
+    *,
+    max_workers: int = DEFAULT_WORKERS,
+) -> dict[str, dict[str, Any] | None]:
+    workers = max(1, min(int(max_workers), MAX_WORKERS))
+    abort_event = threading.Event()
     details_by_name: dict[str, dict[str, Any] | None] = {}
     renovate_fields = "\n".join(
         f'{alias}: object(expression:"HEAD:{path}") {{ ... on Blob {{ text }} }}'
@@ -450,14 +863,10 @@ def _fetch_repo_details(raw_repos: list[dict[str, Any]]) -> dict[str, dict[str, 
         f'{alias}: object(expression:"HEAD:{path}") {{ __typename }}'
         for alias, path in DEPENDABOT_CONFIG_FILES
     )
-    for i in range(0, len(raw_repos), 2):
-        chunk = raw_repos[i:i + 2]
-        fields: list[str] = []
-        for idx, rinfo in enumerate(chunk):
-            name = rinfo["name"]
-            fields.append(
-                f"""
-                r{idx}: repository(owner:"{OWNER}", name:"{name}") {{
+
+    def _build_meta_field(idx: int, name: str) -> str:
+        return f"""
+                r{idx}: repository(owner:{json.dumps(OWNER)}, name:{json.dumps(name)}) {{
                   name
                   visibility
                   defaultBranchRef {{ name }}
@@ -480,39 +889,77 @@ def _fetch_repo_details(raw_repos: list[dict[str, Any]]) -> dict[str, dict[str, 
                   deny_toml: object(expression:"HEAD:deny.toml") {{ __typename }}
                   biome_json: object(expression:"HEAD:biome.json") {{ __typename }}
                   pre_commit: object(expression:"HEAD:.pre-commit-config.yaml") {{ __typename }}
-                  dependencyGraphManifests(first: 10) {{
-                    pageInfo {{ hasNextPage endCursor }}
-                    nodes {{
-                      filename
-                      exceedsMaxSize
-                      parseable
-                      dependencies(first: 50) {{
-                        pageInfo {{ hasNextPage endCursor }}
-                        nodes {{ packageName packageManager requirements repository {{ nameWithOwner }} }}
-                      }}
-                    }}
-                  }}
                 }}"""
-            )
+
+    def _fetch_meta_chunk(chunk: list[dict[str, Any]]) -> dict[str, dict[str, Any] | None]:
+        if abort_event.is_set():
+            return {}
+        fields = [_build_meta_field(idx, rinfo["name"]) for idx, rinfo in enumerate(chunk)]
         try:
-            data = gql("query {\n" + "\n".join(fields) + "\n}", hawkeye=True)
-        except RuntimeError:
+            data = gql("query {\n" + "\n".join(fields) + "\n}", hawkeye=False)
+        except RuntimeError as exc:
+            if _is_fatal_gql_error(str(exc)):
+                abort_event.set()
+                raise
             # Retry one repo at a time and mark unrecoverable repos unavailable.
             data = {}
-            for idx, (rinfo, field) in enumerate(zip(chunk, fields, strict=True)):
+            for idx, field in enumerate(fields):
+                if abort_event.is_set():
+                    return {}
                 try:
-                    single = gql("query {\n" + field + "\n}", hawkeye=True)
+                    single = gql("query {\n" + field + "\n}", hawkeye=False)
                     data[f"r{idx}"] = single.get(f"r{idx}")
-                except RuntimeError:
+                except RuntimeError as single_exc:
+                    if _is_fatal_gql_error(str(single_exc)):
+                        abort_event.set()
+                        raise
                     data[f"r{idx}"] = None
-        for idx, rinfo in enumerate(chunk):
-            node = data.get(f"r{idx}")
+        return {rinfo["name"]: data.get(f"r{idx}") for idx, rinfo in enumerate(chunk)}
+
+    def _fetch_manifest_task(name: str) -> tuple[str, dict[str, Any] | None]:
+        try:
+            return name, _fetch_repo_dependency_graph(name, abort_event=abort_event)
+        except RuntimeError:
+            abort_event.set()
+            raise
+
+    chunks = [raw_repos[i:i + METADATA_BATCH_SIZE] for i in range(0, len(raw_repos), METADATA_BATCH_SIZE)]
+    if workers > 1 and len(chunks) > 1:
+        executor = ThreadPoolExecutor(max_workers=min(4, workers))
+        try:
+            futures = [executor.submit(_fetch_meta_chunk, chunk) for chunk in chunks]
+            for future in as_completed(futures):
+                details_by_name.update(future.result())
+        except BaseException:
+            abort_event.set()
+            executor.shutdown(wait=True, cancel_futures=True)
+            raise
+        executor.shutdown(wait=True)
+    else:
+        for chunk in chunks:
+            details_by_name.update(_fetch_meta_chunk(chunk))
+
+    observed_names = [rinfo["name"] for rinfo in raw_repos if details_by_name.get(rinfo["name"]) is not None]
+    if workers > 1 and len(observed_names) > 1:
+        executor = ThreadPoolExecutor(max_workers=workers)
+        try:
+            futures = [executor.submit(_fetch_manifest_task, name) for name in observed_names]
+            for future in as_completed(futures):
+                name, dgm = future.result()
+                node = details_by_name[name]
+                if node is not None:
+                    node["dependencyGraphManifests"] = dgm
+        except BaseException:
+            abort_event.set()
+            executor.shutdown(wait=True, cancel_futures=True)
+            raise
+        executor.shutdown(wait=True)
+    else:
+        for name in observed_names:
+            node = details_by_name[name]
             if node is not None:
-                try:
-                    _paginate_manifests(rinfo["name"], node)
-                except RuntimeError:
-                    node = None
-            details_by_name[rinfo["name"]] = node
+                node["dependencyGraphManifests"] = _fetch_manifest_task(name)[1]
+
     return details_by_name
 
 
@@ -556,13 +1003,14 @@ def build_graph(
     raw_repos: list[dict[str, Any]] | None = None,
     repo_details: list[dict[str, Any] | None] | None = None,
     public_only: bool = True,
+    max_workers: int = DEFAULT_WORKERS,
 ) -> dict[str, Any]:
     if raw_repos is None:
         raw_repos = collect_repositories(public_only=public_only)
     known_names = {r["name"] for r in raw_repos}
 
     if repo_details is None:
-        details_map = _fetch_repo_details(raw_repos)
+        details_map = _fetch_repo_details(raw_repos, max_workers=max_workers)
     else:
         details_map = {r["name"]: None for r in raw_repos}
         for item in repo_details:
@@ -896,7 +1344,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--graph-out", type=Path, default=None, help="Optional output path (stdout if omitted).")
     parser.add_argument("--include-private", action="store_true", help="Include private repos (refused inside registry/).")
     parser.add_argument("--offline-validate", action="store_true")
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=DEFAULT_WORKERS,
+        help=f"Max concurrent GraphQL workers (1..{MAX_WORKERS}, default: {DEFAULT_WORKERS}).",
+    )
     args = parser.parse_args(argv)
+    if args.workers < 1 or args.workers > MAX_WORKERS:
+        parser.error(f"--workers must be between 1 and {MAX_WORKERS}")
 
     if args.offline_validate:
         errors = validate_standards_and_graph(args.standards, args.graph_in)
@@ -916,7 +1372,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     standards = json.loads(args.standards.read_text(encoding="utf-8"))
-    graph = build_graph(standards, public_only=not args.include_private)
+    graph = build_graph(standards, public_only=not args.include_private, max_workers=args.workers)
     payload = json.dumps(graph, indent=2, sort_keys=True) + "\n"
     if args.graph_out is not None:
         args.graph_out.parent.mkdir(parents=True, exist_ok=True)
