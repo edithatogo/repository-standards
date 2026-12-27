@@ -654,3 +654,100 @@ class PublicSweep(unittest.TestCase):
             report = json.loads(out.read_text())
         self.assertEqual(rc, 1)
         self.assertEqual(report["error"], "missing_token")
+
+    def test_blocked_automerge_and_write_api_failures_and_shared_deadline(self):
+        def make_clients(rows, read_replies, write_effect):
+            read_client = Mock()
+            write_client = Mock()
+            read_client.request_json.side_effect = [
+                (rows, {}),
+                {"login": "edithatogo", "id": estate.OWNER_ID, "public_repos": len(rows)},
+            ]
+            read_client.graphql.side_effect = read_replies
+            write_client.graphql.side_effect = write_effect
+
+            def factory(token, **_kwargs):
+                if token == "fixture-read":
+                    return read_client
+                if token == "fixture-write":
+                    return write_client
+                raise AssertionError(f"unexpected token {token!r}")
+
+            return read_client, write_client, factory
+
+        def run_main(factory):
+            with tempfile.TemporaryDirectory() as d:
+                out = Path(d) / "summary.json"
+                with (
+                    patch.dict(
+                        os.environ,
+                        {
+                            "GH_TOKEN": "fixture-write",
+                            "READ_TOKEN": "fixture-read",
+                            "PR_OWNER": "edithatogo",
+                            "GITHUB_EVENT_NAME": "schedule",
+                            "APPLY_MODE": "true",
+                            "SWEEP_REPORT": str(out),
+                        },
+                        clear=True,
+                    ),
+                    patch.object(estate, "GitHubAPIClient", side_effect=factory),
+                    patch.object(estate, "restore_cursor", return_value=0),
+                    redirect_stdout(io.StringIO()),
+                ):
+                    rc = estate.main()
+                return rc, json.loads(out.read_text())
+
+        # 1. BLOCKED PR with PENDING rollup routes ENABLE_AUTOMERGE_MUTATION to write_client
+        blocked_pr = pr(
+            mergeStateStatus="BLOCKED",
+            commits={"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {"state": "PENDING"}}}]},
+        )
+        enabled_reply = {
+            "enablePullRequestAutoMerge": {
+                "pullRequest": {
+                    "id": "PR_test_1",
+                    "number": 1,
+                    "autoMergeRequest": {"mergeMethod": guard.MERGE_METHOD},
+                }
+            }
+        }
+        read_c, write_c, factory = make_clients(
+            [repo()], [page(blocked_pr), check(blocked_pr)], [enabled_reply]
+        )
+        rc, report = run_main(factory)
+        self.assertEqual(rc, 0)
+        self.assertEqual(report["enabled_auto_merge"], 1)
+        self.assertEqual(report["merged"], 0)
+        self.assertEqual(read_c.graphql.call_count, 2)
+        write_c.request_json.assert_not_called()
+        self.assertEqual(write_c.graphql.call_count, 1)
+        self.assertEqual(write_c.graphql.call_args.args[0], guard.ENABLE_AUTOMERGE_MUTATION)
+        self.assertEqual(write_c.graphql.call_args.kwargs["max_retries"], 0)
+
+        # 2. write_client rate-limit error stops sweep immediately, preserves next_id, skips repo 2
+        two_repos = [repo("consumer", 21), repo("second", 22)]
+        for status, expected_err in ((403, "rate_limit"), (429, "rate_limit"), (500, "mutation_outcome_unknown")):
+            with self.subTest(status=status):
+                msg = "API rate limit exceeded" if status in (403, 429) else "Internal Server Error"
+                read_c, write_c, factory = make_clients(
+                    two_repos,
+                    [page(pr(), row=two_repos[0]), check(), page(row=two_repos[1])],
+                    [GitHubAPIError(msg, status=status)],
+                )
+                rc, report = run_main(factory)
+                self.assertEqual(rc, 1)
+                self.assertFalse(report["complete"])
+                self.assertEqual(report["error"], expected_err)
+                self.assertEqual(report["next_id"], 21)
+                self.assertEqual(read_c.graphql.call_count, 2)
+                self.assertEqual(write_c.graphql.call_count, 1)
+
+        # 3. Shared TimedAPI deadline blocks write_client mutation if expired after REFRESH
+        read_c, write_c, factory = make_clients([repo()], [page(pr()), check()], [confirmed()])
+        with patch.object(estate.time, "monotonic", side_effect=[0, 0, 0, 0, 0, 1501]):
+            rc, report = run_main(factory)
+        self.assertEqual(rc, 1)
+        self.assertEqual(report["error"], "time_budget")
+        self.assertEqual(report["next_id"], 21)
+        write_c.graphql.assert_not_called()
