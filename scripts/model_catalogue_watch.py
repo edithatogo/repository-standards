@@ -266,11 +266,11 @@ def _fetch_url(url):
     from bounded_process import ProcessError, run_bounded
     try:
         output = run_bounded(['/usr/bin/curl', '--disable', '--silent', '--fail', '--proto', '=https',
-                              '--retry', '2', '--retry-delay', '1',
+                              '--retry', '2', '--retry-delay', '1', '--retry-max-time', '14',
                               '--connect-timeout', '5', '--max-time', '12', '--max-filesize', str(MAX_BYTES),
                               '--write-out', '\n%{http_code}', url],
                              env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'},
-                             limit=MAX_BYTES + 4, timeout=25)
+                             limit=MAX_BYTES + 4, timeout=15)
     except ProcessError:
         raise CatalogueError('transport_unavailable') from None
     body, separator, status = output.rpartition(b'\n')

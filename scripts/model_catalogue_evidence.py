@@ -29,7 +29,7 @@ PRODUCER_PINS = {
     WORKFLOW: 'c6761a05c6c8cdabcf61d85eb7d1d36adc3b9f9d',
     'scripts/free_inference.py': 'd538884c57ce5a548b9320a1c726da876b5dabb5',
     'tests/test_free_inference.py': 'a3bcbe52ebe7d202b2cd49d0db64b883a376e52f',
-    'scripts/model_catalogue_watch.py': '0c6d75b22a11b10068a7fa715bda3d92466c736e',
+    'scripts/model_catalogue_watch.py': 'b2dbd23985a8d87799541941c6208ef3173b020e',
     'tests/test_model_catalogue_watch.py': 'a4e7c20dfe5d6786ee0bc7142e15b25457e65ce2',
     'scripts/bounded_process.py': '920ce8ee81d9bd5c15dbb5fa73e95926884c48eb',
     'scripts/model_candidate_review.py': 'dc2efee50d958fc2dc1ea76168bb9e6ac20fb114',
