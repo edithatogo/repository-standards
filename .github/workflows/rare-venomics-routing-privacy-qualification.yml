@@ -9,6 +9,7 @@ on:
       - scripts/install_gitleaks.py
       - tests/test_secrets_scan.py
       - tests/test_secrets_rare_venomics_routing_review.py
+      - tests/test_secrets_rare_venomics_biostudies_review.py
   push:
     branches: [main]
     paths:
@@ -19,6 +20,7 @@ on:
       - scripts/install_gitleaks.py
       - tests/test_secrets_scan.py
       - tests/test_secrets_rare_venomics_routing_review.py
+      - tests/test_secrets_rare_venomics_biostudies_review.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,3 +59,15 @@ jobs:
         run: |
           test -x "$GITLEAKS_BINARY"
           python -m unittest test_secrets_rare_venomics_routing_review -v
+      - name: Verify the two BioStudies records and reject separate merge and staged copies
+        env:
+          GITLEAKS_BINARY: ${{ runner.temp }}/routing-review-tools/gitleaks
+          RARE_VENOMICS_BIOSTUDIES_ROOT: ${{ runner.temp }}/biostudies-review-source
+        run: |
+          test -x "$GITLEAKS_BINARY"
+          git init --quiet "$RARE_VENOMICS_BIOSTUDIES_ROOT"
+          git -C "$RARE_VENOMICS_BIOSTUDIES_ROOT" fetch --quiet --no-tags --no-recurse-submodules \
+            https://github.com/edithatogo/rare-venomics.git \
+            c83f449d9552c76c4877328ac6a8afb92273a099 \
+            96098a15ec2c7e8bef271cc1f719aae4c14cac33
+          python -m unittest test_secrets_rare_venomics_biostudies_review -v
