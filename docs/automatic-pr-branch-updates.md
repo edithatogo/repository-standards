@@ -236,10 +236,18 @@ spend a second action while the first outcome remains unknown.
 
 The public receipt reports exclusions, visits, failures, deferrals, eligible
 heads, merges, enrollments and the per-run cap. A limited scope cannot
-certify the estate. Incomplete reads fail the job. After a quota, cap or
-time stop, the next schedule uses the first deferred repository ID from
-the previous scheduled artifact name to rotate fresh discovery. Removing
-that hint resets ordering.
+certify the estate. Incomplete reads fail the job. Check `stage` to see
+whether the sweep stopped during configuration, inventory, selection,
+cursor recovery or PR inspection.
+
+After a quota, cap or time stop, the next schedule starts at the first
+deferred repository ID in a fresh public inventory. A failed run can save
+zero before it reaches any repository. In that case the controller checks
+up to six completed schedules in total, newest first, for an earlier position.
+A successful zero ends the rotation. A missing, expired, malformed or
+ambiguous hint resets ordering. The hint comes only from the matching
+attempt's artifact name. The controller never reuses a PR decision or treats
+a position as proof of coverage.
 
 Leave manual `apply` false for inspection. A separately approved dispatch
 can apply to the bounded public scope, one repository, or a single selected

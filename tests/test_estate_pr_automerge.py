@@ -542,6 +542,90 @@ class PublicSweep(unittest.TestCase):
         with self.assertRaises(estate.Hold):
             estate.restore_cursor(api)
 
+    def previous_schedules(self, *receipts):
+        api = Mock()
+        runs, pages = [], []
+        for rid, (result, hint) in enumerate(receipts, 1):
+            runs.append(
+                dict(
+                    event="schedule",
+                    head_branch="main",
+                    path=".github/workflows/" + estate.WORKFLOW,
+                    repository={"full_name": estate.HOME},
+                    head_repository={"full_name": estate.HOME},
+                    id=rid,
+                    run_attempt=2,
+                    conclusion=result,
+                )
+            )
+            if isinstance(hint, list):
+                items = hint
+            else:
+                items = [] if hint is None else [{"name": f"public-pr-sweep-{rid}-2-{hint}"}]
+            pages.append({"artifacts": items})
+        api.request_json.side_effect = [{"workflow_runs": runs}, *pages]
+        return api
+
+    def test_failed_discovery_does_not_erase_an_earlier_resume_position(self):
+        api = self.previous_schedules(("failure", 0), ("failure", 0), ("failure", 22))
+        self.assertEqual(estate.restore_cursor(api), 22)
+        self.assertEqual(api.request_json.call_count, 4)
+        self.assertIn("per_page=6", api.request_json.call_args_list[0].args[1])
+        self.assertTrue(all(c.args[0] == "GET" for c in api.request_json.call_args_list))
+
+    def test_reset_missing_or_unrecognised_hints_do_not_revive_older_positions(self):
+        for stop in (("success", 0), ("failure", None), ("failure", "malformed")):
+            with self.subTest(stop=stop):
+                api = self.previous_schedules(("failure", 0), stop, ("failure", 22))
+                self.assertEqual(estate.restore_cursor(api), 0)
+                self.assertEqual(api.request_json.call_count, 3)
+
+    def test_resume_lookback_is_bounded_and_prefers_the_latest_real_position(self):
+        api = self.previous_schedules(*([("failure", 0)] * 6), ("failure", 99))
+        self.assertEqual(estate.restore_cursor(api), 0)
+        self.assertLessEqual(api.request_json.call_count, 7)
+        api = self.previous_schedules(("failure", 0), ("failure", 23), ("failure", 22))
+        self.assertEqual(estate.restore_cursor(api), 23)
+        self.assertEqual(api.request_json.call_count, 3)
+
+    def test_expired_or_ambiguous_positions_are_discarded(self):
+        stale = {"name": "public-pr-sweep-2-2-21", "expired": True}
+        other_attempt = {"name": "public-pr-sweep-2-1-23"}
+        older = {"name": "public-pr-sweep-2-2-22"}
+        for invalid in ([stale], [other_attempt], [older, {"name": "public-pr-sweep-2-2-23"}]):
+            with self.subTest(artifacts=invalid):
+                api = self.previous_schedules(("failure", 0), ("failure", invalid), ("failure", 24))
+                self.assertEqual(estate.restore_cursor(api), 0)
+                self.assertEqual(api.request_json.call_count, 3)
+
+    def test_quota_failure_before_inspection_reports_the_stage_without_a_false_visit(self):
+        for stage in ("inventory", "cursor"):
+            client = Mock()
+            failure = GitHubAPIError("rate limit exceeded DETAIL-OMITTED", status=403)
+            replies = []
+            if stage == "cursor":
+                replies.extend(
+                    [
+                        ([repo()], {}),
+                        {"login": "edithatogo", "id": estate.OWNER_ID, "public_repos": 1},
+                    ]
+                )
+            client.request_json.side_effect = [*replies, failure]
+            with (
+                self.subTest(stage=stage),
+                patch.dict(os.environ, {"GH_TOKEN": "fixture", "GITHUB_EVENT_NAME": "schedule"}, clear=True),
+                patch.object(estate, "GitHubAPIClient", return_value=client),
+                redirect_stdout(io.StringIO()) as buf,
+            ):
+                self.assertEqual(estate.main(), 1)
+                self.assertNotIn("DETAIL-OMITTED", buf.getvalue())
+                report = json.loads(buf.getvalue())
+                self.assertEqual(report["stage"], stage)
+                self.assertEqual((report["error"], report["http_status"]), ("rate_limit", 403))
+                self.assertFalse(report["complete"] or report["estate_complete"] or report["apply"])
+                self.assertEqual((report["visited"], report["prs_checked"], report["next_id"]), (0, 0, 0))
+                client.graphql.assert_not_called()
+
     def test_dispatch_does_not_expose_private_manual_selectors(self):
         with tempfile.TemporaryDirectory() as path:
             event = Path(path) / "event.json"

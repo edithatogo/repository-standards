@@ -850,3 +850,21 @@ local edits. They do not establish deployment or a successful hosted run.
 - [ ] Verify a real public caller at the reviewed producer pin, then check
   the received default, named completion and scheduled catch-up separately.
   One manual run cannot authorize a writer or confirm deployment.
+
+### 27 December 2026 — preserve the public sweep position
+
+- [x] Verify the [scheduled failure](https://github.com/edithatogo/repository-standards/actions/runs/52069141704)
+  against its saved report. The controller reported a rate limit (HTTP 403),
+  zero discovered repositories and zero actions. The preceding completed
+  sweep had no deferred position.
+- [x] Insert that failure between a synthetic interruption and recovery.
+  The old ordering restarted at the first repository. The candidate recovered
+  all 89 possible positions after one, two and five intervening failures.
+  It bounds the search at six schedules, honours a completed reset and
+  discards missing or ambiguous hints. All 116 local controller tests passed.
+- [x] Correct the contributor setup instructions. The documented Python
+  3.15.3 failed the README version check. The policy interpreter (3.15.1)
+  passed. Leave the separately pinned privacy environment alone.
+- [ ] Verify a natural schedule on the received revision. Check its scope,
+  inspection counts, completion and read-only mode. A local replay does
+  not restore API capacity or commission the controller.

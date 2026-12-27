@@ -19,6 +19,7 @@ HOME = OWNER + "/repository-standards"
 WORKFLOW = "estate-pr-automerge.yml"
 MAX_PAGES = 20
 RESERVE = 50
+CURSOR_LOOKBACK = 6
 ADVISORY_BOTS = frozenset({"renovate", "dependabot"})
 DEFAULT_MAX_ACTIONS = 10
 MAX_ACTIONS_CAP = 50
@@ -144,12 +145,14 @@ def inventory(api):
 
 
 def restore_cursor(api):
-    """Read a scheduling hint, never a decision or consumer file, from the last schedule."""
+    """Recover ordering only. A failed discovery has no new repository position."""
     root = f"/repos/{HOME}/actions"
     runs = api.request_json(
-        "GET", f"{root}/workflows/{WORKFLOW}/runs?event=schedule&branch=main&status=completed&per_page=1"
+        "GET",
+        f"{root}/workflows/{WORKFLOW}/runs?event=schedule&branch=main"
+        f"&status=completed&per_page={CURSOR_LOOKBACK}",
     )
-    for run in runs["workflow_runs"]:
+    for run in runs["workflow_runs"][:CURSOR_LOOKBACK]:
         if (
             run["event"] != "schedule"
             or run["head_branch"] != "main"
@@ -160,10 +163,17 @@ def restore_cursor(api):
             raise Hold("unexpected_cursor_origin")
         artifacts = api.request_json("GET", f"{root}/runs/{int(run['id'])}/artifacts?per_page=100")
         prefix = f"public-pr-sweep-{run['id']}-{run['run_attempt']}-"
-        for item in artifacts["artifacts"]:
-            suffix = item["name"].removeprefix(prefix)
-            if item["name"].startswith(prefix) and re.fullmatch("[0-9]{1,19}", suffix):
-                return int(suffix)
+        hints = [
+            item["name"][len(prefix):]
+            for item in artifacts["artifacts"]
+            if item["name"].startswith(prefix) and not item.get("expired", False)
+        ]
+        if len(hints) != 1 or not re.fullmatch("0|[1-9][0-9]{0,18}", hints[0]):
+            return 0
+        # A successful zero ends the rotation. A failed zero can precede
+        # inventory or cursor recovery, so consult the next older attempt.
+        if hints[0] != "0" or run.get("conclusion") != "failure":
+            return int(hints[0])
     return 0
 
 
@@ -419,18 +429,22 @@ def sweep(api, report, env):
         raise Hold("invalid_scope_or_apply")
     report["apply"] = apply
     api = TimedAPI(api)
+    report["stage"] = "inventory"
     total, rows = inventory(api)
     report.update(discovered=total, excluded=total - len(rows), deferred=len(rows))
     if target:
+        report["stage"] = "selection"
         rows = [r for r in rows if r["full_name"] == target]
         if len(rows) != 1:
             raise Hold("target_out_of_scope")
     elif event_name == "schedule":
+        report["stage"] = "cursor"
         cursor = restore_cursor(api)
         offset = next((i for i, r in enumerate(rows) if r["id"] >= cursor), 0)
         rows = rows[offset:] + rows[:offset]
     count = min(len(rows), int(limit) or len(rows))
     report["selected"] = count
+    report["stage"] = "inspection"
     for row in rows[:count]:
         report["next_id"] = row["id"]
         try:
@@ -468,11 +482,13 @@ def sweep(api, report, env):
     if apply and expected and (report["merged"] + report["enabled_auto_merge"]) != 1:
         raise Hold("selected_pr_ineligible")
     report["complete"] = True
+    report["stage"] = "complete"
     report["estate_complete"] = not target and not report["deferred"]
 
 
 def main():
     report = dict(
+        stage="configuration",
         complete=False,
         estate_complete=False,
         apply=False,
