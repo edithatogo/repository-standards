@@ -138,14 +138,30 @@ class CatalogueTests(unittest.TestCase):
 
     def test_other_inverted_dates_hold_with_safe_reason(self):
         for created in ('2022-03-02T23:29:06Z', '2026-11-02T00:00:00Z'):
-            item = row()
-            item['createdAt'] = created
-            item['lastModified'] = '2021-05-18T17:50:20Z'
-            report = catalogue(lambda query, order: json.dumps([item]).encode())
-            self.assertFalse(report['all_queries_observed'])
-            role = report['roles']['nli']
-            self.assertEqual(role['failure_reasons']['trendingScore'], 'invalid_chronology')
-            self.assertEqual(role['candidates'], [])
+            with self.subTest(created=created):
+                inverted = row('org/inverted', 'a' * 40)
+                inverted['createdAt'] = created
+                inverted['lastModified'] = '2021-05-18T17:50:20Z'
+                healthy = row('org/healthy', 'b' * 40)
+                healthy['safetensors'] = {'total': 100_000_000}
+                report = catalogue(lambda query, order: json.dumps([inverted, healthy]).encode())
+                self.assertTrue(report['all_queries_observed'])
+                role = report['roles']['nli']
+                self.assertEqual(role['status'], 'observed')
+                self.assertEqual(role['failure_reasons'], {})
+                by_id = {item['id']: item for item in role['candidates']}
+                bad = by_id['org/inverted']
+                good = by_id['org/healthy']
+                expected_iso = created[:-1] + '+00:00'
+                self.assertIsNone(bad['created_at'])
+                self.assertEqual(bad['reported_created_at'], expected_iso)
+                self.assertEqual(bad['creation_date_status'], 'inverted_chronology')
+                self.assertIn('chronology_review', bad['screening_holds'])
+                self.assertEqual(bad['status'], 'unqualified')
+                self.assertEqual(good['creation_date_status'], 'provider_reported')
+                self.assertEqual(good['created_at'], '2026-11-01T00:00:00+00:00')
+                self.assertNotIn('chronology_review', good['screening_holds'])
+                self.assertFalse(report['inference_authorized'])
 
     def test_diagnostic_does_not_echo_untrusted_exception(self):
         def fetch(query, order):
