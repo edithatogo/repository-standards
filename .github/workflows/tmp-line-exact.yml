@@ -48,7 +48,7 @@ jobs:
               src = src.replace(old, new, 1)
           rep('PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str]', 'PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str, str]')
           rep('set(entry) != {', 'set(entry) - {"line_sha256"} != {')
-          rep('        reason = entry["reason"]', '        reason = entry["reason"]\n        line_digest = entry.get("line_sha256", "")')
+          rep('            reason = entry["reason"]', '            reason = entry["reason"]\n            line_digest = entry.get("line_sha256", "")')
           rep('or not isinstance(reason, str)', 'or not isinstance(reason, str)\n            or not isinstance(line_digest, str)\n            or (line_digest and (len(line_digest) != 64 or not SHA_PATTERN.fullmatch(line_digest)))')
           m = re.search(r'reviewed\.add\(\((.*?)\)\)', src, re.S)
           assert m, 'reviewed.add not found'
