@@ -115,14 +115,16 @@ def _parse_observations(data, *, expected_id=None):
         licenses = sorted({t[8:] for t in tags if re.fullmatch(r'license:[a-zA-Z0-9][a-zA-Z0-9.+-]{0,63}', t)})
         created, modified = timestamp(item.get('createdAt')), timestamp(item.get('lastModified'))
         legacy = created in LEGACY_CREATION
-        if not legacy and datetime.fromisoformat(created) > datetime.fromisoformat(modified):
-            raise CatalogueError('invalid_chronology')
-        candidate = {'id': name, 'revision': sha, 'created_at': None if legacy else created,
+        inverted = not legacy and datetime.fromisoformat(created) > datetime.fromisoformat(modified)
+        candidate = {'id': name, 'revision': sha,
+                     'created_at': None if (legacy or inverted) else created,
                      'reported_created_at': created,
-                     'creation_date_status': 'legacy_backfill_possible' if legacy else 'provider_reported',
+                     'creation_date_status': ('legacy_backfill_possible' if legacy
+                                              else 'inverted_chronology' if inverted
+                                              else 'provider_reported'),
                      'last_modified': modified, 'declared_licenses': licenses,
                      'status': 'unqualified'}
-        candidate.update(screening_hints(item, tags, licenses))
+        candidate.update(screening_hints(item, tags, licenses, inverted_chronology=inverted))
         observations.append((name.casefold(), access, candidate))
     return observations
 
@@ -131,7 +133,7 @@ def parse_page(data):
     return [item for _, _, item in _parse_observations(data) if item is not None]
 
 
-def screening_hints(item, tags, licenses):
+def screening_hints(item, tags, licenses, *, inverted_chronology=False):
     formats = [fmt for fmt in FORMATS if fmt in tags]
     sizes = item.get('safetensors')
     count = sizes.get('total') if isinstance(sizes, dict) else None
@@ -149,6 +151,8 @@ def screening_hints(item, tags, licenses):
         holds.append('size_unobserved')
     elif count > 8_000_000_000:
         holds.append('outside_initial_cpu_parameter_budget')
+    if inverted_chronology:
+        holds.append('chronology_review')
     return {'format_hints': formats, 'parameter_count_hint': count,
             'pipeline_tag': pipeline, 'screening_holds': holds}
 
@@ -262,6 +266,7 @@ def _fetch_url(url):
     from bounded_process import ProcessError, run_bounded
     try:
         output = run_bounded(['/usr/bin/curl', '--disable', '--silent', '--fail', '--proto', '=https',
+                              '--retry', '2', '--retry-delay', '1', '--retry-max-time', '14',
                               '--connect-timeout', '5', '--max-time', '12', '--max-filesize', str(MAX_BYTES),
                               '--write-out', '\n%{http_code}', url],
                              env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'},

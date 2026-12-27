@@ -29,8 +29,8 @@ PRODUCER_PINS = {
     WORKFLOW: 'c6761a05c6c8cdabcf61d85eb7d1d36adc3b9f9d',
     'scripts/free_inference.py': 'd538884c57ce5a548b9320a1c726da876b5dabb5',
     'tests/test_free_inference.py': 'a3bcbe52ebe7d202b2cd49d0db64b883a376e52f',
-    'scripts/model_catalogue_watch.py': '14e9922a008ca5549ead8e0b63118028199e0348',
-    'tests/test_model_catalogue_watch.py': 'c7455f7825f286deb70ad6efd5acddf4240efd06',
+    'scripts/model_catalogue_watch.py': 'b2dbd23985a8d87799541941c6208ef3173b020e',
+    'tests/test_model_catalogue_watch.py': 'a4e7c20dfe5d6786ee0bc7142e15b25457e65ce2',
     'scripts/bounded_process.py': '920ce8ee81d9bd5c15dbb5fa73e95926884c48eb',
     'scripts/model_candidate_review.py': 'dc2efee50d958fc2dc1ea76168bb9e6ac20fb114',
     'scripts/paired_maintenance_evaluation.py': '439044bfb1be025ecc52f6c8178a07388385ecfa',
@@ -39,7 +39,7 @@ RUN_FIELDS = ('id', 'run_attempt', 'workflow_id', 'path', 'event', 'head_branch'
               'status', 'conclusion', 'created_at', 'run_started_at', 'updated_at')
 ARTIFACT_FIELDS = ('id', 'name', 'expired', 'size_in_bytes', 'digest', 'created_at', 'workflow_run')
 HINTS = ('license_review', 'custom_code_review', 'format_unobserved', 'size_unobserved',
-         'outside_initial_cpu_parameter_budget')
+         'outside_initial_cpu_parameter_budget', 'chronology_review')
 
 
 class EvidenceError(ValueError):
@@ -193,6 +193,9 @@ def _candidate(row):
     _require((count is None or type(count) is int and 0 < count < 10**15)
              and (pipeline is None or isinstance(pipeline, str) and re.fullmatch(r'[a-z0-9-]{1,60}', pipeline)),
              'invalid_screening')
+    reported, modified = _time(row['reported_created_at']), _time(row['last_modified'])
+    legacy = reported.isoformat() in LEGACY_CREATION
+    inverted = not legacy and reported > modified
     expected = set()
     if len(licenses) != 1 or licenses[0] not in PERMISSIVE_HINTS:
         expected.add('license_review')
@@ -202,14 +205,17 @@ def _candidate(row):
         expected.add('size_unobserved')
     elif count > 8_000_000_000:
         expected.add('outside_initial_cpu_parameter_budget')
-    _require(set(holds) - {'custom_code_review'} == expected, 'contradictory_screening')
-    reported, modified = _time(row['reported_created_at']), _time(row['last_modified'])
-    if reported.isoformat() in LEGACY_CREATION:
+    if inverted:
+        expected.add('chronology_review')
+        _require(row['created_at'] is None and row['creation_date_status'] == 'inverted_chronology',
+                 'invalid_creation_date')
+    elif legacy:
         _require(row['created_at'] is None and row['creation_date_status'] == 'legacy_backfill_possible',
                  'invalid_creation_date')
     else:
         _require(row['creation_date_status'] == 'provider_reported' and row['created_at'] == row['reported_created_at']
                  and reported <= modified, 'invalid_creation_date')
+    _require(set(holds) - {'custom_code_review'} == expected, 'contradictory_screening')
     return name.casefold()
 
 
