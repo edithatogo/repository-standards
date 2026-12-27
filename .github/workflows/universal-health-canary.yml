@@ -61,8 +61,9 @@ jobs:
           set -euo pipefail
           fixture="$RUNNER_TEMP/universal-health-fixture"
           cd "$fixture"
-          mkdir -p vendor/dependency
+          mkdir -p vendor/dependency vendor/other
           pin=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          pin2=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
           git update-index --add --cacheinfo "160000,$pin,vendor/dependency"
           check="$GITHUB_WORKSPACE/.github/actions/universal-health/check.sh"
           if bash "$check"; then
@@ -70,12 +71,26 @@ jobs:
             exit 1
           fi
           HEALTH_REVIEWED_GITLINK="vendor/dependency@$pin" bash "$check"
-          if HEALTH_REVIEWED_GITLINK="vendor/dependency@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" bash "$check"; then
+          if HEALTH_REVIEWED_GITLINK="vendor/dependency@$pin2" bash "$check"; then
             echo 'wrong gitlink object unexpectedly passed' >&2
             exit 1
           fi
-          git update-index --force-remove vendor/dependency
-          rmdir vendor/dependency vendor
+          git update-index --add --cacheinfo "160000,$pin2,vendor/other"
+          if HEALTH_REVIEWED_GITLINK="vendor/dependency@$pin" bash "$check"; then
+            echo 'second undeclared gitlink unexpectedly passed' >&2
+            exit 1
+          fi
+          printf -v multi_wrong '%s\n%s' "vendor/dependency@$pin" "vendor/other@$pin"
+          if HEALTH_REVIEWED_GITLINK="$multi_wrong" bash "$check"; then
+            echo 'mismatched second gitlink object unexpectedly passed' >&2
+            exit 1
+          fi
+          printf -v multi_ok '%s\n%s' "vendor/dependency@$pin" "vendor/other@$pin2"
+          HEALTH_REVIEWED_GITLINK="$multi_ok" bash "$check"
+          printf -v multi_ok_nl '%s\n%s\n' "vendor/dependency@$pin" "vendor/other@$pin2"
+          HEALTH_REVIEWED_GITLINK="$multi_ok_nl" bash "$check"
+          git update-index --force-remove vendor/dependency vendor/other
+          rmdir vendor/dependency vendor/other vendor
       - name: Qualify exact immutable Markdown applicability
         shell: bash
         run: |

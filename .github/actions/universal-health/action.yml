@@ -5,7 +5,7 @@ inputs:
     description: Git working tree to inspect
     default: .
   reviewed-gitlink:
-    description: Explicit reviewed external gitlink path@40-hex-object ID; its contents remain unscanned
+    description: One or more newline-separated explicit reviewed external gitlink path@40-hex-object ID entries; their contents remain unscanned
     default: ''
   reviewed-gitlink-alias:
     description: Optional exact tracked alias pointing directly to the declared gitlink
