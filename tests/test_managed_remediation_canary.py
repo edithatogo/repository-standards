@@ -40,6 +40,7 @@ class FakeGitHub:
             "default_branch": "main",
         }
         self.refs: dict[str, str] = {"main": base_sha}
+        self.commits: dict[str, dict] = {}
         self.files: dict[tuple[str, str], dict] = {}
         self.prs: dict[int, dict] = {}
         self.calls: list[tuple[str, str, dict | None]] = []
@@ -60,6 +61,11 @@ class FakeGitHub:
                 return 200, {"ref": f"refs/heads/{branch}", "object": {"type": "commit", "sha": self.refs[branch]}}
             if allow_404:
                 return 404, None
+            raise mrc.CanaryError("github_http_404")
+        if method == "GET" and path.startswith(f"/repos/{REPO}/git/commits/"):
+            sha = path.split("/git/commits/", 1)[1]
+            if sha in self.commits:
+                return 200, self.commits[sha]
             raise mrc.CanaryError("github_http_404")
         if method == "POST" and path == f"/repos/{REPO}/git/refs":
             assert payload is not None
@@ -83,8 +89,18 @@ class FakeGitHub:
             assert payload is not None
             rel = path.split("/contents/", 1)[1]
             branch = payload["branch"]
+            parent = self.refs[branch]
             self.refs[branch] = COMMIT_SHA
-            self.files[(COMMIT_SHA, rel)] = {"sha": BLOB_SHA}
+            self.commits[COMMIT_SHA] = {
+                "sha": COMMIT_SHA,
+                "message": payload["message"],
+                "parents": [{"sha": parent}],
+            }
+            self.files[(COMMIT_SHA, rel)] = {
+                "sha": BLOB_SHA,
+                "encoding": "base64",
+                "content": payload["content"] + "\n",
+            }
             return 201, {"commit": {"sha": COMMIT_SHA}, "content": {"sha": BLOB_SHA}}
         if method == "GET" and path.startswith(f"/repos/{REPO}/pulls?state=open"):
             return 200, [p for p in self.prs.values() if p["state"] == "open"]
@@ -254,6 +270,52 @@ class ManagedRemediationCanaryTests(unittest.TestCase):
         self.assertFalse(res6["rollback_branch_deleted"])
         self.assertEqual(res6["rollback_error"], "canary_ref_drifted")
         self.assertIn(branch4, gh6.refs)
+
+        # Ambiguous PUT /contents/ timeout where server committed our exact deterministic canary commit.
+        gh7 = FakeGitHub()
+
+        def timeout_after_put(method: str, path: str, payload=None, *, allow_404: bool = False):  # noqa: ANN001
+            if method == "PUT" and "/contents/" in path:
+                gh7.request(method, path, payload, allow_404=allow_404)
+                raise mrc.CanaryError("github_transport_error")
+            return gh7.request(method, path, payload, allow_404=allow_404)
+
+        res7 = mrc.apply_canary(timeout_after_put, repository=REPO, expected_base_sha=BASE_SHA)
+        self.assertEqual(res7["outcome"], "rolled_back_on_commit_error")
+        self.assertTrue(res7["rollback_branch_deleted"])
+        self.assertEqual(res7["commit_sha"], COMMIT_SHA)
+        self.assertEqual(res7["error_detail"], "github_transport_error")
+        self.assertNotIn(branch4, gh7.refs)
+
+        # Ambiguous PUT /contents/ timeout where live commit message/content does not match (never deleted).
+        gh8 = FakeGitHub()
+
+        def timeout_after_foreign_put(method: str, path: str, payload=None, *, allow_404: bool = False):  # noqa: ANN001
+            if method == "PUT" and "/contents/" in path:
+                gh8.request(method, path, {**payload, "message": "unrelated commit"}, allow_404=allow_404)
+                raise mrc.CanaryError("github_transport_error")
+            return gh8.request(method, path, payload, allow_404=allow_404)
+
+        res8 = mrc.apply_canary(timeout_after_foreign_put, repository=REPO, expected_base_sha=BASE_SHA)
+        self.assertEqual(res8["outcome"], "commit_error_rollback_incomplete")
+        self.assertFalse(res8["rollback_branch_deleted"])
+        self.assertEqual(res8["rollback_error"], "canary_ref_drifted")
+        self.assertIn(branch4, gh8.refs)
+
+        # Ambiguous POST /pulls timeout where GitHub created the draft PR (reconciled without deleting branch).
+        gh9 = FakeGitHub()
+
+        def timeout_after_pr_create(method: str, path: str, payload=None, *, allow_404: bool = False):  # noqa: ANN001
+            if method == "POST" and path == f"/repos/{REPO}/pulls":
+                gh9.request(method, path, payload, allow_404=allow_404)
+                raise mrc.CanaryError("github_transport_error")
+            return gh9.request(method, path, payload, allow_404=allow_404)
+
+        res9 = mrc.apply_canary(timeout_after_pr_create, repository=REPO, expected_base_sha=BASE_SHA)
+        self.assertEqual(res9["outcome"], "canary_pr_opened")
+        self.assertTrue(res9["reconciled_after_error"])
+        self.assertEqual(res9["pr_number"], 10)
+        self.assertIn(branch4, gh9.refs)
 
     def test_apply_fails_closed_on_policy_and_conflict_violations(self) -> None:
         for field, value, err in (

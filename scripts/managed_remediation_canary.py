@@ -379,9 +379,50 @@ def apply_canary(
                 receipt["rollback_error"] = rb_err
         return receipt
 
+    expected_commit_message = f"chore(canary): managed-remediation canary {operation_key}"
+
+    def _reconcile_commit_cleanup() -> tuple[str, str | None, str | None]:
+        try:
+            ref_status, ref = request(
+                "GET", f"/repos/{canonical_repo}/git/ref/heads/{quoted_branch}", allow_404=True
+            )
+            if ref_status == 404:
+                return "absent", None, None
+            obj = ref.get("object") if ref_status == 200 and isinstance(ref, dict) else None
+            live_sha = obj.get("sha") if isinstance(obj, dict) else None
+            if not isinstance(live_sha, str) or SHA40_RE.fullmatch(live_sha) is None:
+                return "drifted", "canary_ref_drifted", None
+            if live_sha == base_sha:
+                status, err = _reconcile_branch_cleanup(request, canonical_repo, branch, base_sha)
+                return status, err, live_sha
+            c_status, commit_obj = request("GET", f"/repos/{canonical_repo}/git/commits/{live_sha}")
+            parents = commit_obj.get("parents") if c_status == 200 and isinstance(commit_obj, dict) else None
+            parent_shas = [p.get("sha") for p in parents if isinstance(p, dict)] if isinstance(parents, list) else []
+            live_msg = commit_obj.get("message") if isinstance(commit_obj, dict) else None
+            if parent_shas != [base_sha] or live_msg != expected_commit_message:
+                return "drifted", "canary_ref_drifted", live_sha
+            f_status, f_obj = request(
+                "GET",
+                f"/repos/{canonical_repo}/contents/{quoted_path}?ref={live_sha}",
+                allow_404=True,
+            )
+            if f_status != 200 or not isinstance(f_obj, dict) or f_obj.get("encoding") != "base64":
+                return "drifted", "canary_ref_drifted", live_sha
+            try:
+                raw_b64 = str(f_obj.get("content", "")).replace("\n", "")
+                live_bytes = base64.b64decode(raw_b64.encode("ascii"), validate=True)
+            except (ValueError, UnicodeEncodeError):
+                return "drifted", "canary_ref_drifted", live_sha
+            if hashlib.sha256(live_bytes).hexdigest() != content_sha256:
+                return "drifted", "canary_ref_drifted", live_sha
+            status, err = _reconcile_branch_cleanup(request, canonical_repo, branch, live_sha)
+            return status, err, live_sha
+        except CanaryError as rb_exc:
+            return "error", str(rb_exc), None
+
     # Step 2: Commit deterministic canary file on the canary branch.
     put_payload: dict[str, Any] = {
-        "message": f"chore(canary): managed-remediation canary {operation_key}",
+        "message": expected_commit_message,
         "content": base64.b64encode(content_bytes).decode("ascii"),
         "branch": branch,
     }
@@ -398,13 +439,21 @@ def apply_canary(
         )
         commit_sha = put_res["commit"]["sha"]
     except CanaryError as exc:
-        rolled_back, rb_err = _attempt_rollback(base_sha)
-        receipt["outcome"] = "rolled_back_on_commit_error" if rolled_back else "commit_error_rollback_incomplete"
-        receipt["rollback_branch_deleted"] = rolled_back
+        cleanup_status, rb_err, live_sha = _reconcile_commit_cleanup()
+        receipt["rollback_branch_deleted"] = cleanup_status == "deleted"
         receipt["error"] = "canary_commit_failed"
         receipt["error_detail"] = str(exc)
-        if rb_err is not None:
-            receipt["rollback_error"] = rb_err
+        if live_sha is not None and live_sha != base_sha:
+            receipt["commit_sha"] = live_sha
+        if cleanup_status == "deleted":
+            receipt["outcome"] = "rolled_back_on_commit_error"
+        elif cleanup_status == "absent":
+            receipt["outcome"] = "commit_error_branch_absent"
+            receipt["rollback_branch_absent"] = True
+        else:
+            receipt["outcome"] = "commit_error_rollback_incomplete"
+            if rb_err is not None:
+                receipt["rollback_error"] = rb_err
         return receipt
 
     # Step 3: Open draft canary PR with rollback marker.
@@ -428,7 +477,7 @@ def apply_canary(
             "POST",
             f"/repos/{canonical_repo}/pulls",
             {
-                "title": f"chore(canary): managed-remediation canary {operation_key}",
+                "title": expected_commit_message,
                 "head": branch,
                 "base": base_branch,
                 "body": pr_body,
@@ -443,6 +492,27 @@ def apply_canary(
             "canary_pr_create_failed",
         )
     except CanaryError as exc:
+        try:
+            r_status, existing_prs = request(
+                "GET",
+                f"/repos/{canonical_repo}/pulls?state=open&base={quoted_base}&head={head_filter}&per_page=100",
+            )
+            if r_status == 200 and isinstance(existing_prs, list):
+                for existing in existing_prs:
+                    if (
+                        isinstance(existing, dict)
+                        and type(existing.get("number")) is int
+                        and existing["number"] > 0
+                        and MARKER_RE.findall(str(existing.get("body") or "")) == [operation_key]
+                    ):
+                        receipt["outcome"] = "canary_pr_opened"
+                        receipt["commit_sha"] = commit_sha
+                        receipt["pr_number"] = existing["number"]
+                        receipt["pr_url"] = existing.get("html_url")
+                        receipt["reconciled_after_error"] = True
+                        return receipt
+        except CanaryError:
+            pass
         rolled_back, rb_err = _attempt_rollback(commit_sha)
         receipt["outcome"] = "rolled_back_on_pr_error" if rolled_back else "pr_error_rollback_incomplete"
         receipt["commit_sha"] = commit_sha
