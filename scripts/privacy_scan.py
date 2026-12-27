@@ -35,7 +35,7 @@ TRUSTED_PRIVACY_REVIEWS = (
     Path(__file__).resolve().parents[1] / "privacy" / "reviewed-privacy-findings.json"
 )
 MAX_PRIVACY_REVIEW_BYTES = 256 * 1024
-PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str]
+PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str, str]
 DATA_PARTS = frozenset({"data", "datasets", "fixtures", "exports", "records"})
 CONTEXT = {
     "AU_TFN": re.compile(
@@ -92,7 +92,7 @@ def load_privacy_reviews() -> set[PrivacyFindingIdentity]:
         raise ScanError("invalid_privacy_reviews")
     reviewed: set[PrivacyFindingIdentity] = set()
     for entry in registry["findings"]:
-        if not isinstance(entry, dict) or set(entry) != {
+        if not isinstance(entry, dict) or set(entry) - {"line_sha256"} != {
             "blob", "path", "entity", "line", "start", "end", "value_sha256",
             "profile", "reason", "evidence_urls",
         }:
@@ -122,6 +122,8 @@ def load_privacy_reviews() -> set[PrivacyFindingIdentity]:
             or not 0 <= start < end <= MAX_FILE_BYTES
             or not isinstance(digest, str)
             or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            or not isinstance(entry.get("line_sha256", ""), str)
+            or (entry.get("line_sha256") and not re.fullmatch(r"[0-9a-f]{64}", entry["line_sha256"]))
             or profile != "repository"
             or not isinstance(reason, str)
             or not 20 <= len(reason.strip()) <= 2048
@@ -136,7 +138,8 @@ def load_privacy_reviews() -> set[PrivacyFindingIdentity]:
             )
         ):
             raise ScanError("invalid_privacy_reviews")
-        identity = (blob, path, entity, line, start, end, digest, profile)
+        line_digest = entry.get("line_sha256", "")
+        identity = ("" if line_digest else blob, path, entity, line, start, end, digest, profile, line_digest)
         if identity in reviewed:
             raise ScanError("invalid_privacy_reviews")
         reviewed.add(identity)
@@ -446,9 +449,10 @@ def analyze_text(
                     if level == "blocking" and blob_oid is not None:
                         digest = hashlib.sha256(text[start:end].encode("utf-8")).hexdigest()
                         identity = (
-                            blob_oid, path, match.entity_type, line, start, end, digest, profile
+                            blob_oid, path, match.entity_type, line, start, end, digest, profile, ""
                         )
-                        if identity in reviewed:
+                        line_identity = ("", path, match.entity_type, line, start, end, digest, profile, hashlib.sha256(text.splitlines()[line - 1].encode("utf-8")).hexdigest())
+                        if identity in reviewed or line_identity in reviewed:
                             level = "reviewed_nonidentifier"
                     counts[(line, match.entity_type, level)] += 1
             if offset + CHUNK_SIZE >= len(text):
