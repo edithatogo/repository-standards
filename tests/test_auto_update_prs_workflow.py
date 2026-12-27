@@ -92,6 +92,15 @@ def inspections(calls):
 def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
     """In-process equivalent of GH_STUB for fast POSIX FIFO dispatch."""
     calls.append(list(args))
+    if expected_tokens := scenario.get('expected_tokens'):
+        is_mutation = (
+            args[:2] in (['pr', 'comment'], ['pr', 'update-branch'])
+            or (args[:1] == ['api'] and any(a.endswith('/update-branch') for a in args[1:]))
+        )
+        expected_tok = expected_tokens['write'] if is_mutation else expected_tokens['read']
+        assert gh_token == expected_tok, (
+            f'wrong token for {args[:3]}: got {gh_token!r}, want {expected_tok!r}'
+        )
     try:
         if args[:2] == ['api', 'graphql']:
             url = inspection_url(args)
@@ -925,6 +934,42 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
         self.assertIn('reason=http_5xx', result.stdout)
         self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
+
+    def test_estate_apply_uses_read_token_for_reads_and_pat_only_for_mutations(self):
+        rows = [
+            (REPO, {'author': {'login': 'edithatogo'}}, {}),
+            (REPO, {'author': {'login': 'renovate[bot]'}}, {}),
+            (REPO, {'author': {'login': 'dependabot[bot]'}}, {}),
+        ]
+        scenario, urls = scenario_for(rows)
+        scenario['expected_tokens'] = {
+            'read': 'fixture-read-token',
+            'write': 'fixture-write-pat',
+        }
+        result, calls, mutations, _ = self.run_workflow(
+            scenario,
+            token='fixture-write-pat',
+            read_token='fixture-read-token',
+            mode='apply',
+            event='schedule',
+        )
+        self.assert_success(result)
+        self.assertEqual(len(mutations), 3)
+        self.assertTrue(any('rate_limit' in c for c in calls))
+        self.assertTrue(any(f'users/{OWNER}/repos' in a for c in calls for a in c))
+        self.assertTrue(any(c[:2] == ['api', 'graphql'] for c in calls))
+        self.assertTrue(any(c[:2] == ['pr', 'view'] for c in calls))
+        self.assertTrue(any('/compare/' in a for c in calls for a in c))
+        self.assertNotIn('fixture-read-token', result.stdout + result.stderr)
+        self.assertNotIn('fixture-write-pat', result.stdout + result.stderr)
+        self.assertEqual(
+            mutations,
+            [
+                ['pr', 'update-branch', urls[0]],
+                ['pr', 'update-branch', urls[1], '--rebase'],
+                ['pr', 'comment', urls[2], '--body', '@dependabot rebase'],
+            ],
+        )
 
 
 if __name__ == '__main__':
