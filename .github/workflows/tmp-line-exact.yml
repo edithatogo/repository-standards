@@ -1,0 +1,24 @@
+name: Temporary line-exact diagnostic
+
+on:
+  push:
+    branches: [fix/privacy-line-exact]
+    paths: [.github/workflows/tmp-line-exact.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: |
+          python3 - <<'PY'
+          lines = open('scripts/privacy_scan.py').read().splitlines()
+          for i, line in enumerate(lines):
+              if any(k in line for k in ('def load', 'identity =', 'evidence_urls', 'reviewed')):
+                  print(f'--- {i+1}: {line}')
+                  for j in range(max(0, i-3), min(len(lines), i+25)):
+                      print(j+1, lines[j])
+          PY
