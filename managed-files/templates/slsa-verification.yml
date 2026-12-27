@@ -329,11 +329,14 @@ jobs:
               return shas
 
           def parse_rfc3339_utc(raw_ts):
-              if not isinstance(raw_ts, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z", raw_ts):
+              if not isinstance(raw_ts, str) or not re.fullmatch(
+                  r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)",
+                  raw_ts,
+              ):
                   return None
               try:
-                  return dt.datetime.fromisoformat(raw_ts[:-1] + "+00:00")
-              except ValueError:
+                  return dt.datetime.fromisoformat(raw_ts.replace("Z", "+00:00")).astimezone(dt.UTC)
+              except (ValueError, OverflowError):
                   return None
 
           expected_norm_uri = normalize_source_uri(expected_source_uri)

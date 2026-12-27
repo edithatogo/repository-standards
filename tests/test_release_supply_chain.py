@@ -2213,6 +2213,26 @@ class HardeningRegressionTests(unittest.TestCase):
         self.assertNotEqual(mismatch.returncode, 0)
         self.assertIn("contract_digest_mismatch", mismatch.stderr)
 
+        # Explicit RFC 3339 timezone offsets match scripts/verify_receipt.py behavior.
+        now_utc = dt.datetime.now(dt.UTC).replace(microsecond=0)
+        plus_10 = dt.timezone(dt.timedelta(hours=10))
+        offset_ok_contract = base_contract()
+        offset_ok_contract["provenance"]["trust_not_before"] = (now_utc - dt.timedelta(hours=2)).isoformat()
+        offset_ok_contract["provenance"]["trust_not_after"] = (now_utc + dt.timedelta(days=30)).astimezone(plus_10).isoformat()
+        offset_ok = run_case(contract_doc=offset_ok_contract)
+        self.assertEqual(offset_ok.returncode, 0, offset_ok.stdout + offset_ok.stderr)
+
+        for bad_field, bad_ts in (
+            ("trust_not_after", "2020-01-01T00:00:00+00:00"),
+            ("trust_not_after", (now_utc - dt.timedelta(minutes=5)).astimezone(plus_10).isoformat()),
+            ("trust_not_before", "2026-12-26T00:00:00+25:00"),
+        ):
+            bad_offset_contract = base_contract()
+            bad_offset_contract["provenance"][bad_field] = bad_ts
+            bad_offset_res = run_case(contract_doc=bad_offset_contract)
+            self.assertNotEqual(bad_offset_res.returncode, 0, f"{bad_field}={bad_ts}")
+            self.assertIn("contract_trust_window_invalid", bad_offset_res.stderr)
+
         # L4: supply-chain-evidence.yml rejects leading slash on ARTIFACT_PATH and allows foo..bar.json.
         ev_wf = yaml.safe_load(SUPPLY_CHAIN_WORKFLOW_PATH.read_text(encoding="utf-8"))
         guard_run = _find_step(ev_wf["jobs"]["verify-contract"], "Validate trigger boundary, inputs, and central workflow identity")["run"]
