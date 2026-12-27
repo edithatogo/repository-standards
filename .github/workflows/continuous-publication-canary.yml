@@ -110,6 +110,22 @@ jobs:
                   raise SystemExit(f"missing expected token in compiled PDF text: {token}")
           PY
           sha256sum "$out_dir/brief-1.pdf" | awk '{print $1}' > "$out_dir/brief.sha256"
+          typst compile --features html --format html --root tests/fixtures/continuous-publication \
+            tests/fixtures/continuous-publication/typst-brief.typ "$out_dir/brief-1.html"
+          typst compile --features html --format html --root tests/fixtures/continuous-publication \
+            tests/fixtures/continuous-publication/typst-brief.typ "$out_dir/brief-2.html"
+          cmp "$out_dir/brief-1.html" "$out_dir/brief-2.html"
+          test -s "$out_dir/brief-1.html"
+          python - "$out_dir/brief-1.html" <<'PY'
+          from pathlib import Path
+          import sys
+
+          html = Path(sys.argv[1]).read_text(encoding="utf-8")
+          for token in ("sample_count", "42", "mean_score", "0.75", "fig-synthetic-01", "doc-bibliography"):
+              if token not in html:
+                  raise SystemExit(f"missing expected token in compiled Typst HTML: {token}")
+          PY
+          sha256sum "$out_dir/brief-1.html" | awk '{print $1}' > "$out_dir/brief-html.sha256"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26.15.0"
@@ -131,6 +147,45 @@ jobs:
           "$lint_dir/node_modules/.bin/markdownlint-cli2" \
             --config "$lint_dir/.markdownlint-cli2.yaml" \
             "$GITHUB_WORKSPACE/tests/fixtures/continuous-publication/astro-page.md"
+      - name: Build and verify deterministic Astro site fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          astro_dir="$RUNNER_TEMP/cpub-astro-site"
+          out_dir="$RUNNER_TEMP/cpub-canary"
+          rm -rf "$astro_dir"
+          mkdir -p "$astro_dir" "$out_dir"
+          cp -r tests/fixtures/continuous-publication/astro-site "$astro_dir/astro-site"
+          cp tests/fixtures/continuous-publication/astro-page.md "$astro_dir/astro-page.md"
+          npm ci --prefix "$astro_dir/astro-site" --ignore-scripts --no-audit --no-fund
+          npm audit --prefix "$astro_dir/astro-site" --audit-level=low
+          ASTRO_TELEMETRY_DISABLED=1 npm --prefix "$astro_dir/astro-site" run build
+          mv "$astro_dir/astro-site/dist" "$astro_dir/dist-1"
+          ASTRO_TELEMETRY_DISABLED=1 npm --prefix "$astro_dir/astro-site" run build
+          mv "$astro_dir/astro-site/dist" "$astro_dir/dist-2"
+          diff -ru "$astro_dir/dist-1" "$astro_dir/dist-2"
+          test -s "$astro_dir/dist-1/index.html"
+          python - "$astro_dir/dist-1/index.html" <<'PY'
+          from pathlib import Path
+          import sys
+
+          html = Path(sys.argv[1]).read_text(encoding="utf-8")
+          for token in (
+              '<html lang="en"',
+              "Fictional Publication Page",
+              "<h1>",
+              "<h2>Results Overview</h2>",
+              "sample_count",
+              "42",
+              "mean_score",
+              "0.75",
+              "fig-synthetic-01",
+              "alt=",
+          ):
+              if token not in html:
+                  raise SystemExit(f"missing expected token in built Astro HTML: {token}")
+          PY
+          sha256sum "$astro_dir/dist-1/index.html" | awk '{print $1}' > "$out_dir/astro-index.sha256"
       - name: Exercise CLI qualification, Conductor receipt-v1 hook integration, and emit canary evidence
         shell: bash
         run: |
@@ -152,6 +207,8 @@ jobs:
           out_dir = Path(os.environ["RUNNER_TEMP"]) / "cpub-canary"
           out_dir.mkdir(parents=True, exist_ok=True)
           pdf_sha256 = (out_dir / "brief.sha256").read_text(encoding="utf-8").strip()
+          typst_html_sha256 = (out_dir / "brief-html.sha256").read_text(encoding="utf-8").strip()
+          astro_index_sha256 = (out_dir / "astro-index.sha256").read_text(encoding="utf-8").strip()
 
           def run_cli(*args: str) -> dict:
               proc = subprocess.run(
@@ -232,7 +289,12 @@ jobs:
               "deployment_performed": False,
               "typst_pdf_sha256": pdf_sha256,
               "typst_reproducible": True,
+              "typst_html_sha256": typst_html_sha256,
+              "typst_html_reproducible": True,
               "astro_markdownlint_passed": True,
+              "astro_site_build_passed": True,
+              "astro_reproducible": True,
+              "astro_index_html_sha256": astro_index_sha256,
               "conductor_hook_verified": True,
               "receipt_id": receipt["receipt_id"],
               "input_fingerprint_sha256": receipt["input_fingerprint_sha256"],
