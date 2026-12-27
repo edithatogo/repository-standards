@@ -1,4 +1,4 @@
-# Pilot qualification and reception, 26 December 2026
+# Pilot qualification and reception, 26–27 December 2026
 
 ## Local verification
 
@@ -7,7 +7,7 @@ container were used. The public Hub registry at
 `2747e50cdb910bd8d4b22e0eaba1426cfd51e0e5` matched 77 of 108 current
 public listings. All 31 unmatched IDs remained visible as gaps. The proposed
 registry additions passed schema, access and canonical checks offline.
-Registry publication is separate and outstanding.
+At that point registry acceptance was still outstanding.
 
 Of 113 public GitHub repositories, 90 active original trees were scanned,
 19 forks and four archives were excluded. Twenty-seven trees yielded 752
@@ -31,7 +31,7 @@ The [Atlas reader](https://github.com/edithatogo/global-medicines-atlas/pull/153
 was received on main at `1606cd548383870c803228aadee008b1b71f9d00`.
 The anonymous check covered all 108 public listings. The Hub rejected the
 separate metadata pull request for lack of write access. Its 31 additions
-remain proposals until the registry owner receives them.
+were pending at that point.
 
 The [catalogue source](https://github.com/edithatogo/repository-standards/pull/668)
 at `8b61fde4c1480fb054bc99b46599f5a890fae9cb` passed 13 pilot tests and
@@ -98,8 +98,8 @@ was made by that attempt.
 Verify the workload identity with the Hub's upload planning operation.
 Require anonymous denial, an authenticated regular file plan and the existing
 pinned-parent and output checks before proposing a change. The anonymous
-metadata-only planning request returned HTTP 401 locally. Only hosted
-readback can establish that the workflow delivered the proposal.
+metadata-only planning request returned HTTP 401 locally. The owner
+submission and hosted readback are recorded below.
 
 ## Registry proposal and readback
 
@@ -120,6 +120,76 @@ or unlisted entries. No dataset contents or access rules changed.
 
 The registry's main branch remained at
 `2747e50cdb910bd8d4b22e0eaba1426cfd51e0e5` with 77 matches.
-The [GitHub readback run](https://github.com/edithatogo/repository-standards/actions/runs/51954878269)
-checks the existing proposal separately. Only a new check against registry
-main can establish acceptance.
+The [GitHub readback](https://github.com/edithatogo/repository-standards/actions/runs/51954878269)
+and [scheduled publisher check](https://github.com/edithatogo/repository-standards/actions/runs/52004565137)
+both verified the existing PR without creating a duplicate. The first
+[scheduled catalogue refresh](https://github.com/edithatogo/repository-standards/actions/runs/52007761418)
+observed the same parent, 108 listings, 31 missing and none held.
+
+### Pre-merge comparison
+
+On 26 December at 22:24 UTC, the independent
+[Atlas registry reader](https://github.com/edithatogo/global-medicines-atlas/blob/bae536cf3d2dc0c8be6a5cc274c53adf07571785/scripts/qualify_hf_public_registry_gap.py)
+found the same 31 missing IDs across two anonymous scans. Its missing set
+equalled the public additions in PR #2. The connector returned 108 public
+listings over two pages. The proposal matched 105 open and three gated
+listings by ID and access. The local Unity Catalog view still reported 77
+listed and 31 missing at the parent revision.
+
+## Owner request for PR #2
+
+[PR #698](https://github.com/edithatogo/repository-standards/pull/698)
+provided one time-limited manual command for PR #2 at the reviewed commit.
+No workflow grant, event trigger or scheduled behaviour changed. At
+`669372a53943f3850358bcb9da1771f82353440e` the 26 delivery tests and
+[policy checks](https://github.com/edithatogo/repository-standards/actions/runs/52063261842)
+passed. Local discovery ran 4,095 tests with 124 skips in 513.703 seconds.
+
+The owner [dispatched the command](https://github.com/edithatogo/repository-standards/actions/runs/52064143887/job/160984042062)
+on `fe8c48a195e1bb211b74d595cb8a0df6859f02fa`. It checked the original
+parent, PR commit, exact file changes, three reviewed hashes and 108 public
+listings. The dataset identity passed upload planning. The merge endpoint
+returned HTTP 401. At 05:42 UTC on 27 December the public API still reported
+PR #2 open and main at `2747e50cdb910bd8d4b22e0eaba1426cfd51e0e5`.
+
+The workflow, publisher client and tests were restored to their exact
+pre-dispatch versions in [#699](https://github.com/edithatogo/repository-standards/pull/699).
+
+## Accepted registry and catalogue refresh
+
+At 05:54:09 UTC on 27 December 2026 the owner merged
+[Hub PR #2](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/2)
+at [`15be17e7d05ef184cc0b2078bfae29dbdca3f8f6`](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/commit/15be17e7d05ef184cc0b2078bfae29dbdca3f8f6)
+using an interactive Hub login. The local login was removed. Anonymous
+readback at the receiving revision matched the pinned schema and all three
+[approved SHA-256 digests](metadata.json). All prior records were preserved.
+The 31 additions were discovery metadata only.
+
+| Public inventory | Before | After |
+| --- | ---: | ---: |
+| Listed on the Hub | 108 | 108 |
+| Matched in the registry | 77 | 108 |
+| Missing | 31 | 0 |
+| Unmatched registry entries | 0 | 0 |
+| Access mismatches | 0 | 0 |
+
+The Hub connector returned two pages. Two stable anonymous scans and the
+[independent Atlas audit](https://github.com/edithatogo/global-medicines-atlas/pull/1531)
+agreed on all 105 open and three gated listings. There were no duplicate IDs
+or invalid canonical references. The audit excluded private identities and
+read no gated payloads. All 18 public collections retained the same metadata.
+
+At GitHub main `4c2fbe0893cc2d3dbdb37026b74f05651e834176`, the
+[restored publisher](https://github.com/edithatogo/repository-standards/actions/runs/52065499513)
+verified the registry with no submission. The
+[hosted refresh](https://github.com/edithatogo/repository-standards/actions/runs/52065502242)
+and local refresh both resolved the accepted commit with zero missing and
+zero held records. The full discovery results and all 31 table hashes matched.
+The existing local instance created four new metadata projections. The fresh
+runner created 38 objects. Both compared 31 tables on each pass, rejected
+anonymous catalogue access and created zero objects on replay.
+
+The hosted metadata archive had SHA-256
+`acb2bd845d2c146ca20cf45e21d90e4e6fee03160382aa841a681ddf3c8e7241`
+with 14-day retention. This closes the discovery and pilot checks. It
+does not grant source rights or qualify a wider deployment.
