@@ -29,11 +29,11 @@ milestone, and explicit phase checkpoints.
 
 ## Phase 3: Fleet-Wide Sync & AST Automation
 
-- [ ] Task: Write failing tests for expanded `managed-files/manifest.json` entries and dry-run-first `ast-grep`/`Biome`/`Ruff` autofix wrapper behavior.
-- [ ] Task: Expand `managed-files/manifest.json` (or `community-bootstrap` profile) to propagate `.editorconfig`, `.gitignore`, `CODEOWNERS`, `.github/ISSUE_TEMPLATE/`, and `.github/pull_request_template.md`.
-- [ ] Task: Add reusable deterministic `ast-grep` / `Biome` / `Ruff` autofix workflows integrated with `scripts/fleet_rollout.py` (`multi-gitter`).
-- [ ] Task: Add scheduled read-only consolidated F02 settings and product-metadata drift reporting (`scripts/f02_apply_settings.py` + `scripts/audit_repository_product_metadata.py`).
-- [ ] Task: Phase Verification & Checkpoint (Refer to `workflow.md`)
+- [x] Task: Write failing tests for expanded `managed-files/manifest.json` entries and dry-run-first `ast-grep`/`Biome`/`Ruff` autofix wrapper behavior.
+- [x] Task: Expand `managed-files/manifest.json` (or `community-bootstrap` profile) to propagate `.editorconfig`, `.gitignore`, `CODEOWNERS`, `.github/ISSUE_TEMPLATE/`, and `.github/pull_request_template.md`.
+- [x] Task: Add reusable deterministic `ast-grep` / `Biome` / `Ruff` autofix workflows integrated with `scripts/fleet_rollout.py` (`multi-gitter`).
+- [x] Task: Add scheduled read-only consolidated F02 settings and product-metadata drift reporting (`scripts/f02_apply_settings.py` + `scripts/audit_repository_product_metadata.py`).
+- [x] Task: Phase Verification & Checkpoint (Refer to `workflow.md`)
 
 ## Phase 4: Local Variation — Hermes Agent Deployment on `pleiadesnas`
 

@@ -1,0 +1,73 @@
+name: Reusable AST Autofix
+
+on:
+  workflow_call:
+    inputs:
+      apply:
+        description: Apply fixes instead of running dry-run checks
+        required: false
+        type: boolean
+        default: false
+      tool:
+        description: Deterministic tool to run (ruff, biome, ast-grep)
+        required: false
+        type: string
+        default: ruff
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  autofix:
+    name: Run deterministic AST autofix (dry-run by default)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run selected tool
+        env:
+          APPLY_FIX: ${{ inputs.apply }}
+          TOOL: ${{ inputs.tool }}
+        run: |
+          case "$TOOL" in
+            ruff)
+              if command -v ruff >/dev/null 2>&1; then
+                if [ "$APPLY_FIX" = "true" ]; then
+                  ruff check --fix .
+                else
+                  ruff check .
+                fi
+              else
+                echo "ruff not installed; skipping"
+              fi
+              ;;
+            biome)
+              if [ "$APPLY_FIX" = "true" ]; then
+                npx --yes @biomejs/biome check --write .
+              else
+                npx --yes @biomejs/biome check .
+              fi
+              ;;
+            ast-grep)
+              if command -v ast-grep >/dev/null 2>&1; then
+                if [ "$APPLY_FIX" = "true" ]; then
+                  ast-grep scan --update-all || true
+                else
+                  ast-grep scan || true
+                fi
+              else
+                echo "ast-grep not installed; skipping"
+              fi
+              ;;
+            *)
+              echo "Unsupported tool: $TOOL" >&2
+              exit 2
+              ;;
+          esac
