@@ -154,10 +154,12 @@ non-thinking system/instance prompt template.
 - **Comment authorization:** `/agent-fix`, `/agent-docs`, `/agent-triage`, and
   `/agent-lint` comments are honored only for `OWNER`, `MEMBER`, or
   `COLLABORATOR` associations.
-- **Scheduled hygiene:** Scheduled runs query repository metadata via read-only
-  `gh api` and skip archived repositories, repositories inactive beyond
-  `inactivity_days` (default `90`), and repositories that already have an open
-  `agent/maintenance-*` PR.
+- **Candidate-PR & scheduled hygiene:** Read-only `gh api` inspection checks
+  repository metadata and open `agent/maintenance-*` PRs. Overlapping
+  non-`dry_run` requests across all triggers are held with
+  `open_maintenance_pr_exists` (emitting the existing candidate URL/branch) so
+  duplicate PRs are not opened. Scheduled runs also skip archived repositories
+  and repositories inactive beyond `inactivity_days` (default `90`).
 - **Passive-trigger gating:** Automatic `pull_request` and `schedule` triggers
   are gated by `ROUTE_AUTO_ENABLED` (`inputs.enabled == true ||
   vars.LOCAL_AGENT_MAINTENANCE_ENABLED == 'true'`). Standalone runs on
@@ -169,9 +171,17 @@ non-thinking system/instance prompt template.
 - **Authoritative checkout identity:** `.standards-tooling` is checked out
   strictly from `job.workflow_sha`; optional `inputs.standards_ref` is enforced
   solely as a SHA equality assertion in bash, never as a checkout selector. Both
-  `agent-maintenance` and `create-pr` use the native workflow checkout ref (no
-  dynamic `ref:` from job outputs), and `create-pr` verifies
-  `git rev-parse HEAD == EXPECTED_BASE_SHA` before applying the patch.
+  `agent-maintenance` and `create-pr` use the native workflow checkout ref with
+  `fetch-depth: 2` (no dynamic `ref:` from job outputs); on `pull_request` runs
+  both verify `HEAD^2 == pull_request.head.sha` and detach to that immutable
+  source PR head so target-branch changes are never swept into the maintenance
+  PR, and `create-pr` verifies `git rev-parse HEAD == EXPECTED_BASE_SHA` before
+  applying the patch.
+- **Failure-safe diagnostics:** `agent-maintenance` always uploads available
+  diagnostic logs and receipts (`precheck.log`, `post-validate.log`,
+  `llama-server.log`, `agent-receipt.json`, `diff-check.json`, `metadata.json`)
+  in a separate `local-agent-diagnostics-*` artifact when precheck has run,
+  without including `candidate.patch` or enabling `create-pr`.
 - **Template-injection prevention:** All `${{ ... }}` expressions flow through
   `env:` variables and quoted shell expansions; none appear inside `run:` blocks.
 - **Solo-maintainer compatibility:** Automated deterministic checks and

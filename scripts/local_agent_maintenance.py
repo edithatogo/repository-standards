@@ -205,7 +205,14 @@ def _build_branch_name(task_type: str, run_id: str, default_branch: str) -> str:
     return branch
 
 
-def _skip_result(reason: str, *, runner_os: str, base_ref: str) -> dict[str, object]:
+def _skip_result(
+    reason: str,
+    *,
+    runner_os: str,
+    base_ref: str,
+    open_maintenance_pr_url: str = "",
+    open_maintenance_branch: str = "",
+) -> dict[str, object]:
     spec = MODEL_TIERS["accurate"]
     return {
         "should_run": False,
@@ -221,6 +228,8 @@ def _skip_result(reason: str, *, runner_os: str, base_ref: str) -> dict[str, obj
         "branch_name": "",
         "runner_os": runner_os,
         "issue_number": "",
+        "open_maintenance_pr_url": open_maintenance_pr_url,
+        "open_maintenance_branch": open_maintenance_branch,
     }
 
 
@@ -233,6 +242,8 @@ def _active_result(
     branch_name: str,
     runner_os: str,
     issue_number: str = "",
+    open_maintenance_pr_url: str = "",
+    open_maintenance_branch: str = "",
 ) -> dict[str, object]:
     return {
         "should_run": True,
@@ -248,6 +259,8 @@ def _active_result(
         "branch_name": branch_name,
         "runner_os": runner_os,
         "issue_number": issue_number,
+        "open_maintenance_pr_url": open_maintenance_pr_url,
+        "open_maintenance_branch": open_maintenance_branch,
     }
 
 
@@ -270,6 +283,9 @@ def route_model_tier(
     days_since_last_push: int | None = None,
     repo_archived: bool = False,
     has_open_maintenance_pr: bool = False,
+    open_maintenance_pr_url: str = "",
+    open_maintenance_branch: str = "",
+    dry_run: bool = False,
     run_id: str = "manual",
     issue_number: str = "",
     issue_title: str = "",
@@ -286,6 +302,8 @@ def route_model_tier(
     actor_clean = actor.strip()
     sender_clean = sender_type.strip()
     head_ref_clean = head_ref.strip()
+    existing_pr_url = open_maintenance_pr_url.strip()
+    existing_branch = open_maintenance_branch.strip()
 
     # Bot-loop suppression applies across all event types.
     if (
@@ -316,6 +334,14 @@ def route_model_tier(
             return _skip_result(
                 "fork_pr_refused", runner_os=effective_runner, base_ref=effective_base
             )
+        if has_open_maintenance_pr and not dry_run:
+            return _skip_result(
+                "open_maintenance_pr_exists",
+                runner_os=effective_runner,
+                base_ref=effective_base,
+                open_maintenance_pr_url=existing_pr_url,
+                open_maintenance_branch=existing_branch,
+            )
         selected_task = requested_task if requested_task in FAST_TASK_TYPES else "triage"
         branch = _build_branch_name(selected_task, run_id, effective_default)
         return _active_result(
@@ -326,6 +352,8 @@ def route_model_tier(
             branch_name=branch,
             runner_os=effective_runner,
             issue_number=issue_number.strip(),
+            open_maintenance_pr_url=existing_pr_url,
+            open_maintenance_branch=existing_branch,
         )
 
     if event == "issue_comment":
@@ -339,6 +367,14 @@ def route_model_tier(
                 "unauthorized_comment_author",
                 runner_os=effective_runner,
                 base_ref=effective_base,
+            )
+        if has_open_maintenance_pr and not dry_run:
+            return _skip_result(
+                "open_maintenance_pr_exists",
+                runner_os=effective_runner,
+                base_ref=effective_base,
+                open_maintenance_pr_url=existing_pr_url,
+                open_maintenance_branch=existing_branch,
             )
         command, extra_prompt = parsed
         mapped_task, tier_name = COMMENT_COMMANDS[command]
@@ -376,6 +412,8 @@ def route_model_tier(
             branch_name=branch,
             runner_os=effective_runner,
             issue_number=clean_issue_number,
+            open_maintenance_pr_url=existing_pr_url,
+            open_maintenance_branch=existing_branch,
         )
 
     if event == "schedule":
@@ -391,11 +429,13 @@ def route_model_tier(
                 runner_os=effective_runner,
                 base_ref=effective_base,
             )
-        if has_open_maintenance_pr:
+        if has_open_maintenance_pr and not dry_run:
             return _skip_result(
                 "open_maintenance_pr_exists",
                 runner_os=effective_runner,
                 base_ref=effective_base,
+                open_maintenance_pr_url=existing_pr_url,
+                open_maintenance_branch=existing_branch,
             )
         if (
             days_since_last_push is not None
@@ -418,9 +458,19 @@ def route_model_tier(
             base_ref=effective_default,
             branch_name=branch,
             runner_os=effective_runner,
+            open_maintenance_pr_url=existing_pr_url,
+            open_maintenance_branch=existing_branch,
         )
 
     if event in {"workflow_call", "workflow_dispatch"}:
+        if has_open_maintenance_pr and not dry_run:
+            return _skip_result(
+                "open_maintenance_pr_exists",
+                runner_os=effective_runner,
+                base_ref=effective_base,
+                open_maintenance_pr_url=existing_pr_url,
+                open_maintenance_branch=existing_branch,
+            )
         if requested_task in FAST_TASK_TYPES:
             selected_task = requested_task
             tier_name = "fast"
@@ -441,6 +491,8 @@ def route_model_tier(
             branch_name=branch,
             runner_os=effective_runner,
             issue_number=issue_number.strip(),
+            open_maintenance_pr_url=existing_pr_url,
+            open_maintenance_branch=existing_branch,
         )
 
     return _skip_result(
@@ -923,6 +975,9 @@ def _build_parser() -> argparse.ArgumentParser:
     route.add_argument("--last-pushed-at", default=os.environ.get("ROUTE_LAST_PUSHED_AT", ""))
     route.add_argument("--repo-archived", default=os.environ.get("ROUTE_REPO_ARCHIVED", "false"))
     route.add_argument("--has-open-maintenance-pr", default=os.environ.get("ROUTE_HAS_OPEN_MAINTENANCE_PR", "false"))
+    route.add_argument("--open-maintenance-pr-url", default=os.environ.get("ROUTE_OPEN_MAINTENANCE_PR_URL", ""))
+    route.add_argument("--open-maintenance-branch", default=os.environ.get("ROUTE_OPEN_MAINTENANCE_BRANCH", ""))
+    route.add_argument("--dry-run", default=os.environ.get("ROUTE_DRY_RUN", "false"))
     route.add_argument("--run-id", default=os.environ.get("ROUTE_RUN_ID", "manual"))
     route.add_argument("--issue-number", default=os.environ.get("ROUTE_ISSUE_NUMBER", ""))
     route.add_argument("--issue-title", default=os.environ.get("ROUTE_ISSUE_TITLE", ""))
@@ -971,11 +1026,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             days_since_last_push=days_since_push,
             repo_archived=_parse_bool(args.repo_archived),
             has_open_maintenance_pr=_parse_bool(args.has_open_maintenance_pr),
+            open_maintenance_pr_url=args.open_maintenance_pr_url,
+            open_maintenance_branch=args.open_maintenance_branch,
+            dry_run=_parse_bool(args.dry_run),
             run_id=args.run_id,
             issue_number=args.issue_number,
             issue_title=args.issue_title,
             auto_enabled=_parse_bool(args.auto_enabled),
         )
+        if result.get("skip_reason") == "open_maintenance_pr_exists":
+            existing_url = str(result.get("open_maintenance_pr_url", "")).strip()
+            existing_branch = str(result.get("open_maintenance_branch", "")).strip()
+            detail = existing_url or existing_branch or "an open agent/maintenance-* PR"
+            print(f"::notice::Holding maintenance request; existing candidate open: {detail}")
         if args.github_output is not None:
             write_github_output(args.github_output, result)
         print(json.dumps(result, indent=2, sort_keys=True))

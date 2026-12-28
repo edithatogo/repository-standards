@@ -238,6 +238,7 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
                                 step["with"],
                                 f"Target checkout in {job_id} must omit dynamic ref",
                             )
+                            self.assertEqual(step["with"].get("fetch-depth"), 2)
 
         # Ensure route-model-tier and agent-maintenance verify authoritative workflow identity.
         for verified_job in ("route-model-tier", "agent-maintenance"):
@@ -251,14 +252,31 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
             self.assertEqual(id_step["env"]["WORKFLOW_SHA"], "${{ job.workflow_sha }}")
             self.assertIn('"$STANDARDS_REF" == "$WORKFLOW_SHA"', id_step["run"])
 
+        # Ensure activity inspection runs for all triggers (not only schedule).
+        activity_step = next(
+            s for s in jobs["route-model-tier"]["steps"] if s.get("id") == "activity"
+        )
+        self.assertNotIn("if", activity_step)
+        self.assertIn("open_maintenance_pr_url=", activity_step["run"])
+        self.assertIn("open_maintenance_branch=", activity_step["run"])
+
         # Ensure route-model-tier gates passive triggers via ROUTE_AUTO_ENABLED.
         route_step = next(s for s in jobs["route-model-tier"]["steps"] if s.get("id") == "route")
         self.assertIn("ROUTE_AUTO_ENABLED", route_step["env"])
         self.assertIn("LOCAL_AGENT_MAINTENANCE_ENABLED", route_step["env"]["ROUTE_AUTO_ENABLED"])
+        self.assertIn("ROUTE_OPEN_MAINTENANCE_PR_URL", route_step["env"])
+        self.assertIn("ROUTE_OPEN_MAINTENANCE_BRANCH", route_step["env"])
+        self.assertIn("ROUTE_DRY_RUN", route_step["env"])
 
         # Ensure agent-maintenance skips LLM startup when precheck passes, handles self-repo,
-        # stops server, uses isolated venv Python for check-diff, and discards bad diffs.
+        # aligns pull_request checkouts to HEAD^2, stops server, preserves diagnostics on failure,
+        # uses isolated venv Python for check-diff, and discards bad diffs.
         maint_steps = jobs["agent-maintenance"]["steps"]
+        align_step = next(
+            s for s in maint_steps if s.get("name") == "Align pull_request checkout to source PR head"
+        )
+        self.assertIn("HEAD^2", align_step["run"])
+        self.assertIn("git checkout --detach", align_step["run"])
         precheck_step = next(s for s in maint_steps if s.get("id") == "precheck")
         self.assertIn("scripts/agent_preflight.py", precheck_step["run"])
         setup_step = next(s for s in maint_steps if s.get("id") == "local-llm")
@@ -271,8 +289,26 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         self.assertIn("mswea-venv/bin/python", validate_step["run"])
         self.assertIn("git checkout -- .", validate_step["run"])
         self.assertIn("git clean -fd", validate_step["run"])
+        self.assertIn("post-validate.log", validate_step["run"])
 
-        # Ensure create-pr downloads exact same-run artifact and verifies base SHA, base branch, and patch SHA-256.
+        stage_diag_step = next(
+            s for s in maint_steps if s.get("name") == "Stage failure-safe diagnostic artifacts"
+        )
+        self.assertEqual(stage_diag_step["if"], "always() && steps.precheck.outputs.base_sha != ''")
+        self.assertNotIn("candidate.patch", stage_diag_step["run"])
+        for expected_diag in ("precheck.log", "post-validate.log", "llama-server.log", "agent-receipt.json", "diff-check.json"):
+            self.assertIn(expected_diag, stage_diag_step["run"])
+        upload_diag_step = next(
+            s for s in maint_steps if s.get("name") == "Upload maintenance diagnostic artifacts"
+        )
+        self.assertEqual(upload_diag_step["if"], "always() && steps.precheck.outputs.base_sha != ''")
+        self.assertEqual(
+            upload_diag_step["uses"],
+            f"actions/upload-artifact@{EXPECTED_ACTION_SHAS['actions/upload-artifact']}",
+        )
+        self.assertEqual(upload_diag_step["with"]["if-no-files-found"], "ignore")
+
+        # Ensure create-pr downloads exact same-run artifact and verifies PR head, base SHA, base branch, and patch SHA-256.
         pr_steps = jobs["create-pr"]["steps"]
         download_step = next(
             s for s in pr_steps if str(s.get("uses", "")).startswith("actions/download-artifact@")
@@ -285,6 +321,8 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         create_step = next(
             s for s in pr_steps if "gh pr create" in str(s.get("run", ""))
         )
+        self.assertIn("HEAD^2", create_step["run"])
+        self.assertIn("git checkout --detach", create_step["run"])
         self.assertEqual(
             create_step["env"]["EXPECTED_BASE_SHA"],
             "${{ needs.agent-maintenance.outputs.base_sha }}",
@@ -642,6 +680,58 @@ class LocalAgentRouterAndGuardrailTests(unittest.TestCase):
         self.assertEqual(bare_docs["model_tier"], "fast")
         self.assertTrue(str(bare_docs["task_prompt"]).strip())
         self.assertIn("/agent-docs", str(bare_docs["task_prompt"]))
+
+        existing_url = "https://github.com/edithatogo/demo/pull/99"
+        existing_branch = "agent/maintenance-fix-100"
+        for event_name, kwargs in (
+            (
+                "issue_comment",
+                {
+                    "comment_body": "/agent-fix retry issue #42",
+                    "author_association": "OWNER",
+                    "actor": "edithatogo",
+                    "issue_number": "42",
+                    "auto_enabled": False,
+                },
+            ),
+            (
+                "pull_request",
+                {
+                    "repository": "edithatogo/demo",
+                    "head_repo": "edithatogo/demo",
+                    "head_ref": "feat/docs",
+                    "actor": "edithatogo",
+                },
+            ),
+            ("workflow_dispatch", {"task_type": "fix", "actor": "edithatogo"}),
+            ("workflow_call", {"task_type": "docs", "actor": "edithatogo"}),
+        ):
+            with self.subTest(event=event_name):
+                held = lam.route_model_tier(
+                    event_name=event_name,
+                    has_open_maintenance_pr=True,
+                    open_maintenance_pr_url=existing_url,
+                    open_maintenance_branch=existing_branch,
+                    dry_run=False,
+                    run_id="203",
+                    **kwargs,
+                )
+                self.assertFalse(held["should_run"])
+                self.assertEqual(held["skip_reason"], "open_maintenance_pr_exists")
+                self.assertEqual(held["open_maintenance_pr_url"], existing_url)
+                self.assertEqual(held["open_maintenance_branch"], existing_branch)
+
+        dry_allowed = lam.route_model_tier(
+            event_name="workflow_dispatch",
+            task_type="fix",
+            actor="edithatogo",
+            has_open_maintenance_pr=True,
+            open_maintenance_pr_url=existing_url,
+            open_maintenance_branch=existing_branch,
+            dry_run=True,
+            run_id="204",
+        )
+        self.assertTrue(dry_allowed["should_run"])
 
 
 class ManifestAndDocsIntegrationTests(unittest.TestCase):
