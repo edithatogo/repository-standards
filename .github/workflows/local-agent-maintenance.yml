@@ -68,7 +68,7 @@ on:
         description: Optional RSA PEM private key for the dedicated PR-writer GitHub App (edithatogo-local-agent-pr-writer)
         required: false
   schedule:
-    - cron: '17 4 * * 1'
+    - cron: '43 0,12 * * *'
   pull_request:
     types: [opened, synchronize, reopened]
   issue_comment:
