@@ -62,6 +62,37 @@ def prepare(snapshot, fresh_snapshot, decision_response, *, decision_model=PREFE
     response association remain external qualification requirements.
     """
     decision = recommend(snapshot, fresh_snapshot, decision_response, model=decision_model)
+    return _prepare_decision(snapshot, decision, profile=profile)
+
+
+def prepare_native(snapshot, fresh_snapshot, saved_response, *, identity, profile=None):
+    """Recompute native advice before preparing a saved rerank request.
+
+    The supplied identity declares the checkpoint and runtime association; this
+    offline boundary does not authenticate it or execute either model.
+    """
+    from issue_triage_native import recommend as recommend_native
+
+    decision = recommend_native(snapshot, fresh_snapshot, saved_response, identity=identity)
+    prepared = _prepare_decision(snapshot, decision, profile=profile)
+    if prepared["disposition"] != "prepared":
+        return prepared
+    from issue_reranker_assets import RerankerAssetError, validate_manifest
+
+    try:
+        assets = validate_manifest(profile=profile)
+        if assets["profile_sha256"] != prepared["request"]["profile_sha256"]:
+            raise RerankerAssetError("profile_changed")
+    except (RerankerAssetError, OSError, ValueError):
+        return _result("hold", "reranker_manifest_unavailable", decision)
+    request = dict(prepared["request"])
+    request["reranker_manifest_sha256"] = assets["manifest_sha256"]
+    return {**prepared, "request": request, "request_sha256": _digest(request),
+            "asset_preparation": assets}
+
+
+def _prepare_decision(snapshot, decision, *, profile=None):
+    """Share ranking preparation only after an internal decision recomputation."""
     if decision["disposition"] == "hold":
         return _result("hold", decision["reason"], decision)
     if decision["disposition"] != "duplicate_review":
@@ -87,6 +118,10 @@ def prepare(snapshot, fresh_snapshot, decision_response, *, decision_model=PREFE
             "query": {key: snapshot[key] for key in ("title", "body")},
             "pairs": [dict(candidate) for candidate in snapshot["candidates"]],
         }
+        if "native_identity" in decision:
+            request["decision_native_identity"] = dict(decision["native_identity"])
+            request["decision_saved_response_sha256"] = decision["saved_response_sha256"]
+            request["decision_response_digest_kind"] = decision["response_digest_kind"]
     except (ModelProfileError, RerankError, ValueError, TypeError, UnicodeError):
         return _result("hold", "reranker_profile_unavailable", decision)
     return _result("prepared", "saved_response_required", decision,
@@ -194,6 +229,14 @@ def _evaluate_prepared(prepared, rerank_response):
                    ranking=[{"number": number, "score": values[number][1]} for number in ranked])
 
 
+def evaluate_native(snapshot, fresh_snapshot, saved_response, rerank_response, *,
+                    identity, profile=None):
+    """Evaluate native-decision/reranker saved evidence without rewriting either."""
+    prepared = prepare_native(snapshot, fresh_snapshot, saved_response,
+                              identity=identity, profile=profile)
+    return _evaluate_prepared(prepared, rerank_response)
+
+
 def _read(path, limit):
     try:
         with Path(path).open("rb") as stream:
@@ -213,15 +256,25 @@ def main(argv=None):
         selected.add_argument("--snapshot", required=True)
         selected.add_argument("--fresh-snapshot", required=True)
         selected.add_argument("--decision-response", required=True)
-        selected.add_argument("--decision-model", choices=sorted(MODELS), default=PREFERRED_MODEL)
+        backend = selected.add_mutually_exclusive_group()
+        backend.add_argument("--decision-model", choices=sorted(MODELS), default=PREFERRED_MODEL)
+        backend.add_argument("--native-identity",
+                             help="Use a bound native saved response and this declared identity")
         if command == "evaluate":
             selected.add_argument("--rerank-response", required=True)
     args = parser.parse_args(argv)
     try:
         snapshot = _decode(_read(args.snapshot, MAX_SNAPSHOT_BYTES), MAX_SNAPSHOT_BYTES)
         fresh = _decode(_read(args.fresh_snapshot, MAX_SNAPSHOT_BYTES), MAX_SNAPSHOT_BYTES)
-        decision = _read(args.decision_response, MAX_DECISION_BYTES)
-        result = prepare(snapshot, fresh, decision, decision_model=args.decision_model)
+        if args.native_identity is None:
+            decision = _read(args.decision_response, MAX_DECISION_BYTES)
+            result = prepare(snapshot, fresh, decision, decision_model=args.decision_model)
+        else:
+            from issue_triage_native import MAX_SAVED_RESPONSE_BYTES
+
+            identity = _decode(_read(args.native_identity, 8192), 8192)
+            decision = _read(args.decision_response, MAX_SAVED_RESPONSE_BYTES)
+            result = prepare_native(snapshot, fresh, decision, identity=identity)
         if args.command == "evaluate" and result["disposition"] == "prepared":
             try:
                 response = _read(args.rerank_response, MAX_RESPONSE_BYTES)

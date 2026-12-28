@@ -1045,12 +1045,25 @@ def _build_parser() -> argparse.ArgumentParser:
     output.add_argument("--repo-dir", required=True)
     output.add_argument("--verification")
 
+    native = sub.add_parser("triage-native", help="Prepare or evaluate a bound native saved decision")
+    native.add_argument("stage", choices=("prepare", "evaluate"))
+    native.add_argument("--snapshot", required=True)
+    native.add_argument("--identity", required=True)
+    native.add_argument("--fresh-snapshot")
+    native.add_argument("--saved-response")
+
+    assets = sub.add_parser("reranker-assets", help="Inspect the pinned reranker manifest and local bytes")
+    assets.add_argument("--asset-dir")
+    assets.add_argument("--metadata-only", action="store_true")
+
     rerank = sub.add_parser("triage-rerank", help="Prepare or evaluate saved duplicate-relevance scores")
     rerank.add_argument("stage", choices=("prepare", "evaluate"))
     rerank.add_argument("--snapshot", required=True)
     rerank.add_argument("--fresh-snapshot", required=True)
     rerank.add_argument("--decision-response", required=True)
-    rerank.add_argument("--decision-model")
+    backend = rerank.add_mutually_exclusive_group()
+    backend.add_argument("--decision-model")
+    backend.add_argument("--native-identity")
     rerank.add_argument("--rerank-response")
     return parser
 
@@ -1078,9 +1091,31 @@ def main(argv: Sequence[str] | None = None) -> int:
                      "--decision-response", args.decision_response]
         if args.decision_model is not None:
             arguments.extend(["--decision-model", args.decision_model])
+        if args.native_identity is not None:
+            arguments.extend(["--native-identity", args.native_identity])
         if args.rerank_response is not None:
             arguments.extend(["--rerank-response", args.rerank_response])
         return rerank_main(arguments)
+
+    if args.command == "triage-native":
+        from issue_triage_native import main as native_main
+
+        arguments = [args.stage, "--snapshot", args.snapshot, "--identity", args.identity]
+        if args.fresh_snapshot is not None:
+            arguments.extend(["--fresh-snapshot", args.fresh_snapshot])
+        if args.saved_response is not None:
+            arguments.extend(["--saved-response", args.saved_response])
+        return native_main(arguments)
+
+    if args.command == "reranker-assets":
+        from issue_reranker_assets import main as assets_main
+
+        arguments = []
+        if args.asset_dir is not None:
+            arguments.extend(["--asset-dir", args.asset_dir])
+        if args.metadata_only:
+            arguments.append("--metadata-only")
+        return assets_main(arguments)
 
     if args.command == "route":
         days_since_push = _days_since_iso(args.last_pushed_at)
