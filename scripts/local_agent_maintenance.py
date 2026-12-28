@@ -42,14 +42,14 @@ MODEL_TIERS: dict[str, ModelTierSpec] = {
     "accurate": ModelTierSpec(
         tier="accurate",
         model_repo="unsloth/Qwen3.5-9B-MTP-GGUF",
-        model_file="Qwen3.5-9B-MTP-Q4_K_M.gguf",
+        model_file="Qwen3.5-9B-Q4_K_M.gguf",
         model_alias="qwen3.5-9b-mtp",
         max_steps=6,
     ),
     "fast": ModelTierSpec(
         tier="fast",
         model_repo="unsloth/Qwen3.5-4B-MTP-GGUF",
-        model_file="Qwen3.5-4B-MTP-Q4_K_M.gguf",
+        model_file="Qwen3.5-4B-Q4_K_M.gguf",
         model_alias="qwen3.5-4b-mtp",
         max_steps=12,
     ),

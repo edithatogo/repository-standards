@@ -48,6 +48,10 @@ Before a PR event, including a branch update, verify that automatic code and
 security reviews cannot use paid credits. Public Actions minutes do not
 establish that. Keep an unsubmitted branch when review settings are unknown.
 
+An owner can also [publish a local agent candidate](local-agentic-maintenance-standard.md#publish-a-public-candidate)
+on an enrolled public repository. This uses the existing CPU runner and a
+fresh branch. Review the published revision before any PR event.
+
 | Assignment | Writer action | Receiving check |
 | --- | --- | --- |
 | Resolve conflicts or help merge a PR | Use Git's three-way merge on the owned candidate. Preserve both sides' intent. Leave dependency-manager branches to Renovate. | Recheck the resulting head, then use the [opt-in merge guard](automatic-pr-branch-updates.md#public-merge-sweep). |

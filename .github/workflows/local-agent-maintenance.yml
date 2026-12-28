@@ -24,7 +24,7 @@ on:
         type: string
         default: ''
       validate_command:
-        description: Optional trusted Bash command re-run after agent edits (defaults to precheck_command or auto-detected checks)
+        description: Trusted validation command. Defaults to the precheck command or native checks.
         required: false
         type: string
         default: ''
@@ -44,20 +44,25 @@ on:
         type: string
         default: ''
       dry_run:
-        description: Validate candidate patch without creating a branch or PR
+        description: Preview the validated patch without publishing a branch
+        required: false
+        type: boolean
+        default: true
+      allow_write_branch:
+        description: Allow an owner dispatch on the default branch to publish a new candidate
         required: false
         type: boolean
         default: false
       allow_write_pr:
-        description: Enable the scoped create-pr job when a validated patch is produced
+        description: Retired. True is rejected. Review the candidate before opening a PR separately.
         required: false
         type: boolean
-        default: true
+        default: false
       enabled:
         description: Enable automatic pull_request and schedule triggers for opt-in callers
         required: false
         type: boolean
-        default: true
+        default: false
   schedule:
     - cron: '17 4 * * 1'
   pull_request:
@@ -77,12 +82,12 @@ on:
         type: string
         default: ''
       dry_run:
-        description: Skip PR creation after validation
+        description: Preview the validated patch without publishing a branch
         required: false
         type: boolean
-        default: false
-      allow_write_pr:
-        description: Enable the scoped create-pr job when a validated patch is produced
+        default: true
+      allow_write_branch:
+        description: Publish a new candidate when dry_run is off. Never opens a PR.
         required: false
         type: boolean
         default: true
@@ -96,6 +101,11 @@ concurrency:
 jobs:
   route-model-tier:
     name: Route model tier
+    if: >-
+      github.event.repository.visibility == 'public' &&
+      github.event.repository.fork == false &&
+      github.event.repository.archived == false &&
+      github.event.repository.disabled == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -119,6 +129,22 @@ jobs:
       open_maintenance_pr_url: ${{ steps.route.outputs.open_maintenance_pr_url }}
       open_maintenance_branch: ${{ steps.route.outputs.open_maintenance_branch }}
     steps:
+      - name: Reject legacy automatic pull requests
+        if: inputs.allow_write_pr == true
+        run: |
+          echo "::error::Use allow_write_branch and review the candidate before opening a pull request."
+          exit 1
+
+      - name: Require receiver validation before publishing a branch
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          github.repository != 'edithatogo/repository-standards' &&
+          inputs.allow_write_branch && !inputs.dry_run &&
+          !inputs.validate_command && !inputs.precheck_command
+        run: |
+          echo "::error::Set the repository's trusted validation command in the caller before publishing."
+          exit 1
+
       - name: Verify authoritative workflow identity
         shell: bash
         env:
@@ -172,8 +198,8 @@ jobs:
           REPO_META="$(gh api "repos/${REPO}" --jq '{archived: .archived, pushed_at: .pushed_at}')"
           ARCHIVED="$(printf '%s' "$REPO_META" | jq -r '.archived')"
           PUSHED_AT="$(printf '%s' "$REPO_META" | jq -r '.pushed_at // ""')"
-          OPEN_PR_JSON="$(gh api "repos/${REPO}/pulls?state=open&per_page=100" \
-            --jq '[.[] | select(.head.ref | startswith("agent/maintenance-"))] | .[0] // empty')"
+          OPEN_PR_JSON="$(gh api --paginate --slurp "repos/${REPO}/pulls?state=open&per_page=100" \
+            --jq '[.[][] | select(.head.ref | startswith("agent/maintenance-"))] | .[0] // empty')"
           HAS_OPEN="false"
           OPEN_PR_URL=""
           OPEN_PR_BRANCH=""
@@ -213,7 +239,7 @@ jobs:
           ROUTE_HAS_OPEN_MAINTENANCE_PR: ${{ steps.activity.outputs.has_open_maintenance_pr || 'false' }}
           ROUTE_OPEN_MAINTENANCE_PR_URL: ${{ steps.activity.outputs.open_maintenance_pr_url || '' }}
           ROUTE_OPEN_MAINTENANCE_BRANCH: ${{ steps.activity.outputs.open_maintenance_branch || '' }}
-          ROUTE_DRY_RUN: ${{ format('{0}', inputs.dry_run) == 'true' }}
+          ROUTE_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run || !inputs.allow_write_branch }}
           ROUTE_RUN_ID: ${{ github.run_id }}
           ROUTE_ISSUE_NUMBER: ${{ github.event.issue.number || '' }}
           ROUTE_ISSUE_TITLE: ${{ github.event.issue.title || '' }}
@@ -448,6 +474,7 @@ jobs:
         if: steps.precheck.outputs.needs_agent == 'true'
         shell: bash
         env:
+          LITELLM_LOCAL_MODEL_COST_MAP: 'True'
           ENDPOINT: ${{ steps.local-llm.outputs.endpoint }}
           MODEL_ALIAS: ${{ needs.route-model-tier.outputs.model_alias }}
           MAX_STEPS: ${{ needs.route-model-tier.outputs.max_steps }}
@@ -469,7 +496,8 @@ jobs:
           VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
           python3 -I -m venv "$VENV_DIR"
           "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \
-            "mini-swe-agent==3.1.0" "pyyaml>=6.0"
+            --only-binary=:all: --require-hashes -r .standards-tooling/tooling/local-agent/requirements.txt
+          "$VENV_DIR/bin/python" -m pip check
 
           CANDIDATE_DIR="${RUNNER_TEMP_DIR}/maintenance-candidate"
           mkdir -p "$CANDIDATE_DIR"
@@ -649,24 +677,25 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  create-pr:
-    name: Create maintenance pull request
+  write-branch:
+    name: Publish validated maintenance branch
     needs: [route-model-tier, agent-maintenance]
     if: >-
-      needs.agent-maintenance.outputs.patch_ready == 'true' &&
-      format('{0}', inputs.dry_run) != 'true' &&
-      format('{0}', inputs.allow_write_pr) != 'false'
+      github.event_name == 'workflow_dispatch' &&
+      github.repository_owner_id == '15080672' &&
+      github.actor_id == github.repository_owner_id &&
+      github.triggering_actor == github.repository_owner &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      inputs.dry_run == false && inputs.allow_write_branch == true &&
+      needs.agent-maintenance.outputs.patch_ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
-      pull-requests: write
-      issues: write
     steps:
       - name: Check out target repository at workflow ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
           persist-credentials: false
           submodules: false
 
@@ -677,47 +706,22 @@ jobs:
           path: ${{ runner.temp }}/maintenance-candidate
           digest-mismatch: error
 
-      - name: Apply patch, push branch, and open PR deterministically
+      - name: Apply the validated artifact to a new branch
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          EVENT_NAME: ${{ github.event_name }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
           BRANCH_NAME: ${{ needs.route-model-tier.outputs.branch_name }}
-          BASE_BRANCH: ${{ needs.route-model-tier.outputs.base_ref }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           EXPECTED_BASE_SHA: ${{ needs.agent-maintenance.outputs.base_sha }}
           EXPECTED_PATCH_SHA256: ${{ needs.agent-maintenance.outputs.patch_sha256 }}
-          MODEL_TIER: ${{ needs.route-model-tier.outputs.model_tier }}
           MODEL_ALIAS: ${{ needs.route-model-tier.outputs.model_alias }}
           TASK_TYPE: ${{ needs.route-model-tier.outputs.task_type }}
-          ISSUE_NUMBER: ${{ needs.route-model-tier.outputs.issue_number }}
           CANDIDATE_DIR: ${{ runner.temp }}/maintenance-candidate
         run: |
           set -euo pipefail
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            [[ "$PR_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || {
-              echo "::error::Missing or invalid pull_request.head.sha."
-              exit 1
-            }
-            if [[ "$(git rev-parse HEAD)" != "$PR_HEAD_SHA" ]]; then
-              ACTUAL_PR_HEAD="$(git rev-parse --verify 'HEAD^2')"
-              [[ "$ACTUAL_PR_HEAD" == "$PR_HEAD_SHA" ]] || {
-                echo "::error::Synthetic merge parent HEAD^2 (${ACTUAL_PR_HEAD}) does not match pull_request.head.sha (${PR_HEAD_SHA})."
-                exit 1
-              }
-              git checkout --detach "$ACTUAL_PR_HEAD"
-            fi
-          fi
-
           ACTUAL_BASE_SHA="$(git rev-parse HEAD)"
           [[ "$EXPECTED_BASE_SHA" =~ ^[0-9a-f]{40}$ && "$ACTUAL_BASE_SHA" == "$EXPECTED_BASE_SHA" ]] || {
             echo "::error::Checked-out base commit (${ACTUAL_BASE_SHA}) does not match validated base SHA (${EXPECTED_BASE_SHA})."
-            exit 1
-          }
-
-          [[ "$BASE_BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ && "$BASE_BRANCH" != *..* ]] || {
-            echo "::error::Refusing invalid PR base branch name: ${BASE_BRANCH}"
             exit 1
           }
 
@@ -750,26 +754,20 @@ jobs:
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "chore(maintenance): local agentic ${TASK_TYPE} (${MODEL_ALIAS})"
 
-          BASIC_AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${BASIC_AUTH}" \
-            push origin "HEAD:refs/heads/${BRANCH_NAME}"
+          # Recheck the repository and both refs immediately before the only write.
+          gh api "repos/$GITHUB_REPOSITORY" | jq -e '
+            (.id | tostring) == env.GITHUB_REPOSITORY_ID and
+            .full_name == env.GITHUB_REPOSITORY and .owner.id == 15080672 and
+            .visibility == "public" and .private == false and .fork == false and
+            .disabled == false and .archived == false and .has_pull_requests == true and
+            .default_branch == env.DEFAULT_BRANCH' >/dev/null
 
-          PR_BODY="$(printf '%s\n' \
-            "Automated local-only maintenance candidate produced with zero cloud LLM APIs." \
-            "" \
-            "- **Model tier:** \`${MODEL_TIER}\` (\`${MODEL_ALIAS}\` via \`llama.cpp\` MTP)" \
-            "- **Task type:** \`${TASK_TYPE}\`" \
-            "- **Patch SHA-256:** \`${ACTUAL_SHA256}\`" \
-            "- **Post-validation:** Deterministic checks and guardrail diff validation passed before PR creation.")"
+          REFS="$(git ls-remote --refs origin "refs/heads/$DEFAULT_BRANCH" "refs/heads/$BRANCH_NAME")"
+          [[ "$REFS" == "$EXPECTED_BASE_SHA"$'\t'"refs/heads/$DEFAULT_BRANCH" ]] || {
+            echo "::error::The default branch moved or the candidate already exists."
+            exit 1
+          }
 
-          PR_URL="$(gh pr create \
-            --base "$BASE_BRANCH" \
-            --head "$BRANCH_NAME" \
-            --title "chore(maintenance): local ${TASK_TYPE} (${MODEL_TIER})" \
-            --body "$PR_BODY")"
-          echo "Created maintenance PR: ${PR_URL}"
-
-          if [[ -n "$ISSUE_NUMBER" && "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
-            gh issue comment "$ISSUE_NUMBER" \
-              --body "Local maintenance agent (${MODEL_TIER} / \`${MODEL_ALIAS}\`) passed deterministic validation and opened ${PR_URL}."
-          fi
+          git -c 'credential.helper=!gh auth git-credential' push origin "HEAD:refs/heads/${BRANCH_NAME}"
+          printf 'Published %s at %s for independent review. No PR opened.\n' \
+            "$BRANCH_NAME" "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"

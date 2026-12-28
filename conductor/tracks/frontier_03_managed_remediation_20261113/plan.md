@@ -1,5 +1,23 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Public candidate branches after #713, 28 December 2026
+
+The current maintenance integrator owns the local runner, caller, model pins,
+dependency lock, validation and [operator instructions](../../../docs/local-agentic-maintenance-standard.md).
+This is an owner-dispatched branch write. The App writer, autonomous PR review,
+automatic issue closure and scientific and release decisions remain separate.
+
+- [x] Reuse the local agent and native Git, GitHub CLI and Renovate managers.
+  Preview changes by default. Verify public scope, owner, live default and
+  fresh branch before publishing. Test rejected writes against a local remote.
+- [x] Verify both pinned models on Linux x64 using a synthetic README task.
+  Each completed three loopback requests with fixed fixture operations.
+  Check, reverse and reapply each patch. Verify a restored 9B file and reject
+  a substitute with the wrong digest. No generated shell command ran.
+- [ ] Verify the exact hosted proposal and protected reception. For each
+  opt-in caller, qualify the native validation command and preview before
+  publishing. Verify the actual receiving commit separately.
+
 ## Public PR controller reliability, 26 December 2026
 
 One integrator owns the [updater and merge sweep](../../../docs/automatic-pr-branch-updates.md),

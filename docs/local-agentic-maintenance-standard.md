@@ -1,15 +1,45 @@
 # Local Agentic Maintenance Standard (`mini-swe-agent` + `llama.cpp` MTP)
 
-Status: opt-in reusable standard for public repositories running on free GitHub
-Actions CPU runners (`ubuntu-latest` / `ubuntu-24.04-arm`). Zero cloud LLM APIs,
-zero mandatory human approvals, and zero direct pushes to the default branch.
+This opt-in workflow runs on standard GitHub-hosted Linux CPU runners in
+public repositories. It previews a patch by default. An owner can publish a
+new candidate branch without sending review requests or opening a pull request.
+
+## Publish a public candidate
+
+1. Select **Local agent maintenance** in Actions on the default branch.
+   Use the task types below with one bounded public assignment. Include the
+   allowed paths, acceptance criteria and relevant public context. Keep issue
+   and PR text out of shell commands.
+2. Leave `dry_run` on for the first run. Inspect the precheck, the patch and
+   the validation result. A passing precheck without a prompt skips inference.
+3. For a qualified repository, dispatch from the current default branch with
+   `dry_run` off and `allow_write_branch` on. This runs the task again. A new
+   output may differ from the preview. Validate and review the actual commit.
+   The summary identifies `agent/maintenance-<task>-<run-id>` and its SHA.
+4. Use the [public write procedure](agentic-development.md#public-maintenance-writes)
+   for reception. Check review costs before opening any PR. A branch push with
+   `GITHUB_TOKEN` may suppress follow-up workflows. Confirm required checks
+   against the actual candidate before requesting integration.
+
+| Work | Existing task type | What the assignment supplies |
+| --- | --- | --- |
+| Resolve a conflict or help integrate a PR | `merge-conflict` or `ci-repair` | Reviewed conflict context, both revisions and expected behavior. The integrator owns Git reconciliation. |
+| Quality, safety or privacy | `lint` or `fix` | Reproduction and acceptance check with synthetic data. Keep findings and private inputs out of public logs. |
+| Documentation | `docs` or `changelog` | Current behavior and the pages to update |
+| GitHub issue | `triage` or `fix` | Public issue number, scope and reproduction. Closure belongs to the accepted lifecycle. |
+| Conductor implementation | `maintenance` | One ready track unit, permitted files and native validation. The controller owns completion markers. |
+
+The workflow cannot approve or merge its output, update an existing PR branch,
+post comments, close issues, change the default branch or commission the App
+writer. For rollback, keep the branch out of the receiving PR and restore
+`dry_run`. To retire the integration, revert the caller through normal review.
 
 ## Components
 
 | Component | Path | Purpose |
 | --- | --- | --- |
-| Composite setup action | [`.github/actions/setup-local-llm/action.yml`](../.github/actions/setup-local-llm/action.yml) | Downloads, SHA-256 verifies, caches (< 8 GB), launches `llama-server` with `draft-mtp`, and checks health + MTP initialization + smoke completion |
-| Reusable workflow | [`.github/workflows/local-agent-maintenance.yml`](../.github/workflows/local-agent-maintenance.yml) | Tier routing, deterministic pre-check, read-only local agent execution, deterministic post-validation, and isolated PR creation |
+| Composite setup action | [`.github/actions/setup-local-llm/action.yml`](../.github/actions/setup-local-llm/action.yml) | Verifies the runtime and weights, then checks server health, MTP and a local completion |
+| Reusable workflow | [`.github/workflows/local-agent-maintenance.yml`](../.github/workflows/local-agent-maintenance.yml) | Tier routing, deterministic pre-check, read-only local agent execution, deterministic post-validation, and isolated branch publication |
 | Agent configuration | [`config/mini_swe_agent.yaml`](../config/mini_swe_agent.yaml) | Non-thinking bash-only `mini-swe-agent` prompt, 16k CPU observation bounds, credential stripping, and command/diff guardrails |
 | Router & guardrail helper | [`scripts/local_agent_maintenance.py`](../scripts/local_agent_maintenance.py) | Pure-stdlib deterministic event router, loopback validator, command guardrail, `mini-swe-agent` runner wrapper, and binary diff validator |
 | Consumer caller template | [`managed-files/templates/local-agent-maintenance.yml`](../managed-files/templates/local-agent-maintenance.yml) | Ready-to-adopt thin workflow calling the central reusable workflow at an immutable 40-char commit SHA |
@@ -25,18 +55,14 @@ zero mandatory human approvals, and zero direct pushes to the default branch.
    `curl`/`wget`/`ssh`/`scp`/`nc`/`gh` network calls.
 2. **Deterministic-First Execution:** Deterministic tools (`ruff`, `pytest`,
    `unittest`, `git`, `gh` CLI) perform detection, pre-checks, validation,
-   branch management, and PR creation. If the deterministic pre-check passes and
+   and branch publication. If the deterministic pre-check passes and
    no explicit semantic `task_prompt` or `/agent-*` comment asks for synthesis,
    the workflow skips downloading weights and launching `llama-server` entirely.
 3. **Runner Hardware & Cache Budgets (4 vCPUs, 16 GB RAM, ~8–10 GB SSD, CPU-only):**
-   - Total cached artifacts per job (`llama-server` binary + `.gguf` weights)
-     must stay strictly under **8 GB** (`8000000000` bytes, enforced by
-     `du -sb` in `setup-local-llm`).
-   - `actions/cache` is pinned to `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`
-     (`v6.1.0`) and keyed by
-     `${{ runner.os }}-${{ inputs.model_file }}-${{ runner.arch }}-${{ inputs.llama_cpp_release }}-${{ steps.resolve.outputs.cache_fingerprint }}`
-     so `4B` and `9B` weights, architectures, runtime releases, model repos,
-     revisions, and integrity digests never collide.
+   - The runner limits the unpacked binary and model to 8 GB per job.
+     `actions/cache/restore` uses pin `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`.
+     A miss downloads the weights into the temporary runner directory. No job
+     saves a multi-gigabyte model cache. The two tiers together exceed 8 GB.
    - The `agent-maintenance` job enforces `timeout-minutes: 20`.
    - Workflow-level `concurrency` sets `cancel-in-progress: true` for
      `pull_request` triggers and sequential queueing (`false`) for scheduled
@@ -47,27 +73,31 @@ zero mandatory human approvals, and zero direct pushes to the default branch.
      `pull-requests: read`.
    - `agent-maintenance` runs strictly with `contents: read` and
      `persist-credentials: false`, uploading only a validated patch artifact.
-   - `create-pr` is the sole job granted `contents: write`,
-     `pull-requests: write`, and `issues: write`. It downloads the exact
-     same-run artifact by `artifact-id` with `digest-mismatch: error`, verifies
-     the patch SHA-256, refuses any branch outside
-     `^agent/maintenance-[a-z0-9-]+$` or equal to the default branch, pushes
-     via an ephemeral HTTP `extraheader`, and opens a PR via `gh pr create`.
+   - Only `write-branch` receives `contents: write`. It downloads the exact
+     same-run artifact by ID with `digest-mismatch: error`, checks the patch
+     digest and base commit, and applies the patch without running project code.
+     It rechecks the active public original, repository and owner IDs, default
+     branch and live refs. A moved tip or existing candidate stops the push.
+     Git uses the GitHub CLI credential helper for this job only.
 
 ## Dynamic Model-Tier Routing (`Qwen3.5-9B` vs. `Qwen3.5-4B` MTP)
 
-| Tier | Model Repo | Logical `model_file` | Alias | `max_steps` | Triggers |
+| Tier | Model Repo | `model_file` | Alias | `max_steps` | Triggers |
 | --- | --- | --- | --- | --- | --- |
-| `accurate` (default) | `unsloth/Qwen3.5-9B-MTP-GGUF` | `Qwen3.5-9B-MTP-Q4_K_M.gguf` (~5.6–5.9 GB) | `qwen3.5-9b-mtp` | `6` | Scheduled `cron` maintenance, CI failure repairs, merge conflicts, `task_type: fix` / `ci-repair` / `merge-conflict` / `maintenance` / `auto`, `/agent-fix` comments |
-| `fast` (lightweight) | `unsloth/Qwen3.5-4B-MTP-GGUF` | `Qwen3.5-4B-MTP-Q4_K_M.gguf` (~2.7–2.8 GB) | `qwen3.5-4b-mtp` | `12` | `pull_request` events, `task_type` in `docs`, `triage`, `changelog`, `lint`, `/agent-docs`, `/agent-triage`, `/agent-lint` comments |
+| `accurate` (default) | `unsloth/Qwen3.5-9B-MTP-GGUF` | `Qwen3.5-9B-Q4_K_M.gguf` (~5.6–5.9 GB) | `qwen3.5-9b-mtp` | `6` | Scheduled `cron` maintenance, CI failure repairs, merge conflicts, `task_type: fix` / `ci-repair` / `merge-conflict` / `maintenance` / `auto`, `/agent-fix` comments |
+| `fast` (lightweight) | `unsloth/Qwen3.5-4B-MTP-GGUF` | `Qwen3.5-4B-Q4_K_M.gguf` (~2.7–2.8 GB) | `qwen3.5-4b-mtp` | `12` | `pull_request` events, `task_type` in `docs`, `triage`, `changelog`, `lint`, `/agent-docs`, `/agent-triage`, `/agent-lint` comments |
 
-**Unsloth filename resolution:** Upstream `unsloth/Qwen3.5-*-MTP-GGUF`
-repositories publish MTP-embedded Q4_K_M files as `Qwen3.5-9B-Q4_K_M.gguf`
-(~5.87 GB) and `Qwen3.5-4B-Q4_K_M.gguf` (~2.83 GB) without the `-MTP-` infix.
-`setup-local-llm` tries the logical `model_file` URL first and, on HTTP 404 for
-`unsloth/*-MTP-GGUF`, automatically retries `${MODEL_FILE//-MTP-/-}` and saves
-it at `$CACHE_DIR/$MODEL_FILE` before checking the GGUF magic header (`47475546`)
-and optional `model_sha256`.
+The [managed manifest](../managed-files/manifest.json) binds each Unsloth
+filename to its source revision and SHA-256. Verify both when changing weights.
+A custom model requires both values. Each restored or downloaded GGUF must
+match its digest and magic header. There is no floating branch or filename retry.
+
+Renovate updates the [agent inputs](../tooling/local-agent/requirements.in)
+and regenerates the [hash lock](../tooling/local-agent/requirements.txt) through
+the existing `pip-compile` manager. To reproduce a lock refresh, run its header
+command with Python 3.12 from `tooling/local-agent`. Install with
+`python -m pip install --only-binary=:all: --require-hashes -r requirements.txt`
+in a clean environment and run `python -m pip check`.
 
 ## Exact `llama.cpp` Runtime & MTP Configuration
 
@@ -140,8 +170,8 @@ non-thinking system/instance prompt template.
   and excludes `os.environ` from Jinja2 prompt template variables.
 - Binds `max_steps`, `repo_name`, `cwd`, and `task` explicitly for Jinja2
   `StrictUndefined` rendering.
-- Validates the resulting working-tree diff in a temporary Git index before PR
-  creation, rejecting empty diffs, path traversal, symlinks (`120000`),
+- Validates the resulting working-tree diff in a temporary Git index before branch
+  publication, rejecting empty diffs, path traversal, symlinks (`120000`),
   submodule gitlinks (`160000`), protected paths (`.github/workflows/**`,
   `.github/actions/**`, `SECURITY.md`, `CODEOWNERS`), `git diff --check`
   failures, and oversized edits (> 25 files or > 800 changed lines).
@@ -154,34 +184,25 @@ non-thinking system/instance prompt template.
 - **Comment authorization:** `/agent-fix`, `/agent-docs`, `/agent-triage`, and
   `/agent-lint` comments are honored only for `OWNER`, `MEMBER`, or
   `COLLABORATOR` associations.
-- **Candidate-PR & scheduled hygiene:** Read-only `gh api` inspection checks
-  repository metadata and open `agent/maintenance-*` PRs. Overlapping
-  non-`dry_run` requests across all triggers are held with
-  `open_maintenance_pr_exists` (emitting the existing candidate URL/branch) so
-  duplicate PRs are not opened. Scheduled runs also skip archived repositories
-  and repositories inactive beyond `inactivity_days` (default `90`).
-- **Passive-trigger gating:** Automatic `pull_request` and `schedule` triggers
-  are gated by `ROUTE_AUTO_ENABLED` (`inputs.enabled == true ||
-  vars.LOCAL_AGENT_MAINTENANCE_ENABLED == 'true'`). Standalone runs on
-  `edithatogo/repository-standards` skip passive triggers until
-  `LOCAL_AGENT_MAINTENANCE_ENABLED` is set to `'true'`, while opt-in
-  `workflow_call` callers default to `enabled: true`. Explicit
-  `workflow_dispatch` and authorized `/agent-*` comment commands always remain
-  runnable.
-- **Authoritative checkout identity:** `.standards-tooling` is checked out
-  strictly from `job.workflow_sha`; optional `inputs.standards_ref` is enforced
-  solely as a SHA equality assertion in bash, never as a checkout selector. Both
-  `agent-maintenance` and `create-pr` use the native workflow checkout ref with
-  `fetch-depth: 2` (no dynamic `ref:` from job outputs); on `pull_request` runs
-  both verify `HEAD^2 == pull_request.head.sha` and detach to that immutable
-  source PR head so target-branch changes are never swept into the maintenance
-  PR, and `create-pr` verifies `git rev-parse HEAD == EXPECTED_BASE_SHA` before
-  applying the patch.
+- Routing reads every page of open PRs and holds a write when an
+  `agent/maintenance-*` PR already exists. Scheduled runs also check inactivity.
+- Passive PR and schedule events require `enabled: true` or
+  `LOCAL_AGENT_MAINTENANCE_ENABLED=true`. Passive and comment events only
+  produce previews. Keep the variable off until a preview passes on the
+  intended runner. An explicit `workflow_dispatch` remains available.
+- Only the repository owner in the public `edithatogo` estate can publish.
+  The initial and rerunning actors must match the owner. A reusable caller
+  must grant branch permission explicitly and supply the native validation
+  command. Legacy callers requesting `allow_write_pr: true` stop before
+  inference. No permission to create or approve PRs is needed.
+- The tooling checkout uses `job.workflow_sha`. The optional `standards_ref`
+  must match it. For PR previews, the agent verifies the source commit
+  against the second parent of the test merge and detaches to that source.
 - **Failure-safe diagnostics:** `agent-maintenance` always uploads available
   diagnostic logs and receipts (`precheck.log`, `post-validate.log`,
   `llama-server.log`, `agent-receipt.json`, `diff-check.json`, `metadata.json`)
   in a separate `local-agent-diagnostics-*` artifact when precheck has run,
-  without including `candidate.patch` or enabling `create-pr`.
+  without including `candidate.patch` or enabling `write-branch`.
 - **Template-injection prevention:** All `${{ ... }}` expressions flow through
   `env:` variables and quoted shell expansions; none appear inside `run:` blocks.
 - **Solo-maintainer compatibility:** Automated deterministic checks and
@@ -203,20 +224,12 @@ To adopt in a public downstream repository:
 2. Replace `<REVIEWED_STANDARDS_COMMIT_SHA>` with the exact merged 40-character
    commit SHA of `edithatogo/repository-standards` (and keep `standards_ref`
    matched to that SHA).
-3. In the repository's **Settings → Actions → General → Workflow permissions**,
-   enable **Allow GitHub Actions to create and approve pull requests** (required
-   for `gh pr create` in `create-pr` when authenticating with `GITHUB_TOKEN`).
-4. Optionally supply `precheck_command`, `validate_command`, `runner_os`
-   (`ubuntu-latest` or `ubuntu-24.04-arm`), `enabled: false` (to restrict to
-   manual/comment triggers), or a repository-local `agent_config_path`.
-5. Leave `dry_run: true` for initial qualification if you want to inspect the
-   candidate patch artifact before enabling `create-pr`.
-
-On `edithatogo/repository-standards` itself, set repository variable
-`LOCAL_AGENT_MAINTENANCE_ENABLED=true` only after completing a `dry_run: true`
-hosted canary run.
-
-Note: Source validation of workflows, actions, configs, and scripts does not
-replace an actual hosted GitHub Actions run against live Hugging Face weights;
-verify `llama-server` MTP startup logs and cache hit sizing in the first canary
-run for each target architecture (`x64` / `arm64`).
+3. Set `precheck_command` to the trusted native check in the reviewed caller.
+   The same command validates changes unless the caller supplies a stricter
+   `validate_command`. Prepare prerequisites before qualifying a repository.
+   Keep the workflow in preview mode if validation cannot run on a clean runner.
+4. Verify a hosted preview with a synthetic task, startup log, validated patch
+   and successful checks for each target architecture. The linked standard
+   does not qualify another repository or runner by itself.
+5. Follow [public candidate publication](#publish-a-public-candidate). Do not
+   enable a paid model, expand token permissions or disable existing gates.

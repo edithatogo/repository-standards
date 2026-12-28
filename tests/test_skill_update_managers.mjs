@@ -31,6 +31,8 @@ const lockText = await readFile(new URL('../tooling/conductor-lock.json', import
 const apmText = await readFile(new URL('../tooling/agent-skills-apm/apm.yml', import.meta.url), 'utf8');
 const cliInputPath = 'tooling/agent-skills-apm/requirements.in';
 const cliLockPath = 'tooling/agent-skills-apm/requirements.txt';
+const localAgentLock = 'tooling/local-agent/requirements.txt';
+const localAgentInput = 'tooling/local-agent/requirements.in';
 // Model the inherited shared grouping contract before the receiver's rules.
 // This caught the live regrouping/closure of the first native APM PR (#625).
 const sharedNonMajorGroup = {
@@ -53,11 +55,11 @@ async function cliDeclarations() {
   assert.deepEqual(getMatchingFiles(getManagerConfig(baseline, 'pip-compile'), trackedFiles), [],
     'Native pip-compile needs an explicit file pattern');
   const matchedFiles = getMatchingFiles(compileConfig, trackedFiles);
-  assert.deepEqual(matchedFiles, [cliLockPath], 'Discover only the pilot generated lock');
-  assert.equal(getMatchingFiles(requirementsConfig, trackedFiles).includes(cliLockPath), false,
-    'The generated lock must not have a second direct requirements writer');
+  assert.deepEqual(matchedFiles, [cliLockPath, localAgentLock]);
+  const direct = getMatchingFiles(requirementsConfig, trackedFiles);
+  for (const lock of matchedFiles) assert.ok(!direct.includes(lock), 'One writer per generated lock');
   // Manager ignorePaths replaces, rather than extends, the inherited list.
-  assert.deepEqual(requirementsConfig.ignorePaths, [...recommended.ignorePaths, cliLockPath]);
+  assert.deepEqual(requirementsConfig.ignorePaths, [...recommended.ignorePaths, cliLockPath, localAgentLock]);
   const probeFiles = [
     cliLockPath, `${cliLockPath}.bak`, cliInputPath,
     'other/requirements.txt', 'requirements.txt', 'tests/requirements.txt',
@@ -69,10 +71,16 @@ async function cliDeclarations() {
   GlobalConfig.set({ localDir });
   try {
     const files = await getManagerPackageFiles({ ...compileConfig, fileList: matchedFiles });
-    assert.equal(files?.length, 1, 'Renovate must recognize the generated uv compile header');
-    assert.equal(files[0].packageFile, cliInputPath);
-    assert.deepEqual(files[0].lockFiles, [cliLockPath]);
-    const cli = files[0].deps.find((item) => item.depName === 'apm-cli');
+    assert.equal(files?.length, 2, 'Renovate must recognize both uv compile headers');
+    const agent = files.find((file) => file.packageFile === localAgentInput);
+    assert.deepEqual(agent?.lockFiles, [localAgentLock]);
+    const inputs = agent.deps.filter((d) => d.depType !== 'indirect');
+    assert.deepEqual(inputs.map((d) => d.depName).sort(), ['mini-swe-agent', 'pyyaml']);
+    assert.ok(inputs.every((d) => d.skipReason === undefined));
+    assert.ok(agent.deps.some((d) => d.depType === 'indirect' && d.depName === 'litellm'));
+    const pilot = files.find((file) => file.packageFile === cliInputPath);
+    assert.deepEqual(pilot?.lockFiles, [cliLockPath]);
+    const cli = pilot.deps.find((item) => item.depName === 'apm-cli');
     assert.equal(cli?.enabled, undefined, 'The CLI must be a direct input dependency');
     assert.equal(cli?.skipReason, undefined);
     const constraint = extractRenovateConfig(JSON.stringify(config), 'renovate.json')

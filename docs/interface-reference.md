@@ -486,15 +486,15 @@ workflow's permissions and [reusable CI contract](reusable-ci-security.md).
 
 #### setup-local-llm
 
-[Setup local LLM (llama.cpp MTP)](../.github/actions/setup-local-llm/action.yml). Downloads, SHA-256 verifies, caches under 8 GB (`actions/cache` keyed on runner OS, `model_file`, arch, and `llama_cpp_release`), launches `llama-server` on `127.0.0.1:8080` with `draft-mtp`, and checks health, MTP initialization, and smoke completion. See the [local agentic maintenance standard](local-agentic-maintenance-standard.md).
+[Setup local LLM (llama.cpp MTP)](../.github/actions/setup-local-llm/action.yml). Restores or downloads pinned model weights and verifies their SHA-256 before starting the local server. The action never saves a cache. Each job limits its local working files to 8 GB.
 
 | Input | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
 | `model_repo` | string | Optional; `unsloth/Qwen3.5-9B-MTP-GGUF` | Hugging Face repository containing MTP-enabled GGUF weights |
-| `model_file` | string | Optional; `Qwen3.5-9B-MTP-Q4_K_M.gguf` | GGUF filename to download and cache |
+| `model_file` | string | Optional, `Qwen3.5-9B-Q4_K_M.gguf` | GGUF filename to restore or download |
 | `model_alias` | string | Optional; `qwen3.5-9b-mtp` | Model alias exposed by `llama-server` |
-| `model_revision` | string | Optional; `main` | Hugging Face revision or branch for model weights |
-| `model_sha256` | string | Optional; empty string | Optional expected SHA-256 hex digest for the GGUF file |
+| `model_revision` | string | From the manifest | Full revision for a custom model, paired with its SHA-256 |
+| `model_sha256` | string | From the manifest | SHA-256 of the pinned model file |
 | `llama_cpp_release` | string | Optional; `b11960` | Pinned `ggml-org/llama.cpp` release tag with `draft-mtp` support |
 | `llama_cpp_sha256` | string | Optional; empty string | Expected SHA-256 hex digest for `llama.cpp` archive (required when overriding release) |
 
@@ -505,7 +505,7 @@ workflow's permissions and [reusable CI contract](reusable-ci-security.md).
 | `model_path` | Absolute path to cached GGUF file |
 | `log_file` | Path to `llama-server` stdout/stderr log file |
 | `server_pid` | PID of background `llama-server` process |
-| `cache_hit` | Whether `actions/cache` restored the local LLM directory |
+| `cache_hit` | Whether `actions/cache/restore` found the pinned weights |
 
 ### Reusable workflows
 
@@ -563,7 +563,7 @@ separate upload job are described in the [CI security contract](reusable-ci-secu
 
 #### local-agent-maintenance
 
-[Local agent maintenance](../.github/workflows/local-agent-maintenance.yml). Zero-cloud CPU runner maintenance workflow with dynamic tier routing (`Qwen3.5-9B` MTP / 6 steps default vs. `Qwen3.5-4B` MTP / 12 steps lightweight), deterministic pre-check/post-validation gates, read-only `mini-swe-agent` execution, and an isolated write-scoped `create-pr` job. Root declares `permissions: {}`; candidate patches are retained for 7 days. See the [local agentic maintenance standard](local-agentic-maintenance-standard.md).
+[Local agent maintenance](../.github/workflows/local-agent-maintenance.yml) runs a local CPU model only when a check fails or the operator supplies a task. The read-only job validates the patch. A separate owner dispatch can publish a new branch. See [public candidate publication](local-agentic-maintenance-standard.md#publish-a-public-candidate).
 
 | Input | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
@@ -575,9 +575,10 @@ separate upload job are described in the [CI security contract](reusable-ci-secu
 | `inactivity_days` | number | Optional; `90` | Skip scheduled runs when repository has not been pushed within this many days |
 | `runner_os` | string | Optional; `ubuntu-latest` | Free public GitHub Actions CPU runner label (`ubuntu-latest`, `ubuntu-24.04`, `ubuntu-24.04-arm`) |
 | `agent_config_path` | string | Optional; empty string | Optional consumer override path to `mini-swe-agent` YAML config (defaults to central `config/mini_swe_agent.yaml`) |
-| `dry_run` | boolean | Optional; `false` | Validate candidate patch without creating a branch or PR |
-| `allow_write_pr` | boolean | Optional; `true` | Enable the scoped `create-pr` job when a validated patch is produced |
-| `enabled` | boolean | Optional; `true` | Enable automatic `pull_request` and `schedule` triggers for opt-in callers |
+| `dry_run` | boolean | `true` | Retain the validated patch without publishing a branch |
+| `allow_write_branch` | boolean | `false` on a reusable call, `true` on manual dispatch | Permit an owner dispatch from the default branch to publish when `dry_run` is off |
+| `allow_write_pr` | boolean | `false` | Retired. A legacy caller requesting PR creation stops before inference. |
+| `enabled` | boolean | `false` | Opt in to read-only PR and schedule events |
 
 #### node-ci
 
