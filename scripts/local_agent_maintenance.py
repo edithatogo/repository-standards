@@ -1038,12 +1038,49 @@ def _build_parser() -> argparse.ArgumentParser:
     check.add_argument("--config", type=Path, default=None)
     check.add_argument("--patch-out", type=Path, default=None)
     check.add_argument("--json-out", type=Path, default=None)
+
+    output = sub.add_parser("check-output", help="Validate an offline typed semantic outcome")
+    output.add_argument("--proposal", required=True)
+    output.add_argument("--binding", required=True)
+    output.add_argument("--repo-dir", required=True)
+    output.add_argument("--verification")
+
+    rerank = sub.add_parser("triage-rerank", help="Prepare or evaluate saved duplicate-relevance scores")
+    rerank.add_argument("stage", choices=("prepare", "evaluate"))
+    rerank.add_argument("--snapshot", required=True)
+    rerank.add_argument("--fresh-snapshot", required=True)
+    rerank.add_argument("--decision-response", required=True)
+    rerank.add_argument("--decision-model")
+    rerank.add_argument("--rerank-response")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "check-output":
+        from local_semantic_output import main as output_main
+
+        arguments = ["--proposal", args.proposal, "--binding", args.binding,
+                     "--repo-dir", args.repo_dir]
+        if args.verification is not None:
+            arguments.extend(["--verification", args.verification])
+        return output_main(arguments)
+
+    if args.command == "triage-rerank":
+        from issue_triage_rerank import main as rerank_main
+
+        if (args.stage == "evaluate") != (args.rerank_response is not None):
+            parser.error("--rerank-response is required only for triage-rerank evaluate")
+        arguments = [args.stage, "--snapshot", args.snapshot,
+                     "--fresh-snapshot", args.fresh_snapshot,
+                     "--decision-response", args.decision_response]
+        if args.decision_model is not None:
+            arguments.extend(["--decision-model", args.decision_model])
+        if args.rerank_response is not None:
+            arguments.extend(["--rerank-response", args.rerank_response])
+        return rerank_main(arguments)
 
     if args.command == "route":
         days_since_push = _days_since_iso(args.last_pushed_at)

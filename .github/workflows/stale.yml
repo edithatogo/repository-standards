@@ -1,0 +1,41 @@
+name: Stale Lifecycle
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  stale:
+    name: Mark stale issues and PRs conservatively
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/stale@5bef64f19d7facfb25b37b414482c7164d639639 # v9.1.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          days-before-issue-stale: 90
+          days-before-issue-close: 30
+          days-before-pr-stale: 45
+          days-before-pr-close: 14
+          stale-issue-label: stale
+          stale-pr-label: stale
+          exempt-issue-labels: pinned,security,human-review-hold,keep-open,do-not-close
+          exempt-pr-labels: pinned,security,human-review-hold,keep-open,do-not-close
+          operations-per-run: 30
+          remove-stale-when-updated: true
+          stale-issue-message: >
+            This issue has been inactive for 90 days and is marked stale.
+            Comment or add a `keep-open` label if it should remain active.
+          stale-pr-message: >
+            This pull request has been inactive for 45 days and is marked stale.
+            Push an update, comment, or add a `keep-open` label to keep it open.

@@ -8,8 +8,96 @@ The central workflow is scheduled at 00:43 and 12:43 UTC daily. Automatic
 execution remains opt-in; passing prechecks without semantic work skip inference.
 The consumer template retains its existing cadence until separately qualified.
 See the [F03 local semantic maintenance work package](../conductor/tracks/frontier_03_managed_remediation_20261113/local-semantic-maintenance-20261228.md)
-for planned decision-model triage and additional services; these are not yet
-operational capabilities.
+for decision-model triage, reranker qualification and additional services.
+The offline output and reranking commands below are available for contract
+validation; native semantic service commissioning remains separate.
+
+## Typed outcomes and issue reranking
+
+The maintenance CLI also provides two offline contract commands. They do not
+start `mini-swe-agent`, download models or call a provider. The scheduled
+patch-producing workflow retains its existing execution path; these commands
+do not silently replace it or establish model qualification.
+
+### Validate an outcome
+
+```sh
+.venv/bin/python scripts/local_agent_maintenance.py check-output \
+  --proposal /private/proposal.json \
+  --binding /private/current-binding.json \
+  --repo-dir /path/to/candidate \
+  --verification /private/native-verification.json
+```
+
+[`local_semantic_output.py`](../scripts/local_semantic_output.py) accepts five
+explicit kinds. The verification argument is required only for `no_change`.
+The command prints a JSON receipt and returns nonzero when validation fails.
+
+| Kind | Validation |
+| --- | --- |
+| `patch` | Existing nonempty diff validator, protected paths and exact patch digest |
+| `assessment` | Evidence references and unchanged Git-visible source |
+| `disposition` | Fixed disposition, native decision request/response digests and unchanged source |
+| `no_change` | Unchanged source and a cited, all-pass native receipt for that exact revision |
+| `abstain` | Explicit reason, including unknown, unavailable evidence or disagreement; no invented evidence required |
+
+Every proposal binds the numeric repository identity, owner/repository, source
+SHA, work-item ID and digest, and policy digest to fresh caller-supplied context.
+The command observes actual checkout `HEAD` and Git-visible changes. Native
+receipt provenance and the supplied current context remain the integrator's
+responsibility. The returned contract result does not establish semantic
+correctness or authorize a writer, merge or closure. Existing D01/D02 code
+remains responsible for normalizing decision-model probabilities.
+
+This standard-library contract supports the native receipt's six required
+top-level fields: `schema_version`, `repository`, `revision`, `generated_at`,
+`result` and `checks`. Optional native receipt extensions are rejected here.
+The timestamp must be RFC3339, every named check must pass, and the proposal
+must cite the canonical JSON SHA-256 of this exact receipt.
+
+### Assess duplicate-candidate relevance after a decision
+
+```sh
+.venv/bin/python scripts/local_agent_maintenance.py triage-rerank prepare \
+  --snapshot /private/issue-snapshot.json \
+  --fresh-snapshot /private/current-snapshot.json \
+  --decision-response /private/decision-response.json
+
+.venv/bin/python scripts/local_agent_maintenance.py triage-rerank evaluate \
+  --snapshot /private/issue-snapshot.json \
+  --fresh-snapshot /private/current-snapshot.json \
+  --decision-response /private/decision-response.json \
+  --rerank-response /private/reranker-response.json
+```
+
+[`issue_triage_rerank.py`](../scripts/issue_triage_rerank.py) recomputes the
+existing issue-triage recommendation and prepares a rerank request only for
+`duplicate_review`. All original candidates are scored against original issue
+text; the decision's label, rationale and confidence are excluded from scoring
+text. It reuses the existing pinned `qwen_reranker_06b` candidate, whose actual
+runtime and artifact qualification remain open. The upstream issue-triage
+prototype accepts synthetic inputs only; replaying saved bytes is not evidence
+of actual inference.
+
+Saved output must contain exactly `schema_version`, `request_sha256`,
+`model_id`, `revision`, `score_kind` and `scores`. Each score row contains the
+original issue `number` and a finite decimal string `score`. The score kind is
+`raw_logit_difference`; normalized probabilities and omitted or extra candidates
+are rejected. The request digest binds both models' relevant policy and input
+identities. A changed source, decision, candidate set, model or scoring policy
+requires a new response.
+
+The diagnostic reports `rank_agrees`, `rank_disagrees`, `tie` or
+`single_candidate_unqualified` and preserves the original decision. Scores are
+uncalibrated relevance measures. A highest score can still be a poor match;
+agreement does not validate duplicate truth or authorize closing an issue.
+Missing and invalid evidence produces a hold. Native rules that already
+resolve or hold the issue avoid reranking entirely.
+
+The [F03 qualification plan](../conductor/tracks/frontier_03_managed_remediation_20261113/local-semantic-maintenance-20261228.md#decision-followed-by-reranking)
+defines paired decision-only and decision-plus-reranker evaluation, independent
+labels, candidate recall, no-match performance, false duplicate rates, and
+actual runner memory and latency. Routine use awaits those results.
 
 ## Publish a public candidate
 

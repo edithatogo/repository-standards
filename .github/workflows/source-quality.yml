@@ -80,3 +80,69 @@ jobs:
         shell: bash
         run: |
           git ls-files -z -- '*.sh' | xargs -0 --no-run-if-empty shfmt -d || echo "::warning::shfmt reported formatting differences"
+
+  actionlint:
+    name: Workflow syntax lint (actionlint)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install verified actionlint binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          lint_tools="$(mktemp -d "$RUNNER_TEMP/actionlint.XXXXXXXX")"
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            --proto '=https' --proto-redir '=https' \
+            https://github.com/kjanat/actionlint/releases/download/v1.17.1/actionlint_1.17.1_linux_amd64.tar.gz \
+            -o "$lint_tools/actionlint.tar.gz"
+          printf '%s  %s\n' \
+            6bfe0f49f0e108b9b23732baf7de63bfa4d89174fa40f9cb98feb9676df3318f \
+            "$lint_tools/actionlint.tar.gz" | sha256sum --check --status
+          tar -xzOf "$lint_tools/actionlint.tar.gz" actionlint > "$lint_tools/actionlint"
+          chmod 0755 "$lint_tools/actionlint"
+          "$lint_tools/actionlint" -version
+          echo "$lint_tools" >> "$GITHUB_PATH"
+      - name: Validate repository workflows against .github/actionlint.yaml
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files -z -- '.github/workflows/*.yml' '.github/workflows/*.yaml' \
+            | xargs -0 --no-run-if-empty actionlint -shellcheck= -config-file .github/actionlint.yaml --
+
+  ruff-format:
+    name: Python formatting check (advisory)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install verified Ruff binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d "$RUNNER_TEMP/ruff.XXXXXXXX")"
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            --proto '=https' --proto-redir '=https' \
+            https://github.com/astral-sh/ruff/releases/download/0.14.10/ruff-x86_64-unknown-linux-gnu.tar.gz \
+            -o "$root/ruff.tar.gz"
+          printf '%s  %s\n' \
+            4695e6375b1fa2b9c5f839218d695d8e701cfccb15d3f622b6a6feedb086bffb \
+            "$root/ruff.tar.gz" | sha256sum --check --status
+          tar -xzOf "$root/ruff.tar.gz" ruff-x86_64-unknown-linux-gnu/ruff > "$root/ruff"
+          chmod 0755 "$root/ruff"
+          echo "$root" >> "$GITHUB_PATH"
+      - name: Check Python formatting against ruff.toml (advisory)
+        shell: bash
+        run: |
+          set -euo pipefail
+          summary="$(ruff format --check --quiet --config ruff.toml . 2>&1 || true)"
+          if [[ -n "$summary" ]]; then
+            count="$(printf '%s\n' "$summary" | wc -l | tr -d ' ')"
+            echo "::warning::ruff format --check reported formatting differences in $count file(s)"
+          else
+            echo "ruff format --check: all included files formatted"
+          fi

@@ -592,6 +592,37 @@ class MiniSweAgentConfigTests(unittest.TestCase):
 
 
 class LocalAgentRouterAndGuardrailTests(unittest.TestCase):
+    def test_semantic_commands_return_typed_results_without_coding_inference(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            proposal = root / "proposal.json"
+            proposal.write_text("{}", encoding="utf-8")
+            state = {"scope": "synthetic", "repository_id": 123, "number": 7,
+                     "updated_at": "2026-12-28T03:00:00Z", "title": "Resolved documentation task",
+                     "body": "Already addressed by native evidence.", "form_kind": "blank",
+                     "native_disposition": "resolved", "fresh": True, "inventory_complete": True,
+                     "privacy_cleared": True, "scope_authorized": True, "candidates": []}
+            snapshot = root / "snapshot.json"
+            snapshot.write_text(json.dumps(state), encoding="utf-8")
+            with patch.object(lam, "run_agent", side_effect=AssertionError("unexpected inference")):
+                with patch("builtins.print") as printed:
+                    code = lam.main(["check-output", "--proposal", str(proposal),
+                                     "--binding", str(proposal), "--repo-dir", td])
+                self.assertEqual(code, 1)
+                self.assertEqual(json.loads(printed.call_args.args[0])["reason"], "invalid_contract")
+                for stage in ("prepare", "evaluate"):
+                    args = ["triage-rerank", stage, "--snapshot", str(snapshot),
+                            "--fresh-snapshot", str(snapshot), "--decision-response", str(proposal)]
+                    if stage == "evaluate":
+                        args.extend(["--rerank-response", str(proposal)])
+                    with patch("builtins.print") as printed:
+                        code = lam.main(args)
+                    result = json.loads(printed.call_args.args[0])
+                    self.assertEqual(code, 0)
+                    self.assertEqual(result["disposition"], "not_applicable")
+                    self.assertEqual(result["decision"]["disposition"], "native_resolved")
+                    self.assertEqual(result["model_calls"], 0)
+
     def test_consumer_config_only_tightens_the_central_limits(self) -> None:
         rules = lam._extract_guardrails({"guardrails": {
             "protected_paths": ["data/**"],

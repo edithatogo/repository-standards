@@ -19,6 +19,10 @@ permissions:
   checks: read
   statuses: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   maintenance:
     name: Maintenance observer

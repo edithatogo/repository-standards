@@ -20,6 +20,7 @@ jobs:
       matrix:
         texlive: [2024, 2026]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -38,6 +39,7 @@ jobs:
   readiness:
     name: Source package and PDF assurance
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -80,6 +82,7 @@ jobs:
   semantic-html:
     name: Semantic HTML assurance
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:

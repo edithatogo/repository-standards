@@ -1,0 +1,88 @@
+name: Stale issue and PR audit (read-only)
+
+on:
+  schedule:
+    # Monday 06:17 UTC — staggered outside the 04:xx UTC weekly cron cluster.
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      stale_days:
+        description: 'Minimum inactivity age in days to report as a stale candidate'
+        type: string
+        default: '90'
+  pull_request:
+    paths:
+      - '.github/workflows/stale-items-audit.yml'
+      - 'scripts/stale_items_audit.py'
+      - 'tests/test_stale_items_audit.py'
+
+permissions: {}
+
+concurrency:
+  group: stale-items-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Run stale items audit unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts:tests python -W error -m unittest discover -s tests -p test_stale_items_audit.py -v
+
+  audit:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.repository_id == '1318044577' &&
+      github.event.repository.private == false &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Run read-only stale issue and PR audit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPO: ${{ github.repository }}
+          STALE_DAYS: ${{ inputs.stale_days || '90' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python -B scripts/stale_items_audit.py \
+            --repo "$TARGET_REPO" \
+            --stale-days "$STALE_DAYS" \
+            --json-out "$RUNNER_TEMP/stale-items-audit.json" \
+            --markdown-out "$RUNNER_TEMP/stale-items-audit.md"
+          cat "$RUNNER_TEMP/stale-items-audit.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload read-only stale items report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stale-items-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stale-items-audit.json
+            ${{ runner.temp }}/stale-items-audit.md
+          retention-days: 14
+          if-no-files-found: warn
