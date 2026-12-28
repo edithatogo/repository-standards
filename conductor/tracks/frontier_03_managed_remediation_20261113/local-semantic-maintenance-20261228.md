@@ -7,8 +7,12 @@ Baseline main: `9f64b67a0dac99a7fe7976b23d3e0094b7183b05`. The typed outcome,
 saved-response reranking and twice-daily cadence increment was received through
 [PR #732](https://github.com/edithatogo/repository-standards/pull/732) at
 `4a53491afab50b1664d81b63141ae9478b2e5a10`. Native issue-contract integration and
-reranker asset preparation are the current increment. Native model qualification
-and routine service admission remain open.
+reranker asset preparation were received through
+[PR #736](https://github.com/edithatogo/repository-standards/pull/736) at
+`3f7abd1236011d8e7ee66c5be79cb77c525055f9`. The current consumer increment
+accepts the received producer's explicit Liquid score profile and immutable
+0.2.0 package pin. Native model qualification and routine service admission
+remain open.
 
 ## Decision and scope
 
@@ -251,7 +255,7 @@ candidate's twice-daily cadence still needs normal reception, then observations
 from both schedule slots. No synthetic response fixture or contract pass is
 recorded as a native model execution or a semantically correct triage result.
 
-### Received source and current technical increment
+### Native adapter source checkpoint (#736)
 
 PR #732 received on 28 December at 22:09:51 Australia/Brisbane. Its final head
 `0ddfa285c544cf6e9632f64e39f69f006f7f9d96` passed the hosted policy gate,
@@ -300,3 +304,43 @@ inspection reports `metadata_bytes_verified: true`, `model_bytes_verified:
 false`, `runtime_identity: unknown`, and `admission_status: not_admitted`.
 The manifest fixes the explicit reranker prompt strategy and yes/no token IDs;
 actual tokenization, resource measurement and native task execution remain open.
+
+### Current consumer profile acceptance
+
+The producer's [PR #54](https://github.com/edithatogo/models_lang/pull/54)
+received at `195c374eb6cdc585dcfae538a4bd41f3bc308fe8` after independent source
+review and six successful hosted checks, with native execution intentionally
+skipped. Its receiving tree is
+`409d6754d6d7b9431671f04d5b8a5fe2bc8ffa62`; the canonical installed package
+SHA-256 is
+`e330ed4b9a75084535cdc317c3ce2389402475df15eb2f65376fd563f206bcea`.
+This consumer candidate updates the three existing installation workflows,
+their integrity assertions and the development command to that received pin.
+The producer's historical evidence and its held eight-request, 100-answer
+Liquid canary remain separate from consumer task qualification.
+
+The native identity may explicitly add `score_semantics`. That five-field
+identity requires saved-envelope version 2, including when the caller selects
+the expectation profile. The legacy four-field identity and version-1 behavior
+remain unchanged. The Liquid median profile is restricted to the existing
+pinned Liquid identity. It preserves the emitted median, distribution and
+confidence and records the separately derived expectation; provider output
+cannot select a profile or change the existing policy projection.
+
+The existing native-to-reranker bridge binds the complete extended identity and
+saved envelope. A changed profile therefore invalidates previous reranker
+evidence without introducing another API or replacing the original decision.
+Functional regressions cover genuine median/mean disagreement, explicit
+expectation, version/profile mismatches, wrong-model profiles, and preserved
+advice on reranker agreement, disagreement or failure. They use authored
+synthetic saved responses, not model observations.
+
+The received shared package also retains a distinct Nemotron CPU admission
+condition; that is not Liquid admission. Its generic live path refuses explicit
+response profiles. Current Liquid workload execution still needs actual mounted
+asset/runtime identities, complete input token counts, resource fit, external
+supervision and cleanup evidence. Independent issue labels, grouped holdout,
+reranker benefit, routine inference and F03 write authority remain open. SM03,
+SM08 and the remaining operational units are not completed by this source
+integration. The twice-daily schedule is unchanged and still requires actual
+observations of both slots.

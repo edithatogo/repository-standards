@@ -13,7 +13,7 @@ from decimal import Decimal, ROUND_FLOOR, localcontext
 from pathlib import Path
 
 from models_lang_decisions.contract import (
-    MAX_RESPONSE_BYTES, ContractError, canonical_bytes, decode_object,
+    MAX_RESPONSE_BYTES, SCORE_SEMANTICS, ContractError, canonical_bytes, decode_object,
     normalize_response, request_bytes, validate_request,
 )
 
@@ -38,8 +38,10 @@ def _native(result, **extra):
 
 
 def _valid_identity(identity):
-    if (type(identity) is not dict or set(identity) != IDENTITY_FIELDS
+    if (type(identity) is not dict
+            or set(identity) not in (IDENTITY_FIELDS, IDENTITY_FIELDS | {"score_semantics"})
             or not all(type(value) is str for value in identity.values())
+            or identity.get("score_semantics", "expectation") not in SCORE_SEMANTICS
             or not re.fullmatch(r"[0-9a-f]{40}", identity["checkpoint_revision"])
             or not re.fullmatch(r"[0-9a-f]{64}", identity["runtime_sha256"])):
         return False
@@ -51,7 +53,8 @@ def _valid_identity(identity):
 
     if identity["model_id"] == MODEL_ID:
         return identity["model_alias"] == MODEL_ALIAS and identity["checkpoint_revision"] == REVISION
-    return (identity["model_id"] in CHECKPOINTS
+    return (identity.get("score_semantics", "expectation") == "expectation"
+            and identity["model_id"] in CHECKPOINTS
             and identity["model_alias"] == identity["model_id"]
             and identity["checkpoint_revision"] == CHECKPOINTS[identity["model_id"]])
 
@@ -62,6 +65,8 @@ def prepare(snapshot, *, identity):
     Every model alias is explicit and associated with an existing checkpoint
     source. runtime_sha256 is a caller-supplied expected runtime record digest,
     never an authenticated runtime qualification. No assets are read or run.
+    An explicit score_semantics binds a version-2 saved-envelope profile;
+    the four-field identity retains version-1 expectation semantics.
     """
     context = _prepare_context(snapshot)
     if context["disposition"] != "fixture_residual":
@@ -139,10 +144,12 @@ def recommend(snapshot, fresh_snapshot, saved_response, *, identity):
     if type(saved_response) is not bytes or not 0 < len(saved_response) <= MAX_SAVED_RESPONSE_BYTES:
         return _native(_result("hold", "invalid_native_response"), **evidence)
     evidence["saved_response_sha256"] = hashlib.sha256(saved_response).hexdigest()
+    expected_schema = 2 if "score_semantics" in prepared["native_identity"] else 1
     try:
         saved = decode_object(saved_response, MAX_SAVED_RESPONSE_BYTES)
         if (set(saved) != SAVED_FIELDS or type(saved["schema_version"]) is not int
-                or saved["schema_version"] != 1 or saved["evidence_kind"] != "native_issue_triage_response"
+                or saved["schema_version"] != expected_schema
+                or saved["evidence_kind"] != "native_issue_triage_response"
                 or type(saved["response"]) is not dict):
             raise ContractError("invalid_saved_envelope")
     except (ContractError, TypeError, ValueError):
@@ -155,7 +162,10 @@ def recommend(snapshot, fresh_snapshot, saved_response, *, identity):
                     response_sha256=hashlib.sha256(canonical_bytes(saved["response"])).hexdigest(),
                     response_digest_kind="canonical_native_response_object")
     try:
-        normalized = normalize_response(prepared["request"], saved["response"])
+        normalized = normalize_response(
+            prepared["request"], saved["response"],
+            score_semantics=prepared["native_identity"].get("score_semantics", "expectation"),
+        )
     except ContractError:
         return _native(_result("hold", "invalid_native_response"), **evidence)
     evidence.update(native_answers=normalized["answers"], native_usage=normalized["usage"])

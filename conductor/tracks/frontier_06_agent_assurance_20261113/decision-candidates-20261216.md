@@ -113,9 +113,15 @@ The protocol is `tests/fixtures/native-maintenance-trial-v1.protocol.json`,
 SHA-256 `dfee0266956019b0efa643b092aa361c6f7221f0eb68f509fda08d6d7c4e08e3`.
 It freezes the existing question, criteria orders, fixture identity and declared
 denominator. Candidate/checkpoint identities come from the three existing
-catalogue seeds. The shared package at models_lang commit
-`ae72bcc2c39e2ea91319af5b11e29d69547ec987` owns native choice/noul/score parsing
-and transport. This consumer's frozen question is a binary native choice;
+catalogue seeds. The shared package owns native choice/noul/score parsing
+and transport. The original accepted pin was
+`ae72bcc2c39e2ea91319af5b11e29d69547ec987`; the 28 December issue-profile
+follow-through accepts received package 0.2.0 at
+`195c374eb6cdc585dcfae538a4bd41f3bc308fe8`
+([producer PR #54](https://github.com/edithatogo/models_lang/pull/54)).
+This maintenance consumer retains its version-1 bundle and expectation default;
+the new explicit profiles do not change its question or frozen protocol.
+This consumer's frozen question is a binary native choice;
 it does not reinterpret another primitive as eligibility.
 
 Saved evaluation rebuilds the expected bundle, verifies its actual file hash

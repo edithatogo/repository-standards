@@ -21,6 +21,8 @@ from test_issue_triage import SNAPSHOT, response as legacy_response
 
 IDENTITY = {"model_id": MODEL_ID, "model_alias": MODEL_ALIAS,
             "checkpoint_revision": REVISION, "runtime_sha256": "a" * 64}
+MEDIAN_IDENTITY = {**IDENTITY, "score_semantics": "liquid_lfm3_median"}
+SEVERITY_PROBABILITIES = {"0": 0.05, "1": 0.55, "2": 0.30, "3": 0.10, "4": 0.0}
 
 
 def saved_record(snapshot=SNAPSHOT, *, identity=IDENTITY, **answers):
@@ -28,7 +30,8 @@ def saved_record(snapshot=SNAPSHOT, *, identity=IDENTITY, **answers):
     response = json.loads(legacy_response(legacy_prepare(snapshot), **answers))
     response["model"] = identity["model_alias"]
     response["usage"] = {"input_tokens": 512, "output_tokens": 3, "total_tokens": 515}
-    return {"schema_version": 1, "evidence_kind": "native_issue_triage_response",
+    return {"schema_version": 2 if "score_semantics" in identity else 1,
+            "evidence_kind": "native_issue_triage_response",
             "identity": dict(identity),
             **{key: prepared[key] for key in ("request_sha256", "snapshot_sha256", "policy_sha256")},
             "response": response}
@@ -119,6 +122,136 @@ class NativeIssueTriageTests(unittest.TestCase):
                 self.assertEqual(result["reason"], "invalid_native_identity")
                 self.assertEqual(result["max_fixture_requests"], 0)
                 self.assertNotIn("request", result)
+
+    def test_legacy_four_field_preparation_and_result_bytes_are_unchanged(self):
+        prepared = native.prepare(SNAPSHOT, identity=IDENTITY)
+        result = self.evaluate(saved_record())
+        self.assertEqual(hashlib.sha256(canonical_bytes(prepared)).hexdigest(),
+                         "bac500ced81f96a5ee7703063f74a629dbba07bec354ab5d49249f39733320fb")
+        self.assertEqual(hashlib.sha256(canonical_bytes(result)).hexdigest(),
+                         "393443b5124e9130ab331bcfa42b0c0346f43bab50001d0fe95de799595cd560")
+
+    def test_explicit_profile_binds_identity_without_changing_request_or_policy(self):
+        legacy = native.prepare(SNAPSHOT, identity=IDENTITY)
+        for profile in ("expectation", "liquid_lfm3_median"):
+            identity = {**IDENTITY, "score_semantics": profile}
+            with self.subTest(profile=profile):
+                prepared = native.prepare(SNAPSHOT, identity=identity)
+                self.assertEqual(prepared["disposition"], "fixture_residual")
+                self.assertEqual(set(prepared), set(legacy))
+                self.assertEqual(prepared["request"], legacy["request"])
+                self.assertEqual(request_bytes(prepared["request"]), request_bytes(legacy["request"]))
+                for key in ("request_sha256", "snapshot_sha256", "policy_sha256"):
+                    self.assertEqual(prepared[key], legacy[key])
+                self.assertEqual(prepared["native_identity"], identity)
+                self.assertEqual(prepared["native_identity_sha256"],
+                                 hashlib.sha256(canonical_bytes(identity)).hexdigest())
+                self.assertNotEqual(prepared["native_identity_sha256"], legacy["native_identity_sha256"])
+
+    def test_liquid_median_preserves_evidence_and_existing_probability_policy(self):
+        record = saved_record(duplicate=0.97)
+        record.update(schema_version=2, identity=dict(MEDIAN_IDENTITY))
+        record["response"]["answers"]["severity"].update(
+            score=1, probabilities=dict(SEVERITY_PROBABILITIES), confidence=0.321,
+        )
+        before = copy.deepcopy(record)
+        raw = encode(record)
+        result = native.recommend(SNAPSHOT, SNAPSHOT, raw, identity=MEDIAN_IDENTITY)
+        self.assertEqual(result["disposition"], "duplicate_review")
+        self.assertEqual(result["duplicate_candidates"], [8])
+        self.assertEqual(result["priority"], "routine_or_unknown")
+        answer = result["native_answers"]["severity"]
+        self.assertEqual(answer["score"], 1)
+        self.assertEqual(answer["score_semantics"], "liquid_lfm3_median")
+        self.assertAlmostEqual(answer["derived_expectation"], 1.45)
+        self.assertEqual(answer["probabilities"], SEVERITY_PROBABILITIES)
+        self.assertEqual(answer["provider_confidence"], 0.321)
+        self.assertEqual(result["source_response"], record["response"])
+        self.assertEqual(result["native_usage"], record["response"]["usage"])
+        self.assertEqual(result["saved_response_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(result["response_sha256"],
+                         hashlib.sha256(canonical_bytes(record["response"])).hexdigest())
+        self.assertEqual(record, before)
+        legacy = copy.deepcopy(record)
+        legacy.update(schema_version=1, identity=dict(IDENTITY))
+        legacy["response"]["answers"]["severity"]["score"] = 1.45
+        reference = self.evaluate(legacy)
+        for key in ("disposition", "reason", "category", "priority", "duplicate_candidates"):
+            self.assertEqual(result[key], reference[key])
+        for field in ("identity_verified", "inference_executed", "inference_authorized",
+                      "promotion_authorized", "write_authorized", "close_authorized"):
+            self.assertFalse(result[field])
+
+    def test_explicit_expectation_requires_v2_and_retains_expectation_readout(self):
+        identity = {**IDENTITY, "score_semantics": "expectation"}
+        record = saved_record()
+        record.update(schema_version=2, identity=identity)
+        record["response"]["answers"]["severity"].update(
+            score=1.45, probabilities=dict(SEVERITY_PROBABILITIES),
+        )
+        result = self.evaluate(record, identity=identity)
+        self.assertEqual(result["disposition"], "implementation_review")
+        self.assertEqual(result["native_answers"]["severity"]["score"], 1.45)
+        self.assertNotIn("derived_expectation", result["native_answers"]["severity"])
+        self.assertNotIn("score_semantics", result["native_answers"]["severity"])
+        record["schema_version"] = 1
+        self.assertEqual(self.evaluate(record, identity=identity)["reason"], "invalid_native_response")
+
+    def test_envelope_version_binds_profile_even_when_mean_equals_median(self):
+        for identity, expected in ((IDENTITY, 1), (MEDIAN_IDENTITY, 2),
+                                   ({**IDENTITY, "score_semantics": "expectation"}, 2)):
+            record = saved_record()  # Point mass at 3: mean and median are equal.
+            record["identity"] = dict(identity)
+            with self.subTest(identity=identity):
+                record["schema_version"] = expected
+                self.assertEqual(self.evaluate(record, identity=identity)["disposition"],
+                                 "implementation_review")
+                for version in (3 - expected, 0, 3, True):
+                    record["schema_version"] = version
+                    result = self.evaluate(record, identity=identity)
+                    self.assertEqual(result["reason"], "invalid_native_response")
+                    self.assertFalse(result["inference_executed"])
+
+    def test_invalid_profiles_and_non_liquid_median_identity_hold(self):
+        invalid = [{**IDENTITY, "score_semantics": value}
+                   for value in (None, True, "", "median", "unknown", [])]
+        invalid.append({**MEDIAN_IDENTITY, "extra": "field"})
+        for model, revision in CHECKPOINTS.items():
+            identity = {**IDENTITY, "model_id": model, "model_alias": model,
+                        "checkpoint_revision": revision}
+            invalid.append({**identity, "score_semantics": "liquid_lfm3_median"})
+            expected = native.prepare(SNAPSHOT, identity={**identity, "score_semantics": "expectation"})
+            self.assertEqual(expected["disposition"], "fixture_residual")
+        for identity in invalid:
+            with self.subTest(identity=identity):
+                result = native.recommend(SNAPSHOT, SNAPSHOT, b"not JSON", identity=identity)
+                self.assertEqual(result["reason"], "invalid_native_identity")
+                self.assertEqual(result["max_fixture_requests"], 0)
+                self.assertNotIn("request", result)
+
+    def test_saved_or_provider_profile_cannot_change_caller_semantics(self):
+        record = saved_record()
+        record.update(schema_version=2, identity=dict(MEDIAN_IDENTITY))
+        # Equal mean and median cannot hide a changed identity binding.
+        expectation = {**IDENTITY, "score_semantics": "expectation"}
+        self.assertEqual(self.evaluate(record, identity=expectation)["reason"], "native_identity_mismatch")
+        changed = copy.deepcopy(record)
+        changed["identity"]["score_semantics"] = "unknown"
+        self.assertEqual(self.evaluate(changed, identity=MEDIAN_IDENTITY)["reason"], "native_identity_mismatch")
+        record["response"]["score_semantics"] = "expectation"
+        record["response"]["answers"]["severity"].update(
+            score=1, probabilities=dict(SEVERITY_PROBABILITIES), score_semantics="expectation",
+        )
+        median = self.evaluate(record, identity=MEDIAN_IDENTITY)
+        self.assertEqual(median["disposition"], "implementation_review")
+        self.assertEqual(median["native_answers"]["severity"]["score_semantics"], "liquid_lfm3_median")
+        self.assertEqual(median["source_response"], record["response"])
+        record.update(schema_version=1, identity=dict(IDENTITY))
+        record["response"]["score_semantics"] = "liquid_lfm3_median"
+        record["response"]["answers"]["severity"]["score_semantics"] = "liquid_lfm3_median"
+        result = self.evaluate(record)
+        self.assertEqual(result["reason"], "invalid_native_response")
+        self.assertEqual(result["source_response"], record["response"])
 
     def test_native_mixed_response_retains_nonzero_usage_confidence_and_original_evidence(self):
         record = saved_record(duplicate=0.97)

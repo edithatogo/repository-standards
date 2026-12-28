@@ -69,7 +69,7 @@ class IntegrationModelHoldTests(unittest.TestCase):
                              if step.get('uses', '').startswith('actions/checkout@')),
                 'with': {
                     'repository': 'edithatogo/models_lang',
-                    'ref': 'ae72bcc2c39e2ea91319af5b11e29d69547ec987',
+                    'ref': '195c374eb6cdc585dcfae538a4bd41f3bc308fe8',
                     'path': '.generated/native-decision-runtime',
                     'persist-credentials': False,
                     'submodules': False,
@@ -79,13 +79,13 @@ class IntegrationModelHoldTests(unittest.TestCase):
                 'name': 'Install the shared stdlib contract for offline regressions',
                 'run': (
                     'test "$(git -C .generated/native-decision-runtime rev-parse HEAD)" '
-                    '= ae72bcc2c39e2ea91319af5b11e29d69547ec987\n'
+                    '= 195c374eb6cdc585dcfae538a4bd41f3bc308fe8\n'
                     'python -I -B scripts/install_verified_local_package.py \\\n'
                     '  --source .generated/native-decision-runtime \\\n'
-                    '  --expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987 \\\n'
-                    '  --expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0 \\\n'
+                    '  --expected-commit 195c374eb6cdc585dcfae538a4bd41f3bc308fe8 \\\n'
+                    '  --expected-tree 409d6754d6d7b9431671f04d5b8a5fe2bc8ffa62 \\\n'
                     '  --expected-package-sha256 '
-                    'eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa\n'
+                    'e330ed4b9a75084535cdc317c3ce2389402475df15eb2f65376fd563f206bcea\n'
                     'python -m pip check\n'
                 ),
             },
