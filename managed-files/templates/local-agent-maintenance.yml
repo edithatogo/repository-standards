@@ -32,7 +32,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: local-agent-maintenance-${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.event_name }}-${{ github.ref }}
+  group: local-agent-maintenance-caller-${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

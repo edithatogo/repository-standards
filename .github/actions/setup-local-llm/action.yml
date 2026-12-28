@@ -124,13 +124,15 @@ runs:
         fi
 
         LLAMA_ARCHIVE="llama-${LLAMA_RELEASE}-bin-ubuntu-${ARCH}.tar.gz"
-        CACHE_DIR="${RUNNER_TEMP_DIR}/local-llm-cache/${MODEL_FILE%.gguf}-${ARCH}-${LLAMA_RELEASE}"
+        CACHE_FINGERPRINT="$(printf '%s\0' "$MODEL_REPO" "$MODEL_REV" "$MODEL_FILE" "$MODEL_SHA256" "$LLAMA_RELEASE" "$EXPECTED_SHA256" "$ARCH" | sha256sum | cut -c1-16)"
+        CACHE_DIR="${RUNNER_TEMP_DIR}/local-llm-cache/${MODEL_FILE%.gguf}-${ARCH}-${LLAMA_RELEASE}-${CACHE_FINGERPRINT}"
         MODEL_PATH="${CACHE_DIR}/${MODEL_FILE}"
 
         {
           printf 'arch=%s\n' "$ARCH"
           printf 'llama_archive=%s\n' "$LLAMA_ARCHIVE"
           printf 'llama_sha256=%s\n' "$EXPECTED_SHA256"
+          printf 'cache_fingerprint=%s\n' "$CACHE_FINGERPRINT"
           printf 'cache_dir=%s\n' "$CACHE_DIR"
           printf 'model_path=%s\n' "$MODEL_PATH"
         } >> "$GITHUB_OUTPUT"
@@ -140,7 +142,7 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.resolve.outputs.cache_dir }}
-        key: ${{ runner.os }}-${{ inputs.model_file }}-${{ runner.arch }}-${{ inputs.llama_cpp_release }}
+        key: ${{ runner.os }}-${{ inputs.model_file }}-${{ runner.arch }}-${{ inputs.llama_cpp_release }}-${{ steps.resolve.outputs.cache_fingerprint }}
 
     - name: Download and verify llama.cpp binary and GGUF weights
       shell: bash

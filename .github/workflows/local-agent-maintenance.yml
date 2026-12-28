@@ -81,11 +81,16 @@ on:
         required: false
         type: boolean
         default: false
+      allow_write_pr:
+        description: Enable the scoped create-pr job when a validated patch is produced
+        required: false
+        type: boolean
+        default: true
 
 permissions: {}
 
 concurrency:
-  group: local-agent-maintenance-${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.event_name }}-${{ github.ref }}
+  group: local-agent-maintenance-exec-${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -201,6 +206,7 @@ jobs:
           ROUTE_HAS_OPEN_MAINTENANCE_PR: ${{ steps.activity.outputs.has_open_maintenance_pr || 'false' }}
           ROUTE_RUN_ID: ${{ github.run_id }}
           ROUTE_ISSUE_NUMBER: ${{ github.event.issue.number || '' }}
+          ROUTE_ISSUE_TITLE: ${{ github.event.issue.title || '' }}
           ROUTE_AUTO_ENABLED: ${{ inputs.enabled == true || vars.LOCAL_AGENT_MAINTENANCE_ENABLED == 'true' }}
         run: |
           set -euo pipefail
@@ -522,10 +528,8 @@ jobs:
     needs: [route-model-tier, agent-maintenance]
     if: >-
       needs.agent-maintenance.outputs.patch_ready == 'true' &&
-      inputs.dry_run != true &&
-      inputs.dry_run != 'true' &&
-      inputs.allow_write_pr != false &&
-      inputs.allow_write_pr != 'false'
+      format('{0}', inputs.dry_run) != 'true' &&
+      format('{0}', inputs.allow_write_pr) != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

@@ -272,6 +272,7 @@ def route_model_tier(
     has_open_maintenance_pr: bool = False,
     run_id: str = "manual",
     issue_number: str = "",
+    issue_title: str = "",
     auto_enabled: bool = True,
 ) -> dict[str, object]:
     """Deterministically route a GitHub event to Qwen3.5-9B (accurate) or 4B (fast) MTP."""
@@ -341,9 +342,31 @@ def route_model_tier(
             )
         command, extra_prompt = parsed
         mapped_task, tier_name = COMMENT_COMMANDS[command]
+        clean_issue_number = issue_number.strip()
+        clean_title = " ".join(issue_title.split())[:200]
         combined_prompt = "\n".join(
             part for part in (task_prompt.strip(), extra_prompt.strip()) if part
         )
+        if not combined_prompt:
+            if clean_issue_number and clean_title:
+                combined_prompt = (
+                    f"Execute explicit {command} ({mapped_task}) maintenance request "
+                    f"for issue #{clean_issue_number}: {clean_title}"
+                )
+            elif clean_issue_number:
+                combined_prompt = (
+                    f"Execute explicit {command} ({mapped_task}) maintenance request "
+                    f"for issue #{clean_issue_number}."
+                )
+            elif clean_title:
+                combined_prompt = (
+                    f"Execute explicit {command} ({mapped_task}) maintenance request: "
+                    f"{clean_title}"
+                )
+            else:
+                combined_prompt = (
+                    f"Execute explicit {command} ({mapped_task}) maintenance request."
+                )
         branch = _build_branch_name(mapped_task, run_id, effective_default)
         return _active_result(
             MODEL_TIERS[tier_name],
@@ -352,7 +375,7 @@ def route_model_tier(
             base_ref=effective_base,
             branch_name=branch,
             runner_os=effective_runner,
-            issue_number=issue_number.strip(),
+            issue_number=clean_issue_number,
         )
 
     if event == "schedule":
@@ -686,6 +709,21 @@ def _extract_guardrails(config: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _extract_exit_status(exit_info: object) -> str:
+    """Read exit_status from DefaultAgent.run() mapping (v3.1.0 returns extra directly)."""
+    if not isinstance(exit_info, Mapping):
+        return "unknown"
+    direct = exit_info.get("exit_status")
+    if isinstance(direct, str) and direct.strip():
+        return direct.strip()
+    nested = exit_info.get("extra")
+    if isinstance(nested, Mapping):
+        nested_status = nested.get("exit_status")
+        if isinstance(nested_status, str) and nested_status.strip():
+            return nested_status.strip()
+    return "unknown"
+
+
 def run_agent(
     *,
     config_path: Path,
@@ -726,6 +764,15 @@ def run_agent(
             self, action: dict[str, Any], cwd: str = "", *, timeout: int | None = None
         ) -> dict[str, Any]:
             command = str(action.get("command", ""))
+            # Defense-in-depth if a consumer config still outputs the bare submission token.
+            if command.strip() == "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT":
+                output = {
+                    "output": "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\n",
+                    "returncode": 0,
+                    "exception_info": "",
+                }
+                self._check_finished(output)
+                return output
             allowed, reason = check_command_allowed(command, blocked_patterns)
             if not allowed:
                 guardrail_blocks.append({"reason": reason, "command": command[:240]})
@@ -747,7 +794,7 @@ def run_agent(
                     sanitized_env,
                     timeout or self.config.timeout,
                 )
-                output: dict[str, Any] = {
+                output = {
                     "output": result.stdout,
                     "returncode": result.returncode,
                     "exception_info": "",
@@ -801,10 +848,11 @@ def run_agent(
         repo_name=repo_name,
         cwd=cwd_str,
     )
-    extra = exit_info.get("extra", {}) if isinstance(exit_info, dict) else {}
+    status = _extract_exit_status(exit_info)
     receipt: dict[str, object] = {
         "schema_version": 1,
-        "status": str(extra.get("exit_status", "completed")),
+        "status": status,
+        "completed_cleanly": status == "Submitted",
         "model_alias": model_alias,
         "endpoint": safe_endpoint,
         "max_steps": max_steps,
@@ -877,6 +925,7 @@ def _build_parser() -> argparse.ArgumentParser:
     route.add_argument("--has-open-maintenance-pr", default=os.environ.get("ROUTE_HAS_OPEN_MAINTENANCE_PR", "false"))
     route.add_argument("--run-id", default=os.environ.get("ROUTE_RUN_ID", "manual"))
     route.add_argument("--issue-number", default=os.environ.get("ROUTE_ISSUE_NUMBER", ""))
+    route.add_argument("--issue-title", default=os.environ.get("ROUTE_ISSUE_TITLE", ""))
     route.add_argument("--auto-enabled", default=os.environ.get("ROUTE_AUTO_ENABLED", "true"))
     route.add_argument("--github-output", type=Path, default=None)
 
@@ -924,6 +973,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             has_open_maintenance_pr=_parse_bool(args.has_open_maintenance_pr),
             run_id=args.run_id,
             issue_number=args.issue_number,
+            issue_title=args.issue_title,
             auto_enabled=_parse_bool(args.auto_enabled),
         )
         if args.github_output is not None:

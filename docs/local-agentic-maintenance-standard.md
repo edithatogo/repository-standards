@@ -34,8 +34,9 @@ zero mandatory human approvals, and zero direct pushes to the default branch.
      `du -sb` in `setup-local-llm`).
    - `actions/cache` is pinned to `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`
      (`v6.1.0`) and keyed by
-     `${{ runner.os }}-${{ inputs.model_file }}-${{ runner.arch }}-${{ inputs.llama_cpp_release }}`
-     so `4B` and `9B` weights, architectures, and runtime releases never collide.
+     `${{ runner.os }}-${{ inputs.model_file }}-${{ runner.arch }}-${{ inputs.llama_cpp_release }}-${{ steps.resolve.outputs.cache_fingerprint }}`
+     so `4B` and `9B` weights, architectures, runtime releases, model repos,
+     revisions, and integrity digests never collide.
    - The `agent-maintenance` job enforces `timeout-minutes: 20`.
    - Workflow-level `concurrency` sets `cancel-in-progress: true` for
      `pull_request` triggers and sequential queueing (`false`) for scheduled

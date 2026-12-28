@@ -39,7 +39,7 @@ STRICT EXECUTION RULES:
 3. Make minimal, surgical edits using Python one-liners or `apply_patch` / `git apply`—never rewrite whole files unless they are under 50 lines.
 4. Never run destructive or network-exfiltrating commands (`rm -rf /`, `git push --force`, `curl` to external hosts).
 5. Run the repository's validation command immediately after editing to verify your fix before finishing.
-6. Once validation passes and `git status` shows only clean, intended changes, output `COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` on its own line inside your final bash block.
+6. Once validation passes and `git status` shows only clean, intended changes, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
 """
 
 EXPECTED_INSTANCE_TEMPLATE = """\
@@ -121,6 +121,10 @@ class SetupLocalLlmActionTests(unittest.TestCase):
         self.assertTrue(
             cache_step["with"]["key"].startswith("${{ runner.os }}-${{ inputs.model_file }}")
         )
+        self.assertIn("steps.resolve.outputs.cache_fingerprint", cache_step["with"]["key"])
+        resolve_step = next(s for s in steps if s.get("id") == "resolve")
+        self.assertIn("CACHE_FINGERPRINT=", resolve_step["run"])
+        self.assertIn("cache_fingerprint=", resolve_step["run"])
 
         download_step = next(
             s for s in steps if "8000000000" in str(s.get("run", ""))
@@ -181,6 +185,12 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
             self.assertIn(trigger, on_block)
 
         self.assertEqual(workflow["permissions"], {})
+        template = _load_yaml(TEMPLATE_PATH)
+        self.assertNotEqual(
+            workflow["concurrency"]["group"],
+            template["concurrency"]["group"],
+        )
+        self.assertIn("allow_write_pr", on_block["workflow_dispatch"]["inputs"])
         self.assertEqual(
             workflow["concurrency"]["cancel-in-progress"],
             "${{ github.event_name == 'pull_request' }}",
@@ -200,6 +210,8 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
             jobs["create-pr"]["permissions"],
             {"contents": "write", "pull-requests": "write", "issues": "write"},
         )
+        self.assertIn("format('{0}', inputs.dry_run) != 'true'", jobs["create-pr"]["if"])
+        self.assertIn("format('{0}', inputs.allow_write_pr) != 'false'", jobs["create-pr"]["if"])
 
         for output_name in ("model_tier", "model_repo", "model_file", "max_steps"):
             self.assertIn(output_name, jobs["route-model-tier"]["outputs"])
@@ -581,6 +593,55 @@ class LocalAgentRouterAndGuardrailTests(unittest.TestCase):
             bad_size = lam.validate_candidate_diff(repo, max_diff_lines=10)
             self.assertFalse(bad_size["valid"])
             self.assertTrue(any(v.startswith("diff_too_large:") for v in bad_size["violations"]))
+
+    def test_exit_status_extraction_and_bare_comment_prompts(self) -> None:
+        self.assertEqual(lam._extract_exit_status({"exit_status": "Submitted"}), "Submitted")
+        self.assertEqual(
+            lam._extract_exit_status({"exit_status": "LimitsExceeded"}), "LimitsExceeded"
+        )
+        self.assertEqual(
+            lam._extract_exit_status({"exit_status": "TimeExceeded"}), "TimeExceeded"
+        )
+        self.assertEqual(
+            lam._extract_exit_status({"exit_status": "RepeatedFormatError"}),
+            "RepeatedFormatError",
+        )
+        self.assertEqual(
+            lam._extract_exit_status({"extra": {"exit_status": "LimitsExceeded"}}),
+            "LimitsExceeded",
+        )
+        self.assertEqual(lam._extract_exit_status({}), "unknown")
+        self.assertEqual(lam._extract_exit_status(None), "unknown")
+
+        bare_fix = lam.route_model_tier(
+            event_name="issue_comment",
+            comment_body="/agent-fix",
+            author_association="OWNER",
+            actor="edithatogo",
+            issue_number="42",
+            issue_title="Fix flaky parser test",
+            run_id="201",
+            auto_enabled=False,
+        )
+        self.assertTrue(bare_fix["should_run"])
+        self.assertEqual(bare_fix["model_tier"], "accurate")
+        self.assertTrue(str(bare_fix["task_prompt"]).strip())
+        self.assertIn("/agent-fix", str(bare_fix["task_prompt"]))
+        self.assertIn("#42", str(bare_fix["task_prompt"]))
+        self.assertIn("Fix flaky parser test", str(bare_fix["task_prompt"]))
+
+        bare_docs = lam.route_model_tier(
+            event_name="issue_comment",
+            comment_body="/agent-docs",
+            author_association="OWNER",
+            actor="edithatogo",
+            run_id="202",
+            auto_enabled=False,
+        )
+        self.assertTrue(bare_docs["should_run"])
+        self.assertEqual(bare_docs["model_tier"], "fast")
+        self.assertTrue(str(bare_docs["task_prompt"]).strip())
+        self.assertIn("/agent-docs", str(bare_docs["task_prompt"]))
 
 
 class ManifestAndDocsIntegrationTests(unittest.TestCase):

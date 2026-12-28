@@ -9,7 +9,7 @@ agent:
     3. Make minimal, surgical edits using Python one-liners or `apply_patch` / `git apply`—never rewrite whole files unless they are under 50 lines.
     4. Never run destructive or network-exfiltrating commands (`rm -rf /`, `git push --force`, `curl` to external hosts).
     5. Run the repository's validation command immediately after editing to verify your fix before finishing.
-    6. Once validation passes and `git status` shows only clean, intended changes, output `COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` on its own line inside your final bash block.
+    6. Once validation passes and `git status` shows only clean, intended changes, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
 
   instance_template: |
     Repository: {{ repo_name }}
