@@ -1,5 +1,12 @@
 # Tracks
 
+## Security stack alignment (28 December 2026)
+
+- [~] **Deterministic security coverage and phased adoption** —
+  [Track](tracks/security_stack_alignment_20261228/index.md). Source-bound audit,
+  ownership boundaries and three-phase plan; implementation, hosted reception
+  and consumer rollout remain separately gated under existing capability owners.
+
 ## Research data discovery (26 December 2026)
 
 - [x] **Dataset catalogue and Unity Catalog pilot** —
