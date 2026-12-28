@@ -1,5 +1,7 @@
 # Repository standards Conductor
 
+- [Deterministic GitHub maintenance gap remediation](tracks/deterministic_maintenance_gap_remediation_20261228/index.md)
+
 - [Dataset catalogue and Unity Catalog pilot](tracks/dataset_catalogue_20261226/index.md)
 
 - [Continuous documentation and academic publishing](tracks/continuous_publication_20261226/index.md)
