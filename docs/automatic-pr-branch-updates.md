@@ -201,15 +201,18 @@ The updater does not use the estate audit App.
 
 [Estate PR Auto-Merge](../.github/workflows/estate-pr-automerge.yml) inspects
 public PRs every two hours. The [single-repository guard](../.github/workflows/pr-automerge-when-clean.yml)
-inspects this repository hourly. Both schedules observe PRs without requesting
-merges or enabling auto-merge in this revision.
-The old `ESTATE_PR_AUTOMERGE_MODE=apply` setting has no effect. Neither
-schedule commissions a writer. The public sweep rejects `INCLUDE_PRIVATE`.
+handles this repository hourly. The estate sweep leaves this repository to
+that guard. Both schedules use the existing `ESTATE_PR_AUTOMERGE_MODE`
+variable. With `apply`, the first attempt on public default `main` can
+advance qualifying owner PRs. Any other value selects observation. Clearing
+the variable stops scheduled writes in both guards. It does not cancel a
+request already accepted by GitHub. The public sweep rejects `INCLUDE_PRIVATE`.
 
 Explicit manual application remains a separate operation. The estate input
 is `apply=true` and the single-repository input is `dry_run=false`. Both
 require a first attempt on `main` while it is still the default. The single-repository
-guard rechecks the default branch before a mutation. The public sweep enforces
+guard rechecks the default branch, public visibility, active status and fork
+status before a mutation. The public sweep enforces
 `MAX_ACTIONS_PER_RUN` (10 by default). The separate branch updater retains
 its own commissioning variable and policy above.
 

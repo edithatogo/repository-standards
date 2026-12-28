@@ -59,6 +59,10 @@ def make_pr(**overrides) -> dict:
 def make_repo_payload(prs: list[dict] | None = None, **overrides) -> dict:
     repo = {
         "nameWithOwner": REPO,
+        "isPrivate": False,
+        "visibility": "PUBLIC",
+        "isFork": False,
+        "isDisabled": False,
         "isArchived": False,
         "autoMergeAllowed": True,
         "squashMergeAllowed": True,
@@ -292,12 +296,7 @@ class AutoMergeEligibilityTests(unittest.TestCase):
         self.assertIsNone(node_id)
 
     def test_repo_settings_require_strict_booleans_and_identity(self) -> None:
-        base = {
-            "nameWithOwner": REPO,
-            "isArchived": False,
-            "autoMergeAllowed": True,
-            "squashMergeAllowed": True,
-        }
+        base = make_repo_payload()
         ok, reasons, summary = guard.evaluate_repo_settings(base, REPO)
         self.assertTrue(ok)
         self.assertEqual(reasons, [])
@@ -456,6 +455,30 @@ class AutoMergeExecutionTests(unittest.TestCase):
             }
             with self.subTest(outcomes=outcomes):
                 self.assertTrue(guard.verified_required_checks(evidence, pr["id"], pr["headRefOid"]))
+
+    def test_public_scope_is_required_on_discovery_and_refresh(self):
+        for query in (guard.OPEN_PRS_QUERY, guard.SINGLE_PR_QUERY):
+            for field in ("visibility", "isPrivate", "isFork", "isDisabled"):
+                self.assertIn(field, query)
+        for state in ("CLEAN", "BLOCKED"):
+            pr = make_pr(mergeStateStatus=state)
+            for change in ({"visibility": "PRIVATE"}, {"visibility": None}, {"isPrivate": True},
+                           {"isFork": True}, {"isDisabled": True}, {"isPrivate": 0}):
+                with self.subTest(state=state, change=change):
+                    self.assertFalse(guard.evaluate_repo_settings(make_repo_payload(**change), REPO)[0])
+                    def respond(query, variables):
+                        if query == guard.OPEN_PRS_QUERY:
+                            return {"repository": make_repo_payload([pr])}
+                        if query == guard.SINGLE_PR_QUERY:
+                            return single(pr, **change)
+                        if query == guard.REQUIRED_CHECKS_QUERY:
+                            return passing_checks(pr)
+                        self.fail("unexpected writer")
+
+                    client = FakeGraphQLClient(respond, allow_mutations=True)
+                    receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client)
+                    self.assertIn("pr_eligibility_changed", receipt["decisions"][0]["reasons"])
+                    self.assertFalse(any(q in guard.ALLOWED_MUTATIONS for q, _ in client.calls))
 
     def test_new_or_missing_default_branch_stops_manual_apply(self):
         for state in ("CLEAN", "BLOCKED"):
@@ -1154,7 +1177,9 @@ class AutoMergeWorkflowContractTests(unittest.TestCase):
         self.assertIn("checks: read", dry)
         self.assertIn("statuses: read", dry)
         self.assertNotIn(": write", dry)
-        self.assertNotIn("github.event_name == 'schedule'", write)
+        self.assertIn("github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE != 'apply'", dry)
+        self.assertIn("github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply'", write)
+        self.assertIn("github.event.repository.visibility == 'public'", write)
         self.assertIn("github.event.repository.default_branch == 'main'", write)
         self.assertIn("github.event_name == 'workflow_dispatch' && inputs.dry_run == false", write)
         apply_job = raw.split("pull-requests: write", 1)[1].split("steps:", 1)[0]

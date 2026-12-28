@@ -98,3 +98,13 @@ failures and actual model-startup blocker without treating them as passes.
 ## 26 December 2026 reconciliation
 
 Central `main` advanced through `#675`–`#682` (including `#681` at `620c0aa82d3f3c872050d485047d9719d325474f`, passing `Policy gate` [51940816725](https://github.com/edithatogo/repository-standards/actions/runs/51940816725)). Phase 5 remains open: `actual_model_pilot_verified: false`, `consumer_runner_verified: false`, and `estate_rollout_verified: false`.
+
+## 28 December 2026 — local provider selection
+
+- [x] Bind the Codex CLI's local Ollama provider for implementation, repair
+  and review. Reject nonpublic and unknown callers before selecting a runner.
+  All 209 focused cycle, issue bridge and hosted adapter tests passed with
+  local fixtures. No model ran.
+- [ ] Confirm an approved offline runner, installed local model, native
+  checks, independent review and restart on an actual consumer. Preserve
+  the existing Phase 5 holds.

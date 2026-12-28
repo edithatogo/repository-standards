@@ -900,3 +900,17 @@ local edits. They do not establish deployment or a successful hosted run.
   passed locally, including the unchanged dependency graph tests.
 - [ ] Verify the hosted policy gate on the proposed head. Keep scheduled
   execution and the receiving default as separate checks.
+
+### 28 December 2026 — assigned public maintenance writes
+
+- [x] Preserve the existing scheduled merge help at the owner's request.
+  Use the existing commissioning setting for both disjoint guards. Limit
+  writes to first attempts on checked, explicitly labelled owner PRs.
+  Recheck the public scope before merging. Preserve the independent updater,
+  conflict transaction, hosted writer and closure controls.
+- [x] Reproduce the missing public check and the rejected scheduled apply
+  with fixtures. The 299 focused tests passed after correcting the guard,
+  workflow conditions and tests. Exercise no live mutation in fixtures.
+- [ ] Verify the received policy on both schedules. Check the scope, decisions
+  and actual branch outcome separately. A dispatch receipt cannot close this
+  item or commission an unattended agent.

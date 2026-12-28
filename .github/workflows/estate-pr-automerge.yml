@@ -34,11 +34,13 @@ jobs:
     if: >-
       github.repository == 'edithatogo/repository-standards' &&
       github.repository_id == '1318044577' &&
+      github.event.repository.visibility == 'public' &&
       github.event.repository.private == false &&
       github.ref == 'refs/heads/main' &&
       github.event.repository.default_branch == 'main' &&
-      (github.event_name == 'schedule' ||
-       (github.event_name == 'workflow_dispatch' && (inputs.apply != true || github.run_attempt == 1)))
+      (github.run_attempt == 1 ||
+       (github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE != 'apply') ||
+       (github.event_name == 'workflow_dispatch' && inputs.apply != true))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -61,9 +63,9 @@ jobs:
       - name: Inspect and apply public PR auto-merge
         id: sweep
         env:
-          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true && secrets.GH_PAT || '' }}
+          GH_TOKEN: ${{ ((github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply') || (github.event_name == 'workflow_dispatch' && inputs.apply == true)) && secrets.GH_PAT || '' }}
           READ_TOKEN: ${{ github.token }}
-          APPLY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true }}
+          APPLY_MODE: ${{ (github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply') || (github.event_name == 'workflow_dispatch' && inputs.apply == true) }}
           MAX_ACTIONS_PER_RUN: '10'
           SWEEP_REPORT: ${{ runner.temp }}/public-pr-sweep.json
         run: |

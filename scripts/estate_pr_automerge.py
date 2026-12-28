@@ -413,9 +413,15 @@ def sweep(api, report, env, *, write_api=None):
     if not re.fullmatch(r"[0-9]{1,3}", raw_max_actions):
         raise Hold("invalid_scope_or_apply")
     max_actions = int(raw_max_actions)
-    # A scheduled read must stay read-only even under an earlier apply setting.
-    valid_apply = event_name == "workflow_dispatch" and (
-        (target and number and expected) or (not number and not expected)
+    # The workflow binds scheduled apply to the existing commissioning switch.
+    valid_apply = (
+        event_name == "workflow_dispatch"
+        and ((target and number and expected) or (not number and not expected))
+    ) or (
+        event_name == "schedule"
+        and env.get("GITHUB_RUN_ATTEMPT") == "1"
+        and not (target or number or expected)
+        and limit == "0"
     )
     if (
         env.get("PR_OWNER", OWNER) != OWNER

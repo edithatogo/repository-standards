@@ -83,14 +83,22 @@ autoMergeRequest {
 }
 """.strip()
 
+REPOSITORY_FIELDS = """
+    nameWithOwner
+    isArchived
+    isPrivate
+    visibility
+    isDisabled
+    isFork
+    autoMergeAllowed
+    squashMergeAllowed
+    defaultBranchRef { name }
+""".strip()
+
 OPEN_PRS_QUERY = f"""
 query($owner: String!, $repo: String!, $cursor: String) {{
   repository(owner: $owner, name: $repo, followRenames: false) {{
-    nameWithOwner
-    isArchived
-    autoMergeAllowed
-    squashMergeAllowed
-    defaultBranchRef {{ name }}
+    {REPOSITORY_FIELDS}
     pullRequests(
       states: OPEN
       first: 100
@@ -112,11 +120,7 @@ query($owner: String!, $repo: String!, $cursor: String) {{
 SINGLE_PR_QUERY = f"""
 query($owner: String!, $repo: String!, $number: Int!) {{
   repository(owner: $owner, name: $repo, followRenames: false) {{
-    nameWithOwner
-    isArchived
-    autoMergeAllowed
-    squashMergeAllowed
-    defaultBranchRef {{ name }}
+    {REPOSITORY_FIELDS}
     pullRequest(number: $number) {{
       {PR_FIELDS}
     }}
@@ -381,6 +385,10 @@ def evaluate_repo_settings(
     is_archived = repo_data.get("isArchived")
     if is_archived is not False:
         reasons.append("repository_archived_or_unknown")
+    if repo_data.get("visibility") != "PUBLIC" or any(
+        repo_data.get(field) is not False for field in ("isPrivate", "isDisabled", "isFork")
+    ):
+        reasons.append("repository_outside_public_scope")
 
     allow_auto_merge = _extract_strict_bool_setting(
         repo_data, "autoMergeAllowed", "allow_auto_merge"

@@ -33,12 +33,29 @@ GitHub estate safely using deterministic workflows from
 
 | Workflow | Mode / Vars | Concurrency | Safe Dispatch Rule |
 |---|---|---|---|
-| `estate-pr-automerge.yml` | cron `41 */2 * * *`, read-only | 1 job | Dispatch read-only when idle. Both this schedule and the single-repository merge guard only observe. Keep manual apply separate. |
+| `estate-pr-automerge.yml` | cron `41 */2 * * *` | 1 job | Dispatch read-only when idle. Scheduled merge guards only act with `ESTATE_PR_AUTOMERGE_MODE=apply` on verified owner PRs labelled `automerge`. |
 | `estate-merge-conflicts.yml` | `mode=reconcile`, cron `41 */6 * * *` | 1 job | Safe to dispatch when idle (`queued`/`in_progress` == 0). |
 | `auto-update-prs.yml` | cron `7,37 * * * *`, public scope only | 1 job | Keep commissioning separate. Only opted-in owner PRs with verified passing checks can receive a native update. Dependency managers retain their own branches. |
 
 **Do NOT bulk-dispatch downstream per-repo CI workflows** across all public
 repos: GitHub's free-tier cap is **20 concurrent jobs account-wide**.
+
+## Assigned writer
+
+Follow the [public write procedure](../../docs/agentic-development.md#public-maintenance-writes)
+for conflicts, PR integration, quality, safety, privacy, documentation, issues
+and Conductor work. Keep reviewer sessions read-only. For an authorized
+single consumer PR, use the existing guard on the received central revision.
+Bind the inputs to the public repository, PR number and reviewed head.
+
+```bash
+gh workflow run estate-pr-automerge.yml --repo edithatogo/repository-standards --ref main \
+  -f apply=true -f repository="${public_repo:?}" -f pull_request="${pr_number:?}" \
+  -f expected_head="${reviewed_head:?}"
+```
+
+Check the receipt and the receiving branch. Dispatch alone proves neither
+eligibility nor a merge. The single-repository guard owns the producer.
 
 ## Executable Helper Scripts
 
@@ -102,5 +119,5 @@ bash skills/github-estate-maintenance/scripts/install_skill.sh
 bash skills/github-estate-maintenance/scripts/install_skill.sh --hermes-dir /var/lib/hermesagent/.hermes/skills
 ```
 
-Use the central schedule for PR observation. Keep local audits read-only.
+Use the central schedules for PR maintenance. Keep local audits read-only.
 Do not schedule a second merge, branch update or cancellation writer.

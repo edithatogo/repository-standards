@@ -658,18 +658,32 @@ class PublicSweep(unittest.TestCase):
             )
             self.assertEqual(len(self.mutations), 1)
 
-    def test_scheduled_sweep_cannot_write_even_with_old_apply_setting(self):
-        self.assertNotEqual(self.run_sweep(
-            [page(pr()), check(), confirmed()],
-            env={"GITHUB_EVENT_NAME": "schedule", "APPLY_MODE": "true"},
-        ), 0)
-        self.assertFalse(self.queries or self.mutations)
+    def test_scheduled_apply_only_on_first_attempt_for_verified_opt_ins(self):
+        env = {"GITHUB_EVENT_NAME": "schedule", "GITHUB_RUN_ATTEMPT": "1", "APPLY_MODE": "true"}
+        self.assertEqual(self.run_sweep([page(pr()), check(), confirmed()], env=env), 0)
+        self.assertEqual(self.report["merged"], 1)
+        self.assertEqual(len(self.mutations), 1)
+        for change in ({"GITHUB_RUN_ATTEMPT": "2"}, {"GITHUB_RUN_ATTEMPT": ""},
+                       {"PR_TARGET": TARGET}, {"REPO_LIMIT": "1"}):
+            with self.subTest(change=change):
+                self.assertNotEqual(self.run_sweep([], env=env | change), 0)
+                self.assertFalse(self.queries or self.mutations)
+        for row in (pr(labels=connection([])), pr(isDraft=True),
+                    pr(author={"login": "renovate", "__typename": "Bot"})):
+            self.assertEqual(self.run_sweep([page(row)], env=env), 0)
+            self.assertFalse(self.mutations)
+        for record in (check(result="FAILURE"), check(required=False), check(pr(labels=connection([])))):
+            self.assertEqual(self.run_sweep([page(pr()), record], env=env), 0)
+            self.assertFalse(self.mutations)
 
-    def test_workflow_scheduled_read_and_manual_apply_reporting(self):
+    def test_workflow_commissioned_schedule_and_manual_apply_reporting(self):
         source = (SOURCE / ".github/workflows" / estate.WORKFLOW).read_text()
+        apply = ("(github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply') || "
+                 "(github.event_name == 'workflow_dispatch' && inputs.apply == true)")
+        self.assertIn("APPLY_MODE: ${{ " + apply + " }}", source)
+        self.assertIn("GH_TOKEN: ${{ (" + apply + ") && secrets.GH_PAT || '' }}", source)
         for marker in (
             "include_private",
-            "vars.ESTATE_PR_AUTOMERGE_MODE",
             "rollout_callers",
             "inputs.repository",
         ):
@@ -685,8 +699,8 @@ class PublicSweep(unittest.TestCase):
             "github.ref == 'refs/heads/main'",
             "github.event.repository.default_branch == 'main'",
             "github.run_attempt == 1",
-            "APPLY_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true }}",
-            "GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && inputs.apply == true && secrets.GH_PAT || '' }}",
+            "github.event.repository.visibility == 'public'",
+            "github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE != 'apply'",
             "MAX_ACTIONS_PER_RUN: '10'",
             "secrets.GH_PAT || ''",
             'export GH_TOKEN="$READ_TOKEN"',
