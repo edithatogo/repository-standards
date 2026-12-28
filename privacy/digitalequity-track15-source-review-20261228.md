@@ -23,8 +23,8 @@ The inventory file blobs are `b2a5af48c3fd8b9a398155c97ad50f519aa7c0da` (at `d29
 
 ## Bounded change and verification
 
-Appends exactly four `(commit, path, rule_id, line, value_sha256)` entries to `privacy/reviewed-findings.json` without modifying any of the `370` preceding entries (canonical SHA-256 `51b4849b9d4f2a1d0ced079871d8ad9a8144278b50745729720b5476d8d92b05`). Total registry size is `260,314` bytes under the unchanged `262,144`-byte (`256 KiB`) limit (`1,830` bytes headroom). No scanner rule, detector config, limit, or binary pin is modified.
+Appends exactly four `(commit, path, rule_id, line, value_sha256)` entries to `privacy/reviewed-findings.json` without modifying any of the `408` preceding entries (raw file SHA-256 `c7671c5e18111cacf8ec29b3f5fc13010e28fcf0e529d590c3affab25a98519d`, `279,201` bytes). Total registry size is `282,459` bytes under the unchanged `294,912`-byte (`288 KiB`) limit (`12,453` bytes headroom). No scanner rule, detector config, limit, or binary pin is modified.
 
-Local `secrets_scan.scan(..., full_history=True)` with Gitleaks `8.30.1` against the full multi-branch clone returned exit `0`, `status: "reviewed_nonsecret"`, `detected_finding_count: 44`, `reviewed_nonsecret_count: 44`, `finding_count: 0`. The temporary raw Gitleaks reports were deleted immediately after verification.
+Local `secrets_scan.scan(...)` with Gitleaks `8.30.1` against the full multi-branch clone returned exit `0`, `status: "reviewed_nonsecret"`, `detected_finding_count: 44`, `reviewed_nonsecret_count: 44`, `finding_count: 0`. The temporary raw Gitleaks reports were deleted immediately after verification.
 
 This review does not address Presidio advisories/coverage gaps, `deny.toml` Rust licensing policy, repository ruleset bypass reconciliation, or any scientific, rights, CARE, or publication gate.

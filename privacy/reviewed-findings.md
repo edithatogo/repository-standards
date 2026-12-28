@@ -1,5 +1,19 @@
 # Reviewed nonsecret findings
 
+## Digital Equity Track 15 source-inventory digests — 28 December 2026
+
+Four exact full-history `generic-api-key` detections in
+`conductor/verification/maintenance-repair-20261220/track15-current-source.json`
+(lines `47` and `48` at `d29d15d2`, lines `60` and `99` at `ad00cc0a`) were
+independently verified as SHA-256 checksums of committed Python and SQL files at
+those same commits. See
+[digitalequity-track15-source-review-20261228.md](digitalequity-track15-source-review-20261228.md).
+
+All 408 earlier entries remain identical and ordered; the 412-entry registry
+occupies 282,459 bytes under the unchanged 294,912-byte (288 KiB) cap
+(12,453 bytes headroom). Local full-history Gitleaks 8.30.1 replay returned
+44 detections, 44 reviewed and zero blocking.
+
 ## Rare Venomics public BioStudies accession, 27 December 2026
 
 The [study source review](https://github.com/edithatogo/rare-venomics/blob/c83f449d9552c76c4877328ac6a8afb92273a099/research/qualification/pmc-published-original-scope-2026-12-27/source-review.json#L325)
