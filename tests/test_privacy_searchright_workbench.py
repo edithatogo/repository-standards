@@ -167,8 +167,12 @@ class WorkbenchReceiptTests(unittest.TestCase):
     def test_missing_duplicate_changed_and_incomplete_results_emit_nothing(self):
         altered = list(EXPECTED_OBSERVATIONS["candidate"])
         altered[0] = (*altered[0][:6], "0" * 64, altered[0][7])
+        extra = ("line:" + "a" * 64, *sorted(IDENTITIES)[0][1:])
+        unexpected = sorted([*IDENTITIES, extra])
         cases = (
             ({}, EXPECTED_RESULTS, "identity"),
+            ({**EXPECTED_OBSERVATIONS, "base": unexpected}, EXPECTED_RESULTS, "identity"),
+            ({**EXPECTED_OBSERVATIONS, "candidate": unexpected}, EXPECTED_RESULTS, "identity"),
             ({**EXPECTED_OBSERVATIONS, "candidate": altered}, EXPECTED_RESULTS, "identity"),
             ({**EXPECTED_OBSERVATIONS, "base": []}, EXPECTED_RESULTS, "identity"),
             ({**EXPECTED_OBSERVATIONS, "candidate": sorted(IDENTITIES) * 2},

@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import patch
 
 import secrets_scan as scanner
-from test_secrets_scan import GITLEAKS_BINARY
+from test_secrets_scan import EXPECTED_REVIEW_REGISTRY_BYTES, GITLEAKS_BINARY
 
 
 SOURCE = "742bfb5381011ccde018887455d9490dfbdbe786"
@@ -69,8 +69,10 @@ class DigitalEquityReviewTests(unittest.TestCase):
         actual = {row for row in scanner.load_reviewed_findings() if row[0] in {r[0] for r in KNOWN}}
         self.assertEqual(actual, {(commit, path, RULE, line, digest)
                                  for commit, path, line, digest, _, _, _, _ in KNOWN})
-        self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 256 * 1024)
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 256 * 1024)
+        self.assertLessEqual(
+            scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, EXPECTED_REVIEW_REGISTRY_BYTES
+        )
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, EXPECTED_REVIEW_REGISTRY_BYTES)
 
     def test_merge_sources_bind_both_complete_files_and_original_reviews(self) -> None:
         expected = {((commit, path, RULE, line, digest), SOURCE, blob, sha256, source_line)
