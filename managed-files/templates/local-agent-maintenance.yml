@@ -50,3 +50,6 @@ jobs:
       inactivity_days: 90
       dry_run: ${{ inputs.dry_run == true }}
       allow_write_pr: true
+    secrets:
+      # Optional: configure edithatogo-local-agent-pr-writer so agent PRs trigger full pull_request CI.
+      LOCAL_AGENT_PR_APP_PRIVATE_KEY: ${{ secrets.LOCAL_AGENT_PR_APP_PRIVATE_KEY }}

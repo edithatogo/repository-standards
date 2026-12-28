@@ -191,6 +191,9 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
             template["concurrency"]["group"],
         )
         self.assertIn("allow_write_pr", on_block["workflow_dispatch"]["inputs"])
+        self.assertIn("verify_pr_writer_app", on_block["workflow_dispatch"]["inputs"])
+        self.assertIn("LOCAL_AGENT_PR_APP_PRIVATE_KEY", on_block["workflow_call"]["secrets"])
+        self.assertIs(on_block["workflow_call"]["secrets"]["LOCAL_AGENT_PR_APP_PRIVATE_KEY"]["required"], False)
         self.assertEqual(
             workflow["concurrency"]["cancel-in-progress"],
             "${{ github.event_name == 'pull_request' }}",
@@ -201,9 +204,18 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
 
         jobs = workflow["jobs"]
         self.assertEqual(
+            jobs["route-model-tier"]["if"],
+            "format('{0}', inputs.verify_pr_writer_app) != 'true'",
+        )
+        self.assertEqual(
             jobs["route-model-tier"]["permissions"],
             {"contents": "read", "issues": "read", "pull-requests": "read"},
         )
+        self.assertEqual(
+            jobs["verify-pr-writer-app"]["if"],
+            "github.event_name == 'workflow_dispatch' && format('{0}', inputs.verify_pr_writer_app) == 'true'",
+        )
+        self.assertEqual(jobs["verify-pr-writer-app"]["permissions"], {})
         self.assertEqual(jobs["agent-maintenance"]["timeout-minutes"], 20)
         self.assertEqual(jobs["agent-maintenance"]["permissions"], {"contents": "read"})
         self.assertEqual(
@@ -212,6 +224,11 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         )
         self.assertIn("format('{0}', inputs.dry_run) != 'true'", jobs["create-pr"]["if"])
         self.assertIn("format('{0}', inputs.allow_write_pr) != 'false'", jobs["create-pr"]["if"])
+
+        # Never expose PR-writer private key to route-model-tier or agent-maintenance.
+        for isolated_job in ("route-model-tier", "agent-maintenance"):
+            for step in jobs[isolated_job]["steps"]:
+                self.assertNotIn("LOCAL_AGENT_PR_APP_PRIVATE_KEY", step.get("env", {}))
 
         for output_name in ("model_tier", "model_repo", "model_file", "max_steps"):
             self.assertIn(output_name, jobs["route-model-tier"]["outputs"])
@@ -244,9 +261,10 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
                                 f"Target checkout in {job_id} must omit dynamic ref",
                             )
                             self.assertEqual(step["with"].get("fetch-depth"), 2)
+                            self.assertEqual(step["with"].get("path"), "target-repo")
 
-        # Ensure route-model-tier and agent-maintenance verify authoritative workflow identity.
-        for verified_job in ("route-model-tier", "agent-maintenance"):
+        # Ensure all jobs verify authoritative workflow identity.
+        for verified_job in ("route-model-tier", "verify-pr-writer-app", "agent-maintenance", "create-pr"):
             id_step = next(
                 s
                 for s in jobs[verified_job]["steps"]
@@ -256,6 +274,15 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
             self.assertIn("WORKFLOW_SHA", id_step["env"])
             self.assertEqual(id_step["env"]["WORKFLOW_SHA"], "${{ job.workflow_sha }}")
             self.assertIn('"$STANDARDS_REF" == "$WORKFLOW_SHA"', id_step["run"])
+
+        # Ensure verify-pr-writer-app runs isolated check-config.
+        verify_step = next(
+            s
+            for s in jobs["verify-pr-writer-app"]["steps"]
+            if s.get("name") == "Run check-config and revoke installation token"
+        )
+        self.assertIn("python3 -I .standards-tooling/scripts/local_agent_pr_credential.py check-config", verify_step["run"])
+        self.assertIn("LOCAL_AGENT_PR_APP_PRIVATE_KEY", verify_step["env"])
 
         # Ensure activity inspection runs for all triggers (not only schedule).
         activity_step = next(
@@ -273,13 +300,14 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         self.assertIn("ROUTE_OPEN_MAINTENANCE_BRANCH", route_step["env"])
         self.assertIn("ROUTE_DRY_RUN", route_step["env"])
 
-        # Ensure agent-maintenance provisions Python 3.15.1 validation tooling, skips LLM startup
-        # when precheck passes, aligns pull_request checkouts to HEAD^2, stops server, preserves
+        # Ensure agent-maintenance provisions Python 3.15.1 validation tooling, runs inside sibling target-repo,
+        # skips LLM startup when precheck passes, aligns pull_request checkouts to HEAD^2, stops server, preserves
         # diagnostics on failure, uses isolated venv Python for check-diff, and discards bad diffs.
         maint_steps = jobs["agent-maintenance"]["steps"]
         align_step = next(
             s for s in maint_steps if s.get("name") == "Align pull_request checkout to source PR head"
         )
+        self.assertEqual(align_step.get("working-directory"), "target-repo")
         self.assertIn("HEAD^2", align_step["run"])
         self.assertIn("git checkout --detach", align_step["run"])
         provision_step = next(
@@ -288,9 +316,10 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
             if s.get("name") == "Provision repository-standards Python 3.15.1 validation venv"
         )
         self.assertIn("--require-hashes", provision_step["run"])
-        self.assertIn("install_verified_local_package.py", provision_step["run"])
+        self.assertIn("target-repo/scripts/install_verified_local_package.py", provision_step["run"])
         self.assertIn("standards-validate-venv", provision_step["run"])
         precheck_step = next(s for s in maint_steps if s.get("id") == "precheck")
+        self.assertEqual(precheck_step.get("working-directory"), "target-repo")
         self.assertIn("scripts/run_policy_gate.py --full --workers 4", precheck_step["run"])
         self.assertIn("standards-validate-venv/bin/python", precheck_step["run"])
         setup_step = next(s for s in maint_steps if s.get("id") == "local-llm")
@@ -299,6 +328,7 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         stop_step = next(s for s in maint_steps if s.get("name") == "Stop local llama-server process")
         self.assertEqual(stop_step["if"], "always()")
         validate_step = next(s for s in maint_steps if s.get("id") == "validate")
+        self.assertEqual(validate_step.get("working-directory"), "target-repo")
         self.assertIn("scripts/run_policy_gate.py --full --workers 4", validate_step["run"])
         self.assertIn("standards-validate-venv/bin/python", validate_step["run"])
         self.assertIn("mswea-venv/bin/python", validate_step["run"])
@@ -323,7 +353,8 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         )
         self.assertEqual(upload_diag_step["with"]["if-no-files-found"], "ignore")
 
-        # Ensure create-pr downloads exact same-run artifact and verifies PR head, base SHA, base branch, and patch SHA-256.
+        # Ensure create-pr downloads exact same-run artifact, verifies PR head/base/patch, uses PR-writer App when
+        # all 3 settings are present, fails closed on partial config, and falls back cleanly via credential.helper.
         pr_steps = jobs["create-pr"]["steps"]
         download_step = next(
             s for s in pr_steps if str(s.get("uses", "")).startswith("actions/download-artifact@")
@@ -336,12 +367,18 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         create_step = next(
             s for s in pr_steps if "gh pr create" in str(s.get("run", ""))
         )
+        self.assertEqual(create_step.get("working-directory"), "target-repo")
         self.assertIn("HEAD^2", create_step["run"])
         self.assertIn("git checkout --detach", create_step["run"])
         self.assertEqual(
             create_step["env"]["EXPECTED_BASE_SHA"],
             "${{ needs.agent-maintenance.outputs.base_sha }}",
         )
+        self.assertIn("LOCAL_AGENT_PR_APP_PRIVATE_KEY", create_step["env"])
+        self.assertIn("local_agent_pr_credential.py", create_step["run"])
+        self.assertIn("--expected-remote-ref", create_step["run"])
+        self.assertIn("Partial PR-writer App configuration", create_step["run"])
+        self.assertIn("credential.helper=!gh auth git-credential", create_step["run"])
         self.assertIn("git rev-parse HEAD", create_step["run"])
         self.assertIn('"$ACTUAL_BASE_SHA" == "$EXPECTED_BASE_SHA"', create_step["run"])
         self.assertIn('"$BASE_BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$', create_step["run"])
@@ -800,6 +837,10 @@ class ManifestAndDocsIntegrationTests(unittest.TestCase):
         self.assertEqual(
             template["jobs"]["maintain"]["uses"],
             "edithatogo/repository-standards/.github/workflows/local-agent-maintenance.yml@<REVIEWED_STANDARDS_COMMIT_SHA>",
+        )
+        self.assertEqual(
+            template["jobs"]["maintain"]["secrets"],
+            {"LOCAL_AGENT_PR_APP_PRIVATE_KEY": "${{ secrets.LOCAL_AGENT_PR_APP_PRIVATE_KEY }}"},
         )
 
     def test_standard_doc_local_links_exist(self) -> None:
