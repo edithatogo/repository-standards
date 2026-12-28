@@ -171,8 +171,8 @@ Publisher metadata and locally verified bytes remain separate. Metadata-only
 verification cannot establish that model weights are present or correct; full
 snapshot verification is still not a runtime or task qualification.
 
-The runtime package/lock identity remains unknown. The shared native decision
-runner's current live-admission profile requires CUDA, so this CPU-oriented
+The runtime package/lock identity remains unknown. The pinned shared native
+decision runner's live-admission profile requires CUDA, so this CPU-oriented
 saved-response adapter does not make that runner CPU-qualified. Exact runtime
 admission, tokenization, measured resources, independent issue labels and a
 native canary remain necessary before either model enters routine service.

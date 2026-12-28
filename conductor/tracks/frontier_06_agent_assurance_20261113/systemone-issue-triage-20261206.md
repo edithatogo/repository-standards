@@ -77,8 +77,9 @@ Reranking must recompute the decision and retain the original result and
 evidence, including when the two stages disagree.
 
 The [maintenance standard](../../../docs/local-agentic-maintenance-standard.md#prepare-and-replay-the-native-decision-contract)
-documents the consumer commands. The shared runner's existing live admission
-is CUDA-specific; CPU admission remains with the runtime producer. The existing
-synthetic-only restriction, independent issue-family labels, grouped holdout,
-candidate-retrieval qualification and F03 reservation requirements remain open.
+documents the consumer commands. The shared runner's live admission at the
+pinned revision is CUDA-specific; CPU admission remains with the runtime
+producer. The existing synthetic-only restriction, independent issue-family
+labels, grouped holdout, candidate-retrieval qualification and F03 reservation
+requirements remain open.
 No model was commissioned by receiving the source contract.
