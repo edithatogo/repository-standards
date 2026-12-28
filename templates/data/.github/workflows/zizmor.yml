@@ -1,0 +1,42 @@
+name: GitHub Actions security lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zizmor-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Evaluate frozen workflow rules
+        id: static
+        uses: edithatogo/repository-standards/.github/actions/security-static@367159d31d912fcb034ee1bd8387b00f7dee035a
+        with:
+          profile: workflow-security
+          public-paths: 'false'
+      - name: Require complete scanning and repository policy
+        env:
+          SCAN_EXIT: ${{ steps.static.outputs.exit-code }}
+        run: |
+          case "$SCAN_EXIT" in
+            0) exit 0 ;;
+            1|2) exit "$SCAN_EXIT" ;;
+            *) echo '::error::Missing scanner gate'; exit 2 ;;
+          esac

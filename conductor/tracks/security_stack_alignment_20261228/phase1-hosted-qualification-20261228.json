@@ -1,0 +1,789 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "repository": "edithatogo/repository-standards",
+  "repository_id": 1318044577,
+  "pull_request": 734,
+  "candidate_head": "84ac058b6ca8a66063b42d060e9d023717441bb4",
+  "reviewed_tree": "85e4df80d287f48803f9e4473d40dd99ad203316",
+  "tested_merge_commit": "f64d3d25372c306ababfcaddf382f91579e5cae1",
+  "tested_merge_tree": "85e4df80d287f48803f9e4473d40dd99ad203316",
+  "native_policy_gate": {
+    "run_id": 52290936972,
+    "job_id": 161714071540,
+    "artifact_id": 18047983658,
+    "archive_sha256": "6912a0331254a5cb7b9a56e0e477ec21a63dfbe5fd4d0c21fd8e0574666d8100",
+    "status": "pass",
+    "python_version": "3.15.1",
+    "summary": {
+      "cpu_sum_duration_s": 354.9755,
+      "crashes": 0,
+      "errors": 0,
+      "failures": 0,
+      "modules_failed": 0,
+      "modules_passed": 339,
+      "modules_total": 339,
+      "skipped": 125,
+      "tests_run": 4331,
+      "timeouts": 0,
+      "wall_duration_s": 89.3064
+    },
+    "socket_contract": [
+      {
+        "duration_s": 0.1056,
+        "errors": 0,
+        "failures": 0,
+        "module": "test_offline_dlp_socket_contract.py",
+        "returncode": 0,
+        "skipped": 0,
+        "status": "pass",
+        "tests_run": 6
+      }
+    ]
+  },
+  "static_profiles": [
+    {
+      "artifact_id": 18049860054,
+      "archive_sha256": "4f3afc63a8d8bdaeb8ddb3b65299c79663b3ca513ffa9efac825b602fa66af54",
+      "profile": "workflow",
+      "metrics": {
+        "elapsed_seconds": 0.436,
+        "peak_child_rss_kib": 83624,
+        "profile": "workflow-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "reports": [
+        {
+          "tool": {
+            "name": "zizmor",
+            "rules_sha256": "14970ef52920b926a53cd858ca98dced1c85c5b06415cc8a9298a641a41cb772",
+            "sha256": "14970ef52920b926a53cd858ca98dced1c85c5b06415cc8a9298a641a41cb772",
+            "version": "1.33.1"
+          },
+          "source": {
+            "commit": "f64d3d25372c306ababfcaddf382f91579e5cae1",
+            "config_sha256": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+            "inventory_sha256": "8fdf6c4521e6808aec17eecd44c51e599e5687705a2b91c6f03ab63718d1ae45"
+          },
+          "coverage": {
+            "scanned": 133,
+            "selected": 133,
+            "skipped": 0
+          },
+          "invocation": {
+            "error_code": null,
+            "exit_code": 0,
+            "status": "completed"
+          },
+          "policy": {
+            "mode": "advisory",
+            "threshold": "warning",
+            "verdict": "pass"
+          },
+          "findings": 17
+        },
+        {
+          "tool": {
+            "name": "ast-grep",
+            "rules_sha256": "cc973b6d526f18eae02acc4002e0f9067a082410060be0917cf0068f3a4f4b22",
+            "sha256": "5ceda19837666c23f196d802402e17d13ce5b1bc9af3a9fb0d6e5cb8f96568b4",
+            "version": "0.51.4"
+          },
+          "source": {
+            "commit": "f64d3d25372c306ababfcaddf382f91579e5cae1",
+            "config_sha256": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+            "inventory_sha256": "8fdf6c4521e6808aec17eecd44c51e599e5687705a2b91c6f03ab63718d1ae45"
+          },
+          "coverage": {
+            "scanned": 133,
+            "selected": 133,
+            "skipped": 0
+          },
+          "invocation": {
+            "error_code": null,
+            "exit_code": 0,
+            "status": "completed"
+          },
+          "policy": {
+            "mode": "blocking",
+            "threshold": "warning",
+            "verdict": "pass"
+          },
+          "findings": 0
+        }
+      ],
+      "run_id": 52290937041,
+      "job_id": 161714071571,
+      "job_elapsed_seconds": 17,
+      "connected_preparation_log_span_seconds": 1.2,
+      "preparation_observation": "fresh tool directory; Python 3.15.1 was also installed from outside the runner tool cache",
+      "report_sha256": "f05555f1e2f91e69756f5b78569f7138f17193d0a4f117c1f34e58961c133523",
+      "sarif_sha256": "2149ad54502998123953d48479d47b94a63c94cb74e99655b98f6a7017498e53"
+    },
+    {
+      "artifact_id": 18048264281,
+      "archive_sha256": "2541357f8c49816d6d4c74166353074189948a7b4b95c0eafbacb98702588055",
+      "profile": "python",
+      "metrics": {
+        "elapsed_seconds": 11.746,
+        "peak_child_rss_kib": 282236,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "reports": [
+        {
+          "tool": {
+            "name": "opengrep",
+            "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+            "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+            "version": "1.33.1"
+          },
+          "source": {
+            "commit": "f64d3d25372c306ababfcaddf382f91579e5cae1",
+            "config_sha256": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+            "inventory_sha256": "28d0ccb8b131ebce3a041c37c4bba737447513f477b77b53cc1ef6128d4d7254"
+          },
+          "coverage": {
+            "scanned": 654,
+            "selected": 654,
+            "skipped": 0
+          },
+          "invocation": {
+            "error_code": null,
+            "exit_code": 0,
+            "status": "completed"
+          },
+          "policy": {
+            "mode": "advisory",
+            "threshold": "warning",
+            "verdict": "pass"
+          },
+          "findings": 161
+        }
+      ],
+      "run_id": 52290937078,
+      "job_id": 161714071471,
+      "job_elapsed_seconds": 33,
+      "connected_preparation_log_span_seconds": 0.97,
+      "preparation_observation": "fresh tool directory; Python 3.15.1 was also installed from outside the runner tool cache",
+      "report_sha256": "fea155f6a03d049e96ea35afb1647c20ef3c3ebb2109bdc576c745a512a1656c",
+      "sarif_sha256": "e99d95ea89c0d5896554c332cdb907bf61aa534818b5d207ba7cea977579ecab"
+    }
+  ],
+  "presentation": "artifact_only_no_SARIF_upload",
+  "protected_receiving_verified": true,
+  "consumer_receiving_verified": true,
+  "unified_sarif": {
+    "tool_runs": [
+      "ast-grep",
+      "opengrep",
+      "zizmor"
+    ],
+    "results": 178,
+    "sha256": "0aebd6cd2afd21b745a2915bfd135e5d9b04aefba710890fa805b6020d174384",
+    "report_validation": "pass",
+    "policy_gate": "pass",
+    "source_binding": "all inputs match tested merge commit and producer configuration identity"
+  },
+  "producer_reception": {
+    "pull_request": 734,
+    "received_commit": "367159d31d912fcb034ee1bd8387b00f7dee035a",
+    "received_tree": "3aeb99121dff61cb3f1ce66e938109aac4153a22",
+    "merged_at": "2026-12-28T12:19:53Z",
+    "reviewed_files_compared": 31,
+    "all_reviewed_files_byte_identical": true,
+    "ruleset_id": 29688322,
+    "required_checks": [
+      "policy-gate",
+      "Analyze (actions)",
+      "Analyze (python)"
+    ],
+    "bypass_used": false,
+    "settings_changed": false
+  },
+  "ancillary_pr_checks": {
+    "observed_total": 43,
+    "success": 32,
+    "skipped": 10,
+    "cancelled": 1,
+    "cancelled_job": {
+      "name": "policy-coverage",
+      "job_id": 161719352574,
+      "runner_assigned": false,
+      "steps": 0,
+      "completed_at": "2026-12-28T12:20:23Z",
+      "cause": "not_established"
+    },
+    "external_coverage_upload_verified": false,
+    "required_policy_gate": "success",
+    "maintenance_prechecks": "success_no_model_startup"
+  },
+  "main_push_qualification": {
+    "source_commit": "367159d31d912fcb034ee1bd8387b00f7dee035a",
+    "static_profiles": [
+      {
+        "label": "main-workflow",
+        "id": 18048313908,
+        "size": 3916,
+        "sha": "68c01b6f9cd163dfaff1950d6dc8d41bc59b75a117dce1f108e64ae0a84040cf",
+        "run": 52293610511,
+        "job": 161722936344,
+        "source": "367159d31d912fcb034ee1bd8387b00f7dee035a",
+        "config": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+        "metrics": {
+          "elapsed_seconds": 0.613,
+          "peak_child_rss_kib": 83596,
+          "profile": "workflow-security",
+          "rss_scope": "maximum single child; not aggregate job memory"
+        },
+        "reports": [
+          {
+            "tool": {
+              "name": "zizmor",
+              "rules_sha256": "14970ef52920b926a53cd858ca98dced1c85c5b06415cc8a9298a641a41cb772",
+              "sha256": "14970ef52920b926a53cd858ca98dced1c85c5b06415cc8a9298a641a41cb772",
+              "version": "1.33.1"
+            },
+            "source": {
+              "commit": "367159d31d912fcb034ee1bd8387b00f7dee035a",
+              "config_sha256": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+              "inventory_sha256": "c22508c01b31201f6903bc734b8e40d37691e9ce3d746445ed4387ce161e0089"
+            },
+            "coverage": {
+              "scanned": 133,
+              "selected": 133,
+              "skipped": 0
+            },
+            "invocation": {
+              "error_code": null,
+              "exit_code": 0,
+              "status": "completed"
+            },
+            "policy": {
+              "mode": "advisory",
+              "threshold": "warning",
+              "verdict": "pass"
+            },
+            "findings": 17
+          },
+          {
+            "tool": {
+              "name": "ast-grep",
+              "rules_sha256": "cc973b6d526f18eae02acc4002e0f9067a082410060be0917cf0068f3a4f4b22",
+              "sha256": "5ceda19837666c23f196d802402e17d13ce5b1bc9af3a9fb0d6e5cb8f96568b4",
+              "version": "0.51.4"
+            },
+            "source": {
+              "commit": "367159d31d912fcb034ee1bd8387b00f7dee035a",
+              "config_sha256": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+              "inventory_sha256": "c22508c01b31201f6903bc734b8e40d37691e9ce3d746445ed4387ce161e0089"
+            },
+            "coverage": {
+              "scanned": 133,
+              "selected": 133,
+              "skipped": 0
+            },
+            "invocation": {
+              "error_code": null,
+              "exit_code": 0,
+              "status": "completed"
+            },
+            "policy": {
+              "mode": "blocking",
+              "threshold": "warning",
+              "verdict": "pass"
+            },
+            "findings": 0
+          }
+        ],
+        "files_sha256": {
+          "metrics.json": "d568875f5be591ccebd1303d2c74737c009aa4feaba6e33ec07a08e7db509cc2",
+          "reports.json": "8ef1b1ef303100be72b123fcc5e6d27067a6a35becad298a64788cad6855e0ee",
+          "results.sarif": "325758c23d75556f1d78bffe0169d941af8061cd84da4d305dffc2e1e16675bf"
+        }
+      },
+      {
+        "label": "main-python",
+        "id": 18049807348,
+        "size": 18507,
+        "sha": "9caf7c7aaf9f33eaf605de9d2450352f85eb5a7412afd33cb9bc5e523ac8bffe",
+        "run": 52293610508,
+        "job": 161722929290,
+        "source": "367159d31d912fcb034ee1bd8387b00f7dee035a",
+        "config": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+        "metrics": {
+          "elapsed_seconds": 16.222,
+          "peak_child_rss_kib": 281128,
+          "profile": "python-security",
+          "rss_scope": "maximum single child; not aggregate job memory"
+        },
+        "reports": [
+          {
+            "tool": {
+              "name": "opengrep",
+              "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+              "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+              "version": "1.33.1"
+            },
+            "source": {
+              "commit": "367159d31d912fcb034ee1bd8387b00f7dee035a",
+              "config_sha256": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+              "inventory_sha256": "d6db37d25285453536f8e66a6e774dee91f122c498c9444919ba9ba54eb38c90"
+            },
+            "coverage": {
+              "scanned": 658,
+              "selected": 658,
+              "skipped": 0
+            },
+            "invocation": {
+              "error_code": null,
+              "exit_code": 0,
+              "status": "completed"
+            },
+            "policy": {
+              "mode": "advisory",
+              "threshold": "warning",
+              "verdict": "pass"
+            },
+            "findings": 161
+          }
+        ],
+        "files_sha256": {
+          "metrics.json": "a245a4e3f9b762c73c1b5873bff8acf3f067741192278ad62a1bdf21df527f79",
+          "reports.json": "4b1ff03a7c24d8f8929f1de56084b90c76b5b6a02675f6e83e3ea3f05525025c",
+          "results.sarif": "187d0bca07801619974fddc859ceed3d47855d17a1d1552f219fcb84ed1f1dae"
+        }
+      }
+    ],
+    "report_validation": "pass",
+    "policy_gate": "pass",
+    "required_full_policy_gate": {
+      "run_id": 52293610510,
+      "job_id": 161722937959,
+      "artifact_id": 18051001386,
+      "archive_size_bytes": 6411,
+      "archive_sha256": "4ab0cdf9a123097adc377cc3e11e55c995645d0c806ef712631b902edcf4a16b",
+      "report_sha256": "2465d25b932ffbbc14d232c86bf9f22da47288d01e644def9baa4064b1ca4863",
+      "status": "pass",
+      "python_version": "3.15.1",
+      "summary": {
+        "cpu_sum_duration_s": 389.5207,
+        "crashes": 0,
+        "errors": 0,
+        "failures": 0,
+        "modules_failed": 0,
+        "modules_passed": 341,
+        "modules_total": 341,
+        "skipped": 125,
+        "tests_run": 4364,
+        "timeouts": 0,
+        "wall_duration_s": 97.8828
+      },
+      "socket_contract": {
+        "duration_s": 0.1043,
+        "errors": 0,
+        "failures": 0,
+        "module": "test_offline_dlp_socket_contract.py",
+        "returncode": 0,
+        "skipped": 0,
+        "status": "pass",
+        "tests_run": 6
+      },
+      "coverage_validation": {
+        "artifact_id": 18049564038,
+        "archive_size_bytes": 160413,
+        "archive_sha256": "91ed89fc01df4608be0b220ec6fbea6328444b8363ff9cf3559787fba85ca92f",
+        "status": "validated",
+        "source_sha": "367159d31d912fcb034ee1bd8387b00f7dee035a",
+        "tested_commit_tree_verified": true
+      }
+    },
+    "privacy": {
+      "run_id": 52293610603,
+      "job_id": 161722941189,
+      "conclusion": "success",
+      "gitleaks_version": "8.30.1",
+      "gitleaks_findings": 0,
+      "gitleaks_scope": "commit_range",
+      "presidio_version": "2.2.366+python315.2",
+      "presidio_coverage": {
+        "selected": 31,
+        "scanned": 31,
+        "skipped": 0
+      },
+      "presidio_blocking_findings": 0,
+      "presidio_advisory_findings": 3,
+      "raw_artifact_uploaded": false
+    },
+    "codeql": {
+      "run_id": 52293609083,
+      "conclusion": "success",
+      "languages": [
+        "actions",
+        "python",
+        "javascript-typescript",
+        "rust"
+      ]
+    },
+    "existing_privacy_canary": {
+      "run_id": 52293610590,
+      "job_id": 161722929419,
+      "conclusion": "success",
+      "scope": "four exact immutable privacy blobs, separate from root scanner source qualification"
+    },
+    "final_check_inventory": {
+      "total": 52,
+      "success": 36,
+      "skipped": 16,
+      "failed": 0,
+      "cancelled": 0,
+      "pending": 0,
+      "separate_historical_workflow_cancellation": {
+        "run_id": 52293610526,
+        "name": "Merge conflict reconciliation",
+        "conclusion": "cancelled"
+      },
+      "successor_reconciliation_check": 161732211503,
+      "policy_coverage_job": 161731469944,
+      "policy_coverage_conclusion": "success"
+    }
+  },
+  "consumer_qualification": {
+    "repository": "edithatogo/.github",
+    "repository_id": 1292286862,
+    "pull_request": 21,
+    "base_commit": "4c284b7ebaa817b33860260677ebbf64060c83f8",
+    "candidate_head": "c357521e6c7326242ac960cb3f202bbbebb3585a",
+    "tested_merge_commit": "33acddf85e57976148402368df42debca4317f9f",
+    "producer_commit": "367159d31d912fcb034ee1bd8387b00f7dee035a",
+    "reception": {
+      "received_commit": "99483b2f0b115efd4159716118772520dcda62c5",
+      "received_tree": "4030b6a487c768c9eb691c26073152065998e215",
+      "reviewed_commit": "10e5b4fdde5e0265e1a7883ff0bde4faf969b2eb",
+      "reviewed_tree": "4030b6a487c768c9eb691c26073152065998e215",
+      "files": [
+        {
+          "path": ".github/workflows/zizmor.yml",
+          "sha256": "d99ee02d4587beaa85a7dc39441cba1584d2067c169150ec790b6d31aa8e1b10",
+          "byte_identical": true
+        },
+        {
+          "path": ".github/workflows/security-python.yml",
+          "sha256": "8f34e9b4f8182002de20fd95699d881aa328199561aeade5e7f2e6512d3b8280",
+          "byte_identical": true
+        }
+      ]
+    },
+    "merged_at": "2026-12-28T12:32:55Z",
+    "receiving_mode": "normal reviewed pull request; existing main unprotected and no rulesets; no bypass or settings changes",
+    "checks": [
+      {
+        "name": "zizmor",
+        "job_id": 161725192117,
+        "run_id": 52294290773,
+        "conclusion": "success"
+      },
+      {
+        "name": "Offline Python security",
+        "job_id": 161725192587,
+        "run_id": 52294290772,
+        "conclusion": "success"
+      },
+      {
+        "name": "privacy-and-secrets",
+        "job_id": 161725191669,
+        "run_id": 52294290641,
+        "conclusion": "success"
+      },
+      {
+        "name": "Analyze (actions)",
+        "job_id": 161725181115,
+        "run_id": 52294285360,
+        "conclusion": "success"
+      },
+      {
+        "name": "CodeQL",
+        "check_id": 161728868403,
+        "conclusion": "success"
+      }
+    ],
+    "static_profiles": [
+      {
+        "profile": "workflow",
+        "id": 18050875439,
+        "size": 1909,
+        "sha": "206fbb32216fb8caf1a64c398ff10a72df7f4ab1bcfb64504a789bd9de138d8d",
+        "run": 52294290773,
+        "job": 161725192117,
+        "job_elapsed_seconds": 23,
+        "source": "33acddf85e57976148402368df42debca4317f9f",
+        "config": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+        "metrics": {
+          "elapsed_seconds": 0.261,
+          "peak_child_rss_kib": 82404,
+          "profile": "workflow-security",
+          "rss_scope": "maximum single child; not aggregate job memory"
+        },
+        "reports": [
+          {
+            "tool": {
+              "name": "zizmor",
+              "rules_sha256": "14970ef52920b926a53cd858ca98dced1c85c5b06415cc8a9298a641a41cb772",
+              "sha256": "14970ef52920b926a53cd858ca98dced1c85c5b06415cc8a9298a641a41cb772",
+              "version": "1.33.1"
+            },
+            "source": {
+              "commit": "33acddf85e57976148402368df42debca4317f9f",
+              "config_sha256": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+              "inventory_sha256": "a2f2c8bc467d0da15898082ec8ca5381ac520c1e587ce2bc4cc6908cc29a8fa8"
+            },
+            "coverage": {
+              "scanned": 7,
+              "selected": 7,
+              "skipped": 0
+            },
+            "invocation": {
+              "error_code": null,
+              "exit_code": 0,
+              "status": "completed"
+            },
+            "policy": {
+              "mode": "advisory",
+              "threshold": "warning",
+              "verdict": "pass"
+            },
+            "public_paths": false,
+            "normalized_finding_records": 1,
+            "finding_occurrences": 2
+          },
+          {
+            "tool": {
+              "name": "ast-grep",
+              "rules_sha256": "cc973b6d526f18eae02acc4002e0f9067a082410060be0917cf0068f3a4f4b22",
+              "sha256": "5ceda19837666c23f196d802402e17d13ce5b1bc9af3a9fb0d6e5cb8f96568b4",
+              "version": "0.51.4"
+            },
+            "source": {
+              "commit": "33acddf85e57976148402368df42debca4317f9f",
+              "config_sha256": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+              "inventory_sha256": "a2f2c8bc467d0da15898082ec8ca5381ac520c1e587ce2bc4cc6908cc29a8fa8"
+            },
+            "coverage": {
+              "scanned": 7,
+              "selected": 7,
+              "skipped": 0
+            },
+            "invocation": {
+              "error_code": null,
+              "exit_code": 0,
+              "status": "completed"
+            },
+            "policy": {
+              "mode": "blocking",
+              "threshold": "warning",
+              "verdict": "pass"
+            },
+            "public_paths": false,
+            "normalized_finding_records": 0,
+            "finding_occurrences": 0
+          }
+        ],
+        "files_sha256": {
+          "metrics.json": "f42bd361eb33b299cc6595da43834879f33052d815169440e1c88bbb27cfbfc5",
+          "reports.json": "2548c78c4d2e4706c40f8ad3e53bb887347df3766ff2a1f58354805bc732b9d2",
+          "results.sarif": "e92b81a755551b4e77a3084a1d804cd17bea113526d69ffb7f8962d83a1c07b8"
+        },
+        "privacy_validation": "aggregate findings; no source locations in normalized JSON or SARIF"
+      },
+      {
+        "profile": "python",
+        "id": 18049512778,
+        "size": 1738,
+        "sha": "4b09482aefb7bcf026c8272c1608c65099b209e9c7c09277a8a77a8081d68944",
+        "run": 52294290772,
+        "job": 161725192587,
+        "job_elapsed_seconds": 22,
+        "source": "33acddf85e57976148402368df42debca4317f9f",
+        "config": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+        "metrics": {
+          "elapsed_seconds": 4.849,
+          "peak_child_rss_kib": 273992,
+          "profile": "python-security",
+          "rss_scope": "maximum single child; not aggregate job memory"
+        },
+        "reports": [
+          {
+            "tool": {
+              "name": "opengrep",
+              "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+              "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+              "version": "1.33.1"
+            },
+            "source": {
+              "commit": "33acddf85e57976148402368df42debca4317f9f",
+              "config_sha256": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+              "inventory_sha256": "3ccb8dde12ed3d375fc784fe6b1d49509af0e4d4b33db5a0f12449e24e72f9b5"
+            },
+            "coverage": {
+              "scanned": 1,
+              "selected": 1,
+              "skipped": 0
+            },
+            "invocation": {
+              "error_code": null,
+              "exit_code": 0,
+              "status": "completed"
+            },
+            "policy": {
+              "mode": "advisory",
+              "threshold": "warning",
+              "verdict": "pass"
+            },
+            "public_paths": false,
+            "normalized_finding_records": 1,
+            "finding_occurrences": 1
+          }
+        ],
+        "files_sha256": {
+          "metrics.json": "e47ac303f02e81314814dbd42ce6185d191a59d35f20df02c148ee4d80bd344e",
+          "reports.json": "e69da1e8becffa2a8b22ec87c9851ec5861860a486efa87ee6a84fcdd310fe2c",
+          "results.sarif": "241e76b7bfc9353dd1fd9b4db2362c1fdbee8634f3a32c5b9120d38c344c57ab"
+        },
+        "privacy_validation": "aggregate findings; no source locations in normalized JSON or SARIF"
+      }
+    ],
+    "report_validation": "pass",
+    "policy_gate": "pass",
+    "public_paths": false,
+    "sarif_upload": false,
+    "new_secrets": false,
+    "permissions": [
+      "contents:read"
+    ],
+    "private_local_repeat": {
+      "source_commit": "10e5b4fdde5e0265e1a7883ff0bde4faf969b2eb",
+      "source_tree": "4030b6a487c768c9eb691c26073152065998e215",
+      "network_namespace": "net:[4026532356]",
+      "interfaces": [
+        "lo"
+      ],
+      "ipv4_routes": "",
+      "normalized_reports_identical": true,
+      "private_state_removed": true,
+      "tool_directory_bytes": 161628536,
+      "disk_sampling_interval_seconds": 0.05,
+      "disk_scope": "sampled private scan temporary directory; tool directory counted separately; excludes base runner and cold acquisition",
+      "runs": [
+        {
+          "profile": "workflow-security",
+          "attempt": 1,
+          "metrics": {
+            "elapsed_seconds": 0.743,
+            "peak_child_rss_kib": 79316,
+            "profile": "workflow-security",
+            "rss_scope": "maximum single child; not aggregate job memory"
+          },
+          "peak_sampled_temp_logical_bytes": 0,
+          "peak_sampled_temp_allocated_bytes": 0,
+          "reports_sha256": "7def8806e20cede8d0a7391c0144ad9727e056effb2cd4a15d73a34799e215ac",
+          "sarif_sha256": "f5649108b7339d7e7c6e9a416f8426aae4b137b4cdd5ed2929bb58eeaf7c1602",
+          "coverage": [
+            {
+              "scanned": 7,
+              "selected": 7,
+              "skipped": 0
+            },
+            {
+              "scanned": 7,
+              "selected": 7,
+              "skipped": 0
+            }
+          ],
+          "findings": [
+            2,
+            0
+          ]
+        },
+        {
+          "profile": "workflow-security",
+          "attempt": 2,
+          "metrics": {
+            "elapsed_seconds": 0.513,
+            "peak_child_rss_kib": 78884,
+            "profile": "workflow-security",
+            "rss_scope": "maximum single child; not aggregate job memory"
+          },
+          "peak_sampled_temp_logical_bytes": 0,
+          "peak_sampled_temp_allocated_bytes": 0,
+          "reports_sha256": "7def8806e20cede8d0a7391c0144ad9727e056effb2cd4a15d73a34799e215ac",
+          "sarif_sha256": "f5649108b7339d7e7c6e9a416f8426aae4b137b4cdd5ed2929bb58eeaf7c1602",
+          "coverage": [
+            {
+              "scanned": 7,
+              "selected": 7,
+              "skipped": 0
+            },
+            {
+              "scanned": 7,
+              "selected": 7,
+              "skipped": 0
+            }
+          ],
+          "findings": [
+            2,
+            0
+          ]
+        },
+        {
+          "profile": "python-security",
+          "attempt": 1,
+          "metrics": {
+            "elapsed_seconds": 6.607,
+            "peak_child_rss_kib": 272548,
+            "profile": "python-security",
+            "rss_scope": "maximum single child; not aggregate job memory"
+          },
+          "peak_sampled_temp_logical_bytes": 256051043,
+          "peak_sampled_temp_allocated_bytes": 256520192,
+          "reports_sha256": "97bceef55b774ace0559c88b3a372c0b777c3fb8799e8210ec55456ed3f2f996",
+          "sarif_sha256": "a28de91ea9b9be0951bcc2bc399d7ac77dcf996c43705f06eb1d256d2a5c1381",
+          "coverage": [
+            {
+              "scanned": 1,
+              "selected": 1,
+              "skipped": 0
+            }
+          ],
+          "findings": [
+            1
+          ]
+        },
+        {
+          "profile": "python-security",
+          "attempt": 2,
+          "metrics": {
+            "elapsed_seconds": 5.88,
+            "peak_child_rss_kib": 272448,
+            "profile": "python-security",
+            "rss_scope": "maximum single child; not aggregate job memory"
+          },
+          "peak_sampled_temp_logical_bytes": 256051043,
+          "peak_sampled_temp_allocated_bytes": 256520192,
+          "reports_sha256": "97bceef55b774ace0559c88b3a372c0b777c3fb8799e8210ec55456ed3f2f996",
+          "sarif_sha256": "a28de91ea9b9be0951bcc2bc399d7ac77dcf996c43705f06eb1d256d2a5c1381",
+          "coverage": [
+            {
+              "scanned": 1,
+              "selected": 1,
+              "skipped": 0
+            }
+          ],
+          "findings": [
+            1
+          ]
+        }
+      ]
+    },
+    "post_reception_push_checks": "not_required_for_this_PR_receipt; tracked separately"
+  }
+}

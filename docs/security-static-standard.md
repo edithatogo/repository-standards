@@ -75,9 +75,8 @@ overwritten. For Python use `--profile python-security`, and optionally
 `--source relative/subdirectory`. This is the same CLI that a local pre-commit
 hook can invoke. It does not install hooks, modify the index, or rewrite source.
 The separate privacy staged/range hook remains the owner for introduced secrets
-and PII. Root hook revision pinning is owned by consolidated PR #730 (formerly
-#725–#729); do not create
-a competing root `.pre-commit-config.yaml` edit.
+and PII. Received maintenance PR #730 supplies root hook revision pinning
+(formerly #725–#729); those privacy and hook controls remain authoritative.
 
 Pass `--public-paths` only for independently classified public source. Without
 it, findings are aggregates by tool/rule/severity and neither path names nor
@@ -140,7 +139,8 @@ and missing report artifacts also fail. Root integration uses:
 - `.github/workflows/codeql.yml`: merge-group trigger and scope correction.
 
 Scanning has only `contents: read`; checkout does not persist credentials.
-Presentation is a separate job with `security-events: write` and `actions: read`.
+In the two root workflows, optional presentation is a separate job with
+`security-events: write` and `actions: read`.
 It downloads the exact same-run artifact ID and treats digest mismatch as an
 error. It never checks out or executes submitted repository code. Fork/PR runs
 retain artifacts and enforce the local gate without uploading to code scanning.
@@ -153,16 +153,30 @@ rule ownership. No second automatic category is activated during migration.
 Private repositories retain the artifact/local route without a paid code-scanning
 requirement. No new user secret, OIDC permission or cloud LLM API is needed.
 
-Downstream repositories must first receive and qualify an immutable producer
-revision, then use its composite by full commit SHA. Do not point a managed
-template at an unreceived or nonexistent producer. Existing managed zizmor
-templates, seven starter privacy pins and legacy reusable callers remain at
-their existing revisions until that receiving boundary is satisfied. The
-implementation candidate supplies the producer; it does not assert downstream
-adoption or enable repository settings. Received maintenance PR #730 supplies
-root hook SHA pins, managed zizmor delivery, `source-quality.yml`, and the
-legacy reusable OpenGrep workflow. Those changes are preserved; the new Python
-caller is kept separate.
+The producer is received through
+[PR #734](https://github.com/edithatogo/repository-standards/pull/734) at
+`367159d31d912fcb034ee1bd8387b00f7dee035a`. Downstream callers use that full
+revision; a new producer must complete the same receiving and consumer
+qualification before repinning. The
+[current Conductor record](../conductor/tracks/security_stack_alignment_20261228/phase1-receiving-20261228.md)
+binds the actual consumer and starter evidence and distinguishes component
+qualification from reception.
+
+This delivery adds separate workflow and Python callers to all seven starters.
+The managed zizmor path keeps its existing repository-infrastructure delivery
+scope; the new managed Python entry has no automatic profile enrollment.
+Both are thin calls to the received composite. They retain sanitized artifacts
+and enforce local policy, with no code-scanning publisher job. Setting
+`SECURITY_STATIC_SARIF` alone does not add a publisher to these consumer callers.
+Their default `public-paths: 'false'` retains aggregate findings only.
+
+Existing consumers keep their local control ownership and stricter gates.
+Adoption requires their own readback before replacing a caller, alert category
+or required check. Seven starter privacy pins, the existing blocking reusable
+OpenGrep gate and its dispositions remain unchanged. No estate-wide repin or
+repository setting change is performed by this package. The profile covers
+tracked Python application/data code and support helpers; it does not establish
+SAST coverage for other languages or validate product behavior.
 
 The retired Harden-Runner audit step is removed from the SearchRight Workbench
 qualification workflow, reconciling it with the pre-existing ast-grep ban.
