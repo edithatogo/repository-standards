@@ -19,6 +19,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: grype-release-rescan-${{ github.workflow }}-${{ inputs.artifact-name }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   rescan:
     runs-on: ubuntu-latest
