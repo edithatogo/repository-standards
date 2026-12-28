@@ -165,6 +165,12 @@ non-thinking system/instance prompt template.
   `workflow_call` callers default to `enabled: true`. Explicit
   `workflow_dispatch` and authorized `/agent-*` comment commands always remain
   runnable.
+- **Authoritative checkout identity:** `.standards-tooling` is checked out
+  strictly from `job.workflow_sha`; optional `inputs.standards_ref` is enforced
+  solely as a SHA equality assertion in bash, never as a checkout selector. Both
+  `agent-maintenance` and `create-pr` use the native workflow checkout ref (no
+  dynamic `ref:` from job outputs), and `create-pr` verifies
+  `git rev-parse HEAD == EXPECTED_BASE_SHA` before applying the patch.
 - **Template-injection prevention:** All `${{ ... }}` expressions flow through
   `env:` variables and quoted shell expansions; none appear inside `run:` blocks.
 - **Solo-maintainer compatibility:** Automated deterministic checks and

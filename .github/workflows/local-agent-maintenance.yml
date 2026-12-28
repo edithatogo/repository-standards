@@ -112,11 +112,40 @@ jobs:
       runner_os: ${{ steps.route.outputs.runner_os }}
       issue_number: ${{ steps.route.outputs.issue_number }}
     steps:
+      - name: Verify authoritative workflow identity
+        shell: bash
+        env:
+          STANDARDS_REF: ${{ inputs.standards_ref || '' }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+        run: |
+          set -euo pipefail
+          [[ "$WORKFLOW_REPOSITORY" == "edithatogo/repository-standards" ]] || {
+            echo "::error::Unexpected workflow repository: ${WORKFLOW_REPOSITORY}"
+            exit 1
+          }
+          [[ "$WORKFLOW_FILE_PATH" == ".github/workflows/local-agent-maintenance.yml" ]] || {
+            echo "::error::Unexpected workflow file path: ${WORKFLOW_FILE_PATH}"
+            exit 1
+          }
+          [[ "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::Invalid authoritative workflow SHA: ${WORKFLOW_SHA}"
+            exit 1
+          }
+          if [[ -n "$STANDARDS_REF" ]]; then
+            [[ "$STANDARDS_REF" =~ ^[0-9a-f]{40}$ && "$STANDARDS_REF" == "$WORKFLOW_SHA" ]] || {
+              echo "::error::inputs.standards_ref (${STANDARDS_REF}) must equal job.workflow_sha (${WORKFLOW_SHA})."
+              exit 1
+            }
+          fi
+
+      # inputs.standards_ref is verified as an assertion above, never used as a checkout selector.
       - name: Check out pinned repository-standards router
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: edithatogo/repository-standards
-          ref: ${{ inputs.standards_ref || job.workflow_sha }}
+          ref: ${{ job.workflow_sha }}
           path: .standards-tooling
           persist-credentials: false
           submodules: false
@@ -192,18 +221,46 @@ jobs:
       base_sha: ${{ steps.validate.outputs.base_sha }}
       candidate_artifact_id: ${{ steps.upload-candidate.outputs.artifact-id }}
     steps:
+      - name: Verify authoritative workflow identity
+        shell: bash
+        env:
+          STANDARDS_REF: ${{ inputs.standards_ref || '' }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+        run: |
+          set -euo pipefail
+          [[ "$WORKFLOW_REPOSITORY" == "edithatogo/repository-standards" ]] || {
+            echo "::error::Unexpected workflow repository: ${WORKFLOW_REPOSITORY}"
+            exit 1
+          }
+          [[ "$WORKFLOW_FILE_PATH" == ".github/workflows/local-agent-maintenance.yml" ]] || {
+            echo "::error::Unexpected workflow file path: ${WORKFLOW_FILE_PATH}"
+            exit 1
+          }
+          [[ "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::Invalid authoritative workflow SHA: ${WORKFLOW_SHA}"
+            exit 1
+          }
+          if [[ -n "$STANDARDS_REF" ]]; then
+            [[ "$STANDARDS_REF" =~ ^[0-9a-f]{40}$ && "$STANDARDS_REF" == "$WORKFLOW_SHA" ]] || {
+              echo "::error::inputs.standards_ref (${STANDARDS_REF}) must equal job.workflow_sha (${WORKFLOW_SHA})."
+              exit 1
+            }
+          fi
+
       - name: Check out target repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.route-model-tier.outputs.base_ref }}
           persist-credentials: false
           submodules: false
 
+      # inputs.standards_ref is verified as an assertion above, never used as a checkout selector.
       - name: Check out pinned repository-standards tooling
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: edithatogo/repository-standards
-          ref: ${{ inputs.standards_ref || job.workflow_sha }}
+          ref: ${{ job.workflow_sha }}
           path: .standards-tooling
           persist-credentials: false
           submodules: false
@@ -476,10 +533,9 @@ jobs:
       pull-requests: write
       issues: write
     steps:
-      - name: Check out exact validated base commit
+      - name: Check out target repository at workflow ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.agent-maintenance.outputs.base_sha }}
           persist-credentials: false
           submodules: false
 
@@ -497,6 +553,7 @@ jobs:
           BRANCH_NAME: ${{ needs.route-model-tier.outputs.branch_name }}
           BASE_BRANCH: ${{ needs.route-model-tier.outputs.base_ref }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          EXPECTED_BASE_SHA: ${{ needs.agent-maintenance.outputs.base_sha }}
           EXPECTED_PATCH_SHA256: ${{ needs.agent-maintenance.outputs.patch_sha256 }}
           MODEL_TIER: ${{ needs.route-model-tier.outputs.model_tier }}
           MODEL_ALIAS: ${{ needs.route-model-tier.outputs.model_alias }}
@@ -505,6 +562,17 @@ jobs:
           CANDIDATE_DIR: ${{ runner.temp }}/maintenance-candidate
         run: |
           set -euo pipefail
+          ACTUAL_BASE_SHA="$(git rev-parse HEAD)"
+          [[ "$EXPECTED_BASE_SHA" =~ ^[0-9a-f]{40}$ && "$ACTUAL_BASE_SHA" == "$EXPECTED_BASE_SHA" ]] || {
+            echo "::error::Checked-out base commit (${ACTUAL_BASE_SHA}) does not match validated base SHA (${EXPECTED_BASE_SHA})."
+            exit 1
+          }
+
+          [[ "$BASE_BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ && "$BASE_BRANCH" != *..* ]] || {
+            echo "::error::Refusing invalid PR base branch name: ${BASE_BRANCH}"
+            exit 1
+          }
+
           PATCH_FILE="${CANDIDATE_DIR}/candidate.patch"
           [[ -f "$PATCH_FILE" ]] || {
             echo "::error::Validated candidate patch missing."

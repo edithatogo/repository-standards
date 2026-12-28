@@ -217,6 +217,27 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
                     self.assertEqual(sha, EXPECTED_ACTION_SHAS[action])
                     if action == "actions/checkout":
                         self.assertIs(step["with"]["persist-credentials"], False)
+                        if step["with"].get("repository") == "edithatogo/repository-standards":
+                            self.assertEqual(step["with"].get("ref"), "${{ job.workflow_sha }}")
+                            self.assertNotIn("inputs.standards_ref", str(step["with"].get("ref", "")))
+                        elif job_id in {"agent-maintenance", "create-pr"}:
+                            self.assertNotIn(
+                                "ref",
+                                step["with"],
+                                f"Target checkout in {job_id} must omit dynamic ref",
+                            )
+
+        # Ensure route-model-tier and agent-maintenance verify authoritative workflow identity.
+        for verified_job in ("route-model-tier", "agent-maintenance"):
+            id_step = next(
+                s
+                for s in jobs[verified_job]["steps"]
+                if s.get("name") == "Verify authoritative workflow identity"
+            )
+            self.assertIn("STANDARDS_REF", id_step["env"])
+            self.assertIn("WORKFLOW_SHA", id_step["env"])
+            self.assertEqual(id_step["env"]["WORKFLOW_SHA"], "${{ job.workflow_sha }}")
+            self.assertIn('"$STANDARDS_REF" == "$WORKFLOW_SHA"', id_step["run"])
 
         # Ensure route-model-tier gates passive triggers via ROUTE_AUTO_ENABLED.
         route_step = next(s for s in jobs["route-model-tier"]["steps"] if s.get("id") == "route")
@@ -239,7 +260,7 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         self.assertIn("git checkout -- .", validate_step["run"])
         self.assertIn("git clean -fd", validate_step["run"])
 
-        # Ensure create-pr downloads exact same-run artifact and verifies SHA-256.
+        # Ensure create-pr downloads exact same-run artifact and verifies base SHA, base branch, and patch SHA-256.
         pr_steps = jobs["create-pr"]["steps"]
         download_step = next(
             s for s in pr_steps if str(s.get("uses", "")).startswith("actions/download-artifact@")
@@ -252,6 +273,13 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         create_step = next(
             s for s in pr_steps if "gh pr create" in str(s.get("run", ""))
         )
+        self.assertEqual(
+            create_step["env"]["EXPECTED_BASE_SHA"],
+            "${{ needs.agent-maintenance.outputs.base_sha }}",
+        )
+        self.assertIn("git rev-parse HEAD", create_step["run"])
+        self.assertIn('"$ACTUAL_BASE_SHA" == "$EXPECTED_BASE_SHA"', create_step["run"])
+        self.assertIn('"$BASE_BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$', create_step["run"])
         self.assertIn("EXPECTED_PATCH_SHA256", create_step["run"])
         self.assertIn("agent/maintenance-", create_step["run"])
         self.assertNotIn("--force", create_step["run"])
