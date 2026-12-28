@@ -170,6 +170,33 @@ class Wakeups(unittest.TestCase):
                 audit.inspect(api, NAME, 12, SHA)
             self.assertEqual(api.paths, [ROOT])
 
+    def test_guarded_target_never_counts_as_general_ci_coverage(self):
+        for uv in (False, True):
+            for event, status in [('pull_request', 'covered'), ('push', 'gap')]:
+                api = PublicFixture(event=event)
+                api.files[CALLER] = render('c' * 40, 'main', ['CI'], uv_runtime=uv, owner_only_pr_target=True)
+                report = audit.inspect(api, NAME, 12, SHA)
+                self.assertEqual(report['status'], status)
+                self.assertEqual(report['direct_pr_target'], 'owner_only')
+        self.assertEqual(audit.inspect(PublicFixture(), NAME, 12, SHA)['direct_pr_target'], 'absent')
+
+    def test_owner_target_rejects_unreviewed_triggers_authority_and_source(self):
+        original = render('c' * 40, 'main', ['CI'], owner_only_pr_target=True)
+        for before, after in [
+            ('synchronize]', 'synchronize, edited]'), ('["CI"]', '["*"]'), ('["main"]', '["dev"]'),
+            ('github.actor ==', 'github.actor !='), ('github.triggering_actor ==', 'github.triggering_actor !='),
+            ('user.login ==', 'user.login !='), ('head.repo.id ==', 'head.repo.id !='),
+            ('cache-mode: none', 'cache-mode: read'), ('pull-requests: read', 'pull-requests: write'),
+            ('    with:', '    secrets: inherit\n    with:'), ('@' + 'c' * 40, '@main'),
+            ('    with:', '    inputs:'), ('    with:', '    with: invalid\n    other:'),
+            ('    uses:', '    uses: invalid\n    other:'),
+        ]:
+            api = PublicFixture()
+            self.assertIn(before, original)
+            api.files[CALLER] = original.replace(before, after)
+            with self.subTest(before=before), self.assertRaises(ControllerError):
+                audit.inspect(api, NAME, 12, SHA)
+
     def test_malformed_or_legacy_subscription_is_not_a_verified_route(self):
         for before, after in [('["CI"]', '["*"]'), ('types: [completed]', 'types: [requested]'),
                               ('workflow_dispatch:', 'pull_request_target:'),
