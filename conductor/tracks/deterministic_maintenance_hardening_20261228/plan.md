@@ -19,13 +19,13 @@ milestone, and explicit phase checkpoints.
 
 ## Phase 2: Core Hygiene & Supply-Chain Hardening
 
-- [ ] Task: Write failing policy tests for stale lifecycle, `delete_branch_on_merge` alignment, and `renovate.json` validation.
-- [ ] Task: Add conservative stale issue/PR workflow (`actions/stale` SHA-pinned or deterministic `gh` CLI script).
-- [ ] Task: Resolve `delete_branch_on_merge: False` coupling between `scripts/f02_apply_settings.py` and `scripts/pr_cron_pilot.py` and update tests.
-- [ ] Task: Add automated conventional-commit versioning and changelog configuration (`release-please` manifest mode or `git-cliff` + `commitlint`).
-- [ ] Task: Add opt-in reusable dead-code / unused-dependency workflows (`vulture`, `knip`, `cargo-machete`) and extend license compliance checks to Python/Node templates.
-- [ ] Task: Add `renovate-config-validator` CI gate for `renovate.json` changes and inventory/retire redundant canary/pilot workflows among the 89 `.github/workflows/*.yml` files.
-- [ ] Task: Phase Verification & Checkpoint (Refer to `workflow.md`)
+- [x] Task: Write failing policy tests for stale lifecycle, `delete_branch_on_merge` alignment, and `renovate.json` validation.
+- [x] Task: Add conservative stale issue/PR workflow (`actions/stale` SHA-pinned or deterministic `gh` CLI script).
+- [x] Task: Resolve `delete_branch_on_merge: False` coupling between `scripts/f02_apply_settings.py` and `scripts/pr_cron_pilot.py` and update tests.
+- [x] Task: Add automated conventional-commit versioning and changelog configuration (`release-please` manifest mode or `git-cliff` + `commitlint`).
+- [x] Task: Add opt-in reusable dead-code / unused-dependency workflows (`vulture`, `knip`, `cargo-machete`) and extend license compliance checks to Python/Node templates.
+- [x] Task: Add `renovate-config-validator` CI gate for `renovate.json` changes and inventory/retire redundant canary/pilot workflows among the 89 `.github/workflows/*.yml` files.
+- [x] Task: Phase Verification & Checkpoint (Refer to `workflow.md`)
 
 ## Phase 3: Fleet-Wide Sync & AST Automation
 
