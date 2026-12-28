@@ -1,0 +1,52 @@
+# Opt-in caller workflow for local-only agentic maintenance (zero cloud LLM APIs).
+# Standard: https://github.com/edithatogo/repository-standards/blob/main/docs/local-agentic-maintenance-standard.md
+# Pin both the `uses:` reference and `with.standards_ref` to the same reviewed
+# 40-character commit SHA of edithatogo/repository-standards before enabling.
+name: Local agent maintenance
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      task_type:
+        description: Task class (auto, docs, triage, changelog, lint, fix, ci-repair, merge-conflict, maintenance)
+        required: false
+        type: string
+        default: 'auto'
+      task_prompt:
+        description: Optional semantic task instructions
+        required: false
+        type: string
+        default: ''
+      dry_run:
+        description: Validate candidate patch without creating a branch or PR
+        required: false
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: local-agent-maintenance-caller-${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  maintain:
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: edithatogo/repository-standards/.github/workflows/local-agent-maintenance.yml@<REVIEWED_STANDARDS_COMMIT_SHA>
+    with:
+      standards_ref: '<REVIEWED_STANDARDS_COMMIT_SHA>'
+      task_type: ${{ inputs.task_type || 'auto' }}
+      task_prompt: ${{ inputs.task_prompt || '' }}
+      runner_os: 'ubuntu-latest'
+      inactivity_days: 90
+      dry_run: ${{ inputs.dry_run == true }}
+      allow_write_pr: true

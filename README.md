@@ -37,6 +37,16 @@ It reuses existing work-package ownership and retains receiving-main acceptance
 as a separate gate. The [consumer example](examples/conductor-cycle/config.json)
 is disabled until its actual repository, runner and model runtime are configured.
 
+The [local agentic maintenance standard](docs/local-agentic-maintenance-standard.md)
+adds an opt-in, zero-cloud CPU runner workflow pairing
+[`setup-local-llm`](.github/actions/setup-local-llm/action.yml) (`llama.cpp`
+`b11960` with `draft-mtp`) and
+[`local-agent-maintenance.yml`](.github/workflows/local-agent-maintenance.yml)
+using [`config/mini_swe_agent.yaml`](config/mini_swe_agent.yaml). Code-repair
+triggers default to `unsloth/Qwen3.5-9B-MTP-GGUF` (6 steps) and lightweight
+triggers route automatically to `unsloth/Qwen3.5-4B-MTP-GGUF` (12 steps), behind
+deterministic pre-checks, post-validation, and an isolated write-scoped PR job.
+
 ## Operating model
 
 - [`registry/repositories.json`](registry/repositories.json) declares each active, non-fork, non-archived repository's archetype, risk profile, lifecycle status, exceptions, and sole-developer contract.
