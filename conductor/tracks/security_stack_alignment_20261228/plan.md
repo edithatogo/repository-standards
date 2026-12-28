@@ -74,12 +74,46 @@ required socket behavior; current-base focused/preflight results are separate.
 
 ## Phase 1 — deterministic static baseline
 
+### Implementation candidate — 28 December 2026
+
+The owner's subsequent instruction, **Implement the first phase**, authorizes
+the existing integrator to extend this candidate with the producer and root
+integration paths described in
+[`docs/security-static-standard.md`](../../../docs/security-static-standard.md).
+This supersedes the initial planning-only path reservation for this package.
+No consumer is automatically repinned or marked received.
+
+Main advanced through privacy PR #722 and the separate maintenance planning
+PR #724; both are preserved. Consolidated PR #730 now owns the former
+#725–#729 maintenance changes, including root `.pre-commit-config.yaml` SHA
+pins, managed zizmor delivery, `source-quality.yml`, and the existing reusable
+OpenGrep workflow. Those paths remain incumbent-owned. The new frozen Python supplement
+uses a separate profile and the new root `security-python.yml` caller;
+it does not replace the legacy registry gate or assert equivalent coverage.
+
+The producer now supplies locked acquisition, offline profile execution,
+bounded native output, qualified target coverage, a shared normalized report
+and SARIF adapter, a local composite, root workflow wiring, and CodeQL merge
+group scope. Gitleaks/Presidio retain their existing scanner and pin ownership.
+The shared adapter accepts only qualified value-free summaries; it does not
+invent Gitleaks coverage or expose private scanner results.
+
+Source implementation and independent review are distinct from full native
+policy acceptance, the live disabled-CodeQL setting, protected reception,
+automatic-review billing verification, and downstream producer-pin admission.
+SARIF upload is an explicit public-repository adoption switch after alert-owner
+migration review; local policy and report artifacts do not depend on upload.
+
+See the [Phase 1 implementation receipt](phase1-implementation.md) for the
+source-bound network-denied native runs, resource observations, 59 passing new
+security tests, passing preflight and retained full-suite socket failures.
+
 **SEC-10 is the first implementation package.** Complete the ownership and
 input contract before changing scanner behavior. SEC-11 and SEC-12 depend on
 SEC-10; starter adoption depends on their qualified producer and consumer
 evidence. F02 integrates policy changes with the relevant tool owner.
 
-- [ ] **SEC-10 — scanner ownership and input identities.** Reuse existing
+- [x] **SEC-10 — scanner ownership and input identities.** Reuse existing
   profiles and pin validation; add only a compact shared ownership/profile
   contract and lock where they remove duplicated facts. Declare target
   selection, exclusions, rule rights, tools/rules/configuration digests,
@@ -109,7 +143,7 @@ contract. Every implementation PR reserves only its actual files.
 | SEC-10 / F02, scanner owners | **New** `profiles/security-scanners.json`, `tooling/security-scanners.lock.json`; existing scanner profiles and manifests | One explicit owner per surface; immutable executable/rule/configuration identities and reviewed licence groups; offline missing-input failure |
 | SEC-11 / F02 | `.github/workflows/zizmor.yml`, `managed-files/templates/zizmor.yml` | Exact analyzer version, explicit offline mode and qualified rule/target scope; workflow/action/starter YAML covered |
 | SEC-11 / OpenGrep | `.github/workflows/reusable-opengrep-sast.yml`, `profiles/opengrep-sast-pilot.json`, selected `opengrep/` manifests | Replace dynamic `p/python` resolution only after frozen-pack coverage/disposition review; preserve parser and target coverage receipts |
-| SEC-11 / F02 with OpenGrep | `.github/workflows/source-quality.yml` | Root callable scan with explicit workflow-YAML exclusions and stable check identity; preserve separate privacy and workflow owners |
+| SEC-11 / F02 with OpenGrep | `.github/workflows/security-python.yml` | Root callable scan with explicit workflow-YAML exclusions and stable check identity; preserve separate privacy and workflow owners |
 | SEC-11 / F03, F05 | `tests/test_workflow_pin_coherence.py`, `.pre-commit-config.yaml`, selected starter hook configs | Check binary/container/rule identity beyond SHA-shaped action references; pinact supplies reviewable maintenance diffs without another alert source |
 | SEC-11 / F02, F03, offline owner | `ast-grep/sgconfig.yml`, selected `ast-grep/rules/`, `.github/workflows/searchright-workbench-privacy-qualification.yml` | Invoke applicable repository rules; resolve the existing Harden-Runner policy conflict through one reviewed decision |
 | SEC-11 / F02 | `.github/workflows/codeql.yml`, relevant existing enforcement profile | Reconcile disabled workflow state and required check applicability; establish an eligible optional profile without silently removing required protection |

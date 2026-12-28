@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edithatogo/repository-standards/schemas/security-scan.schema.json",
+  "title": "Value-free security scanner report v1",
+  "description": "Structural report contract. scripts/security_reports.py additionally checks coverage arithmetic, derived policy verdicts, canonical ordering and fingerprints. Reports do not establish deployment or alert-state authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tool", "source", "invocation", "coverage", "policy", "public_paths", "findings", "reviewed_count"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "sha256", "rules_sha256"],
+      "properties": {
+        "name": {"enum": ["opengrep", "zizmor", "ast-grep", "gitleaks", "presidio"]},
+        "version": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "rules_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "inventory_sha256", "config_sha256"],
+      "properties": {
+        "commit": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+        "inventory_sha256": {"$ref": "#/$defs/sha256"},
+        "config_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "exit_code", "error_code"],
+      "properties": {
+        "status": {"enum": ["completed", "error", "not_applicable"]},
+        "exit_code": {"type": ["integer", "null"], "minimum": -255, "maximum": 255},
+        "error_code": {"enum": [null, "execution_failed", "incomplete_coverage", "invalid_report", "unavailable_input"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "completed"}}}, "then": {"properties": {"exit_code": {"enum": [0, 1]}, "error_code": {"const": null}}}},
+        {"if": {"properties": {"status": {"const": "error"}}}, "then": {"properties": {"error_code": {"type": "string"}}}},
+        {"if": {"properties": {"status": {"const": "not_applicable"}}}, "then": {"properties": {"exit_code": {"const": null}, "error_code": {"const": null}}}}
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selected", "scanned", "skipped"],
+      "properties": {
+        "selected": {"$ref": "#/$defs/count"},
+        "scanned": {"$ref": "#/$defs/count"},
+        "skipped": {"$ref": "#/$defs/count"}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "threshold", "verdict"],
+      "properties": {
+        "mode": {"enum": ["blocking", "advisory"]},
+        "threshold": {"enum": ["note", "warning", "error"]},
+        "verdict": {"enum": ["pass", "fail", "error", "not_applicable"]}
+      }
+    },
+    "public_paths": {"type": "boolean"},
+    "reviewed_count": {"$ref": "#/$defs/count"},
+    "findings": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rule_id", "severity", "count", "fingerprint"],
+        "properties": {
+          "rule_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,255}$"},
+          "severity": {"enum": ["note", "warning", "error"]},
+          "count": {"type": "integer", "minimum": 1, "maximum": 10000000},
+          "fingerprint": {"$ref": "#/$defs/sha256"},
+          "path": {"type": "string", "minLength": 1, "maxLength": 1024},
+          "line": {"type": "integer", "minimum": 1, "maximum": 2147483647}
+        },
+        "dependentRequired": {"line": ["path"]}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"public_paths": {"const": false}}},
+      "then": {"properties": {"findings": {"items": {"not": {"anyOf": [{"required": ["path"]}, {"required": ["line"]}]}}}}}
+    },
+    {
+      "if": {"properties": {"invocation": {"properties": {"status": {"const": "error"}}}}},
+      "then": {"properties": {"policy": {"properties": {"verdict": {"const": "error"}}}}}
+    },
+    {
+      "if": {"properties": {"invocation": {"properties": {"status": {"const": "not_applicable"}}}}},
+      "then": {"properties": {"policy": {"properties": {"verdict": {"const": "not_applicable"}}}, "findings": {"maxItems": 0}, "reviewed_count": {"const": 0}, "coverage": {"properties": {"selected": {"const": 0}, "scanned": {"const": 0}, "skipped": {"const": 0}}}}}
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "count": {"type": "integer", "minimum": 0, "maximum": 10000000}
+  }
+}

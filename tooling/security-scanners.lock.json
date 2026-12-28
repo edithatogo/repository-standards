@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "platform": "linux-x86_64",
+  "observed_on": "2026-12-28",
+  "evidence": "Official release asset SHA-256 values were checked against downloaded bytes and extracted executable identities. This does not establish a source-built equivalence or signature-verification claim.",
+  "shared_privacy_installer": "privacy/install.sh",
+  "tools": {
+    "zizmor": {
+      "version": "1.33.1",
+      "repository": "zizmorcore/zizmor",
+      "revision": "0af0be985a4cae71ecfaa64ef574a94b35dc722a",
+      "license": "MIT",
+      "license_url": "https://github.com/zizmorcore/zizmor/blob/0af0be985a4cae71ecfaa64ef574a94b35dc722a/LICENSE",
+      "release_url": "https://github.com/zizmorcore/zizmor/releases/tag/v1.33.1",
+      "optional": false,
+      "asset": {
+        "url": "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43",
+        "size": 10289697,
+        "format": "tar.gz",
+        "member": "zizmor"
+      },
+      "executable": {
+        "sha256": "14970ef52920b926a53cd858ca98dced1c85c5b06415cc8a9298a641a41cb772",
+        "size": 39867440
+      }
+    },
+    "ast-grep": {
+      "version": "0.51.4",
+      "repository": "ast-grep/ast-grep",
+      "revision": "b4e26d34ab208745f5af446b287c6939d6c59b9c",
+      "license": "MIT",
+      "license_url": "https://github.com/ast-grep/ast-grep/blob/b4e26d34ab208745f5af446b287c6939d6c59b9c/LICENSE",
+      "release_url": "https://github.com/ast-grep/ast-grep/releases/tag/0.51.4",
+      "optional": false,
+      "asset": {
+        "url": "https://github.com/ast-grep/ast-grep/releases/download/0.51.4/app-x86_64-unknown-linux-gnu.zip",
+        "sha256": "d45e3e09868fe7feda84a8d3ea507529c651b5a251e4a39b628a4030180b02e1",
+        "size": 9141194,
+        "format": "zip",
+        "member": "ast-grep"
+      },
+      "executable": {
+        "sha256": "5ceda19837666c23f196d802402e17d13ce5b1bc9af3a9fb0d6e5cb8f96568b4",
+        "size": 58187544
+      }
+    },
+    "opengrep": {
+      "version": "1.33.1",
+      "repository": "opengrep/opengrep",
+      "revision": "092c80faa0817840228349f93eff12a50fb9cf6b",
+      "license": "LGPL-2.1",
+      "license_url": "https://github.com/opengrep/opengrep/blob/092c80faa0817840228349f93eff12a50fb9cf6b/LICENSE",
+      "release_url": "https://github.com/opengrep/opengrep/releases/tag/v1.33.1",
+      "optional": false,
+      "asset": {
+        "url": "https://github.com/opengrep/opengrep/releases/download/v1.33.1/opengrep_manylinux_x86",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "size": 46517648,
+        "format": "raw",
+        "member": null
+      },
+      "executable": {
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "size": 46517648
+      }
+    },
+    "pinact": {
+      "version": "5.0.2",
+      "repository": "suzuki-shunsuke/pinact",
+      "revision": "916099054848d14535ac3c20366361b6e98aa268",
+      "license": "MIT",
+      "license_url": "https://github.com/suzuki-shunsuke/pinact/blob/916099054848d14535ac3c20366361b6e98aa268/LICENSE",
+      "release_url": "https://github.com/suzuki-shunsuke/pinact/releases/tag/v5.0.2",
+      "optional": true,
+      "asset": {
+        "url": "https://github.com/suzuki-shunsuke/pinact/releases/download/v5.0.2/pinact_linux_amd64.tar.gz",
+        "sha256": "7f003d8f51e984c2264d2009d430e3e0e87ae404a0e2dc2a9a277b0f731bf5b7",
+        "size": 6032382,
+        "format": "tar.gz",
+        "member": "pinact"
+      },
+      "executable": {
+        "sha256": "b6b45df78d71e9aff5ceb63f9cda6251b913d10aecd53a484136cf70653cb97d",
+        "size": 17055904
+      }
+    }
+  }
+}

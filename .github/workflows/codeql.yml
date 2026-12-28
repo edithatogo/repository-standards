@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  merge_group:
+    types: [checks_requested]
   schedule:
     - cron: "41 3 * * 1"
   workflow_dispatch: {}
@@ -41,8 +43,8 @@ jobs:
         id: scope
         env:
           EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
           PUSH_BEFORE: ${{ github.event.before }}
           PUSH_AFTER: ${{ github.sha }}
         run: |
@@ -133,7 +135,7 @@ jobs:
                       "javascript_typescript": bool(detected["javascript_typescript"]),
                       "rust": bool(detected["rust"]),
                   }
-          elif event == "pull_request":
+          elif event in ("pull_request", "merge_group"):
               changed = diff_files(base_sha, head_sha) if (base_sha and head_sha) else None
               if changed is None:
                   print(

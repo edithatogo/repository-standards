@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "observation_timezone": "Australia/Brisbane",
+  "qualification_scope": "local producer source; not hosted or downstream receiving",
+  "local_source_commit": "02e5d77b15fe402a20371864702d2a45ecca1215",
+  "local_source_tree": "f00f705cda099ff951aa299f04e75e4dde2be6aa",
+  "integration_base_commit": "9f64b67a0dac99a7fe7976b23d3e0094b7183b05",
+  "producer_files_sha256": {
+    "scripts/security_tooling.py": "09397380e5c67a2e7b3b60a90f4d0bbe29fa6c48cf2e9993aaa8de22c3b77684",
+    "scripts/security_scanners.py": "f13dc8856c87a85a449ce85dbf2687f2c7c924590f1f82d778a9e7aae035e806",
+    "scripts/security_reports.py": "f73671e10d63b071055975922164670c8f35b3c9d0847d17432d4a840d41c648",
+    "scripts/security_opengrep.py": "3b2c828cc001d0688bce34b5a62db74c0f83b4924e1838313da840ada84b3fac",
+    "opengrep/scan_qodana.py": "32dbff05cae1d9ddd7393bcb5726e01035a363a5ca4eeded966c6c1b948ef944",
+    "profiles/security-scanners.json": "798a7619a6cf629c40eecb529a36b86c085ac7855e5c7f542dc960ee53313578",
+    "schemas/security-scan.schema.json": "4403040a835a57b2c12f4ba19b7981feaf73c122914e08ddb25a09558c7d6196",
+    "tooling/security-scanners.lock.json": "60f0b471fdff2a2f5d0f588395eca9920cea28b20f62bcc06e3e196d19be01a1",
+    ".github/actions/security-static/action.yml": "14f9e2bdb2d5af67c4bf3fd9b5af05655e1e73017172fde3d68e75d476c0ad53",
+    ".github/workflows/zizmor.yml": "79dc635c479e7651152c5abc9e2307a01416e86ec5891466e4fb471fb70b6707",
+    ".github/workflows/security-python.yml": "d1efac16f2005fbd863f87edeef792d920906374a3a7223270a0a68b90cab748",
+    ".github/workflows/codeql.yml": "fd6f0466a044e6b34ac267dda4a57988091b5afb8fbbbcf91b282418e22e1261",
+    ".github/workflows/searchright-workbench-privacy-qualification.yml": "14cb3a40f9077d7a7f4a7534196b9cbe5fec9dbf100763e4708febf06c8ec681"
+  },
+  "network_denial": {
+    "interfaces": [
+      "lo"
+    ],
+    "ipv4_routes": "",
+    "normalized_reports_identical": true,
+    "private_state_removed": true
+  },
+  "resource_observation": {
+    "tool_directory_bytes": 161628536,
+    "disk_sampling_interval_seconds": 0.05,
+    "disk_scope": "sampled private scan temporary directory; tool directory counted separately; excludes base runner and cold acquisition"
+  },
+  "native_scans": [
+    {
+      "profile": "workflow-security",
+      "attempt": 1,
+      "metrics": {
+        "elapsed_seconds": 0.834,
+        "peak_child_rss_kib": 80668,
+        "profile": "workflow-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "peak_sampled_temp_logical_bytes": 0,
+      "peak_sampled_temp_allocated_bytes": 0,
+      "reports_sha256": "6649564e7697ced0a628fa8646db6cb855e270c494abcaadd850bd36f8eeabfa",
+      "sarif_sha256": "0f804665db56bf4f7a2d37ce729df69b393af65d1dd3d578f3f93f228fdae84f",
+      "coverage": [
+        {
+          "scanned": 124,
+          "selected": 124,
+          "skipped": 0
+        },
+        {
+          "scanned": 124,
+          "selected": 124,
+          "skipped": 0
+        }
+      ],
+      "findings": [
+        18,
+        0
+      ]
+    },
+    {
+      "profile": "workflow-security",
+      "attempt": 2,
+      "metrics": {
+        "elapsed_seconds": 0.689,
+        "peak_child_rss_kib": 80228,
+        "profile": "workflow-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "peak_sampled_temp_logical_bytes": 0,
+      "peak_sampled_temp_allocated_bytes": 0,
+      "reports_sha256": "6649564e7697ced0a628fa8646db6cb855e270c494abcaadd850bd36f8eeabfa",
+      "sarif_sha256": "0f804665db56bf4f7a2d37ce729df69b393af65d1dd3d578f3f93f228fdae84f",
+      "coverage": [
+        {
+          "scanned": 124,
+          "selected": 124,
+          "skipped": 0
+        },
+        {
+          "scanned": 124,
+          "selected": 124,
+          "skipped": 0
+        }
+      ],
+      "findings": [
+        18,
+        0
+      ]
+    },
+    {
+      "profile": "python-security",
+      "attempt": 1,
+      "metrics": {
+        "elapsed_seconds": 13.503,
+        "peak_child_rss_kib": 280248,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "peak_sampled_temp_logical_bytes": 256724789,
+      "peak_sampled_temp_allocated_bytes": 257187840,
+      "reports_sha256": "77796218124fa794f7b59a9567688309a1d90c356e2ebbbd10e22fc258ee1de4",
+      "sarif_sha256": "28216fedb5523b677cc037c7b8e369b802c3225f0918ce6e825a14f9d273f3d0",
+      "coverage": [
+        {
+          "scanned": 648,
+          "selected": 648,
+          "skipped": 0
+        }
+      ],
+      "findings": [
+        161
+      ]
+    },
+    {
+      "profile": "python-security",
+      "attempt": 2,
+      "metrics": {
+        "elapsed_seconds": 13.113,
+        "peak_child_rss_kib": 290032,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "peak_sampled_temp_logical_bytes": 256724764,
+      "peak_sampled_temp_allocated_bytes": 257187840,
+      "reports_sha256": "77796218124fa794f7b59a9567688309a1d90c356e2ebbbd10e22fc258ee1de4",
+      "sarif_sha256": "28216fedb5523b677cc037c7b8e369b802c3225f0918ce6e825a14f9d273f3d0",
+      "coverage": [
+        {
+          "scanned": 648,
+          "selected": 648,
+          "skipped": 0
+        }
+      ],
+      "findings": [
+        161
+      ]
+    }
+  ],
+  "new_security_test_modules": [
+    {
+      "duration_s": 0.5933,
+      "errors": 0,
+      "failures": 0,
+      "module": "test_security_opengrep.py",
+      "returncode": 0,
+      "skipped": 0,
+      "status": "pass",
+      "tests_run": 15
+    },
+    {
+      "duration_s": 0.1039,
+      "errors": 0,
+      "failures": 0,
+      "module": "test_security_reports.py",
+      "returncode": 0,
+      "skipped": 0,
+      "status": "pass",
+      "tests_run": 15
+    },
+    {
+      "duration_s": 0.3495,
+      "errors": 0,
+      "failures": 0,
+      "module": "test_security_scanners.py",
+      "returncode": 0,
+      "skipped": 0,
+      "status": "pass",
+      "tests_run": 11
+    },
+    {
+      "duration_s": 0.0425,
+      "errors": 0,
+      "failures": 0,
+      "module": "test_security_static_workflows.py",
+      "returncode": 0,
+      "skipped": 0,
+      "status": "pass",
+      "tests_run": 3
+    },
+    {
+      "duration_s": 0.1839,
+      "errors": 0,
+      "failures": 0,
+      "module": "test_security_tooling.py",
+      "returncode": 0,
+      "skipped": 0,
+      "status": "pass",
+      "tests_run": 15
+    }
+  ],
+  "full_policy_gate": {
+    "status": "fail",
+    "summary": {
+      "cpu_sum_duration_s": 282.0858,
+      "crashes": 0,
+      "errors": 1,
+      "failures": 2,
+      "modules_failed": 1,
+      "modules_passed": 333,
+      "modules_total": 334,
+      "skipped": 123,
+      "tests_run": 4309,
+      "timeouts": 0,
+      "wall_duration_s": 70.9595
+    },
+    "total_duration_seconds": 71.1032,
+    "failed_modules": [
+      {
+        "duration_s": 0.0433,
+        "errors": 1,
+        "failures": 2,
+        "module": "test_offline_dlp_socket_contract.py",
+        "returncode": 1,
+        "skipped": 0,
+        "status": "fail",
+        "tests_run": 6
+      }
+    ],
+    "static_checks_passed": true
+  },
+  "preflight": {
+    "status": "pass",
+    "groups": {
+      "clean_stdlib_modules": 7,
+      "blob_integrity_checks": 17,
+      "workflow_hygiene_checks": 17,
+      "conductor_checks": 4,
+      "compile_diff_checks": 4
+    }
+  },
+  "independent_review": {
+    "status": "no remaining blocking source findings",
+    "mode": "read-only independent agents; author repairs reviewed",
+    "repaired": [
+      "report array interoperability",
+      "safe CLI argument errors",
+      "live output caps and child cleanup",
+      "download total deadline",
+      "source selection completeness",
+      "producer output boundary",
+      "shared native evaluation deadline",
+      "canonical uploader pin coherence"
+    ]
+  },
+  "receiving": {
+    "hosted_canary_verified": false,
+    "consumer_pins_updated": false,
+    "sarif_upload_enabled": false,
+    "codeql_workflow_state": "disabled_manually",
+    "codeql_workflow_id": 456482806,
+    "required_ruleset_id": 29688322,
+    "automatic_review_billing": "not_observed",
+    "concurrent_owner_pr": 730
+  }
+}

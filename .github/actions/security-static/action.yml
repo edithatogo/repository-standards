@@ -1,0 +1,73 @@
+name: Deterministic static security
+description: Acquire checksum-locked tools, scan local inputs, and retain sanitized reports.
+inputs:
+  profile:
+    description: workflow-security or python-security; no registry configuration is accepted.
+    required: true
+  public-paths:
+    description: Include coordinates only for independently classified public source.
+    default: 'false'
+outputs:
+  artifact-id:
+    description: Exact artifact containing normalized reports, SARIF and resource observations.
+    value: ${{ steps.artifact.outputs.artifact-id }}
+  exit-code:
+    description: Independent scan gate; the caller must enforce this after artifact retention.
+    value: ${{ steps.scan.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.15.1'
+    - name: Acquire verified tools (connected preparation)
+      id: prepare
+      shell: bash
+      env:
+        PRODUCER: ${{ github.action_path }}/../../..
+        PROFILE: ${{ inputs.profile }}
+      run: |
+        case "$PROFILE" in
+          workflow-security) selected_tools=(--tool zizmor --tool ast-grep) ;;
+          python-security) selected_tools=(--tool opengrep) ;;
+          *) echo '::error::Unsupported static profile'; exit 2 ;;
+        esac
+        tool_directory="$(mktemp -d "$RUNNER_TEMP/security-tools.XXXXXXXX")"
+        report_directory="$(mktemp -d "$RUNNER_TEMP/security-reports.XXXXXXXX")"
+        python -I "$PRODUCER/scripts/security_tooling.py" acquire \
+          "${selected_tools[@]}" --directory "$tool_directory"
+        printf 'tools=%s\nreports=%s\n' "$tool_directory" "$report_directory" >> "$GITHUB_OUTPUT"
+    - name: Evaluate verified local inputs
+      id: scan
+      shell: bash
+      env:
+        PRODUCER: ${{ github.action_path }}/../../..
+        PROFILE: ${{ inputs.profile }}
+        PUBLIC_PATHS: ${{ inputs.public-paths }}
+        TOOL_DIRECTORY: ${{ steps.prepare.outputs.tools }}
+        REPORT_DIRECTORY: ${{ steps.prepare.outputs.reports }}
+      run: |
+        coordinates=()
+        case "$PUBLIC_PATHS" in
+          true) coordinates=(--public-paths) ;;
+          false) ;;
+          *) echo '::error::Invalid coordinate policy'; exit 2 ;;
+        esac
+        set +e
+        python -I "$PRODUCER/scripts/security_scanners.py" --profile "$PROFILE" \
+          --root "$GITHUB_WORKSPACE" --tools "$TOOL_DIRECTORY" \
+          --output "$REPORT_DIRECTORY" "${coordinates[@]}"
+        scan_exit=$?
+        set -e
+        printf 'exit-code=%s\n' "$scan_exit" >> "$GITHUB_OUTPUT"
+    - name: Retain sanitized reports
+      id: artifact
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: security-${{ inputs.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          ${{ steps.prepare.outputs.reports }}/reports.json
+          ${{ steps.prepare.outputs.reports }}/results.sarif
+          ${{ steps.prepare.outputs.reports }}/metrics.json
+        if-no-files-found: error
+        retention-days: 7
