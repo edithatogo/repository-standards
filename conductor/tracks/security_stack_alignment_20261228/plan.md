@@ -25,10 +25,15 @@ ownership, acceptance and rollback boundaries permit it.
 
 ## SEC-00 — incorporate the accepted audit
 
-- [ ] Receive the source-bound gap analysis, ownership contract and three-phase
+- [x] Receive the source-bound gap analysis, ownership contract and three-phase
   plan after local Conductor checks, independent review, applicable hosted
   checks and protected receiving. Record the receiving commit before changing
   `received_on_main`; the full track remains in progress.
+
+Received with producer PR #734 at
+`367159d31d912fcb034ee1bd8387b00f7dee035a`; the source-bound hosted receipt
+records the passing required policy and CodeQL checks. Historical local socket
+failures below remain unchanged.
 
 Validate the seven planning files with the qualified Python 3.15.1 runtime and
 the installed locked Conductor submodule. Preserve the existing registry
@@ -70,8 +75,8 @@ two failures and one error. All three unsuccessful cases are in
 `test_offline_dlp_socket_contract`; a separate unbound AF_UNIX socket creation
 returned `PermissionError` / `EPERM` before any bind. Preserve those failures;
 do not weaken the tests. Planning text was finalized during that run, and
-the integration base then advanced through #723. The full gate remains
-unpassed and does not attest the final candidate or hosted reception. Rerun
+the integration base then advanced through #723. That local gate run did not
+pass and does not attest the final candidate or hosted reception. Rerun
 the complete gate on the final source in an environment supporting the
 required socket behavior; current-base focused/preflight results are separate.
 
@@ -126,9 +131,23 @@ workflow remains disabled. The [current record](phase1-receiving-20261228.md)
 binds these observations and separates local failures from hosted acceptance.
 Neither branch protections nor review settings were changed.
 
-Next receive the reviewed producer through normal checks, qualify one actual
-consumer at the received immutable revision, then apply starter changes through
-the template owner. Generated starter scans are component evidence only. Keep
+The producer is now received through PR #734 at
+`367159d31d912fcb034ee1bd8387b00f7dee035a`, with all 31 reviewed changed files
+byte-identical on main. Its hosted policy gate ran 4,331 tests: 4,206 passed,
+125 skipped and no failures or errors, including all six unchanged socket tests.
+The subsequent main scan covered 133 workflow and 658 Python files; the PR
+merge scan covered 133 and 654 respectively. These source inventories are
+recorded separately in the [hosted receipt](phase1-hosted-qualification-20261228.json).
+
+Actual consumer `edithatogo/.github` is received through PR #21 at
+`99483b2f0b115efd4159716118772520dcda62c5`, pinned to the received producer.
+All five hosted checks passed; verified reports covered 7/7 workflow and 1/1
+Python targets with aggregate-only output. Its received tree matches the
+reviewed candidate. Next receive the managed/starter delivery through required
+checks. The final seven
+generated starters passed all 28 network-denied component evaluations with
+complete coverage and repeatable JSON/SARIF. This is component evidence only;
+see the [starter receipt](phase1-starter-qualification-20261228.json). Keep
 optional SARIF publication off until alert ownership and category migration are
 qualified; sanitized artifacts and the local gate remain usable meanwhile.
 
@@ -149,12 +168,23 @@ evidence. F02 integrates policy changes with the relevant tool owner.
   review. Keep Gitleaks/Presidio as the secret/PII owners. Wire bounded ast-grep
   rules; reconcile the Harden-Runner ban and existing exception before rollout.
   Treat pinact as maintenance assistance under existing pin validation.
+
+  The deterministic baseline, root callers, ast-grep enforcement, optional
+  pinact and preserved privacy ownership are received in PR #734. SEC-11
+  remains open for the legacy `p/python` coverage comparison and finding
+  disposition needed before its replacement or the frozen supplement's
+  promotion. Advisory qualification does not disposition individual findings.
 - [ ] **SEC-12 — common reporting and pilot reception.** Extend existing
   evidence helpers with the smallest shared report/SARIF adapter needed.
   Distinguish findings from execution/coverage failures, redact secret/PII
   material, and evaluate policy independently of upload or scanner exit quirks.
   Qualify one consumer and then managed starter pins; retain old pins until
   receiving evidence supports replacement.
+
+  The report contract and root hosted artifacts are qualified. Consumer and
+  starter reception are recorded in the current receiving record. Optional
+  code-scanning publication is a separate adoption condition and is not needed
+  for the artifact/local reporting route.
 
 ### Concrete Phase 1 file plan
 

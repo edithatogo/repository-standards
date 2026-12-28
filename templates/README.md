@@ -42,6 +42,31 @@ This registers the extension; it does not run model inference. Node and docs
 projects also carry the locked npm CLI under `tooling/npm-cli`; their workflows
 install that tool locally before verification.
 
+## Deterministic static checks
+
+Each generated starter includes two separate callers:
+
+- `.github/workflows/zizmor.yml` scans tracked workflow and composite-action YAML
+  with zizmor and the existing ast-grep repository policy.
+- `.github/workflows/security-python.yml` scans supported tracked Python with the
+  frozen OpenGrep rule bundle. Every generated starter includes Python support
+  tooling; this does not establish Rust, JavaScript, TeX or Typst source coverage.
+
+The callers use the same immutable central `security-static` composite, with
+`contents: read`, Ubuntu 24.04 and separate ten-minute jobs. No new user secret,
+product dependency or cloud-model service is required. Connected acquisition
+verifies locked assets; evaluation uses local tools and rules. Missing tools,
+execution errors and incomplete coverage fail. New zizmor/OpenGrep findings
+remain advisory, while the ast-grep repository policy is blocking.
+
+Only sanitized JSON, SARIF and resource metrics are retained, for seven days.
+Source coordinates are disabled. These callers do not upload code-scanning
+alerts; setting `SECURITY_STATIC_SARIF` alone does not add a publisher. Preserve
+existing privacy and stronger language/security gates when adopting the callers
+into an existing project. Follow the [static profile contract](../docs/security-static-standard.md)
+for local CLI use, tool ownership, resource limits and qualified presentation.
+Published caller pins require a received producer and an observed consumer pilot.
+
 ## Evidence and scope
 
 [Catalogue](catalog.json) and [provenance](provenance) identify every donor and

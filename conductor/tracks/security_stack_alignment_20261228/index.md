@@ -10,14 +10,19 @@ capability tracks retain their implementation and consumer acceptance records.
 - [Phase 1 implementation and qualification](phase1-implementation.md)
 - [Source-bound local qualification receipt](phase1-local-qualification-20261228.json)
 - [Current integration and receiving record](phase1-receiving-20261228.md)
+- [Hosted producer and consumer qualification](phase1-hosted-qualification-20261228.json)
+- [Seven-starter component qualification](phase1-starter-qualification-20261228.json)
 - [Static profile operator contract](../../../docs/security-static-standard.md)
 
-The candidate now contains the Phase 1 producer and root CI integration.
-Hosted execution, protected reception and downstream adoption remain separate
-gates. Follow [the existing agentic workflow](../../../docs/agentic-development.md)
-for independently reviewed candidates and protected reception.
+The Phase 1 producer and root CI integration are received through PR #734 at
+`367159d31d912fcb034ee1bd8387b00f7dee035a`. The actual `.github` consumer is received
+through its PR #21 at `99483b2f0b115efd4159716118772520dcda62c5`. Managed/starter
+delivery is component-qualified and awaiting its receiving checks. Follow
+[the existing agentic workflow](../../../docs/agentic-development.md) for
+independently reviewed candidates and ordinary reception under existing checks.
 
-SEC-10's source/input contract is complete. Maintenance PR #730 is received and
-the active default CodeQL producer has been verified. Continue SEC-11 and SEC-12
-with actual hosted qualification and consumer reception, preserving privacy and
-legacy OpenGrep ownership. Reconcile current main before each integration step.
+SEC-10's source/input contract and SEC-00's planning reception are complete.
+Maintenance PR #730 is received and the active default CodeQL producer supplies
+the required checks. SEC-11 retains the legacy OpenGrep coverage/disposition
+gate. SEC-12's reporting and actual consumer qualification are complete; its
+managed/starter reception remains open. Reconcile current main before integration.

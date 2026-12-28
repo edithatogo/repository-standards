@@ -5,6 +5,12 @@ Audit date: **28 December 2026 (Australia/Brisbane)**. Source revision:
 All repository paths and versions below refer to that revision unless an
 effective pinned dependency or separately observed GitHub setting is identified.
 
+This table preserves the original audit boundary. Subsequent implementation and
+live-provider observations are recorded in the [receiving record](phase1-receiving-20261228.md).
+In particular, the disabled advanced CodeQL workflow coexists with an active
+default-setup producer that supplies the required checks; it does not establish
+absent CodeQL protection. Use the track metadata for current delivery readiness.
+
 This is a source/configuration audit, not a scanner execution receipt. It covers
 89 root workflows, including 25 reusable workflows, 10 composite actions,
 pre-commit configuration, scanner scripts, policy, managed files and seven

@@ -103,7 +103,15 @@
       "strategy": "materialise_repository_infrastructure_only",
       "profiles": [
         "repository-infrastructure"
-      ]
+      ],
+      "runtime": "workflow-security profile; verified local executables, sanitized artifacts, no code-scanning upload"
+    },
+    {
+      "path": ".github/workflows/security-python.yml",
+      "source": "edithatogo/repository-standards:managed-files/templates/security-python.yml",
+      "strategy": "thin_immutable_composite_action_call_preserve_local_controls",
+      "profiles": [],
+      "runtime": "opt-in python-security profile; supported tracked Python only; no replacement of existing SAST gates or automatic estate enrollment"
     },
     {
       "path": ".github/workflows/ci.yml",
