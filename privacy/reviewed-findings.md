@@ -439,3 +439,7 @@ historical assignments remain detectable and require these specific reviews.
 Real scanner controls must also retain blocking of an unreviewed neighboring
 assignment. Central protected reception and the consumer's explicitly updated
 producer/runtime pin and actual receiving scan remain separate gates.
+
+## Ginsim
+
+Nine exact gitleaks identities are documented in `ginsim-reviewed-findings.md`.
