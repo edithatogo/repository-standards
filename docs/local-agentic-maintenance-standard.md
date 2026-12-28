@@ -220,3 +220,4 @@ Note: Source validation of workflows, actions, configs, and scripts does not
 replace an actual hosted GitHub Actions run against live Hugging Face weights;
 verify `llama-server` MTP startup logs and cache hit sizing in the first canary
 run for each target architecture (`x64` / `arm64`).
+<!-- local-agent-write-canary -->
