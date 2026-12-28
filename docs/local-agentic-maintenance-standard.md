@@ -190,6 +190,10 @@ non-thinking system/instance prompt template.
   and excludes `os.environ` from Jinja2 prompt template variables.
 - Binds `max_steps`, `repo_name`, `cwd`, and `task` explicitly for Jinja2
   `StrictUndefined` rendering.
+- Sets `PYTHONDONTWRITEBYTECODE=1` for the maintenance job so Python checks
+  leave the candidate tree clean even when the caller has no Python ignore rules.
+  If a tool still generates a `.pyc` or `.pyo` change, the validator rejects
+  the entire patch. Rerun with a clean tree after fixing the check.
 - Validates the resulting working-tree diff in a temporary Git index before branch
   publication, rejecting empty diffs, path traversal, symlinks (`120000`),
   submodule gitlinks (`160000`), protected paths (`.github/workflows/**`,

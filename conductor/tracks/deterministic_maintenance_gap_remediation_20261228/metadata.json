@@ -1,0 +1,29 @@
+{
+  "track_id": "deterministic_maintenance_gap_remediation_20261228",
+  "type": "maintenance",
+  "status": "in_progress",
+  "priority": "P1",
+  "created_at": "2026-12-28",
+  "updated_at": "2026-12-28",
+  "description": "Remediate deterministic GitHub maintenance gaps across workflow hardening, pin coherence, quality/AST checks, license compliance, settings drift, and PR/issue lifecycle automation",
+  "baseline_commit": "28404ad",
+  "related_tracks": [
+    "frontier_02_enforcement_20261113",
+    "frontier_05_release_supplychain_20261113",
+    "community_bootstrap_20261115",
+    "template_maintenance_20261213",
+    "skill_dependency_updates_20261216",
+    "offline_ai_security_rollout_20261111"
+  ],
+  "plan_tasks_completed": 5,
+  "plan_tasks_total": 13,
+  "analysis_record": "gap-analysis-20261228.md",
+  "implementation_complete": false,
+  "estate_rollout_verified": false,
+  "open_external_gates": [
+    "external_renovate_config_pindigests",
+    "live_f02_security_settings_apply",
+    "offline_image_pin_convergence_rebuild",
+    "fleet_multi_gitter_consumer_rollout"
+  ]
+}

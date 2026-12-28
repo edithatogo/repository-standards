@@ -32,6 +32,19 @@ automatic issue closure and scientific and release decisions remain separate.
   opt-in caller, qualify the native validation command and preview before
   publishing. Verify the actual receiving commit separately.
 
+## Python checks in public candidate trees, 28 December 2026
+
+- [x] Reproduce the [Healthpoint preview](https://github.com/edithatogo/healthpoint-rs/actions/runs/52270201923)
+  on the original validator. The requested README edit matched exactly but
+  the release-source tests added two bytecode files. No branch was published.
+- [x] Prevent native checks from writing bytecode and reject residual compiled
+  Python files through the existing protected-path check. The replay rejected
+  both compiled files and emitted no patch. The README edit alone passed the
+  native precheck and postcheck, matched the expected bytes and reversed cleanly.
+- [ ] Verify the receiving revision and repeat the public dry run. Require
+  the expected file list and bytes as well as passing checks. Keep the
+  branch writer off for verification.
+
 ## Public PR controller reliability, 26 December 2026
 
 One integrator owns the [updater and merge sweep](../../../docs/automatic-pr-branch-updates.md),

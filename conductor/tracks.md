@@ -1,5 +1,13 @@
 # Tracks
 
+## Deterministic GitHub maintenance (28 December 2026)
+
+- [~] **Deterministic GitHub maintenance gap remediation** —
+  [Track](tracks/deterministic_maintenance_gap_remediation_20261228/index.md).
+  Remediate workflow hygiene, SHA/tag pin coherence, formatting/AST checks,
+  dead-code/unused-dependency audits, license compliance, settings drift, and
+  PR/issue lifecycle automation identified in the 28 December 2026 audit.
+
 ## Research data discovery (26 December 2026)
 
 - [x] **Dataset catalogue and Unity Catalog pilot** —

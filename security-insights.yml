@@ -1,7 +1,7 @@
 header:
   schema-version: 2.2.0
-  last-updated: '2026-08-01'
-  last-reviewed: '2026-08-01'
+  last-updated: '2026-12-28'
+  last-reviewed: '2026-12-28'
   url: https://github.com/edithatogo/repository-standards/blob/main/security-insights.yml
   comment: |
     This file describes the security posture of the repository standards
