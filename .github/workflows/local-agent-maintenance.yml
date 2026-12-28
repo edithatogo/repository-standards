@@ -198,8 +198,8 @@ jobs:
           REPO_META="$(gh api "repos/${REPO}" --jq '{archived: .archived, pushed_at: .pushed_at}')"
           ARCHIVED="$(printf '%s' "$REPO_META" | jq -r '.archived')"
           PUSHED_AT="$(printf '%s' "$REPO_META" | jq -r '.pushed_at // ""')"
-          OPEN_PR_JSON="$(gh api --paginate --slurp "repos/${REPO}/pulls?state=open&per_page=100" \
-            --jq '[.[][] | select(.head.ref | startswith("agent/maintenance-"))] | .[0] // empty')"
+          OPEN_PR_JSON="$(gh api --paginate "repos/${REPO}/pulls?state=open&per_page=100" \
+            | jq -sc '[.[][] | select(.head.ref | startswith("agent/maintenance-"))] | .[0] // empty')"
           HAS_OPEN="false"
           OPEN_PR_URL=""
           OPEN_PR_BRANCH=""

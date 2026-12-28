@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import local_agent_maintenance as lam
 import yaml
@@ -204,6 +205,33 @@ class SetupLocalLlmActionTests(unittest.TestCase):
 
 
 class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("jq") and shutil.which("bash"), "requires action runner tools")
+    def test_activity_reads_later_pages_and_propagates_cli_failure(self) -> None:
+        steps = _load_yaml(WORKFLOW_PATH)["jobs"]["route-model-tier"]["steps"]
+        run = next(s["run"] for s in steps if s.get("id") == "activity")
+        cli = """
+        gh() {
+          if [[ $2 == repos/fixture/example ]]; then
+            echo '{"archived":false}'
+            return
+          fi
+          [[ $2 == --paginate && $# == 3 ]] || return 2
+          echo '[{"head":{"ref":"feature"}}]'
+          [[ $FAIL == no ]] || return 1
+          echo '[{"head":{"ref":"agent/maintenance-docs-1"},"html_url":"https://example.invalid/1"}]'
+        }
+        """
+        with tempfile.TemporaryDirectory() as td:
+            output = Path(td, "output")
+            env = dict(os.environ, REPO="fixture/example", GITHUB_OUTPUT=str(output), FAIL="no")
+            subprocess.run(["bash", "-c", cli + run], check=True, env=env)
+            self.assertIn("has_open_maintenance_pr=true", output.read_text())
+            self.assertIn("open_maintenance_branch=agent/maintenance-docs-1", output.read_text())
+            output.unlink()
+            result = subprocess.run(["bash", "-c", cli + run], check=False, env=env | {"FAIL": "yes"})
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(output.exists())
+
     @unittest.skipUnless(shutil.which("jq") and shutil.which("bash"), "requires action runner tools")
     def test_candidate_only_on_new_ref_and_unchanged_public_default(self) -> None:
         writer = _load_yaml(WORKFLOW_PATH)["jobs"]["write-branch"]["steps"][-1]["run"]
@@ -472,6 +500,42 @@ class MiniSweAgentConfigTests(unittest.TestCase):
 
 
 class LocalAgentRouterAndGuardrailTests(unittest.TestCase):
+    def test_consumer_config_only_tightens_the_central_limits(self) -> None:
+        rules = lam._extract_guardrails({"guardrails": {
+            "protected_paths": ["data/**"],
+            "stripped_env_vars": ["LOCAL_ONLY"],
+            "blocked_command_patterns": ["custom-hold"],
+            "max_changed_files": 100,
+            "max_diff_lines": 50,
+        }})
+        self.assertTrue(set(lam.DEFAULT_PROTECTED_PATHS) <= set(rules["protected_paths"]))
+        self.assertIn("data/**", rules["protected_paths"])
+        self.assertTrue(set(lam.STRIPPED_ENV_VARS) <= set(rules["stripped_env_vars"]))
+        self.assertIn("LOCAL_ONLY", rules["stripped_env_vars"])
+        self.assertTrue(set(lam.DEFAULT_BLOCKED_COMMAND_PATTERNS) <= set(rules["blocked_command_patterns"]))
+        self.assertIn("custom-hold", rules["blocked_command_patterns"])
+        self.assertEqual(rules["max_changed_files"], lam.DEFAULT_MAX_CHANGED_FILES)
+        self.assertEqual(rules["max_diff_lines"], 50)
+
+    def test_partial_edit_is_not_a_submission(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            work = Path(td)
+            task = work / "task.txt"
+            task.write_text("Complete the README.")
+            args = ["run", "--config", str(CONFIG_PATH), "--model-alias", "fixture",
+                    "--max-steps", "1", "--repo-name", "fixture/example", "--cwd", td,
+                    "--task-file", str(task)]
+            for status, expected in (("LimitsExceeded", 1), ("unknown", 1), ("Submitted", 0)):
+                with self.subTest(status=status):
+                    def attempt(status=status, **kwargs):
+                        (kwargs["cwd"] / "README.md").write_text("Non-empty edit.\n")
+                        return {"status": status, "completed_cleanly": status == "Submitted"}
+
+                    with patch.object(lam, "run_agent", side_effect=attempt), patch("builtins.print"):
+                        code = lam.main(args)
+                    self.assertGreater((work / "README.md").stat().st_size, 0)
+                    self.assertEqual(code, expected)
+
     def test_routing_matrix_fast_and_accurate_tiers(self) -> None:
         pr = lam.route_model_tier(
             event_name="pull_request",

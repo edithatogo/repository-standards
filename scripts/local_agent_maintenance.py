@@ -752,14 +752,18 @@ def _load_yaml_config(config_path: Path) -> dict[str, Any]:
 def _extract_guardrails(config: Mapping[str, Any]) -> dict[str, Any]:
     raw = config.get("guardrails")
     section = raw if isinstance(raw, dict) else {}
+
+    def extend(key: str, baseline: tuple[str, ...]) -> tuple[str, ...]:
+        return tuple(dict.fromkeys((*baseline, *(section.get(key) or ()))))
+
     return {
-        "blocked_command_patterns": tuple(
-            section.get("blocked_command_patterns") or DEFAULT_BLOCKED_COMMAND_PATTERNS
+        "blocked_command_patterns": extend("blocked_command_patterns", DEFAULT_BLOCKED_COMMAND_PATTERNS),
+        "stripped_env_vars": extend("stripped_env_vars", STRIPPED_ENV_VARS),
+        "protected_paths": extend("protected_paths", DEFAULT_PROTECTED_PATHS),
+        "max_changed_files": min(
+            DEFAULT_MAX_CHANGED_FILES, int(section.get("max_changed_files", DEFAULT_MAX_CHANGED_FILES))
         ),
-        "stripped_env_vars": tuple(section.get("stripped_env_vars") or STRIPPED_ENV_VARS),
-        "protected_paths": tuple(section.get("protected_paths") or DEFAULT_PROTECTED_PATHS),
-        "max_changed_files": int(section.get("max_changed_files") or DEFAULT_MAX_CHANGED_FILES),
-        "max_diff_lines": int(section.get("max_diff_lines") or DEFAULT_MAX_DIFF_LINES),
+        "max_diff_lines": min(DEFAULT_MAX_DIFF_LINES, int(section.get("max_diff_lines", DEFAULT_MAX_DIFF_LINES))),
     }
 
 
@@ -1091,7 +1095,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             receipt_out=args.receipt_out,
         )
         print(json.dumps(receipt, indent=2, sort_keys=True))
-        return 0
+        return 0 if receipt["completed_cleanly"] is True else 1
 
     if args.command == "check-diff":
         if args.config is not None and args.config.is_file():

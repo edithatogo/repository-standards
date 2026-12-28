@@ -175,6 +175,8 @@ non-thinking system/instance prompt template.
   submodule gitlinks (`160000`), protected paths (`.github/workflows/**`,
   `.github/actions/**`, `SECURITY.md`, `CODEOWNERS`), `git diff --check`
   failures, and oversized edits (> 25 files or > 800 changed lines).
+- Consumer settings can add protected paths, exclusions and command restrictions
+  or reduce these limits. The central restrictions always apply.
 
 ## Security Model & Bot-Loop Protection
 
@@ -198,6 +200,8 @@ non-thinking system/instance prompt template.
 - The tooling checkout uses `job.workflow_sha`. The optional `standards_ref`
   must match it. For PR previews, the agent verifies the source commit
   against the second parent of the test merge and detaches to that source.
+- Only a `Submitted` agent result can progress to validation. An interrupted
+  or exhausted run stops before publication even if it left a nonempty edit.
 - **Failure-safe diagnostics:** `agent-maintenance` always uploads available
   diagnostic logs and receipts (`precheck.log`, `post-validate.log`,
   `llama-server.log`, `agent-receipt.json`, `diff-check.json`, `metadata.json`)

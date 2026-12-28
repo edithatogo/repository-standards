@@ -14,6 +14,9 @@ automatic issue closure and scientific and release decisions remain separate.
   Each completed three loopback requests with fixed fixture operations.
   Check, reverse and reapply each patch. Verify a restored 9B file and reject
   a substitute with the wrong digest. No generated shell command ran.
+- [x] Reproduce missing later-page candidates and incomplete agent submissions.
+  Keep a failed listing or unfinished run out of the writer. Retain the central
+  file, command and environment restrictions with consumer overrides.
 - [ ] Verify the exact hosted proposal and protected reception. For each
   opt-in caller, qualify the native validation command and preview before
   publishing. Verify the actual receiving commit separately.
