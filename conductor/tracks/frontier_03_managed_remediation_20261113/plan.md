@@ -32,6 +32,16 @@ automatic issue closure and scientific and release decisions remain separate.
   opt-in caller, qualify the native validation command and preview before
   publishing. Verify the actual receiving commit separately.
 
+On `0a57fd8` the first [preview](https://github.com/edithatogo/repository-standards/actions/runs/52365211650)
+returned no change. The [reviewed preview](https://github.com/edithatogo/repository-standards/actions/runs/52366749410)
+placed the warning under the publication heading. The
+[branch writer](https://github.com/edithatogo/repository-standards/actions/runs/52368173539)
+placed it above that heading despite passing the same checks. The
+[Git comparison](../../../docs/agentic-development.md#compare-a-published-branch-with-a-reviewed-preview)
+rejected the published tree and accepted the corrected tree
+`222af9423bb6b9b2bf912d58f0a654b663b21342` before this procedure and
+receipt were added. The writer opened no PR.
+
 ## Python checks in public candidate trees, 28 December 2026
 
 - [x] Reproduce the [Healthpoint preview](https://github.com/edithatogo/healthpoint-rs/actions/runs/52270201923)
@@ -41,9 +51,11 @@ automatic issue closure and scientific and release decisions remain separate.
   Python files through the existing protected-path check. The replay rejected
   both compiled files and emitted no patch. The README edit alone passed the
   native precheck and postcheck, matched the expected bytes and reversed cleanly.
-- [ ] Verify the receiving revision and repeat the public dry run. Require
-  the expected file list and bytes as well as passing checks. Keep the
-  branch writer off for verification.
+- [x] Verify [Healthpoint #141](https://github.com/edithatogo/healthpoint-rs/pull/141)
+  on the [receiving revision](https://github.com/edithatogo/healthpoint-rs/actions/runs/52273916906)
+  and [repeat the dry run](https://github.com/edithatogo/healthpoint-rs/actions/runs/52368020120)
+  on `8a7596e`. Each patch changed only the expected README bytes, passed
+  both checks and reversed cleanly. Neither run published a branch.
 
 ## Public PR controller reliability, 26 December 2026
 

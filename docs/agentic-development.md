@@ -65,6 +65,41 @@ remote SHA with the reviewed SHA before requesting reception. A changed head
 needs fresh checks. Neither the session nor a label commissions an unattended
 writer, a paid model or a release.
 
+### Compare a published branch with a reviewed preview
+
+Publishing runs the model again. A passing run can put identical text in a
+different section or change an extra file. When accepting a specific preview,
+compare the entire Git tree before opening the PR.
+
+Verify the owner, repository, run and artifact digest. Stop if the default
+branch has moved. In the target checkout set these variables from the reviewed
+preview and the fetched branch.
+
+- `PREVIEW_PATCH` is the absolute path to the preview artifact's `candidate.patch`.
+- `PREVIEW_BASE` is the `base_sha` from that preview's `metadata.json`.
+- `PUBLISHED_COMMIT` is the full SHA of the published commit.
+
+This Bash check leaves the working tree and the real index unchanged.
+
+```bash
+(
+  set -euo pipefail
+  scratch=$(mktemp -d)
+  trap 'rm -r -- "$scratch"' EXIT
+  export GIT_INDEX_FILE="$scratch/index"
+  git merge-base --is-ancestor "$PREVIEW_BASE" "$PUBLISHED_COMMIT"
+  git read-tree "$PREVIEW_BASE"
+  git apply --cached --binary --whitespace=error -- "$PREVIEW_PATCH"
+  expected=$(git write-tree)
+  actual=$(git rev-parse --verify "$PUBLISHED_COMMIT^{tree}")
+  test "$expected" = "$actual"
+)
+```
+
+If the check fails, stop before opening a PR. Inspect the difference and
+repair the assigned branch or review a fresh preview. Rerun the repository's
+checks on the final commit even when the trees match.
+
 ## Installed Conductor
 
 The official [Conductor release](https://github.com/gemini-cli-extensions/conductor/releases/tag/conductor-v0.4.1)
