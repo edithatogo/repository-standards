@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import secrets_scan as scanner
-from test_secrets_scan import GITLEAKS_BINARY, RepositoryCase
+from test_secrets_scan import EXPECTED_REVIEW_REGISTRY_BYTES, GITLEAKS_BINARY, RepositoryCase
 
 
 BASE = "a1a0c9ccb8b212b0749b152469af5f7362abd408"
@@ -39,7 +39,9 @@ class BioStudiesRegistryTests(unittest.TestCase):
             hashlib.sha256(previous.encode()).hexdigest(),
             "3d7c90ae19762b711487548de6e985e8f8049d703d633fb112ec055690c2938e",
         )
-        self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 256 * 1024)
+        self.assertLessEqual(
+            scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, EXPECTED_REVIEW_REGISTRY_BYTES
+        )
         reviews = scanner.load_reviewed_findings()
         self.assertTrue({r for r in reviews if r[0] in {ORIGINAL, TEMPORARY_MERGE}} == IDENTITIES)
         copies = scanner.load_reviewed_merge_copies(reviews)

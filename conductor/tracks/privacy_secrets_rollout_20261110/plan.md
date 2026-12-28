@@ -1,5 +1,44 @@
 # Plan and evidence
 
+## Receiving the revised line identities — 28 December 2026
+
+The proposal preserves the 278 upstream privacy records in order,
+including the two revised in #711. The prefix test covers those records.
+
+The native Workbench check on #718 expected a line lookup after every
+blob miss. Since 9c37fc1 the scanner only checks lines for paths with
+registered line reviews. None of the four pinned Workbench paths has one.
+Keep the receiving branch’s exact blob expectations and reject extra
+line lookups in both results. The pinned native tests pass locally.
+
+Verify the full public Dapane source line by digest and check its
+reviewed value separately. A fresh branch avoids replaying the partial
+fixture text from #718. Scanner rules and source pins stay unchanged.
+
+## Registry reconciliation after #709 and #710 — 27 December 2026
+
+The merged lists preserve all 370 history records and 278 privacy records
+on the receiving branch in their original order. The proposal appends its
+38 and one respectively, with no changes to the decisions. Tests verify
+the digests of both prefixes and both appended groups. The optional source
+replay uses the same groups.
+
+The 279,201-byte history file exceeded this proposal's initial 272 KiB
+limit by 673 bytes. The reader now caps that file at 288 KiB. Six fixture
+suites share one independent expected limit. The 11 focused checks passed,
+including acceptance at the boundary and rejection one byte above it.
+This reconciliation grants no new exceptions or consumer adoption.
+
+## Additional public schedules — 26 December 2026
+
+The [Atlas and Dapane replay](../../../privacy/public-replay-20261226.md#additional-scheduled-failures)
+records 38 exact history reviews and a single CSV field. Before the patch,
+two new identity tests failed and the previous registry size rejected
+the candidate. The changed records now pass the exact-identity tests
+and the pinned nine-source replay. Keep the public receiving checks,
+independent review and the 35 binary gaps distinct. This work changes no
+consumer pin, schedule, permissions, severity or sensitivity profile.
+
 ## Innovate alert 44 review candidate — 17 November 2026
 
 Chat `01a1e448-3a28-7653-a681-cd3fdb41f498` owns the isolated clone

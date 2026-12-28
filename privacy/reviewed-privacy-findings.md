@@ -235,3 +235,9 @@ Nine exact spans in four public repositories are documented in the
 [public replay](public-replay-20261226.md). The preceding 264 records
 and 256 KiB limit are preserved. The sensitive profile and staged scans
 continue to reject reviews.
+
+## Atlas inventory, 26 December 2026
+
+The [inventory field review](public-replay-20261226.md#additional-scheduled-failures)
+adds a single exact byte count after the original 273 records. It applies
+only to the repository profile. The 256 KiB limit is unchanged.

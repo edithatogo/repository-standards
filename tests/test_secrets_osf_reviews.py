@@ -14,7 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import secrets_scan as scanner
-from test_secrets_scan import GITLEAKS_BINARY, RepositoryCase
+from test_secrets_scan import EXPECTED_REVIEW_REGISTRY_BYTES, GITLEAKS_BINARY, RepositoryCase
 
 SOURCE_HEAD = "47db49e1d7b655a5521b3fe17cce49ccb0b2b5ab"
 SOURCE_REPOSITORY = "edithatogo/osf-cli-go"
@@ -188,7 +188,7 @@ class OsfReviewRegistryTests(unittest.TestCase):
         )
 
     def test_registry_hard_cap_accepts_exact_limit_and_rejects_one_more(self) -> None:
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 256 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, EXPECTED_REVIEW_REGISTRY_BYTES)
         with tempfile.TemporaryDirectory(prefix="osf-review-boundary-") as directory:
             path = Path(directory) / "reviews.json"
             body = b'{"schema_version":1,"findings":[]}'
