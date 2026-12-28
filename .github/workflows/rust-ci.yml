@@ -1,11 +1,16 @@
 name: Rust CI
 on:
   workflow_call:
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

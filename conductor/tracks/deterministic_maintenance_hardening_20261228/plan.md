@@ -6,16 +6,16 @@ milestone, and explicit phase checkpoints.
 
 ## Phase 1: Quick Wins (Hosted Workflow & Pre-Commit Hardening)
 
-- [ ] Task: Write failing policy tests for Phase 1 invariants
-  - [ ] Assert all hook revisions in `.pre-commit-config.yaml` are 40-char SHAs.
-  - [ ] Assert all `.github/workflows/*.yml` declare top-level `concurrency:` with safe `cancel-in-progress` rules.
-  - [ ] Assert `maintenance-hosted.yml`, `coverage-evidence.yml`, and `rust-ci.yml` do not grant top-level write permissions.
-  - [ ] Assert `.github/labeler.yml` matches the repository directory layout.
-- [ ] Task: Pin `.pre-commit-config.yaml` hook revisions to 40-char immutable SHAs (`gitleaks`, `shellcheck`, `pre-commit-hooks`).
-- [ ] Task: Add top-level `concurrency:` blocks to the 21 workflows missing them (`cancel-in-progress: true` only for non-mutating check/PR workflows).
-- [ ] Task: Scope top-level write permissions in `maintenance-hosted.yml`, `coverage-evidence.yml`, and `rust-ci.yml` down to job-level scopes.
-- [ ] Task: Add `.github/labeler.yml` and a SHA-pinned `actions/labeler` workflow.
-- [ ] Task: Phase Verification & Checkpoint (Refer to `workflow.md`)
+- [x] Task: Write failing policy tests for Phase 1 invariants
+  - [x] Assert all hook revisions in `.pre-commit-config.yaml` are 40-char SHAs.
+  - [x] Assert all `.github/workflows/*.yml` declare top-level `concurrency:` with safe `cancel-in-progress` rules.
+  - [x] Assert `maintenance-hosted.yml`, `coverage-evidence.yml`, and `rust-ci.yml` do not grant top-level write permissions.
+  - [x] Assert `.github/labeler.yml` matches the repository directory layout.
+- [x] Task: Pin `.pre-commit-config.yaml` hook revisions to 40-char immutable SHAs (`gitleaks`, `shellcheck`, `pre-commit-hooks`).
+- [x] Task: Add top-level `concurrency:` blocks to the 21 workflows missing them (`cancel-in-progress: true` only for non-mutating check/PR workflows).
+- [x] Task: Scope top-level write permissions in `maintenance-hosted.yml`, `coverage-evidence.yml`, and `rust-ci.yml` down to job-level scopes.
+- [x] Task: Add `.github/labeler.yml` and a SHA-pinned `actions/labeler` workflow.
+- [x] Task: Phase Verification & Checkpoint (Refer to `workflow.md`)
 
 ## Phase 2: Core Hygiene & Supply-Chain Hardening
 

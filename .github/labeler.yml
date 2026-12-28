@@ -1,0 +1,40 @@
+# Deterministic path-based PR labeling (actions/labeler v6).
+ci-workflows:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+          - '.github/actions/**'
+          - '.github/actionlint.yaml'
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/**'
+          - '*.md'
+conductor:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'conductor/**'
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'renovate.json'
+          - 'renovate/**'
+          - 'tooling/**'
+          - '**/requirements*.txt'
+          - '**/package-lock.json'
+          - '**/Cargo.lock'
+security:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'opengrep/**'
+          - 'privacy/**'
+          - 'security/**'
+          - '.pre-commit-config.yaml'
+scripts:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'scripts/**'
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'tests/**'
