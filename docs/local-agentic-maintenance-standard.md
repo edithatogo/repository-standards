@@ -4,6 +4,13 @@ This opt-in workflow runs on standard GitHub-hosted Linux CPU runners in
 public repositories. It previews a patch by default. An owner can publish a
 new candidate branch without sending review requests or opening a pull request.
 
+The central workflow is scheduled at 00:43 and 12:43 UTC daily. Automatic
+execution remains opt-in; passing prechecks without semantic work skip inference.
+The consumer template retains its existing cadence until separately qualified.
+See the [F03 local semantic maintenance work package](../conductor/tracks/frontier_03_managed_remediation_20261113/local-semantic-maintenance-20261228.md)
+for planned decision-model triage and additional services; these are not yet
+operational capabilities.
+
 ## Publish a public candidate
 
 1. Select **Local agent maintenance** in Actions on the default branch.

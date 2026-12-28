@@ -360,6 +360,7 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         for trigger in ("workflow_call", "schedule", "pull_request", "issue_comment", "workflow_dispatch"):
             self.assertIn(trigger, on_block)
 
+        self.assertEqual(on_block["schedule"], [{"cron": "43 0,12 * * *"}])
         self.assertEqual(workflow["permissions"], {})
         template = _load_yaml(TEMPLATE_PATH)
         self.assertNotEqual(
