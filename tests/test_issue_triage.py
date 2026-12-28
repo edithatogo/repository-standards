@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 import unittest
 
@@ -35,6 +36,13 @@ def response(prepared, *, category='standard_update', complete=0.96, abuse=0.01,
 
 
 class IssueTriageTests(unittest.TestCase):
+    def test_shared_policy_refactor_preserves_legacy_request_and_policy_bytes(self):
+        prepared = prepare(SNAPSHOT)
+        self.assertEqual(hashlib.sha256(prepared['request']).hexdigest(),
+                         'b961686e999aac2fd26cb6229bfcde20900457cc6de0c05ca6db0288f1b619e6')
+        self.assertEqual(prepared['policy_sha256'],
+                         '1227bbb87be0aca5ddcd5f38db92dc2bb4e231851a6e3831a709de4be42832ee')
+
     def test_native_resolution_and_hard_holds_prepare_zero_requests(self):
         for key, value in (('native_disposition', 'resolved'), ('native_disposition', 'hold'),
                            ('fresh', False), ('inventory_complete', False),
