@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 import estate_evidence as evidence
 from merge_conflict_controller import ControllerError, require_repo, require_sha
-from merge_conflict_enroll import require_workflow_names
+from merge_conflict_enroll import render, require_workflow_names
 
 
 CALLER = '.github/workflows/merge-conflict-reconcile.yml'
@@ -45,15 +45,31 @@ def _inventory(api, root):
     return {row['id']: {k: row[k] for k in ('path', 'name', 'state')} for row in result.items}
 
 
-def _subscription(document):
+def _subscription(document, branch):
     on = document.get('on')
-    if not isinstance(on, dict) or set(on) != {'push', 'workflow_run', 'workflow_dispatch', 'schedule'}:
+    events = {'push', 'workflow_run', 'workflow_dispatch', 'schedule'}
+    if not isinstance(on, dict) or set(on) not in (events, events | {'pull_request_target'}):
         raise ControllerError('unsupported_observer_events')
     wake = on['workflow_run']
     if (not isinstance(wake, dict) or set(wake) != {'types', 'workflows'}
             or wake['types'] != ['completed']):
         raise ControllerError('unsupported_observer_subscription')
-    return wake['workflows']
+    names = wake['workflows']
+    require_workflow_names(names)
+    if 'pull_request_target' in on:
+        # Recognize only the complete generated contract, including both pins,
+        # the event guard and the absence of additional jobs or secrets.
+        try:
+            revision = document['jobs']['reconcile']['with']['standards_revision']
+        except (KeyError, TypeError):
+            raise ControllerError('unsupported_owner_observer') from None
+        for uv in (False, True):
+            expected = render(revision, branch, names, uv_runtime=uv, owner_only_pr_target=True)
+            if document == evidence.workflow_document(expected.encode()):
+                break
+        else:
+            raise ControllerError('unsupported_owner_observer')
+    return names
 
 
 def _trigger(document, branch):
@@ -106,8 +122,8 @@ def inspect(api, repository, repository_id, head, names=None):
         if len(callers) != 1 or callers[0]['state'] != 'active':
             raise ControllerError('active_caller_unverified')
         caller, result['caller_blob'] = read(callers[0])
-        names = _subscription(caller)
-        require_workflow_names(names)
+        names = _subscription(caller, branch)
+        result['direct_pr_target'] = 'owner_only' if 'pull_request_target' in caller['on'] else 'absent'
     rows = []
     for name in names:
         matches = [w for w in workflows.values() if w['name'] == name]

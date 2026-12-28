@@ -12,6 +12,18 @@ from merge_conflict_controller import ControllerError, require_sha
 OBSERVER_NAMES = frozenset({'Merge conflict reconciliation', 'Estate merge conflict reconciliation',
                             'Reusable merge conflict reconciliation'})
 
+OWNER_TARGET = """  pull_request_target:  # Owner and same repository only. No PR code or secrets.
+    types: [opened, reopened, synchronize]"""
+OWNER_GUARD = """(github.event_name != 'pull_request_target' ||
+       (github.actor == github.repository_owner &&
+        github.triggering_actor == github.repository_owner &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.event.pull_request.head.repo.id == github.event.repository.id))"""
+RUN_GUARD = """github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.name != 'Merge conflict reconciliation' &&
+       github.event.workflow_run.name != 'Estate merge conflict reconciliation' &&
+       github.event.workflow_run.name != 'Reusable merge conflict reconciliation')"""
+
 
 def require_workflow_names(workflow_names):
     if (type(workflow_names) not in (list, tuple) or not 1 <= len(workflow_names) <= 8
@@ -23,20 +35,28 @@ def require_workflow_names(workflow_names):
         raise ControllerError('invalid_upstream_workflows')
 
 
-def render(revision, default_branch, workflow_names, *, uv_runtime=False):
+def render(revision, default_branch, workflow_names, *, uv_runtime=False, owner_only_pr_target=False):
     require_sha(revision)
     if type(uv_runtime) is not bool:
         raise ControllerError('invalid_uv_runtime')
+    if type(owner_only_pr_target) is not bool:
+        raise ControllerError('invalid_owner_only_pr_target')
     if (type(default_branch) is not str or not re.fullmatch(r'[A-Za-z0-9_./-]{1,200}', default_branch)
             or any(part in ('', '.', '..') for part in default_branch.split('/'))):
         raise ControllerError('invalid_default_branch')
     require_workflow_names(workflow_names)
+    target = '  # Direct PR events do not execute here; completed CI wakes the trusted observer.'
+    guard = RUN_GUARD
+    if owner_only_pr_target:
+        target = OWNER_TARGET
+        nested_run = RUN_GUARD.replace('\n', '\n ')
+        guard = f'{OWNER_GUARD} &&\n      ({nested_run})'
     # The source pin is repeated deliberately: the reusable workflow and the
     # checked-out central implementation must be the same reviewed revision.
     return Template('''name: Merge conflict reconciliation
 
 on:
-  # Direct PR events do not execute here; completed CI wakes the trusted observer.
+$TARGET
   push:
     branches: [$DEFAULT_BRANCH]
   workflow_run:  # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
@@ -48,7 +68,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: read$PR_NOTE
 
 concurrency:
   group: merge-conflict-reconciliation
@@ -58,14 +78,12 @@ jobs:
   reconcile:
     cache-mode: none
     if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.name != 'Merge conflict reconciliation' &&
-       github.event.workflow_run.name != 'Estate merge conflict reconciliation' &&
-       github.event.workflow_run.name != 'Reusable merge conflict reconciliation')
+      $GUARD
     uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile$RUNTIME.yml@$REVISION
     with:
       standards_revision: $REVISION
-''').substitute(DEFAULT_BRANCH=json.dumps(default_branch), REVISION=revision,
+''').substitute(DEFAULT_BRANCH=json.dumps(default_branch), REVISION=revision, TARGET=target, GUARD=guard,
+               PR_NOTE='  # Reads current PR mergeability without changing the PR.' if owner_only_pr_target else '',
                RUNTIME='-uv' if uv_runtime else '', UPSTREAM_WORKFLOWS=json.dumps(list(workflow_names)))
 
 
@@ -77,9 +95,12 @@ def main(argv=None):
                         help='Exact consumer CI workflow name; repeat for up to eight upstream workflows')
     parser.add_argument('--uv-runtime', action='store_true',
                         help='Use the reviewed uv variant for consumers whose action policy requires it')
+    parser.add_argument('--owner-only-pr-target', action='store_true',
+                        help='Add direct events only with a verified owner-only policy on this caller')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
-    output = render(args.revision, args.default_branch, args.workflow_name, uv_runtime=args.uv_runtime)
+    output = render(args.revision, args.default_branch, args.workflow_name, uv_runtime=args.uv_runtime,
+                    owner_only_pr_target=args.owner_only_pr_target)
     with args.output.open('x', encoding='utf-8') as stream:
         stream.write(output)
     return 0

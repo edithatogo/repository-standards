@@ -868,6 +868,15 @@ in the list and no exclusion or path filter. All 40 proposed subscriptions
 assessed in the initial pass had an active PR route. The proposals include
 local edits. They do not establish deployment or a successful hosted run.
 
+### 28 December 2026 — direct conflict detection for owner PRs
+
+Keep the observer renderer and its installed-source check together. An
+explicit opt-in preserves direct owner events alongside named completions.
+Keep the default caller unchanged. Verify that altered actors, forks,
+broader events and changed source or permissions fail the contract.
+Report the direct declaration independently of general CI coverage.
+Check native policy and receiving runs separately for each consumer.
+
 ### Public updater inventory recovery
 
 - [~] [Run 51966365341](https://github.com/edithatogo/repository-standards/actions/runs/51966365341)
