@@ -259,7 +259,7 @@ class CodeQLWorkflowTests(unittest.TestCase):
         on_block = _get_on_block(workflow)
         self.assertEqual(
             set(on_block.keys()),
-            {"push", "pull_request", "schedule", "workflow_dispatch"},
+            {"push", "pull_request", "merge_group", "schedule", "workflow_dispatch"},
         )
 
         push_cfg = on_block["push"]
@@ -271,6 +271,8 @@ class CodeQLWorkflowTests(unittest.TestCase):
         self.assertEqual(pr_cfg, {"branches": ["main"]})
         self.assertNotIn("paths", pr_cfg)
         self.assertNotIn("paths-ignore", pr_cfg)
+
+        self.assertEqual(on_block["merge_group"], {"types": ["checks_requested"]})
 
         schedule = on_block["schedule"]
         self.assertIsInstance(schedule, list)
@@ -314,8 +316,8 @@ class CodeQLWorkflowTests(unittest.TestCase):
             scope_step.get("env"),
             {
                 "EVENT_NAME": "${{ github.event_name }}",
-                "BASE_SHA": "${{ github.event.pull_request.base.sha }}",
-                "HEAD_SHA": "${{ github.event.pull_request.head.sha }}",
+                "BASE_SHA": "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}",
+                "HEAD_SHA": "${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}",
                 "PUSH_BEFORE": "${{ github.event.before }}",
                 "PUSH_AFTER": "${{ github.sha }}",
             },
@@ -538,7 +540,7 @@ class CodeQLWorkflowTests(unittest.TestCase):
                 git("commit", "-m", label)
                 return git("rev-parse", "HEAD")
 
-            pr_cases = [
+            change_cases = [
                 (
                     "docs-only",
                     ["README.md", "docs/guide.md"],
@@ -641,19 +643,39 @@ class CodeQLWorkflowTests(unittest.TestCase):
                 ),
             ]
 
-            for label, files, expected in pr_cases:
-                with self.subTest(case=label):
-                    head_sha = commit_files(files, label, from_rev=base_sha)
-                    self.assertEqual(
-                        run_scope("pull_request", base=base_sha, head=head_sha),
-                        expected,
-                    )
+            for label, files, expected in change_cases:
+                head_sha = commit_files(files, label, from_rev=base_sha)
+                for event in ("pull_request", "merge_group"):
+                    with self.subTest(case=label, event=event):
+                        self.assertEqual(
+                            run_scope(event, base=base_sha, head=head_sha),
+                            expected,
+                        )
 
-            with self.subTest(case="pull-request-fail-closed"):
+            for event in ("pull_request", "merge_group"):
+                for base, head in (("0" * 40, "1" * 40), ("", base_sha), (base_sha, "")):
+                    with self.subTest(case="unavailable-range-fail-closed", event=event, base=base, head=head):
+                        self.assertEqual(
+                            run_scope(event, base=base, head=head),
+                            {
+                                "actions": "true",
+                                "python": "true",
+                                "javascript_typescript": "false",
+                                "rust": "false",
+                            },
+                        )
+
+            with self.subTest(case="merge-group-includes-earlier-queued-change"):
+                queued_python = commit_files(
+                    ["tools/queued.py"], "queue-python", from_rev=base_sha
+                )
+                group_head = commit_files(
+                    ["docs/queued.md"], "queue-docs", from_rev=queued_python
+                )
                 self.assertEqual(
-                    run_scope("pull_request", base="0" * 40, head="1" * 40),
+                    run_scope("merge_group", base=base_sha, head=group_head),
                     {
-                        "actions": "true",
+                        "actions": "false",
                         "python": "true",
                         "javascript_typescript": "false",
                         "rust": "false",

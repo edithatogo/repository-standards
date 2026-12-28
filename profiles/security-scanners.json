@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "execution": "verified_local_inputs_only",
+  "tool_lock": "tooling/security-scanners.lock.json",
+  "limits": {"jobs": 4, "timeout_seconds": 300, "target_count": 10000, "source_bytes": 268435456},
+  "qualification_targets": {"warm_seconds": 300, "peak_rss_mib": 4096, "additional_disk_mib": 2048},
+  "ownership": {
+    "workflow_security": "zizmor",
+    "workflow_syntax": "actionlint",
+    "repository_workflow_policy": "ast-grep",
+    "python_security": "opengrep",
+    "python_style_gate": "ruff",
+    "secrets": "gitleaks",
+    "supported_text_pii": "presidio",
+    "action_pin_gate": "existing_workflow_pin_coherence",
+    "action_pin_maintenance": "pinact"
+  },
+  "profiles": {
+    "workflow-security": {
+      "inventory": "workflows",
+      "tools": ["zizmor", "ast-grep"],
+      "finding_policy": {"zizmor": "advisory", "ast-grep": "blocking"},
+      "rules": {
+        "ast-grep": {"path": "ast-grep/rules/gha-ban-step-security.yml", "sha256": "cc973b6d526f18eae02acc4002e0f9067a082410060be0917cf0068f3a4f4b22", "rule_id": "gha-step-security-banned"}
+      },
+      "coverage": "tracked workflows, composite action manifests and ready-to-use starter workflow templates; embedded offline zizmor audits; existing inline ignores retained"
+    },
+    "python-security": {
+      "inventory": "python",
+      "tools": ["opengrep"],
+      "finding_policy": {"opengrep": "advisory"},
+      "rules": {
+        "opengrep": {"path": "opengrep/qodana/manifest.json", "sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b", "license": "MIT", "count": 68}
+      },
+      "coverage": "tracked worktree Python and Python stubs, including Python action helpers; workflow/composite YAML and unqualified languages excluded; no historical registry parity claim"
+    },
+    "python-style-preview": {
+      "inventory": "python",
+      "tools": ["ast-grep"],
+      "finding_policy": {"ast-grep": "advisory"},
+      "rules": {
+        "ast-grep": {"path": "ast-grep/rules/python-modern-typing.yml", "sha256": "344063025b8b1e2224ceb459b8e79f9e01cbf8b366b5000cfd717f43c44fcae5", "rule_id": "python-legacy-typing-list"}
+      },
+      "coverage": "opt-in local migration preview for Python 3.14+; Ruff remains the style alert owner; no rewrite or automatic SARIF upload"
+    }
+  },
+  "retained_controls": {
+    "legacy_opengrep": "reusable-opengrep-sast.yml retains its existing registry gate and reviewed dispositions; this new offline advisory profile is separate",
+    "privacy": "privacy/install.sh and privacy_guard.py retain scanner ownership and temporary raw-report deletion; only trusted aggregate summaries enter common reports",
+    "codeql": "eligible optional deep analysis; current required check names and repository settings are unchanged",
+    "pinact": "optional offline maintenance check only; existing pin-coherence validator and Renovate retain ownership"
+  }
+}

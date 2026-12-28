@@ -155,14 +155,17 @@ class CITriggerHygieneTests(unittest.TestCase):
         self.assertNotIn("paths-ignore", push_cfg)
         self.assertIn("workflow_dispatch", on_block)
 
-    def test_zizmor_has_pr_paths_merge_group_unfiltered_push_main_and_current_harden_runner(self):
+    def test_zizmor_covers_static_inputs_and_merge_group_without_retired_runner(self):
         path = WORKFLOWS_DIR / "zizmor.yml"
         workflow = _load_workflow(path)
         on_block = _on_block(workflow)
 
         pr_cfg = on_block.get("pull_request")
         self.assertIsInstance(pr_cfg, dict, "zizmor.yml pull_request must define paths")
-        self.assertEqual(pr_cfg.get("paths"), [".github/**"])
+        for required in (".github/**", "templates/**/.github/workflows/**", "managed-files/templates/**",
+                         "scripts/security_*.py", "profiles/security-scanners.json",
+                         "tooling/security-scanners.lock.json", "ast-grep/**"):
+            self.assertIn(required, pr_cfg.get("paths", []))
 
         self.assertIn("merge_group", on_block, "zizmor.yml must include merge_group trigger")
         push_cfg = on_block.get("push")
