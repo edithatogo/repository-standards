@@ -128,8 +128,41 @@
       ],
       "upstream_commit": "c8ca38b069c7388303863fdc2d80080303dca2f9",
       "runtime": "isolated scanner tooling; no product dependency change"
+    },
+    {
+      "path": ".github/workflows/local-agent-maintenance.yml",
+      "source": "edithatogo/repository-standards:managed-files/templates/local-agent-maintenance.yml",
+      "strategy": "opt_in_reusable_local_agent_maintenance",
+      "profiles": [],
+      "runtime": "local-only llama.cpp MTP + mini-swe-agent on free CPU runners; zero cloud LLM APIs"
     }
   ],
+  "local_agentic_maintenance": {
+    "standard": "docs/local-agentic-maintenance-standard.md",
+    "action": ".github/actions/setup-local-llm/action.yml",
+    "workflow": ".github/workflows/local-agent-maintenance.yml",
+    "config": "config/mini_swe_agent.yaml",
+    "router": "scripts/local_agent_maintenance.py",
+    "template": "managed-files/templates/local-agent-maintenance.yml",
+    "llama_cpp_release": "b11960",
+    "default_tier": "accurate",
+    "tiers": {
+      "accurate": {
+        "model_repo": "unsloth/Qwen3.5-9B-MTP-GGUF",
+        "model_file": "Qwen3.5-9B-MTP-Q4_K_M.gguf",
+        "model_alias": "qwen3.5-9b-mtp",
+        "max_steps": 6
+      },
+      "fast": {
+        "model_repo": "unsloth/Qwen3.5-4B-MTP-GGUF",
+        "model_file": "Qwen3.5-4B-MTP-Q4_K_M.gguf",
+        "model_alias": "qwen3.5-4b-mtp",
+        "max_steps": 12
+      }
+    },
+    "max_cache_bytes": 8000000000,
+    "enrollment": "opt_in"
+  },
   "community_bootstrap": {
     "policy": "profiles/community-bootstrap.json",
     "schema": "schemas/community-bootstrap-policy.schema.json",

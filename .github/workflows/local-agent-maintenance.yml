@@ -1,0 +1,559 @@
+name: Local agent maintenance
+
+on:
+  workflow_call:
+    inputs:
+      standards_ref:
+        description: Full 40-character commit SHA of edithatogo/repository-standards matching this workflow pin
+        required: false
+        type: string
+        default: ''
+      task_type:
+        description: Task class (auto, docs, triage, changelog, lint, fix, ci-repair, merge-conflict, maintenance)
+        required: false
+        type: string
+        default: 'auto'
+      task_prompt:
+        description: Optional semantic task instructions passed when deterministic checks require synthesis
+        required: false
+        type: string
+        default: ''
+      precheck_command:
+        description: Optional trusted Bash command run before LLM startup (skips agent when exit 0 and no task_prompt)
+        required: false
+        type: string
+        default: ''
+      validate_command:
+        description: Optional trusted Bash command re-run after agent edits (defaults to precheck_command or auto-detected checks)
+        required: false
+        type: string
+        default: ''
+      inactivity_days:
+        description: Skip scheduled runs when repository has not been pushed within this many days
+        required: false
+        type: number
+        default: 90
+      runner_os:
+        description: Free public GitHub Actions CPU runner label (ubuntu-latest, ubuntu-24.04, ubuntu-24.04-arm)
+        required: false
+        type: string
+        default: 'ubuntu-latest'
+      agent_config_path:
+        description: Optional consumer override path to mini-swe-agent YAML config (defaults to central config/mini_swe_agent.yaml)
+        required: false
+        type: string
+        default: ''
+      dry_run:
+        description: Validate candidate patch without creating a branch or PR
+        required: false
+        type: boolean
+        default: false
+      allow_write_pr:
+        description: Enable the scoped create-pr job when a validated patch is produced
+        required: false
+        type: boolean
+        default: true
+      enabled:
+        description: Enable automatic pull_request and schedule triggers for opt-in callers
+        required: false
+        type: boolean
+        default: true
+  schedule:
+    - cron: '17 4 * * 1'
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      task_type:
+        description: Task class (auto, docs, triage, changelog, lint, fix, ci-repair, merge-conflict, maintenance)
+        required: false
+        type: string
+        default: 'auto'
+      task_prompt:
+        description: Optional task instructions
+        required: false
+        type: string
+        default: ''
+      dry_run:
+        description: Skip PR creation after validation
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: local-agent-maintenance-${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  route-model-tier:
+    name: Route model tier
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      should_run: ${{ steps.route.outputs.should_run }}
+      skip_reason: ${{ steps.route.outputs.skip_reason }}
+      model_tier: ${{ steps.route.outputs.model_tier }}
+      model_repo: ${{ steps.route.outputs.model_repo }}
+      model_file: ${{ steps.route.outputs.model_file }}
+      model_alias: ${{ steps.route.outputs.model_alias }}
+      max_steps: ${{ steps.route.outputs.max_steps }}
+      task_type: ${{ steps.route.outputs.task_type }}
+      task_prompt: ${{ steps.route.outputs.task_prompt }}
+      base_ref: ${{ steps.route.outputs.base_ref }}
+      branch_name: ${{ steps.route.outputs.branch_name }}
+      runner_os: ${{ steps.route.outputs.runner_os }}
+      issue_number: ${{ steps.route.outputs.issue_number }}
+    steps:
+      - name: Check out pinned repository-standards router
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ inputs.standards_ref || job.workflow_sha }}
+          path: .standards-tooling
+          persist-credentials: false
+          submodules: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Inspect repository activity for scheduled runs
+        id: activity
+        if: github.event_name == 'schedule'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          REPO_META="$(gh api "repos/${REPO}" --jq '{archived: .archived, pushed_at: .pushed_at}')"
+          ARCHIVED="$(printf '%s' "$REPO_META" | jq -r '.archived')"
+          PUSHED_AT="$(printf '%s' "$REPO_META" | jq -r '.pushed_at // ""')"
+          OPEN_PRS="$(gh api "repos/${REPO}/pulls?state=open&per_page=100" \
+            --jq '[.[] | select(.head.ref | startswith("agent/maintenance-"))] | length')"
+          HAS_OPEN="false"
+          if [[ "${OPEN_PRS:-0}" -gt 0 ]]; then
+            HAS_OPEN="true"
+          fi
+          {
+            printf 'repo_archived=%s\n' "$ARCHIVED"
+            printf 'last_pushed_at=%s\n' "$PUSHED_AT"
+            printf 'has_open_maintenance_pr=%s\n' "$HAS_OPEN"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Route event to Qwen3.5-9B (accurate) or Qwen3.5-4B (fast) MTP tier
+        id: route
+        shell: bash
+        env:
+          ROUTE_EVENT_NAME: ${{ github.event_name }}
+          ROUTE_REPOSITORY: ${{ github.repository }}
+          ROUTE_ACTOR: ${{ github.actor }}
+          ROUTE_SENDER_TYPE: ${{ github.event.sender.type }}
+          ROUTE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ROUTE_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          ROUTE_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          ROUTE_BASE_REF: ${{ github.event.pull_request.head.ref || github.ref_name || github.event.repository.default_branch }}
+          ROUTE_COMMENT_BODY: ${{ github.event.comment.body }}
+          ROUTE_AUTHOR_ASSOCIATION: ${{ github.event.comment.author_association }}
+          ROUTE_TASK_TYPE: ${{ inputs.task_type || 'auto' }}
+          ROUTE_TASK_PROMPT: ${{ inputs.task_prompt || '' }}
+          ROUTE_RUNNER_OS: ${{ inputs.runner_os || 'ubuntu-latest' }}
+          ROUTE_INACTIVITY_DAYS: ${{ inputs.inactivity_days || 90 }}
+          ROUTE_LAST_PUSHED_AT: ${{ steps.activity.outputs.last_pushed_at || '' }}
+          ROUTE_REPO_ARCHIVED: ${{ steps.activity.outputs.repo_archived || 'false' }}
+          ROUTE_HAS_OPEN_MAINTENANCE_PR: ${{ steps.activity.outputs.has_open_maintenance_pr || 'false' }}
+          ROUTE_RUN_ID: ${{ github.run_id }}
+          ROUTE_ISSUE_NUMBER: ${{ github.event.issue.number || '' }}
+          ROUTE_AUTO_ENABLED: ${{ inputs.enabled == true || vars.LOCAL_AGENT_MAINTENANCE_ENABLED == 'true' }}
+        run: |
+          set -euo pipefail
+          python3 .standards-tooling/scripts/local_agent_maintenance.py route \
+            --github-output "$GITHUB_OUTPUT"
+
+  agent-maintenance:
+    name: Local agentic maintenance (${{ needs.route-model-tier.outputs.model_tier }})
+    needs: route-model-tier
+    if: needs.route-model-tier.outputs.should_run == 'true'
+    runs-on: ${{ needs.route-model-tier.outputs.runner_os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      patch_ready: ${{ steps.validate.outputs.patch_ready }}
+      patch_sha256: ${{ steps.validate.outputs.patch_sha256 }}
+      base_sha: ${{ steps.validate.outputs.base_sha }}
+      candidate_artifact_id: ${{ steps.upload-candidate.outputs.artifact-id }}
+    steps:
+      - name: Check out target repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.route-model-tier.outputs.base_ref }}
+          persist-credentials: false
+          submodules: false
+
+      - name: Check out pinned repository-standards tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ inputs.standards_ref || job.workflow_sha }}
+          path: .standards-tooling
+          persist-credentials: false
+          submodules: false
+
+      - name: Exclude tooling checkout from git status
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .git/info
+          printf '\n.standards-tooling/\n' >> .git/info/exclude
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Deterministic pre-check gate
+        id: precheck
+        shell: bash
+        env:
+          PRECHECK_COMMAND: ${{ inputs.precheck_command || '' }}
+          TASK_TYPE: ${{ needs.route-model-tier.outputs.task_type }}
+          TASK_PROMPT: ${{ needs.route-model-tier.outputs.task_prompt }}
+          REPO_NAME: ${{ github.repository }}
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          BASE_SHA="$(git rev-parse HEAD)"
+          printf 'base_sha=%s\n' "$BASE_SHA" >> "$GITHUB_OUTPUT"
+
+          PRECHECK_LOG="${RUNNER_TEMP_DIR}/precheck.log"
+          TASK_FILE="${RUNNER_TEMP_DIR}/agent-task.txt"
+          : > "$PRECHECK_LOG"
+          FAILED=0
+
+          run_check() {
+            local label="$1"
+            local cmd="$2"
+            echo "Running deterministic pre-check: ${label}" | tee -a "$PRECHECK_LOG"
+            if ! bash --noprofile --norc -eo pipefail -c "$cmd" >> "$PRECHECK_LOG" 2>&1; then
+              FAILED=1
+            fi
+          }
+
+          if [[ -n "$PRECHECK_COMMAND" ]]; then
+            run_check "configured precheck_command" "$PRECHECK_COMMAND"
+          elif [[ -f scripts/agent_preflight.py && -f managed-files/manifest.json ]]; then
+            run_check "compileall" "python3 -m compileall -q scripts tests"
+            run_check "policy-stdlib-smoke" "PYTHONPATH=scripts python3 -m unittest tests/test_policy_control_plane.py"
+            run_check "git-diff-check" "git diff --check"
+          else
+            if command -v ruff >/dev/null 2>&1; then
+              run_check "ruff" "ruff check ."
+            fi
+            if [[ -d tests ]] && command -v pytest >/dev/null 2>&1; then
+              run_check "pytest" "pytest -q"
+            elif [[ -d tests ]]; then
+              run_check "unittest" "python3 -m unittest discover -s tests"
+            fi
+            run_check "git-diff-check" "git diff --check"
+          fi
+
+          if [[ "$FAILED" -eq 0 && -z "$TASK_PROMPT" ]]; then
+            echo "All deterministic pre-checks passed with no semantic task prompt; skipping LLM startup."
+            printf 'needs_agent=false\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          {
+            printf 'Repository: %s\n' "$REPO_NAME"
+            printf 'Task type: %s\n' "$TASK_TYPE"
+            if [[ -n "$TASK_PROMPT" ]]; then
+              printf '\nRequested maintenance task:\n%s\n' "$TASK_PROMPT"
+            fi
+            if [[ "$FAILED" -ne 0 ]]; then
+              printf '\nDeterministic pre-check failures (tail):\n'
+              tail -c 4000 "$PRECHECK_LOG"
+              printf '\n'
+            fi
+          } > "$TASK_FILE"
+
+          {
+            printf 'needs_agent=true\n'
+            printf 'task_file=%s\n' "$TASK_FILE"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Start local llama.cpp MTP server
+        id: local-llm
+        if: steps.precheck.outputs.needs_agent == 'true'
+        uses: ./.standards-tooling/.github/actions/setup-local-llm
+        with:
+          model_repo: ${{ needs.route-model-tier.outputs.model_repo }}
+          model_file: ${{ needs.route-model-tier.outputs.model_file }}
+          model_alias: ${{ needs.route-model-tier.outputs.model_alias }}
+
+      - name: Run bounded mini-swe-agent loop
+        id: run-agent
+        if: steps.precheck.outputs.needs_agent == 'true'
+        shell: bash
+        env:
+          ENDPOINT: ${{ steps.local-llm.outputs.endpoint }}
+          MODEL_ALIAS: ${{ needs.route-model-tier.outputs.model_alias }}
+          MAX_STEPS: ${{ needs.route-model-tier.outputs.max_steps }}
+          REPO_NAME: ${{ github.repository }}
+          TASK_FILE: ${{ steps.precheck.outputs.task_file }}
+          CONSUMER_CONFIG_PATH: ${{ inputs.agent_config_path || '' }}
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          CONFIG_PATH=".standards-tooling/config/mini_swe_agent.yaml"
+          if [[ -n "$CONSUMER_CONFIG_PATH" ]]; then
+            [[ -f "$CONSUMER_CONFIG_PATH" && ! -L "$CONSUMER_CONFIG_PATH" ]] || {
+              echo "::error::Invalid consumer agent_config_path: ${CONSUMER_CONFIG_PATH}"
+              exit 2
+            }
+            CONFIG_PATH="$CONSUMER_CONFIG_PATH"
+          fi
+
+          VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
+          python3 -I -m venv "$VENV_DIR"
+          "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \
+            "mini-swe-agent==3.1.0" "pyyaml>=6.0"
+
+          CANDIDATE_DIR="${RUNNER_TEMP_DIR}/maintenance-candidate"
+          mkdir -p "$CANDIDATE_DIR"
+
+          env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \
+            -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
+            -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \
+            "$VENV_DIR/bin/python" .standards-tooling/scripts/local_agent_maintenance.py run \
+            --config "$CONFIG_PATH" \
+            --endpoint "$ENDPOINT" \
+            --model-alias "$MODEL_ALIAS" \
+            --max-steps "$MAX_STEPS" \
+            --repo-name "$REPO_NAME" \
+            --cwd "." \
+            --task-file "$TASK_FILE" \
+            --receipt-out "${CANDIDATE_DIR}/agent-receipt.json"
+
+      - name: Stop local llama-server process
+        if: always()
+        shell: bash
+        env:
+          PID_FILE: ${{ runner.temp }}/llama-server.pid
+        run: |
+          set -euo pipefail
+          if [[ -f "$PID_FILE" ]]; then
+            SERVER_PID="$(cat "$PID_FILE")"
+            if [[ "$SERVER_PID" =~ ^[0-9]+$ ]] && kill -0 "$SERVER_PID" 2>/dev/null; then
+              kill "$SERVER_PID" 2>/dev/null || true
+              sleep 1
+              kill -9 "$SERVER_PID" 2>/dev/null || true
+            fi
+          fi
+
+      - name: Deterministic post-validation and diff gate
+        id: validate
+        if: steps.precheck.outputs.needs_agent == 'true'
+        shell: bash
+        env:
+          VALIDATE_COMMAND: ${{ inputs.validate_command || inputs.precheck_command || '' }}
+          CONSUMER_CONFIG_PATH: ${{ inputs.agent_config_path || '' }}
+          BASE_SHA: ${{ steps.precheck.outputs.base_sha }}
+          BRANCH_NAME: ${{ needs.route-model-tier.outputs.branch_name }}
+          MODEL_TIER: ${{ needs.route-model-tier.outputs.model_tier }}
+          MODEL_ALIAS: ${{ needs.route-model-tier.outputs.model_alias }}
+          TASK_TYPE: ${{ needs.route-model-tier.outputs.task_type }}
+          ISSUE_NUMBER: ${{ needs.route-model-tier.outputs.issue_number }}
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          CANDIDATE_DIR="${RUNNER_TEMP_DIR}/maintenance-candidate"
+          PATCH_FILE="${CANDIDATE_DIR}/candidate.patch"
+          DIFF_JSON="${CANDIDATE_DIR}/diff-check.json"
+          META_JSON="${CANDIDATE_DIR}/metadata.json"
+          mkdir -p "$CANDIDATE_DIR"
+
+          discard_and_fail() {
+            local msg="$1"
+            echo "::error::${msg}"
+            git checkout -- . || true
+            git clean -fd || true
+            printf 'patch_ready=false\n' >> "$GITHUB_OUTPUT"
+            exit 1
+          }
+
+          CONFIG_PATH=".standards-tooling/config/mini_swe_agent.yaml"
+          if [[ -n "$CONSUMER_CONFIG_PATH" ]]; then
+            CONFIG_PATH="$CONSUMER_CONFIG_PATH"
+          fi
+
+          if [[ -n "$VALIDATE_COMMAND" ]]; then
+            if ! bash --noprofile --norc -eo pipefail -c "$VALIDATE_COMMAND"; then
+              discard_and_fail "Deterministic post-validation command failed; discarding agent diff."
+            fi
+          elif [[ -f scripts/agent_preflight.py && -f managed-files/manifest.json ]]; then
+            python3 -m compileall -q scripts tests || discard_and_fail "compileall post-validation failed; discarding agent diff."
+            PYTHONPATH=scripts python3 -m unittest tests/test_policy_control_plane.py || discard_and_fail "policy-stdlib-smoke post-validation failed; discarding agent diff."
+            git diff --check || discard_and_fail "git diff --check post-validation failed; discarding agent diff."
+          else
+            if command -v ruff >/dev/null 2>&1; then
+              ruff check . || discard_and_fail "Ruff post-validation failed; discarding agent diff."
+            fi
+            if [[ -d tests ]] && command -v pytest >/dev/null 2>&1; then
+              pytest -q || discard_and_fail "pytest post-validation failed; discarding agent diff."
+            elif [[ -d tests ]]; then
+              python3 -m unittest discover -s tests || discard_and_fail "unittest post-validation failed; discarding agent diff."
+            fi
+          fi
+
+          CHECK_PYTHON="${RUNNER_TEMP_DIR}/mswea-venv/bin/python"
+          if [[ ! -x "$CHECK_PYTHON" ]]; then
+            CHECK_PYTHON="python3"
+          fi
+          if ! "$CHECK_PYTHON" .standards-tooling/scripts/local_agent_maintenance.py check-diff \
+            --repo-dir . \
+            --config "$CONFIG_PATH" \
+            --patch-out "$PATCH_FILE" \
+            --json-out "$DIFF_JSON"; then
+            discard_and_fail "Candidate diff rejected by guardrail validation; discarding agent diff."
+          fi
+
+          PATCH_SHA256="$(sha256sum "$PATCH_FILE" | cut -d' ' -f1)"
+          jq -n \
+            --arg base_sha "$BASE_SHA" \
+            --arg branch_name "$BRANCH_NAME" \
+            --arg model_tier "$MODEL_TIER" \
+            --arg model_alias "$MODEL_ALIAS" \
+            --arg task_type "$TASK_TYPE" \
+            --arg patch_sha256 "$PATCH_SHA256" \
+            --arg issue_number "$ISSUE_NUMBER" \
+            '{
+              base_sha: $base_sha,
+              branch_name: $branch_name,
+              model_tier: $model_tier,
+              model_alias: $model_alias,
+              task_type: $task_type,
+              patch_sha256: $patch_sha256,
+              issue_number: $issue_number
+            }' > "$META_JSON"
+
+          {
+            printf 'patch_ready=true\n'
+            printf 'patch_sha256=%s\n' "$PATCH_SHA256"
+            printf 'base_sha=%s\n' "$BASE_SHA"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload validated candidate patch artifact
+        id: upload-candidate
+        if: steps.validate.outputs.patch_ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: local-agent-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/maintenance-candidate/
+          if-no-files-found: error
+          retention-days: 7
+
+  create-pr:
+    name: Create maintenance pull request
+    needs: [route-model-tier, agent-maintenance]
+    if: >-
+      needs.agent-maintenance.outputs.patch_ready == 'true' &&
+      inputs.dry_run != true &&
+      inputs.dry_run != 'true' &&
+      inputs.allow_write_pr != false &&
+      inputs.allow_write_pr != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Check out exact validated base commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.agent-maintenance.outputs.base_sha }}
+          persist-credentials: false
+          submodules: false
+
+      - name: Download exact validated candidate patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.agent-maintenance.outputs.candidate_artifact_id || '0' }}
+          path: ${{ runner.temp }}/maintenance-candidate
+          digest-mismatch: error
+
+      - name: Apply patch, push branch, and open PR deterministically
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: ${{ needs.route-model-tier.outputs.branch_name }}
+          BASE_BRANCH: ${{ needs.route-model-tier.outputs.base_ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          EXPECTED_PATCH_SHA256: ${{ needs.agent-maintenance.outputs.patch_sha256 }}
+          MODEL_TIER: ${{ needs.route-model-tier.outputs.model_tier }}
+          MODEL_ALIAS: ${{ needs.route-model-tier.outputs.model_alias }}
+          TASK_TYPE: ${{ needs.route-model-tier.outputs.task_type }}
+          ISSUE_NUMBER: ${{ needs.route-model-tier.outputs.issue_number }}
+          CANDIDATE_DIR: ${{ runner.temp }}/maintenance-candidate
+        run: |
+          set -euo pipefail
+          PATCH_FILE="${CANDIDATE_DIR}/candidate.patch"
+          [[ -f "$PATCH_FILE" ]] || {
+            echo "::error::Validated candidate patch missing."
+            exit 1
+          }
+
+          ACTUAL_SHA256="$(sha256sum "$PATCH_FILE" | cut -d' ' -f1)"
+          [[ "$ACTUAL_SHA256" == "$EXPECTED_PATCH_SHA256" ]] || {
+            echo "::error::Candidate patch SHA-256 mismatch."
+            exit 1
+          }
+
+          [[ "$BRANCH_NAME" =~ ^agent/maintenance-[a-z0-9-]+$ ]] || {
+            echo "::error::Refusing invalid maintenance branch name: ${BRANCH_NAME}"
+            exit 1
+          }
+          [[ "$BRANCH_NAME" != "main" && "$BRANCH_NAME" != "$DEFAULT_BRANCH" ]] || {
+            echo "::error::Refusing to write directly to default branch."
+            exit 1
+          }
+
+          git checkout -b "$BRANCH_NAME"
+          git apply --index --check "$PATCH_FILE"
+          git apply --index "$PATCH_FILE"
+
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore(maintenance): local agentic ${TASK_TYPE} (${MODEL_ALIAS})"
+
+          BASIC_AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${BASIC_AUTH}" \
+            push origin "HEAD:refs/heads/${BRANCH_NAME}"
+
+          PR_BODY="$(printf '%s\n' \
+            "Automated local-only maintenance candidate produced with zero cloud LLM APIs." \
+            "" \
+            "- **Model tier:** \`${MODEL_TIER}\` (\`${MODEL_ALIAS}\` via \`llama.cpp\` MTP)" \
+            "- **Task type:** \`${TASK_TYPE}\`" \
+            "- **Patch SHA-256:** \`${ACTUAL_SHA256}\`" \
+            "- **Post-validation:** Deterministic checks and guardrail diff validation passed before PR creation.")"
+
+          PR_URL="$(gh pr create \
+            --base "$BASE_BRANCH" \
+            --head "$BRANCH_NAME" \
+            --title "chore(maintenance): local ${TASK_TYPE} (${MODEL_TIER})" \
+            --body "$PR_BODY")"
+          echo "Created maintenance PR: ${PR_URL}"
+
+          if [[ -n "$ISSUE_NUMBER" && "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            gh issue comment "$ISSUE_NUMBER" \
+              --body "Local maintenance agent (${MODEL_TIER} / \`${MODEL_ALIAS}\`) passed deterministic validation and opened ${PR_URL}."
+          fi
