@@ -159,9 +159,10 @@ template at an unreceived or nonexistent producer. Existing managed zizmor
 templates, seven starter privacy pins and legacy reusable callers remain at
 their existing revisions until that receiving boundary is satisfied. The
 implementation candidate supplies the producer; it does not assert downstream
-adoption or enable repository settings. Concurrent PR #730 retains ownership
-of root hook SHA pins, managed zizmor delivery, `source-quality.yml`, and the
-legacy reusable OpenGrep workflow. The new Python caller is kept separate.
+adoption or enable repository settings. Received maintenance PR #730 supplies
+root hook SHA pins, managed zizmor delivery, `source-quality.yml`, and the
+legacy reusable OpenGrep workflow. Those changes are preserved; the new Python
+caller is kept separate.
 
 The retired Harden-Runner audit step is removed from the SearchRight Workbench
 qualification workflow, reconciling it with the pre-existing ast-grep ban.
@@ -197,5 +198,9 @@ The four locked executables total 161,628,536 bytes; their download assets total
 memory. Full-repository measurements and limitations belong in the owning
 Conductor implementation receipt. Native Actions execution, effective required
 checks, consumer pins and protected reception each need their own evidence.
-The observed disabled CodeQL workflow and unknown automatic-review billing
-settings are not resolved by source edits.
+The live repository uses CodeQL **default setup**, whose active dynamic workflow
+produces the existing required checks. The advanced `.github/workflows/codeql.yml`
+remains disabled to avoid duplicate analysis; its source trigger support does
+not change the selected provider. The [receiving record](../conductor/tracks/security_stack_alignment_20261228/phase1-receiving-20261228.md)
+records direct provider and review-cost observations. Recheck them before a
+future PR event; source edits cannot establish current provider settings.

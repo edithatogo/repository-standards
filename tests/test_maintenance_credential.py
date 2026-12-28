@@ -141,13 +141,13 @@ class CredentialTests(unittest.TestCase):
         self.assertNotIn("secrets", jobs["modular-maintenance"])
         flow = yaml.load((path / "maintenance-hosted.yml").read_text(), Loader=yaml.BaseLoader)
         self.assertEqual(set(flow["on"]), {"workflow_call"})
-        self.assertEqual(flow["permissions"], {
-            "contents": "write",
-            "pull-requests": "write",
-            "issues": "write",
-            "actions": "read",
-        })
-        self.assertEqual(flow["permissions"], jobs["modular-maintenance"]["permissions"])
+        self.assertEqual(flow["permissions"], {})
+        caller_perms = jobs["modular-maintenance"]["permissions"]
+        for jname, jbody in flow["jobs"].items():
+            for perm, level in (jbody.get("permissions") or {}).items():
+                self.assertIn(perm, caller_perms, f"{jname} grants unexpected perm {perm}")
+                if level == "write":
+                    self.assertEqual(caller_perms[perm], "write", f"{jname} escalates {perm}")
         self.assertNotIn("F03_CLOSE_KEY", str(flow["jobs"]["agent"]))
         for name, job in flow["jobs"].items():
             self.assertTrue(job["if"].startswith(

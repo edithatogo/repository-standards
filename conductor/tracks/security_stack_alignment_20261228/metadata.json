@@ -6,7 +6,7 @@
   "created_at": "2026-12-28",
   "updated_at": "2026-12-28",
   "description": "Coordinate deterministic security coverage, reporting and phased adoption through existing capability owners",
-  "recorded_stage": "phase1_implementation_candidate",
+  "recorded_stage": "phase1_hosted_receiving_candidate",
   "audit_source_sha": "a5f4bb000798775117aa7d6b9354da4fbdaf5738",
   "integration_base_sha": "06cbb4d763719f0ef00ea22b519c9f496482b8de",
   "audit_observed_on": "2026-12-28",
@@ -32,11 +32,9 @@
     "community_bootstrap_20261115"
   ],
   "remaining_gates": [
-    "Final native policy gate and current-base protected receiving; retain environment capability failures",
-    "Verify no-paid automatic review settings before any PR event",
-    "Reconcile live CodeQL disabled state with existing required check production",
-    "Receive incumbent consolidated PR #730 (including #725) root hook pins and preserve its legacy OpenGrep ownership",
-    "Qualify consumer producer pins and migrate alert categories before optional SARIF upload",
+    "Exact-candidate hosted policy gate and root static workflows, followed by protected receiving; retain local socket failures",
+    "Qualify one consumer at the received immutable producer revision, then managed starter pins",
+    "Reconcile alert categories and rule ownership before optional SARIF upload",
     "Phase 2 frozen dependency inputs, artifact identity and release trust qualification",
     "Phase 3 applicability and resource qualification for specialized profiles"
   ],
@@ -48,7 +46,11 @@
   "phase1_source_complete": true,
   "phase1_network_denied_repeat_verified": true,
   "phase1_full_policy_gate_passed": false,
-  "phase1_integration_base_sha": "9f64b67a0dac99a7fe7976b23d3e0094b7183b05",
+  "phase1_integration_base_sha": "7cdbc4c4f70373f30a456c1395487bf3a6c62e47",
   "phase1_local_qualification": "phase1-local-qualification-20261228.json",
-  "phase1_implementation_report": "phase1-implementation.md"
+  "phase1_implementation_report": "phase1-implementation.md",
+  "phase1_receiving_record": "phase1-receiving-20261228.md",
+  "concurrent_dependency_pr_received": true,
+  "codeql_required_producer_verified": true,
+  "automatic_review_cost_settings_observed": "2026-12-28"
 }

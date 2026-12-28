@@ -135,6 +135,46 @@
       "strategy": "opt_in_reusable_local_agent_maintenance",
       "profiles": [],
       "runtime": "local-only llama.cpp MTP + mini-swe-agent on free CPU runners; zero cloud LLM APIs"
+    },
+    {
+      "path": ".editorconfig",
+      "source": "edithatogo/.github:.editorconfig",
+      "strategy": "materialise_if_missing_then_detect_drift",
+      "profiles": [
+        "*"
+      ]
+    },
+    {
+      "path": ".gitignore",
+      "source": "edithatogo/repository-standards:templates/{profile}/.gitignore",
+      "strategy": "materialise_if_missing_then_detect_drift",
+      "profiles": [
+        "*"
+      ]
+    },
+    {
+      "path": "CODEOWNERS",
+      "source": "edithatogo/.github:CODEOWNERS",
+      "strategy": "materialise_if_missing_then_detect_drift",
+      "profiles": [
+        "*"
+      ]
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "source": "edithatogo/.github:.github/ISSUE_TEMPLATE/",
+      "strategy": "materialise_if_missing_then_detect_drift",
+      "profiles": [
+        "*"
+      ]
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "source": "edithatogo/.github:.github/pull_request_template.md",
+      "strategy": "materialise_if_missing_then_detect_drift",
+      "profiles": [
+        "*"
+      ]
     }
   ],
   "local_agentic_maintenance": {

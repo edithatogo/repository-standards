@@ -1,0 +1,41 @@
+name: Reusable Vulture Dead Code
+
+on:
+  workflow_call:
+    inputs:
+      paths:
+        description: Space-separated Python paths to analyze
+        required: false
+        type: string
+        default: scripts
+      min_confidence:
+        description: Minimum confidence threshold (0-100)
+        required: false
+        type: number
+        default: 80
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vulture:
+    name: Vulture unused Python code check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run vulture (advisory)
+        env:
+          SCAN_PATHS: ${{ inputs.paths }}
+          MIN_CONFIDENCE: ${{ inputs.min_confidence }}
+        run: |
+          python3 -m pip install --disable-pip-version-check --quiet vulture
+          # shellcheck disable=SC2086
+          vulture --min-confidence "$MIN_CONFIDENCE" $SCAN_PATHS || true

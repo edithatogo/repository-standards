@@ -107,6 +107,12 @@ Source review is separate from hosted receiving evidence.
 
 ## Remaining Phase 1 receiving work
 
+This section preserves the pre-reception state of the source qualification
+above. The [current receiving record](phase1-receiving-20261228.md) supersedes
+items 1–3: #730 is received, CodeQL default setup produces the required checks,
+and authenticated settings inspection established the no-paid automatic-review
+configuration. Hosted and consumer acceptance still require their own receipts.
+
 1. Preserve and receive the incumbent maintenance changes in PR #730,
    particularly root hook SHA pins and its existing template/workflow ownership.
 2. Reconcile live CodeQL workflow `456482806`, still observed as

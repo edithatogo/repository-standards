@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-28",
+  "scope": "integrated_local_qualification_not_hosted_acceptance",
+  "source_commit": "fd1ce7479f2fd9e751cbf45ef2493e36c7b96ad7",
+  "source_tree": "56568cb5d2c1f3b01858895be4d0f824a930109c",
+  "integration_base_sha": "7cdbc4c4f70373f30a456c1395487bf3a6c62e47",
+  "python_version": "3.15.1",
+  "native_policy_gate": {
+    "status": "fail",
+    "summary": {
+      "cpu_sum_duration_s": 302.3733,
+      "crashes": 0,
+      "errors": 1,
+      "failures": 2,
+      "modules_failed": 1,
+      "modules_passed": 338,
+      "modules_total": 339,
+      "skipped": 125,
+      "tests_run": 4331,
+      "timeouts": 0,
+      "wall_duration_s": 76.0075
+    },
+    "static_checks_passed": true,
+    "unsuccessful_modules": [
+      {
+        "duration_s": 0.0428,
+        "errors": 1,
+        "failures": 2,
+        "module": "test_offline_dlp_socket_contract.py",
+        "returncode": 1,
+        "skipped": 0,
+        "status": "fail",
+        "tests_run": 6
+      }
+    ],
+    "failure_classification": "AF_UNIX socket creation denied with EPERM by local executor; unchanged hosted gate required"
+  },
+  "offline_profiles": {
+    "interfaces": [
+      "lo"
+    ],
+    "ipv4_routes": "",
+    "normalized_reports_identical": true,
+    "private_state_removed": true,
+    "tool_directory_bytes": 161628536,
+    "disk_sampling_interval_seconds": 0.05,
+    "disk_scope": "sampled private scan temporary directory; tool directory counted separately; excludes base runner and cold acquisition",
+    "runs": [
+      {
+        "profile": "workflow-security",
+        "attempt": 1,
+        "metrics": {
+          "elapsed_seconds": 0.929,
+          "peak_child_rss_kib": 80180,
+          "profile": "workflow-security",
+          "rss_scope": "maximum single child; not aggregate job memory"
+        },
+        "peak_sampled_temp_logical_bytes": 0,
+        "peak_sampled_temp_allocated_bytes": 0,
+        "reports_sha256": "e75c33766d62e750fc9cc391486e0a9725203396b142c83fb9365d4cded1fb9e",
+        "sarif_sha256": "435e0b03e9f6911e71f176a566c48659c55b47615c583fa05847640f31c2f23f",
+        "coverage": [
+          {
+            "scanned": 133,
+            "selected": 133,
+            "skipped": 0
+          },
+          {
+            "scanned": 133,
+            "selected": 133,
+            "skipped": 0
+          }
+        ],
+        "findings": [
+          17,
+          0
+        ]
+      },
+      {
+        "profile": "workflow-security",
+        "attempt": 2,
+        "metrics": {
+          "elapsed_seconds": 0.793,
+          "peak_child_rss_kib": 79600,
+          "profile": "workflow-security",
+          "rss_scope": "maximum single child; not aggregate job memory"
+        },
+        "peak_sampled_temp_logical_bytes": 0,
+        "peak_sampled_temp_allocated_bytes": 0,
+        "reports_sha256": "e75c33766d62e750fc9cc391486e0a9725203396b142c83fb9365d4cded1fb9e",
+        "sarif_sha256": "435e0b03e9f6911e71f176a566c48659c55b47615c583fa05847640f31c2f23f",
+        "coverage": [
+          {
+            "scanned": 133,
+            "selected": 133,
+            "skipped": 0
+          },
+          {
+            "scanned": 133,
+            "selected": 133,
+            "skipped": 0
+          }
+        ],
+        "findings": [
+          17,
+          0
+        ]
+      },
+      {
+        "profile": "python-security",
+        "attempt": 1,
+        "metrics": {
+          "elapsed_seconds": 15.599,
+          "peak_child_rss_kib": 287816,
+          "profile": "python-security",
+          "rss_scope": "maximum single child; not aggregate job memory"
+        },
+        "peak_sampled_temp_logical_bytes": 256726418,
+        "peak_sampled_temp_allocated_bytes": 257187840,
+        "reports_sha256": "479fe074d20f03ead8da94918866761e6cca63bf99cc078668fa2483c4a5734a",
+        "sarif_sha256": "a5a07dd1ccc67ebf271a6531448b510cf4c9e8e869b4c3630ba48e1064479189",
+        "coverage": [
+          {
+            "scanned": 654,
+            "selected": 654,
+            "skipped": 0
+          }
+        ],
+        "findings": [
+          161
+        ]
+      },
+      {
+        "profile": "python-security",
+        "attempt": 2,
+        "metrics": {
+          "elapsed_seconds": 16.039,
+          "peak_child_rss_kib": 286076,
+          "profile": "python-security",
+          "rss_scope": "maximum single child; not aggregate job memory"
+        },
+        "peak_sampled_temp_logical_bytes": 256726363,
+        "peak_sampled_temp_allocated_bytes": 257187840,
+        "reports_sha256": "479fe074d20f03ead8da94918866761e6cca63bf99cc078668fa2483c4a5734a",
+        "sarif_sha256": "a5a07dd1ccc67ebf271a6531448b510cf4c9e8e869b4c3630ba48e1064479189",
+        "coverage": [
+          {
+            "scanned": 654,
+            "selected": 654,
+            "skipped": 0
+          }
+        ],
+        "findings": [
+          161
+        ]
+      }
+    ]
+  },
+  "raw_receipt_sha256": {
+    "phase1-receiving-policy-gate.json": "a456ea078100315a381cbd7c9c5e7dd7d0293f63a8e3e73e2d7cc0b27aa4dd13",
+    "phase1-receiving-isolated-repeat.json": "c5e9716194499be0e543cfd8ee18dea64e7e79bfb17870e22748708b75dbd05a"
+  },
+  "hosted_acceptance": false,
+  "received_on_main": false
+}

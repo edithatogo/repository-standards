@@ -53,6 +53,9 @@ disabled while default-branch ruleset `29688322` still requires
 F02 must reconcile actual check production and eligibility before protected
 reception; do not use the owner's bypass or delete required checks to accept
 this planning package. A source-only pass cannot resolve that live mismatch.
+The subsequent [receiving observation](phase1-receiving-20261228.md) identifies
+the active dynamic/default CodeQL producer and successful required contexts;
+the earlier disabled-workflow observation does not establish absent protection.
 
 ### Planning validation observation — 28 December 2026
 
@@ -107,6 +110,27 @@ migration review; local policy and report artifacts do not depend on upload.
 See the [Phase 1 implementation receipt](phase1-implementation.md) for the
 source-bound network-denied native runs, resource observations, 59 passing new
 security tests, passing preflight and retained full-suite socket failures.
+
+### Current receiving increment — 28 December 2026
+
+The owner's instruction to proceed with the remaining work continues the same
+package. Main `7cdbc4c4f70373f30a456c1395487bf3a6c62e47` contains received #730
+and #731. A native three-way merge into the published Phase 1 candidate preserves
+both maintenance and security Conductor entries; no implementation path conflicts
+were present. Existing root hooks and managed-template changes are now received.
+
+Authenticated settings inspection established no automatic Copilot review
+rulesets and all displayed credit-consuming code/security review features Off.
+CodeQL default setup is active and supplies the required checks; the advanced
+workflow remains disabled. The [current record](phase1-receiving-20261228.md)
+binds these observations and separates local failures from hosted acceptance.
+Neither branch protections nor review settings were changed.
+
+Next receive the reviewed producer through normal checks, qualify one actual
+consumer at the received immutable revision, then apply starter changes through
+the template owner. Generated starter scans are component evidence only. Keep
+optional SARIF publication off until alert ownership and category migration are
+qualified; sanitized artifacts and the local gate remain usable meanwhile.
 
 **SEC-10 is the first implementation package.** Complete the ownership and
 input contract before changing scanner behavior. SEC-11 and SEC-12 depend on

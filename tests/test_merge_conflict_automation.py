@@ -3,11 +3,12 @@
 from copy import deepcopy
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import yaml
 
 from merge_conflict_controller import ControllerError
-from merge_conflict_enroll import render
+from merge_conflict_enroll import main as enroll, render
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,7 +49,7 @@ class AutomationTests(unittest.TestCase):
             self.assertIn("github.event.workflow_run.name != '" + name + "'", job['if'])
 
     def assert_observer_reusable(self, workflow):
-        self.assertEqual(set(workflow), {'name', 'on', 'permissions', 'jobs'})
+        self.assertEqual(set(workflow), {'name', 'on', 'permissions', 'concurrency', 'jobs'})
         self.assertEqual(set(workflow['on']), {'workflow_call'})
         self.assertEqual(set(workflow['on']['workflow_call']), {'inputs'})
         self.assertEqual(set(workflow['on']['workflow_call']['inputs']), {'standards_revision'})
@@ -109,6 +110,43 @@ class AutomationTests(unittest.TestCase):
             '  --focus-pr "$EVENT_PR" \\',
             '  --output "$RUNNER_TEMP/conflict-reconciliation"',
         ])
+
+    def test_owner_target_is_opt_in_and_preserves_the_named_caller(self):
+        args = ('a' * 40, 'main', ['Quality', 'Pull request integration plan'])
+        for uv in (False, True):
+            plain = render(*args, uv_runtime=uv)
+            self.assertEqual(plain, render(*args, uv_runtime=uv, owner_only_pr_target=False))
+            self.assertNotIn('pull_request_target', plain)
+            expected = yaml.load(plain, Loader=yaml.BaseLoader)
+            expected['on']['pull_request_target'] = {'types': ['opened', 'reopened', 'synchronize']}
+            job = expected['jobs']['reconcile']
+            job['if'] = (
+                "(github.event_name != 'pull_request_target' || "
+                "(github.actor == github.repository_owner && "
+                "github.triggering_actor == github.repository_owner && "
+                "github.event.pull_request.user.login == github.repository_owner && "
+                "github.event.pull_request.head.repo.id == github.event.repository.id)) && "
+                "(" + ' '.join(job['if'].split()) + ")"
+            )
+            actual = yaml.load(render(*args, uv_runtime=uv, owner_only_pr_target=True), Loader=yaml.BaseLoader)
+            actual_job = actual['jobs']['reconcile']
+            actual_job['if'] = ' '.join(actual_job['if'].split())
+            self.assertEqual(actual, expected)
+        for value in (1, 0, None, 'false', 'true'):
+            with self.subTest(value=value), self.assertRaises(ControllerError):
+                render(*args, owner_only_pr_target=value)
+        with self.assertRaises(ControllerError):
+            render('a' * 40, 'main', ['*'], owner_only_pr_target=True)
+
+    def test_owner_target_cli_is_explicit_and_never_overwrites(self):
+        with TemporaryDirectory() as folder:
+            out = Path(folder) / 'caller.yml'
+            args = ['--revision', 'a' * 40, '--default-branch', 'main', '--workflow-name', 'CI',
+                    '--owner-only-pr-target', '--output', str(out)]
+            self.assertEqual(enroll(args), 0)
+            with self.assertRaises(FileExistsError):
+                enroll([value for value in args if value != '--owner-only-pr-target'])
+            self.assertEqual(out.read_text(), render('a' * 40, 'main', ['CI'], owner_only_pr_target=True))
 
     def test_uv_caller_only_changes_the_reviewed_workflow_path(self):
         args = ('a' * 40, 'main', ['Quality', 'Pull request integration plan'])

@@ -2,6 +2,8 @@
 
 - [Deterministic security stack alignment](tracks/security_stack_alignment_20261228/index.md)
 
+- [Deterministic maintenance hardening and local Hermes variation](tracks/deterministic_maintenance_hardening_20261228/index.md)
+
 - [Deterministic GitHub maintenance gap remediation](tracks/deterministic_maintenance_gap_remediation_20261228/index.md)
 
 - [Dataset catalogue and Unity Catalog pilot](tracks/dataset_catalogue_20261226/index.md)
