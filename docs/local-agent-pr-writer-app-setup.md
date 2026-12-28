@@ -91,21 +91,40 @@ branch or opening a PR:
 python3 -I scripts/local_agent_pr_credential.py check-config
 ```
 
+You can also run the same check inside GitHub Actions without starting the LLM
+or touching any branch:
+
+```sh
+gh workflow run local-agent-maintenance.yml --ref main -f verify_pr_writer_app=true
+```
+
 Expected stdout contains only sanitized JSON (`"status": "verified"`) with no
 key or token material.
 
+## Workflow integration
+
+[`.github/workflows/local-agent-maintenance.yml`](../.github/workflows/local-agent-maintenance.yml)
+is wired to use this helper automatically in `create-pr` (never passing
+`LOCAL_AGENT_PR_APP_PRIVATE_KEY` to `route-model-tier` or `agent-maintenance`):
+
+- **All three App settings present** (`LOCAL_AGENT_PR_APP_ID`,
+  `LOCAL_AGENT_PR_APP_INSTALLATION_ID`, `LOCAL_AGENT_PR_APP_PRIVATE_KEY`):
+  invokes `local_agent_pr_credential.py publish` with `--expected-remote-ref`,
+  no-force push, and token revocation (no fallback to `GITHUB_TOKEN` on failure).
+- **Partial App settings (1 or 2 present):** fails closed before pushing or
+  opening a PR.
+- **All three unset:** falls back cleanly to `GITHUB_TOKEN` with `ls-remote`
+  ref verification and `credential.helper=!gh auth git-credential` (note that
+  `GITHUB_TOKEN` PRs do not trigger `policy-gate` or `zizmor` automatically).
+
 ## Open activation gates
 
-This helper delivers the credential contract and guarded PR publisher only. The
-following remain separate steps before live CI-triggering PR creation is active:
+The following external steps remain before live CI-triggering PR creation is active:
 
 1. **Create and install the GitHub App** in GitHub Settings using
    [`config/local-agent-pr-writer-app.json`](../config/local-agent-pr-writer-app.json).
 2. **Configure repository Actions variables and secret** (`LOCAL_AGENT_PR_APP_ID`,
    `LOCAL_AGENT_PR_APP_INSTALLATION_ID`, and `LOCAL_AGENT_PR_APP_PRIVATE_KEY`).
-3. **Wire the workflow** in `.github/workflows/local-agent-maintenance.yml` (see
-   [local-agentic-maintenance-standard.md](local-agentic-maintenance-standard.md))
-   after the pending updates on `codex/observer-check-suites` land on `main`.
-4. **Run a live canary** verifying that a PR created by the App triggers full
-   `pull_request` CI (`policy-gate`, `zizmor`, and CodeQL) and revokes its
-   installation token cleanly.
+3. **Run the hosted check-config dispatch** (`verify_pr_writer_app=true`) and
+   a live canary PR verifying that `policy-gate`, `zizmor`, and CodeQL trigger
+   automatically and the installation token is revoked cleanly.

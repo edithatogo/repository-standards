@@ -169,14 +169,28 @@ non-thinking system/instance prompt template.
   `workflow_dispatch` and authorized `/agent-*` comment commands always remain
   runnable.
 - **Authoritative checkout identity:** `.standards-tooling` is checked out
-  strictly from `job.workflow_sha`; optional `inputs.standards_ref` is enforced
-  solely as a SHA equality assertion in bash, never as a checkout selector. Both
-  `agent-maintenance` and `create-pr` use the native workflow checkout ref with
-  `fetch-depth: 2` (no dynamic `ref:` from job outputs); on `pull_request` runs
-  both verify `HEAD^2 == pull_request.head.sha` and detach to that immutable
-  source PR head so target-branch changes are never swept into the maintenance
-  PR, and `create-pr` verifies `git rev-parse HEAD == EXPECTED_BASE_SHA` before
-  applying the patch.
+  strictly from `job.workflow_sha` as a sibling to `target-repo` so standalone
+  consumer repositories never see a nested tooling directory; optional
+  `inputs.standards_ref` is enforced solely as a SHA equality assertion in bash,
+  never as a checkout selector. Both `agent-maintenance` and `create-pr` check
+  out the target repository into `target-repo` with the native workflow checkout
+  ref and `fetch-depth: 2` (no dynamic `ref:` from job outputs); on
+  `pull_request` runs both verify `HEAD^2 == pull_request.head.sha` and detach
+  to that immutable source PR head so target-branch changes are never swept into
+  the maintenance PR, and `create-pr` verifies
+  `git rev-parse HEAD == EXPECTED_BASE_SHA` before applying the patch.
+- **Dedicated PR-writer App & fallback:** When `LOCAL_AGENT_PR_APP_ID`,
+  `LOCAL_AGENT_PR_APP_INSTALLATION_ID`, and `LOCAL_AGENT_PR_APP_PRIVATE_KEY` are
+  configured (see [local-agent-pr-writer-app-setup.md](local-agent-pr-writer-app-setup.md)),
+  `create-pr` publishes via
+  [`scripts/local_agent_pr_credential.py`](../scripts/local_agent_pr_credential.py)
+  so opened PRs trigger full `pull_request` CI (`policy-gate`, `zizmor`, and
+  CodeQL). Partial configuration fails closed. When all three are unset,
+  `create-pr` falls back cleanly to `GITHUB_TOKEN` with `ls-remote` ref checks
+  and `credential.helper=!gh auth git-credential`. The private key is never
+  passed to `route-model-tier` or `agent-maintenance`. Use
+  `workflow_dispatch` with `verify_pr_writer_app: true` to test App settings
+  via `check-config` without running the LLM.
 - **Failure-safe diagnostics:** `agent-maintenance` always uploads available
   diagnostic logs and receipts (`precheck.log`, `post-validate.log`,
   `llama-server.log`, `agent-receipt.json`, `diff-check.json`, `metadata.json`)
@@ -205,7 +219,10 @@ To adopt in a public downstream repository:
    matched to that SHA).
 3. In the repository's **Settings → Actions → General → Workflow permissions**,
    enable **Allow GitHub Actions to create and approve pull requests** (required
-   for `gh pr create` in `create-pr` when authenticating with `GITHUB_TOKEN`).
+   for `gh pr create` in `create-pr` when using the `GITHUB_TOKEN` fallback).
+   Optionally configure `edithatogo-local-agent-pr-writer` per
+   [local-agent-pr-writer-app-setup.md](local-agent-pr-writer-app-setup.md) so
+   agent PRs trigger full `pull_request` CI.
 4. Optionally supply `precheck_command`, `validate_command`, `runner_os`
    (`ubuntu-latest` or `ubuntu-24.04-arm`), `enabled: false` (to restrict to
    manual/comment triggers), or a repository-local `agent_config_path`.

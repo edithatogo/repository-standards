@@ -330,6 +330,7 @@ def _validate_pr_inputs(
     *,
     branch_name: str,
     base_branch: str,
+    expected_remote_ref: str | None = None,
     default_branch: str | None,
     expected_base_sha: str,
     expected_patch_sha256: str,
@@ -337,7 +338,7 @@ def _validate_pr_inputs(
     body: str,
     max_changed_files: int,
     max_diff_lines: int,
-) -> str:
+) -> tuple[str, str]:
     if not BRANCH_PATTERN.fullmatch(branch_name):
         raise CredentialError("pr_writer_branch_invalid")
     if (
@@ -346,7 +347,18 @@ def _validate_pr_inputs(
         or base_branch.endswith(("/", ".lock"))
     ):
         raise CredentialError("pr_writer_base_branch_invalid")
-    if branch_name == base_branch or (default_branch is not None and branch_name == default_branch):
+    remote_ref = base_branch if not expected_remote_ref else expected_remote_ref
+    if (
+        not BASE_BRANCH_PATTERN.fullmatch(remote_ref)
+        or ".." in remote_ref
+        or remote_ref.endswith(("/", ".lock"))
+    ):
+        raise CredentialError("pr_writer_base_branch_invalid")
+    if (
+        branch_name == base_branch
+        or branch_name == remote_ref
+        or (default_branch is not None and branch_name == default_branch)
+    ):
         raise CredentialError("pr_writer_branch_invalid")
     if not SHA_PATTERN.fullmatch(expected_base_sha):
         raise CredentialError("pr_writer_base_sha_invalid")
@@ -359,7 +371,7 @@ def _validate_pr_inputs(
         raise CredentialError("pr_writer_body_too_large")
     if not 1 <= max_changed_files <= DEFAULT_MAX_CHANGED_FILES or not 1 <= max_diff_lines <= DEFAULT_MAX_DIFF_LINES:
         raise CredentialError("pr_writer_diff_limit_invalid")
-    return stripped_title
+    return stripped_title, remote_ref
 
 
 def _reset_worktree(repo_dir: Path, expected_base_sha: str, env: dict[str, str], git_executable: str) -> None:
@@ -565,6 +577,7 @@ def publish_pr(
     branch_name: str,
     title: str,
     body: str,
+    expected_remote_ref: str | None = None,
     default_branch: str | None = None,
     max_changed_files: int = DEFAULT_MAX_CHANGED_FILES,
     max_diff_lines: int = DEFAULT_MAX_DIFF_LINES,
@@ -576,9 +589,10 @@ def publish_pr(
     gh_executable: str = "gh",
 ) -> dict[str, Any]:
     """Validate locally, commit, mint a scoped token, recheck remote refs, push, and open a PR."""
-    clean_title = _validate_pr_inputs(
+    clean_title, remote_ref = _validate_pr_inputs(
         branch_name=branch_name,
         base_branch=base_branch,
+        expected_remote_ref=expected_remote_ref,
         default_branch=default_branch,
         expected_base_sha=expected_base_sha,
         expected_patch_sha256=expected_patch_sha256,
@@ -623,7 +637,7 @@ def publish_pr(
                 "ls-remote",
                 "--refs",
                 "origin",
-                f"refs/heads/{base_branch}",
+                f"refs/heads/{remote_ref}",
                 f"refs/heads/{branch_name}",
                 credential_helper=helper,
             ),
@@ -634,7 +648,7 @@ def publish_pr(
         if ls_res.returncode != 0:
             raise CredentialError("pr_writer_remote_ref_conflict")
         lines = [line for line in ls_res.stdout.decode("utf-8", "replace").splitlines() if line]
-        expected_lines = [f"{expected_base_sha}\trefs/heads/{base_branch}"]
+        expected_lines = [f"{expected_base_sha}\trefs/heads/{remote_ref}"]
         if lines != expected_lines:
             raise CredentialError("pr_writer_remote_ref_conflict")
 
@@ -705,6 +719,7 @@ def _build_parser() -> argparse.ArgumentParser:
     pub.add_argument("--expected-base-sha", required=True)
     pub.add_argument("--expected-patch-sha256", required=True)
     pub.add_argument("--base-branch", required=True)
+    pub.add_argument("--expected-remote-ref")
     pub.add_argument("--branch-name", required=True)
     pub.add_argument("--title", required=True)
     body_group = pub.add_mutually_exclusive_group()
@@ -783,6 +798,7 @@ def run(
         expected_base_sha=args.expected_base_sha,
         expected_patch_sha256=args.expected_patch_sha256,
         base_branch=args.base_branch,
+        expected_remote_ref=args.expected_remote_ref,
         branch_name=args.branch_name,
         title=args.title,
         body=body,

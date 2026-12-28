@@ -641,6 +641,102 @@ class PrWriterPublishIntegrationTests(unittest.TestCase):
             self.assertEqual(str(ctx.exception), "pr_writer_pr_create_failed")
             self.assertEqual(api.request.call_args_list[-1].args[0], "DELETE")
 
+    def test_publish_pr_expected_remote_ref_distinct_from_base_branch(self) -> None:
+        scope, repo, repo_id = self._scope()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            work, remote, _ = _create_repo_and_remote(root)
+            _git(work, "checkout", "-b", "feat/pr-branch")
+            (work / "PR.md").write_text("pr branch\n", encoding="utf-8")
+            _git(work, "add", "PR.md")
+            _git(work, "commit", "-m", "pr head commit")
+            _git(work, "push", "-u", "origin", "feat/pr-branch")
+            pr_head_sha = _git(work, "rev-parse", "HEAD").stdout.strip()
+
+            patch_bytes, patch_sha = _make_patch(work, "PR.md", "pr branch updated\n")
+            patch_file = root / "pr.patch"
+            patch_file.write_bytes(patch_bytes)
+
+            log_path = root / "gh-calls.json"
+            gh_stub = _write_gh_stub(root / "gh", log_path)
+            api = Mock()
+            api.request.side_effect = _app_responses()
+
+            result = pr_cred.publish_pr(
+                scope,
+                repo,
+                repo_id,
+                repo_dir=work,
+                patch_file=patch_file,
+                expected_base_sha=pr_head_sha,
+                expected_patch_sha256=patch_sha,
+                base_branch="main",
+                expected_remote_ref="feat/pr-branch",
+                branch_name="agent/maintenance-triage-1",
+                title="chore(maintenance): pr head fix",
+                body="Fix on PR head.\n",
+                default_branch="main",
+                api=api,
+                signer=Mock(return_value="jwt"),
+                now=NOW,
+                gh_executable=str(gh_stub),
+            )
+            self.assertEqual(result["status"], "created")
+            remote_sha = _git(remote, "rev-parse", "refs/heads/agent/maintenance-triage-1").stdout.strip()
+            self.assertEqual(remote_sha, result["commit_sha"])
+            gh_calls = json.loads(log_path.read_text())
+            self.assertEqual(gh_calls[1]["args"][gh_calls[1]["args"].index("--base") + 1], "main")
+            self.assertEqual(api.request.call_args_list[-1].args[0], "DELETE")
+
+        # Negative case: expected_remote_ref moved on remote before push
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            work, remote, _ = _create_repo_and_remote(root)
+            _git(work, "checkout", "-b", "feat/pr-branch")
+            (work / "PR.md").write_text("pr branch\n", encoding="utf-8")
+            _git(work, "add", "PR.md")
+            _git(work, "commit", "-m", "pr head commit")
+            _git(work, "push", "-u", "origin", "feat/pr-branch")
+            pr_head_sha = _git(work, "rev-parse", "HEAD").stdout.strip()
+
+            other = root / "other"
+            _git(root, "clone", f"file://{remote}", str(other))
+            _git(other, "checkout", "feat/pr-branch")
+            (other / "PR.md").write_text("moved pr head\n", encoding="utf-8")
+            _git(other, "add", "PR.md")
+            _git(other, "commit", "-m", "move pr head")
+            _git(other, "push", "origin", "feat/pr-branch")
+
+            patch_bytes, patch_sha = _make_patch(work, "PR.md", "pr branch updated\n")
+            patch_file = root / "pr.patch"
+            patch_file.write_bytes(patch_bytes)
+
+            gh_stub = _write_gh_stub(root / "gh", root / "gh.json")
+            api = Mock()
+            api.request.side_effect = _app_responses()
+            with self.assertRaises(pr_cred.CredentialError) as ctx:
+                pr_cred.publish_pr(
+                    scope,
+                    repo,
+                    repo_id,
+                    repo_dir=work,
+                    patch_file=patch_file,
+                    expected_base_sha=pr_head_sha,
+                    expected_patch_sha256=patch_sha,
+                    base_branch="main",
+                    expected_remote_ref="feat/pr-branch",
+                    branch_name="agent/maintenance-triage-2",
+                    title="t",
+                    body="b",
+                    default_branch="main",
+                    api=api,
+                    signer=Mock(return_value="jwt"),
+                    now=NOW,
+                    gh_executable=str(gh_stub),
+                )
+            self.assertEqual(str(ctx.exception), "pr_writer_remote_ref_conflict")
+            self.assertEqual(api.request.call_args_list[-1].args[0], "DELETE")
+
 
 class PrWriterCliTests(unittest.TestCase):
     def test_check_config_cli_happy_and_failure_paths(self) -> None:

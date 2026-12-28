@@ -58,6 +58,10 @@ on:
         required: false
         type: boolean
         default: true
+    secrets:
+      LOCAL_AGENT_PR_APP_PRIVATE_KEY:
+        description: Optional RSA PEM private key for the dedicated PR-writer GitHub App (edithatogo-local-agent-pr-writer)
+        required: false
   schedule:
     - cron: '17 4 * * 1'
   pull_request:
@@ -86,6 +90,11 @@ on:
         required: false
         type: boolean
         default: true
+      verify_pr_writer_app:
+        description: Verify dedicated PR-writer GitHub App configuration (check-config) without running the LLM or modifying branches
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -96,6 +105,7 @@ concurrency:
 jobs:
   route-model-tier:
     name: Route model tier
+    if: format('{0}', inputs.verify_pr_writer_app) != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -223,6 +233,69 @@ jobs:
           python3 .standards-tooling/scripts/local_agent_maintenance.py route \
             --github-output "$GITHUB_OUTPUT"
 
+  verify-pr-writer-app:
+    name: Verify PR-writer GitHub App configuration
+    if: github.event_name == 'workflow_dispatch' && format('{0}', inputs.verify_pr_writer_app) == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Verify authoritative workflow identity
+        shell: bash
+        env:
+          STANDARDS_REF: ${{ inputs.standards_ref || '' }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+        run: |
+          set -euo pipefail
+          [[ "$WORKFLOW_REPOSITORY" == "edithatogo/repository-standards" ]] || {
+            echo "::error::Unexpected workflow repository: ${WORKFLOW_REPOSITORY}"
+            exit 1
+          }
+          [[ "$WORKFLOW_FILE_PATH" == ".github/workflows/local-agent-maintenance.yml" ]] || {
+            echo "::error::Unexpected workflow file path: ${WORKFLOW_FILE_PATH}"
+            exit 1
+          }
+          [[ "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::Invalid authoritative workflow SHA: ${WORKFLOW_SHA}"
+            exit 1
+          }
+          if [[ -n "$STANDARDS_REF" ]]; then
+            [[ "$STANDARDS_REF" =~ ^[0-9a-f]{40}$ && "$STANDARDS_REF" == "$WORKFLOW_SHA" ]] || {
+              echo "::error::inputs.standards_ref (${STANDARDS_REF}) must equal job.workflow_sha (${WORKFLOW_SHA})."
+              exit 1
+            }
+          fi
+
+      - name: Check out pinned repository-standards tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ job.workflow_sha }}
+          path: .standards-tooling
+          persist-credentials: false
+          submodules: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Run check-config and revoke installation token
+        shell: bash
+        env:
+          LOCAL_AGENT_PR_APP_ID: ${{ vars.LOCAL_AGENT_PR_APP_ID || '' }}
+          LOCAL_AGENT_PR_APP_INSTALLATION_ID: ${{ vars.LOCAL_AGENT_PR_APP_INSTALLATION_ID || '' }}
+          LOCAL_AGENT_PR_APP_INSTALLATION_SELECTION: ${{ vars.LOCAL_AGENT_PR_APP_INSTALLATION_SELECTION || 'selected' }}
+          LOCAL_AGENT_PR_APP_PRIVATE_KEY: ${{ secrets.LOCAL_AGENT_PR_APP_PRIVATE_KEY }}
+          ESTATE_AUDIT_APP_ID: ${{ vars.ESTATE_AUDIT_APP_ID || '' }}
+          ESTATE_AUDIT_INSTALLATION_ID: ${{ vars.ESTATE_AUDIT_INSTALLATION_ID || '' }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REPOSITORY_ID: ${{ github.repository_id }}
+        run: |
+          set -euo pipefail
+          python3 -I .standards-tooling/scripts/local_agent_pr_credential.py check-config
+
   agent-maintenance:
     name: Local agentic maintenance (${{ needs.route-model-tier.outputs.model_tier }})
     needs: route-model-tier
@@ -268,6 +341,7 @@ jobs:
       - name: Check out target repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: target-repo
           fetch-depth: 2
           persist-credentials: false
           submodules: false
@@ -282,14 +356,8 @@ jobs:
           persist-credentials: false
           submodules: false
 
-      - name: Exclude tooling checkout from git status
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p .git/info
-          printf '\n.standards-tooling/\n' >> .git/info/exclude
-
       - name: Align pull_request checkout to source PR head
+        working-directory: target-repo
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -346,13 +414,13 @@ jobs:
           rm -rf "$VAL_VENV"
           "$STANDARDS_PYTHON_BIN" -m venv --copies "$VAL_VENV"
           "$VAL_PYTHON" -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes \
-            -r tooling/estate-evidence-requirements.txt \
-            -r tooling/community-bootstrap-build-requirements.txt
+            -r target-repo/tooling/estate-evidence-requirements.txt \
+            -r target-repo/tooling/community-bootstrap-build-requirements.txt
           PYYAML_FORCE_LIBYAML=0 "$VAL_PYTHON" -m pip install --disable-pip-version-check \
             --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes \
-            -r tooling/community-bootstrap-requirements.txt
+            -r target-repo/tooling/community-bootstrap-requirements.txt
           test "$(git -C .standards-models-lang rev-parse HEAD)" = "ae72bcc2c39e2ea91319af5b11e29d69547ec987"
-          "$VAL_PYTHON" -I -B scripts/install_verified_local_package.py \
+          "$VAL_PYTHON" -I -B target-repo/scripts/install_verified_local_package.py \
             --source .standards-models-lang \
             --expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987 \
             --expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0 \
@@ -362,6 +430,7 @@ jobs:
 
       - name: Deterministic pre-check gate
         id: precheck
+        working-directory: target-repo
         shell: bash
         env:
           PRECHECK_COMMAND: ${{ inputs.precheck_command || '' }}
@@ -457,13 +526,19 @@ jobs:
           RUNNER_TEMP_DIR: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          CONFIG_PATH=".standards-tooling/config/mini_swe_agent.yaml"
+          TARGET_DIR="${GITHUB_WORKSPACE}/target-repo"
+          CONFIG_PATH="${GITHUB_WORKSPACE}/.standards-tooling/config/mini_swe_agent.yaml"
           if [[ -n "$CONSUMER_CONFIG_PATH" ]]; then
-            [[ -f "$CONSUMER_CONFIG_PATH" && ! -L "$CONSUMER_CONFIG_PATH" ]] || {
+            [[ "$CONSUMER_CONFIG_PATH" != /* && "$CONSUMER_CONFIG_PATH" != *".."* ]] || {
               echo "::error::Invalid consumer agent_config_path: ${CONSUMER_CONFIG_PATH}"
               exit 2
             }
-            CONFIG_PATH="$CONSUMER_CONFIG_PATH"
+            RESOLVED_CONSUMER="${TARGET_DIR}/${CONSUMER_CONFIG_PATH}"
+            [[ -f "$RESOLVED_CONSUMER" && ! -L "$RESOLVED_CONSUMER" ]] || {
+              echo "::error::Invalid consumer agent_config_path: ${CONSUMER_CONFIG_PATH}"
+              exit 2
+            }
+            CONFIG_PATH="$RESOLVED_CONSUMER"
           fi
 
           VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
@@ -477,13 +552,13 @@ jobs:
           env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \
             -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
             -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \
-            "$VENV_DIR/bin/python" .standards-tooling/scripts/local_agent_maintenance.py run \
+            "$VENV_DIR/bin/python" "${GITHUB_WORKSPACE}/.standards-tooling/scripts/local_agent_maintenance.py" run \
             --config "$CONFIG_PATH" \
             --endpoint "$ENDPOINT" \
             --model-alias "$MODEL_ALIAS" \
             --max-steps "$MAX_STEPS" \
             --repo-name "$REPO_NAME" \
-            --cwd "." \
+            --cwd "$TARGET_DIR" \
             --task-file "$TASK_FILE" \
             --receipt-out "${CANDIDATE_DIR}/agent-receipt.json"
 
@@ -506,6 +581,7 @@ jobs:
       - name: Deterministic post-validation and diff gate
         id: validate
         if: steps.precheck.outputs.needs_agent == 'true'
+        working-directory: target-repo
         shell: bash
         env:
           VALIDATE_COMMAND: ${{ inputs.validate_command || inputs.precheck_command || '' }}
@@ -543,9 +619,16 @@ jobs:
             bash --noprofile --norc -eo pipefail -c "$cmd" 2>&1 | tee -a "$POST_VALIDATE_LOG"
           }
 
-          CONFIG_PATH=".standards-tooling/config/mini_swe_agent.yaml"
+          CONFIG_PATH="${GITHUB_WORKSPACE}/.standards-tooling/config/mini_swe_agent.yaml"
           if [[ -n "$CONSUMER_CONFIG_PATH" ]]; then
-            CONFIG_PATH="$CONSUMER_CONFIG_PATH"
+            [[ "$CONSUMER_CONFIG_PATH" != /* && "$CONSUMER_CONFIG_PATH" != *".."* ]] || {
+              discard_and_fail "Invalid consumer agent_config_path: ${CONSUMER_CONFIG_PATH}"
+            }
+            RESOLVED_CONSUMER="${PWD}/${CONSUMER_CONFIG_PATH}"
+            [[ -f "$RESOLVED_CONSUMER" && ! -L "$RESOLVED_CONSUMER" ]] || {
+              discard_and_fail "Invalid consumer agent_config_path: ${CONSUMER_CONFIG_PATH}"
+            }
+            CONFIG_PATH="$RESOLVED_CONSUMER"
           fi
 
           if [[ -n "$VALIDATE_COMMAND" ]]; then
@@ -574,7 +657,7 @@ jobs:
           if [[ ! -x "$CHECK_PYTHON" ]]; then
             CHECK_PYTHON="python3"
           fi
-          if ! "$CHECK_PYTHON" .standards-tooling/scripts/local_agent_maintenance.py check-diff \
+          if ! "$CHECK_PYTHON" "${GITHUB_WORKSPACE}/.standards-tooling/scripts/local_agent_maintenance.py" check-diff \
             --repo-dir . \
             --config "$CONFIG_PATH" \
             --patch-out "$PATCH_FILE" \
@@ -663,12 +746,54 @@ jobs:
       pull-requests: write
       issues: write
     steps:
+      - name: Verify authoritative workflow identity
+        shell: bash
+        env:
+          STANDARDS_REF: ${{ inputs.standards_ref || '' }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+        run: |
+          set -euo pipefail
+          [[ "$WORKFLOW_REPOSITORY" == "edithatogo/repository-standards" ]] || {
+            echo "::error::Unexpected workflow repository: ${WORKFLOW_REPOSITORY}"
+            exit 1
+          }
+          [[ "$WORKFLOW_FILE_PATH" == ".github/workflows/local-agent-maintenance.yml" ]] || {
+            echo "::error::Unexpected workflow file path: ${WORKFLOW_FILE_PATH}"
+            exit 1
+          }
+          [[ "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::Invalid authoritative workflow SHA: ${WORKFLOW_SHA}"
+            exit 1
+          }
+          if [[ -n "$STANDARDS_REF" ]]; then
+            [[ "$STANDARDS_REF" =~ ^[0-9a-f]{40}$ && "$STANDARDS_REF" == "$WORKFLOW_SHA" ]] || {
+              echo "::error::inputs.standards_ref (${STANDARDS_REF}) must equal job.workflow_sha (${WORKFLOW_SHA})."
+              exit 1
+            }
+          fi
+
       - name: Check out target repository at workflow ref
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: target-repo
           fetch-depth: 2
           persist-credentials: false
           submodules: false
+
+      - name: Check out pinned repository-standards tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ job.workflow_sha }}
+          path: .standards-tooling
+          persist-credentials: false
+          submodules: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
 
       - name: Download exact validated candidate patch
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -678,11 +803,21 @@ jobs:
           digest-mismatch: error
 
       - name: Apply patch, push branch, and open PR deterministically
+        working-directory: target-repo
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          LOCAL_AGENT_PR_APP_ID: ${{ vars.LOCAL_AGENT_PR_APP_ID || '' }}
+          LOCAL_AGENT_PR_APP_INSTALLATION_ID: ${{ vars.LOCAL_AGENT_PR_APP_INSTALLATION_ID || '' }}
+          LOCAL_AGENT_PR_APP_INSTALLATION_SELECTION: ${{ vars.LOCAL_AGENT_PR_APP_INSTALLATION_SELECTION || 'selected' }}
+          LOCAL_AGENT_PR_APP_PRIVATE_KEY: ${{ secrets.LOCAL_AGENT_PR_APP_PRIVATE_KEY }}
+          ESTATE_AUDIT_APP_ID: ${{ vars.ESTATE_AUDIT_APP_ID || '' }}
+          ESTATE_AUDIT_INSTALLATION_ID: ${{ vars.ESTATE_AUDIT_INSTALLATION_ID || '' }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REPOSITORY_ID: ${{ github.repository_id }}
           EVENT_NAME: ${{ github.event_name }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref || '' }}
           BRANCH_NAME: ${{ needs.route-model-tier.outputs.branch_name }}
           BASE_BRANCH: ${{ needs.route-model-tier.outputs.base_ref }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -693,13 +828,20 @@ jobs:
           TASK_TYPE: ${{ needs.route-model-tier.outputs.task_type }}
           ISSUE_NUMBER: ${{ needs.route-model-tier.outputs.issue_number }}
           CANDIDATE_DIR: ${{ runner.temp }}/maintenance-candidate
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
         run: |
           set -euo pipefail
+          EXPECTED_REMOTE_REF="$BASE_BRANCH"
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             [[ "$PR_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || {
               echo "::error::Missing or invalid pull_request.head.sha."
               exit 1
             }
+            [[ -n "$PR_HEAD_REF" ]] || {
+              echo "::error::Missing pull_request.head.ref."
+              exit 1
+            }
+            EXPECTED_REMOTE_REF="$PR_HEAD_REF"
             if [[ "$(git rev-parse HEAD)" != "$PR_HEAD_SHA" ]]; then
               ACTUAL_PR_HEAD="$(git rev-parse --verify 'HEAD^2')"
               [[ "$ACTUAL_PR_HEAD" == "$PR_HEAD_SHA" ]] || {
@@ -742,31 +884,70 @@ jobs:
             exit 1
           }
 
-          git checkout -b "$BRANCH_NAME"
-          git apply --index --check "$PATCH_FILE"
-          git apply --index "$PATCH_FILE"
-
-          git -c user.name="github-actions[bot]" \
-            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "chore(maintenance): local agentic ${TASK_TYPE} (${MODEL_ALIAS})"
-
-          BASIC_AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${BASIC_AUTH}" \
-            push origin "HEAD:refs/heads/${BRANCH_NAME}"
-
-          PR_BODY="$(printf '%s\n' \
+          PR_TITLE="chore(maintenance): local ${TASK_TYPE} (${MODEL_TIER})"
+          PR_BODY_FILE="${RUNNER_TEMP_DIR}/pr-body.md"
+          printf '%s\n' \
             "Automated local-only maintenance candidate produced with zero cloud LLM APIs." \
             "" \
             "- **Model tier:** \`${MODEL_TIER}\` (\`${MODEL_ALIAS}\` via \`llama.cpp\` MTP)" \
             "- **Task type:** \`${TASK_TYPE}\`" \
             "- **Patch SHA-256:** \`${ACTUAL_SHA256}\`" \
-            "- **Post-validation:** Deterministic checks and guardrail diff validation passed before PR creation.")"
+            "- **Post-validation:** Deterministic checks and guardrail diff validation passed before PR creation." \
+            > "$PR_BODY_FILE"
 
-          PR_URL="$(gh pr create \
-            --base "$BASE_BRANCH" \
-            --head "$BRANCH_NAME" \
-            --title "chore(maintenance): local ${TASK_TYPE} (${MODEL_TIER})" \
-            --body "$PR_BODY")"
+          APP_COUNT=0
+          if [[ -n "$LOCAL_AGENT_PR_APP_ID" ]]; then APP_COUNT=$((APP_COUNT + 1)); fi
+          if [[ -n "$LOCAL_AGENT_PR_APP_INSTALLATION_ID" ]]; then APP_COUNT=$((APP_COUNT + 1)); fi
+          if [[ -n "$LOCAL_AGENT_PR_APP_PRIVATE_KEY" ]]; then APP_COUNT=$((APP_COUNT + 1)); fi
+
+          if [[ "$APP_COUNT" -eq 3 ]]; then
+            echo "Publishing validated maintenance PR with dedicated PR-writer GitHub App."
+            PUBLISH_JSON="$(python3 -I "${GITHUB_WORKSPACE}/.standards-tooling/scripts/local_agent_pr_credential.py" publish \
+              --repo-dir "$PWD" \
+              --patch-file "$PATCH_FILE" \
+              --expected-base-sha "$EXPECTED_BASE_SHA" \
+              --expected-patch-sha256 "$EXPECTED_PATCH_SHA256" \
+              --base-branch "$BASE_BRANCH" \
+              --expected-remote-ref "$EXPECTED_REMOTE_REF" \
+              --branch-name "$BRANCH_NAME" \
+              --default-branch "$DEFAULT_BRANCH" \
+              --title "$PR_TITLE" \
+              --body-file "$PR_BODY_FILE")"
+            PR_URL="$(printf '%s\n' "$PUBLISH_JSON" | jq -er '.pr_url')"
+          elif [[ "$APP_COUNT" -ne 0 ]]; then
+            echo "::error::Partial PR-writer App configuration detected; set all of LOCAL_AGENT_PR_APP_ID, LOCAL_AGENT_PR_APP_INSTALLATION_ID, and LOCAL_AGENT_PR_APP_PRIVATE_KEY, or leave all three unset."
+            exit 1
+          else
+            echo "Dedicated PR-writer App not configured; using GITHUB_TOKEN fallback."
+            unset LOCAL_AGENT_PR_APP_PRIVATE_KEY
+            REFS="$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c 'credential.helper=!gh auth git-credential' \
+              ls-remote --refs origin "refs/heads/${EXPECTED_REMOTE_REF}" "refs/heads/${BRANCH_NAME}")"
+            EXPECTED_REF_LINE="${EXPECTED_BASE_SHA}"$'\t'"refs/heads/${EXPECTED_REMOTE_REF}"
+            [[ "$REFS" == "$EXPECTED_REF_LINE" ]] || {
+              echo "::error::Target ref moved or maintenance branch already exists."
+              exit 1
+            }
+
+            git checkout -b "$BRANCH_NAME"
+            git -c core.hooksPath=/dev/null -c core.fsmonitor=false apply --index --check "$PATCH_FILE"
+            git -c core.hooksPath=/dev/null -c core.fsmonitor=false apply --index "$PATCH_FILE"
+
+            git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+              -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --no-verify -m "chore(maintenance): local agentic ${TASK_TYPE} (${MODEL_ALIAS})"
+
+            git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+              -c 'credential.helper=!gh auth git-credential' \
+              push origin "HEAD:refs/heads/${BRANCH_NAME}"
+
+            PR_URL="$(gh pr create \
+              --base "$BASE_BRANCH" \
+              --head "$BRANCH_NAME" \
+              --title "$PR_TITLE" \
+              --body-file "$PR_BODY_FILE")"
+          fi
+
           echo "Created maintenance PR: ${PR_URL}"
 
           if [[ -n "$ISSUE_NUMBER" && "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
