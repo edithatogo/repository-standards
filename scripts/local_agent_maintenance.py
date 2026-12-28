@@ -78,6 +78,7 @@ ALLOWED_RUNNERS: frozenset[str] = frozenset(
 DEFAULT_PROTECTED_PATHS: tuple[str, ...] = (
     ".github/workflows/**",
     ".github/actions/**",
+    "*.py[co]",
     "SECURITY.md",
     "CODEOWNERS",
 )

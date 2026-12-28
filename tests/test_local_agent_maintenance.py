@@ -482,6 +482,8 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         # Ensure agent-maintenance provisions Python 3.15.1 validation tooling, skips LLM startup
         # when precheck passes, aligns pull_request checkouts to HEAD^2, stops server, preserves
         # diagnostics on failure, uses isolated venv Python for check-diff, and discards bad diffs.
+        agent_env = jobs["agent-maintenance"].get("env", {})
+        self.assertEqual(agent_env.get("PYTHONDONTWRITEBYTECODE"), "1")
         maint_steps = jobs["agent-maintenance"]["steps"]
         align_step = next(
             s for s in maint_steps if s.get("name") == "Align pull_request checkout to source PR head"
@@ -875,6 +877,19 @@ class LocalAgentRouterAndGuardrailTests(unittest.TestCase):
                 self.assertTrue(patch_path.is_file())
             finally:
                 patch_path.unlink(missing_ok=True)
+
+            # Native tests can leave bytecode next to an otherwise valid edit.
+            for path in ("tests/__pycache__/test_scope.cpython-312.pyc", "runner.pyo"):
+                with self.subTest(path=path):
+                    artifact = repo / path
+                    artifact.parent.mkdir(parents=True, exist_ok=True)
+                    artifact.write_bytes(b"\x00compiled")
+                    rejected = repo / ".git" / "rejected.patch"
+                    result = lam.validate_candidate_diff(repo, patch_out=rejected)
+                    self.assertFalse(result["valid"])
+                    self.assertIn(f"protected_path:{path}", result["violations"])
+                    self.assertFalse(rejected.exists())
+                    artifact.unlink()
 
             # Protected path modification rejected.
             (repo / ".github/workflows/ci.yml").write_text("name: Tampered\n", encoding="utf-8")

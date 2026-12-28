@@ -341,6 +341,9 @@ jobs:
     if: needs.route-model-tier.outputs.should_run == 'true'
     runs-on: ${{ needs.route-model-tier.outputs.runner_os }}
     timeout-minutes: 20
+    env:
+      # Native checks run in the candidate tree, including in projects without Python ignore rules.
+      PYTHONDONTWRITEBYTECODE: '1'
     permissions:
       contents: read
     outputs:
