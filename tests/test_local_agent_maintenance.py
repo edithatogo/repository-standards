@@ -369,7 +369,9 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         for event in ("workflow_call", "workflow_dispatch"):
             self.assertIs(on_block[event]["inputs"]["dry_run"]["default"], True)
             self.assertIs(on_block[event]["inputs"]["allow_write_branch"]["default"], event == "workflow_dispatch")
-        self.assertIs(on_block["workflow_call"]["inputs"]["allow_write_pr"]["default"], False)
+            self.assertIs(on_block[event]["inputs"]["allow_write_pr"]["default"], False)
+        self.assertIs(on_block["workflow_dispatch"]["inputs"]["verify_pr_writer_app"]["default"], False)
+        self.assertIs(on_block["workflow_call"]["secrets"]["LOCAL_AGENT_PR_APP_PRIVATE_KEY"]["required"], False)
         self.assertEqual(
             workflow["concurrency"]["cancel-in-progress"],
             "${{ github.event_name == 'pull_request' }}",
@@ -388,6 +390,19 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         self.assertIn("github.event.repository.visibility == 'public'", jobs["route-model-tier"]["if"])
         self.assertIn("github.event.repository.fork == false", jobs["route-model-tier"]["if"])
         self.assertEqual(jobs["write-branch"]["permissions"], {"contents": "write"})
+        self.assertEqual(jobs["create-pr"]["permissions"], {"contents": "read"})
+        self.assertEqual(jobs["verify-pr-writer-app"]["permissions"], {})
+        self.assertIn("inputs.verify_pr_writer_app != true", jobs["route-model-tier"]["if"])
+        self.assertIn("inputs.verify_pr_writer_app == true", jobs["verify-pr-writer-app"]["if"])
+        self.assertIn("check-config", jobs["verify-pr-writer-app"]["steps"][-1]["run"])
+        for name, job in jobs.items():
+            with self.subTest(app_access=name):
+                self.assertEqual("LOCAL_AGENT_PR_APP_PRIVATE_KEY" in str(job),
+                                 name in ("verify-pr-writer-app", "create-pr"))
+        self.assertIn("!inputs.allow_write_pr", jobs["write-branch"]["if"])
+        self.assertIn("!inputs.allow_write_branch", jobs["create-pr"]["if"])
+        self.assertIn("github.event.inputs.allow_write_pr == 'true'", jobs["create-pr"]["if"])
+        self.assertIn("inputs.allow_write_pr == true", jobs["create-pr"]["if"])
         self.assertNotIn("gh pr create", raw)
         self.assertNotIn("gh issue comment", raw)
         self.assertIn("!inputs.validate_command && !inputs.precheck_command", raw)
@@ -399,6 +414,8 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
                      "inputs.dry_run == false", "inputs.allow_write_branch == true",
                      "needs.agent-maintenance.outputs.patch_ready == 'true'"):
             self.assertIn(part, jobs["write-branch"]["if"])
+            if part != "inputs.allow_write_branch == true":
+                self.assertIn(part, jobs["create-pr"]["if"])
 
         for output_name in ("model_tier", "model_repo", "model_file", "max_steps"):
             self.assertIn(output_name, jobs["route-model-tier"]["outputs"])
@@ -424,7 +441,9 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
                                 step["with"].get("ref"),
                                 "ae72bcc2c39e2ea91319af5b11e29d69547ec987",
                             )
-                        elif job_id in {"agent-maintenance", "write-branch"}:
+                        elif job_id in {"agent-maintenance", "write-branch", "create-pr"}:
+                            if job_id != "write-branch":
+                                self.assertEqual(step["with"]["path"], "target-repo")
                             self.assertNotIn(
                                 "ref",
                                 step["with"],
@@ -432,8 +451,8 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
                             )
                             self.assertEqual(step["with"].get("fetch-depth", 1), 2 if job_id == "agent-maintenance" else 1)
 
-        # Ensure route-model-tier and agent-maintenance verify authoritative workflow identity.
-        for verified_job in ("route-model-tier", "agent-maintenance"):
+        # Every job loading central tooling checks its authoritative workflow identity.
+        for verified_job in ("route-model-tier", "agent-maintenance", "verify-pr-writer-app", "create-pr"):
             id_step = next(
                 s
                 for s in jobs[verified_job]["steps"]
@@ -533,6 +552,15 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         self.assertIn("EXPECTED_PATCH_SHA256", create_step["run"])
         self.assertIn("agent/maintenance-", create_step["run"])
         self.assertNotIn("--force", create_step["run"])
+        app_steps = jobs["create-pr"]["steps"]
+        app_download = next(s for s in app_steps if s.get("uses", "").startswith("actions/download-artifact@"))
+        self.assertEqual(app_download["with"], download_step["with"])
+        app = app_steps[-1]
+        self.assertEqual(app["working-directory"], "target-repo")
+        self.assertIn("local_agent_pr_credential.py", app["run"])
+        for flag in ("--expected-remote-ref", "--expected-base-sha", "--expected-patch-sha256"):
+            self.assertIn(flag, app["run"])
+        self.assertNotIn("git push", app["run"])
 
 
 class MiniSweAgentConfigTests(unittest.TestCase):
@@ -1027,6 +1055,7 @@ class ManifestAndDocsIntegrationTests(unittest.TestCase):
         self.assertEqual(caller["permissions"], {"contents": "write", "issues": "read", "pull-requests": "read"})
         self.assertIs(caller["with"]["allow_write_branch"], True)
         self.assertNotIn("allow_write_pr", caller["with"])
+        self.assertNotIn("secrets", caller)
         self.assertEqual(
             template["jobs"]["maintain"]["uses"],
             "edithatogo/repository-standards/.github/workflows/local-agent-maintenance.yml@<REVIEWED_STANDARDS_COMMIT_SHA>",

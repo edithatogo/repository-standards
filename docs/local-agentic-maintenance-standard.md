@@ -37,6 +37,17 @@ post comments, close issues, change the default branch or commission the App
 writer. For rollback, keep the branch out of the receiving PR and restore
 `dry_run`. To retire the integration, revert the caller through normal review.
 
+### Optional App PR
+
+Use a branch for normal maintenance. The standard caller passes no App key.
+For a separately commissioned [PR-writer App](local-agent-pr-writer-app-setup.md),
+an owner may explicitly choose `allow_write_pr` on a default-branch dispatch
+with both `dry_run` and `allow_write_branch` off. First verify that automatic
+review settings cannot incur charges. The App job uses the same validated
+artifact. Missing or partial App configuration stops publication. This mode
+has no fallback that would open a PR without normal CI. Keep the default
+preview when the App or review settings are uncertain.
+
 ## Components
 
 | Component | Path | Purpose |
@@ -83,6 +94,11 @@ writer. For rollback, keep the branch out of the receiving PR and restore
      It rechecks the active public original, repository and owner IDs, default
      branch and live refs. A moved tip or existing candidate stops the push.
      Git uses the GitHub CLI credential helper for this job only.
+   - The optional `create-pr` and `verify-pr-writer-app` jobs isolate the
+     App credential from the agent and branch writer. Their workflow tokens
+     have no write permissions. The verifier only checks configuration.
+   - The agent checks out the receiver under `target-repo`. Pinned tooling,
+     dependencies and diagnostics stay outside that working tree.
 
 ## Dynamic Model-Tier Routing (`Qwen3.5-9B` vs. `Qwen3.5-4B` MTP)
 
@@ -199,8 +215,9 @@ non-thinking system/instance prompt template.
 - Only the repository owner in the public `edithatogo` estate can publish.
   The initial and rerunning actors must match the owner. A reusable caller
   must grant branch permission explicitly and supply the native validation
-  command. Legacy callers requesting `allow_write_pr: true` stop before
-  inference. No permission to create or approve PRs is needed.
+  command. A legacy caller hardcoding `allow_write_pr: true` cannot request
+  a PR without the same explicit dispatch input. The branch writer needs no
+  permission to create or approve PRs.
 - The tooling checkout uses `job.workflow_sha`. The optional `standards_ref`
   must match it. For PR previews, the agent verifies the source commit
   against the second parent of the test merge and detaches to that source.

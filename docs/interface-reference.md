@@ -577,8 +577,9 @@ separate upload job are described in the [CI security contract](reusable-ci-secu
 | `agent_config_path` | string | Optional; empty string | Optional consumer override path to `mini-swe-agent` YAML config (defaults to central `config/mini_swe_agent.yaml`) |
 | `dry_run` | boolean | `true` | Retain the validated patch without publishing a branch |
 | `allow_write_branch` | boolean | `false` on a reusable call, `true` on manual dispatch | Permit an owner dispatch from the default branch to publish when `dry_run` is off |
-| `allow_write_pr` | boolean | `false` | Retired. A legacy caller requesting PR creation stops before inference. |
+| `allow_write_pr` | boolean | `false` | Explicit owner dispatch for the separately configured PR-writer App. Requires branch mode and preview off. |
 | `enabled` | boolean | `false` | Opt in to read-only PR and schedule events |
+| `verify_pr_writer_app` | boolean | `false` on manual dispatch | Check App configuration without starting the agent or publishing |
 
 #### node-ci
 

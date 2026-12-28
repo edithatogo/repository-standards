@@ -946,3 +946,14 @@ local edits. They do not establish deployment or a successful hosted run.
 - [ ] Verify the received policy on both schedules. Check the scope, decisions
   and actual branch outcome separately. A dispatch receipt cannot close this
   item or commission an unattended agent.
+
+### 28 December 2026 — reconcile the received PR-writer App
+
+- [x] Reconcile the public branch writer with #716. Preserve its separate
+  target checkout, explicit App verification and App-backed PR publication.
+  Keep normal callers branch-only and require a separate owner dispatch for
+  an App PR. Omitted App settings cannot open a PR through a fallback token.
+- [x] Run both local-agent test modules. All 30 tests passed. No live App,
+  installation or publication was needed for these fixtures.
+- [ ] Verify the protected receiving revision and a native public consumer
+  before general adoption. Keep App installation and commissioning separate.
