@@ -30,12 +30,12 @@ jobs:
     steps:
       - name: Download and verify the immutable release asset
         id: download
-        uses: edithatogo/repository-standards/.github/actions/download-release-sbom@610f76cb8267b45cadf18310a973233e293960ab
+        uses: edithatogo/repository-standards/.github/actions/download-release-sbom@ba1e77ba5d07d403ffc5b0b952c77dfecbee8bcb
         with:
           sbom-asset: ${{ inputs.sbom-asset }}
           output-directory: ${{ runner.temp }}/released-sbom
       - name: Scan the released dependency inventory with the current database
-        uses: edithatogo/repository-standards/.github/actions/grype-scan@bc76f1fbe0fa87a1371eadc06b08f54b48c623f7
+        uses: edithatogo/repository-standards/.github/actions/grype-scan@3723466f0686592669a08f1d5f0df8f0b5e0cfa0
         with:
           sbom: ${{ steps.download.outputs.sbom }}
           source-sha: ${{ steps.download.outputs.source-sha }}
