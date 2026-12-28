@@ -202,10 +202,10 @@ defines paired decision-only and decision-plus-reranker evaluation, independent
 labels, candidate recall, no-match performance, false duplicate rates, and
 actual runner memory and latency. Routine use awaits those results.
 
+## Publish a public candidate
 
 The central form preselects `allow_write_branch`. The deployed manual callers
 leave it off. Keep `dry_run` on to preview in either case.
-## Publish a public candidate
 
 1. Select **Local agent maintenance** in Actions on the default branch.
    Use the task types below with one bounded public assignment. Include the
