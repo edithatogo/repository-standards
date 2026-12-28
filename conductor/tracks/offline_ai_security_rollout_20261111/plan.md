@@ -261,3 +261,26 @@ This is a download and integrity receipt. Hosted image checks are separate.
 - Central issue [#663](https://github.com/edithatogo/repository-standards/issues/663) is `closed` (`completed`, `2026-12-26T09:53:54Z`); the `#675` evidence block above is preserved intact.
 - Merged [#685](https://github.com/edithatogo/repository-standards/pull/685) (`d88f75829643ee1b2a706b78edce343c10fa6424`) added workflow concurrency and default `bash -euo pipefail` shell hardening to `.github/workflows/reusable-ai-sec-pipeline.yml` and `security/offline-ai/rollout_security_stack.sh`.
 - Open holds preserved: `dapane-image-controls` Wolfi advisory failure (`160546243996` in [run 51926708862](https://github.com/edithatogo/repository-standards/actions/runs/51926708862)), isolated `ai-security-offline` runner issue [#180](https://github.com/edithatogo/repository-standards/issues/180) (`open`), overall workflow-wide image acceptance, and consumer qualifications.
+
+### 26 December — shared hosted image qualification
+
+[The previous run](https://github.com/edithatogo/repository-standards/actions/runs/51924551086)
+failed at the final Dapane package review after all eight controls ran.
+The [rebuild record](../../../security/offline-ai/provision/DAPANE_HOSTED.md)
+separates the reproducible SQLite outputs from hosted image approval.
+Four local caller tests rejected the new producer before the pins moved.
+Require the exact received image and independent consumer evidence before
+any receiving claim. This change enables no caller or self-hosted runner.
+
+[The first hosted candidate](https://github.com/edithatogo/repository-standards/actions/runs/51929407425)
+passed the general controls. The Dapane build stopped on a SQLite behavior
+assertion. The revised producer tests the updated result and exact rejection
+at all three verification points. The corrected local package matches the
+two earlier builds byte for byte. Hosted approval remains a separate gate.
+
+[Candidate 9d1f907](https://github.com/edithatogo/repository-standards/actions/runs/51931258905)
+passed both hosted jobs. The two downloaded artifacts matched their GitHub
+digests. Each reported eight completed controls with policy and image
+bindings. The Dapane job used producer `601961f6233182253a1e9b66308064a04c2c23a5`.
+This evidence covers the candidate at that revision. Retain the receiving
+main, collection review, runner and consumer gates.
