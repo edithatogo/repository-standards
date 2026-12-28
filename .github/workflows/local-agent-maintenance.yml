@@ -291,9 +291,12 @@ jobs:
             }
           fi
 
+      # Keep the tooling beside the receiver. Native checks may walk all files,
+      # including ignored directories, or reject nested Git repositories.
       - name: Check out target repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: receiver
           fetch-depth: 2
           persist-credentials: false
           submodules: false
@@ -308,14 +311,8 @@ jobs:
           persist-credentials: false
           submodules: false
 
-      - name: Exclude tooling checkout from git status
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p .git/info
-          printf '\n.standards-tooling/\n' >> .git/info/exclude
-
       - name: Align pull_request checkout to source PR head
+        working-directory: receiver
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -360,6 +357,7 @@ jobs:
 
       - name: Provision repository-standards Python 3.15.1 validation venv
         if: github.repository == 'edithatogo/repository-standards'
+        working-directory: receiver
         shell: bash
         env:
           STANDARDS_PYTHON_BIN: ${{ steps.standards-python.outputs.python-path }}
@@ -377,17 +375,17 @@ jobs:
           PYYAML_FORCE_LIBYAML=0 "$VAL_PYTHON" -m pip install --disable-pip-version-check \
             --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes \
             -r tooling/community-bootstrap-requirements.txt
-          test "$(git -C .standards-models-lang rev-parse HEAD)" = "ae72bcc2c39e2ea91319af5b11e29d69547ec987"
+          test "$(git -C ../.standards-models-lang rev-parse HEAD)" = "ae72bcc2c39e2ea91319af5b11e29d69547ec987"
           "$VAL_PYTHON" -I -B scripts/install_verified_local_package.py \
-            --source .standards-models-lang \
+            --source ../.standards-models-lang \
             --expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987 \
             --expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0 \
             --expected-package-sha256 eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa
           "$VAL_PYTHON" -m pip check
-          rm -rf .standards-models-lang
 
       - name: Deterministic pre-check gate
         id: precheck
+        working-directory: receiver
         shell: bash
         env:
           PRECHECK_COMMAND: ${{ inputs.precheck_command || '' }}
@@ -470,6 +468,7 @@ jobs:
           model_alias: ${{ needs.route-model-tier.outputs.model_alias }}
 
       - name: Run bounded mini-swe-agent loop
+        working-directory: receiver
         id: run-agent
         if: steps.precheck.outputs.needs_agent == 'true'
         shell: bash
@@ -484,7 +483,7 @@ jobs:
           RUNNER_TEMP_DIR: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          CONFIG_PATH=".standards-tooling/config/mini_swe_agent.yaml"
+          CONFIG_PATH="../.standards-tooling/config/mini_swe_agent.yaml"
           if [[ -n "$CONSUMER_CONFIG_PATH" ]]; then
             [[ -f "$CONSUMER_CONFIG_PATH" && ! -L "$CONSUMER_CONFIG_PATH" ]] || {
               echo "::error::Invalid consumer agent_config_path: ${CONSUMER_CONFIG_PATH}"
@@ -496,7 +495,7 @@ jobs:
           VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
           python3 -I -m venv "$VENV_DIR"
           "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \
-            --only-binary=:all: --require-hashes -r .standards-tooling/tooling/local-agent/requirements.txt
+            --only-binary=:all: --require-hashes -r ../.standards-tooling/tooling/local-agent/requirements.txt
           "$VENV_DIR/bin/python" -m pip check
 
           CANDIDATE_DIR="${RUNNER_TEMP_DIR}/maintenance-candidate"
@@ -505,7 +504,7 @@ jobs:
           env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \
             -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
             -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \
-            "$VENV_DIR/bin/python" .standards-tooling/scripts/local_agent_maintenance.py run \
+            "$VENV_DIR/bin/python" ../.standards-tooling/scripts/local_agent_maintenance.py run \
             --config "$CONFIG_PATH" \
             --endpoint "$ENDPOINT" \
             --model-alias "$MODEL_ALIAS" \
@@ -532,6 +531,7 @@ jobs:
           fi
 
       - name: Deterministic post-validation and diff gate
+        working-directory: receiver
         id: validate
         if: steps.precheck.outputs.needs_agent == 'true'
         shell: bash
@@ -571,7 +571,7 @@ jobs:
             bash --noprofile --norc -eo pipefail -c "$cmd" 2>&1 | tee -a "$POST_VALIDATE_LOG"
           }
 
-          CONFIG_PATH=".standards-tooling/config/mini_swe_agent.yaml"
+          CONFIG_PATH="../.standards-tooling/config/mini_swe_agent.yaml"
           if [[ -n "$CONSUMER_CONFIG_PATH" ]]; then
             CONFIG_PATH="$CONSUMER_CONFIG_PATH"
           fi
@@ -602,7 +602,7 @@ jobs:
           if [[ ! -x "$CHECK_PYTHON" ]]; then
             CHECK_PYTHON="python3"
           fi
-          if ! "$CHECK_PYTHON" .standards-tooling/scripts/local_agent_maintenance.py check-diff \
+          if ! "$CHECK_PYTHON" ../.standards-tooling/scripts/local_agent_maintenance.py check-diff \
             --repo-dir . \
             --config "$CONFIG_PATH" \
             --patch-out "$PATCH_FILE" \

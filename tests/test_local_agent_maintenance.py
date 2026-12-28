@@ -205,6 +205,67 @@ class SetupLocalLlmActionTests(unittest.TestCase):
 
 
 class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
+    @unittest.skipUnless(
+        shutil.which("git") and shutil.which("bash"), "requires action runner tools"
+    )
+    def test_receiver_precheck_sees_only_its_own_checkout(self) -> None:
+        steps = _load_yaml(WORKFLOW_PATH)["jobs"]["agent-maintenance"]["steps"]
+        checkouts = [
+            s["with"]
+            for s in steps
+            if s.get("uses", "").startswith("actions/checkout@")
+        ]
+        precheck = next(s for s in steps if s.get("id") == "precheck")
+        with tempfile.TemporaryDirectory() as td:
+            workspace = Path(td) / "workspace"
+            for spec in checkouts:
+                subprocess.run(
+                    ["git", "init", "-q", workspace / spec.get("path", ".")], check=True
+                )
+            receiver = workspace / checkouts[0].get("path", ".")
+            subprocess.run(
+                [
+                    "git",
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@example.org",
+                    "commit",
+                    "-q",
+                    "--allow-empty",
+                    "-m",
+                    "fixture",
+                ],
+                cwd=receiver,
+                check=True,
+            )
+            output = Path(td) / "outputs"
+            # Standalone receivers reject nested repositories even when git status ignores them.
+            env = dict(
+                os.environ,
+                GITHUB_OUTPUT=str(output),
+                RUNNER_TEMP_DIR=td,
+                REPO_NAME="fixture/standalone",
+                TASK_TYPE="docs",
+                TASK_PROMPT="",
+                PRECHECK_COMMAND='test -z "$(find . -mindepth 2 -name .git -print -quit)"',
+            )
+            subprocess.run(
+                ["bash", "-c", precheck["run"]],
+                check=True,
+                env=env,
+                cwd=workspace / precheck.get("working-directory", "."),
+            )
+            self.assertIn("needs_agent=false", output.read_text())
+            for step in steps:
+                if any(
+                    key in step.get("run", "")
+                    for key in ("git rev-parse HEAD", "--cwd", "--repo-dir")
+                ):
+                    self.assertEqual(
+                        workspace / step.get("working-directory", "."), receiver
+                    )
+
     @unittest.skipUnless(shutil.which("jq") and shutil.which("bash"), "requires action runner tools")
     def test_activity_reads_later_pages_and_propagates_cli_failure(self) -> None:
         steps = _load_yaml(WORKFLOW_PATH)["jobs"]["route-model-tier"]["steps"]
@@ -330,7 +391,7 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         self.assertNotIn("gh pr create", raw)
         self.assertNotIn("gh issue comment", raw)
         self.assertIn("!inputs.validate_command && !inputs.precheck_command", raw)
-        self.assertIn("--require-hashes -r .standards-tooling/tooling/local-agent/requirements.txt", raw)
+        self.assertIn("--require-hashes -r ../.standards-tooling/tooling/local-agent/requirements.txt", raw)
         self.assertIn("inputs.validate_command || inputs.precheck_command", raw)
         for part in ("github.event_name == 'workflow_dispatch'", "github.repository_owner_id == '15080672'",
                      "github.actor_id == github.repository_owner_id", "github.triggering_actor == github.repository_owner",

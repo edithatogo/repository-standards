@@ -17,6 +17,15 @@ automatic issue closure and scientific and release decisions remain separate.
 - [x] Reproduce missing later-page candidates and incomplete agent submissions.
   Keep a failed listing or unfinished run out of the writer. Retain the central
   file, command and environment restrictions with consumer overrides.
+- [x] Check the preview against the assignment as well as the
+  [policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52204673233).
+  On e143ac7 the fast model [copied instructions](https://github.com/edithatogo/repository-standards/actions/runs/52204830597)
+  and [changed the wording](https://github.com/edithatogo/repository-standards/actions/runs/52205783811).
+  The accurate model [reached its step limit](https://github.com/edithatogo/repository-standards/actions/runs/52206671199).
+  All three skipped publication. Keep semantic review separate from the tests.
+- [x] Reproduce the standalone check failure on process-mappings at 6a5de3f.
+  Place the pinned tools next to the receiver. Its existing `sh ci/check.sh`
+  now passes locally without a nested checkout or an exclusion rule.
 - [ ] Verify the exact hosted proposal and protected reception. For each
   opt-in caller, qualify the native validation command and preview before
   publishing. Verify the actual receiving commit separately.

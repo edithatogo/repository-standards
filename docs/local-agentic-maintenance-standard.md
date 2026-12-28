@@ -12,6 +12,9 @@ new candidate branch without sending review requests or opening a pull request.
    and PR text out of shell commands.
 2. Leave `dry_run` on for the first run. Inspect the precheck, the patch and
    the validation result. A passing precheck without a prompt skips inference.
+   Check the actual wording or behavior against the assignment. For a literal
+   edit, compare the resulting file with the expected text. A passing build
+   can still contain copied instructions or an unrelated change.
 3. For a qualified repository, dispatch from the current default branch with
    `dry_run` off and `allow_write_branch` on. This runs the task again. A new
    output may differ from the preview. Validate and review the actual commit.
@@ -230,7 +233,9 @@ To adopt in a public downstream repository:
    matched to that SHA).
 3. Set `precheck_command` to the trusted native check in the reviewed caller.
    The same command validates changes unless the caller supplies a stricter
-   `validate_command`. Prepare prerequisites before qualifying a repository.
+   `validate_command`. Both commands start in the receiver's checkout. Use
+   repository-relative paths. The workspace also contains the pinned tooling
+   in a sibling checkout. Prepare prerequisites before qualifying a repository.
    Keep the workflow in preview mode if validation cannot run on a clean runner.
 4. Verify a hosted preview with a synthetic task, startup log, validated patch
    and successful checks for each target architecture. The linked standard
