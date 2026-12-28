@@ -37,6 +37,7 @@ concurrency:
 
 jobs:
   maintain:
+    cache-mode: read
     permissions:
       contents: write
       issues: read

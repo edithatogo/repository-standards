@@ -1023,6 +1023,7 @@ class ManifestAndDocsIntegrationTests(unittest.TestCase):
         template = _load_yaml(TEMPLATE_PATH)
         self.assertEqual(template["permissions"], {})
         caller = template["jobs"]["maintain"]
+        self.assertEqual(caller["cache-mode"], "read")
         self.assertEqual(caller["permissions"], {"contents": "write", "issues": "read", "pull-requests": "read"})
         self.assertIs(caller["with"]["allow_write_branch"], True)
         self.assertNotIn("allow_write_pr", caller["with"])

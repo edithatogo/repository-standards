@@ -64,6 +64,7 @@ writer. For rollback, keep the branch out of the receiving PR and restore
 3. **Runner Hardware & Cache Budgets (4 vCPUs, 16 GB RAM, ~8–10 GB SSD, CPU-only):**
    - The runner limits the unpacked binary and model to 8 GB per job.
      `actions/cache/restore` uses pin `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`.
+     The caller limits cache access to reads, including on issue comments.
      A miss downloads the weights into the temporary runner directory. No job
      saves a multi-gigabyte model cache. The two tiers together exceed 8 GB.
    - The `agent-maintenance` job enforces `timeout-minutes: 20`.

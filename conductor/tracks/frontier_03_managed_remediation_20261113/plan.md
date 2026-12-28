@@ -26,6 +26,8 @@ automatic issue closure and scientific and release decisions remain separate.
 - [x] Reproduce the standalone check failure on process-mappings at 6a5de3f.
   Place the pinned tools next to the receiver. Its existing `sh ci/check.sh`
   now passes locally without a nested checkout or an exclusion rule.
+- [x] Limit the caller to cache reads. Reproduce the issue-comment lint
+  failure in the rendered template and check it with the receiver's command.
 - [ ] Verify the exact hosted proposal and protected reception. For each
   opt-in caller, qualify the native validation command and preview before
   publishing. Verify the actual receiving commit separately.
