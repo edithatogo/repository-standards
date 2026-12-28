@@ -232,6 +232,11 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
                         if step["with"].get("repository") == "edithatogo/repository-standards":
                             self.assertEqual(step["with"].get("ref"), "${{ job.workflow_sha }}")
                             self.assertNotIn("inputs.standards_ref", str(step["with"].get("ref", "")))
+                        elif step["with"].get("repository") == "edithatogo/models_lang":
+                            self.assertEqual(
+                                step["with"].get("ref"),
+                                "ae72bcc2c39e2ea91319af5b11e29d69547ec987",
+                            )
                         elif job_id in {"agent-maintenance", "create-pr"}:
                             self.assertNotIn(
                                 "ref",
@@ -268,24 +273,34 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
         self.assertIn("ROUTE_OPEN_MAINTENANCE_BRANCH", route_step["env"])
         self.assertIn("ROUTE_DRY_RUN", route_step["env"])
 
-        # Ensure agent-maintenance skips LLM startup when precheck passes, handles self-repo,
-        # aligns pull_request checkouts to HEAD^2, stops server, preserves diagnostics on failure,
-        # uses isolated venv Python for check-diff, and discards bad diffs.
+        # Ensure agent-maintenance provisions Python 3.15.1 validation tooling, skips LLM startup
+        # when precheck passes, aligns pull_request checkouts to HEAD^2, stops server, preserves
+        # diagnostics on failure, uses isolated venv Python for check-diff, and discards bad diffs.
         maint_steps = jobs["agent-maintenance"]["steps"]
         align_step = next(
             s for s in maint_steps if s.get("name") == "Align pull_request checkout to source PR head"
         )
         self.assertIn("HEAD^2", align_step["run"])
         self.assertIn("git checkout --detach", align_step["run"])
+        provision_step = next(
+            s
+            for s in maint_steps
+            if s.get("name") == "Provision repository-standards Python 3.15.1 validation venv"
+        )
+        self.assertIn("--require-hashes", provision_step["run"])
+        self.assertIn("install_verified_local_package.py", provision_step["run"])
+        self.assertIn("standards-validate-venv", provision_step["run"])
         precheck_step = next(s for s in maint_steps if s.get("id") == "precheck")
-        self.assertIn("scripts/agent_preflight.py", precheck_step["run"])
+        self.assertIn("scripts/run_policy_gate.py --full --workers 4", precheck_step["run"])
+        self.assertIn("standards-validate-venv/bin/python", precheck_step["run"])
         setup_step = next(s for s in maint_steps if s.get("id") == "local-llm")
         self.assertEqual(setup_step["if"], "steps.precheck.outputs.needs_agent == 'true'")
         self.assertEqual(setup_step["uses"], "./.standards-tooling/.github/actions/setup-local-llm")
         stop_step = next(s for s in maint_steps if s.get("name") == "Stop local llama-server process")
         self.assertEqual(stop_step["if"], "always()")
         validate_step = next(s for s in maint_steps if s.get("id") == "validate")
-        self.assertIn("scripts/agent_preflight.py", validate_step["run"])
+        self.assertIn("scripts/run_policy_gate.py --full --workers 4", validate_step["run"])
+        self.assertIn("standards-validate-venv/bin/python", validate_step["run"])
         self.assertIn("mswea-venv/bin/python", validate_step["run"])
         self.assertIn("git checkout -- .", validate_step["run"])
         self.assertIn("git clean -fd", validate_step["run"])
@@ -732,6 +747,25 @@ class LocalAgentRouterAndGuardrailTests(unittest.TestCase):
             run_id="204",
         )
         self.assertTrue(dry_allowed["should_run"])
+
+    def test_run_bash_supports_bash_syntax_and_enforces_timeout(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            res = lam._run_bash(
+                "set -euo pipefail; val=ok; [[ \"$val\" == \"ok\" ]] && echo bash-ok",
+                tmpdir,
+                {"PATH": os.environ.get("PATH", "/usr/bin:/bin")},
+                timeout=10,
+            )
+            self.assertEqual(res.returncode, 0)
+            self.assertEqual(res.stdout.strip(), "bash-ok")
+
+            with self.assertRaises(subprocess.TimeoutExpired):
+                lam._run_bash(
+                    "sleep 30",
+                    tmpdir,
+                    {"PATH": os.environ.get("PATH", "/usr/bin:/bin")},
+                    timeout=1,
+                )
 
 
 class ManifestAndDocsIntegrationTests(unittest.TestCase):

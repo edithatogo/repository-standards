@@ -311,9 +311,54 @@ jobs:
             fi
           fi
 
+      - name: Set up Python 3.15.1 for repository-standards validation
+        id: standards-python
+        if: github.repository == 'edithatogo/repository-standards'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+
+      - name: Check out pinned native decision contract for repository-standards validation
+        if: github.repository == 'edithatogo/repository-standards'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/models_lang
+          ref: ae72bcc2c39e2ea91319af5b11e29d69547ec987
+          path: .standards-models-lang
+          persist-credentials: false
+          submodules: false
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+
+      - name: Provision repository-standards Python 3.15.1 validation venv
+        if: github.repository == 'edithatogo/repository-standards'
+        shell: bash
+        env:
+          STANDARDS_PYTHON_BIN: ${{ steps.standards-python.outputs.python-path }}
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          "$STANDARDS_PYTHON_BIN" -I -c 'import sys; assert sys.version_info[:3] == (3, 15, 1), sys.version'
+          VAL_VENV="${RUNNER_TEMP_DIR}/standards-validate-venv"
+          VAL_PYTHON="${VAL_VENV}/bin/python"
+          rm -rf "$VAL_VENV"
+          "$STANDARDS_PYTHON_BIN" -m venv --copies "$VAL_VENV"
+          "$VAL_PYTHON" -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes \
+            -r tooling/estate-evidence-requirements.txt \
+            -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 "$VAL_PYTHON" -m pip install --disable-pip-version-check \
+            --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes \
+            -r tooling/community-bootstrap-requirements.txt
+          test "$(git -C .standards-models-lang rev-parse HEAD)" = "ae72bcc2c39e2ea91319af5b11e29d69547ec987"
+          "$VAL_PYTHON" -I -B scripts/install_verified_local_package.py \
+            --source .standards-models-lang \
+            --expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987 \
+            --expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0 \
+            --expected-package-sha256 eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa
+          "$VAL_PYTHON" -m pip check
+          rm -rf .standards-models-lang
 
       - name: Deterministic pre-check gate
         id: precheck
@@ -345,9 +390,13 @@ jobs:
 
           if [[ -n "$PRECHECK_COMMAND" ]]; then
             run_check "configured precheck_command" "$PRECHECK_COMMAND"
-          elif [[ -f scripts/agent_preflight.py && -f managed-files/manifest.json ]]; then
-            run_check "compileall" "python3 -m compileall -q scripts tests"
-            run_check "policy-stdlib-smoke" "PYTHONPATH=scripts python3 -m unittest tests/test_policy_control_plane.py"
+          elif [[ -f scripts/run_policy_gate.py && -f managed-files/manifest.json ]]; then
+            VAL_PYTHON="${RUNNER_TEMP_DIR}/standards-validate-venv/bin/python"
+            if [[ ! -x "$VAL_PYTHON" ]]; then
+              echo "::error::Required Python 3.15.1 validation venv missing at ${VAL_PYTHON}; refusing partial validation."
+              exit 1
+            fi
+            run_check "policy-gate-full" "\"${VAL_PYTHON}\" scripts/run_policy_gate.py --full --workers 4"
             run_check "git-diff-check" "git diff --check"
           else
             if command -v ruff >/dev/null 2>&1; then
@@ -503,9 +552,12 @@ jobs:
             if ! run_val "configured validate_command" "$VALIDATE_COMMAND"; then
               discard_and_fail "Deterministic post-validation command failed; discarding agent diff."
             fi
-          elif [[ -f scripts/agent_preflight.py && -f managed-files/manifest.json ]]; then
-            run_val "compileall" "python3 -m compileall -q scripts tests" || discard_and_fail "compileall post-validation failed; discarding agent diff."
-            run_val "policy-stdlib-smoke" "PYTHONPATH=scripts python3 -m unittest tests/test_policy_control_plane.py" || discard_and_fail "policy-stdlib-smoke post-validation failed; discarding agent diff."
+          elif [[ -f scripts/run_policy_gate.py && -f managed-files/manifest.json ]]; then
+            VAL_PYTHON="${RUNNER_TEMP_DIR}/standards-validate-venv/bin/python"
+            if [[ ! -x "$VAL_PYTHON" ]]; then
+              discard_and_fail "Required Python 3.15.1 validation venv missing at ${VAL_PYTHON}; refusing partial validation."
+            fi
+            run_val "policy-gate-full" "\"${VAL_PYTHON}\" scripts/run_policy_gate.py --full --workers 4" || discard_and_fail "Full policy-gate post-validation failed; discarding agent diff."
             run_val "git-diff-check" "git diff --check" || discard_and_fail "git diff --check post-validation failed; discarding agent diff."
           else
             if command -v ruff >/dev/null 2>&1; then

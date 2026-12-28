@@ -17,6 +17,8 @@ import json
 import os
 import re
 import secrets
+import shutil
+import signal
 import subprocess
 import tempfile
 from collections.abc import Mapping, Sequence
@@ -776,6 +778,39 @@ def _extract_exit_status(exit_info: object) -> str:
     return "unknown"
 
 
+def _run_bash(
+    command: str,
+    cwd: str,
+    env: dict[str, str],
+    timeout: int,
+) -> subprocess.CompletedProcess[str]:
+    """Run an agent command explicitly under Bash and kill its process group on timeout."""
+    bash_executable = shutil.which("bash") or "/bin/bash"
+    process = subprocess.Popen(
+        command,
+        shell=True,
+        executable=bash_executable,
+        text=True,
+        cwd=cwd,
+        env=env,
+        encoding="utf-8",
+        errors="replace",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        start_new_session=os.name == "posix",
+    )
+    try:
+        stdout, _ = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if os.name == "posix":
+            os.killpg(process.pid, signal.SIGKILL)
+        else:
+            process.kill()
+        stdout, _ = process.communicate()
+        raise subprocess.TimeoutExpired(command, timeout, output=stdout) from None
+    return subprocess.CompletedProcess(command, process.returncode, stdout=stdout)
+
+
 def run_agent(
     *,
     config_path: Path,
@@ -804,7 +839,6 @@ def run_agent(
     default_agent_mod = importlib.import_module("minisweagent.agents.default")
 
     base_env_cls = local_mod.LocalEnvironment
-    run_subprocess = local_mod._run
     blocked_patterns = guardrails["blocked_command_patterns"]
     stripped_keys = guardrails["stripped_env_vars"]
     extra_env = dict(env_cfg.get("env") or {})
@@ -840,7 +874,7 @@ def run_agent(
                 stripped_keys=stripped_keys,
             )
             try:
-                result = run_subprocess(
+                result = _run_bash(
                     command,
                     target_cwd,
                     sanitized_env,
