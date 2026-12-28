@@ -1,5 +1,17 @@
 # Plan and evidence
 
+## Isolate the installer from project settings — 28 December 2026
+
+The build in [NLP Policy NZ #436](https://github.com/edithatogo/nlp-policy-nz/pull/436)
+stopped before the privacy check. Its project constraint on setuptools
+entered the installer's hash-checked resolution. A dry run with Python
+3.15.1 and uv 0.13.9 reproduced the refusal. With configuration discovery
+off, the same lock resolved all five build packages. Keep both locks,
+hash checks and the receiving project's own constraints unchanged.
+
+Verify the installer separately from the receiving check. Each pinned
+caller needs its own reviewed update and hosted result.
+
 ## Receiving the revised line identities — 28 December 2026
 
 The proposal preserves the 278 upstream privacy records in order,

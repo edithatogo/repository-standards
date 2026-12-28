@@ -18,6 +18,8 @@ if [[ -e "$destination" ]]; then
   exit 2
 fi
 mkdir -p -- "$destination"
+# Use the guard's own locks even when invoked inside a project with uv constraints.
+export UV_NO_CONFIG=1
 uv venv --python "$python" "$destination/venv"
 runtime="$destination/venv/bin/python"
 uv venv --python "$python" "$destination/build"
