@@ -178,11 +178,12 @@ Default-branch pushes, scheduled catch-up and manual reconciliation remain
 available. Renaming an upstream workflow requires a corresponding caller update;
 the renderer does not infer or continuously rewrite these subscriptions.
 
-The generated caller disables cache access with `cache-mode: none`. When
-replacing a legacy caller, remove its direct `pull_request_target` event
-and wildcard subscription together. Confirm a successful default-branch
-run and a wakeup from a named workflow. A failed startup may produce zero
-jobs, so also check the Actions suite on the exact commit.
+The generated caller disables cache access with `cache-mode: none`. Replace
+wildcard subscriptions with named CI. Check the direct trigger separately.
+Ordinary PR checks can stall on a merge conflict. Where a workflow-specific
+owner-only policy has been verified, preserve direct detection by including
+`--owner-only-pr-target` each time the caller is rendered. The default
+remains named CI, default-branch pushes, scheduled and manual runs.
 
 The `workflow_run` trigger carries a narrow `dangerous-triggers` exception following a
 source-to-sink review. This is a deliberately retained event type, not a
@@ -194,13 +195,17 @@ restore caches or run consumer code. Workflow regression tests cover the actual
 central caller and generated callers, and reject additional jobs, write
 permissions, inherited secrets, PR-head source selection and artifact downloads.
 Any future writer, executor, cache or input change requires a new boundary review.
-The exception is restricted to this trigger; unrelated findings remain
-subject to their existing security gates.
+Review both trigger findings when auditing the optional caller. The same
+source and permission limits apply to the direct event. Keep all unrelated
+findings subject to the existing security gates.
 
-The caller does not subscribe directly to `pull_request` or
-`pull_request_target`. Conflicted PRs can prevent ordinary PR CI from starting,
-so base pushes and scheduled catch-up remain necessary. This implementation
-does not change event-security policy.
+The opt-in adds only `opened`, `reopened` and `synchronize` under
+`pull_request_target`. For this event the repository owner must be the PR
+author, original actor and rerun actor. The PR head must belong to the same
+repository by numeric ID. The observer receives the PR number as data.
+It never checks out the proposal. Forks and other authors still depend on
+the remaining routes, including scheduled recovery. No caller adds a
+`pull_request` trigger or changes GitHub settings.
 
 Current token semantics also matter for a future writer: ordinary token-authored
 pushes do not trigger normal CI, while some token-authored PR events require run
@@ -238,7 +243,12 @@ and their recorded blob IDs. No token or consumer checkout is required.
   Preserve intentional filters and keep disabled workflows disabled.
 * Exit 2 (`unknown`) holds the decision when the source or identity cannot
   be verified, the inventory changes, or the caller uses an unsupported
-  configuration such as a wildcard or direct PR trigger.
+  configuration such as a wildcard or an unguarded direct PR trigger.
+
+In installed mode, `direct_pr_target` records `absent` or `owner_only` after
+checking the optional caller against the generated contract. This describes
+the YAML only. A direct owner event cannot establish general CI coverage
+or turn a `gap` into `covered`.
 
 The check evaluates event declarations. It cannot establish that a job will
 run, that access is permitted, or that a conflicted PR will start normal CI.
@@ -248,7 +258,7 @@ scheduled catch-up. Keep any permission, protection or runtime hold in force.
 Render the caller using the reviewed receiving revision:
 
 ```sh
-python scripts/merge_conflict_enroll.py \
+.venv/bin/python scripts/merge_conflict_enroll.py \
   --revision FULL_REVIEWED_40_CHARACTER_COMMIT \
   --default-branch main \
   --workflow-name 'Quality' \
@@ -261,6 +271,14 @@ after checking the consumer's instructions, active path ownership and CI. Both
 the `uses` reference and `standards_revision` must be the same exact revision.
 No `secrets: inherit`, model downloads or consumer dependency changes are needed.
 Existing files are not silently overwritten by the renderer.
+
+Before adding `--owner-only-pr-target`, read back the active Actions policy
+for exactly this workflow path. Verify that it allows only the numeric user
+ID of the repository owner and preserves all five events. If policy or owner
+identity is uncertain, hold the replacement for review. The offline renderer
+cannot verify policy. After integration, check a same-repository owner event
+and an independent named completion. Confirm that a job actually ran on
+each route. A startup failure may have zero jobs.
 
 For a consumer that permits the reviewed `astral-sh/setup-uv` pin but
 rejects `actions/setup-python`, add `--uv-runtime`. This selects
