@@ -439,14 +439,3 @@ historical assignments remain detectable and require these specific reviews.
 Real scanner controls must also retain blocking of an unreviewed neighboring
 assignment. Central protected reception and the consumer's explicitly updated
 producer/runtime pin and actual receiving scan remain separate gates.
-@@ -417,3 +417,16 @@ historical assignments remain detectable and require these specific reviews.
-## Digital Equity Track 15 source-inventory digests — 28 December 2026
-Four exact full-history `generic-api-key` detections in
-`conductor/verification/maintenance-repair-20261220/track15-current-source.json`
-(lines `47` and `48` at `d29d15d2`, lines `60` and `99` at `ad00cc0a`) were
-independently verified as SHA-256 checksums of committed Python and SQL files at
-those same commits. See
-[digitalequity-track15-source-review-20261228.md](digitalequity-track15-source-review-20261228.md).
-All 370 earlier entries remain identical and ordered; the 374-entry registry
-occupies 260,314 bytes under the unchanged 256 KiB cap. Local full-history
-Gitleaks 8.30.1 replay returned 44 detections, 44 reviewed and zero blocking.
