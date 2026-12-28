@@ -204,6 +204,9 @@ actual runner memory and latency. Routine use awaits those results.
 
 ## Publish a public candidate
 
+The central form preselects `allow_write_branch`. The deployed manual callers
+leave it off. Keep `dry_run` on to preview in either case.
+
 1. Select **Local agent maintenance** in Actions on the default branch.
    Use the task types below with one bounded public assignment. Include the
    allowed paths, acceptance criteria and relevant public context. Keep issue
