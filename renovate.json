@@ -14,7 +14,7 @@
     "includePaths": [".gitmodules"]
   },
   "pip-compile": {
-    "managerFilePatterns": ["/^tooling/agent-skills-apm/requirements\\.txt$/"]
+    "managerFilePatterns": ["/^tooling/(agent-skills-apm|local-agent)/requirements\\.txt$/"]
   },
   "pip_requirements": {
     "ignorePaths": [
@@ -28,7 +28,8 @@
       "**/__fixtures__/**",
       "**/.mise/locks/**",
       "**/.config/mise/locks/**",
-      "tooling/agent-skills-apm/requirements.txt"
+      "tooling/agent-skills-apm/requirements.txt",
+      "tooling/local-agent/requirements.txt"
     ]
   },
   "customManagers": [
@@ -72,6 +73,13 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "Regenerate the local agent lock with the reviewed inputs",
+      "matchManagers": ["pip-compile"],
+      "matchFileNames": ["tooling/local-agent/requirements.in"],
+      "automerge": false,
+      "platformAutomerge": false
+    },
     {
       "description": "Group GitHub Actions updates into one atomic PR to preserve cross-workflow SHA pin coherence",
       "matchManagers": ["github-actions"],

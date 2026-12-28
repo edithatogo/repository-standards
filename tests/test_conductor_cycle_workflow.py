@@ -45,7 +45,8 @@ class CycleWorkflowTests(unittest.TestCase):
         self.write_config()
         self.event = self.base / 'event.json'
         self.event.write_text(json.dumps({'repository': {
-            'full_name': 'example/consumer', 'default_branch': 'main', 'fork': False}}))
+            'full_name': 'example/consumer', 'default_branch': 'main', 'fork': False,
+            'private': False, 'visibility': 'public'}}))
         self.env = {
             'GITHUB_ACTIONS': 'true', 'GITHUB_EVENT_NAME': 'workflow_dispatch',
             'GITHUB_REF': 'refs/heads/main', 'GITHUB_EVENT_PATH': str(self.event),
@@ -259,6 +260,16 @@ class CycleWorkflowTests(unittest.TestCase):
         self.assertFalse(result['controller_plan_executed'])
         self.assertEqual(result['execution_readiness'], 'unverified')
 
+    def test_nonpublic_or_unknown_caller_cannot_select_a_worker(self):
+        public = json.loads(self.event.read_text())['repository']
+        for values in ({'private': True}, {'private': 0}, {'visibility': 'internal'},
+                       {'visibility': None}, {'fork': True}):
+            with self.subTest(values=values):
+                self.event.write_text(json.dumps({'repository': public | values}))
+                status, result = self.invoke(['--settings-only'], self.env)
+                self.assertEqual(status, 2)
+                self.assertEqual(result['reason'], 'untrusted_caller')
+
     def test_nondefault_dispatch_is_explicitly_rejected_on_the_hosted_runner(self):
         with mock.patch.object(workflow_runner, 'prepare', side_effect=AssertionError('runner selected')):
             status, result = self.invoke(['--settings-only'],
@@ -380,7 +391,9 @@ class CycleWorkflowTests(unittest.TestCase):
                             if step.get('uses', '').startswith('actions/setup-python@'))
         self.assertEqual(setup_python['with']['python-version'],
                          '.'.join(map(str, QUALIFIED_PYTHON)))
-        self.assertNotIn('if', configuration)
+        public = "github.event.repository.visibility == 'public' && github.event.repository.fork == false"
+        self.assertEqual(configuration['if'], public)
+        self.assertTrue(workflow['jobs']['cycle']['if'].startswith(public + ' &&'))
         self.assertEqual(configuration['outputs']['settings_ready'], '${{ steps.preflight.outputs.settings_ready }}')
         self.assertIn('--settings-only', configuration['steps'][-1]['run'])
         env = configuration['steps'][-1]['env']

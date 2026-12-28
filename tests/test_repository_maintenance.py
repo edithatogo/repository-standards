@@ -256,6 +256,20 @@ class CursorTests(unittest.TestCase):
             (None, None, "unavailable"),
         )
 
+    def test_failure_stage_is_reset_when_inspecting_the_next_run(self) -> None:
+        self.runs = [observer_run(80), observer_run(79, event=[])]
+        get = Mock(side_effect=[
+            {"workflow_runs": self.runs},
+            {"total_count": 0, "artifacts": []},
+        ])
+        scheduling = {}
+        self.assertEqual(
+            maintenance.restore_position(get, self.archive, config(), SOURCE, scheduling=scheduling),
+            (None, None, "unavailable"),
+        )
+        self.assertEqual(scheduling, {"cursor_failure": {"stage": "runs"}})
+        self.assertEqual(self.downloads, [])
+
     def test_probe_cap_is_fixed_and_bad_archives_are_never_extracted(self) -> None:
         self.runs = [observer_run(number) for number in range(80, 90)]
         self.payload = b"bad archive"
@@ -481,6 +495,22 @@ class PinnedCentralFairnessTests(unittest.TestCase):
         fixture.previous = archive_packet(receipt, queue)
         return receipt, queue
 
+    def test_empty_cycle_keeps_native_diagnostics_and_resumes_on_arrival(self) -> None:
+        fixture = CentralFixture(count=0)
+        fixture.previous = saved_position(7)
+        receipt, queue = self.collect_fixture(fixture)
+        self.assertEqual(receipt["scheduling"]["cursor_state"], "not_needed")
+        self.assertFalse(any("/repository-maintenance.yml/runs" in p for p, _ in fixture.paths))
+        self.assertEqual(len(receipt["default_branch_diagnostics"]), 2)
+        self.assertEqual(receipt["state"], "observed")
+        self.assertFalse(receipt["applicable_checks_complete"])
+        self.assertEqual(queue["tasks"], [])
+        fixture.heads[8] = HEAD
+        receipt, _ = self.collect_fixture(fixture)
+        self.assertEqual(receipt["scheduling"]["cursor_state"], "missing")
+        self.assertEqual(receipt["scheduling"]["selected_pr"], 8)
+        self.assertEqual(receipt["pr_position_cursor"]["last_attempted_pr"], 8)
+
     def test_real_central_branch_jump_starvation_is_repaired_for_every_pr(self) -> None:
         fixture = CentralFixture()
         continuation = None
@@ -705,11 +735,70 @@ class AdapterTests(unittest.TestCase):
 
     def test_empty_inventory_is_complete_but_grants_no_ci_acceptance(self) -> None:
         self.planner.plan.return_value["pull_requests"] = []
-        receipt, queue = self.collect(b"[]")
+        with patch.object(maintenance, "restore_position", wraps=maintenance.restore_position) as restore:
+            receipt, queue = self.collect(b"[]")
+        restore.assert_not_called()
+        self.intake.inspect.assert_called_once()
+        self.assertEqual(receipt["scheduling"]["cursor_state"], "not_needed")
+        self.assertEqual(receipt["scheduling"]["api_reads"], 4)
+        self.assertIsNone(receipt["scheduling"]["selected_pr"])
+        self.assertEqual(receipt["state"], "observed")
+        self.assertFalse(receipt["snapshot_complete"])
         self.assertTrue(receipt["pr_inventory"]["complete"])
         self.assertEqual(receipt["pr_inventory"]["count"], 0)
         self.assertFalse(receipt["applicable_checks_complete"])
         self.assertEqual(queue["tasks"], [])
+        for packet in (receipt, queue):
+            for key, value in maintenance.authority().items():
+                self.assertEqual(packet[key], value)
+
+    def test_empty_inventory_does_not_skip_ci_or_final_source_checks(self) -> None:
+        self.planner.plan.return_value["pull_requests"] = []
+        self.intake.inspect.side_effect = GitHubAPIError("PRIVATE_PROVIDER_PROSE", status=503)
+        receipt, queue = self.collect(b"[]")
+        self.assertEqual(receipt["holds"], ["ci_observation_unavailable", "ci_inventory_incomplete"])
+        self.assertEqual(receipt["state"], "held")
+        self.assertEqual(queue["tasks"], [])
+        self.assertNotIn("PRIVATE_PROVIDER_PROSE", maintenance.encode(receipt).decode())
+
+        def advance(*_args, **_kwargs):
+            self.main_ref["object"]["sha"] = "b" * 40
+            return intake_result()
+
+        self.intake.inspect.side_effect = advance
+        with self.assertRaisesRegex(maintenance.ObservationError, "default_branch_revision_changed"):
+            self.collect(b"[]")
+
+    def test_empty_plan_alone_cannot_bypass_continuation_reads(self) -> None:
+        self.planner.plan.return_value["pull_requests"] = []
+        with patch.object(maintenance, "restore_position", wraps=maintenance.restore_position) as restore:
+            receipt, _ = self.collect()
+        restore.assert_called_once()
+        self.assertEqual(receipt["scheduling"]["cursor_state"], "missing")
+
+    def test_cursor_diagnostic_excludes_malformed_status_and_provider_text(self) -> None:
+        for status in (True, 399, 600, "PRIVATE_PROVIDER_PROSE"):
+            def fail(path, status=status, **query):
+                if "/actions/" in path:
+                    raise GitHubAPIError("PRIVATE_PROVIDER_PROSE", status=status)
+                return self.get(path, **query)
+
+            receipt, queue = maintenance.collect(
+                config(), SOURCE, self.planner, self.intake, fail, lambda: b'[{"number":7}]'
+            )
+            self.assertEqual(receipt["scheduling"]["cursor_failure"], {"stage": "runs"})
+            self.assertEqual(queue["tasks"], [])
+            self.assertNotIn("PRIVATE_PROVIDER_PROSE", maintenance.encode([receipt, queue]).decode())
+
+    def test_non_http_failure_cannot_become_first_deployment(self) -> None:
+        failure = ValueError("PRIVATE_PROVIDER_PROSE")
+        failure.code = 404
+        scheduling = {}
+        result = maintenance.restore_position(
+            Mock(side_effect=failure), self.fail, config(), SOURCE, scheduling=scheduling
+        )
+        self.assertEqual(result, (None, None, "unavailable"))
+        self.assertEqual(scheduling, {"cursor_failure": {"stage": "runs"}})
 
     def test_structured_intake_failure_yields_an_empty_held_queue(self) -> None:
         for status in (503, None):
@@ -742,10 +831,15 @@ class AdapterTests(unittest.TestCase):
                                                       lambda: b'[{"number":7}]', archive)
                 if (scope, status) == ("initial", 404):
                     self.assertEqual(receipt["scheduling"]["cursor_state"], "missing")
+                    self.assertNotIn("cursor_failure", receipt["scheduling"])
                     self.assertEqual(receipt["state"], "observed")
                     self.assertEqual(len(queue["tasks"]), 1)
                 else:
                     self.assertEqual(receipt["scheduling"]["cursor_state"], "unavailable")
+                    failure = {"stage": "runs" if scope == "initial" else scope}
+                    if status is not None:
+                        failure["http_status"] = status
+                    self.assertEqual(receipt["scheduling"]["cursor_failure"], failure)
                     self.assertEqual(receipt["state"], "held")
                     self.assertIn("pr_position_cursor_unavailable", receipt["holds"])
                     self.assertEqual(queue["tasks"], [])

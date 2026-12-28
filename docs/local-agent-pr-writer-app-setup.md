@@ -104,18 +104,17 @@ key or token material.
 ## Workflow integration
 
 [`.github/workflows/local-agent-maintenance.yml`](../.github/workflows/local-agent-maintenance.yml)
-is wired to use this helper automatically in `create-pr` (never passing
-`LOCAL_AGENT_PR_APP_PRIVATE_KEY` to `route-model-tier` or `agent-maintenance`):
+uses this helper only for an explicit App PR or its configuration check.
+Keep `dry_run` on for a preview. To request a PR, the owner dispatches from
+the default branch with `allow_write_pr` on, `allow_write_branch` off and
+`dry_run` off. Verify that reviews cannot incur charges before using this mode.
+The standard consumer template only supports branch publication.
 
-- **All three App settings present** (`LOCAL_AGENT_PR_APP_ID`,
-  `LOCAL_AGENT_PR_APP_INSTALLATION_ID`, `LOCAL_AGENT_PR_APP_PRIVATE_KEY`):
-  invokes `local_agent_pr_credential.py publish` with `--expected-remote-ref`,
-  no-force push, and token revocation (no fallback to `GITHUB_TOKEN` on failure).
-- **Partial App settings (1 or 2 present):** fails closed before pushing or
-  opening a PR.
-- **All three unset:** falls back cleanly to `GITHUB_TOKEN` with `ls-remote`
-  ref verification and `credential.helper=!gh auth git-credential` (note that
-  `GITHUB_TOKEN` PRs do not trigger `policy-gate` or `zizmor` automatically).
+The App job checks the same-run artifact and publishes through
+`local_agent_pr_credential.py` with the validated base and patch digest.
+Absent or partial configuration stops the job. There is no fallback PR via
+`GITHUB_TOKEN`. To work without the App, use a [candidate branch](local-agentic-maintenance-standard.md#publish-a-public-candidate).
+The router, agent and branch writer receive no App key.
 
 ## Open activation gates
 

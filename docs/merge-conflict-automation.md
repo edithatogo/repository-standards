@@ -178,6 +178,12 @@ Default-branch pushes, scheduled catch-up and manual reconciliation remain
 available. Renaming an upstream workflow requires a corresponding caller update;
 the renderer does not infer or continuously rewrite these subscriptions.
 
+The generated caller disables cache access with `cache-mode: none`. When
+replacing a legacy caller, remove its direct `pull_request_target` event
+and wildcard subscription together. Confirm a successful default-branch
+run and a wakeup from a named workflow. A failed startup may produce zero
+jobs, so also check the Actions suite on the exact commit.
+
 The `workflow_run` trigger carries a narrow `dangerous-triggers` exception following a
 source-to-sink review. This is a deliberately retained event type, not a
 general declaration that the triggers are safe. Each caller has exactly one
@@ -205,6 +211,40 @@ credential capabilities.
 
 ## Enrollment and rollout
 
+Check a proposed subscription against the public default branch before
+rendering. Use the repository's numeric GitHub ID and the exact default
+commit from the inventory. This example checks a historical receiving commit.
+Substitute a fresh head if the default branch has moved.
+
+```sh
+.venv/bin/python scripts/merge_conflict_wakeups.py \
+  --repository edithatogo/glkvm-8021x --repository-id 1509334985 \
+  --head 7582cb71ac7df6df378f21f040d7ed89c59db3d6 \
+  --workflow-name 'Lint & Smoke Test'
+```
+
+Omit **all** `--workflow-name` flags to check the installed observer after
+receipt. The two modes have separate labels in the JSON result. Both use
+public GET requests and compare the repository identity, default commit and
+workflow registrations twice. Source files must match regular Git tree entries
+and their recorded blob IDs. No token or consumer checkout is required.
+
+* Exit 0 (`covered`) requires at least one unique active workflow with the
+  default `pull_request` events, unfiltered or explicitly including the
+  default branch without exclusions. The other subscriptions keep their
+  individual results.
+* Exit 1 (`gap`) means none of the named workflows established that route.
+  Check for disabled, missing, duplicate, scheduled-only or filtered entries.
+  Preserve intentional filters and keep disabled workflows disabled.
+* Exit 2 (`unknown`) holds the decision when the source or identity cannot
+  be verified, the inventory changes, or the caller uses an unsupported
+  configuration such as a wildcard or direct PR trigger.
+
+The check evaluates event declarations. It cannot establish that a job will
+run, that access is permitted, or that a conflicted PR will start normal CI.
+Verify each receiving revision, including a real workflow completion and a
+scheduled catch-up. Keep any permission, protection or runtime hold in force.
+
 Render the caller using the reviewed receiving revision:
 
 ```sh
@@ -221,6 +261,36 @@ after checking the consumer's instructions, active path ownership and CI. Both
 the `uses` reference and `standards_revision` must be the same exact revision.
 No `secrets: inherit`, model downloads or consumer dependency changes are needed.
 Existing files are not silently overwritten by the renderer.
+
+For a consumer that permits the reviewed `astral-sh/setup-uv` pin but
+rejects `actions/setup-python`, add `--uv-runtime`. This selects
+[`reusable-merge-conflict-reconcile-uv.yml`](../.github/workflows/reusable-merge-conflict-reconcile-uv.yml).
+GitHub checks action permissions before the first step runs, so a conditional
+step in the standard job would still include the rejected action. Select
+the workflow at enrollment and verify all three action pins against the
+consumer policy. Keep the standard workflow for other consumers.
+
+The alternate workflow checks its own identity before checking out the
+pinned central source into `standards`. Its [runtime action](../.github/actions/observer-uv-runtime/action.yml)
+uses `astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2` to
+prepare CPython 3.15.1 with uv 0.13.6 before the metadata step receives
+its read token. This [compatibility pin](release-supply-chain-standard.md#workflow-and-composite-action-pins)
+is independent of general workflow upgrades. Verify the consumer's approval,
+Linux x64 archive checksum, action revision and interpreter together on any
+update. The action installs no project dependencies and uses no Actions cache.
+
+The uv variant also sets [`cache-mode: none`](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idcache-mode)
+on the execution job. Keep the explicit caller limit in newly rendered
+workflows. An existing caller pinned to actionlint 1.7.12 cannot parse
+that key at either level. For that installation, preserve the existing
+job options and update only the workflow path and the two revision pins.
+Verify the called job's denial at that exact revision. Add the caller
+limit once the native linter supports it. Do not suppress the newer
+linter's finding or replace an existing limit.
+
+Both workflows run the same metadata command and produce the same report.
+A successful manual observation does not replace a named completion and
+a scheduled observation on the receiving default branch.
 Supply one to eight exact upstream workflow names observed in the consumer.
 Empty lists, duplicate names, glob patterns, expression syntax and reconciliation
 workflow names are rejected. The example names are not universal defaults.

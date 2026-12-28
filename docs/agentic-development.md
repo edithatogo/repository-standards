@@ -38,6 +38,33 @@ visibility, publication and paid/provider changes need applicable authority and
 their concrete acceptance evidence. A model's recommendation cannot override a
 failed check or expand permissions.
 
+## Public maintenance writes
+
+The assigned writer can use the existing Git and GitHub tools in a
+maintainer-directed session. Verify the owner, numeric repository ID, public
+visibility, active non-fork status, default tip, candidate tip and open PRs.
+Stop on a change. Use one candidate branch and preserve unrelated edits.
+Before a PR event, including a branch update, verify that automatic code and
+security reviews cannot use paid credits. Public Actions minutes do not
+establish that. Keep an unsubmitted branch when review settings are unknown.
+
+An owner can also [publish a local agent candidate](local-agentic-maintenance-standard.md#publish-a-public-candidate)
+on an enrolled public repository. This uses the existing CPU runner and a
+fresh branch. Review the published revision before any PR event.
+
+| Assignment | Writer action | Receiving check |
+| --- | --- | --- |
+| Resolve conflicts or help merge a PR | Use Git's three-way merge on the owned candidate. Preserve both sides' intent. Leave dependency-manager branches to Renovate. | Recheck the resulting head, then use the [opt-in merge guard](automatic-pr-branch-updates.md#public-merge-sweep). |
+| Quality, safety, privacy or documentation | Reproduce the failure, repair the smallest owned surface and run its native verification. | Keep independent review and required checks. Never publish sensitive evidence or replace a failure with a waiver. |
+| GitHub issue | Recheck the live issue, acceptance criteria, holds and related PRs. Extend the matching package. | Use the [issue lifecycle](issue-lifecycle.md) for automated closure only after receiving verification. |
+| Conductor task | Implement the selected unit and repair review findings within its paths. | In a [controlled cycle](conductor-cycle.md), the controller alone updates plan markers and commits. |
+
+Outside the isolated worker, the integrator can push the reviewed commit to
+its assigned non-default branch with a normal fast-forward. Compare the
+remote SHA with the reviewed SHA before requesting reception. A changed head
+needs fresh checks. Neither the session nor a label commissions an unattended
+writer, a paid model or a release.
+
 ## Installed Conductor
 
 The official [Conductor release](https://github.com/gemini-cli-extensions/conductor/releases/tag/conductor-v0.4.1)

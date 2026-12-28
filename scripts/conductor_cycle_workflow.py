@@ -64,7 +64,8 @@ def check_request(env: dict[str, str]) -> tuple[str, str, str]:
     expected = env.get('CONDUCTOR_EXPECTED_REPOSITORY', '')
     if (not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', expected) or
             not isinstance(repository, dict) or repository.get('full_name') != expected or
-            repository.get('fork') is not False or
+            repository.get('fork') is not False or repository.get('private') is not False or
+            repository.get('visibility') != 'public' or
             not isinstance(repository.get('default_branch'), str) or
             env.get('GITHUB_REF') != 'refs/heads/' + repository['default_branch']):
         raise PreflightError('untrusted_caller')

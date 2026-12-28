@@ -39,13 +39,14 @@ class MergeConflictWorkflowTests(unittest.TestCase):
         self.assertEqual(set(job["steps"][-1]["env"]), {"CI_TASK", "GH_TOKEN", "F06_CI_PACKET", "F06_CI_EVIDENCE"})
         self.assertNotIn("F03_BENCHMARK", str(job))
         self.assertIn("inputs.mode == 'maintenance_benchmark'", jobs["coding-comparison"]["if"])
-        self.assertEqual(" ".join(job["if"].split()),
+        public = "github.event.repository.visibility == 'public' && github.event.repository.fork == false && "
+        self.assertEqual(" ".join(job["if"].split()), public +
                          "github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' && "
                          "github.ref == 'refs/heads/main' && github.run_attempt == 1 && "
                          "github.event_name == 'workflow_dispatch' && inputs.mode == 'ci_diagnosis'")
         for name, other in jobs.items():
             if name != "ci-diagnosis":
-                self.assertTrue(other["if"].startswith("inputs.mode != 'ci_diagnosis' && (")
+                self.assertTrue(other["if"].startswith(public + "inputs.mode != 'ci_diagnosis' && (")
                                 and other["if"].strip().endswith(")"), name)
 
     def test_every_main_update_can_reveal_new_conflicts(self):

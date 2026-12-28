@@ -1,0 +1,18 @@
+name: Observer uv runtime
+description: Prepare the isolated CPython 3.15.1 observer at standards/.venv with the approved Linux x64 uv pin.
+runs:
+  using: composite
+  steps:
+    # Retain the approved action revision and the Linux x64 archive checksum together.
+    - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      with:
+        version: '0.13.6'
+        checksum: 'f29c3e94ffabd7e6f3ba521dba169a9b7ec12100bf3257087f0f24f6123f3645'
+        enable-cache: false
+    - name: Prepare the isolated observer interpreter
+      shell: bash
+      run: |
+        set -euo pipefail
+        umask 077
+        [[ "$(uv --version)" == "uv 0.13.6 "* ]]
+        uv --no-config --no-cache venv --no-project --managed-python --python 3.15.1 standards/.venv

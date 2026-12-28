@@ -150,6 +150,9 @@ class CredentialTests(unittest.TestCase):
         self.assertEqual(flow["permissions"], jobs["modular-maintenance"]["permissions"])
         self.assertNotIn("F03_CLOSE_KEY", str(flow["jobs"]["agent"]))
         for name, job in flow["jobs"].items():
+            self.assertTrue(job["if"].startswith(
+                "github.event.repository.visibility == 'public' && github.event.repository.fork == false &&"
+            ))
             self.assertIn("github.ref == 'refs/heads/main'", job["if"])
             self.assertEqual(job["runs-on"], "ubuntu-24.04")
             self.assertNotIn("F03_CLOSE_KEY" if name == "deliver" else "F03_WRITER_KEY", str(job))

@@ -37,19 +37,20 @@ concurrency:
 
 jobs:
   maintain:
+    cache-mode: read
     permissions:
       contents: write
-      issues: write
-      pull-requests: write
+      issues: read
+      pull-requests: read
     uses: edithatogo/repository-standards/.github/workflows/local-agent-maintenance.yml@<REVIEWED_STANDARDS_COMMIT_SHA>
     with:
       standards_ref: '<REVIEWED_STANDARDS_COMMIT_SHA>'
       task_type: ${{ inputs.task_type || 'auto' }}
       task_prompt: ${{ inputs.task_prompt || '' }}
+      # Set a trusted native command here before publishing any branch.
+      # Never interpolate issue text or dispatch inputs into this shell command.
+      precheck_command: ''
       runner_os: 'ubuntu-latest'
       inactivity_days: 90
-      dry_run: ${{ inputs.dry_run == true }}
-      allow_write_pr: true
-    secrets:
-      # Optional: configure edithatogo-local-agent-pr-writer so agent PRs trigger full pull_request CI.
-      LOCAL_AGENT_PR_APP_PRIVATE_KEY: ${{ secrets.LOCAL_AGENT_PR_APP_PRIVATE_KEY }}
+      dry_run: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == true }}
+      allow_write_branch: true

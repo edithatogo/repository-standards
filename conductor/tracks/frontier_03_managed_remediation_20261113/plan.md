@@ -1,5 +1,37 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Public candidate branches after #713, 28 December 2026
+
+The current maintenance integrator owns the local runner, caller, model pins,
+dependency lock, validation and [operator instructions](../../../docs/local-agentic-maintenance-standard.md).
+This is an owner-dispatched branch write. The App writer, autonomous PR review,
+automatic issue closure and scientific and release decisions remain separate.
+
+- [x] Reuse the local agent and native Git, GitHub CLI and Renovate managers.
+  Preview changes by default. Verify public scope, owner, live default and
+  fresh branch before publishing. Test rejected writes against a local remote.
+- [x] Verify both pinned models on Linux x64 using a synthetic README task.
+  Each completed three loopback requests with fixed fixture operations.
+  Check, reverse and reapply each patch. Verify a restored 9B file and reject
+  a substitute with the wrong digest. No generated shell command ran.
+- [x] Reproduce missing later-page candidates and incomplete agent submissions.
+  Keep a failed listing or unfinished run out of the writer. Retain the central
+  file, command and environment restrictions with consumer overrides.
+- [x] Check the preview against the assignment as well as the
+  [policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52204673233).
+  On e143ac7 the fast model [copied instructions](https://github.com/edithatogo/repository-standards/actions/runs/52204830597)
+  and [changed the wording](https://github.com/edithatogo/repository-standards/actions/runs/52205783811).
+  The accurate model [reached its step limit](https://github.com/edithatogo/repository-standards/actions/runs/52206671199).
+  All three skipped publication. Keep semantic review separate from the tests.
+- [x] Reproduce the standalone check failure on process-mappings at 6a5de3f.
+  Place the pinned tools next to the receiver. Its existing `sh ci/check.sh`
+  now passes locally without a nested checkout or an exclusion rule.
+- [x] Limit the caller to cache reads. Reproduce the issue-comment lint
+  failure in the rendered template and check it with the receiver's command.
+- [ ] Verify the exact hosted proposal and protected reception. For each
+  opt-in caller, qualify the native validation command and preview before
+  publishing. Verify the actual receiving commit separately.
+
 ## Public PR controller reliability, 26 December 2026
 
 One integrator owns the [updater and merge sweep](../../../docs/automatic-pr-branch-updates.md),
@@ -18,6 +50,86 @@ private evidence commissioning gates closed. Recovery keeps observation read-onl
   permissions, request deadline and inventory count validation.
 - [ ] Verify protected reception and hosted observation separately. A local
   read or PR check cannot commission a write.
+
+## Branch update checks and scheduled observation, 27 December 2026
+
+The same F03 integrator owns this change to both merge schedules and the
+updater, the shared PR checks, offline fixtures and operating instructions.
+Keep the commissioning and public scope boundaries above. A successful
+receipt cannot grant permission to apply.
+
+- [x] Reconcile the separate read and write clients received in #702. Leave
+  #701's issue labeling unchanged. Reproduce the two incompatible assumptions
+  in #702's tests about scheduled merging and updates to bot branches. Verify
+  credential routing on the permitted operations and keep the restriction on
+  scheduled merging. An interrupted read must preserve its stage and end the
+  attempt without switching clients. A separate client gets no extra time.
+  All 156 focused tests passed across the updater, merge controls, managed
+  upgrades and issue labels. On synthetic inputs the proposal retained all
+  89 positions through five failed lookups. No live write was tested.
+
+- [x] Reproduce an attempted branch update with no checks, failed checks or
+  a hold label using the offline CLI harness. It also selected the separate
+  Renovate and Dependabot owners. Pending checks already prevented a write.
+- [x] Require owner opt-in, current head and default base, complete successful
+  required checks and no hold. Recheck before a single head-bound update.
+  With the CLI stub, 55 updater tests passed including swapped identities,
+  late holds, 102 PRs across paginated listings and a lost write response.
+- [x] Keep both merge schedules read-only. Preserve manual controls, bounded
+  sweeps, the resume cursor and duplicate advice. Review also identified a
+  future default rename. Check the event default and compare the live default
+  again on refresh. The new checks reproduced 14 failures before correction.
+  All 73 merge, sweep and managed upgrade tests then passed.
+- [x] Rehearse the updater with a separate read-only command wrapper. It
+  inspected 15 non-draft PRs across all 89 eligible public originals.
+  None qualified. This result cannot establish a live update or deployment.
+- [x] The updater preflight exceeded 120 seconds. Preserve the timeout and
+  the 102-PR pagination test. Use the same decision function in the existing
+  POSIX harness and compare it with the separate CLI process. All 56 tests
+  passed, including identical command traces and outcomes on both paths.
+  Local duration fell from 116 to 44 seconds in consecutive isolated runs.
+- [ ] Verify both schedules, actual scope and skip decisions after protected
+  reception. Keep settings, write commissioning and model use separate.
+
+## Reconciliation with #694, 26 December 2026
+
+[PR 694](https://github.com/edithatogo/repository-standards/pull/694) changed
+the scheduled modes after the original controller repair. Keep its pacing,
+bounded public sweep, action cap and duplicate advice. No configuration
+change or live write follows from the tests in this section.
+
+- [x] Reproduce mixed output after a partial page and a transient failure.
+  Keep the received backoff and diagnostic categories. Validate complete
+  public identities and PR pages before selecting a PR. Check that retries
+  emit only the successful attempt. Refuse writes on reruns. All 51
+  offline updater tests passed.
+- [x] Keep `automerge` opt-in and require complete passing evidence before
+  both direct merge and enrollment. Keep wider bot or unlabeled selection
+  read-only. The 53 guard and sweep tests cover deferred checks, authority,
+  duplicate advisories, continuation, action limits and ambiguous writes.
+  Independent review identified malformed response handling, reruns,
+  alternate label selection and review state. A missing or incomplete
+  mutation result must stop the sweep before a second repository.
+- [ ] Require fresh review and protected reception. Verify the active mode
+  and a natural hosted sweep separately. Preserve independent approval for
+  dependency policy, public writer commissioning and agent execution.
+
+## Empty public queue follow-up, 26 December 2026
+
+- [x] Reproduce the unnecessary history dependency in the observer. Seven
+  of nine sampled PelicanBench receipts reported a cursor hold with zero
+  open PRs, including [run 52023500519](https://github.com/edithatogo/pelican-bench/actions/runs/52023500519).
+  The old reports leave the failed read step unknown.
+- [x] Keep scheduling in `scripts/repository_maintenance.py` and prove the
+  [empty queue contract](../../../docs/cumulative-maintenance.md) in
+  `tests/test_repository_maintenance.py`. Check both source reads, current
+  CI diagnostics, PR arrival, unavailable history and bounded error reporting.
+  A malformed later run must report its own failure stage, even when the
+  previous run reached the artifact lookup. All 65 observer and workflow
+  tests passed locally.
+- [ ] Verify producer reception and a reviewed consumer pin. Require fresh
+  hosted evidence for empty and nonempty inventories. Keep repair and
+  model execution disabled.
 
 ## Shared PR observer and Pelican receiving pilot, 20 December 2026
 
@@ -696,9 +808,152 @@ Owner-directed extension: [document alignment maintenance](../../../docs/documen
 - [x] Repeat the configured plan. Both previews remain read-only, with the separate scholarly governance hold intact. Record ten historical consumer pin decisions in the [public review](../../../docs/public-maintenance-sources.md).
 - [ ] Recheck the received revision and both live targets before considering any enrollment. The existing commissioning gates remain open.
 
+## 27 December 2026 — public maintenance sample
+
+- [x] Verify the public listing before selecting references and the rotating sample. Recheck scope and revision during each observation. Keep registration and delivery separate.
+- [x] Review the two [changed references](../../../docs/public-maintenance-sources.md) and retain their repository-specific settings. Replay the sampled metadata across five rotation days.
+- [ ] Confirm full observation on a scheduled run of the received change. Keep both configured adoption previews on hold and all write gates unchanged.
+
 ## 26 December 2026 — receiving-main and PelicanBench reconciliation
 
 - `#667` (`d47df4a675e0bb36ba05193f2cc9d025568d7811`, merged `2026-12-26T08:00:33Z`): receiving-main push passed `Policy gate` [51918872626](https://github.com/edithatogo/repository-standards/actions/runs/51918872626), `Conductor runtime` [51918872609](https://github.com/edithatogo/repository-standards/actions/runs/51918872609), `Source quality` [51918872655](https://github.com/edithatogo/repository-standards/actions/runs/51918872655), `Privacy and secrets` [51918872522](https://github.com/edithatogo/repository-standards/actions/runs/51918872522), `Scorecard supply-chain security` [51918872530](https://github.com/edithatogo/repository-standards/actions/runs/51918872530), `GitHub Actions security lint` [51918872484](https://github.com/edithatogo/repository-standards/actions/runs/51918872484), and dispatch `Estate PR Auto-Merge` [51920354758](https://github.com/edithatogo/repository-standards/actions/runs/51920354758) (pre-`#671` `Starter catalogue` [51918872594](https://github.com/edithatogo/repository-standards/actions/runs/51918872594) failed prior to the Debian package URL repair).
 - `#674` (`eae661fa9254ff0424b0808513a315f035cc98e1`, merged `2026-12-26T09:17:10Z`): push `Policy gate` [51927055691](https://github.com/edithatogo/repository-standards/actions/runs/51927055691) and sibling push runs were `cancelled`/superseded 35 seconds later by `#673` (`f94e23c96bc1a5804a15a0c13d718cc304c72c40`, merged `2026-12-26T09:17:45Z`), whose `Policy gate` [51927117658](https://github.com/edithatogo/repository-standards/actions/runs/51927117658) passed (`policy-gate` `160547537936`, `policy-coverage` `160548954199`).
 - Public `edithatogo/pelican-bench` (`main` head `71457d35183ea76e4fc788d646072658e6d9155e`) merged PRs: [#265](https://github.com/edithatogo/pelican-bench/pull/265) (`747c78a2deac3c3b5b9e7c59ee760e2ac22308a6`), [#266](https://github.com/edithatogo/pelican-bench/pull/266) (`06713ef8a630492d5d27075365a7b7fec863acd3`), [#272](https://github.com/edithatogo/pelican-bench/pull/272) (`40e2218d9d942c1b2c78c3c4e8863f6827903bba`), [#274](https://github.com/edithatogo/pelican-bench/pull/274) (`6959aa8fad80f4d2972abfab36287717f38e7bfa`), and [#275](https://github.com/edithatogo/pelican-bench/pull/275) (`eabe32fc5b60bf9cec74346ac0b7c563a2b5110c`).
 - Open holds preserved: [#24](https://github.com/edithatogo/repository-standards/issues/24) (atomic stale refusal), [#192](https://github.com/edithatogo/repository-standards/issues/192), production writer activation (`write_activation_authorized: false`), and all unverified lifecycle/model flags.
+
+### 26 December — workflow startup evidence
+
+[A public receiving PR](https://github.com/edithatogo/oncoreg-nlp/pull/27)
+had three failed Actions suites with no jobs. The merge refresh now checks
+the bounded native suite list alongside required statuses on the same head.
+The observer renderer also disables job caching like the central caller.
+The local regressions cover the empty failed suite and omitted cache setting.
+Verify each receiving workflow on its default branch before claiming repair.
+These changes grant no new write permission or agent authority.
+
+Independent review identified the blocked enrollment path. A regression
+reached the mutation with incomplete checks before the fix. Apply the same
+evidence requirement before enrollment and after any transition to clean.
+The full local gate also exposed a timing assumption in the receipt test.
+Check real worker results against measured durations and test equal times
+using fixed inputs.
+
+### Public PR workflow coverage
+
+The same integrator owns the observer renderer and its read-only verification.
+Several public installations watched a disabled workflow or one that only ran
+on a schedule. A successful manual observer run did not test that connection.
+Verify the active workflow list, default commit and named source files before
+proposing an edit and again after receipt. Reuse the F01 data-only workflow
+parser and tree witness. Keep unknown observations separate from missing PR
+coverage. The check must never start a workflow or change settings.
+
+The first live pass conservatively held four explicit branch lists. A local
+regression reproduced the multi-branch case and verified the correction
+against those public defaults. A positive result requires the target branch
+in the list and no exclusion or path filter. All 40 proposed subscriptions
+assessed in the initial pass had an active PR route. The proposals include
+local edits. They do not establish deployment or a successful hosted run.
+
+### Public updater inventory recovery
+
+- [~] [Run 51966365341](https://github.com/edithatogo/repository-standards/actions/runs/51966365341)
+  stopped during discovery. No repository or PR was processed. The generic
+  error did not identify the HTTP status. Preserve that uncertainty.
+- [x] Exercise partial pages, transient read errors, count and identity
+  changes, rate limits and ambiguous writes. A failed read discards partial
+  output. Mutations stay single-attempt.
+- [x] Reproduce duplicate update requests from overlapping pages. Validate
+  every returned PR number, draft flag and repository URL before filtering.
+  Distinguish an empty array from no response. Reject duplicate IDs for a
+  sweep. For one selected PR, collapse consistent repeats only.
+- [x] Pass 49 offline tests. One earlier local dry run reported 88 of 89
+  after a listing error. A fresh read covered all 89 and inspected eight
+  PRs. The updated workflow then listed all 89 eligible repositories,
+  excluded 16 and inspected nine PRs with no writes in a local dry run.
+- [ ] Observe the received scheduled sweep and a nonempty hosted inspection.
+  Keep existing commissioning, native protections and the separate
+  read-only merge sweep unchanged. No automatic review or write approval
+  follows from this rehearsal.
+
+### Observer on selected-action repositories
+
+- [x] Reproduce the zero-job failure. The [public caller run](https://github.com/edithatogo/neocam-code/actions/runs/51948636404)
+  rejected the pinned Python setup action. Its existing CI uses an approved
+  uv action with CPython 3.15.1. Keep the consumer policy unchanged.
+- [x] Verify the opt-in uv reusable workflow and caller renderer locally.
+  All 34 focused tests passed. The pinned Linux archive matched its release
+  digest. A fresh environment ignored conflicting project configuration and
+  contained CPython 3.15.1 with zero installed distributions. The contract
+  test compares both workflow documents outside the reviewed differences
+  in bootstrap and workflow identity.
+- [x] The direct setup step failed the workflow-wide pin check. The separate
+  runtime action passed the unchanged gate. All 42 focused tests passed
+  including the complete action contract and the workflow identity checks.
+  A second cold bootstrap returned the same Python build.
+- [x] Actionlint 1.7.12 rejected both positions of the caller cache key.
+  The current linter requires an explicit caller limit. Retain the limit
+  in the renderer and require the pinned uv job to deny access itself.
+  Keep the legacy caller finding visible until its native tool is updated.
+- [ ] Verify a real public caller at the reviewed producer pin, then check
+  the received default, named completion and scheduled catch-up separately.
+  One manual run cannot authorize a writer or confirm deployment.
+
+### 27 December 2026 — preserve the public sweep position
+
+- [x] Verify the [scheduled failure](https://github.com/edithatogo/repository-standards/actions/runs/52069141704)
+  against its saved report. The controller reported a rate limit (HTTP 403),
+  zero discovered repositories and zero actions. The preceding completed
+  sweep had no deferred position.
+- [x] Insert that failure between a synthetic interruption and recovery.
+  The old ordering restarted at the first repository. The candidate recovered
+  all 89 possible positions after one, two and five intervening failures.
+  It bounds the search at six schedules, honours a completed reset and
+  discards missing or ambiguous hints. All 116 local controller tests passed.
+- [x] Correct the contributor setup instructions. The documented Python
+  3.15.3 failed the README version check. The policy interpreter (3.15.1)
+  passed. Leave the separately pinned privacy environment alone.
+- [ ] Verify a natural schedule on the received revision. Check its scope,
+  inspection counts, completion and read-only mode. A local replay does
+  not restore API capacity or commission the controller.
+
+### 27 December 2026 — reconcile controller failure tests
+
+- [x] Reconcile the two workflow tests introduced by [PR 708](https://github.com/edithatogo/repository-standards/pull/708).
+  Keep the rate limit, single-attempt, recovery position and shared deadline
+  checks. Exercise writes only with eligible fixtures. Verify the bot and
+  pending cases separately. Leave the dependency graph changes intact.
+- [x] Correct the updater guide to distinguish the job permissions granted
+  in [PR 705](https://github.com/edithatogo/repository-standards/pull/705)
+  from the read and write operations that the policy permits. Preserve the
+  job scopes. No live mutation, rollout or change to commissioning.
+- [x] Reproduced both failures on the initial merge. The two tests passed
+  with the corrected fixtures. All 175 tests in the eight focused modules
+  passed locally, including the unchanged dependency graph tests.
+- [ ] Verify the hosted policy gate on the proposed head. Keep scheduled
+  execution and the receiving default as separate checks.
+
+### 28 December 2026 — assigned public maintenance writes
+
+- [x] Preserve the existing scheduled merge help at the owner's request.
+  Use the existing commissioning setting for both disjoint guards. Limit
+  writes to first attempts on checked, explicitly labelled owner PRs.
+  Recheck the public scope before merging. Preserve the independent updater,
+  conflict transaction, hosted writer and closure controls.
+- [x] Reproduce the missing public check and the rejected scheduled apply
+  with fixtures. The 299 focused tests passed after correcting the guard,
+  workflow conditions and tests. Exercise no live mutation in fixtures.
+- [ ] Verify the received policy on both schedules. Check the scope, decisions
+  and actual branch outcome separately. A dispatch receipt cannot close this
+  item or commission an unattended agent.
+
+### 28 December 2026 — reconcile the received PR-writer App
+
+- [x] Reconcile the public branch writer with #716. Preserve its separate
+  target checkout, explicit App verification and App-backed PR publication.
+  Keep normal callers branch-only and require a separate owner dispatch for
+  an App PR. Omitted App settings cannot open a PR through a fallback token.
+- [x] Run both local-agent test modules. All 30 tests passed. No live App,
+  installation or publication was needed for these fixtures.
+- [ ] Verify the protected receiving revision and a native public consumer
+  before general adoption. Keep App installation and commissioning separate.

@@ -154,8 +154,18 @@ These selectors do not establish provider admission or remote writer authority.
 The adapter supplies selected scope, controller ownership and read-only review
 around the upstream instructions, preserving the vendor submodule. Missing,
 modified or wrongly named sources fail. Repair uses the implementation skill.
-Each review is a fresh Codex session. The adapter adds no model override, CLI
-installation, paid service or credentials; use an already qualified runtime.
+Each review is a fresh, read-only Codex session. Implementation and repair
+use the workspace-write sandbox. All three select the CLI's built-in
+`ollama` provider directly. The adapter excludes endpoint overrides from the
+parent environment and avoids the [automatic model download](https://github.com/openai/codex/blob/main/codex-rs/ollama/src/lib.rs)
+in the `--oss` bootstrapper. There is no retry against the account provider.
+Use an isolated runner with outbound traffic denied, an already qualified
+local model and a local-only service on loopback. Keep cloud-backed model
+aliases, remote tools and account credentials out of that environment.
+The provider is part of the saved runtime identity. Reconcile older attempts
+before starting fresh. The independent `f03-hosted` path remains offline.
+
+Use an already qualified Codex runtime.
 Its executable must resolve outside the candidate checkout. The adapter records
 and verifies its resolved identity across implementation, repair and review, so
 the implementation cannot replace the program that reviews its changes.

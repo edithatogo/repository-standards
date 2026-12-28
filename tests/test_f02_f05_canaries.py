@@ -257,7 +257,7 @@ class ReusableMergeConflictIdentityGuardTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.workflow_text, cls.doc = load_workflow("reusable-merge-conflict-reconcile.yml")
+        cls.workflow_text, cls.doc = load_workflow(Path(cls.EXPECTED_FILE).name)
         cls.steps = cls.doc["jobs"]["reconcile"]["steps"]
         cls.guard_step = cls.steps[0]
 
@@ -420,6 +420,19 @@ class ReusableMergeConflictIdentityGuardTests(unittest.TestCase):
             with self.subTest(case=label):
                 res = self._run_guard(**overrides)
                 self.assertNotEqual(res.returncode, 0, f"Expected rejection for {label}")
+
+
+class ReusableUVObserverIdentityGuardTests(ReusableMergeConflictIdentityGuardTests):
+    EXPECTED_FILE = ".github/workflows/reusable-merge-conflict-reconcile-uv.yml"
+    EXPECTED_PATH = f"{ReusableMergeConflictIdentityGuardTests.EXPECTED_REPO}/{EXPECTED_FILE}"
+
+    def test_standard_workflow_cannot_supply_the_uv_identity(self) -> None:
+        standard = ReusableMergeConflictIdentityGuardTests
+        result = self._run_guard(
+            WORKFLOW_FILE_PATH=standard.EXPECTED_FILE,
+            WORKFLOW_REF=f"{standard.EXPECTED_PATH}@0123456789abcdef0123456789abcdef01234567",
+        )
+        self.assertNotEqual(result.returncode, 0)
 
 
 if __name__ == "__main__":

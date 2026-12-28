@@ -402,6 +402,7 @@ class CodexAdapter:
         """Pin external runtime identity; check it on each call and after restart."""
         root = Path(root).resolve(strict=True)
         binding = _runtime_binding(root, self.command)
+        binding['model_provider'] = 'ollama'
         if ((self._binding is not None and binding != self._binding)
                 or (expected is not None and binding != expected)):
             raise ValueError('runtime_identity_changed')
@@ -480,7 +481,10 @@ class CodexAdapter:
         _write(output / 'prompt.txt', prompt)
         _write(output / 'invocation.json', _json_bytes(request))
         _write(output / 'schema.json', _json_bytes(RESULT_SCHEMA))
+        # Select the built-in local provider directly. The --oss bootstrapper
+        # can download a missing model. Never fall back to the account default.
         argv = [*runtime['resolved_command'], 'exec', '--ephemeral', '--color', 'never', '--json',
+                '-c', 'model_provider=' + json.dumps(runtime['model_provider']),
                 '--sandbox', 'read-only' if role == 'review' else 'workspace-write',
                 '-c', 'approval_policy="never"',
                 '--cd', str(root), '--output-schema', str(output / 'schema.json'),

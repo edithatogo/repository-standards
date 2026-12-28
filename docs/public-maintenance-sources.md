@@ -1,6 +1,30 @@
-# Public workflow review, 26 December 2026
+# Public workflow reviews
 
-## Reference workflows
+## 27 December 2026
+
+The [scheduled inventory](https://github.com/edithatogo/repository-standards/actions/runs/52179680747)
+reported two changes among nine reference files. The other seven blobs still
+matched. The following changes stay local to their source repositories.
+
+- [rare-venomics](https://github.com/edithatogo/rare-venomics/blob/ed76a2ce8d48ab40eb02d20b98e887f3a88356a1/.github/workflows/repository-assurance.yml)
+  moved three shared calls to the revision that supports multiple reviewed
+  gitlinks. Both Conductor and Ponytail match the recorded gitlinks. The
+  publisher inventory action also changed its local pin. Keep these inputs
+  specific to the source repository.
+- [searchright](https://github.com/edithatogo/searchright/blob/82b0ceb29c2683a04eeaf76c040e9b83ca8ba90f/.github/workflows/coverage.yml)
+  changed only the Codecov action pin from 7.0.0 to 7.1.1. The local coverage
+  command is unchanged. This review does not enable uploads elsewhere.
+
+The same run reported 14 observations and nine unknowns in its workflow
+sample. Eight registry selections were absent from both public listings and
+one belonged to a document repository with PRs disabled. The revised
+[selection rule](cumulative-maintenance.md#how-improvements-enter-the-profile)
+fills the rotation after checking eligibility. The separate configured preview
+still holds both targets. No reference update installs a caller.
+
+## 26 December 2026
+
+### Reference workflows
 
 Seven of the nine [reference files](../profiles/maintenance-sources.json)
 changed. Each link identifies a public default-branch snapshot. Check the
@@ -16,7 +40,7 @@ this review imports their code, changes a disabled workflow or delegates writes.
 | [rcagent](https://github.com/edithatogo/rcagent/tree/abc4f24da0103150b56ad62f8f8e8ba6b4165c49/.github/workflows) | The instruction checks removed an audit step and synthetic tests use uv 0.13.15. Neither change alters the shared contract. |
 | [careops](https://github.com/edithatogo/careops/tree/8c1f7f14307f4ef589dd44856155763813597913/.github/workflows) | The local issue workflow refreshed cache restore to 6.1.0. Model execution remains outside this review. |
 
-## Configured preview
+### Configured preview
 
 The three local workflows in [unimelb-thesis-template-typst](https://github.com/edithatogo/unimelb-thesis-template-typst/tree/7e8c797644c704e195a4235c91d2473464a11110/.github/workflows)
 removed audit-only runner steps. File identifiers changed. Workflow IDs,

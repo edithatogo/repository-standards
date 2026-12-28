@@ -59,7 +59,8 @@ class ConductorCycleRuntimeTests(unittest.TestCase):
             'prompt = sys.stdin.read()\n'
             'record = {"args": args, "prompt": prompt, "cwd": os.getcwd(),\n'
             ' "secret_names": [key for key in ("GH_TOKEN", "GITHUB_TOKEN",\n'
-            ' "OPENAI_API_KEY", "CODEX_API_KEY", "AWS_SECRET_ACCESS_KEY") if key in os.environ]}\n'
+            ' "OPENAI_API_KEY", "CODEX_API_KEY", "AWS_SECRET_ACCESS_KEY",\n'
+            ' "CODEX_OSS_BASE_URL", "CODEX_OSS_PORT") if key in os.environ]}\n'
             '(output.parent / "observed.json").write_text(json.dumps(record))\n'
             f'output.write_text({json.dumps(json.dumps(result))})\n'
             + extra
@@ -209,6 +210,12 @@ class ConductorCycleRuntimeTests(unittest.TestCase):
             result = adapter.run(role, self.root, self.packet, output, 3)
             self.assertEqual(result['role'], role)
             bindings.append(json.loads((output / 'invocation.json').read_text())['runtime'])
+            self.assertEqual(bindings[-1]['model_provider'], 'ollama')
+            args = json.loads((output / 'observed.json').read_text())['args']
+            self.assertIn(('-c', 'model_provider="ollama"'), zip(args, args[1:]))
+            self.assertNotIn('--oss', args)  # The bootstrapper can pull missing models.
+            self.assertEqual(args[args.index('--sandbox') + 1],
+                             'read-only' if role == 'review' else 'workspace-write')
         self.assertEqual(bindings[0], bindings[1])
         self.assertEqual(bindings[0], bindings[2])
 
@@ -235,7 +242,8 @@ class ConductorCycleRuntimeTests(unittest.TestCase):
 
     def test_write_credentials_are_not_inherited(self):
         credentials = dict.fromkeys(('GH_TOKEN', 'GITHUB_TOKEN', 'OPENAI_API_KEY',
-                                    'CODEX_API_KEY', 'AWS_SECRET_ACCESS_KEY'), 'fixture-secret')
+                                    'CODEX_API_KEY', 'AWS_SECRET_ACCESS_KEY', 'CODEX_OSS_BASE_URL',
+                                    'CODEX_OSS_PORT'), 'fixture-secret')
         with patch.dict(os.environ, credentials):
             self.run_agent()
         observed = json.loads((self.outputs / 'agent/observed.json').read_text())

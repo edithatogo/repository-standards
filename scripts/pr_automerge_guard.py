@@ -10,7 +10,8 @@ and, only when explicitly invoked with ``--apply``:
   ``CLEAN`` merge state (or when ``enablePullRequestAutoMerge`` returns
   GitHub's ``"Pull request is in clean status"`` error and a fresh read agrees).
 
-Both mutations require a fresh eligible snapshot with matching live branch tips.
+Both mutations require a fresh eligible snapshot with matching live branch tips,
+verified Actions suites and successful required checks.
 This is not an atomic base lease; strict native protections must remain in force.
 
 Never force-merges, never bypasses branch protection or required status checks,
@@ -63,6 +64,8 @@ baseRef { name prefix target { oid } }
 headRef { name prefix target { oid } }
 headRefOid
 mergeStateStatus
+mergeable
+reviewDecision
 author { login __typename ... on Bot { id } }
 headRefName
 baseRefOid
@@ -80,14 +83,22 @@ autoMergeRequest {
 }
 """.strip()
 
+REPOSITORY_FIELDS = """
+    nameWithOwner
+    isArchived
+    isPrivate
+    visibility
+    isDisabled
+    isFork
+    autoMergeAllowed
+    squashMergeAllowed
+    defaultBranchRef { name }
+""".strip()
+
 OPEN_PRS_QUERY = f"""
 query($owner: String!, $repo: String!, $cursor: String) {{
   repository(owner: $owner, name: $repo, followRenames: false) {{
-    nameWithOwner
-    isArchived
-    autoMergeAllowed
-    squashMergeAllowed
-    defaultBranchRef {{ name }}
+    {REPOSITORY_FIELDS}
     pullRequests(
       states: OPEN
       first: 100
@@ -109,11 +120,7 @@ query($owner: String!, $repo: String!, $cursor: String) {{
 SINGLE_PR_QUERY = f"""
 query($owner: String!, $repo: String!, $number: Int!) {{
   repository(owner: $owner, name: $repo, followRenames: false) {{
-    nameWithOwner
-    isArchived
-    autoMergeAllowed
-    squashMergeAllowed
-    defaultBranchRef {{ name }}
+    {REPOSITORY_FIELDS}
     pullRequest(number: $number) {{
       {PR_FIELDS}
     }}
@@ -152,8 +159,15 @@ mutation($pullRequestId: ID!, $expectedHeadOid: GitObjectID!) {
 }
 """.strip()
 
+# Only GitHub Actions (app 15368). Other apps can leave empty, queued suites
+# indefinitely. Their actual checks are still required to pass in the rollup.
 CHECK_FIELDS = """
-commits(last:1) { nodes { commit { oid statusCheckRollup {
+commits(last:1) { nodes { commit { oid
+checkSuites(first:100, filterBy:{appId:15368}) {
+  totalCount pageInfo { hasNextPage }
+  nodes { status conclusion }
+}
+statusCheckRollup {
   state
   contexts(first:100) {
     totalCount pageInfo { hasNextPage }
@@ -337,7 +351,7 @@ def _extract_strict_bool_setting(
 
 
 def evaluate_repo_settings(
-    repo_data: Any, expected_repo: str
+    repo_data: Any, expected_repo: str, *, expected_default: str | None = None
 ) -> tuple[bool, list[str], dict[str, Any]]:
     """Fail-closed validation of repository identity and auto-merge / squash settings."""
     reasons: list[str] = []
@@ -363,9 +377,18 @@ def evaluate_repo_settings(
     ):
         reasons.append("repository_identity_mismatch")
 
+    if expected_default is not None:
+        default_ref = repo_data.get("defaultBranchRef")
+        if type(default_ref) is not dict or default_ref.get("name") != expected_default:
+            reasons.append("default_branch_changed")
+
     is_archived = repo_data.get("isArchived")
     if is_archived is not False:
         reasons.append("repository_archived_or_unknown")
+    if repo_data.get("visibility") != "PUBLIC" or any(
+        repo_data.get(field) is not False for field in ("isPrivate", "isDisabled", "isFork")
+    ):
+        reasons.append("repository_outside_public_scope")
 
     allow_auto_merge = _extract_strict_bool_setting(
         repo_data, "autoMergeAllowed", "allow_auto_merge"
@@ -434,27 +457,45 @@ def live_branch_matches(pr: dict[str, Any], field: str) -> bool:
     )
 
 
+def complete_check_page(page: Any) -> list[dict[str, Any]] | None:
+    """Reject incomplete or malformed evidence for either bounded connection."""
+    if not isinstance(page, dict) or not isinstance(page.get("pageInfo"), dict):
+        return None
+    nodes = page.get("nodes")
+    if (page["pageInfo"].get("hasNextPage") is not False or not isinstance(nodes, list)
+            or type(page.get("totalCount")) is not int or page["totalCount"] != len(nodes)
+            or len(nodes) > 100 or not all(isinstance(node, dict) for node in nodes)):
+        return None
+    return nodes
+
+
+def native_suites_pass(suites: Any) -> bool:
+    """A workflow startup failure can have no jobs and no rollup context."""
+    nodes = complete_check_page(suites)
+    return nodes is not None and all(
+        suite.get("status") == "COMPLETED"
+        and suite.get("conclusion") in ("SUCCESS", "NEUTRAL", "SKIPPED")
+        for suite in nodes
+    )
+
+
 def required_checks_pass(rollup: Any) -> bool:
     """Require a complete green rollup and at least one actually passing required check."""
     if not isinstance(rollup, dict) or rollup.get("state") != "SUCCESS":
         return False
-    contexts = rollup.get("contexts")
-    if not isinstance(contexts, dict) or not isinstance(contexts.get("pageInfo"), dict):
-        return False
-    nodes = contexts.get("nodes")
-    if (contexts["pageInfo"].get("hasNextPage") is not False or not isinstance(nodes, list)
-            or type(contexts.get("totalCount")) is not int or contexts["totalCount"] != len(nodes)):
+    nodes = complete_check_page(rollup.get("contexts"))
+    if nodes is None:
         return False
     required = False
     for check in nodes:
-        if not isinstance(check, dict) or type(check.get("isRequired")) is not bool:
+        if type(check.get("isRequired")) is not bool:
             return False
         required |= check["isRequired"]
         if check.get("__typename") == "StatusContext":
             if check.get("state") != "SUCCESS":
                 return False
         elif check.get("__typename") == "CheckRun" and check.get("status") == "COMPLETED":
-            allowed = {"SUCCESS"} if check["isRequired"] else {"SUCCESS", "NEUTRAL", "SKIPPED"}
+            allowed = ("SUCCESS",) if check["isRequired"] else ("SUCCESS", "NEUTRAL", "SKIPPED")
             if check.get("conclusion") not in allowed:
                 return False
         else:
@@ -469,9 +510,66 @@ def verified_required_checks(pr: Any, pr_id: str, head: str) -> bool:
     try:
         (node,) = pr["commits"]["nodes"]
         commit = node["commit"]
-        return commit["oid"] == head and required_checks_pass(commit["statusCheckRollup"])
+        return (commit["oid"] == head and native_suites_pass(commit["checkSuites"])
+                and required_checks_pass(commit["statusCheckRollup"]))
     except (KeyError, TypeError, ValueError):
         return False
+
+
+def review_evidence(
+    pr: dict[str, Any], required_label: str | None = REQUIRED_LABEL,
+) -> tuple[list[str], int | None, list[str]]:
+    """Use the same label and unresolved thread holds for every PR writer."""
+    reasons: list[str] = []
+    labels_list: list[str] = []
+    labels_obj = pr.get("labels")
+    if (
+        type(labels_obj) is not dict
+        or type(labels_obj.get("pageInfo")) is not dict
+        or type(labels_obj["pageInfo"].get("hasNextPage")) is not bool
+        or type(labels_obj.get("nodes")) is not list
+        or not all(
+            type(node) is dict and type(node.get("name")) is str
+            for node in labels_obj["nodes"]
+        )
+    ):
+        reasons.append("invalid_labels")
+    else:
+        labels_list = sorted({node["name"] for node in labels_obj["nodes"]})
+        if labels_obj["pageInfo"]["hasNextPage"] is True:
+            reasons.append("labels_truncated")
+        if any(label.casefold() in {"agent:hold", "hold", "do not merge", "do-not-merge", "blocked"}
+               for label in labels_list):
+            reasons.append("merge_on_hold")
+        if (
+            required_label is not None
+            and required_label not in labels_list
+            and labels_obj["pageInfo"]["hasNextPage"] is False
+        ):
+            reasons.append("missing_automerge_label")
+
+    unresolved_count: int | None = None
+    threads_obj = pr.get("reviewThreads")
+    if (
+        type(threads_obj) is not dict
+        or type(threads_obj.get("pageInfo")) is not dict
+        or type(threads_obj["pageInfo"].get("hasNextPage")) is not bool
+        or type(threads_obj.get("nodes")) is not list
+        or not all(
+            type(node) is dict and type(node.get("isResolved")) is bool
+            for node in threads_obj["nodes"]
+        )
+    ):
+        reasons.append("invalid_review_threads")
+    elif threads_obj["pageInfo"]["hasNextPage"] is not False:
+        reasons.append("review_threads_truncated")
+    else:
+        unresolved_count = sum(
+            1 for node in threads_obj["nodes"] if node["isResolved"] is False
+        )
+        if unresolved_count > 0:
+            reasons.append("unresolved_review_threads")
+    return labels_list, unresolved_count, reasons
 
 
 def evaluate_pull_request(
@@ -546,6 +644,10 @@ def evaluate_pull_request(
         reasons.append("head_tip_unverified")
     if merge_state_status not in (CLEAN_MERGE_STATE, "BLOCKED"):
         reasons.append("merge_state_not_actionable")
+    if pr.get("mergeable") != "MERGEABLE":
+        reasons.append("mergeability_unverified")
+    if "reviewDecision" not in pr or pr["reviewDecision"] not in (None, "APPROVED"):
+        reasons.append("review_not_clear")
 
     if pr.get("isCrossRepository") is not False:
         reasons.append("cross_repository_pr")
@@ -561,7 +663,11 @@ def evaluate_pull_request(
                 or not app_operation.matches(pr, expected_owner)):
             reasons.append("unverified_app_operation")
     else:
-        is_owner = author_login is not None and author_login == expected_owner
+        is_owner = (
+            author_login is not None
+            and author_login == expected_owner
+            and author_obj.get("__typename") == "User"
+        )
         is_allowed_bot = (
             bool(allowed_bot_logins)
             and type(author_obj) is dict
@@ -571,54 +677,8 @@ def evaluate_pull_request(
         if not (is_owner or is_allowed_bot):
             reasons.append("author_not_owner")
 
-    labels_list: list[str] = []
-    labels_obj = pr.get("labels")
-    if (
-        type(labels_obj) is not dict
-        or type(labels_obj.get("pageInfo")) is not dict
-        or type(labels_obj["pageInfo"].get("hasNextPage")) is not bool
-        or type(labels_obj.get("nodes")) is not list
-        or not all(
-            type(node) is dict and type(node.get("name")) is str
-            for node in labels_obj["nodes"]
-        )
-    ):
-        reasons.append("invalid_labels")
-    else:
-        labels_list = sorted({node["name"] for node in labels_obj["nodes"]})
-        if labels_obj["pageInfo"]["hasNextPage"] is True:
-            reasons.append("labels_truncated")
-        if any(label.casefold() in {"agent:hold", "hold", "do not merge", "do-not-merge", "blocked"}
-               for label in labels_list):
-            reasons.append("merge_on_hold")
-        if (
-            required_label is not None
-            and required_label not in labels_list
-            and labels_obj["pageInfo"]["hasNextPage"] is False
-        ):
-            reasons.append("missing_automerge_label")
-
-    unresolved_count: int | None = None
-    threads_obj = pr.get("reviewThreads")
-    if (
-        type(threads_obj) is not dict
-        or type(threads_obj.get("pageInfo")) is not dict
-        or type(threads_obj["pageInfo"].get("hasNextPage")) is not bool
-        or type(threads_obj.get("nodes")) is not list
-        or not all(
-            type(node) is dict and type(node.get("isResolved")) is bool
-            for node in threads_obj["nodes"]
-        )
-    ):
-        reasons.append("invalid_review_threads")
-    elif threads_obj["pageInfo"]["hasNextPage"] is not False:
-        reasons.append("review_threads_truncated")
-    else:
-        unresolved_count = sum(
-            1 for node in threads_obj["nodes"] if node["isResolved"] is False
-        )
-        if unresolved_count > 0:
-            reasons.append("unresolved_review_threads")
+    labels_list, unresolved_count, review_holds = review_evidence(pr, required_label)
+    reasons.extend(review_holds)
 
     if "autoMergeRequest" not in pr:
         reasons.append("automerge_state_unknown")
@@ -716,9 +776,18 @@ def _fetch_repository_and_prs(
     return repo_data, all_nodes, incomplete_listing
 
 
+def _fresh_checks_pass(client: GitHubGraphQLClient, pr_id: str, expected_head_oid: str) -> bool:
+    if not isinstance(expected_head_oid, str) or not SHA_RE.fullmatch(expected_head_oid):
+        raise GuardAPIError("invalid_expected_head_oid")
+    checks = client.execute(REQUIRED_CHECKS_QUERY, {"id": pr_id})
+    return verified_required_checks(checks.get("node"), pr_id, expected_head_oid)
+
+
 def _enable_automerge(
     client: GitHubGraphQLClient, *, pr_id: str, pr_number: int, expected_head_oid: str
 ) -> bool:
+    if not _fresh_checks_pass(client, pr_id, expected_head_oid):
+        raise GuardAPIError("required_checks_unverified")
     data = client.execute(
         ENABLE_AUTOMERGE_MUTATION, {"pullRequestId": pr_id, "expectedHeadOid": expected_head_oid}
     )
@@ -742,10 +811,7 @@ def _merge_clean_pr(
     expected_head_oid: str,
 ) -> bool:
     """Execute a protected squash merge bound strictly to ``expectedHeadOid``."""
-    if not isinstance(expected_head_oid, str) or not SHA_RE.fullmatch(expected_head_oid):
-        raise GuardAPIError("invalid_expected_head_oid")
-    checks = client.execute(REQUIRED_CHECKS_QUERY, {"id": pr_id})
-    if not verified_required_checks(checks.get("node"), pr_id, expected_head_oid):
+    if not _fresh_checks_pass(client, pr_id, expected_head_oid):
         raise GuardAPIError("required_checks_unverified")
     data = client.execute(
         MERGE_CLEAN_PR_MUTATION,
@@ -829,6 +895,11 @@ def _apply_decision(
         if exc.code == "graphql_pr_in_clean_status":
             _run_protected_clean_merge()
             return
+        if exc.code == "required_checks_unverified":
+            # A blocked PR may still be running checks. Wait for the next sweep.
+            decision.update(eligible=False, action="skip")
+            decision["reasons"].append(exc.code)
+            return
         decision["action"] = "error"
         decision["reasons"].append(f"enable_automerge_{exc.code}")
         errors.append(f"pr_{pr_num}_{exc.code}")
@@ -856,6 +927,12 @@ def validate_allowed_bot_logins(raw: Any) -> frozenset[str]:
     return frozenset(bots)
 
 
+def _check_selection(apply: bool, required_label: str | None, bots: frozenset[str]) -> None:
+    """Keep wider label and author discovery available for read-only comparisons."""
+    if apply and (required_label != REQUIRED_LABEL or bots):
+        raise ValueError("selection_preview_only")
+
+
 def run_guard(
     *,
     repo: str,
@@ -879,6 +956,7 @@ def run_guard(
     if required_label is not None and (not isinstance(required_label, str) or not required_label.strip()):
         raise ValueError("invalid_required_label")
     allowed_bots = validate_allowed_bot_logins(allowed_bot_logins)
+    _check_selection(apply, required_label, allowed_bots)
 
     errors: list[str] = []
     decisions: list[dict[str, Any]] = []
@@ -900,7 +978,7 @@ def run_guard(
             pr_number=target_pr,
         )
         repo_ok, repo_reasons, repo_settings_summary = evaluate_repo_settings(
-            repo_data, f"{repo_owner}/{repo_name}"
+            repo_data, f"{repo_owner}/{repo_name}", expected_default=base_branch
         )
 
         def evaluate(node, ok, reasons):
@@ -920,7 +998,9 @@ def run_guard(
             current_repo, (current,), _ = _fetch_repository_and_prs(
                 client, owner=repo_owner, repo_name=repo_name, pr_number=original["number"]
             )
-            ok, reasons, _ = evaluate_repo_settings(current_repo, repo)
+            ok, reasons, _ = evaluate_repo_settings(
+                current_repo, repo, expected_default=base_branch
+            )
             current_decision, current_id = evaluate(current, ok, reasons)
             return (
                 current_id == original["id"]
@@ -1042,18 +1122,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--label",
         default=REQUIRED_LABEL,
-        help="Exact opt-in label required on eligible PRs (default: automerge).",
+        help="Use automerge to apply. Other labels are for read-only comparison.",
     )
     parser.add_argument(
         "--no-required-label",
         action="store_true",
-        help="Do not require an opt-in label; hold labels still block eligibility.",
+        help="Preview without the opt-in label. Hold labels still block eligibility. Read-only.",
     )
     parser.add_argument(
         "--allow-bot",
         action="append",
         default=[],
-        help="Explicit GitHub Bot login (e.g. renovate, dependabot) permitted alongside owner (repeatable).",
+        help="Preview an explicit GitHub Bot login alongside the owner. Repeatable and read-only.",
     )
     parser.add_argument(
         "--pr-number",
@@ -1085,6 +1165,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         pr_num = parse_pr_number(args.pr_number or None)
         allowed_bots = validate_allowed_bot_logins(args.allow_bot)
+        _check_selection(args.apply, effective_label, allowed_bots)
     except ValueError as exc:
         failure = {
             "allowed_bot_logins": [],

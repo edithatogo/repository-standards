@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   configuration:
+    if: github.event.repository.visibility == 'public' && github.event.repository.fork == false
     # Plan always reports declaration gaps without claiming controller execution.
     # Run/status still require commissioning before selecting a private runner.
     # Reject wrong-branch/event requests explicitly here, without private state.
@@ -95,6 +96,7 @@ jobs:
     # Trusted default-branch callers only. A dedicated runner and durable private
     # checkout/state are commissioned explicitly; PR and fork events never run.
     if: >-
+      github.event.repository.visibility == 'public' && github.event.repository.fork == false &&
       needs.configuration.result == 'success' &&
       needs.configuration.outputs.settings_ready == 'true' &&
       vars.CONDUCTOR_CYCLE_ENABLED == 'true' &&

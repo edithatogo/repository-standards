@@ -45,7 +45,9 @@ adds an opt-in, zero-cloud CPU runner workflow pairing
 using [`config/mini_swe_agent.yaml`](config/mini_swe_agent.yaml). Code-repair
 triggers default to `unsloth/Qwen3.5-9B-MTP-GGUF` (6 steps) and lightweight
 triggers route automatically to `unsloth/Qwen3.5-4B-MTP-GGUF` (12 steps), behind
-deterministic pre-checks, post-validation, and an isolated write-scoped PR job.
+deterministic pre-checks and post-validation. Owner dispatches can publish a
+[validated candidate branch](docs/local-agentic-maintenance-standard.md#publish-a-public-candidate)
+without triggering a pull request or requesting a paid review.
 
 ## Operating model
 

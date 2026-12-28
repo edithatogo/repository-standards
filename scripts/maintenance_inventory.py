@@ -21,6 +21,15 @@ from maintenance_profile import PROFILE, ROOT, sha
 
 SOURCES = json.loads((ROOT / "profiles/maintenance-sources.json").read_bytes())
 BATCH = 16
+OBSERVABLE = {"eligible", "governance_review"}
+READ_ERRORS = (GitHubAPIError, ValueError, KeyError, OSError, TypeError, AttributeError)
+
+
+def _read_error(stage, exc):
+    result = {"stage": stage}
+    if isinstance(exc, GitHubAPIError) and type(exc.status) is int and 400 <= exc.status <= 599:
+        result["http_status"] = exc.status
+    return result
 
 
 def select(registry, iteration):
@@ -35,16 +44,29 @@ def select(registry, iteration):
     return sorted(fixed & public) + (others[start:] + others[:start])[:BATCH]
 
 
-def observe(get, repo):
+def observe(get, entry):
+    """Read only a selected public identity. Discard its names on any scope or head change."""
+    repo = entry["repository"]
     key = hashlib.sha256(repo.encode()).hexdigest()
     path = "/repos/" + repo
+    stage = "repository"
     try:
         meta = get(path)
-        if (meta["private"] is not False or meta["full_name"] != repo or meta["fork"] is not False
-                or meta["archived"] is not False or meta["disabled"] is not False):
+        if not isinstance(meta, dict):
+            raise ValueError("invalid repository metadata")
+        if eligibility(meta, entry, complete=True) not in OBSERVABLE:
             return {"target_sha256": key, "state": "out_of_scope"}
-        branch = quote(meta["default_branch"], safe="")
-        revision = sha(get(path + "/branches/" + branch)["commit"]["sha"])
+
+        def head():
+            branch = entry["default_branch"]
+            response = get(path + "/branches/" + quote(branch, safe=""))
+            if response["name"] != branch:
+                raise ValueError("wrong branch")
+            return sha(response["commit"]["sha"])
+
+        stage = "branch"
+        revision = head()
+        stage = "workflows"
         rows = get(path + "/contents/.github/workflows?ref=" + revision)
         if not isinstance(rows, list) or len(rows) >= 1000:
             raise ValueError("incomplete directory")
@@ -57,6 +79,12 @@ def observe(get, repo):
                     or not re.fullmatch(r"[A-Za-z0-9._ -]{1,160}", name)):
                 raise ValueError("ambiguous workflow identity")
             files[name] = sha(row["sha"])
+        stage = "branch_recheck"
+        if head() != revision:
+            raise ValueError("branch changed during observation")
+        stage = "repository_recheck"
+        if eligibility(get(path), entry, complete=True) not in OBSERVABLE:
+            return {"target_sha256": key, "state": "out_of_scope"}
         baseline = SOURCES.get(repo, {})
         changes = sorted(name for name, pin in baseline.items() if files.get(name) != pin)
         candidates = sorted(name for name in files if name not in baseline and re.search(
@@ -64,8 +92,8 @@ def observe(get, repo):
             name, re.I))
         return {"repository": repo, "state": "observed", "revision": revision,
                 "baseline_changes": changes, "candidates": candidates, "workflow_blobs": files}
-    except (GitHubAPIError, ValueError, KeyError, OSError, TypeError, AttributeError):
-        return {"target_sha256": key, "state": "unknown"}
+    except READ_ERRORS as exc:
+        return {"target_sha256": key, "state": "unknown", **_read_error(stage, exc)}
 
 
 OWNER = "edithatogo"
@@ -117,9 +145,10 @@ def discover(get, registry):
     if any(not estate.valid_repo(r) for r in first.items + rows):
         raise ValueError("malformed_inventory")
     complete = (first.complete and second.complete and user["id"] == OWNER_ID and user["login"] == OWNER
-                and user["public_repos"] == len(rows) > 0
-                and all(r["owner"]["id"] == OWNER_ID and r["private"] is False and
-                        r["visibility"] == "public" for r in first.items + rows)
+                and type(user["public_repos"]) is int and user["public_repos"] == len(rows) > 0
+                and all(r["owner"]["id"] == OWNER_ID and r["private"] is False
+                        and r["visibility"] == "public" and type(r.get("has_pull_requests")) is bool
+                        for r in first.items + rows)
                 and estate.inventory_identity(first.items) == estate.inventory_identity(rows)
                 and {r["id"]: r.get("has_pull_requests") for r in first.items}
                     == {r["id"]: r.get("has_pull_requests") for r in rows})
@@ -299,30 +328,45 @@ def inspect_target(get, entry, defaults, *, integration=None):
     return target
 
 
+def collect(get, registry, producer, iteration):
+    """Intersect the registry with two consistent public listings before filling any slot."""
+    report = {"schema_version": 1, "producer": sha(producer), "observations": [],
+              "unknown": 0, "review_changes": 0, "observation_complete": False,
+              "write_authorized": False}
+    try:
+        scope, states = discover(get, registry)
+    except READ_ERRORS as exc:
+        report["public_scope"] = {"discovery_complete": False}
+        report["discovery_error"] = _read_error("discovery", exc)
+        return report
+    report["public_scope"] = scope
+    if not scope["discovery_complete"]:
+        return report
+    report["classification"] = {key: list(states.values()).count(key) for key in sorted(set(states.values()))}
+    report["registry_proposals"] = sorted(repo for repo, state in states.items()
+                                          if state == "propose_registry_classification")
+    available = {row["repository"]: row for row in registry
+                 if row["visibility"] == "public" and estate.positive_id(row.get("repository_id"))
+                 and states.get(row["repository"]) in OBSERVABLE}
+    targets = select(available.values(), iteration)
+    results = [observe(get, available[repo]) for repo in targets]
+    report.update(observations=results, unknown=sum(row["state"] == "unknown" for row in results),
+                  review_changes=sum(len(row.get("baseline_changes", [])) for row in results),
+                  observation_complete=bool(results) and all(row["state"] == "observed" for row in results))
+    return report
+
+
 def main():
     from maintenance_capabilities import load
 
     registry = load("registry/repositories.json")["repositories"]
-    targets = select(registry, datetime.now(UTC).date().toordinal())
     client = _build_client(os.environ["GH_TOKEN"])
     def get(path):
         return client.request_json("GET", path, max_retries=0)
 
-    results = [observe(get, repo) for repo in targets]
-    report = {"schema_version": 1, "producer": sha(os.environ["GITHUB_SHA"]), "observations": results,
-              "unknown": sum(row["state"] == "unknown" for row in results),
-              "review_changes": sum(len(row.get("baseline_changes", [])) for row in results),
-              "write_authorized": False}
-    try:
-        scope, states = discover(get, registry)
-        report["public_scope"] = scope
-        report["classification"] = {key: list(states.values()).count(key) for key in sorted(set(states.values()))}
-        report["registry_proposals"] = sorted(repo for repo, state in states.items()
-                                              if state == "propose_registry_classification")
-    except (GitHubAPIError, ValueError, KeyError, OSError, TypeError, AttributeError):
-        report["public_scope"] = {"discovery_complete": False}
+    report = collect(get, registry, os.environ["GITHUB_SHA"], datetime.now(UTC).date().toordinal())
     print(json.dumps(report, sort_keys=True, indent=2))
-    return int(not any(row["state"] == "observed" for row in results))
+    return int(not report["observation_complete"])
 
 
 if __name__ == "__main__":

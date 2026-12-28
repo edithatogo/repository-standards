@@ -9,6 +9,7 @@ permissions:
 jobs:
   agent:
     if: >-
+      github.event.repository.visibility == 'public' && github.event.repository.fork == false &&
       github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
       github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -43,6 +44,7 @@ jobs:
 
   deliver:
     if: >-
+      github.event.repository.visibility == 'public' && github.event.repository.fork == false &&
       github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
       github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -77,6 +79,7 @@ jobs:
 
   close:
     if: >-
+      github.event.repository.visibility == 'public' && github.event.repository.fork == false &&
       github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
       github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&

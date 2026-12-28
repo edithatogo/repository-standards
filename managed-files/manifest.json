@@ -149,13 +149,17 @@
     "tiers": {
       "accurate": {
         "model_repo": "unsloth/Qwen3.5-9B-MTP-GGUF",
-        "model_file": "Qwen3.5-9B-MTP-Q4_K_M.gguf",
+        "model_file": "Qwen3.5-9B-Q4_K_M.gguf",
+        "model_revision": "9716a636ee4bddc3fed678220b7a33dd2a4160ae",
+        "model_sha256": "e8dd94817e95d6c0939102049d068418269978377b13616c4726235e232841fe",
         "model_alias": "qwen3.5-9b-mtp",
         "max_steps": 6
       },
       "fast": {
         "model_repo": "unsloth/Qwen3.5-4B-MTP-GGUF",
-        "model_file": "Qwen3.5-4B-MTP-Q4_K_M.gguf",
+        "model_file": "Qwen3.5-4B-Q4_K_M.gguf",
+        "model_revision": "86835bf9949e4d14d6860f7910b1340ad4f271a9",
+        "model_sha256": "3874209241c9a397e2f62cd3f70f80fd2dfbf0dfccb6838416bdb48a714e8630",
         "model_alias": "qwen3.5-4b-mtp",
         "max_steps": 12
       }

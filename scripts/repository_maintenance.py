@@ -457,28 +457,26 @@ def restore_position(
     archive_reader: Callable[[int], bytes],
     config: ObserverContext,
     source_revision: str,
+    *,
+    scheduling: dict[str, Any] | None = None,
 ) -> tuple[int | None, int | None, str]:
     """Restore scheduling position from this workflow's own trusted default-branch runs only."""
     root = "/repos/" + config.repository
     state, probes = "missing", 0
+    stage = "runs"
     try:
-        try:
-            response = get(
-                root + "/actions/workflows/repository-maintenance.yml/runs",
-                branch=config.default_branch,
-                status="completed",
-                per_page=MAX_CURSOR_RUNS,
-                page=1,
-            )
-        except GitHubAPIError as error:
-            # Only this initial workflow lookup may be absent on first deployment.
-            return None, None, "missing" if error.status == 404 else "unavailable"
-        except OSError as error:
-            return None, None, "missing" if getattr(error, "code", None) == 404 else "unavailable"
+        response = get(
+            root + "/actions/workflows/repository-maintenance.yml/runs",
+            branch=config.default_branch,
+            status="completed",
+            per_page=MAX_CURSOR_RUNS,
+            page=1,
+        )
         runs = response.get("workflow_runs") if isinstance(response, dict) else None
         if not isinstance(runs, list) or len(runs) > MAX_CURSOR_RUNS:
             raise ObservationError("cursor_run_inventory")
         for run in runs:
+            stage = "runs"
             if not isinstance(run, dict) or any(
                 type(run.get(field)) is not int or not 0 < run[field] < 2**63
                 for field in ("id", "run_attempt")
@@ -501,6 +499,7 @@ def restore_position(
             if probes >= MAX_CURSOR_PROBES:
                 break
             probes += 1
+            stage = "artifacts"
             artifacts = get(root + f"/actions/runs/{run['id']}/artifacts", per_page=100, page=1)
             entries = artifacts.get("artifacts") if isinstance(artifacts, dict) else None
             if (
@@ -532,10 +531,8 @@ def restore_position(
             ):
                 state = "invalid"
                 continue
-            try:
-                raw = archive_reader(artifact["id"])
-            except (OSError, ValueError, KeyError, TypeError):
-                return None, None, "unavailable"
+            stage = "download"
+            raw = archive_reader(artifact["id"])
             try:
                 packet = cursor_packet(raw, config)
             except (OSError, ValueError, KeyError, TypeError):
@@ -544,6 +541,7 @@ def restore_position(
             # The observer checks out the fresh default branch, which can advance after the event.
             # Bind the saved source to its ancestry, not to a possibly older event SHA.
             if packet["source_revision"] != source_revision:
+                stage = "comparison"
                 comparison = get(
                     root + f"/compare/{packet['source_revision']}...{source_revision}", per_page=1
                 )
@@ -560,7 +558,20 @@ def restore_position(
                     continue
             if packet["position"] is not None:
                 return packet["position"], packet["ceiling"], "restored"
-    except (GitHubAPIError, OSError, ValueError, KeyError, TypeError):
+    except (GitHubAPIError, OSError, ValueError, KeyError, TypeError) as error:
+        status = None
+        if isinstance(error, GitHubAPIError):
+            status = error.status
+        elif isinstance(error, OSError):
+            status = getattr(error, "code", None)
+        # Only the initial workflow lookup may be absent on first deployment.
+        if stage == "runs" and type(status) is int and status == 404:
+            return None, None, "missing"
+        if scheduling is not None:
+            failure: dict[str, Any] = {"stage": stage}
+            if type(status) is int and 400 <= status <= 599:
+                failure["http_status"] = status
+            scheduling["cursor_failure"] = failure
         return None, None, "unavailable"
     return None, None, state
 
@@ -847,7 +858,14 @@ def collect(
     receipt["pr_inventory"].update(state="complete", complete=True, count=len(inventory))
     # Reserve final source-ref checks even when lookup or central diagnostics reach a cap.
     budget.reserve = 2
-    position, ceiling, cursor_state = restore_position(get, budget.archive, config, source_revision)
+    # With no open PRs there is no scheduling decision or position to advance.
+    # Continue collecting live CI and checking the source even on an empty cycle.
+    if not inventory and not plan["pull_requests"]:
+        position, ceiling, cursor_state = None, None, "not_needed"
+    else:
+        position, ceiling, cursor_state = restore_position(
+            get, budget.archive, config, source_revision, scheduling=receipt["scheduling"]
+        )
     receipt["pr_position_cursor"].update(last_attempted_pr=position, cycle_ceiling_pr=ceiling)
     receipt["scheduling"]["cursor_state"] = cursor_state
     if cursor_state == "unavailable":

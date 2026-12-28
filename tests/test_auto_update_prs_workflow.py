@@ -25,12 +25,17 @@ OWNER = 'example-owner'
 REPO = f'{OWNER}/example-repo'
 HOME_REPO = 'edithatogo/repository-standards'
 BASE_PR = {
-    'author': {'login': 'human-author'},
+    'author': {'login': OWNER, '__typename': 'User'},
+    'labels': {'nodes': [{'name': 'automerge'}], 'pageInfo': {'hasNextPage': False}},
+    'reviewThreads': {'nodes': [], 'pageInfo': {'hasNextPage': False}},
+    'reviewDecision': None,
+    'baseRefName': 'main',
+    'headRefName': 'changes',
     'autoMergeRequest': {'enabledAt': '2026-01-01T00:00:00Z'},
     'mergeable': 'MERGEABLE',
     'mergeStateStatus': 'BEHIND',
-    'statusCheckRollup': [],
-    'comments': [],
+    'statusCheckRollup': [{'__typename': 'CheckRun', 'isRequired': True,
+                           'status': 'COMPLETED', 'conclusion': 'SUCCESS'}],
     'state': 'OPEN',
     'isDraft': False,
     'headRefOid': 'a' * 40,
@@ -43,18 +48,21 @@ GH_STUB = r"""import json, os, sys
 from pathlib import Path
 sys.path.insert(0, os.environ['FIXTURE_TEST_DIR'])
 from test_auto_update_prs_workflow import _execute_gh_stub
+scenario = json.loads(os.environ['FIXTURE_SCENARIO_JSON'])
+history = Path(os.environ['FIXTURE_CALLS'])
 calls = []
+if history.is_file():
+    calls = [json.loads(row) for row in history.read_text(encoding='utf-8').splitlines()]
 rc = _execute_gh_stub(
     sys.argv[1:],
-    json.loads(os.environ['FIXTURE_SCENARIO_JSON']),
+    scenario,
     os.environ.get('GH_TOKEN', ''),
     calls,
     sys.stdout,
     sys.stderr,
 )
-with Path(os.environ['FIXTURE_CALLS']).open('a', encoding='utf-8') as log:
-    for call in calls:
-        log.write(json.dumps(call) + '\n')
+with history.open('a', encoding='utf-8') as log:
+    log.write(json.dumps(calls[-1]) + '\n')
 sys.exit(rc)
 """
 
@@ -63,6 +71,10 @@ set -eu
 LC_ALL=C
 dir={quoted_root}
 tok=${{GH_TOKEN-}}
+client=${{0##*/}}
+if [ "$client" = python3 ] && [ "$3" != --query ]; then
+  cat > "$dir/guard.stdin"
+fi
 {{
   printf '%d\\n' "${{#tok}}"
   printf '%s' "$tok"
@@ -72,7 +84,7 @@ tok=${{GH_TOKEN-}}
     printf '%s' "$arg"
   done
 }} > "$dir/gh.req.bin"
-printf 'go\\n' > "$dir/gh.req.fifo"
+printf '%s\\n' "$client" > "$dir/gh.req.fifo"
 IFS= read -r rc < "$dir/gh.resp.fifo"
 if [ -s "$dir/gh.out" ]; then cat "$dir/gh.out"; fi
 if [ -s "$dir/gh.err" ]; then cat "$dir/gh.err" >&2; fi
@@ -107,7 +119,8 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
             listed = next(key for key in scenario['prs'] if key.lower() == url.lower())
             entry = scenario['prs'][listed]
             required = ('followRenames:false', 'author', 'mergeable', 'mergeStateStatus', 'autoMergeRequest',
-                        'statusCheckRollup', 'comments(last:1)', 'state', 'isDraft', 'headRefOid', 'baseRefOid',
+                        'statusCheckRollup', 'isRequired(pullRequestId:$id)', 'state',
+                        'checkSuites(first:100', 'defaultBranchRef', 'reviewThreads', 'labels', 'isDraft', 'headRefOid', 'baseRefOid',
                         'databaseId', 'isCrossRepository', 'contexts(first:100)', 'hasNextPage')
             assert args[3].startswith("query=query(") and all(k in args[3] for k in required)
             if entry.get('rate_limited'):
@@ -117,22 +130,41 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                 print('PRIVATE-DETAIL-SENTINEL ' + listed, file=err)
                 return 1
             full_name = url.split('github.com/')[1].split('/pull/')[0]
-            data = entry['data']
-            checks = data.get('statusCheckRollup')
-            commit = {'oid': entry.get('tip', data.get('headRefOid')), 'statusCheckRollup': {'contexts': {
-                'totalCount': len(checks or []), 'pageInfo': {'hasNextPage': entry.get('more', False)},
-                'nodes': checks}}}
-            node = {'number': int(url.rsplit('/',1)[1]), 'isCrossRepository': False, **data,
-                    'commits': {'nodes': [{'commit': commit}]}, 'comments': {'nodes': data.get('comments')}}
+            number = int(url.rsplit('/', 1)[1])
+            assert args[-1] == f'id=PR_{number}'
+            if calls.count(list(args)) > 1:
+                entry = entry | entry.get('refresh', {})
+            data = deepcopy(entry['data'])
+            data.update(entry.get('overrides', {}))
+            checks = data.pop('statusCheckRollup', None)
+            commit = {'oid': entry.get('tip', data.get('headRefOid')), 'statusCheckRollup': {
+                'state': entry.get('rollup', 'SUCCESS'),
+                'contexts': {'totalCount': len(checks or []),
+                             'pageInfo': {'hasNextPage': entry.get('more', False)}, 'nodes': checks}},
+                'checkSuites': entry.get('suites', {'totalCount': 1, 'pageInfo': {'hasNextPage': False},
+                             'nodes': [{'status': 'COMPLETED', 'conclusion': 'SUCCESS'}]})}
+            for key in ('headRef', 'baseRef'):
+                data.setdefault(key, {'name': data[key + 'Name'], 'prefix': 'refs/heads/',
+                                      'target': {'oid': data.get(key + 'Oid')}})
+            node = {'number': number, 'id': f'PR_{number}', 'isCrossRepository': False,
+                    **data, 'commits': {'nodes': [{'commit': commit}]}}
             body = {'data': {'repository': {'pullRequest': node, 'nameWithOwner': full_name,
+                    'defaultBranchRef': {'name': 'main', 'target': {'oid': data.get('baseRefOid')}},
                     'databaseId': repository(full_name)['id'], 'visibility': 'PUBLIC', 'isPrivate': False,
-                    'isFork': False, 'isArchived': False, 'isDisabled': False, **entry.get("scope",{})}}}
+                    'isFork': False, 'isArchived': False, 'isDisabled': False, **entry.get("scope", {})}}}
             print(entry.get('raw',json.dumps(body)), file=out)
         elif args[:1] == ['api']:
             endpoint = next((arg.lstrip('/') for arg in args[1:]
                              if arg.lstrip('/').startswith(('users/', 'repos/', 'rate_limit'))), '')
             parsed = urlsplit(endpoint)
             query = parse_qs(parsed.query)
+            # Include partial output before a failing page. Attempts must never concatenate it.
+            incident = scenario.get('read_incident', {})
+            if parsed.path == incident.get('path') and calls.count(list(args)) <= incident['failures']:
+                assert args[:3] == ['api', '--method', 'GET']
+                print('PRIVATE-DETAIL-SENTINEL', file=out)
+                print('gh: PRIVATE-DETAIL-SENTINEL ' + incident['error'], file=err)
+                return incident.get('exit', 1)
             if parsed.path == 'rate_limit':
                 print(scenario.get('remaining', 5000), file=out)
             elif parsed.path.endswith('/update-branch'):
@@ -147,6 +179,8 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                 if scenario['prs'][url].get('mutation_error'):
                     if scenario['prs'][url].get('mutation_error_502'):
                         print('HTTP 502: PRIVATE-DETAIL-SENTINEL bad gateway', file=err)
+                    else:
+                        print('gh: PRIVATE-DETAIL-SENTINEL (HTTP 503)', file=err)
                     return 1
             elif '/compare/' in parsed.path:
                 print(scenario.get('compare_status', 'ahead'), file=out)
@@ -156,6 +190,12 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                     print('PRIVATE-DETAIL-SENTINEL', file=err)
                     return 1
                 print(json.dumps(scenario['home_record']), file=out)
+            elif parsed.path == f'users/{OWNER}':
+                assert '--paginate' not in args and 'public_repos' in args[-1]
+                count = sum(row['owner']['login'].lower() == OWNER
+                            for page in scenario['repo_pages'] for row in page)
+                profile = {'login': OWNER, 'id': 15080672, 'public_repos': scenario.get('public_count', count)}
+                print(json.dumps(profile | scenario.get('owner_change', {})), file=out)
             elif parsed.path == f'users/{OWNER}/repos':
                 assert '--jq' in args, args
                 assert query.get('type') == ['owner'], args
@@ -184,10 +224,12 @@ def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
                 pages = scenario['pr_pages'].get(repo, [[]])
                 if '--paginate' not in args:
                     pages = pages[:1]
+                projection = args[args.index('--jq') + 1]
                 for page in pages:
-                    for pr in page:
-                        if pr['draft'] is False:
-                            print(pr['html_url'], file=out)
+                    # Exercise the real projection, including the empty page.
+                    result = subprocess.run(['jq', '-c', projection], input=json.dumps(page),
+                                            capture_output=True, text=True, check=True)
+                    print(result.stdout, file=out, end='')
                     if repo in scenario.get('listing_errors', []):
                         print('PRIVATE-DETAIL-SENTINEL ' + repo, file=err)
                         return 1
@@ -230,7 +272,7 @@ def _read_fifo_request(path: Path) -> tuple[str, list[str]]:
 
 def repository(name=REPO, private=False):
     return {'full_name': name, 'owner': {'login': name.split('/')[0]},
-            'id': 1 + sum(map(ord, name)), 'private': private, 'visibility': 'public',
+            'id': 1 + sum(map(ord, name)), 'owner_id': 15080672, 'private': private, 'visibility': 'public',
             'fork': False, 'archived': False, 'disabled': False, 'has_pull_requests': True}
 
 
@@ -242,12 +284,15 @@ def scenario_for(entries, *, repositories=None):
     for number, (name, changes, controls) in enumerate(entries, 1):
         url = f'https://github.com/{name}/pull/{number}'
         data = deepcopy(BASE_PR)
-        data.update(changes)
+        data.update(deepcopy(changes))
+        if isinstance(data['author'], dict):
+            data['author'].setdefault('__typename', 'User')
         scenario['prs'][url] = {'data': data, **controls}
         pages = scenario['pr_pages'].setdefault(name, [[]])
         if len(pages[-1]) == 100:
             pages.append([])
-        pages[-1].append({'html_url': url, 'draft': controls.get('listed_draft', False)})
+        pages[-1].append({'html_url': url, 'number': number, 'node_id': f'PR_{number}',
+                          'draft': controls.get('listed_draft', False)})
         urls.append(url)
     return scenario, urls
 
@@ -265,13 +310,13 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         cls.script = cls.step['run'].replace('${{ github.repository_owner }}', OWNER)
 
     def run_workflow(self, scenario, *, token='synthetic-fixture-token',
-                     apply=True, scope='', requested=False, rotation=0,
+                     apply=True, scope='', requested=False, rotation=0, attempt=1,
                      pull_request='', expected_head='', mode=None, event=None,
-                     dispatch_inputs=None, read_token='', home='', timeout=60):
+                     dispatch_inputs=None, read_token='', home='', timeout=60, portable=False):
         with tempfile.TemporaryDirectory(prefix='auto-update-prs-test-') as directory:
             root = Path(directory)
             stub = root / 'gh'
-            use_fifo = hasattr(os, 'mkfifo') and shutil.which('sh') is not None
+            use_fifo = not portable and hasattr(os, 'mkfifo') and shutil.which('sh') is not None
             calls = []
             server = None
             req_fifo = root / 'gh.req.fifo'
@@ -281,20 +326,30 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
             err_file = root / 'gh.err'
 
             if use_fifo:
+                # Reuse this interpreter for the real guard on the POSIX fast
+                # path. Portable cases exercise the same CLI as a subprocess.
+                import pr_branch_update_guard
+
                 os.mkfifo(req_fifo, 0o600)
                 os.mkfifo(resp_fifo, 0o600)
 
-                def _serve_gh():
+                def _serve_tools():
                     while True:
                         with req_fifo.open('r', encoding='utf-8') as rf:
                             cmd = rf.readline().strip()
-                        if cmd != 'go':
+                        if cmd not in ('gh', 'python3'):
                             break
                         out_buf = io.StringIO()
                         err_buf = io.StringIO()
                         try:
                             gh_token, args = _read_fifo_request(req_bin)
-                            rc = _execute_gh_stub(args, scenario, gh_token, calls, out_buf, err_buf)
+                            if cmd == 'gh':
+                                rc = _execute_gh_stub(args, scenario, gh_token, calls, out_buf, err_buf)
+                            else:
+                                self.assertEqual(args[:2], [
+                                    '-B', str(ROOT / 'scripts/pr_branch_update_guard.py')])
+                                raw = b'' if args[2:] == ['--query'] else (root / 'guard.stdin').read_bytes()
+                                rc = pr_branch_update_guard.main(args[2:], io.BytesIO(raw), out_buf)
                         except Exception:
                             traceback.print_exc(file=err_buf)
                             rc = 1
@@ -303,12 +358,13 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                         with resp_fifo.open('w', encoding='utf-8') as wf:
                             wf.write(f'{rc}\n')
 
-                server = threading.Thread(target=_serve_gh, daemon=True)
+                server = threading.Thread(target=_serve_tools, daemon=True)
                 server.start()
                 stub.write_text(
                     GH_FIFO_CLIENT_TEMPLATE.format(quoted_root=shlex.quote(str(root))),
                     encoding='utf-8',
                 )
+                (root / 'python3').symlink_to(stub)
             else:
                 stub.write_text(f'#!{sys.executable} -B\n' + GH_STUB, encoding='utf-8')
             stub.chmod(0o700)
@@ -327,12 +383,15 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 'GH_TOKEN': token,
                 'PR_READ_TOKEN': read_token,
                 'GITHUB_REPOSITORY': home,
+                'GITHUB_WORKSPACE': str(ROOT),
+                'GITHUB_REPOSITORY_OWNER_ID': '15080672',
                 'PR_OWNER': home.split('/')[0] if home else OWNER,
                 'PR_APPLY_REQUESTED': str(requested).lower(),
                 'PR_UPDATE_MODE': ('apply' if apply else '') if mode is None else mode,
                 'GITHUB_EVENT_NAME': event,
                 'GITHUB_EVENT_PATH': str(root / 'event.json'),
                 'GITHUB_RUN_NUMBER': str(rotation),
+                'GITHUB_RUN_ATTEMPT': str(attempt),
                 'GITHUB_STEP_SUMMARY': str(root / 'summary.md'),
                 'RUNNER_TEMP': str(root),
                 'FIXTURE_SCENARIO_JSON': '' if use_fifo else json.dumps(scenario),
@@ -393,9 +452,24 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                     pull_request='2', expected_head='a' * 40)
                 self.assert_success(result)
                 self.assertEqual(mutations, [['pr', 'update-branch', urls[1]]])
-                self.assertEqual(inspections(calls), [urls[1]])
+                self.assertEqual(inspections(calls), [urls[1], urls[1]])
                 self.assertIn('Scope: single-PR', summary)
                 self.assertIn('| PRs discovered | 1 |', summary)
+
+    def test_replay_refuses_writes_before_discovery_but_keeps_dry_run(self):
+        scenario, urls = scenario_for([(REPO, {}, {})])
+        for arguments in ({}, {'scope': REPO, 'requested': True},
+                          {'mode': 'canary', 'scope': REPO, 'requested': True,
+                           'pull_request': '1', 'expected_head': 'a' * 40}):
+            for attempt in (2, '', '01'):
+                with self.subTest(arguments=arguments, attempt=attempt):
+                    result, calls, mutations, _ = self.run_workflow(scenario, attempt=attempt, **arguments)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse(calls or mutations)
+        result, calls, mutations, _ = self.run_workflow(scenario, attempt=2, apply=False)
+        self.assert_success(result)
+        self.assertEqual(inspections(calls), urls)
+        self.assertFalse(mutations)
 
     def test_canary_selection_and_head_are_required_before_any_api_call(self):
         scenario, _ = scenario_for([(REPO, {}, {})])
@@ -458,8 +532,8 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 pull_request='1', expected_head='a' * 40)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(mutations, [])
-            self.assertIn('atomic expected-head', result.stdout)
-            self.assertIn('| PR operations failed | 1 |', summary)
+            self.assertIn('only owner PRs', result.stdout)
+            self.assertIn('| PRs skipped | 1 |', summary)
 
     def test_canary_requires_one_confirmed_native_update_not_skip_or_pending(self):
         cases = (({'autoMergeRequest': None}, {}, 0),
@@ -509,6 +583,38 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         for field in ('PR_SCOPE', 'PR_NUMBER', 'PR_EXPECTED_HEAD'):
             self.assertNotIn(field, self.step['env'])
 
+    def test_external_guard_matches_fifo_policy_and_refresh(self):
+        entries = [
+            (REPO, {}, {}),
+            (REPO, {}, {'refresh': {'rollup': 'PENDING'}}),
+            (REPO, {'labels': None}, {}),
+            (REPO, {}, {'raw': '{"data":{},"data":{}}'}),
+        ]
+        scenario, urls = scenario_for(entries)
+        observed = []
+        for portable in (True, False):
+            result, calls, mutations, summary = self.run_workflow(scenario, portable=portable)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+            self.assertIn('PR inspection incomplete', summary)
+            self.assertIn('branch tips or eligibility changed', result.stdout)
+            observed.append((result.stdout, result.stderr, summary, calls))
+        self.assertEqual(*observed)
+
+    def test_checks_and_local_holds_block_writes(self):
+        changes = [
+            {'statusCheckRollup': []},
+            {'statusCheckRollup': [{'status': 'COMPLETED', 'conclusion': 'FAILURE',
+                                    '__typename': 'CheckRun', 'isRequired': True}]},
+            {'statusCheckRollup': [{'__typename': 'StatusContext', 'state': 'FAILURE',
+                                    'isRequired': True}]},
+            {'labels': {'pageInfo': {'hasNextPage': False}, 'nodes': [{'name': 'hold'}]}},
+        ]
+        scenario, _ = scenario_for([(REPO, change, {}) for change in changes])
+        result, _, mutations, _ = self.run_workflow(scenario)
+        self.assert_success(result)
+        self.assertFalse(mutations)
+
     def test_requested_schedule_and_credential_boundaries(self):
         workflow = self.workflow
         self.assertEqual(workflow['name'], 'Auto-Update PR Branches')
@@ -555,24 +661,16 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
         self.assertFalse(any(foreign in ' '.join(call) for call in calls))
 
-    def test_bot_routes_and_only_latest_dependabot_comment_controls_deduplication(self):
+    def test_leave_dependency_branches_to_their_owner(self):
         authors = ['dependabot[bot]', 'app/dependabot', 'dependabot',
-                   'renovate[bot]', 'app/renovate', 'renovate', 'human-author']
+                   'renovate[bot]', 'app/renovate', 'renovate', 'another-user']
         entries = [(REPO, {'author': {'login': author}}, {}) for author in authors]
-        entries += [
-            (REPO, {'author': {'login': 'app/dependabot'},
-                    'comments': [{'body': 'earlier'}, {'body': '@dependabot rebase'}]}, {}),
-            (REPO, {'author': {'login': 'app/dependabot'},
-                    'comments': [{'body': '@dependabot rebase'}, {'body': 'later'}]}, {}),
-        ]
+        entries += [(REPO, {'author': {'login': OWNER, '__typename': 'Bot'}}, {}), (REPO, {}, {})]
         scenario, urls = scenario_for(entries)
-        result, _, mutations, _ = self.run_workflow(scenario)
+        result, calls, mutations, _ = self.run_workflow(scenario)
         self.assert_success(result)
-        expected = [['pr', 'comment', url, '--body', '@dependabot rebase'] for url in urls[:3]]
-        expected += [['pr', 'update-branch', url, '--rebase'] for url in urls[3:6]]
-        expected += [['pr', 'update-branch', urls[6]],
-                     ['pr', 'comment', urls[8], '--body', '@dependabot rebase']]
-        self.assertEqual(mutations, expected)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
+        self.assertFalse(any(c[:2] in (['pr', 'comment'], ['pr', 'update-branch']) for c in calls))
 
     def test_ineligible_or_stale_search_results_do_not_update(self):
         changes = [
@@ -609,19 +707,56 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
 
-    def test_terminal_checks_need_not_have_passed_to_update_the_branch(self):
-        checks = [[], [{'status': 'COMPLETED', 'conclusion': 'FAILURE'}]]
-        checks += [[{'state': state}] for state in ('SUCCESS', 'FAILURE', 'ERROR')]
-        scenario, urls = scenario_for([(REPO, {'statusCheckRollup': check}, {}) for check in checks])
+    def test_required_checks_and_complete_suites_are_bound_to_the_head(self):
+        success = {'__typename': 'StatusContext', 'state': 'SUCCESS', 'isRequired': True}
+        optional = dict(success, isRequired=False)
+        entries = [
+            (REPO, {'statusCheckRollup': [optional]}, {}),
+            (REPO, {'statusCheckRollup': [success, dict(optional, state='ERROR')]}, {}),
+            (REPO, {'statusCheckRollup': [success]}, {'rollup': 'PENDING'}),
+            (REPO, {}, {'rollup': 'FAILURE'}),
+            (REPO, {}, {'suites': {'nodes': [{'status': 'COMPLETED', 'conclusion': 'STARTUP_FAILURE'}],
+                                  'totalCount': 1, 'pageInfo': {'hasNextPage': False}}}),
+            (REPO, {'statusCheckRollup': [success]}, {}),
+        ]
+        scenario, urls = scenario_for(entries)
         result, _, mutations, _ = self.run_workflow(scenario)
         self.assert_success(result)
-        self.assertEqual(mutations, [['pr', 'update-branch', url] for url in urls])
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
 
-    def test_malformed_author_or_dependabot_comments_cannot_stop_the_sweep(self):
+    def test_local_review_and_default_ref_hold_the_update(self):
+        page = {'pageInfo': {'hasNextPage': False}}
+        changes = [
+            {'labels': dict(page, nodes=[])},
+            {'labels': dict(page, nodes=[{'name': 'automerge'}, {'name': 'AGENT:HOLD'}])},
+            {'labels': {'pageInfo': {'hasNextPage': True}, 'nodes': [{'name': 'automerge'}]}},
+            {'reviewThreads': dict(page, nodes=[{'isResolved': False}])},
+            {'reviewDecision': 'CHANGES_REQUESTED'}, {'baseRefName': 'release'},
+            {'headRef': None}, {'baseRef': None},
+        ]
+        scenario, urls = scenario_for([(REPO, change, {}) for change in changes] + [(REPO, {}, {})])
+        result, _, mutations, _ = self.run_workflow(scenario)
+        self.assert_success(result)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
+
+    def test_refresh_refuses_changed_identity_checks_or_either_branch_tip(self):
+        changes = [
+            {'overrides': {'headRefOid': 'e' * 40}}, {'overrides': {'baseRefOid': 'c' * 40}},
+            {'overrides': {'isDraft': True}}, {'overrides': {'autoMergeRequest': None}},
+            {'overrides': {'id': 'different'}}, {'overrides': {'reviewDecision': 'REVIEW_REQUIRED'}},
+            {'overrides': {'labels': None}}, {'scope': {'defaultBranchRef': {'name': 'main', 'target': {'oid': 'd' * 40}}}},
+            {'scope': {'isPrivate': True}}, {'rollup': 'PENDING'}, {'suites': None},
+            {'more': True}, {'raw': 'not-json'},
+        ]
+        scenario, urls = scenario_for([(REPO, {}, {'refresh': c}) for c in changes] + [(REPO, {}, {})])
+        result, calls, mutations, _ = self.run_workflow(scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(inspections(calls), [url for url in urls for _ in range(2)])
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
+
+    def test_malformed_author_cannot_stop_the_sweep(self):
         changes = [{'author': author} for author in
                    (None, 'unexpected', {}, {'login': None}, {'login': 1}, {'login': ''})]
-        changes += [{'author': {'login': 'app/dependabot'}, 'comments': comments}
-                    for comments in (None, {}, ['unexpected'], [{'body': 1}], [{}])]
         scenario, urls = scenario_for([(REPO, change, {}) for change in changes] + [(REPO, {}, {})])
         result, _, mutations, _ = self.run_workflow(scenario)
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -637,11 +772,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertIn('::warning::', result.stdout)
 
     def test_each_failed_mutation_continues_to_a_later_healthy_pr(self):
-        authors = ('app/dependabot', 'app/renovate', 'human-author')
-        entries = []
-        for author in authors:
-            entries.extend([(REPO, {'author': {'login': author}}, {'mutation_error': True}),
-                            (REPO, {}, {})])
+        entries = [(REPO, {}, {'mutation_error': True}), (REPO, {}, {})] * 3
         scenario, urls = scenario_for(entries)
         result, _, mutations, _ = self.run_workflow(scenario)
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -707,7 +838,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                                              'checks': 'read', 'statuses': 'read'})
         self.assertEqual(self.step['env']['PR_READ_TOKEN'], '${{ github.token }}')
         rows = [(HOME_REPO, {'author': {'login': login}}, {})
-                for login in ('user', 'dependabot', 'renovate')]
+                for login in ('edithatogo', 'dependabot', 'renovate')]
         scenario, urls = scenario_for(rows + [(REPO, {}, {})])
         scenario['home_record'] = repository(HOME_REPO) | {'owner': 'edithatogo'}
         for scope in ('', HOME_REPO):
@@ -722,7 +853,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 self.assertNotIn('fixture-read-only', result.stdout + result.stderr + summary)
                 self.assertIn('home-only', summary)
                 self.assertIn('estate coverage unavailable', summary)
-                self.assertIn('| Eligible PRs | 3 |', summary)
+                self.assertIn('| Eligible PRs | 1 |', summary)
                 self.assertIn('apply=false', result.stdout)
 
     def test_read_token_cannot_replace_estate_or_apply_credential(self):
@@ -801,6 +932,142 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertEqual(mutations, [])
         self.assertFalse(inspections(calls))
 
+    def test_sweep_holds_repeated_pages_before_any_update_in_that_repository(self):
+        later = f'{OWNER}/later-repo'
+        scenario, urls = scenario_for([(REPO, {}, {}), (later, {}, {})],
+                                      repositories=[repository(), repository(later)])
+        scenario['pr_pages'][REPO].append(deepcopy(scenario['pr_pages'][REPO][0]))
+        result, calls, mutations, _ = self.run_workflow(scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(inspections(calls), [urls[1], urls[1]])
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[1]]])
+        self.assertIn('repositories=1/2', result.stdout)
+        self.assertIn('listing failures=1; complete=false', result.stdout)
+
+    def test_selection_holds_if_repeated_records_disagree_on_draft_state(self):
+        scenario, _ = scenario_for([(REPO, {}, {}), (REPO, {}, {})])
+        pages = scenario['pr_pages'][REPO]
+        pages.append([pages[0][0] | {'draft': True}])
+        result, calls, mutations, _ = self.run_workflow(
+            scenario, mode='canary', scope=REPO, requested=True,
+            pull_request='1', expected_head='a' * 40)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(inspections(calls), [])
+        self.assertEqual(mutations, [])
+        self.assertIn('listing failures=1', result.stdout)
+
+    def test_selected_pr_node_identity_must_agree_across_pages(self):
+        scenario, _ = scenario_for([(REPO, {}, {})])
+        pages = scenario['pr_pages'][REPO]
+        pages.append([pages[0][0] | {'node_id': 'PR_other'}])
+        result, calls, mutations, _ = self.run_workflow(
+            scenario, mode='canary', scope=REPO, requested=True,
+            pull_request='1', expected_head='a' * 40)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(mutations or inspections(calls))
+
+    def test_incomplete_pr_rows_hold_the_entire_listing(self):
+        for change in ({'draft': None}, {'draft': 'false'}, {'number': 1.5},
+                       {'number': 3}, {'number': '2'},
+                       {'node_id': None}, {'node_id': 'PR_1'}, {'node_id': ''},
+                       {'node_id': 'PR_2\n'}, {'node_id': 'PR_2\textra'},
+                       {'html_url': 'PRIVATE-DETAIL-SENTINEL'}):
+            with self.subTest(change=change):
+                scenario, _ = scenario_for([(REPO, {}, {}), (REPO, {}, {})])
+                scenario['pr_pages'][REPO][0][1].update(change)
+                result, calls, mutations, summary = self.run_workflow(scenario)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(inspections(calls), [])
+                self.assertEqual(mutations, [])
+                self.assertIn('repositories=0/1', result.stdout)
+                self.assertIn('listing failures=1', result.stdout)
+                self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr + summary)
+
+    def test_no_page_is_distinct_from_one_empty_page(self):
+        for pages in ([], [[]]):
+            with self.subTest(pages=pages):
+                scenario, _ = scenario_for([])
+                scenario['pr_pages'][REPO] = pages
+                result, calls, mutations, _ = self.run_workflow(scenario, portable=True)
+                self.assertEqual(result.returncode == 0, bool(pages))
+                self.assertIn('repositories=' + ('1/1' if pages else '0/1'), result.stdout)
+                self.assertEqual(inspections(calls), [])
+                self.assertEqual(mutations, [])
+
+    def test_listing_transient_read_discards_partial_pages_before_retry(self):
+        for path, stage, error, rc in (
+            (f'users/{OWNER}/repos', 'repository inventory', '(HTTP 502)', 1),
+            (f'users/{OWNER}', 'public count', 'HTTP 503: busy', 1),
+            (f'repos/{REPO}/pulls', 'PR listing', '', 124),
+        ):
+            with self.subTest(stage=stage):
+                scenario, urls = scenario_for([(REPO, {}, {})])
+                scenario['read_incident'] = dict(path=path, failures=1, error=error, exit=rc)
+                # A separate process per call must preserve the retry history too.
+                result, calls, mutations, summary = self.run_workflow(
+                    scenario, portable=stage == 'public count')
+                self.assert_success(result)
+                self.assertEqual(inspections(calls), urls * 2)
+                self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+                self.assertIn(stage, result.stderr)
+                self.assertIn('attempt 1', result.stderr)
+                self.assertIn('timeout' if rc == 124 else error.split('HTTP ')[1][:3], result.stderr)
+                self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr + summary)
+
+    def test_listing_bounds_retries_and_holds_after_exhaustion(self):
+        scenario, _ = scenario_for([(REPO, {}, {})])
+        scenario['read_incident'] = dict(path=f'users/{OWNER}/repos', failures=3, error='(HTTP 504)')
+        result, calls, mutations, summary = self.run_workflow(scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(sum('--paginate' in args for args in calls), 3)
+        self.assertFalse(inspections(calls) or mutations)
+        self.assertIn('attempt 3', result.stderr)
+        self.assertIn('Inventory: listing failed', summary)
+        self.assertIn('Coverage: incomplete', summary)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr + summary)
+
+    def test_listing_rate_limits_access_errors_and_unknown_fail_without_retry(self):
+        for error in ('(HTTP 401)', '(HTTP 403)', '(HTTP 404)', '(HTTP 429)',
+                      'secondary rate limit (HTTP 403)', 'unrecognized CLI error'):
+            with self.subTest(error=error):
+                scenario, _ = scenario_for([(REPO, {}, {})])
+                scenario['read_incident'] = dict(path=f'users/{OWNER}/repos', failures=1, error=error)
+                result, calls, mutations, summary = self.run_workflow(scenario)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(sum('--paginate' in args for args in calls), 1)
+                self.assertIn('repository inventory', result.stderr)
+                self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr + summary)
+                self.assertFalse(mutations or inspections(calls))
+
+    def test_listing_count_is_checked_before_scope_or_eligibility(self):
+        for count in (None, 1, 3, '2', True, 1.5):
+            with self.subTest(count=count):
+                scenario, _ = scenario_for([(REPO, {}, {})], repositories=[
+                    repository(), repository(f'{OWNER}/excluded') | {'has_pull_requests': False}])
+                scenario['public_count'] = count
+                result, calls, mutations, summary = self.run_workflow(scenario, scope=REPO)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(mutations or inspections(calls))
+                self.assertIn('Coverage: incomplete', summary)
+
+    def test_listing_holds_on_owner_rename_or_transfer(self):
+        for profile, row in (({'login': 'elsewhere'}, {}), ({'id': 42}, {}), ({}, {'owner_id': 41})):
+            with self.subTest(profile=profile, row=row):
+                scenario, _ = scenario_for([(REPO, {}, {})], repositories=[repository() | row])
+                scenario['owner_change'] = profile
+                result, calls, mutations, summary = self.run_workflow(scenario)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(mutations or inspections(calls))
+                self.assertIn('Coverage: incomplete', summary)
+
+    def test_listing_does_not_retry_a_transient_mutation_failure(self):
+        scenario, _ = scenario_for([(REPO, {}, {'mutation_error': True})])
+        result, calls, mutations, summary = self.run_workflow(scenario)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(sum('--method' in a and 'PUT' in a for a in calls), 1)
+        self.assertEqual(len(mutations), 1)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr + summary)
+
     def test_partial_repository_discovery_is_not_treated_as_complete(self):
         scenario, _ = scenario_for([(REPO, {}, {})])
         scenario['discovery_error'] = True
@@ -840,11 +1107,11 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         expected = {
             'Repositories discovered': '1', 'Repositories scanned': '1',
             'PRs discovered': '5', 'PR inspections attempted': '5', 'PRs inspected': '4',
-            'PR inspections failed': '1', 'Eligible PRs': '3',
+            'PR inspections failed': '1', 'Eligible PRs': '2',
             'Branch update requests accepted': '1',
             'Branches updated (base ancestry observed)': '1',
-            'Accepted updates awaiting confirmation': '0', 'Dependabot rebase requests': '1',
-            'PRs skipped': '1', 'PR operations failed': '2',
+            'Accepted updates awaiting confirmation': '0', 'Dependabot rebase requests': '0',
+            'PRs skipped': '2', 'PR operations failed': '2',
             'Repository listings failed': '0',
         }
         for label, value in expected.items():
@@ -855,12 +1122,12 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
 
     def test_dry_run_has_no_mutations_and_reports_eligible_prs(self):
         entries = [(REPO, {'author': {'login': author}}, {}) for author in
-                   ('human-author', 'app/dependabot', 'app/renovate')]
+                   (OWNER, 'app/dependabot', 'app/renovate')]
         scenario, _ = scenario_for(entries)
         result, _, mutations, summary = self.run_workflow(scenario, apply=False)
         self.assert_success(result)
         self.assertEqual(mutations, [])
-        self.assertEqual(result.stdout.count('WOULD UPDATE'), 3)
+        self.assertEqual(result.stdout.count('WOULD UPDATE'), 1)
         self.assertIn('Mode: dry-run', summary)
 
     def test_scoped_apply_requires_authorization_and_visible_owned_repository(self):
@@ -943,9 +1210,9 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
 
     def test_estate_apply_uses_read_token_for_reads_and_pat_only_for_mutations(self):
         rows = [
-            (REPO, {'author': {'login': 'edithatogo'}}, {}),
-            (REPO, {'author': {'login': 'renovate[bot]'}}, {}),
-            (REPO, {'author': {'login': 'dependabot[bot]'}}, {}),
+            (REPO, {'author': {'login': OWNER}}, {}),
+            (REPO, {'author': {'login': 'renovate[bot]', '__typename': 'Bot'}}, {}),
+            (REPO, {'author': {'login': 'dependabot[bot]', '__typename': 'Bot'}}, {}),
         ]
         scenario, urls = scenario_for(rows)
         scenario['expected_tokens'] = {
@@ -960,7 +1227,10 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
             event='schedule',
         )
         self.assert_success(result)
-        self.assertEqual(len(mutations), 3)
+        # Only the enrolled owner's native branch may be updated.
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        self.assertEqual(len([c for c in calls if c[:3] == ['api', '--method', 'PUT']]), 1)
+        self.assertFalse(any(c[0] == 'pr' and c[1] in {'comment', 'update-branch'} for c in calls))
         self.assertTrue(any('rate_limit' in c for c in calls))
         self.assertTrue(any(f'users/{OWNER}/repos' in a for c in calls for a in c))
         self.assertTrue(any(c[:2] == ['api', 'graphql'] for c in calls))
@@ -968,26 +1238,34 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertTrue(any('/compare/' in a for c in calls for a in c))
         self.assertNotIn('fixture-read-token', result.stdout + result.stderr)
         self.assertNotIn('fixture-write-pat', result.stdout + result.stderr)
-        self.assertEqual(
-            mutations,
-            [
-                ['pr', 'update-branch', urls[0]],
-                ['pr', 'update-branch', urls[1], '--rebase'],
-                ['pr', 'comment', urls[2], '--body', '@dependabot rebase'],
-            ],
-        )
+
+    def test_failed_split_read_never_falls_back_to_the_write_client(self):
+        for portable in (False, True):
+            with self.subTest(portable=portable):
+                scenario, _ = scenario_for([(REPO, {}, {'rate_limited': True})])
+                scenario['expected_tokens'] = {'read': 'fixture-read', 'write': 'fixture-write'}
+                result, calls, mutations, _ = self.run_workflow(
+                    scenario, mode='apply', token='fixture-write',
+                    read_token='fixture-read', portable=portable)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(len([c for c in calls if c[:2] == ['api', 'graphql']]), 1)
+                self.assertFalse(mutations)
+                self.assertIn('rate limit', (result.stdout + result.stderr).lower())
+                for marker in ('fixture-read', 'fixture-write', 'PRIVATE-DETAIL-SENTINEL'):
+                    self.assertNotIn(marker, result.stdout + result.stderr)
 
     def test_mutation_rate_limit_stops_without_touching_next_pr(self):
         rows = [
             (REPO, {'author': {'login': 'renovate[bot]'}}, {'mutation_rate_limited': True}),
-            (REPO, {'author': {'login': 'renovate[bot]'}}, {}),
+            (REPO, {}, {'mutation_rate_limited': True}),
+            (REPO, {}, {}),
         ]
         scenario, urls = scenario_for(rows)
         scenario['expected_tokens'] = {
             'read': 'fixture-read-token',
             'write': 'fixture-write-pat',
         }
-        result, _, mutations, _ = self.run_workflow(
+        result, calls, mutations, summary = self.run_workflow(
             scenario,
             token='fixture-write-pat',
             read_token='fixture-read-token',
@@ -995,7 +1273,13 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
             event='schedule',
         )
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(mutations, [['pr', 'update-branch', urls[0], '--rebase']])
+        # Leave the bot branch alone. Limit the first eligible write to one
+        # native request and stop before inspecting the following PR.
+        self.assertEqual(inspections(calls), [urls[0], urls[1], urls[1]])
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[1]]])
+        self.assertFalse(any(c[:2] in (['pr', 'comment'], ['pr', 'update-branch']) for c in calls))
+        self.assertIn('complete=false', result.stdout)
+        self.assertIn('| Branch update requests accepted | 0 |', summary)
         self.assertIn('rate limit', result.stdout.lower())
         self.assertNotIn('fixture-write-pat', result.stdout + result.stderr)
         self.assertNotIn('fixture-read-token', result.stdout + result.stderr)

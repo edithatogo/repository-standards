@@ -37,7 +37,9 @@ def make_pr(**overrides) -> dict:
         "headRefName": "topic",
         "headRefOid": "a" * 40,
         "mergeStateStatus": "BLOCKED",
-        "author": {"login": OWNER},
+        "mergeable": "MERGEABLE",
+        "reviewDecision": None,
+        "author": {"login": OWNER, "__typename": "User"},
         "labels": {
             "pageInfo": {"hasNextPage": False},
             "nodes": [{"name": "automerge"}, {"name": "ci"}],
@@ -57,6 +59,10 @@ def make_pr(**overrides) -> dict:
 def make_repo_payload(prs: list[dict] | None = None, **overrides) -> dict:
     repo = {
         "nameWithOwner": REPO,
+        "isPrivate": False,
+        "visibility": "PUBLIC",
+        "isFork": False,
+        "isDisabled": False,
         "isArchived": False,
         "autoMergeAllowed": True,
         "squashMergeAllowed": True,
@@ -158,6 +164,27 @@ class AutoMergeEligibilityTests(unittest.TestCase):
         self.assertEqual(decision["unresolved_review_threads"], 0)
         self.assertEqual(node_id, "PR_kwDOExample1")
 
+    def test_review_and_mergeability_are_observed_even_for_blocked_prs(self) -> None:
+        for key, bad_values in (
+            ("mergeable", ("UNKNOWN", "CONFLICTING", None)),
+            ("reviewDecision", ("CHANGES_REQUESTED", "REVIEW_REQUIRED", "UNKNOWN")),
+        ):
+            for value in (*bad_values, "omitted"):
+                with self.subTest(key=key, value=value):
+                    pr = make_pr(mergeStateStatus="BLOCKED")
+                    if value == "omitted":
+                        del pr[key]
+                    else:
+                        pr[key] = value
+                    decision, node = guard.evaluate_pull_request(pr, expected_owner=OWNER)
+                    self.assertFalse(decision["eligible"])
+                    self.assertIsNone(node)
+            for query in (guard.OPEN_PRS_QUERY, guard.SINGLE_PR_QUERY):
+                self.assertIn(key, query)
+        self.assertTrue(guard.evaluate_pull_request(
+            make_pr(reviewDecision="APPROVED"), expected_owner=OWNER
+        )[0]["eligible"])
+
     def test_every_single_ineligibility_gate_fails_closed(self) -> None:
         cases = [
             ("closed_state", {"state": "CLOSED"}, "state_not_open"),
@@ -169,6 +196,8 @@ class AutoMergeEligibilityTests(unittest.TestCase):
             ("wrong_base", {"baseRefName": "develop"}, "base_branch_mismatch"),
             ("cross_repo_true", {"isCrossRepository": True}, "cross_repository_pr"),
             ("cross_repo_none", {"isCrossRepository": None}, "cross_repository_pr"),
+            ("missing_owner_type", {"author": {"login": OWNER}}, "author_not_owner"),
+            ("bot_named_owner", {"author": {"login": OWNER, "__typename": "Bot"}}, "author_not_owner"),
             ("other_author", {"author": {"login": "someone-else"}}, "author_not_owner"),
             ("author_case_mismatch", {"author": {"login": OWNER.upper()}}, "author_not_owner"),
             ("author_none", {"author": None}, "author_not_owner"),
@@ -267,12 +296,7 @@ class AutoMergeEligibilityTests(unittest.TestCase):
         self.assertIsNone(node_id)
 
     def test_repo_settings_require_strict_booleans_and_identity(self) -> None:
-        base = {
-            "nameWithOwner": REPO,
-            "isArchived": False,
-            "autoMergeAllowed": True,
-            "squashMergeAllowed": True,
-        }
+        base = make_repo_payload()
         ok, reasons, summary = guard.evaluate_repo_settings(base, REPO)
         self.assertTrue(ok)
         self.assertEqual(reasons, [])
@@ -310,7 +334,11 @@ def passing_checks(pr):
     }}
     return {"node": {
         "id": pr["id"], "headRefOid": pr["headRefOid"],
-        "commits": {"nodes": [{"commit": {"oid": pr["headRefOid"], "statusCheckRollup": checks}}]},
+        "commits": {"nodes": [{"commit": {
+            "oid": pr["headRefOid"], "statusCheckRollup": checks,
+            "checkSuites": {"pageInfo": {"hasNextPage": False}, "totalCount": 1,
+                            "nodes": [{"status": "COMPLETED", "conclusion": "SUCCESS"}]},
+        }}]},
     }}
 
 
@@ -370,6 +398,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
                     return {"repository": make_repo_payload([pr])}
                 if query == guard.SINGLE_PR_QUERY:
                     return single(latest if enabled else pr)
+                if query == guard.REQUIRED_CHECKS_QUERY:
+                    return passing_checks(pr)
                 self.assertEqual(query, guard.ENABLE_AUTOMERGE_MUTATION)
                 enabled.append(variables)
                 raise guard.GuardAPIError("graphql_pr_in_clean_status")
@@ -390,8 +420,114 @@ class AutoMergeExecutionTests(unittest.TestCase):
                 self.assertIn(ref + "Name", query)
         for query in (estate.REFRESH, guard.REQUIRED_CHECKS_QUERY):
             self.assertIn("isRequired(pullRequestId:$id)", query)
+            self.assertIn("checkSuites(first:100, filterBy:{appId:15368})", query)
+            self.assertIn("nodes { status conclusion }", query)
+        self.assertNotIn("checkSuites(", estate.PUBLIC_PRS)
         for query in guard.ALLOWED_MUTATIONS:
             self.assertIn("expectedHeadOid: $expectedHeadOid", query)
+
+    def test_empty_startup_failure_never_disappears_behind_passing_contexts(self):
+        pr = make_pr(mergeStateStatus="CLEAN")
+        good = {"status": "COMPLETED", "conclusion": "SUCCESS"}
+        base = {"pageInfo": {"hasNextPage": False}, "totalCount": 1, "nodes": [good]}
+        for suites in [
+            None, {}, {**base, "totalCount": True}, {**base, "nodes": []},
+            {**base, "totalCount": 101, "nodes": [good] * 101},
+            {**base, "pageInfo": {"hasNextPage": True}}, {**base, "nodes": [None]},
+            {**base, "nodes": [{**good, "status": "QUEUED"}]},
+            {**base, "totalCount": 2,
+             "nodes": [good, {"status": "COMPLETED", "conclusion": "STARTUP_FAILURE"}]},
+            *({**base, "nodes": [{**good, "conclusion": code}]}
+              for code in ["CANCELLED", "FAILURE", "TIMED_OUT", "ACTION_REQUIRED", None, [], "FUTURE"]),
+        ]:
+            evidence = passing_checks(pr)["node"]
+            evidence["commits"]["nodes"][0]["commit"]["checkSuites"] = suites
+            with self.subTest(suites=suites):
+                self.assertFalse(guard.verified_required_checks(evidence, pr["id"], pr["headRefOid"]))
+
+    def test_native_suites_preserve_external_checks_and_permitted_optional_skips(self):
+        pr = make_pr(mergeStateStatus="CLEAN")
+        for outcomes in [[], ["SUCCESS"], ["SUCCESS", "NEUTRAL", "SKIPPED"]]:
+            evidence = passing_checks(pr)["node"]
+            evidence["commits"]["nodes"][0]["commit"]["checkSuites"] = {
+                "pageInfo": {"hasNextPage": False}, "totalCount": len(outcomes),
+                "nodes": [{"status": "COMPLETED", "conclusion": c} for c in outcomes],
+            }
+            with self.subTest(outcomes=outcomes):
+                self.assertTrue(guard.verified_required_checks(evidence, pr["id"], pr["headRefOid"]))
+
+    def test_public_scope_is_required_on_discovery_and_refresh(self):
+        for query in (guard.OPEN_PRS_QUERY, guard.SINGLE_PR_QUERY):
+            for field in ("visibility", "isPrivate", "isFork", "isDisabled"):
+                self.assertIn(field, query)
+        for state in ("CLEAN", "BLOCKED"):
+            pr = make_pr(mergeStateStatus=state)
+            for change in ({"visibility": "PRIVATE"}, {"visibility": None}, {"isPrivate": True},
+                           {"isFork": True}, {"isDisabled": True}, {"isPrivate": 0}):
+                with self.subTest(state=state, change=change):
+                    self.assertFalse(guard.evaluate_repo_settings(make_repo_payload(**change), REPO)[0])
+                    def respond(query, variables):
+                        if query == guard.OPEN_PRS_QUERY:
+                            return {"repository": make_repo_payload([pr])}
+                        if query == guard.SINGLE_PR_QUERY:
+                            return single(pr, **change)
+                        if query == guard.REQUIRED_CHECKS_QUERY:
+                            return passing_checks(pr)
+                        self.fail("unexpected writer")
+
+                    client = FakeGraphQLClient(respond, allow_mutations=True)
+                    receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client)
+                    self.assertIn("pr_eligibility_changed", receipt["decisions"][0]["reasons"])
+                    self.assertFalse(any(q in guard.ALLOWED_MUTATIONS for q, _ in client.calls))
+
+    def test_new_or_missing_default_branch_stops_manual_apply(self):
+        for state in ("CLEAN", "BLOCKED"):
+            pr = make_pr(mergeStateStatus=state)
+            for ref in (None, {}, {"name": "trunk"}):
+                for during_refresh in (False, True):
+                    def respond(query, variables):
+                        if query == guard.OPEN_PRS_QUERY:
+                            first = {"name": "main"} if during_refresh else ref
+                            return {"repository": make_repo_payload([pr], defaultBranchRef=first)}
+                        if query == guard.SINGLE_PR_QUERY:
+                            return single(pr, defaultBranchRef=ref)
+                        if query == guard.REQUIRED_CHECKS_QUERY:
+                            return passing_checks(pr)
+                        self.fail("unexpected writer")
+
+                    with self.subTest(state=state, ref=ref, refresh=during_refresh):
+                        client = FakeGraphQLClient(respond, allow_mutations=True)
+                        receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client)
+                        expected = "pr_eligibility_changed" if during_refresh else "default_branch_changed"
+                        self.assertIn(expected, receipt["decisions"][0]["reasons"])
+                        self.assertFalse(receipt["decisions"][0]["eligible"])
+                        self.assertFalse(any(q in guard.ALLOWED_MUTATIONS for q, _ in client.calls))
+
+    def test_blocked_enrollment_waits_for_bound_required_success_and_native_suites(self):
+        pr = make_pr(mergeStateStatus="BLOCKED")
+        failed_start = passing_checks(pr)
+        failed_start["node"]["commits"]["nodes"][0]["commit"]["checkSuites"]["nodes"][0][
+            "conclusion"
+        ] = "STARTUP_FAILURE"
+        pending = passing_checks(pr)
+        pending["node"]["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["state"] = "PENDING"
+        for evidence in ({}, passing_checks(dict(pr, id="other")),
+                         passing_checks(dict(pr, headRefOid="f" * 40)), failed_start, pending):
+            def respond(query, variables):
+                if query == guard.OPEN_PRS_QUERY:
+                    return {"repository": make_repo_payload([pr])}
+                if query == guard.SINGLE_PR_QUERY:
+                    return single(pr)
+                self.assertEqual(query, guard.REQUIRED_CHECKS_QUERY)
+                self.assertEqual(variables, {"id": pr["id"]})
+                return evidence
+
+            client = FakeGraphQLClient(respond, allow_mutations=True)
+            receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client)
+            self.assertEqual(receipt["summary"]["skipped"], 1)
+            self.assertEqual(receipt["summary"]["eligible"], 0)
+            self.assertIn("required_checks_unverified", receipt["decisions"][0]["reasons"])
+            self.assertFalse(any(q in guard.ALLOWED_MUTATIONS for q, _ in client.calls))
 
     def test_no_clean_merge_without_bound_required_success(self):
         pr = make_pr(mergeStateStatus="CLEAN")
@@ -486,6 +622,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
                 return {"repository": make_repo_payload(prs)}
             if query == guard.SINGLE_PR_QUERY:
                 return single(prs[0])
+            if query == guard.REQUIRED_CHECKS_QUERY:
+                return passing_checks(prs[0])
             if query == guard.ENABLE_AUTOMERGE_MUTATION:
                 mutated_ids.append(variables["pullRequestId"])
                 return {
@@ -527,7 +665,7 @@ class AutoMergeExecutionTests(unittest.TestCase):
             if query == guard.SINGLE_PR_QUERY:
                 return single(next(p for p in prs if p["number"] == variables["number"]))
             if query == guard.REQUIRED_CHECKS_QUERY:
-                return passing_checks(prs[0])
+                return passing_checks(next(p for p in prs if p["id"] == variables["id"]))
             if query == guard.MERGE_CLEAN_PR_MUTATION:
                 merge_calls.append(variables)
                 return {
@@ -631,6 +769,7 @@ class AutoMergeExecutionTests(unittest.TestCase):
             [
                 guard.OPEN_PRS_QUERY,
                 guard.SINGLE_PR_QUERY,
+                guard.REQUIRED_CHECKS_QUERY,
                 guard.ENABLE_AUTOMERGE_MUTATION,
                 guard.SINGLE_PR_QUERY,
                 guard.REQUIRED_CHECKS_QUERY,
@@ -685,6 +824,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
                         body = {"data": {"repository": make_repo_payload([pr])}}
                     elif payload["query"] == guard.SINGLE_PR_QUERY:
                         body = {"data": single(pr)}
+                    elif payload["query"] == guard.REQUIRED_CHECKS_QUERY:
+                        body = {"data": passing_checks(pr)}
                     elif payload["query"] == guard.ENABLE_AUTOMERGE_MUTATION:
                         body = {"data": None, "errors": gql_errors}
                     else:
@@ -698,7 +839,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
 
                 self.assertEqual(
                     seen_queries,
-                    [guard.OPEN_PRS_QUERY, guard.SINGLE_PR_QUERY, guard.ENABLE_AUTOMERGE_MUTATION],
+                    [guard.OPEN_PRS_QUERY, guard.SINGLE_PR_QUERY, guard.REQUIRED_CHECKS_QUERY,
+                     guard.ENABLE_AUTOMERGE_MUTATION],
                 )
                 self.assertEqual(receipt["summary"]["errors"], 1)
                 self.assertEqual(receipt["summary"]["merged_clean_pr"], 0)
@@ -813,6 +955,9 @@ class AutoMergeExecutionTests(unittest.TestCase):
                 return {"repository": make_repo_payload([make_pr(number=7, id="PR_7")])}
             if query == guard.SINGLE_PR_QUERY:
                 return single(make_pr(number=7, id="PR_7"))
+            if query == guard.REQUIRED_CHECKS_QUERY:
+                return passing_checks(make_pr(number=7, id="PR_7"))
+            self.assertEqual(query, guard.ENABLE_AUTOMERGE_MUTATION)
             return {
                 "enablePullRequestAutoMerge": {
                     "pullRequest": {
@@ -901,6 +1046,23 @@ class AutoMergeExecutionTests(unittest.TestCase):
             self.assertEqual(rc3, 2)
             payload3 = json.loads(out_bad_bot.read_text(encoding="utf-8"))
             self.assertEqual(payload3["errors"], ["invalid_allowed_bot"])
+
+    def test_alternate_selection_is_read_only_in_cli_and_guard(self) -> None:
+        for options, args in (
+            ({"required_label": None}, ["--no-required-label"]),
+            ({"required_label": "ci"}, ["--label", "ci"]),
+            ({"allowed_bot_logins": {"renovate"}}, ["--allow-bot", "renovate"]),
+        ):
+            with self.subTest(args=args), tempfile.TemporaryDirectory() as tmpdir:
+                out = Path(tmpdir) / "held.json"
+                with patch.object(guard, "GitHubGraphQLClient") as factory:
+                    rc = guard.main(["--repo", REPO, *args, "--apply", "--output", str(out)])
+                    self.assertEqual(rc, 2)
+                    self.assertEqual(json.loads(out.read_text())["errors"], ["selection_preview_only"])
+                    factory.assert_not_called()
+                    with self.assertRaisesRegex(ValueError, "selection_preview_only"):
+                        guard.run_guard(repo=REPO, apply=True, client=factory, **options)
+                    factory.execute.assert_not_called()
 
     def test_optional_label_and_explicit_bot_allowlist(self) -> None:
         unlabeled = make_pr(
@@ -1000,16 +1162,26 @@ class AutoMergeWorkflowContractTests(unittest.TestCase):
             "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2",
         ):
             self.assertIn(pinned, raw)
-        # Both dry-run and apply jobs opt out of label gate and allowlist renovate/dependabot.
-        self.assertEqual(raw.count("--no-required-label"), 2)
-        self.assertEqual(raw.count("--allow-bot renovate"), 2)
-        self.assertEqual(raw.count("--allow-bot dependabot"), 2)
+        # Keep policy and dry-run in sync. Native dependency automation owns bot updates.
+        self.assertEqual(raw.count("--label automerge"), 2)
+        self.assertNotIn("--no-required-label", raw)
+        self.assertNotIn("--allow-bot", raw)
         # Ensure apply job is strictly restricted to main, attempt 1, and never runs on pull_request.
         self.assertIn("github.ref == 'refs/heads/main'", raw)
         self.assertIn("github.run_attempt == 1", raw)
         self.assertIn("inputs.dry_run == false", raw)
         self.assertEqual(raw.count("github.repository_id == '1318044577'"), 2)
         self.assertEqual(raw.count("github.event.repository.private == false"), 2)
+        dry, write = raw.split("  automerge-apply:", 1)
+        self.assertIn("github.event_name == 'schedule'", dry)
+        self.assertIn("checks: read", dry)
+        self.assertIn("statuses: read", dry)
+        self.assertNotIn(": write", dry)
+        self.assertIn("github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE != 'apply'", dry)
+        self.assertIn("github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply'", write)
+        self.assertIn("github.event.repository.visibility == 'public'", write)
+        self.assertIn("github.event.repository.default_branch == 'main'", write)
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.dry_run == false", write)
         apply_job = raw.split("pull-requests: write", 1)[1].split("steps:", 1)[0]
         self.assertIn("checks: read", apply_job)
         self.assertIn("statuses: read", apply_job)

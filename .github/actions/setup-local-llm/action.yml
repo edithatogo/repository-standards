@@ -1,5 +1,5 @@
 name: Setup local LLM (llama.cpp MTP)
-description: Download, cache, verify, and start a local llama-server with Multi-Token Prediction (MTP) on CPU runners
+description: Restore or download, verify, and start a local llama-server with Multi-Token Prediction (MTP) on CPU runners
 
 inputs:
   model_repo:
@@ -7,19 +7,19 @@ inputs:
     required: false
     default: 'unsloth/Qwen3.5-9B-MTP-GGUF'
   model_file:
-    description: GGUF filename to download and cache
+    description: GGUF filename to restore or download
     required: false
-    default: 'Qwen3.5-9B-MTP-Q4_K_M.gguf'
+    default: 'Qwen3.5-9B-Q4_K_M.gguf'
   model_alias:
     description: Model alias exposed by llama-server
     required: false
     default: 'qwen3.5-9b-mtp'
   model_revision:
-    description: Hugging Face revision or branch for model weights
+    description: Full model revision for a custom GGUF, paired with model_sha256
     required: false
-    default: 'main'
+    default: ''
   model_sha256:
-    description: Optional expected SHA-256 hex digest for the GGUF file
+    description: Expected SHA-256 for a custom GGUF. Built-in models use the managed manifest.
     required: false
     default: ''
   llama_cpp_release:
@@ -48,7 +48,7 @@ outputs:
     description: PID of the background llama-server process
     value: ${{ steps.start-server.outputs.server_pid }}
   cache_hit:
-    description: Whether actions/cache restored the local LLM directory
+    description: Whether actions/cache/restore found the pinned GGUF
     value: ${{ steps.cache-llm.outputs.cache-hit }}
 
 runs:
@@ -82,14 +82,18 @@ runs:
           echo "::error::Invalid model_alias format."
           exit 2
         }
-        [[ "$MODEL_REV" =~ ^[A-Za-z0-9_./-]+$ && "$MODEL_REV" != *..* ]] || {
-          echo "::error::Invalid model_revision format."
+        if [[ -z "$MODEL_REV" && -z "$MODEL_SHA256" ]]; then
+          read -r MODEL_REV MODEL_SHA256 < <(
+            jq -er '.local_agentic_maintenance.tiers[] |
+              select(.model_repo == env.MODEL_REPO and .model_file == env.MODEL_FILE) |
+              [.model_revision, .model_sha256] | @tsv' "$GITHUB_ACTION_PATH/../../../managed-files/manifest.json"
+          )
+        fi
+        [[ "$MODEL_REV" =~ ^[0-9a-f]{40}$ && "$MODEL_SHA256" =~ ^[0-9a-f]{64}$ ]] || {
+          echo "::error::Require a pinned model revision and SHA-256."
           exit 2
         }
-        if [[ -n "$MODEL_SHA256" && ! "$MODEL_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
-          echo "::error::Invalid model_sha256; expected 64 lowercase hex characters."
-          exit 2
-        fi
+
         [[ "$LLAMA_RELEASE" =~ ^b[0-9]+$ ]] || {
           echo "::error::Invalid llama_cpp_release; expected pinned build tag like b11960."
           exit 2
@@ -129,6 +133,8 @@ runs:
         MODEL_PATH="${CACHE_DIR}/${MODEL_FILE}"
 
         {
+          printf 'model_revision=%s\n' "$MODEL_REV"
+          printf 'model_sha256=%s\n' "$MODEL_SHA256"
           printf 'arch=%s\n' "$ARCH"
           printf 'llama_archive=%s\n' "$LLAMA_ARCHIVE"
           printf 'llama_sha256=%s\n' "$EXPECTED_SHA256"
@@ -137,11 +143,11 @@ runs:
           printf 'model_path=%s\n' "$MODEL_PATH"
         } >> "$GITHUB_OUTPUT"
 
-    - name: Cache llama-server binary and GGUF weights
+    - name: Restore weights without saving multi-gigabyte caches
       id: cache-llm
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ steps.resolve.outputs.cache_dir }}
+        path: ${{ steps.resolve.outputs.model_path }}
         key: ${{ runner.os }}-${{ inputs.model_file }}-${{ runner.arch }}-${{ inputs.llama_cpp_release }}-${{ steps.resolve.outputs.cache_fingerprint }}
 
     - name: Download and verify llama.cpp binary and GGUF weights
@@ -150,9 +156,9 @@ runs:
         CACHE_DIR: ${{ steps.resolve.outputs.cache_dir }}
         MODEL_REPO: ${{ inputs.model_repo }}
         MODEL_FILE: ${{ inputs.model_file }}
-        MODEL_REV: ${{ inputs.model_revision }}
+        MODEL_REV: ${{ steps.resolve.outputs.model_revision }}
         MODEL_PATH: ${{ steps.resolve.outputs.model_path }}
-        MODEL_SHA256: ${{ inputs.model_sha256 }}
+        MODEL_SHA256: ${{ steps.resolve.outputs.model_sha256 }}
         LLAMA_RELEASE: ${{ inputs.llama_cpp_release }}
         LLAMA_ARCHIVE: ${{ steps.resolve.outputs.llama_archive }}
         LLAMA_SHA256: ${{ steps.resolve.outputs.llama_sha256 }}
@@ -180,29 +186,9 @@ runs:
         if [[ ! -f "$MODEL_PATH" ]]; then
           TMP_MODEL="${MODEL_PATH}.tmp"
           rm -f "$TMP_MODEL"
-          PRIMARY_URL="https://huggingface.co/${MODEL_REPO}/resolve/${MODEL_REV}/${MODEL_FILE}"
-          echo "Downloading GGUF weights from ${MODEL_REPO} (${MODEL_FILE})"
-          HTTP_CODE="$(curl --silent --show-error --location --retry 3 --max-time 600 \
+          curl --fail --silent --show-error --location --retry 3 --max-time 720 \
             --proto '=https' --proto-redir '=https' \
-            -w '%{http_code}' -o "$TMP_MODEL" "$PRIMARY_URL" || true)"
-
-          # Unsloth *-MTP-GGUF repositories store MTP weights without the infix '-MTP-' token.
-          if [[ "$HTTP_CODE" == "404" && "$MODEL_REPO" =~ ^unsloth/.*-MTP-GGUF$ && "$MODEL_FILE" == *-MTP-* ]]; then
-            rm -f "$TMP_MODEL"
-            FALLBACK_FILE="${MODEL_FILE//-MTP-/-}"
-            FALLBACK_URL="https://huggingface.co/${MODEL_REPO}/resolve/${MODEL_REV}/${FALLBACK_FILE}"
-            echo "Primary filename returned 404; retrying upstream Unsloth filename ${FALLBACK_FILE}"
-            HTTP_CODE="$(curl --silent --show-error --location --retry 3 --max-time 600 \
-              --proto '=https' --proto-redir '=https' \
-              -w '%{http_code}' -o "$TMP_MODEL" "$FALLBACK_URL" || true)"
-          fi
-
-          if [[ "$HTTP_CODE" != "200" ]]; then
-            rm -f "$TMP_MODEL"
-            echo "::error::Failed to download GGUF weights (HTTP ${HTTP_CODE})."
-            exit 1
-          fi
-
+            "https://huggingface.co/${MODEL_REPO}/resolve/${MODEL_REV}/${MODEL_FILE}" -o "$TMP_MODEL"
           mv "$TMP_MODEL" "$MODEL_PATH"
         fi
 
@@ -212,9 +198,7 @@ runs:
           exit 1
         }
 
-        if [[ -n "$MODEL_SHA256" ]]; then
-          printf '%s  %s\n' "$MODEL_SHA256" "$MODEL_PATH" | sha256sum --check --status
-        fi
+        printf '%s  %s\n' "$MODEL_SHA256" "$MODEL_PATH" | sha256sum --check --status
 
         CACHE_BYTES="$(du -sb "$CACHE_DIR" | cut -f1)"
         MAX_CACHE_BYTES=8000000000

@@ -31,9 +31,8 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(set(workflow['jobs']), {'reconcile'})
         job = workflow['jobs']['reconcile']
         expected = {'if', 'uses', 'with'}
-        if central:
-            expected.add('cache-mode')
-            self.assertEqual(job.get('cache-mode'), 'none')
+        expected.add('cache-mode')
+        self.assertEqual(job.get('cache-mode'), 'none')
         self.assertEqual(set(job), expected)
         self.assertEqual(set(job['with']), {'standards_revision'})
         if central:
@@ -111,6 +110,63 @@ class AutomationTests(unittest.TestCase):
             '  --output "$RUNNER_TEMP/conflict-reconciliation"',
         ])
 
+    def test_uv_caller_only_changes_the_reviewed_workflow_path(self):
+        args = ('a' * 40, 'main', ['Quality', 'Pull request integration plan'])
+        original = render(*args)
+        self.assertEqual(render(*args, uv_runtime=False), original)
+        self.assertEqual(render(*args, uv_runtime=True), original.replace(
+            'reusable-merge-conflict-reconcile.yml@',
+            'reusable-merge-conflict-reconcile-uv.yml@',
+        ))
+        for value in (None, 0, 1, 'false', 'another.yml'):
+            with self.subTest(value=value), self.assertRaises(ControllerError):
+                render(*args, uv_runtime=value)
+
+    def test_uv_observer_keeps_the_complete_reconciliation_contract(self):
+        standard = 'reusable-merge-conflict-reconcile.yml'
+        alternate = 'reusable-merge-conflict-reconcile-uv.yml'
+        expected = self.load(standard)
+        self.assert_observer_reusable(expected)
+        # The pinned job also denies cache access for existing consumers whose
+        # older linter predates caller-side cache-mode. Never weaken the renderer.
+        expected['jobs']['reconcile']['cache-mode'] = 'none'
+        steps = expected['jobs']['reconcile']['steps']
+        steps[0]['run'] = steps[0]['run'].replace(standard, alternate)
+        steps[2] = {'uses': './standards/.github/actions/observer-uv-runtime'}
+        steps[3]['run'] = steps[3]['run'].replace(
+            'python -I -m venv --without-pip standards/.venv\n', '')
+        self.assertEqual(self.load(alternate), expected)
+        qualifier = self.load('conflict-controller-qualification.yml')
+        self.assertIn('.github/workflows/' + alternate, qualifier['on']['pull_request']['paths'])
+
+    def test_uv_compatibility_action_has_only_the_approved_runtime(self):
+        manifest = '.github/actions/observer-uv-runtime/action.yml'
+        qualifier = self.load('conflict-controller-qualification.yml')
+        self.assertIn(manifest, qualifier['on']['pull_request']['paths'])
+        action = yaml.load((ROOT / manifest).read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(set(action), {'name', 'description', 'runs'})
+        self.assertEqual(action['runs'], {'using': 'composite', 'steps': [
+            {
+                'uses': 'astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2',
+                'with': {
+                    'version': '0.13.6',
+                    'checksum': 'f29c3e94ffabd7e6f3ba521dba169a9b7ec12100bf3257087f0f24f6123f3645',
+                    'enable-cache': 'false',
+                },
+            },
+            {
+                'name': 'Prepare the isolated observer interpreter',
+                'shell': 'bash',
+                'run': (
+                    'set -euo pipefail\numask 077\n'
+                    '[[ "$(uv --version)" == "uv 0.13.6 "* ]]\n'
+                    'uv --no-config --no-cache venv --no-project --managed-python '
+                    '--python 3.15.1 standards/.venv\n'
+                ),
+            },
+        ]})
+
+
     def test_actual_central_caller_has_only_the_reviewed_read_only_job(self):
         self.assert_observer_caller(self.load('merge-conflict-reconcile.yml'), central=True)
         for mode in (None, 'read', 'write'):
@@ -136,6 +192,19 @@ class AutomationTests(unittest.TestCase):
         self.assertIn('push', workflow['on'])
         self.assertIn('schedule', workflow['on'])
         self.assertIn("!= 'Merge conflict reconciliation'", job['if'])
+
+    def test_rendered_observer_rejects_missing_or_permissive_cache_mode(self):
+        for mode in (None, 'read', 'write'):
+            with self.subTest(mode=mode):
+                content = render('a' * 40, 'main', ['Quality'])
+                workflow = yaml.load(content, Loader=yaml.BaseLoader)
+                job = workflow['jobs']['reconcile']
+                if mode is None:
+                    job.pop('cache-mode', None)
+                else:
+                    job['cache-mode'] = mode
+                with self.assertRaises(AssertionError):
+                    self.assert_observer_caller(workflow, workflow_names=['Quality'])
 
     def test_consumer_rejects_mutable_pin_and_yaml_branch_injection(self):
         for revision, branch in (('main', 'main'), ('a' * 40, "main']\npermissions: write-all")):

@@ -2,8 +2,9 @@
 
 ## Setup and development
 
-Clone this repository and follow the Python 3.15.3 virtual-environment and
-hash-verified dependency installation commands in [README.md](README.md#installation-and-development).
+Clone this repository and follow the [installation instructions](README.md#installation-and-development).
+Run the Python version check first, then create the virtual environment and
+install the hash-verified dependencies with that interpreter.
 Use a focused branch with a short descriptive name such as
 `feat/community-bootstrap` or `fix/issue-form-validation`. Read
 [AGENTS.md](AGENTS.md) and the relevant [Conductor track](conductor/tracks.md)
@@ -29,8 +30,10 @@ Full discovery includes evidence schema acceptance. To rerun it independently:
 PYTHONPATH=scripts:tests .venv/bin/python tests/test_evidence_schema_acceptance.py -v
 ```
 
-The hosted policy jobs validate JSON, compile Python and run these checks on
-Python 3.15.3. The isolated privacy scanner retains its own Python 3.15.2 pin.
+The [policy gate](.github/workflows/policy-gate.yml) pins the interpreter
+that validates JSON, compiles Python and runs the tests. The separate
+[privacy workflow](.github/workflows/privacy-secrets.yml) pins its own action
+with an isolated Python environment.
 Optional scanner capability skips must remain visible and cannot
 stand in for privacy or secret-scanner execution. Follow
 [privacy/local-hooks.md](privacy/local-hooks.md) when those components change.
