@@ -2,7 +2,7 @@
 
 ## Deterministic GitHub maintenance (28 December 2026)
 
-- [ ] **Deterministic GitHub maintenance gap remediation** —
+- [~] **Deterministic GitHub maintenance gap remediation** —
   [Track](tracks/deterministic_maintenance_gap_remediation_20261228/index.md).
   Remediate workflow hygiene, SHA/tag pin coherence, formatting/AST checks,
   dead-code/unused-dependency audits, license compliance, settings drift, and
@@ -265,3 +265,7 @@ and outstanding receiving outcomes; it does not replace other track statuses.
 - [~] **Agentic template and publication consolidation** — [Track](tracks/template_consolidation_20261212/index.md). Source PR reception precedes import; obsolete donor security drafts transfer their open requirements under the owner’s explicit authorization.
 
 - [~] **Consolidated starter maintenance** — [Track](tracks/template_maintenance_20261213/index.md). Inherited measured local-test acceleration and supported dependency follow-ups remain open after source migration.
+
+## Deterministic maintenance hardening and local Hermes variation (28 December 2026)
+
+- [~] **Track: Deterministic GitHub maintenance hardening & local Hermes Agent variation on `pleiadesnas`** *Link: [tracks/deterministic_maintenance_hardening_20261228/index.md](tracks/deterministic_maintenance_hardening_20261228/index.md)*

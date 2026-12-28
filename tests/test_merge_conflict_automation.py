@@ -49,7 +49,7 @@ class AutomationTests(unittest.TestCase):
             self.assertIn("github.event.workflow_run.name != '" + name + "'", job['if'])
 
     def assert_observer_reusable(self, workflow):
-        self.assertEqual(set(workflow), {'name', 'on', 'permissions', 'jobs'})
+        self.assertEqual(set(workflow), {'name', 'on', 'permissions', 'concurrency', 'jobs'})
         self.assertEqual(set(workflow['on']), {'workflow_call'})
         self.assertEqual(set(workflow['on']['workflow_call']), {'inputs'})
         self.assertEqual(set(workflow['on']['workflow_call']['inputs']), {'standards_revision'})

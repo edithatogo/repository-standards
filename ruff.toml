@@ -1,0 +1,10 @@
+# Root Ruff configuration for repository-standards.
+# Keeps vendored artifacts, submodules, and standalone starter/publication trees
+# governed by their own configurations.
+line-length = 100
+extend-exclude = [
+    ".repo-tools",
+    "tooling/npm-cli/vendor",
+    "templates",
+    "publishing",
+]
