@@ -268,4 +268,4 @@ and outstanding receiving outcomes; it does not replace other track statuses.
 
 ## Deterministic maintenance hardening and local Hermes variation (28 December 2026)
 
-- [ ] **Track: Deterministic GitHub maintenance hardening & local Hermes Agent variation on `pleiadesnas`** *Link: [tracks/deterministic_maintenance_hardening_20261228/index.md](tracks/deterministic_maintenance_hardening_20261228/index.md)*
+- [~] **Track: Deterministic GitHub maintenance hardening & local Hermes Agent variation on `pleiadesnas`** *Link: [tracks/deterministic_maintenance_hardening_20261228/index.md](tracks/deterministic_maintenance_hardening_20261228/index.md)*

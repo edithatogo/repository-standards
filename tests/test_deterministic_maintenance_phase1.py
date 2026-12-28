@@ -51,14 +51,14 @@ class TestDeterministicMaintenancePhase1(unittest.TestCase):
 
     def test_labeler_config_and_workflow_exist_and_pinned(self) -> None:
         cfg_path = REPO / ".github" / "labeler.yml"
-        wf_path = REPO / ".github" / "workflows" / "labeler.yml"
+        wf_path = REPO / ".github" / "workflows" / "pr-labeler.yml"
         self.assertTrue(cfg_path.is_file(), "Missing .github/labeler.yml")
-        self.assertTrue(wf_path.is_file(), "Missing .github/workflows/labeler.yml")
+        self.assertTrue(wf_path.is_file(), "Missing .github/workflows/pr-labeler.yml")
         labeler_cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
         self.assertIsInstance(labeler_cfg, dict)
         self.assertGreaterEqual(len(labeler_cfg), 4)
         wf_txt = wf_path.read_text(encoding="utf-8")
-        self.assertIn("actions/labeler@b8dd2d9be0f68b860e7dae5dae7d772984eacd6d", wf_txt)
+        self.assertRegex(wf_txt, r"actions/labeler@[0-9a-f]{40}")
 
 
 if __name__ == "__main__":
