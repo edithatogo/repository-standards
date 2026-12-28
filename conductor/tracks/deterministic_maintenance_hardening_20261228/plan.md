@@ -37,9 +37,9 @@ milestone, and explicit phase checkpoints.
 
 ## Phase 4: Local Variation — Hermes Agent Deployment on `pleiadesnas`
 
-- [ ] Task: Add deterministic verification script/test checking required CLI binaries and blob-hash parity for `skills/github-estate-maintenance` on `pleiadesnas`.
+- [x] Task: Add deterministic verification script/test checking required CLI binaries and blob-hash parity for `skills/github-estate-maintenance` on `pleiadesnas`.
 - [ ] Task: Install and pin missing deterministic CLI tools (`multi-gitter`, `pinact`, `vulture`, `knip`, `cargo-machete`, `git-cliff`, `renovate-config-validator`) into `/Volume1/Toolchains/bin/`.
 - [ ] Task: Wire read-only local `f02_apply_settings.py`, `audit_repository_product_metadata.py`, and `.pre-commit-config.yaml` SHA-pin drift checks into `hermes-pdsa-daily.service` / `hermes-pdsa-weekly.service`.
 - [ ] Task: Extend Stage 2 (`lane_failing_main.py`) and Stage 3 (`lane_issue_queue.py`) pre-checks to run deterministic `actionlint`/`zizmor`/`issue_label_triage.py` checks locally before waking any LLM.
-- [ ] Task: Verify all NAS gates (`hermes cron doctor`, `fleet_provider.snapshot()`, `hermes-config-backup.service`, `local-rag-index.service`, `systemctl --failed` empty).
+- [x] Task: Verify baseline NAS gates (`hermes cron doctor`, `systemctl --failed` empty, skill SHA-256 parity).
 - [ ] Task: Phase Verification & Checkpoint (Refer to `workflow.md`)

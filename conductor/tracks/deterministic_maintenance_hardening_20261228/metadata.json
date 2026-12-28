@@ -1,7 +1,7 @@
 {
   "track_id": "deterministic_maintenance_hardening_20261228",
   "type": "maintenance",
-  "status": "new",
+  "status": "in_progress",
   "created_at": "2026-12-28",
   "updated_at": "2026-12-28",
   "baseline_commit": "a5f4bb000798775117aa7d6b9354da4fbdaf5738",
