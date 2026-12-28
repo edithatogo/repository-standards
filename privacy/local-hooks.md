@@ -20,6 +20,11 @@ bash "$PRIVACY_TOOL_ROOT/privacy/install.sh" \
   "$PRIVACY_TOOL_ROOT/.venv/bin/python" "$PRIVACY_TOOL_ROOT/.venv/privacy-guard"
 ```
 
+The installer sets `UV_NO_CONFIG=1` for its own process. This keeps the
+receiving project's `pyproject.toml` and `uv.toml` settings out of the
+hash-locked build and runtime environments. A caller pinned to an older
+installer needs a reviewed pin update to receive this change.
+
 Do not commit the environment or downloaded binary. Linux CI is the deployment
 target. The installer also maps macOS and Windows architectures, but a platform
 mapping alone is not evidence that its entire Python environment has passed

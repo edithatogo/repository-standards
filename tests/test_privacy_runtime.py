@@ -84,6 +84,10 @@ dependencies = ["numpy (>=1.19.0,<2.5.0)", "preshed (<3.0.14)"]
                 self.assertIn("-g0", environment["CFLAGS"])
             self.assertEqual(os.environ["CFLAGS"], "-O2")
 
+    def test_installer_ignores_caller_dependency_constraints(self):
+        installer = (ROOT / "privacy/install.sh").read_text()
+        self.assertIn("\nexport UV_NO_CONFIG=1\n", installer.partition("uv venv")[0])
+
     def test_active_installer_and_action_select_the_same_patch(self):
         action = (ROOT / ".github/actions/privacy-secrets/action.yml").read_text()
         installer = (ROOT / "privacy/install.sh").read_text()
