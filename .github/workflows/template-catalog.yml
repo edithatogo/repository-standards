@@ -4,6 +4,7 @@ on:
     paths:
       - '.gitattributes'
       - 'templates/**'
+      - '**.typ'
       - 'profiles/**'
       - 'scripts/create_project.py'
       - 'scripts/conductor_runtime.py'
