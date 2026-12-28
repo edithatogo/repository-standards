@@ -58,3 +58,27 @@ parsing; original issue bytes remain in the request state and snapshot digest.
 GREEN: nine triage methods and 21 focused stack methods, compileall, Python
 3.13.5. Source/test blobs fe889d9da18990703cbce05f6e614281fe54a12e and
 2c58a636ab58ef14bcbf37d4085cea3240629fe2. Fresh hosted checks and review pending.
+
+## 28 December — native saved-response integration
+
+The received F03 [semantic maintenance work package](../frontier_03_managed_remediation_20261113/local-semantic-maintenance-20261228.md)
+now owns the consumer CLI and decision-followed-by-reranker integration. Its
+next increment reuses the installed `models_lang_decisions` contract at
+`ae72bcc2c39e2ea91319af5b11e29d69547ec987` for all eleven fixed questions and
+up to three candidate questions. The same question catalogue and advisory
+disposition policy serve the legacy and native saved-response paths.
+
+Retain native probabilities, scores, provider confidence and usage counters;
+do not pass native responses through the legacy zero-output-token envelope.
+Bind the original request ordering, exact synthetic snapshot and policy,
+declared checkpoint/runtime identity, saved-envelope bytes and canonical
+response object separately. A declaration is not authenticated execution.
+Reranking must recompute the decision and retain the original result and
+evidence, including when the two stages disagree.
+
+The [maintenance standard](../../../docs/local-agentic-maintenance-standard.md#prepare-and-replay-the-native-decision-contract)
+documents the consumer commands. The shared runner's existing live admission
+is CUDA-specific; CPU admission remains with the runtime producer. The existing
+synthetic-only restriction, independent issue-family labels, grouped holdout,
+candidate-retrieval qualification and F03 reservation requirements remain open.
+No model was commissioned by receiving the source contract.

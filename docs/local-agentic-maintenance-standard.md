@@ -14,7 +14,7 @@ validation; native semantic service commissioning remains separate.
 
 ## Typed outcomes and issue reranking
 
-The maintenance CLI also provides two offline contract commands. They do not
+The maintenance CLI also provides offline contract commands. They do not
 start `mini-swe-agent`, download models or call a provider. The scheduled
 patch-producing workflow retains its existing execution path; these commands
 do not silently replace it or establish model qualification.
@@ -93,6 +93,89 @@ uncalibrated relevance measures. A highest score can still be a poor match;
 agreement does not validate duplicate truth or authorize closing an issue.
 Missing and invalid evidence produces a hold. Native rules that already
 resolve or hold the issue avoid reranking entirely.
+
+### Prepare and replay the native decision contract
+
+The native adapter reuses the pinned `models_lang_decisions` contract and the
+same issue questions and disposition rules. It accepts the existing synthetic
+snapshots only. Its identity document declares exactly `model_id`,
+`model_alias`, `checkpoint_revision` and `runtime_sha256`. The model and
+checkpoint must match an existing candidate pin; the alias and runtime digest
+are bound declarations, not proof of the process or weights that executed.
+
+```sh
+.venv/bin/python scripts/local_agent_maintenance.py triage-native prepare \
+  --snapshot /private/synthetic-issue.json \
+  --identity /private/native-identity.json
+
+.venv/bin/python scripts/local_agent_maintenance.py triage-native evaluate \
+  --snapshot /private/synthetic-issue.json \
+  --fresh-snapshot /private/current-synthetic-issue.json \
+  --identity /private/native-identity.json \
+  --saved-response /private/native-saved-response.json
+
+.venv/bin/python scripts/local_agent_maintenance.py triage-rerank evaluate \
+  --snapshot /private/synthetic-issue.json \
+  --fresh-snapshot /private/current-synthetic-issue.json \
+  --native-identity /private/native-identity.json \
+  --decision-response /private/native-saved-response.json \
+  --rerank-response /private/reranker-response.json
+```
+
+The `prepare` command prints the request object and its exact order-preserving
+digest. Preserve question and option insertion order when serializing that
+request; sorting its nested keys would change the wire digest.
+A saved response envelope contains `schema_version: 1`,
+`evidence_kind: native_issue_triage_response`, the exact `identity`,
+`request_sha256`, `snapshot_sha256`, `policy_sha256`, and a native `response`
+object. Evaluation recomputes those bindings against current synthetic input.
+The response object must match the request's served model alias and complete
+question inventory.
+
+[`issue_triage_native.py`](../scripts/issue_triage_native.py) preserves native
+choice, noul and score answers, provider confidence and actual usage counters,
+including nonzero output counters. Missing usage remains unknown. It does not
+rewrite native output into the older zero-output-token envelope. Native values
+remain visible alongside the advisory disposition. The saved-envelope byte
+digest and canonical response-object digest are distinct; neither is described
+as the original HTTP response digest.
+
+The native reranker route recomputes that decision from saved evidence and
+binds its declared checkpoint/runtime identity, saved-envelope digest and
+reranker manifest digest into the relevance request.
+`--native-identity` and the legacy `--decision-model` option are mutually
+exclusive. Both paths preserve the original decision on disagreement or a
+reranker failure. No caller-authored disposition is accepted as the bridge.
+
+### Inspect the reranker assets
+
+```sh
+.venv/bin/python scripts/local_agent_maintenance.py reranker-assets
+
+.venv/bin/python scripts/local_agent_maintenance.py reranker-assets \
+  --asset-dir /private/qwen-reranker-snapshot --metadata-only
+
+.venv/bin/python scripts/local_agent_maintenance.py reranker-assets \
+  --asset-dir /private/qwen-reranker-snapshot
+```
+
+The [asset manifest](../profiles/qwen-reranker-06b-manifest.json) references the
+existing `qwen_reranker_06b` catalogue entry at its exact revision. It records
+the selected weight, tokenizer, configuration and dedicated reranker template,
+the raw yes-minus-no logit convention, and the existing 2,048-token total input
+cap with no silent truncation. It does not add a second candidate registry.
+
+[`issue_reranker_assets.py`](../scripts/issue_reranker_assets.py) validates the
+manifest and optionally hashes existing local files. It downloads nothing.
+Publisher metadata and locally verified bytes remain separate. Metadata-only
+verification cannot establish that model weights are present or correct; full
+snapshot verification is still not a runtime or task qualification.
+
+The runtime package/lock identity remains unknown. The shared native decision
+runner's current live-admission profile requires CUDA, so this CPU-oriented
+saved-response adapter does not make that runner CPU-qualified. Exact runtime
+admission, tokenization, measured resources, independent issue labels and a
+native canary remain necessary before either model enters routine service.
 
 The [F03 qualification plan](../conductor/tracks/frontier_03_managed_remediation_20261113/local-semantic-maintenance-20261228.md#decision-followed-by-reranking)
 defines paired decision-only and decision-plus-reranker evaluation, independent

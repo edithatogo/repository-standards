@@ -131,7 +131,7 @@
       "context_tokens": 2048,
       "output_tokens": 0,
       "purpose": "Evaluate reranking a bounded context shortlist only where lexical retrieval is insufficient and downstream repair benefit exceeds added latency.",
-      "resource_note": "595,776,512 parameters; avoid loading a second retrieval model unless incremental benefit is measured; exact artifact manifest remains missing.",
+      "resource_note": "Source manifest prepared in profiles/qwen-reranker-06b-manifest.json. Actual weight bytes, runtime closure, resource measurements and task qualification remain open; load a second model only after measuring incremental benefit.",
       "artifact": null,
       "sources": [
         "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/blob/e61197ed45024b0ed8a2d74b80b4d909f1255473/README.md",

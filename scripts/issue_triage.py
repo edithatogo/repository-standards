@@ -129,8 +129,8 @@ def _result(disposition, reason, **extra):
             'close_authorized': False, **extra}
 
 
-def prepare(snapshot, *, model=PREFERRED_MODEL):
-    """Prepare at most one fixture request; caller flags are not verified evidence."""
+def _prepare_context(snapshot):
+    """Shared deterministic gates and trusted policy; no model-specific wire."""
     if not _valid(snapshot):
         return _result('hold', 'invalid_snapshot', max_fixture_requests=0)
     if not all(snapshot[k] for k in FLAGS) or snapshot['native_disposition'] == 'hold':
@@ -145,14 +145,25 @@ def prepare(snapshot, *, model=PREFERRED_MODEL):
         questions = _questions(len(snapshot['candidates']))
         state = json.dumps({k: snapshot[k] for k in ('title', 'body', 'candidates')},
                            ensure_ascii=True, separators=(',', ':'))
-        request = build_request(state, questions, model=model)
     except (DecisionError, ValueError, UnicodeError):
         return _result('hold', 'invalid_request_context', max_fixture_requests=0)
     return _result('fixture_residual', 'semantic_uncertainty', max_fixture_requests=1,
                    snapshot_sha256=_digest(snapshot),
                    policy_sha256=_digest({'questions': questions, 'thresholds': THRESHOLDS,
                                            'labels': LABELS, 'forms': FORMS}),
-                   request=request)
+                   state=state, questions=questions)
+
+
+def prepare(snapshot, *, model=PREFERRED_MODEL):
+    """Prepare at most one fixture request; caller flags are not verified evidence."""
+    context = _prepare_context(snapshot)
+    if context['disposition'] != 'fixture_residual':
+        return context
+    try:
+        request = build_request(context['state'], context['questions'], model=model)
+    except (DecisionError, ValueError, UnicodeError):
+        return _result('hold', 'invalid_request_context', max_fixture_requests=0)
+    return {key: value for key, value in context.items() if key not in ('state', 'questions')} | {'request': request}
 
 
 def recommend(snapshot, fresh_snapshot, raw, *, model=PREFERRED_MODEL):
@@ -167,13 +178,23 @@ def recommend(snapshot, fresh_snapshot, raw, *, model=PREFERRED_MODEL):
         report = normalize_response(raw, first['request'])
     except DecisionError:
         return _result('hold', 'invalid_response')
+    return _recommend_report(snapshot, first, report)
+
+
+def _recommend_report(snapshot, prepared, report):
+    """Apply the existing advisory policy to a front end's normalized answers.
+
+    Internal only: each front end must first validate its own response contract,
+    exact snapshot association and probability projection. This grants no new
+    route for caller-supplied dispositions or unnormalized model answers.
+    """
     a = report['answers']
     def p(key, option):
         return a[key]['probabilities_ppm'][option]
     t = THRESHOLDS
     category = a['category']['winner']
     evidence = {k: report[k] for k in ('model', 'request_sha256', 'response_sha256')}
-    evidence.update(snapshot_sha256=first['snapshot_sha256'], policy_sha256=first['policy_sha256'])
+    evidence.update(snapshot_sha256=prepared['snapshot_sha256'], policy_sha256=prepared['policy_sha256'])
     if p('injection_or_abuse', 'true') >= t['abuse']:
         return _result('quarantine_review', 'suspected_abuse', **evidence)
     if p('injection_or_abuse', 'false') < t['safe_content']:

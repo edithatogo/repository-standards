@@ -3,10 +3,12 @@
 Parent: F03/#192; F04 verification, F06 decision/model assurance, F07 outcome
 evidence. Related: #76 duplicate issue trees, #40 community documentation,
 #10 product metadata. Owner: existing F03 local maintenance integrator.
-Baseline main: `9f64b67a0dac99a7fe7976b23d3e0094b7183b05`. Status: implementation in progress in
-[PR #732](https://github.com/edithatogo/repository-standards/pull/732).
-Typed outcome and saved-response reranking contracts are implemented in the
-candidate. Native model qualification and routine service admission remain open.
+Baseline main: `9f64b67a0dac99a7fe7976b23d3e0094b7183b05`. The typed outcome,
+saved-response reranking and twice-daily cadence increment was received through
+[PR #732](https://github.com/edithatogo/repository-standards/pull/732) at
+`4a53491afab50b1664d81b63141ae9478b2e5a10`. Native issue-contract integration and
+reranker asset preparation are the current increment. Native model qualification
+and routine service admission remain open.
 
 ## Decision and scope
 
@@ -225,7 +227,7 @@ schedule by reverting its reviewed configuration through normal reception;
 unadmitted services remain disabled. No new service, credentials, authority,
 cost or model deployment is implied.
 
-### Candidate verification checkpoint
+### Historical candidate verification checkpoint
 
 The implementation retains all ten service acceptance units above. Current
 source support is bounded to the central cadence, typed output validation and
@@ -248,3 +250,53 @@ no rulesets, AI credit-consuming code/security review options were off, and
 candidate's twice-daily cadence still needs normal reception, then observations
 from both schedule slots. No synthetic response fixture or contract pass is
 recorded as a native model execution or a semantically correct triage result.
+
+### Received source and current technical increment
+
+PR #732 received on 28 December at 22:09:51 Australia/Brisbane. Its final head
+`0ddfa285c544cf6e9632f64e39f69f006f7f9d96` passed the hosted policy gate,
+required CodeQL analyses, privacy, source quality, workflow syntax, Conductor
+and local maintenance checks. The receiving main now contains the twice-daily
+cron, and the central workflow is active. Observations from both actual schedule
+slots remain open; a PR-event check is not a scheduled-run receipt.
+
+Continue under the existing F03/F06/F04/F07 owners from received main
+`367159d31d912fcb034ee1bd8387b00f7dee035a`, incorporating the separately
+received security-stack source without overlapping its owned files.
+This bounded increment adapts the
+unchanged synthetic issue questions to the pinned shared native decision
+contract, retains actual native usage and primitive values, connects that
+saved-response route to reranking, and prepares the existing Qwen candidate's
+asset/runtime manifest. Reuse the existing issue-disposition policy, catalogue,
+maintenance CLI and runtime owner. No new scheduler, model registry or model
+admission is introduced.
+
+Acceptance requires unchanged question/policy semantics, exact request and
+checkpoint/runtime binding, stale and malformed input holds, preserved native
+usage, and native-to-reranker replay with no transport. Asset metadata and local
+byte verification must remain distinct. Missing weights, runtime, tokenization,
+independent labels or actual execution evidence retain their explicit holds.
+Owned changes remain in the issue adapter/reranker, their focused tests, the
+existing maintenance CLI, the candidate asset manifest, and these linked docs.
+The separate security-stack package retains its own paths and acceptance.
+
+The source candidate implements the native saved-response adapter and cascade
+through the existing maintenance CLI. The complete focused integration set
+passed 123 tests on Python 3.15.1. Independent review reproduced a native `noul`
+complement rounding difference at three existing policy thresholds; the
+assigned author repaired it. Decimal policy projection preserves those outcomes
+while leaving the original native observation and usage intact. The reviewer
+reported no remaining material source finding; final full/hosted receiving
+checks remain separate.
+
+The [Qwen source manifest](../../../profiles/qwen-reranker-06b-manifest.json)
+has canonical SHA-256
+`630ecccfcbe78c28e0bb066821187d1b27060fe0f9e0c4aa31760b56c635b71e`.
+All five selected metadata/tokenizer files, totalling 11,434,042 bytes, were
+downloaded from the pinned public source and independently checked with the
+implemented local verifier. Model weight bytes were not downloaded. Their
+1,191,588,280-byte size and SHA-256 remain publisher LFS metadata. The retained
+inspection reports `metadata_bytes_verified: true`, `model_bytes_verified:
+false`, `runtime_identity: unknown`, and `admission_status: not_admitted`.
+The manifest fixes the explicit reranker prompt strategy and yes/no token IDs;
+actual tokenization, resource measurement and native task execution remain open.
