@@ -1,11 +1,11 @@
 name: Commissioned F03 maintenance
 on:
   workflow_call:
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
-  actions: read
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   agent:
     if: >-

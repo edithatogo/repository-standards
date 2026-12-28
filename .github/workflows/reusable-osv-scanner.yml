@@ -28,6 +28,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Validate scan directory (no symlink or parent traversal)
+        env:
+          SCAN_DIR: ${{ inputs.scan-dir }}
+        run: |
+          python3 -I -B - <<'PY'
+          import os
+          from pathlib import Path
+
+          root = Path.cwd().resolve()
+          raw = os.environ["SCAN_DIR"]
+          candidate = Path(raw)
+          if not raw or raw.startswith("-") or candidate.is_absolute() or ".." in candidate.parts:
+              raise SystemExit("Invalid repository-relative scan directory")
+          target = root / candidate
+          if target.is_symlink():
+              raise SystemExit("Scan directory must not be a symlink")
+          resolved = target.resolve()
+          if not resolved.is_relative_to(root) or not resolved.is_dir():
+              raise SystemExit("Scan directory absent or outside checkout")
+          print("Scan directory verified")
+          PY
       - name: Run OSV-Scanner (Apache-2.0)
         uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         with:

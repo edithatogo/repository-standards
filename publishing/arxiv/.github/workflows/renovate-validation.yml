@@ -8,6 +8,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: renovate-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   renovate:
     uses: edithatogo/renovate-config/.github/workflows/validate.yml@1625f6f5e8af9de00ca2ce9be929249a7dc6a3b1

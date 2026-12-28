@@ -83,15 +83,13 @@
         "recipe_catalog": "https://codegenomeproject.org/recipes",
         "supported_ecosystems": [
           "jvm_android",
-          "python",
-          "javascript_typescript",
-          "go",
           "yaml",
           "json",
           "github_actions",
-          "docker"
+          "docker",
+          "hcl_terraform"
         ],
-        "rationale": "Lossless Semantic Tree (LST) migrations and static-analysis recipes via open-source OpenRewrite (Apache-2.0). Proprietary Moderne CLI (mod) is intentionally excluded from canonical requirements."
+        "rationale": "Lossless Semantic Tree (LST) migrations and static-analysis recipes via open-source OpenRewrite (Apache-2.0) for Gradle/JVM, YAML, JSON, GitHub Actions, Docker, and HCL/Terraform. Python, JS/TS, and Go parsers and proprietary Moderne CLI (mod) are excluded; use OSS ast-grep, Ruff, Biome, clippy, and go fix instead."
       }
     },
     "ecosystems": {

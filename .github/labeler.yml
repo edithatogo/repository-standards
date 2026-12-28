@@ -1,0 +1,67 @@
+# Deterministic PR path labeling aligned with .github/release.yml categories.
+# Schema: actions/labeler v7 (v5+ match object format).
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+
+workflows:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+          - '.github/actions/**'
+          - 'managed-files/templates/**'
+          - 'managed-files/maintenance/**'
+
+security:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'security/**'
+          - 'privacy/**'
+          - 'opengrep/**'
+          - 'security-insights.yml'
+          - '.github/workflows/codeql.yml'
+          - '.github/workflows/zizmor.yml'
+          - '.github/workflows/privacy-secrets.yml'
+          - '.github/workflows/reusable-opengrep-sast.yml'
+          - '.github/workflows/reusable-osv-scanner.yml'
+
+templates:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'templates/**'
+          - 'publishing/**'
+
+standards:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'profiles/**'
+          - 'schemas/**'
+          - 'registry/**'
+          - 'managed-files/**'
+
+tooling:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'scripts/**'
+          - 'ast-grep/**'
+          - 'tooling/**'
+          - 'crates/**'
+          - 'ruff.toml'
+          - '.pre-commit-config.yaml'
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'renovate.json'
+          - 'renovate/**'
+          - 'tooling/**/*.txt'
+          - 'tooling/**/*.lock'
+          - 'tooling/**/package*.json'
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'docs/**'
+          - '*.md'
+          - 'conductor/**'

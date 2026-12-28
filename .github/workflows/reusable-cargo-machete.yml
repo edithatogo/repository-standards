@@ -1,0 +1,37 @@
+name: Reusable Cargo Machete
+
+on:
+  workflow_call:
+    inputs:
+      working_directory:
+        description: Directory containing Cargo.toml
+        required: false
+        type: string
+        default: .
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cargo-machete:
+    name: Cargo-machete unused Rust dependencies check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and run cargo-machete (advisory)
+        run: |
+          if ! command -v cargo-machete >/dev/null 2>&1; then
+            cargo install --locked cargo-machete || true
+          fi
+          cargo machete || true

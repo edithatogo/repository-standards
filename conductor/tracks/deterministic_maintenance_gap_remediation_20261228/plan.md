@@ -5,11 +5,11 @@ Baseline: `28404ad` (28 December 2026). See
 
 ## Phase 1: Quick Wins (low friction, zero breaking changes)
 
-- [ ] Harden `managed-files/templates/zizmor.yml` (`persist-credentials: false`), add `timeout-minutes` to the 7 `publishing/` jobs missing timeouts, and add `concurrency:` to standalone caller workflows (`templates/{data,node,python,rust}/.github/workflows/ci.yml`, `publishing/arxiv/.github/workflows/renovate-validation.yml`, `.github/workflows/grype-release-rescan.yml`).
-- [ ] Resolve config/doc contradictions and staleness: remove `python`/`javascript_typescript`/`go` from `openrewrite.supported_ecosystems` in `registry/toolchain-standards.json`, reconcile `templates/node/` (`biome` vs `mirrors-eslint`), refresh `security-insights.yml` review dates, and align Python patch pins (`3.15.x`) across central CI/templates where compatible.
-- [ ] Add SHA-256-verified `actionlint` (honoring `.github/actionlint.yaml`) to `.github/workflows/source-quality.yml`, add root `ruff.toml`/`pyproject.toml` with `ruff format --check` (advisory-first, then blocking), and align/promote `shfmt -d` in `source-quality.yml`.
-- [ ] Add deterministic PR file-path labeling (`actions/labeler` + `.github/labeler.yml` aligned with `.github/release.yml`) and a dry-run-first stale issue/PR audit script + workflow (exempting `external-hold`, `conformance`, `frontier`, and `scientific-hold`).
-- [ ] Port `inputs.source_path` traversal/symlink validation from `.github/workflows/reusable-opengrep-sast.yml` into `.github/workflows/reusable-osv-scanner.yml` (`scan-dir`).
+- [x] Harden `managed-files/templates/zizmor.yml` (`persist-credentials: false`), add `timeout-minutes` to the 7 `publishing/` jobs missing timeouts, and add `concurrency:` to standalone caller workflows (`templates/{data,node,python,rust}/.github/workflows/ci.yml`, `publishing/arxiv/.github/workflows/renovate-validation.yml`, `.github/workflows/grype-release-rescan.yml`).
+- [x] Resolve config/doc contradictions and staleness: remove `python`/`javascript_typescript`/`go` from `openrewrite.supported_ecosystems` in `registry/toolchain-standards.json`, reconcile `templates/node/.pre-commit-config.yaml` (`biomejs/pre-commit` SHA pin matching `toolchain-standards.json`), refresh `security-insights.yml` review dates, and document intentional test-pinned Python `3.15.1`/`3.15.2`/`3.15.3` split (do not alter asserted patches).
+- [x] Add SHA-256-verified `actionlint` (`kjanat/actionlint` `v1.17.1`, honoring `.github/actionlint.yaml`) to `.github/workflows/source-quality.yml`, add root `ruff.toml` with advisory `ruff format --check` (584 files pending reformat at baseline; `shfmt -d` remains advisory pending cleanup).
+- [x] Add deterministic PR file-path labeling (`actions/labeler` v7.0.0 + `.github/labeler.yml` aligned with `.github/release.yml`) and a read-only/dry-run stale issue/PR audit script + workflow (`scripts/stale_items_audit.py`, `.github/workflows/stale-items-audit.yml`, exempting `external-hold`, `conformance`, `frontier`, `scientific-hold`, `do-not-merge`, `manual-review`, `hold`, `security`, `pinned`).
+- [x] Port `inputs.source_path` traversal/symlink validation from `.github/workflows/reusable-opengrep-sast.yml` into `.github/workflows/reusable-osv-scanner.yml` (`scan-dir`).
 
 ## Phase 2: Core Hygiene & Supply-Chain Hardening
 
