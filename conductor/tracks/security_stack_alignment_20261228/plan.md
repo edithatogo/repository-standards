@@ -143,9 +143,15 @@ Actual consumer `edithatogo/.github` is received through PR #21 at
 `99483b2f0b115efd4159716118772520dcda62c5`, pinned to the received producer.
 All five hosted checks passed; verified reports covered 7/7 workflow and 1/1
 Python targets with aggregate-only output. Its received tree matches the
-reviewed candidate. Next receive the managed/starter delivery through required
-checks. The final seven
-generated starters passed all 28 network-denied component evaluations with
+reviewed candidate. Managed/starter delivery is received through PR #737 at
+`b77851470729891974eff7c8d11f18d86f6fba5b`. Its reviewed head and tested merge tree
+match the received tree, and all 26 changed files retain their reviewed bytes
+and modes. The final hosted policy gate ran 4,407 tests: 4,282 passed, 125 skipped
+and no failures or errors. Both static profiles, required CodeQL contexts and
+all seven native starter jobs passed. The [receiving record](phase1-receiving-20261228.md)
+binds these exact-source checks and verified report archives.
+
+Separately, the final seven generated starters passed all 28 network-denied component evaluations with
 complete coverage and repeatable JSON/SARIF. This is component evidence only;
 see the [starter receipt](phase1-starter-qualification-20261228.json). Keep
 optional SARIF publication off until alert ownership and category migration are
@@ -174,15 +180,15 @@ evidence. F02 integrates policy changes with the relevant tool owner.
   remains open for the legacy `p/python` coverage comparison and finding
   disposition needed before its replacement or the frozen supplement's
   promotion. Advisory qualification does not disposition individual findings.
-- [ ] **SEC-12 — common reporting and pilot reception.** Extend existing
+- [x] **SEC-12 — common reporting and pilot reception.** Extend existing
   evidence helpers with the smallest shared report/SARIF adapter needed.
   Distinguish findings from execution/coverage failures, redact secret/PII
   material, and evaluate policy independently of upload or scanner exit quirks.
   Qualify one consumer and then managed starter pins; retain old pins until
   receiving evidence supports replacement.
 
-  The report contract and root hosted artifacts are qualified. Consumer and
-  starter reception are recorded in the current receiving record. Optional
+  The report contract, root hosted artifacts, actual consumer and managed/starter
+  reception are qualified and recorded in the current receiving record. Optional
   code-scanning publication is a separate adoption condition and is not needed
   for the artifact/local reporting route.
 

@@ -105,8 +105,8 @@ The existing hosted policy-gate job uses the qualified Python 3.15.1 runtime
 and must execute those unchanged tests before acceptance.
 
 The producer subsequently passed those unchanged socket tests on GitHub Actions.
-Its receiving revision and one actual consumer are now verified; managed/starter
-reception remains the next boundary. Generated starter
+Its receiving revision, one actual consumer and managed/starter delivery are now
+verified in the separate receiving sections below. Generated starter
 qualification establishes component behavior only. Keep
 `SECURITY_STATIC_SARIF` unset until alert categories and rule ownership are
 qualified; retained sanitized artifacts and the local policy gate remain the
@@ -258,8 +258,96 @@ The canonical local gate on that starter source ran 4,364 tests: 4,236 passed,
 125 skipped, two failed and one errored, solely in the unchanged local AF_UNIX
 contract. All static checks and 340/341 modules passed; test wall time was
 73.53 seconds. This is a retained local failure, not hosted starter acceptance.
-Required hosted checks and native catalogue checks must qualify the final
-delivery candidate before reception.
+The final delivery subsequently passed required hosted checks and native
+catalogue qualification as recorded below; the local failure remains unchanged.
+
+### Managed/starter reception — PR #737
+
+[PR #737](https://github.com/edithatogo/repository-standards/pull/737) was received
+by ordinary squash merge at **23:12:16 Australia/Brisbane on 28 December 2026**,
+creating `b77851470729891974eff7c8d11f18d86f6fba5b`. Its parent is received main
+`3f7abd1236011d8e7ee66c5be79cb77c525055f9`. The reviewed remote head was
+`49d8ea09eab69dc40f9069ea9a9b71986d405a97`; static, policy, privacy and native
+catalogue jobs checked out GitHub's merge commit
+`63cdd574f3d93a5e64675e26fb4d55d758db93f5`. Default CodeQL checked out that PR
+head. Reviewed head, tested merge and received commit share tree
+`b24493826630fca7a14f39b0f8a8934f843a6b23`. Native Git comparison verified all
+26 changed paths' bytes and modes, including all 16 pinned managed/starter
+callers. No default-branch push, force update, rule change or bypass was used.
+
+| Exact-source hosted evidence | Result |
+| --- | --- |
+| [Required policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52301250421/job/161748425325) | 4,407 tests: 4,282 passed, 125 skipped, zero failures/errors; all 344 modules and all six socket cases passed; test wall time 156.7537 seconds |
+| [Required CodeQL contexts](https://github.com/edithatogo/repository-standards/actions/runs/52301242243) | Actions and Python passed; JavaScript/TypeScript and Rust also passed |
+| [Workflow security](https://github.com/edithatogo/repository-standards/actions/runs/52301250242/job/161748424850) | 148/148 targets per engine; 17 advisory zizmor findings, zero ast-grep findings, zero skips |
+| [Python security](https://github.com/edithatogo/repository-standards/actions/runs/52301250259/job/161748425527) | 663/663 targets; 163 advisory findings, zero skips; frozen supplement remains advisory |
+| [Native starter catalogue](https://github.com/edithatogo/repository-standards/actions/runs/52301250341) | Python, Node, Rust, Docs, Data, LaTeX and Typst passed; shared Typst qualification also passed; all eight execution logs bind the tested merge commit |
+| [Privacy and secrets](https://github.com/edithatogo/repository-standards/actions/runs/52301250354/job/161748425065) | Gitleaks 8.30.1 checksum verified and zero findings; Presidio 26/26 targets, zero skips, zero blocking and eight advisory findings |
+
+The final PR check inventory contained **31 successes and ten configured
+skips**, with no failures, cancellations or pending jobs. The separate
+policy-coverage job passed. Both optional static SARIF publishers were skipped.
+The final main-ref read still matched the qualified base before the expected-head
+merge. There were no review comments or requested changes. Independent read-only
+source review verified the integration and unchanged owned files before publication.
+
+All four downloaded archives below match the provider's sizes and SHA-256
+digests. The two normalized scan reports bind the tested merge commit and
+configuration `548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d`.
+The received producer's common validator and gate passed all three tool runs.
+The coverage-validation receipt independently binds the tested commit and
+confirms its source tree; it does not itself attest external coverage-provider
+ingestion.
+
+| Downloaded archive | Artifact ID | Bytes | SHA-256 |
+| --- | ---: | ---: | --- |
+| Workflow normalized reports | 18051643588 | 3,916 | `1b42af7c5dc78a74b2c424bf252722765b45f1b516752eaf45d0644112a52e50` |
+| Python normalized reports | 18052636402 | 18,723 | `4ea91b52c1fc03e94797910bc7e104c37645739da0144c730b0b09074024e85f` |
+| Policy result | 18051488788 | 6,562 | `11ef323273404372f1e119aa06e0a44cf7c2435e63c1187c13ccc6d6e05049a2` |
+| Coverage and source validation | 18051139194 | 161,482 | `1116493454174d0c841937c330ccde35f2df4000845acbda3430b43bee09c6f1` |
+
+These are GitHub Actions artifacts with seven-day retention, expiring
+4 January 2027; the identifiers, digests and bounded results remain recorded
+here after artifact expiry. Hosted workflow evaluation took 0.619 seconds and
+Python evaluation 10.476 seconds; largest single-child RSS was 290,376 KiB.
+These exclude connected acquisition, interpreter setup and other job overhead,
+and do not assert kernel-denied hosted networking or aggregate runner memory.
+The separately frozen component receipt supplies network-denied repeatability
+and measured temporary-storage evidence.
+
+Main advanced twice while this delivery was under review. Received #735's four
+privacy files and #736's fourteen maintenance/triage files were incorporated
+through native merges and remained independently owned. All 26 delivery files,
+all 16 producer pins, the 413-file execution bundle and component-generation
+inputs remained unchanged. Earlier heads and their completed or cancelled jobs
+are historical evidence only. In particular, the otherwise-green first
+integration at `3ef50b20403af53e0c83e0995b735534b666880e` was held by the ordinary
+merge API after main advanced; its 4,365-test result was not reused to admit the
+final tree. The current branch was updated without force and qualified again.
+
+The final local integration ran 4,407 tests: 4,279 passed, 125 skipped, two failed
+and one errored, solely in the unchanged local AF_UNIX module; 343/344 modules
+passed, with 71.3099 seconds test wall time. This local gate remains failed.
+The final hosted result above resolves receiving eligibility for those exact
+source bytes without deleting or reclassifying the local observation.
+
+The received main commit then passed all 10 push workflows and the separate
+default CodeQL run. Its final check inventory was **32 successes and nine
+configured skips**, with no failed, cancelled or pending checks. The
+[received-main policy job](https://github.com/edithatogo/repository-standards/actions/runs/52302204946/job/161751599034)
+ran the same 4,407 tests: 4,282 passed and 125 skipped, with all 344 modules
+successful and no failures, errors, crashes or timeouts. Test wall time was
+90.6493 seconds. Both static profiles, privacy, the native starter catalogue,
+Conductor and source quality also passed on this received revision.
+
+The main policy archive, artifact **18051963326**, is 6,456 bytes with SHA-256
+`7410795ab22193f86b5c535cdfbdb7b83c0d09400d9702e4ffa444af2e37206f`.
+The main coverage archive, artifact **18052162934**, is 161,484 bytes with SHA-256
+`fc6a94170d0156ea8023d999ad76ad917d3235943438f50bca096e38be48d9e0`.
+Both were downloaded and digest-verified. The coverage validator binds
+`b77851470729891974eff7c8d11f18d86f6fba5b` and verifies its tested tree. These
+main receipts are separate from the PR merge receipts above; metadata now
+points to this actual received-main policy result.
 
 ## Remaining alignment and adoption gates
 
@@ -271,7 +359,7 @@ The OpenGrep owner must first determine whether exact resolved legacy rule bytes
 and execution records are recoverable, then review their provenance, reuse
 rights, complete rule/parser/target comparison and source-bound dispositions.
 A newly captured registry pack can establish a prospective baseline only.
-SEC-12's artifact/local report route can complete after actual consumer and
-starter reception. Optional code-scanning publication remains off pending
+SEC-12's artifact/local report route is complete after actual consumer and
+managed/starter reception. Optional code-scanning publication remains off pending
 category migration and rule ownership review. Estate rollout, Phase 2 supply
 chain qualification and Phase 3 specialized profiles remain separate work.

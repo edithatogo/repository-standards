@@ -6,7 +6,7 @@
   "created_at": "2026-12-28",
   "updated_at": "2026-12-28",
   "description": "Coordinate deterministic security coverage, reporting and phased adoption through existing capability owners",
-  "recorded_stage": "phase1_consumer_received_starter_candidate",
+  "recorded_stage": "phase1_delivery_received_legacy_alignment_open",
   "audit_source_sha": "a5f4bb000798775117aa7d6b9354da4fbdaf5738",
   "integration_base_sha": "06cbb4d763719f0ef00ea22b519c9f496482b8de",
   "audit_observed_on": "2026-12-28",
@@ -32,7 +32,6 @@
     "community_bootstrap_20261115"
   ],
   "remaining_gates": [
-    "Receive the component-qualified managed/starter delivery through required checks and native catalogue qualification",
     "Legacy p/python coverage comparison and finding disposition before gate replacement or frozen-profile promotion",
     "Reconcile alert categories and rule ownership before optional SARIF upload",
     "Phase 2 frozen dependency inputs, artifact identity and release trust qualification",
@@ -53,15 +52,17 @@
   "concurrent_dependency_pr_received": true,
   "codeql_required_producer_verified": true,
   "automatic_review_cost_settings_observed": "2026-12-28",
-  "phase1_full_policy_gate_source_commit": "367159d31d912fcb034ee1bd8387b00f7dee035a",
+  "phase1_full_policy_gate_source_commit": "b77851470729891974eff7c8d11f18d86f6fba5b",
   "phase1_producer_receiving_commit": "367159d31d912fcb034ee1bd8387b00f7dee035a",
   "phase1_producer_pull_request": 734,
   "phase1_hosted_qualification": "phase1-hosted-qualification-20261228.json",
   "phase1_starter_component_qualification": "phase1-starter-qualification-20261228.json",
-  "phase1_starter_receiving_verified": false,
+  "phase1_starter_receiving_verified": true,
+  "phase1_starter_pull_request": 737,
+  "phase1_starter_receiving_commit": "b77851470729891974eff7c8d11f18d86f6fba5b",
   "phase1_consumer_receiving_verified": true,
   "phase1_consumer_repository": "edithatogo/.github",
   "phase1_consumer_pull_request": 21,
   "phase1_consumer_receiving_commit": "99483b2f0b115efd4159716118772520dcda62c5",
-  "phase1_full_policy_gate_run": 52293610510
+  "phase1_full_policy_gate_run": 52302204946
 }

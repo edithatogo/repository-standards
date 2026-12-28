@@ -17,12 +17,15 @@ capability tracks retain their implementation and consumer acceptance records.
 The Phase 1 producer and root CI integration are received through PR #734 at
 `367159d31d912fcb034ee1bd8387b00f7dee035a`. The actual `.github` consumer is received
 through its PR #21 at `99483b2f0b115efd4159716118772520dcda62c5`. Managed/starter
-delivery is component-qualified and awaiting its receiving checks. Follow
+delivery is received through PR #737 at
+`b77851470729891974eff7c8d11f18d86f6fba5b`, after required policy and CodeQL checks,
+both static profiles and all seven native starters passed. Follow
 [the existing agentic workflow](../../../docs/agentic-development.md) for
 independently reviewed candidates and ordinary reception under existing checks.
 
 SEC-10's source/input contract and SEC-00's planning reception are complete.
 Maintenance PR #730 is received and the active default CodeQL producer supplies
 the required checks. SEC-11 retains the legacy OpenGrep coverage/disposition
-gate. SEC-12's reporting and actual consumer qualification are complete; its
-managed/starter reception remains open. Reconcile current main before integration.
+gate. SEC-12's artifact/local reporting, actual consumer qualification and
+managed/starter reception are complete. Optional SARIF publication and estate
+rollout remain separate adoption gates. Reconcile current main before integration.
