@@ -484,6 +484,29 @@ workflow's permissions and [reusable CI contract](reusable-ci-security.md).
 | `reviewed-gitlink` | string | Optional; empty string | One or more newline-separated explicit reviewed external gitlink path@40-hex-object ID entries; their contents remain unscanned |
 | `reviewed-immutable-markdown` | string | Optional; empty string | Tracked JSON declaration of independently reviewed immutable Markdown paths and SHA256 values; those exact bytes are not Markdown-linted |
 
+#### setup-local-llm
+
+[Setup local LLM (llama.cpp MTP)](../.github/actions/setup-local-llm/action.yml). Downloads, SHA-256 verifies, caches under 8 GB (`actions/cache` keyed on runner OS, `model_file`, arch, and `llama_cpp_release`), launches `llama-server` on `127.0.0.1:8080` with `draft-mtp`, and checks health, MTP initialization, and smoke completion. See the [local agentic maintenance standard](local-agentic-maintenance-standard.md).
+
+| Input | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| `model_repo` | string | Optional; `unsloth/Qwen3.5-9B-MTP-GGUF` | Hugging Face repository containing MTP-enabled GGUF weights |
+| `model_file` | string | Optional; `Qwen3.5-9B-MTP-Q4_K_M.gguf` | GGUF filename to download and cache |
+| `model_alias` | string | Optional; `qwen3.5-9b-mtp` | Model alias exposed by `llama-server` |
+| `model_revision` | string | Optional; `main` | Hugging Face revision or branch for model weights |
+| `model_sha256` | string | Optional; empty string | Optional expected SHA-256 hex digest for the GGUF file |
+| `llama_cpp_release` | string | Optional; `b11960` | Pinned `ggml-org/llama.cpp` release tag with `draft-mtp` support |
+| `llama_cpp_sha256` | string | Optional; empty string | Expected SHA-256 hex digest for `llama.cpp` archive (required when overriding release) |
+
+| Named output | Meaning |
+| --- | --- |
+| `endpoint` | Local OpenAI-compatible loopback base URL (`http://127.0.0.1:8080/v1`) |
+| `model_alias` | Configured `llama-server` model alias |
+| `model_path` | Absolute path to cached GGUF file |
+| `log_file` | Path to `llama-server` stdout/stderr log file |
+| `server_pid` | PID of background `llama-server` process |
+| `cache_hit` | Whether `actions/cache` restored the local LLM directory |
+
 ### Reusable workflows
 
 The `install-command`, `test-command` and `generated-command` fields below
@@ -537,6 +560,24 @@ separate upload job are described in the [CI security contract](reusable-ci-secu
 | `working-directory` | string | Optional; `.` | Source working directory used by the compiler. |
 | `pdf-file` | string | Optional; `build/main.pdf` | Produced PDF path selected for checks and retention. |
 | `artifact-name` | string | Optional; `latex-pdf` | Name of the retained workflow artifact. |
+
+#### local-agent-maintenance
+
+[Local agent maintenance](../.github/workflows/local-agent-maintenance.yml). Zero-cloud CPU runner maintenance workflow with dynamic tier routing (`Qwen3.5-9B` MTP / 6 steps default vs. `Qwen3.5-4B` MTP / 12 steps lightweight), deterministic pre-check/post-validation gates, read-only `mini-swe-agent` execution, and an isolated write-scoped `create-pr` job. Root declares `permissions: {}`; candidate patches are retained for 7 days. See the [local agentic maintenance standard](local-agentic-maintenance-standard.md).
+
+| Input | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| `standards_ref` | string | Optional; empty string | Full 40-character commit SHA of `edithatogo/repository-standards` matching this workflow pin |
+| `task_type` | string | Optional; `auto` | Task class (`auto`, `docs`, `triage`, `changelog`, `lint`, `fix`, `ci-repair`, `merge-conflict`, `maintenance`) |
+| `task_prompt` | string | Optional; empty string | Optional semantic task instructions passed when deterministic checks require synthesis |
+| `precheck_command` | string | Optional; empty string | Optional trusted Bash command run before LLM startup (skips agent when exit 0 and no `task_prompt`) |
+| `validate_command` | string | Optional; empty string | Optional trusted Bash command re-run after agent edits (defaults to `precheck_command` or auto-detected checks) |
+| `inactivity_days` | number | Optional; `90` | Skip scheduled runs when repository has not been pushed within this many days |
+| `runner_os` | string | Optional; `ubuntu-latest` | Free public GitHub Actions CPU runner label (`ubuntu-latest`, `ubuntu-24.04`, `ubuntu-24.04-arm`) |
+| `agent_config_path` | string | Optional; empty string | Optional consumer override path to `mini-swe-agent` YAML config (defaults to central `config/mini_swe_agent.yaml`) |
+| `dry_run` | boolean | Optional; `false` | Validate candidate patch without creating a branch or PR |
+| `allow_write_pr` | boolean | Optional; `true` | Enable the scoped `create-pr` job when a validated patch is produced |
+| `enabled` | boolean | Optional; `true` | Enable automatic `pull_request` and `schedule` triggers for opt-in callers |
 
 #### node-ci
 
