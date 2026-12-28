@@ -15,7 +15,7 @@ class EstateWorkflowTests(unittest.TestCase):
         checkout = next(step for step in steps if step.get('with', {}).get('repository') == 'edithatogo/models_lang')
         self.assertEqual(checkout['with'], {
             'repository': 'edithatogo/models_lang',
-            'ref': 'ae72bcc2c39e2ea91319af5b11e29d69547ec987',
+            'ref': '195c374eb6cdc585dcfae538a4bd41f3bc308fe8',
             'path': '.generated/native-decision-runtime',
             'persist-credentials': 'false',
             'submodules': 'false',
@@ -23,9 +23,9 @@ class EstateWorkflowTests(unittest.TestCase):
         install = next(step for step in steps if 'install_verified_local_package.py' in step.get('run', ''))
         run = install['run']
         self.assertIn('python -I -B scripts/install_verified_local_package.py', run)
-        self.assertIn('--expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987', run)
-        self.assertIn('--expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0', run)
-        self.assertIn('--expected-package-sha256 eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa', run)
+        self.assertIn('--expected-commit 195c374eb6cdc585dcfae538a4bd41f3bc308fe8', run)
+        self.assertIn('--expected-tree 409d6754d6d7b9431671f04d5b8a5fe2bc8ffa62', run)
+        self.assertIn('--expected-package-sha256 e330ed4b9a75084535cdc317c3ce2389402475df15eb2f65376fd563f206bcea', run)
         self.assertNotIn('pip install', run)
         validation = next(step for step in steps if step.get('name') == 'Validate policy and adversarial evidence fixtures')
         self.assertLess(steps.index(checkout), steps.index(install))

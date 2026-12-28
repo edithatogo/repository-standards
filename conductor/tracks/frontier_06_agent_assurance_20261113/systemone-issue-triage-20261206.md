@@ -62,9 +62,12 @@ GREEN: nine triage methods and 21 focused stack methods, compileall, Python
 ## 28 December — native saved-response integration
 
 The received F03 [semantic maintenance work package](../frontier_03_managed_remediation_20261113/local-semantic-maintenance-20261228.md)
-now owns the consumer CLI and decision-followed-by-reranker integration. Its
-next increment reuses the installed `models_lang_decisions` contract at
-`ae72bcc2c39e2ea91319af5b11e29d69547ec987` for all eleven fixed questions and
+now owns the consumer CLI and decision-followed-by-reranker integration.
+[PR #736](https://github.com/edithatogo/repository-standards/pull/736) received
+the first native adapter using shared package pin
+`ae72bcc2c39e2ea91319af5b11e29d69547ec987`. The current follow-through accepts
+the producer's received 0.2.0 pin
+`195c374eb6cdc585dcfae538a4bd41f3bc308fe8` for all eleven fixed questions and
 up to three candidate questions. The same question catalogue and advisory
 disposition policy serve the legacy and native saved-response paths.
 
@@ -77,9 +80,16 @@ Reranking must recompute the decision and retain the original result and
 evidence, including when the two stages disagree.
 
 The [maintenance standard](../../../docs/local-agentic-maintenance-standard.md#prepare-and-replay-the-native-decision-contract)
-documents the consumer commands. The shared runner's live admission at the
-pinned revision is CUDA-specific; CPU admission remains with the runtime
-producer. The existing synthetic-only restriction, independent issue-family
+documents the consumer commands. An explicitly extended native identity binds
+`score_semantics` and requires saved-envelope version 2; legacy four-field
+identities and version-1 expectation behavior remain unchanged. The Liquid
+profile preserves its native median and records a separately derived mean.
+The reranker binds that full identity and retains the original decision.
+
+The shared runner retains legacy CUDA admission and a separate narrowly scoped
+Nemotron CPU condition. Extended response profiles are refused by both live
+paths. Liquid CPU admission remains with the runtime producer. The existing
+synthetic-only restriction, independent issue-family
 labels, grouped holdout, candidate-retrieval qualification and F03 reservation
 requirements remain open.
 No model was commissioned by receiving the source contract.

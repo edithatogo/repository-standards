@@ -440,7 +440,7 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
                         elif step["with"].get("repository") == "edithatogo/models_lang":
                             self.assertEqual(
                                 step["with"].get("ref"),
-                                "ae72bcc2c39e2ea91319af5b11e29d69547ec987",
+                                "195c374eb6cdc585dcfae538a4bd41f3bc308fe8",
                             )
                         elif job_id in {"agent-maintenance", "write-branch", "create-pr"}:
                             if job_id != "write-branch":

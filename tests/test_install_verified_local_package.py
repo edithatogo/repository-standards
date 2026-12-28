@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "install_verified_local_package.py"
 POLICY_GATE_WORKFLOW = ROOT / ".github" / "workflows" / "policy-gate.yml"
 
-PINNED_COMMIT = "ae72bcc2c39e2ea91319af5b11e29d69547ec987"
-PINNED_TREE = "4adecb12e4d7957de24d6479dd5b721c35e892a0"
-PINNED_PACKAGE_SHA256 = "eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa"
+PINNED_COMMIT = "195c374eb6cdc585dcfae538a4bd41f3bc308fe8"
+PINNED_TREE = "409d6754d6d7b9431671f04d5b8a5fe2bc8ffa62"
+PINNED_PACKAGE_SHA256 = "e330ed4b9a75084535cdc317c3ce2389402475df15eb2f65376fd563f206bcea"
 
 PIP_INSTALL_RE = re.compile(r"(?:^|\s)(?:pip3?(?:\.\d+)*|-m\s+pip)\s+install\b")
 RUN_KEY_RE = re.compile(r"^(?P<indent>\s*)(?:-\s+)?run:\s*(?P<rest>.*)$")

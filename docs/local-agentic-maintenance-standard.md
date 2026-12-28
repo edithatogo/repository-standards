@@ -98,10 +98,15 @@ resolve or hold the issue avoid reranking entirely.
 
 The native adapter reuses the pinned `models_lang_decisions` contract and the
 same issue questions and disposition rules. It accepts the existing synthetic
-snapshots only. Its identity document declares exactly `model_id`,
+snapshots only. A legacy identity document declares exactly `model_id`,
 `model_alias`, `checkpoint_revision` and `runtime_sha256`. The model and
 checkpoint must match an existing candidate pin; the alias and runtime digest
 are bound declarations, not proof of the process or weights that executed.
+The received shared package 0.2.0 also supports an explicit fifth identity
+field, `score_semantics`. Use `liquid_lfm3_median` for the pinned Liquid
+identity, or `expectation` for an explicitly selected expectation profile.
+Omitting the field preserves the legacy expectation behavior. Provider output
+cannot select or override the profile.
 
 ```sh
 .venv/bin/python scripts/local_agent_maintenance.py triage-native prepare \
@@ -125,12 +130,22 @@ are bound declarations, not proof of the process or weights that executed.
 The `prepare` command prints the request object and its exact order-preserving
 digest. Preserve question and option insertion order when serializing that
 request; sorting its nested keys would change the wire digest.
-A saved response envelope contains `schema_version: 1`,
+A legacy saved response envelope contains `schema_version: 1`,
 `evidence_kind: native_issue_triage_response`, the exact `identity`,
 `request_sha256`, `snapshot_sha256`, `policy_sha256`, and a native `response`
 object. Evaluation recomputes those bindings against current synthetic input.
 The response object must match the request's served model alias and complete
 question inventory.
+
+An identity with `score_semantics` requires saved-envelope `schema_version: 2`.
+The envelope must retain that exact identity, including the profile. A version
+or profile mismatch holds even if a particular distribution happens to have
+equal median and mean. This prevents older readers from silently interpreting
+an extended record as a legacy result. The native request wire is unchanged.
+For Liquid, the emitted median `score` remains intact alongside the full
+distribution and separately named `derived_expectation`. Neither changes the
+existing disposition rules, which use the distribution through the same policy
+projection.
 
 [`issue_triage_native.py`](../scripts/issue_triage_native.py) preserves native
 choice, noul and score answers, provider confidence and actual usage counters,
@@ -141,11 +156,16 @@ digest and canonical response-object digest are distinct; neither is described
 as the original HTTP response digest.
 
 The native reranker route recomputes that decision from saved evidence and
-binds its declared checkpoint/runtime identity, saved-envelope digest and
+binds its declared checkpoint/runtime identity, explicit score profile when
+present, saved-envelope digest and
 reranker manifest digest into the relevance request.
 `--native-identity` and the legacy `--decision-model` option are mutually
 exclusive. Both paths preserve the original decision on disagreement or a
 reranker failure. No caller-authored disposition is accepted as the bridge.
+Changing the profile invalidates an old reranker response through those
+bindings. These are saved-response operations; the producer's explicit
+profiles remain excluded from live admission and do not enable scheduled
+inference.
 
 ### Inspect the reranker assets
 

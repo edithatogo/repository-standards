@@ -169,7 +169,7 @@ PYYAML_FORCE_LIBYAML=0 .venv/bin/python -m pip install --disable-pip-version-che
   --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes \
   -r tooling/community-bootstrap-requirements.txt
 .venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps --no-build-isolation \
-  'models-lang-decisions @ git+https://github.com/edithatogo/models_lang.git@ae72bcc2c39e2ea91319af5b11e29d69547ec987'
+  'models-lang-decisions @ git+https://github.com/edithatogo/models_lang.git@195c374eb6cdc585dcfae538a4bd41f3bc308fe8'
 ```
 
 The parser is built from a hash-verified source distribution with its native
