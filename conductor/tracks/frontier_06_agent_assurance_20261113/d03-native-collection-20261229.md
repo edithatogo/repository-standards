@@ -2,8 +2,8 @@
 
 Date: 29 December 2026. Existing owners: F03/F06 SM03 and SM08.
 
-Status: **Consumer source implemented and independently reviewed. Actual D03
-execution remains open.**
+Status: **Consumer collection source received. Offline native-bundle preparation
+extends the collection boundary; actual D03 execution remains open.**
 
 ## Implemented collection boundary
 
@@ -28,6 +28,13 @@ retains the original advisory decision when the reranker fails.
 
 ## Evidence and receiving
 
+[PR #751](https://github.com/edithatogo/repository-standards/pull/751) received
+the collection interface at `c2295df0a283dbf154e36bab336cd1f1f6686db5`, tree
+`77f3f51d3281ac30861d4df771c7beed3e8ec6cf`. The final head settled all 28
+receiving checks: 22 successes and six intentional skips. The
+[hosted policy job](https://github.com/edithatogo/repository-standards/actions/runs/52448925485/job/162249965781)
+passed 350/350 modules and 4,548 tests, with 125 skips and zero failures or errors.
+
 The implementation adds 15 focused collection tests; the combined collection,
 benchmark and native-reranker selection passes 40 tests. Independent review
 confirmed original-byte preservation, downstream binding changes, eligibility,
@@ -41,13 +48,35 @@ bytes, but this importer does not authenticate its runtime or execution claims.
 All collection/replay operations report zero local model calls and retain
 unqualified, no-promotion and no-write states.
 
+## Offline native-bundle preparation
+
+The separate [execution-bundle adapter](../../../scripts/systemone_issue_execution_bundle.py)
+reuses the received collection validator and the pinned native 0.2.0 contract.
+It preserves every exact request wire string and emits a distinct D03 protocol,
+schema-2 request bundle, zero-invocation preflight receipt and file manifest.
+The collection module, authored cohort, producer launcher and historical
+execution conditions remain unchanged.
+
+The five-file artifact set distinguishes the collection's logical digest,
+the original consumer cohort digest and the actual saved-file digests. Its
+native fixture binding names the frozen collection-file bytes. The protocol
+binds that collection; the bundle binds the protocol and fixture; the manifest
+binds the other four saved files without a digest dependency cycle. The preflight's
+timestamp records the offline preparation, not a model execution.
+
+The D03 protocol explicitly disables execution and retains unknown rendered
+tokenization and resource fit. Source revisions and model/runtime identities
+remain declarations unless separately verified. This source prepares the next
+producer integration without changing its admission or qualification registry.
+
 ## Next execution and quality work
 
 The producer's Liquid condition remains its separate eight-request/100-answer
 functional canary. The Qwen scorer condition remains its authored three-pair
-functional canary. Actual D03 collection requires its own frozen producer
-protocol and bundle, execution condition, tokenization and resource limits,
-followed by original saved execution receipts. Derived reranker conditions must
+functional canary. Actual D03 collection requires the separately prepared D03
+protocol and bundle to be bound to its own received execution condition,
+complete tokenization and resource limits, followed by original saved execution
+receipts. Derived reranker conditions must
 bind the requests prepared from those actual D03 decisions, including a possible
 zero-eligible outcome.
 

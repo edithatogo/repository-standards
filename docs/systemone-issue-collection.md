@@ -36,7 +36,8 @@ metadata before that digest field is added; `request_sha256` hashes the original
 order-preserving UTF-8 wire. The supplied `source_revision` remains a declaration,
 with `source_revision_verified: false`. Changed bound source files require a
 fresh export; historical exports require their bound source files for replay.
-This consumer manifest is not a producer execution bundle.
+This collection export remains a consumer inventory. The separate adapter below
+prepares a native bundle and nonexecuting preflight from that inventory.
 
 ## API and CLI
 
@@ -73,6 +74,75 @@ Omit `--rerank-index` to preserve eligible second-stage observations as missing.
 An empty decision index leaves ten missing decisions and zero reranker requests.
 Commands print JSON; invalid input returns a fixed diagnostic and nonzero exit.
 They do not write source, indexes or artifacts themselves.
+
+## Offline native bundle preparation
+
+`scripts/systemone_issue_execution_bundle.py` adds
+`prepare_execution_bundle(collection)`, a pure offline adapter returning five
+fixed filename-to-bytes artifacts. It calls `validate_collection` first, then
+uses the recomputed request order. The adapter requires the existing explicit
+Liquid `liquid_lfm3_median` identity; a legacy or expectation profile cannot
+silently inherit this protocol. The runtime digest remains the collection's
+caller declaration, without an observation of that runtime.
+
+The distinct protocol is `d03-liquid-native-collection-preflight-v1`. It binds
+the ten planned requests, 111 planned questions, four excluded controls and the
+single candidate pair. It retains `execution_enabled: false`, unqualified and
+no-promotion/no-write flags, unverified tokenization, null complete-input token
+counts and unknown resource fit. It does not extend either existing functional
+execution condition.
+
+| Artifact | Binding and meaning |
+| --- | --- |
+| `collection.json` | Validated collection serialized as canonical metadata plus a newline; every `request_utf8` string is unchanged |
+| `protocol.json` | Binds the logical collection digest, actual collection-file digest, original consumer cohort digest, request order and offline holds |
+| `bundle.json` | Native schema-2 bundle binding the exact protocol-file digest and the exact collection-file digest as its native `fixture_sha256` |
+| `preflight.json` | Shared native recorder output, obtained only with `execution_mode="preflight"` and no invoker |
+| `manifest.json` | Exact byte counts and SHA-256 digests of the other four files, plus adapter/native-contract identity and the separate logical/file digest names |
+
+The digest chain has no cycle. `collection_sha256` retains the collection's
+logical metadata digest; `collection_file_sha256` hashes the actual frozen file,
+including its newline. `consumer_fixture_sha256` remains the original D03 cohort
+digest. Native `fixture_sha256` instead binds the frozen `collection.json` file.
+`protocol_file_sha256` and `bundle_file_sha256` likewise hash saved file bytes.
+The manifest excludes its own digest; the CLI reports that final file digest
+separately.
+
+Before building each native row, the adapter decodes its exact wire string and
+requires `request_bytes(decoded) == wire`. It serializes `bundle.json` with the
+native order-preserving encoder, then checks the saved roundtrip again. Sorting
+decoded bundle keys would change question/option order and invalidate request
+bindings. Case IDs and snapshot/policy/native-identity hashes remain row metadata
+outside each model request; the adapter adds no labels or cohort copy.
+
+The adapter uses the received `models-lang-decisions` 0.2.0 contract. It verifies
+the bytes of the four loaded Python modules against the reviewed module hashes
+and binds its own source bytes. The upstream commit, tree and canonical-package
+digest remain reference metadata: it does not authenticate a Git checkout or
+claim complete installed-package verification. These checks provide no evidence
+of trained execution or task correctness.
+
+Preflight preserves all ten native `status="error", error="preflight_only"`
+records, with zero attempted requests and zero valid responses. The 111 figure
+counts planned questions. No response, latency, token count or quality result is
+fabricated. The native recorder's `recorded_at` is preserved as an offline
+recording timestamp, so separately prepared preflight files and their manifest
+digests can differ even when the request bundle is identical.
+
+```sh
+PYTHONPATH=scripts .venv/bin/python scripts/systemone_issue_execution_bundle.py \
+  --collection /path/to/collection.json \
+  --output-directory /path/to/new-d03-bundle
+```
+
+The output directory must be new and its parent must already exist. The command
+writes only the five fixed filenames, exclusively, with `manifest.json` last.
+It accepts no command, endpoint, invoker, admission or live-mode argument.
+Each artifact is limited to 2 MiB and the complete set to 8 MiB. Invalid input
+creates no output directory; a failed write may leave a partial new directory
+without a completed manifest. Existing output directories are never reused or
+overwritten. The original input file's outer whitespace is not copied into the
+frozen collection file; the exact request wire strings are preserved.
 
 ## Saved-record index
 
@@ -149,9 +219,11 @@ convert authored test data into an observed run.
 
 The producer Liquid condition remains frozen to its separate eight-request,
 100-answer canary, and the Qwen condition to its authored three-candidate fixture.
-Actual D03 collection needs its own reviewed producer bundle, execution condition,
-tokenization/resource bounds and execution receipts. This module changes neither
-condition. D03 labels remain `author_constructed_not_independently_adjudicated`;
+The offline adapter supplies a separately identified native preflight bundle.
+Actual D03 collection still needs receiving review of the frozen artifacts, its
+own execution condition, tokenization/resource bounds and execution receipts.
+Neither module changes an execution condition. D03 labels remain
+`author_constructed_not_independently_adjudicated`;
 its sole candidate-bearing case remains `single_candidate_unqualified` even with
 an actual valid ranking. Equal advisory dispositions cannot establish benefit.
 Independent multi-candidate labels, retrieval-recall measures, family-grouped
@@ -162,8 +234,12 @@ Focused offline verification:
 
 ```sh
 PYTHONPATH=scripts:tests .venv/bin/python -B -m unittest test_systemone_issue_collection -v
+PYTHONPATH=scripts:tests .venv/bin/python -B -m unittest test_systemone_issue_execution_bundle -v
 ```
 
 Tests use fabricated envelopes and patch model/transport entry points to fail if
 invoked. They cover exact wire roundtrip, byte imports, failure accounting,
 declared origin, eligible-only preparation and paired replay.
+Bundle tests also cover exact ten-request/111-question inventory, exclusion of
+controls, native serialization, acyclic file bindings, genuine zero-invocation
+preflight, changed-wire rejection, bounded input and exclusive output integrity.
