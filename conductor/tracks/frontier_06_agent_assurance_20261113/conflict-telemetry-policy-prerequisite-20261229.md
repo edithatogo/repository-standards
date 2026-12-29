@@ -6,11 +6,14 @@ Its producer base is received main
 `9668b9383fb2b6af8d76bbddc5c285ff2e686305`, tree
 `739baba89966818c3ef6f789db11e2f8bade2a05`.
 
-At this draft checkpoint, the catalogue and profile remain unchanged. The
-integrator will obtain this policy PR's actual URL before updating the existing
-catalogue's current review reference. An old PR URL is historical evidence,
-not a review of these new source bytes. Proposed-producer pairing, complete
-policy validation and ordinary protected receiving remain pending.
+The initial draft commit `02d7d52b9abcde4511883934e10ec10d964395de` contained
+only this evidence leaf; the catalogue and profile were unchanged. That created
+the actual current review reference,
+[PR #795](https://github.com/edithatogo/repository-standards/pull/795).
+The current candidate now renews the four supported source/review bindings and
+the root consumer's review metadata, and updates the profile's catalogue digest.
+Actual proposed-producer pairing passes below. Complete policy validation,
+hosted checks and ordinary protected receiving remain required.
 
 ## Exact local consumer and original execution
 
@@ -61,9 +64,9 @@ public-source classification does not establish publication or provider freshnes
 Applying the actual received producer
 `7ae751e0cd3aee6c4cffb98e089e8485be518129` to the original native findings
 matches 91 entries and leaves four inactive entries and four unresolved WARNING
-observations. That remains a blocking result. It is an actual native scan and
-received matcher application; no full enforced CLI execution is claimed at this
-draft checkpoint.
+observations. That received-catalogue result remains blocking and preserved.
+The initial receipt is an actual native scan and received matcher application;
+the later proposed-producer CLI execution is recorded separately below.
 
 All four observations are `python_crypto_rule-hash-sha1` in
 `scripts/merge_conflict_github.py`. Their complete native finding identities and
@@ -98,16 +101,53 @@ The existing [#777 record](conflict-service-policy-prerequisite-20261229.md),
 [#782 record](conflict-operational-policy-prerequisite-20261229.md), old
 catalogue and negative applicability evidence remain historical originals.
 
+## Actual proposed-producer pairing
+
+The four current entry review URLs and root consumer review reference now bind
+actual PR #795. The original [#776 review](https://github.com/edithatogo/repository-standards/pull/776)
+and rationales remain preserved in Git history. No other finding decision or
+community-consumer field changes. New catalogue SHA-256 is
+`67d2715ed817143a7a1dc12b8b493e7ef5e94647e22dc1455b8a1a28c73128f1`;
+the profile changes only that digest and has SHA-256
+`5e6ab7d6f01c5a0072727c778be0272b248bc5ed93953ddfcde4d6fc0d707d48`.
+
+The unchanged `security_scanners.py` enforcement CLI executed against the
+same exact local consumer `977ba536`, using the proposed producer files.
+The runner observed a distinct namespace with only loopback and no route,
+then replaced the same process with the CLI. Native execution returned exit 0
+and blocking verdict `pass`: 728 selected/scanned files, zero skips, all 95
+WARNING/ERROR occurrences matched, zero inactive entries and zero unresolved
+occurrences. All 148 observations remain represented; the 53 INFO occurrences
+receive no admission. The original negative was not overwritten.
+
+CLI metrics record 16.865 seconds and 287,060 KiB maximum single-child RSS.
+The surrounding launch-to-exit interval is 17.025329 seconds; neither number
+is an aggregate job-memory measurement or hosted service latency.
+
+| Proposed pairing evidence | SHA-256 |
+| --- | --- |
+| Normalized reports | `689c98475807412020d61184eda17f05ada08e89dd5c34489937d4e2db97d1fb` |
+| SARIF preserving every observation | `b52b282b7bc5f0780f18573b424ffa5c1faff78c904c7eb88c4d22bb24535bd4` |
+| Native CLI metrics | `80145a71b63c74ffaa73e98e658dba9bbbabc74ef2d7cca7c6aa61cabba9aeac` |
+| Observed execution namespace | `19cc6d7a818ab3398683e8fa6ad83a613afa1087dc1593513d58aec9eda6eec9` |
+
+Original outputs remain under
+`evidence/conflict-service-telemetry/native-policy/proposed-producer-enforced`.
+All 44 existing catalogue, review and scanner-contract tests pass on native
+Python 3.15.1 in 1.526 seconds. Their original log SHA-256 is
+`1247c98ecdf5588e0404d25c3429d32cec96c50bcc59dbf0ce92b4f88bb10381`.
+These local results do not receive the producer or authorize an unreceived pin.
+
 ## Receiving sequence and scope
 
-| Priority | Required next step |
-| --- | --- |
-| Must | Bind current review metadata to this producer's actual PR URL; preserve the historical finding rationales separately. |
-| Must | Run the unchanged proposed-producer enforcement CLI against the exact frozen consumer, retain original outputs, and independently review all four decisions. |
-| Must | Pass focused native catalogue tests, complete policy validation and ordinary protected producer receiving before adopting its immutable revision in the consumer. |
-| Must | Requalify a changed consumer inventory or source; never relabel this local preview as evidence for a later base. |
-| Should | Retain the original failed catalogue result and exact source/report/patch identities alongside the final pairing and receiving receipts. |
-| Will not | Grant model, claim, publication, writer or merge authority; change scanner policy thresholds; qualify sustained service from a source or scanner pass. |
+| Priority | Acceptance requirement | Current evidence |
+| --- | --- | --- |
+| Must | Bind current review metadata to the actual producer PR; preserve historical rationales. | PR #795 exists; the initial leaf and old review remain historical. |
+| Must | Run the unchanged native enforcement CLI against the frozen consumer and independently review all four decisions. | Actual local pairing passes; native/context review is retained; final candidate review remains a receiving gate. |
+| Must | Pass focused tests, full policy validation and ordinary protected producer receiving before consumer adoption. | 44 focused tests pass; full hosted policy and protected receiving remain required. |
+| Must | Requalify a changed consumer inventory or source. | This record binds only local preview `977ba536`; later receiving and pin adoption need their own evidence. |
+| Should | Retain failed and superseded source/report/patch identities alongside final receipts. | Original received-catalogue failure, native originals, raw commit and patch are retained. |
+| Will not | Grant model, claim, writer or merge authority; weaken scanner policy; infer sustained service. | All existing authority and operational gates remain unchanged. |
 
 The telemetry entrypoint intentionally changes the conflict policy identity.
 Its old pilot handoff must be replaced by a fresh exact queue/handoff after
