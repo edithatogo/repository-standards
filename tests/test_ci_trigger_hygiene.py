@@ -86,8 +86,17 @@ class CITriggerHygieneTests(unittest.TestCase):
         for allowed in workflows:
             self.assertIn(allowed, known_names, f"Unknown workflow_run target: {allowed}")
 
-        # Preserve push: main, workflow_dispatch, schedule, self-loop guard, and zizmor rationale.
-        self.assertEqual(on_block.get("push"), {"branches": ["main"]})
+        # Target-branch updates can introduce conflicts without a PR-head push.
+        # This broader event scope must execute the same immutable trusted source.
+        self.assertEqual(on_block.get("push"), {"branches": ["**"]})
+        job = workflow["jobs"]["reconcile"]
+        revision = job["with"]["standards_revision"]
+        self.assertRegex(revision, r"^[0-9a-f]{40}$")
+        self.assertEqual(job["uses"], "edithatogo/repository-standards/.github/workflows/"
+                         "reusable-merge-conflict-reconcile.yml@" + revision)
+        self.assertEqual(workflow["permissions"], {"contents": "read", "pull-requests": "read"})
+        self.assertNotIn("secrets", job)
+        self.assertEqual(job["cache-mode"], "none")
         self.assertIn("workflow_dispatch", on_block)
         self.assertIn("schedule", on_block)
         self.assertIn("zizmor: ignore[dangerous-triggers]", raw)

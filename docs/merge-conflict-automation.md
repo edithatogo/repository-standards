@@ -11,7 +11,7 @@ central local installer serves explicitly supplied local object stores.
 | Component | Behavior |
 | --- | --- |
 | `estate-merge-conflicts.yml` | Every six hours, paginate the owner's public repositories and every open PR; prioritise confirmed conflicts, other open PRs, then other repositories. |
-| `merge-conflict-reconcile.yml` | The central caller wakes on main-branch pushes, two named workflow completions, daily catch-up and manual dispatch. Direct PR-target wakeups are an optional consumer enrollment described below. |
+| `merge-conflict-reconcile.yml` | The central caller declares all-branch pushes, owner-only PR target/eligibility events, two named workflow completions, daily catch-up and manual dispatch. It pins received central source; existing consumer branches need separate adoption. |
 | `reusable-merge-conflict-reconcile.yml` | Check out the exact central implementation, read the caller's repository and prepare at most two proposals. No consumer code is executed. |
 | `merge_conflict_controller.py` | Classify conflict observations independently of repair eligibility, reconcile exact inputs, deduplicate completed work and bound attempts and recursive generations. |
 | `merge_conflict_github.py` | Report detection before loading retry state, prepare eligible work within existing budgets and emit pending exact-input agent handoffs. |
@@ -95,6 +95,16 @@ Work deferred by either limit consumes no attempt. Unchanged completed results
 and hard refusals remain deduplicated, while all discovered PRs still receive
 metadata reconciliation. The per-repository callers retain their two-slot
 rotation described below.
+
+The central persistent sweep explicitly enables `--fair-preparation`. Schema-3
+FIFO service tickets retain each eligible repository and PR's place through
+head/base/policy changes; new arrivals join the tail. Only actual preparation
+moves a subject to the tail. Both service tickets are budgeted before charging
+an operation attempt. Scheduling shares the existing queue transaction and
+preserves any schema-2 CI continuation. Receipt reader identities must support
+schema 3; an older reader fails closed rather than clearing the ledger.
+The guarantee assumes complete observation, bounded active inventory, available
+capacity and successful queue publication. It is not a wall-clock deadline.
 
 The central queue supplies cross-run public proposal deduplication. Each
 per-repository caller currently has an invocation-local ledger; it does not claim
@@ -253,8 +263,9 @@ match their own workflow `name` fields. Broad wildcard subscriptions repeatedly
 woke the observer after unrelated workflows, increasing pending-run cancellations
 without corresponding repair outcomes. Completion events are metadata-only
 wakeups: their artifacts and conclusions grant no proposal authority.
-Default-branch pushes, scheduled catch-up and manual reconciliation remain
-available. Renaming an upstream workflow requires a corresponding caller update;
+Scheduled catch-up and manual reconciliation remain available. The default
+renderer retains default-branch pushes; the central caller explicitly opts into
+all-branch pushes. Renaming an upstream workflow requires a caller update;
 the renderer does not infer or continuously rewrite these subscriptions.
 
 The generated caller disables cache access with `cache-mode: none`. Replace
@@ -285,6 +296,16 @@ repository by numeric ID. The observer receives the PR number as data.
 It never checks out the proposal. Forks and other authors still depend on
 the remaining routes, including scheduled recovery. No caller adds a
 `pull_request` trigger or changes GitHub settings.
+
+The separate `--complete-wakeups` option requires `--owner-only-pr-target`.
+It adds `edited`, `ready_for_review`, `converted_to_draft`, `labeled` and
+`unlabeled`, plus pushes to all branches. Both workflow and checkout remain
+pinned to the same received central revision. The central caller adopts this
+contract; old renderer calls are unchanged. Existing nondefault branches must
+also contain the reviewed caller before their push subscriptions can be claimed
+as installed. The audit reports these declarations separately from general PR
+CI coverage and actual execution. Bot/fork and missed-event coverage still rely
+on the other declared routes and the complete catch-up inventory.
 
 Current token semantics also matter for a future writer: ordinary token-authored
 pushes do not trigger normal CI, while some token-authored PR events require run

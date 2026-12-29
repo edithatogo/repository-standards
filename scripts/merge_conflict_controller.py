@@ -12,10 +12,12 @@ from datetime import datetime
 
 SCHEMA = 1  # Default creation and legacy publication remain schema 1.
 CONTINUATION_SCHEMA = 2
+FAIR_PREPARATION_SCHEMA = 3
 MAX_CHECKPOINT_REPOSITORIES = 1000
 MAX_PASSES = 3
 MAX_ATTEMPTS = 2
 MAX_ITEMS = 10000
+MAX_SERVICE_TICKET = 2**63 - 1
 HOLD_LABELS = frozenset({'hold', 'do-not-merge', 'manual-review', 'scientific-hold'})
 TERMINAL = frozenset({'candidate_ready', 'agent_required', 'held', 'clear'})
 PREPARED = frozenset({'candidate_ready', 'agent_required', 'held'})
@@ -233,14 +235,22 @@ def validate_continuation(value):
 
 def validate_state(value):
     if (type(value) is not dict or type(value.get('schema_version')) is not int
-            or value['schema_version'] not in (SCHEMA, CONTINUATION_SCHEMA)
-            or set(value) != ({'schema_version', 'items', 'continuation'}
-                              if value['schema_version'] == CONTINUATION_SCHEMA
-                              else {'schema_version', 'items'})
-            or type(value['items']) is not dict or len(value['items']) > MAX_ITEMS):
+            or value['schema_version'] not in (SCHEMA, CONTINUATION_SCHEMA, FAIR_PREPARATION_SCHEMA)
+            or type(value.get('items')) is not dict or len(value['items']) > MAX_ITEMS):
         raise ControllerError('invalid_queue')
+    required = {'schema_version', 'items'}
     if value['schema_version'] == CONTINUATION_SCHEMA:
+        required.add('continuation')
+    elif value['schema_version'] == FAIR_PREPARATION_SCHEMA:
+        required.add('preparation_queue')
+        if 'continuation' in value:
+            required.add('continuation')
+    if set(value) != required:
+        raise ControllerError('invalid_queue')
+    if 'continuation' in value:
         validate_continuation(value['continuation'])
+    if value['schema_version'] == FAIR_PREPARATION_SCHEMA:
+        validate_preparation_queue(value['preparation_queue'])
     for key, item in value['items'].items():
         required = {'snapshot', 'status', 'reason', 'attempts', 'fingerprints', 'policy_sha256'}
         if (type(key) is not str or not re.fullmatch(r'[0-9a-f]{64}', key)
@@ -281,6 +291,136 @@ def rollout_priority(repository):
     prs = repository.get('observations', [])
     conflict = any(row['mergeable'] == 'CONFLICTING' and row['merge_state'] == 'DIRTY' for row in prs)
     return (0 if conflict else 1 if prs else 2, repository['nameWithOwner'].casefold())
+
+
+def validate_preparation_queue(value):
+    """Validate scheduling metadata, never eligibility or execution authority."""
+    if (type(value) is not dict or set(value) != {'next_ticket', 'repositories'}
+            or type(value['next_ticket']) is not int
+            or not 1 <= value['next_ticket'] <= MAX_SERVICE_TICKET
+            or type(value['repositories']) is not list
+            or len(value['repositories']) > MAX_CHECKPOINT_REPOSITORIES):
+        raise ControllerError('invalid_preparation_queue')
+    ids, tickets, subjects = set(), set(), 0
+
+    def ticket(row):
+        number = row.get('ticket')
+        if (type(number) is not int or not 1 <= number < value['next_ticket']
+                or number in tickets):
+            raise ControllerError('invalid_preparation_queue')
+        tickets.add(number)
+
+    for row in value['repositories']:
+        if (type(row) is not dict or set(row) != {'repository_id', 'ticket', 'subjects'}
+                or type(row['repository_id']) is not int
+                or not 1 <= row['repository_id'] < 2**63 or row['repository_id'] in ids
+                or type(row['subjects']) is not list or not row['subjects']):
+            raise ControllerError('invalid_preparation_queue')
+        ids.add(row['repository_id'])
+        ticket(row)
+        numbers = set()
+        for subject in row['subjects']:
+            if (type(subject) is not dict or set(subject) != {'number', 'ticket'}
+                    or type(subject['number']) is not int
+                    or not 1 <= subject['number'] < 2**63 or subject['number'] in numbers):
+                raise ControllerError('invalid_preparation_queue')
+            numbers.add(subject['number'])
+            ticket(subject)
+        subjects += len(row['subjects'])
+        if subjects > MAX_ITEMS:
+            raise ControllerError('invalid_preparation_queue')
+    return value
+
+
+def _service_ticket(queue):
+    if queue['next_ticket'] >= MAX_SERVICE_TICKET:
+        raise ControllerError('preparation_ticket_budget')
+    ticket = queue['next_ticket']
+    queue['next_ticket'] += 1
+    return ticket
+
+
+def _preparation_pending(snapshot, state, policy_digest):
+    status, _ = disposition(snapshot)
+    if status == 'deferred':
+        return True
+    if status != 'prepare':
+        return False
+    previous = state['items'].get(operation_key(snapshot, policy_digest))
+    return not (previous and (previous['attempts'] >= MAX_ATTEMPTS
+                or 'prepared_result' in previous
+                or (previous['status'] in TERMINAL
+                    and disposition(previous['snapshot'])[0] == 'prepare')))
+
+
+def fair_preparation_plan(repositories, state, policy_digest):
+    """Keep waiting tickets through head churn; append arrivals behind them.
+
+    The caller supplies complete current observations and persists the returned
+    queue with its existing attempt ledger. This is a two-level FIFO: successful
+    invocation of a preparer moves that repository and PR to their tails. A
+    skipped run, held metadata or a capacity refusal does not count as service.
+    Pure numeric ring cursors can starve work when arrivals continually postpone
+    wraparound; tickets preserve the waiting order independently of new IDs.
+    """
+    validate_state(state)
+    prior = state.get('preparation_queue', {'next_ticket': 1, 'repositories': []})
+    queue = {'next_ticket': prior['next_ticket'], 'repositories': []}
+    previous = {row['repository_id']: row for row in prior['repositories']}
+    reordered, current_ids = {}, set()
+    for repo in sorted(repositories, key=rollout_priority):
+        identity = repo['databaseId']
+        if identity in current_ids:
+            raise ControllerError('duplicate_preparation_repository')
+        current_ids.add(identity)
+        observations = sorted(repo['observations'], key=lambda row: (
+            row['mergeable'] != 'CONFLICTING', row['number']))
+        eligible = ([] if repo['isArchived'] else [row for row in observations
+                    if _preparation_pending(row, state, policy_digest)])
+        if not eligible:
+            reordered[identity] = dict(repo, observations=observations)
+            continue
+        old = previous.get(identity)
+        row = {'repository_id': identity,
+               'ticket': old['ticket'] if old else _service_ticket(queue), 'subjects': []}
+        old_subjects = {subject['number']: subject for subject in old['subjects']} if old else {}
+        by_number = {snapshot['number']: snapshot for snapshot in eligible}
+        if len(by_number) != len(eligible):
+            raise ControllerError('duplicate_preparation_subject')
+        for snapshot in eligible:
+            number = snapshot['number']
+            ticket = (old_subjects[number]['ticket'] if number in old_subjects
+                      else _service_ticket(queue))
+            row['subjects'].append({'number': number, 'ticket': ticket})
+        row['subjects'].sort(key=lambda subject: subject['ticket'])
+        queue['repositories'].append(row)
+        reordered[identity] = dict(repo, observations=[by_number[item['number']]
+                                    for item in row['subjects']] + [snapshot for snapshot in observations
+                                    if snapshot['number'] not in by_number])
+    queue['repositories'].sort(key=lambda row: row['ticket'])
+    validate_preparation_queue(queue)
+    scheduled = {row['repository_id'] for row in queue['repositories']}
+    ordered = [reordered[row['repository_id']] for row in queue['repositories']]
+    ordered += [reordered[repo['databaseId']] for repo in sorted(repositories, key=rollout_priority)
+                if repo['databaseId'] not in scheduled]
+    return queue, ordered
+
+
+def record_preparation_service(queue, snapshot):
+    """Advance only immediately before a real preparer invocation, never a deferral."""
+    validate_preparation_queue(queue)
+    row = next((item for item in queue['repositories']
+                if item['repository_id'] == snapshot['repository_id']), None)
+    subject = (next((item for item in row['subjects'] if item['number'] == snapshot['number']), None)
+               if row else None)
+    if subject is None:
+        raise ControllerError('preparation_subject_not_scheduled')
+    # Refuse before changing either ticket if the bounded counter cannot fit both.
+    if queue['next_ticket'] > MAX_SERVICE_TICKET - 2:
+        raise ControllerError('preparation_ticket_budget')
+    row['ticket'], subject['ticket'] = _service_ticket(queue), _service_ticket(queue)
+    row['subjects'].sort(key=lambda item: item['ticket'])
+    queue['repositories'].sort(key=lambda item: item['ticket'])
 
 
 def eligible_semantic_residual(result):

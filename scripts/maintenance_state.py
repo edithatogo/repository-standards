@@ -196,6 +196,7 @@ def replay(repository_id, events, pending=None):
     """Replay validated commands, not side effects. SQLite exists only within this call."""
     current = active_issue = None
     operations, attached, candidates, nonces = set(), set(), set(), set()
+    conflict_starts, conflict_retirements, conflict_consumed = {}, {}, set()
     result = None
     with tempfile.TemporaryDirectory() as directory:
         database = Path(directory).resolve() / "claims.db"
@@ -217,6 +218,34 @@ def replay(repository_id, events, pending=None):
                     check(op == "delivery" and args["state"] == "retired" and stamp["job"] == "deliver"
                           and not ISSUE_MODULES.intersection(stamp["modules"]))
             check(args["repository_id"] == repository_id)
+            if op == "conflict":
+                from merge_conflict_claim import KIND, MAX_START_CLAIMS, reduce_claim
+                check(not active_issue)
+                key = args["operation_key"]
+                if args["state"] == "conflict_claimed":
+                    check(not current and args["fence"] == i + 1)
+                    if key in operations:
+                        retired = conflict_retirements.get(key)
+                        check(retired and retired["outcome"] == "not_started" and key not in conflict_consumed
+                              and conflict_starts[key] < MAX_START_CLAIMS
+                              and args["retry_of_sha256"] == mc.digest(retired)
+                              and all(args["binding"][field] == retired["binding"][field]
+                                      for field in ("operation_key", "repository_id", "policy_sha256",
+                                                    "residual_sha256", "model_sha256"))
+                              and ledger.timestamp(args["now"]) >= ledger.timestamp(retired["updated_at"]))
+                    else:
+                        check(args["retry_of_sha256"] is None)
+                    conflict_starts[key] = conflict_starts.get(key, 0) + 1
+                    operations.add(key)
+                else:
+                    check(current and current.get("kind") == KIND)
+                result = reduce_claim(current, **args)
+                if result["state"] == "conflict_consumed":
+                    conflict_consumed.add(key)
+                if result["state"] == "conflict_retired":
+                    conflict_retirements[key] = result
+                current = None if result["state"] == "conflict_retired" else result
+                continue
             if op == "candidate":
                 from maintenance_candidate import validate_portable
                 check(not current and set(args) == {"repository_id", "link", "candidate"}
@@ -227,6 +256,7 @@ def replay(repository_id, events, pending=None):
                 result = args["candidate"]
                 continue
             if op == "delivery":
+                check(current is None or current.get("kind") != "semantic_conflict")
                 fields = dict(args)
                 association = fields.pop("link", None)
                 if args["state"] == "claimed":
@@ -284,7 +314,7 @@ class Hosted(ledger.HostedLedger):
                 operation == "retire_issue" or operation == "delivery" and args["state"] == "retired"):
             event["cycle"] = {**self.cycle, **self.received}
         _, result = replay(self.store.repository_id, checkpoint.events, event)
-        if operation == "candidate":
+        if operation in ("candidate", "conflict"):
             self.store.append(checkpoint, event)
             return result
         if operation != "delivery" and result["record"]:
@@ -311,6 +341,10 @@ class Hosted(ledger.HostedLedger):
 
     def delivery(self, arguments):
         return self._apply("delivery", arguments)
+
+    def conflict(self, arguments):
+        """Residual-specific accounting shares issue/delivery exclusion and sealing."""
+        return self._apply("conflict", arguments)
 
     def save_candidate(self, record, candidate):
         check(self.item == record["work_item"])

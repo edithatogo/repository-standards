@@ -63,11 +63,10 @@ def _subscription(document, branch):
             revision = document['jobs']['reconcile']['with']['standards_revision']
         except (KeyError, TypeError):
             raise ControllerError('unsupported_owner_observer') from None
-        for uv in (False, True):
-            expected = render(revision, branch, names, uv_runtime=uv, owner_only_pr_target=True)
-            if document == evidence.workflow_document(expected.encode()):
-                break
-        else:
+        expected = [render(revision, branch, names, uv_runtime=uv, owner_only_pr_target=True,
+                           complete_wakeups=complete)
+                    for uv in (False, True) for complete in (False, True)]
+        if not any(document == evidence.workflow_document(text.encode()) for text in expected):
             raise ControllerError('unsupported_owner_observer')
     return names
 
@@ -124,6 +123,11 @@ def inspect(api, repository, repository_id, head, names=None):
         caller, result['caller_blob'] = read(callers[0])
         names = _subscription(caller, branch)
         result['direct_pr_target'] = 'owner_only' if 'pull_request_target' in caller['on'] else 'absent'
+        result['all_target_branch_pushes'] = caller['on'].get('push') == {'branches': ['**']}
+        result['pr_target_and_eligibility_edits'] = (
+            result['direct_pr_target'] == 'owner_only'
+            and {'edited', 'ready_for_review', 'converted_to_draft', 'labeled', 'unlabeled'}
+            <= set(caller['on']['pull_request_target']['types']))
     rows = []
     for name in names:
         matches = [w for w in workflows.values() if w['name'] == name]

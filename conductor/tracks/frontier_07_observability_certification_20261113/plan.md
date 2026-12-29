@@ -1,5 +1,20 @@
 # Execution plan — Continuous assurance scorecard and frontier certification
 
+## 29 December — CF-F conflict service qualification
+
+Use the existing [F03/F06 capability record](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md)
+for MoSCoW requirements, workflow design, measured public scope and current status.
+
+- [x] Receive the offline metrics utility and independently verified eight-run
+  public sample through #775; retain six full-workflow successes, missing pending
+  age and the observed 15h 34m 39s maximum sample gap.
+- [~] Qualify durable FIFO opportunities under sustained arrivals, head churn,
+  restarts and schema-2 continuation; source candidate tests do not prove live service.
+- [~] Extend declared owner PR and target-branch wakeups while preserving fixed
+  trusted source, read-only permissions and scheduled catch-up.
+- [ ] Verify actual persisted scheduling and per-consumer/per-target event
+  receiving. Keep private-scope, model, publication and frontier readiness open.
+
 ## 16 December — OpenSSF alert #9 follow-up
 
 The owner requested remediation of the remaining Best Practices alert. The

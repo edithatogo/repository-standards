@@ -11,8 +11,12 @@ or a parallel implementation track.
   from state/preparation outcomes and retain exact next-action identities.
 - [x] CF-B: expose canonical semantic residual handoffs without implying model
   execution; F06 owns the shared eligibility and assurance boundary.
-- [~] CF-C: independent exact-candidate review, full validation, hosted checks
-  and protected reception.
+- [x] CF-C: initial detector/handoff received through #759 with native checks;
+  later source increments retain their own exact-candidate receiving evidence.
+- [~] CF-D source: existing private-journal residual claims and retained-input
+  native proposal adapter implemented; current candidate receiving is separate.
+- [~] CF-F source: bounded durable FIFO preparation, schema-3 reader compatibility
+  and declared owner/target wakeups implemented; verify actual receiving/service.
 - [ ] CF-D/CF-E: qualify the existing executor's conflict consumer, durable
   claim, repository verification and commissioned publication.
 - [ ] CF-F: verify installed event and catch-up coverage, private-scope gaps

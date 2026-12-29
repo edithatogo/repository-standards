@@ -2,11 +2,33 @@
 
 Owner: the existing F03/F06 integrator under
 [#192](https://github.com/edithatogo/repository-standards/issues/192).
-Implementation base: `2507ec6f847e2bcc9f5dc44159b15a47c08c90c5`.
+Original implementation base: `2507ec6f847e2bcc9f5dc44159b15a47c08c90c5`.
 This is one increment of the existing tracks, with one implementation writer
 and independent read-only review. F03 owns observation, durable state and
 publication; F06 owns residual eligibility and qualified agent execution;
 F04 retains independent candidate and consumer verification.
+
+## Current capability and receiving state
+
+The initial detector and handoff are received through #759, and the latest
+evidence/metrics increment through [#775](https://github.com/edithatogo/repository-standards/pull/775)
+at `3ddfb8371e3e6dfe02734a1394b43773142a3764`. The service-completion
+candidate below extends that received source. Its independent source review,
+normal hosted checks and protected receiving remain distinct from live model
+and writer commissioning. Historical checkpoints below retain their original
+source identities and results.
+
+| Capability | Current boundary |
+| --- | --- |
+| CF-A/B/C detection and semantic handoff | Received; confirmed clear pairs skip preparation, and only eligible semantic residuals enter the handoff. |
+| CF-D retained inputs and proposal tree | Candidate source now retains native objects through a bounded injected proposal, constructs a real local tree and rechecks inputs. Native fixtures are not model executions. |
+| CF-D durable residual attempt | Candidate source now uses the existing private maintenance journal, with cross-lane exclusion, one consumed attempt and bounded positively-not-started recovery. Live store authentication and admitted-runtime composition remain open. |
+| CF-E publication | Held on the observed provider transaction failure, consumer checks and writer commissioning; #24 remains open. |
+| CF-F backlog service | Candidate adds explicit schema-3 FIFO preparation tickets to the existing public queue. Receiving and actual persisted-service observation remain required. |
+| CF-F wakeups | Candidate central caller uses received immutable source and owner-only direct events plus all-branch pushes. Existing consumer branches and private scope still need separate receiving evidence. |
+
+The mutable status above is authoritative for the current package. Completing
+source work does not set track-wide readiness or commission unattended writes.
 
 ## Requirement
 
@@ -39,6 +61,10 @@ prove that every repository or conflict was observed or serviced.
 | CF10 | Should | Measure pending age, duplicate suppression, deterministic success, semantic handoffs, agent acceptance and verification failures against an observed denominator. Qualify a fair continuation cursor before claiming bounded eventual service under a sustained backlog. |
 | CF11 | Could | Tighten catch-up cadence after measured workload, runtime and API-budget evidence supports it. Reuse the existing schedule and queue rather than creating another service. |
 | CF12 | Won't in this increment | Activate an unqualified model or writer, widen private access, treat every deterministic error as an agent task, bypass consumer checks, or claim estate deployment from source tests. These remain independently owned receiving conditions. |
+| CF13 | Must | Preserve waiting order across head/base/policy churn and continuing arrivals; charge a turn only when actual preparation starts. Persist scheduling with the existing queue transaction, preserve CI continuation and refuse unknown reader capabilities. |
+| CF14 | Must | Persist semantic-residual claims in the existing private journal, exclude concurrent issue/delivery work and never replenish a consumed attempt. Permit at most one retry after a positively recorded not-started retirement with unchanged work/model identity and fresh replay binding. |
+| CF15 | Must | Keep exact source objects alive through proposal creation; inspect every conflict before any proposal call, preserve unaffected tree entries and refs, reobserve queue/head/base/policy and verify cleanup. Syntax/tree acceptance remains separate from behavioral verification. |
+| CF16 | Should | Distinguish configured event subscriptions from observed execution on each existing target branch. Owner-only direct wakeups must retain read-only permissions, fixed trusted source, no forwarded secrets/cache and the scheduled catch-up route. |
 
 ## Intended workflow
 
@@ -109,8 +135,8 @@ its own bounded recovery and must not consume another semantic attempt.
 | --- | --- | --- |
 | CF-A: detection and reporting | F03 | Source implemented; focused regressions pass in this work package. Require observation on queue failure, clear no-op, held-conflict visibility, unknown deferral and complete-scope gating. |
 | CF-B: canonical residual handoff | F06 | Source implemented; focused regressions pass. Require canonical semantic-only routing, stable duplicate identity, changed-input invalidation and explicit non-execution status. |
-| CF-C: source reception | F03/F06 | Independent source review passed. Full validation and normal hosted receiving evidence remain separately recorded below; this does not admit an executor or writer. |
-| CF-D: executable conflict consumer | F03/F06 | Pending reuse of the existing maintenance executor with a qualified conflict adapter, durable claim, retained input binding and task-specific model admission. Do not connect observation directly to a privileged issue worker. |
+| CF-C: source reception | F03/F06 | Initial #759 reception complete. Each later source candidate retains independent review and native receiving; this does not admit an executor or writer. |
+| CF-D: executable conflict consumer | F03/F06 | Retained-input and claim source gaps addressed by the current candidate; live authenticated state, admitted coding runtime and claim-before-runtime composition remain unqualified. Do not connect observation directly to a privileged issue worker. |
 | CF-E: verified publication | F03/F04 | Pending repository-owned checks, fresh input comparison, commissioned writer and receiving evidence. Preserve [#24](https://github.com/edithatogo/repository-standards/issues/24)'s provider-transaction qualification and [#192](https://github.com/edithatogo/repository-standards/issues/192)'s readiness gates. |
 | CF-F: estate service qualification | F03/F07 | Pending reviewed consumer installation, authenticated private scope where authorized, observed event/catch-up coverage and sustained backlog evidence. Keep present cadence and budgets until measurements justify changes. |
 
@@ -782,3 +808,137 @@ coverage, sustained fair backlog handling and independently authorized
 private-scope qualification remain open. No rollout/qualification
 boolean, schedule, permission, live writer or model changed. Do not
 close CF-E or CF-F merely on source reception.
+
+## Service-completion source increment
+
+This candidate addresses three concrete implementation gaps under the existing
+F03/F06/F07 owners: durable residual attempts, the lifetime of reacquired source
+during proposal generation, and fair bounded preparation. It also extends the
+existing central caller's declared event coverage. It creates no model runtime,
+parallel service or second coordination store.
+
+### Residual claims and native proposal assembly
+
+`merge_conflict_claim.py` uses `maintenance_state.Hosted` and its existing
+sealed `PrivateRef` journal. Claims bind the numeric repository, exact operation,
+queue commit, policy, replay, snapshot, residual and coding-model identities.
+Issue, delivery and conflict reservations share repository-wide exclusion.
+Version and fence checks retain one winning transition through races, restarts
+and uncertain acknowledgements. A consumed slot remains consumed permanently.
+
+A positively recorded `not_started` result can be retired and retried once,
+with the exact retirement digest, fresh replay binding and unchanged work/model
+identity. Unknown, unsealed or consumed operations do not gain a retry. Two
+total start claims are the hard limit. This corrects the first review's
+pre-start liveness finding without replenishing a consumed attempt.
+
+`merge_conflict_proposal.py` retains a private bare Git store throughout native
+replay, proposal creation and candidate assembly. It checks every conflicted
+path before calling an injected proposal function, handles remaining supported
+deterministic paths without that function, passes copied bounded source bytes,
+validates replacements and builds actual Git blobs and a complete tree. It
+checks unaffected entries, original refs, queue/PR/policy readback and cleanup.
+Nonconflicting protected changes remain explicitly review-required.
+
+The supplied function is trusted infrastructure, not consumer code. The source
+adapter bounds bytes and calls, but does not claim that an arbitrary Python
+callable is contained or interruptible. Independent admission, an isolated
+process with enforced deadlines/resources/egress, claim-before-runtime
+composition, durable output retention and consumer behavioral checks remain
+live-executor requirements. Returned digests and deleted temporary objects
+cannot serve as a retained publishable patch. The authored replacement functions
+in tests are fixtures, not observed coding-model output.
+
+```mermaid
+flowchart TD
+    handoff["Exact residual handoff"] --> replay["Reacquire and replay inputs"]
+    replay --> eligible{"Semantic residual only"}
+    eligible -->|"No"| held["Retain explicit hold"]
+    eligible -->|"Yes"| claim["Existing private journal claim"]
+    claim --> runtime{"Admitted isolated runtime available"}
+    runtime -->|"No"| pending["Record not started or hold"]
+    runtime -->|"Yes"| consume["Persist consumed attempt"]
+    consume --> propose["Bounded proposal with retained inputs"]
+    propose --> verify["Native tree and fresh input checks"]
+    verify --> consumer["Independent consumer verification"]
+    consumer --> publication["Commissioned publication boundary"]
+```
+
+This diagram is the intended composition. The source components and native
+fixtures do not establish that its admitted-runtime or publication branches
+have executed.
+
+### Durable preparation fairness
+
+The central public-estate invocation explicitly enables `--fair-preparation`.
+Queue schema 3 adds a bounded `preparation_queue`; schema 1/2 remain readable,
+attempt records are preserved, and existing schema-2 CI continuation survives
+unchanged. Normal invocations without the option do not migrate or silently
+reset an unknown queue. Migration and scheduling writes use the existing
+child-commit and compare-and-swap publication boundary.
+
+Two-level FIFO service tickets identify repositories and PR numbers separately
+from changing head/base/policy operation identities. A waiting subject retains
+its place through head churn; new subjects join behind existing waiters. Only
+an actual preparation moves the repository and PR to the tails. Budgets remain
+four preparations per estate sweep, one per repository and the existing
+per-operation attempt limit. Exhausted ticket capacity is checked before any
+attempt is charged or queue is saved, correcting the first fairness finding.
+
+For a bounded active inventory with complete observations and successful queue
+publication, later arrivals cannot continually overtake an existing waiter.
+This is an opportunity-to-service guarantee under available capacity, not a
+wall-clock SLA. API failures, incomplete visibility, queue-size limits and
+provider scheduling gaps remain observable limitations.
+
+Schema-3 continuation receipts name reader schema 3 and bind the actual received
+reader revision and source digest. They reject the old schema-2 reader as a
+rollback floor. Existing old readers fail closed; rolling back executable code
+must retain a schema-3-capable reader. Never erase continuation or attempt
+history to make an older binary load the queue.
+
+### Event coverage and actual scheduling refusal
+
+The central caller now renders the optional `--complete-wakeups` contract with
+`--owner-only-pr-target`. Its reusable workflow and checked-out implementation
+both pin already received revision `3ddfb8371e3e6dfe02734a1394b43773142a3764`.
+This keeps trusted source fixed for nondefault branch pushes. The central
+estate job separately uses its own received source for durable fairness.
+
+The option adds all-branch pushes and PR target/eligibility changes to the
+existing opened/reopened/synchronize events. Owner actor, triggering actor,
+author and same-repository-head conditions remain mandatory. Permissions stay
+read-only; no secrets, cache or PR code are forwarded. Named CI, daily catch-up
+and manual events remain. Default renderer output and old consumer contracts
+remain supported; consumers opt into the new contract through normal receiving.
+
+The audit separately reports configured all-target pushes and eligibility-edit
+events. A declaration in the default tree does not show that older target
+branches contain the caller or that each event has run. Those receiving/event
+receipts, bot/fork routes and independently authorized private scope remain
+CF-F acceptance work. GitHub's event and trusted-source semantics are documented
+in [workflow events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+and [PR-target guidance](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target).
+
+The original failed completion archive from scheduled run `52474784169` was
+independently checked: artifact `18125491034`, 352 bytes, SHA-256
+`2e461c6870ce803104b59f88339fb8ff65d9e23af0bf49ce6f977493e01fe159`, valid
+ZIP CRC. Its exact reason is `stale_main`, with incomplete observation and all
+authority fields false. Main changed before completion could verify the run's
+revision. The successful public-conflict observation remains separate. No
+failure assertion was removed or relabelled as a successful completion.
+
+### Publication blocker disposition
+
+Independent review confirmed that #24's mixed stale-base/head transaction report
+does not establish atomic stale-base refusal. The local parser correctly holds
+it. GitHub's update-branch API supplies only an expected-head condition, so it
+cannot replace the absent base predicate. No unchanged transaction rerun or
+consumer mutation was performed.
+
+A separately qualified owned-branch repair PR could reuse existing maintenance
+delivery and strict protected receiving without mutating the original head.
+That is a distinct contract requiring both source revisions, supersession rules,
+scoped writer commissioning and consumer canaries; it does not close #24. This
+candidate records the option and preserves the current provider hold. It does
+not silently change the publication architecture or ask for another maintainer.
