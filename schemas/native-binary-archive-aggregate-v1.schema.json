@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edithatogo/repository-standards/schemas/native-binary-archive-aggregate-v1.schema.json",
+  "title": "F05 exact-target native archive aggregate offline profile v1",
+  "description": "Reuses held native intake metadata; the verifier additionally requires every expected target and byte-bound per-target native F05 contract. No publication or support authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "intake"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "profile": {
+      "const": "native_binary_archive_aggregate/v1"
+    },
+    "intake": {
+      "$ref": "https://github.com/edithatogo/repository-standards/schemas/native-archive-intake-v1.schema.json"
+    }
+  }
+}
