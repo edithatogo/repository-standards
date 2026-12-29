@@ -78,7 +78,7 @@ test('the metadata HTTP client no longer installs the unused rimraf glob path', 
   const packagePath = join(dirname(metadataRequire.resolve('gaxios')), '../../../package.json');
   const manifest = JSON.parse(await readFile(packagePath, 'utf8'));
   assert.equal(manifest.name, 'gaxios');
-  assert.equal(manifest.version, '7.3.1');
+  assert.equal(manifest.version, '8.4.0');
   assert.equal(Object.hasOwn(manifest.dependencies, 'rimraf'), false);
   // The remaining mover explicitly disables globbing. Its actual callback and
   // cross-device behavior are qualified in test_renovate_dependency_security.mjs.

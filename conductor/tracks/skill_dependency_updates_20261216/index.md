@@ -1,6 +1,14 @@
 # Versioned agent skill updates
 
-Status: **completed** (`2026-12-16`) — central skill-update implementation, shared Renovate preset,
+Status: **in progress** (`2026-12-30`) — the
+[Renovate validation maintenance](renovate-maintenance-20261230.md) is implemented
+and locally qualified. Independent review, exact-candidate hosted checks and
+protected receiving remain open. The previous feature completion below retains
+its historical scope and does not close this maintenance follow-up.
+
+## Historical completion
+
+Status at the `2026-12-16` checkpoint: **completed** — central skill-update implementation, shared Renovate preset,
 PelicanBench pilot (`#255`), APM 0.42 follow-through, and locked-tooling Dependabot remediation
 are all verified received on `main` (`#504` `4ffa433`, `#508` `b754ce5`, `#516` `ece689c`; 22/22
 plan tasks complete, 0 open gates), with 0 open Dependabot alerts and all 50 tracked alerts
