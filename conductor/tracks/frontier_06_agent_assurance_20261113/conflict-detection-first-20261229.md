@@ -534,3 +534,66 @@ new hosted claim, credential, deployment, or writer action was performed.
 This adjudication is complete for the evidence observed, not completion of
 CF-D3B live commissioning. No source implementation, runtime admission,
 workflow, permissions, protection or readiness flag is changed.
+
+### CF-D3B coding development comparator
+
+[PR #771](https://github.com/edithatogo/repository-standards/pull/771)
+received the commissioning adjudication at
+`3b87f8afc90304195eeb9726820875092b0afe01`; it remains HOLD.
+The next source increment adds an actual generated-replacement scoring
+interface to the existing six authored native JSON residual fixtures.
+The earlier binary eligibility benchmark evaluates prewritten proposals;
+its results cannot stand in for generated replacements.
+
+The [development evaluator](../../../scripts/conflict_coding_development.py)
+replays native and structural controls, exports six exact request strings
+without prewritten candidate or expected-output fields, and scores supplied
+saved JSON response strings against the existing authored content oracle.
+The known rules and cases are published development material, not an
+independently adjudicated holdout. Two deterministic successes and two
+hard holds are controls, not model requests. Preserve one observation
+per underlying conflict, not the prior twelve screening alternatives.
+Retain all seven outcomes (correct, incorrect, invalid, abstained,
+refused, unavailable and missing). The native proposal validator checks
+byte binding and syntax; the separate content oracle checks fixture
+correctness, preserving numeric-token and boolean distinctions.
+No executable output, model client, network, claim, credential or writer
+is introduced. No score can grant task qualification or runtime authority.
+
+```sh
+python scripts/conflict_coding_development.py export > development-requests.json
+python scripts/conflict_coding_development.py evaluate --bundle-sha256 BUNDLE_SHA256 < saved-records.json
+```
+
+Use the exported bundle digest, with one record per case containing its
+exact request digest, status (response/refused/unavailable) and saved
+raw response string (or null for nonresponse). For a response, the raw
+string must encode a JSON object whose only key is replacement, a string
+or null. The result retains the full planned denominator, fixed outcome
+counts and response hashes, not replacement text. Missing rows are
+not silently discarded. The CLI reads only bounded stdin and prints
+metadata. It does not collect responses. The task owner must retain
+original model/runtime receipts separately.
+
+Local test-first RED was the missing module. GREEN: nine focused tests
+passed on Python 3.13.5/Git 2.47.3; new source and tests compile.
+Local checkout contained exact verified Git blobs for
+`merge_conflict_repair.py` and `decision_conflict_cohort.py`,
+with the exact reference-digest helper excerpt and unused transitive
+import fixtures. This is not the full native checkout. The real native
+Git fixture controls ran locally. Exported fixture SHA-256
+`545d56a2e0530c211ce5296619dd16f2831046400b715e7317ede6341874fd40`,
+development bundle SHA-256
+`08e0fbf81bdaaf4249e8a3b82c5676c03c7c4e677b1a090c67599cf7ee7f25c7`.
+New source/test Git blob IDs
+`ba910cc175cf4aac07d3f28f03ddaa8111cd8687` and
+`7fdccf21085c1403072a155ee6d72b7968f9eebd`. Full native receiving,
+actual collected output and independent task-level evaluation remain
+separate. The six correct supplied answers in the unit test are
+fixture oracle strings, not observed model outputs.
+
+Remaining CF-D3B acceptance is unchanged: independently adjudicated
+conflict coding holdout and frozen comparator; actual rights-cleared
+native runtime evidence; authenticated durable claim; eligible real
+retained-input replay. No automatic executor or live publication
+activation, registry promotion, or track readiness change.
