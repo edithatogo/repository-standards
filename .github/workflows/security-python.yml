@@ -56,7 +56,7 @@ jobs:
           persist-credentials: false
       - name: Enforce the received Python policy
         id: static
-        uses: edithatogo/repository-standards/.github/actions/security-static@7ae751e0cd3aee6c4cffb98e089e8485be518129
+        uses: edithatogo/repository-standards/.github/actions/security-static@e95df800eaa89dfe6962b955f3e6448e056d9493
         with:
           profile: python-security
           public-paths: 'false'

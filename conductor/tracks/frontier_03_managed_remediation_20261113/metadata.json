@@ -42,16 +42,28 @@
     "pr_673_merge_sha": "f94e23c96bc1a5804a15a0c13d718cc304c72c40",
     "pr_673_policy_gate_push_run_id": 51927117658,
     "pelican_bench_main_head": "71457d35183ea76e4fc788d646072658e6d9155e",
-    "pelican_bench_merged_prs": [265, 266, 272, 274, 275],
+    "pelican_bench_merged_prs": [
+      265,
+      266,
+      272,
+      274,
+      275
+    ],
     "open_holds": [
       "issue_24_atomic_stale_refusal",
       "issue_192_production_writer_and_model_holds"
     ]
   },
   "conflict_source_receipt": {
-    "pull_request": 792,
-    "commit": "53edc302560029ea40f9f39bf535f52abd7660fb",
-    "tree": "f44cb3c89c93d97bead888d72dec6a6d1cca5bb0",
+    "pull_request": 793,
+    "commit": "9668b9383fb2b6af8d76bbddc5c285ff2e686305",
+    "tree": "739baba89966818c3ef6f789db11e2f8bade2a05",
     "scope": "received_source_components; live model, publication and estate qualification remain separate"
+  },
+  "conflict_policy_receipt": {
+    "pull_request": 795,
+    "commit": "e95df800eaa89dfe6962b955f3e6448e056d9493",
+    "tree": "9c709be3d41d0cec7ab06fd6415170be42bbec53",
+    "scope": "received exact-source telemetry policy prerequisite; no model, writer or estate admission"
   }
 }
