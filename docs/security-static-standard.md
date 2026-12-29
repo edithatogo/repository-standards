@@ -30,6 +30,14 @@ rule bytes. Unsupported or skipped analysis is an error, even in advisory
 mode. Promotion to a blocking source policy requires coverage and disposition
 review by the existing OpenGrep owner.
 
+The direct OpenGrep CLI also supports optional
+[exact finding-review evidence](opengrep-reviewed-findings.md). Its version-two
+declaration binds complete native findings and source/index bytes to the
+executable, effective rules and producer configuration. Matching the fixed
+WARNING/ERROR scope produces a count-only receipt; it preserves every finding,
+the common report's `reviewed_count`, and both existing gates. It does not infer
+independent approval from a review URL or promote the advisory profile.
+
 The inventory covers regular **tracked worktree bytes**. It is not a scan of
 staged Git blobs, untracked files, arbitrary languages or reachable history.
 Stage new source before local qualification. Missing files, symlinks, unresolved
