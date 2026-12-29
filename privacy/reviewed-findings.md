@@ -461,3 +461,22 @@ producer/runtime pin and actual receiving scan remain separate gates.
 ## Ginsim
 
 Nine exact gitleaks identities are documented in `ginsim-reviewed-findings.md`.
+
+## models_lang actual QS-04 receiving squash — 29 December 2026
+
+After producer #770 receiving, models_lang #80 was received as the sole-parent
+squash `6ac688654892db42626e9d4326c457c02ff1794a`. Its unchanged evidence
+produced 12 detections, zero reviewed and 12 blocking in the receiving scan.
+The original source and explicit merge-copy reviews correctly did not cover
+this distinct commit identity.
+
+The [received-source review](models-lang-qs04-receiving-review-20261229.md)
+verifies three complete blobs and four supplied checksum derivations. Only
+eight exact receiving identities are appended. All 437 earlier object bytes
+and their order remain unchanged. The 445-entry registry uses 308,293 bytes,
+leaving 3,003 under the unchanged 304 KiB limit. All 13 merge-copy records,
+their limit and detector/matching controls remain unchanged. The independent
+three-test source/native replay passed without skips: withholding these eight
+reviews gives 12/0/12 detected/reviewed/blocking; the candidate gives 12/12/0.
+Complete candidate review, producer receiving, an explicit consumer pin and a
+fresh receiving scan remain required. Preserve the failed job and model result.
