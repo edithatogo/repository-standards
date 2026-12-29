@@ -3,7 +3,7 @@
   "type": "feature",
   "status": "completed",
   "created_at": "2026-12-26",
-  "updated_at": "2026-12-27",
+  "updated_at": "2026-12-29",
   "description": "Reconcile dataset discovery and qualify pinned public tables with Unity Catalog",
   "related_tracks": [
     "continuous_publication_20261226",
@@ -58,5 +58,18 @@
   },
   "registry_hosted_verification": "https://github.com/edithatogo/repository-standards/actions/runs/52065499513",
   "registry_catalogue_refresh": "https://github.com/edithatogo/repository-standards/actions/runs/52065502242",
-  "registry_reader_receipt": "https://github.com/edithatogo/global-medicines-atlas/pull/1531"
+  "registry_reader_receipt": "https://github.com/edithatogo/global-medicines-atlas/pull/1531",
+  "post_merge_verification": {
+    "observed_at": "2026-12-27T08:13:59.064163+00:00",
+    "record": "qualification.md#post-merge-verification",
+    "standards_pull_request": "https://github.com/edithatogo/repository-standards/pull/700",
+    "publisher_check": "https://github.com/edithatogo/repository-standards/actions/runs/52080037399",
+    "catalogue_refresh": "https://github.com/edithatogo/repository-standards/actions/runs/52080003112",
+    "hosted_archive_sha256": "e560e32bf190efd46742a28696b4f40dff70640367e07c4b5d7e757a4c78d50f",
+    "public_ids_matched": 108,
+    "live_table_hashes_matched": 30,
+    "pinned_table_hashes_matched": 31,
+    "atlas_sensitive_scan": "https://github.com/edithatogo/global-medicines-atlas/actions/runs/52079738480",
+    "atlas_sensitive_scan_status_at_observation": "unresolved"
+  }
 }
