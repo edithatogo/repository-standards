@@ -1,5 +1,11 @@
 # Execution plan — Archetype-based verification and scientific reproducibility
 
+## 28 December 2026 — receiving checks
+
+The [public push results](../frontier_02_enforcement_20261113/merge-reconciliation-20261228.md#receiving-checks)
+separate successful checks from failed, queued, cancelled and missing runs.
+Collect fresh evidence on each affected head before closing its receiving gate.
+
 ## 20 December — typesetting receiving reconciliation
 
 Central #555 received as `b1fbd86cbc62b0181ce3f5edd4b79a47009d1660`;
