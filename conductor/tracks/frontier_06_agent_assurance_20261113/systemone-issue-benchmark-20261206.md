@@ -49,3 +49,6 @@ model has run. Next: independent grouped holdout, authorized provider
 capability and response/usage validation, signed collection and paired
 risk/coverage with class-specific tolerances; no inference or activation
 until existing admission and egress/spend gates clear.
+
+
+The subsequent [D03 prompt-panel programme](d03-prompt-panels-20261229.md) retains this historical design and the received ten-response replay; it treats the original diagnostic as exposed development material and adds separately identified research panels, not new admitted inference.
