@@ -7,7 +7,8 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from scripts.f05_wheel_inventory import check_package_parity, finalize, prepare
+from scripts.f05_wheel_inventory import SCAN_DIR, check_package_parity, finalize, prepare
+from scripts.sec21_artifact_transport import PAYLOAD_FILE
 
 NAME = "example-1.2.3-py3-none-any.whl"
 PREFIX = "example-1.2.3.dist-info/"
@@ -46,7 +47,7 @@ class WheelInventoryTests(unittest.TestCase):
         self.write_wheel()
 
     def write_wheel(self):
-        wheel = self.verified / NAME
+        wheel = self.verified / PAYLOAD_FILE
         with zipfile.ZipFile(wheel, "w") as archive:
             for name, raw in self.members.items():
                 archive.writestr(name, raw)
@@ -70,7 +71,7 @@ class WheelInventoryTests(unittest.TestCase):
         prepare(self.verified, self.scan)
         self.assertEqual(
             {p.relative_to(self.scan).as_posix() for p in self.scan.rglob("*") if p.is_file()},
-            {PREFIX + name for name in ("METADATA", "WHEEL", "RECORD")},
+            {f"{SCAN_DIR}/{name}" for name in ("METADATA", "WHEEL", "RECORD")},
         )
 
     def test_missing_metadata_rejected(self):
@@ -86,7 +87,7 @@ class WheelInventoryTests(unittest.TestCase):
             prepare(self.verified, self.scan)
 
     def test_changed_payload_rejected(self):
-        (self.verified / NAME).write_bytes(b"changed")
+        (self.verified / PAYLOAD_FILE).write_bytes(b"changed")
         with self.assertRaises(ValueError):
             prepare(self.verified, self.scan)
 
@@ -108,7 +109,7 @@ class WheelInventoryTests(unittest.TestCase):
     def test_changed_metadata_rejected_after_scan(self):
         prepare(self.verified, self.scan)
         self.write_reports()
-        (self.scan / (PREFIX + "METADATA")).write_bytes(b"changed")
+        (self.scan / SCAN_DIR / "METADATA").write_bytes(b"changed")
         with self.assertRaises(ValueError):
             finalize(self.verified, self.scan, self.evidence, "a" * 40, "b" * 40, True)
 

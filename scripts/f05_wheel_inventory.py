@@ -18,12 +18,14 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from .grype_scan import inventory_summary
-from .sec21_artifact_transport import F05_MAX_BYTES, read_bounded, wheel_filename
+from .sec21_artifact_transport import F05_MAX_BYTES, PAYLOAD_FILE, read_bounded, wheel_filename
 
 MEMBER_LIMIT = 4 * 1024 * 1024
 REPORT_LIMIT = 16 * 1024 * 1024
 SYFT_ARCHIVE_SHA256 = "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8"
 REPORT_NAMES = ("canonical.syft.json", "sbom.spdx.json", "sbom.cyclonedx.json")
+METADATA_NAMES = ("METADATA", "WHEEL", "RECORD")
+SCAN_DIR = "package.dist-info"
 
 
 def digest(raw):
@@ -37,7 +39,7 @@ def normalize_name(value):
 def verified_wheel(verified):
     receipt = json.loads(read_bounded(verified / "transport-receipt.json"))
     filename = wheel_filename(receipt["payload_filename"])
-    raw = read_bounded(verified / filename, F05_MAX_BYTES)
+    raw = read_bounded(verified / PAYLOAD_FILE, F05_MAX_BYTES)
     if (receipt.get("status") != "transport_verified"
             or type(receipt.get("run_attempt")) is not int
             or receipt.get("payload_sha256") != digest(raw)
@@ -48,16 +50,16 @@ def verified_wheel(verified):
             or receipt.get("slsa_level_claim") != "none"):
         raise ValueError("invalid_transport_receipt")
     prefix = "-".join(filename[:-4].split("-")[:2]) + ".dist-info/"
-    names = {prefix + name for name in ("METADATA", "WHEEL", "RECORD")}
     selected = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         entries = archive.infolist()
         if len(entries) > 8192 or len({entry.filename for entry in entries}) != len(entries):
             raise ValueError("invalid_wheel_inventory")
-        for entry in entries:
-            if entry.filename not in names:
-                # No other wheel bytes are extracted or executed.
-                continue
+        for name in METADATA_NAMES:
+            try:
+                entry = archive.getinfo(prefix + name)
+            except KeyError:
+                raise ValueError("missing_wheel_metadata") from None
             mode = stat.S_IFMT(entry.external_attr >> 16)
             if mode not in (0, stat.S_IFREG) or entry.flag_bits & 1 or not 0 < entry.file_size <= MEMBER_LIMIT:
                 raise ValueError("invalid_wheel_metadata_member")
@@ -65,10 +67,8 @@ def verified_wheel(verified):
                 value = stream.read(MEMBER_LIMIT + 1)
             if len(value) != entry.file_size:
                 raise ValueError("invalid_wheel_metadata_size")
-            selected[entry.filename] = value
-    if set(selected) != names:
-        raise ValueError("missing_wheel_metadata")
-    metadata = email.parser.BytesParser().parsebytes(selected[prefix + "METADATA"], headersonly=True)
+            selected[name] = value
+    metadata = email.parser.BytesParser().parsebytes(selected["METADATA"], headersonly=True)
     name, version = metadata.get_all("Name", []), metadata.get_all("Version", [])
     if (len(name) != 1 or len(version) != 1
             or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,239}", name[0])
@@ -76,17 +76,18 @@ def verified_wheel(verified):
             or normalize_name(name[0]) != normalize_name(filename.split("-")[0])
             or version[0] != filename.split("-")[1]):
         raise ValueError("wheel_metadata_identity_mismatch")
-    return receipt, selected, (normalize_name(name[0]), version[0])
+    return receipt, selected, (normalize_name(name[0]), version[0]), prefix
 
 
 def prepare(verified, scan_input):
-    _, selected, _ = verified_wheel(verified)
+    _, selected, _, _ = verified_wheel(verified)
     scan_input.mkdir(mode=0o700)
-    for name, raw in sorted(selected.items()):
-        path = scan_input / name
-        path.parent.mkdir(mode=0o700, exist_ok=True)
-        with path.open("xb") as stream:
-            stream.write(raw)
+    directory = scan_input / SCAN_DIR
+    directory.mkdir(mode=0o700)
+    # No archive member name or caller-provided filename selects a local path.
+    for name in METADATA_NAMES:
+        with (directory / name).open("xb") as stream:
+            stream.write(selected[name])
 
 
 def check_package_parity(documents, expected):
@@ -111,12 +112,13 @@ def check_package_parity(documents, expected):
 
 
 def finalize(verified, scan_input, evidence, source_sha, standards_sha, retain_inventory):
-    receipt, selected, expected = verified_wheel(verified)
+    receipt, selected, expected, prefix = verified_wheel(verified)
+    directory = scan_input / SCAN_DIR
     observed = {path.relative_to(scan_input).as_posix() for path in scan_input.rglob("*") if path.is_file()}
-    if observed != set(selected) or any(
-            (scan_input / name).is_symlink()
-            or read_bounded(scan_input / name, MEMBER_LIMIT) != raw
-            for name, raw in selected.items()):
+    if directory.is_symlink() or observed != {f"{SCAN_DIR}/{name}" for name in METADATA_NAMES} or any(
+            (directory / name).is_symlink()
+            or read_bounded(directory / name, MEMBER_LIMIT) != selected[name]
+            for name in METADATA_NAMES):
         raise ValueError("inventory_input_changed")
     raw_reports = [read_bounded(evidence / name, REPORT_LIMIT) for name in REPORT_NAMES]
     documents = [json.loads(raw) for raw in raw_reports]
@@ -132,7 +134,8 @@ def finalize(verified, scan_input, evidence, source_sha, standards_sha, retain_i
         "network_isolation": "linux-network-namespace",
         "syft_version": "1.58.0",
         "syft_archive_sha256": SYFT_ARCHIVE_SHA256,
-        "wheel_members": {name: digest(raw) for name, raw in sorted(selected.items())},
+        "wheel_members": {prefix + name: digest(selected[name]) for name in METADATA_NAMES},
+        "inventory_member_directory": SCAN_DIR,
         "inventory": {name: {"sha256": digest(raw), "identified_packages": 1}
                       for name, raw in zip(REPORT_NAMES, raw_reports, strict=True)},
         "raw_inventory_retained": retain_inventory,

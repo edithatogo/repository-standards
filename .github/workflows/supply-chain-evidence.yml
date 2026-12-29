@@ -67,7 +67,7 @@ jobs:
     outputs:
       verify-contract: ${{ steps.guard.outputs.verify_contract }}
       standards-sha: ${{ steps.guard.outputs.standards_sha }}
-      contract-artifact-size: ${{ steps.bind.outputs.artifact-size }}
+      contract-artifact-size: ${{ steps.verify.outputs.artifact-size }}
     steps:
       - name: Validate trigger boundary, inputs, and central workflow identity
         id: guard
@@ -204,11 +204,14 @@ jobs:
           python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r standards/tooling/estate-evidence-requirements.txt
 
       - name: Verify F05 release supply-chain contract (offline fail-closed)
+        id: verify
         if: steps.guard.outputs.verify_contract == 'true'
         shell: bash
         env:
           CONTRACT_PATH: ${{ inputs.contract-path }}
           CONTRACT_SHA256: ${{ inputs.contract-sha256 }}
+          ARTIFACT_PATH: ${{ inputs.artifact-path }}
+          PAYLOAD_DIGEST: ${{ inputs.artifact-sha256 }}
           EXPECTED_REPOSITORY: ${{ github.repository }}
           EXPECTED_SOURCE_SHA: ${{ github.sha }}
           TRUSTED_BUILDER_ID: ${{ inputs.trusted-builder-id }}
@@ -219,6 +222,7 @@ jobs:
           umask 077
           python -W error - <<'PY'
           import datetime as dt
+          import hashlib
           import json
           import os
           from pathlib import Path
@@ -321,6 +325,24 @@ jobs:
           if failed:
               raise SystemExit(f"F05 contract failed offline gate invariants: {','.join(failed)}")
 
+          # Bind only the already verified contract, using the same validated
+          # path and independent digest. This is not signature verification.
+          with contract_file.open("rb") as stream:
+              raw = stream.read(1048577)
+          if len(raw) > 1048576 or hashlib.sha256(raw).hexdigest() != expected_sha:
+              raise SystemExit("contract digest mismatch")
+          doc = json.loads(raw)
+          artifacts = doc["artifacts"]
+          if (doc["archetype"] != "python_wheel" or len(artifacts) != 1
+                  or artifacts[0]["kind"] != "python_wheel"
+                  or artifacts[0]["name"] != os.environ["ARTIFACT_PATH"]
+                  or artifacts[0]["sha256"] != os.environ["PAYLOAD_DIGEST"]
+                  or type(artifacts[0]["size_bytes"]) is not int
+                  or not 0 < artifacts[0]["size_bytes"] <= 67108864):
+              raise SystemExit("contract build subject mismatch")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+              stream.write(f"artifact-size={artifacts[0]['size_bytes']}\n")
+
           receipt = {
               "schema_version": 1,
               "workflow": ".github/workflows/supply-chain-evidence.yml",
@@ -328,6 +350,8 @@ jobs:
               "mode": "offline_contract_only",
               "status": verdict["status"],
               "contract_sha256": verdict["contract_sha256"],
+              "expected_build_sha256": artifacts[0]["sha256"],
+              "expected_build_size": artifacts[0]["size_bytes"],
               "repository": verdict["repository"],
               "release_tag": verdict["release_tag"],
               "archetype": verdict["archetype"],
@@ -359,40 +383,6 @@ jobs:
           retention-days: 90
 
 
-      - name: Bind the verified offline contract to the expected single build subject
-        id: bind
-        if: steps.guard.outputs.verify_contract == 'true'
-        shell: bash
-        env:
-          CONTRACT_PATH: ${{ inputs.contract-path }}
-          CONTRACT_SHA256: ${{ inputs.contract-sha256 }}
-          ARTIFACT_PATH: ${{ inputs.artifact-path }}
-          PAYLOAD_DIGEST: ${{ inputs.artifact-sha256 }}
-        run: |
-          set -euo pipefail
-          python -I -B - <<'PY'
-          import hashlib
-          import json
-          import os
-          from pathlib import Path
-
-          path = Path("caller") / os.environ["CONTRACT_PATH"]
-          with path.open("rb") as stream:
-              raw = stream.read(1048577)
-          if len(raw) > 1048576 or hashlib.sha256(raw).hexdigest() != os.environ["CONTRACT_SHA256"]:
-              raise SystemExit("contract digest mismatch")
-          doc = json.loads(raw)
-          artifacts = doc["artifacts"]
-          if (doc["archetype"] != "python_wheel" or len(artifacts) != 1
-                  or artifacts[0]["kind"] != "python_wheel"
-                  or artifacts[0]["name"] != os.environ["ARTIFACT_PATH"]
-                  or artifacts[0]["sha256"] != os.environ["PAYLOAD_DIGEST"]
-                  or type(artifacts[0]["size_bytes"]) is not int
-                  or not 0 < artifacts[0]["size_bytes"] <= 67108864):
-              raise SystemExit("contract build subject mismatch")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
-              stream.write(f"artifact-size={artifacts[0]['size_bytes']}\n")
-          PY
 
   evidence:
     name: Verify received build and generate canonical SBOM evidence

@@ -17,6 +17,7 @@ from pathlib import Path
 FILENAME = "sec21_canary-0.1.0-py3-none-any.whl"
 MAX_BYTES = 1024 * 1024
 F05_MAX_BYTES = 64 * 1024 * 1024
+PAYLOAD_FILE = "payload.whl"
 
 
 def wheel_filename(value):
@@ -139,7 +140,7 @@ def main():
         if args.expected_size is not None and args.expected_size != len(payload):
             raise ValueError("contract_artifact_size_mismatch")
         args.output.mkdir(mode=0o700)
-        with (args.output / receipt["payload_filename"]).open("xb") as stream:
+        with (args.output / (FILENAME if args.run_attempt is None else PAYLOAD_FILE)).open("xb") as stream:
             stream.write(payload)
         with (args.output / "transport-receipt.json").open("x", encoding="utf-8") as stream:
             stream.write(json.dumps(receipt, indent=2, sort_keys=True) + "\n")

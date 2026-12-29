@@ -1315,7 +1315,7 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
             "Verify F05 release supply-chain contract (offline fail-closed)",
         )["run"]
 
-        def run_step(contract_doc: dict, *, sha_override=None, event_name="push", use_symlink=False):
+        def run_step(contract_doc: dict, *, sha_override=None, event_name="push", use_symlink=False, payload_override=None):
             with tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 caller_dir = root / "caller" / "evidence"
@@ -1339,6 +1339,9 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
                     {
                         "CONTRACT_PATH": rel_path,
                         "CONTRACT_SHA256": digest,
+                        "ARTIFACT_PATH": contract_doc["artifacts"][0]["name"],
+                        "PAYLOAD_DIGEST": payload_override or contract_doc["artifacts"][0]["sha256"],
+                        "GITHUB_OUTPUT": str(runner_temp / "github-output"),
                         "EXPECTED_REPOSITORY": REPOSITORY,
                         "EXPECTED_SOURCE_SHA": COMMIT_SHA,
                         "TRUSTED_BUILDER_ID": TRUSTED_BUILDERS[0],
@@ -1371,6 +1374,13 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
         self.assertEqual(receipt["slsa_level_claim"], "none")
         self.assertTrue(receipt["all_actions_sha_pinned"])
         self.assertTrue(receipt["hosted_gates_open"])
+        self.assertEqual(receipt["expected_build_sha256"], _fresh_contract_doc()["artifacts"][0]["sha256"])
+        self.assertEqual(receipt["expected_build_size"], _fresh_contract_doc()["artifacts"][0]["size_bytes"])
+
+        # A valid held contract is not evidence for a different build subject.
+        mismatch, mismatch_receipt = run_step(_fresh_contract_doc(), payload_override="9" * 64)
+        self.assertNotEqual(mismatch.returncode, 0)
+        self.assertIsNone(mismatch_receipt)
 
         # Negative control 1: tampered contract digest fails closed.
         proc_bad_sha, receipt_bad_sha = run_step(_fresh_contract_doc(), sha_override="0" * 64)
