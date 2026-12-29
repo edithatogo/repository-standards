@@ -7,6 +7,7 @@ Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-18.
 - [Specification](spec.md)
 - [Execution plan](plan.md)
 - [Track metadata](metadata.json)
+- [Shared maintenance inventory and Actions settings audit](../frontier_02_enforcement_20261113/workflow-defaults-20261229.md) — F02 owns the outstanding administrator readback.
 - [Implementation status](implementation-status.md)
 - [Acceptance evidence and remaining credential gate](acceptance-20261114.md)
 - [Execution ledger](execution-ledger-20261114.md)
