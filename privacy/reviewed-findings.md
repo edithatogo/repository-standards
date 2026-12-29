@@ -1,5 +1,21 @@
 # Reviewed nonsecret findings
 
+## models_lang D03 producer source digest — 29 December 2026
+
+The [D03 source review](models-lang-d03-source-review-20261229.md) verifies the
+single actual original-commit finding in PR91 as SHA-256 of a pinned public
+Python source file. The unchanged original receipt and exact source bytes
+reproduce the value. One exact entry and one explicit whole-file two-parent
+merge binding use the existing admission mechanism. Staged findings, missing
+commits, changed bytes and an unobserved receiving squash remain blocked.
+
+All 447 prior findings and all 14 prior copy records retain their values and
+order. Only whitespace in the first two copy records is compacted. The resulting
+files are 311,175 and 16,275 bytes under their unchanged 311,296- and 16,384-byte
+limits. No scanner, detector, preimage limit or original model evidence changes.
+Producer and consumer receiving remain separate gates; this noncredential
+decision grants no scientific or operational model admission.
+
 ## models_lang sampled receipt and receiving squash — 29 December 2026
 
 The [sampled receipt review](models-lang-sampled-receiving-review-20261229.md)
