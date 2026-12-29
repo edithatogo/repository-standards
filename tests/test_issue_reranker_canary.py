@@ -232,6 +232,7 @@ class ContextAndProgressTests(unittest.TestCase):
 
 class SupervisionTests(unittest.TestCase):
     def setUp(self):
+        self.work = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.unit = 'qwen-reranker-123-1.service'
         self.invocation = 'a' * 32
         self.values = {'Id': self.unit, 'InvocationID': self.invocation, 'MainPID': '0',
@@ -256,14 +257,14 @@ class SupervisionTests(unittest.TestCase):
         with mock.patch.object(canary, 'owned', return_value=True), \
                 mock.patch.object(canary, '_counters', side_effect=FileNotFoundError), \
                 mock.patch.object(canary, 'empty_group', return_value=True):
-            proof = canary.terminal_memory(self.unit, Path('/tmp/work'), self.receipt, self.values, self.values)
+            proof = canary.terminal_memory(self.unit, self.work, self.receipt, self.values, self.values)
             self.assertTrue(proof['verified'])
             self.assertTrue(proof['kernel_cgroup_pruned'])
             self.assertEqual(proof['memory_peak_bytes'], 2000)
             changed = copy.deepcopy(self.receipt)
             changed['terminal_memory']['invocation_id'] = 'd' * 32
             with self.assertRaisesRegex(canary.CanaryError, '^terminal_memory_identity$'):
-                canary.terminal_memory(self.unit, Path('/tmp/work'), changed, self.values, self.values)
+                canary.terminal_memory(self.unit, self.work, changed, self.values, self.values)
 
     def test_terminal_snapshot_after_exit_or_oom_does_not_pass(self):
         with mock.patch.object(canary, 'owned', return_value=True), \
@@ -274,7 +275,7 @@ class SupervisionTests(unittest.TestCase):
                 changed = copy.deepcopy(self.receipt)
                 changed['terminal_memory'][key] = value
                 with self.subTest(key=key), self.assertRaises(canary.CanaryError):
-                    canary.terminal_memory(self.unit, Path('/tmp/work'), changed, self.values, self.values)
+                    canary.terminal_memory(self.unit, self.work, changed, self.values, self.values)
 
     def _monitor(self, work, *, cleanup=True, running=True, receipt=None, exit_status='0'):
         canary.write_json(work / 'evidence/worker.json', receipt or self.receipt)
@@ -312,7 +313,7 @@ class SupervisionTests(unittest.TestCase):
 
     def test_unowned_service_is_never_stopped(self):
         with mock.patch.object(canary, '_run', side_effect=AssertionError('must not stop foreign unit')):
-            result = canary.cleanup(self.unit, Path('/tmp/work'), {}, positively_owned=False, deadline=1000)
+            result = canary.cleanup(self.unit, self.work, {}, positively_owned=False, deadline=1000)
         self.assertFalse(result['confirmed'])
 
     def test_artifact_manifest_only_selects_owned_small_receipts(self):
@@ -345,7 +346,8 @@ class ControllerTests(unittest.TestCase):
         return receipt
 
     def test_watchdog_timeout_retains_completed_forward_without_final_scorer_receipt(self):
-        contract = {'source': '/tmp/authored-contract'}
+        contract_root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        contract = {'source': str(contract_root / 'authored-contract')}
         unit = 'qwen-reranker-123-1.service'
         live = {'Id': unit, 'InvocationID': 'b' * 32, 'MainPID': '42',
                 'ExecMainStartTimestampMonotonic': '100000000',
@@ -461,7 +463,8 @@ class WorkerTests(unittest.TestCase):
     def test_fake_worker_keeps_typed_response_separate_and_preserves_partial_failure(self):
         import issue_reranker_native as native
         condition, _, prepared = canary.load_inputs()
-        contract = {'source': '/tmp/authored-contract', 'commit': canary.CONTRACT_COMMIT,
+        contract_root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        contract = {'source': str(contract_root / 'authored-contract'), 'commit': canary.CONTRACT_COMMIT,
                     'tree': canary.CONTRACT_TREE, 'package_sha256': canary.CONTRACT_PACKAGE_SHA256}
         reservation = {'condition_sha256': canary.CONDITION_SHA256, 'request_sha256': prepared['request_sha256'],
                        'unit': 'qwen-reranker-123-1.service', 'source_sha': 'a' * 40,
