@@ -127,10 +127,35 @@ artifact remains failed while acquisition diagnostics are corrected.
 Acquisition uses the immutable raw-file route for the four Git-managed
 configuration/template files. LFS-backed tokenizer and model files retain the
 resolve route. This targets the observed HTTP 307/curl 63 size-limit rejection
-without relaxing any asset limit; successful hosted acquisition remains
-unobserved. The actual asset's exact size and digest remain mandatory.
+without relaxing any asset limit. Run `52452249230` subsequently verified all
+six assets and produced all three native scores. The actual asset's exact
+size and digest remain mandatory.
 Each numeric acquisition receipt identifies the selected route without saving
 redirect URLs or response bodies.
+
+That run's worker completed and its exact 370-byte saved score response replayed
+successfully. The supervisor nevertheless failed with `cgroup_process_inventory`
+after the completed worker receipt; cleanup was confirmed. The original run
+remains failed. The retained evidence does not include the failing process
+inventory or a final manager exit observation, so an exit-transition race is a
+supported explanation to test, not a proven historical cause. The linked
+execution record preserves the score, token, timing and memory observations
+separately from complete functional qualification.
+
+The subsequent supervisor correction retains the failed process inventory,
+resource counters and refreshed manager observations. Only a known empty
+inventory with a previously verified running worker, a complete bound scoring
+receipt, the unchanged saved response and matching pre-exit resource evidence
+can enter a terminal-observation window. The window allows at most two seconds
+and nine observations, within the original 330-second active-worker deadline.
+Every observation must retain the same service identity and resource limits
+and confirm that the owned group is empty. A fresh normal exit with status
+zero, terminal-memory proof and confirmed cleanup remain necessary for a pass.
+Invalid or unknown inventories, changed identities, OOM evidence and missing
+completion or exit proof remain failures. Inert regressions verify this
+specific observation sequence; they neither establish the historical cause
+nor reclassify the original failed run. No native inference retry accompanies
+this source correction.
 
 Operational model admission, real-issue accuracy, calibration, independently
 adjudicated grouped evaluation, candidate-retrieval recall and ranking benefit

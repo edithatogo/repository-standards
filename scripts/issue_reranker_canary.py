@@ -35,6 +35,8 @@ CONTRACT_PACKAGE_SHA256 = 'e330ed4b9a75084535cdc317c3ce2389402475df15eb2f65376fd
 GIB = 1024 ** 3
 MAX_JSON_BYTES = 2 * 1024 ** 2
 POLL_SECONDS = 0.25
+TERMINAL_TRANSITION_SECONDS = 2
+TERMINAL_TRANSITION_OBSERVATIONS = 9
 BUDGETS = {
     'max_candidate_forwards': 3, 'max_complete_input_tokens': 2048,
     'per_forward_seconds': 60, 'scoring_seconds': 180,
@@ -588,18 +590,13 @@ def owned(values, unit, work):
             and re.fullmatch(r'[0-9a-f]{32}', values.get('InvocationID', '')) is not None)
 
 
-def service_memory(unit, work, parent_netns, properties=None):
-    values = _show(unit) if properties is None else properties
-    pid = _integer(values.get('MainPID'))
-    group = '/system.slice/' + _unit(unit)
-    need(pid > 0 and owned(values, unit, work), 'worker_identity_missing')
+def service_limits(values, work):
     expected = {
-        'ActiveState': 'active', 'SubState': 'running', 'MemoryAccounting': 'yes',
-        'MemoryMax': str(6 * GIB), 'MemorySwapMax': '0', 'CPUAccounting': 'yes',
+        'MemoryAccounting': 'yes', 'MemoryMax': str(6 * GIB), 'MemorySwapMax': '0', 'CPUAccounting': 'yes',
         'TasksMax': '128', 'KillMode': 'control-group', 'SendSIGKILL': 'yes',
         'Restart': 'no', 'OOMPolicy': 'kill', 'RemainAfterExit': 'yes',
         'PrivateNetwork': 'yes', 'PrivateDevices': 'yes', 'NoNewPrivileges': 'yes',
-        'ProtectSystem': 'strict', 'ControlGroup': group,
+        'ProtectSystem': 'strict',
     }
     need(all(values.get(k) == v for k, v in expected.items())
          and _seconds(values['RuntimeMaxUSec']) == 330
@@ -607,6 +604,18 @@ def service_memory(unit, work, parent_netns, properties=None):
          and _seconds(values['CPUQuotaPerSecUSec']) == 3, 'manager_limits_unverified')
     readonly = values.get('ReadOnlyPaths', '').split()
     need(str(work / 'assets') in readonly and str(ROOT) in readonly, 'readonly_assets_unverified')
+
+
+def service_memory(unit, work, parent_netns, properties=None, *, diagnostics=None):
+    values = _show(unit) if properties is None else properties
+    diagnostics = {} if diagnostics is None else diagnostics
+    diagnostics.update(verified=False, properties=values, observed_monotonic_ns=time.monotonic_ns())
+    pid = _integer(values.get('MainPID'))
+    group = '/system.slice/' + _unit(unit)
+    need(pid > 0 and owned(values, unit, work), 'worker_identity_missing')
+    need(values.get('ActiveState') == 'active' and values.get('SubState') == 'running'
+         and values.get('ControlGroup') == group, 'manager_limits_unverified')
+    service_limits(values, work)
     leaf = Path('/sys/fs/cgroup') / group.lstrip('/')
     maximum = _integer((leaf / 'memory.max').read_text())
     swap = _integer((leaf / 'memory.swap.max').read_text())
@@ -616,6 +625,13 @@ def service_memory(unit, work, parent_netns, properties=None):
     tasks = _integer((leaf / 'pids.max').read_text())
     events, state = _counters(leaf / 'memory.events'), _counters(leaf / 'cgroup.events')
     process_ids = [_integer(p) for p in (leaf / 'cgroup.procs').read_text().split()]
+    diagnostics.update(main_pid=pid, control_group=group, invocation_id=values['InvocationID'],
+                       memory_max_bytes=maximum, memory_swap_max_bytes=swap,
+                       memory_current_bytes=current, memory_peak_bytes=peak,
+                       memory_oom_group=oom_group, pids_max=tasks, memory_events=events, cgroup_events=state,
+                       process_ids=process_ids[:129], process_inventory_count=len(process_ids),
+                       process_inventory_truncated=len(process_ids) > 129,
+                       observed_monotonic_ns=time.monotonic_ns())
     need(pid in process_ids and len(process_ids) <= 128
          and len(process_ids) == len(set(process_ids)), 'cgroup_process_inventory')
     seen, pending = set(), [pid]
@@ -654,13 +670,26 @@ def terminal(values):
                                            or values.get('SubState') == 'exited')
 
 
-def empty_group(unit):
+def empty_group(unit, *, observation=None):
     leaf = Path('/sys/fs/cgroup/system.slice') / _unit(unit)
+    observation = {} if observation is None else observation
+    observation.update(control_group='/system.slice/' + unit, empty=False,
+                       observed_monotonic_ns=time.monotonic_ns())
     try:
-        return (_counters(leaf / 'cgroup.events').get('populated') == 0
-                and not (leaf / 'cgroup.procs').read_text().split())
+        state = _counters(leaf / 'cgroup.events')
+        process_ids = [_integer(p) for p in (leaf / 'cgroup.procs').read_text().split()]
+        empty = state.get('populated') == 0 and not process_ids
+        observation.update(cgroup_missing=False, cgroup_events=state, process_ids=process_ids[:129],
+                           process_inventory_count=len(process_ids),
+                           process_inventory_truncated=len(process_ids) > 129, empty=empty,
+                           observed_monotonic_ns=time.monotonic_ns())
+        return empty
     except FileNotFoundError:
-        return leaf.parent.is_dir() and not leaf.exists()
+        parent_exists, group_exists = leaf.parent.is_dir(), leaf.exists()
+        empty = parent_exists and not group_exists
+        observation.update(cgroup_missing=not group_exists, parent_exists=parent_exists, empty=empty,
+                           observed_monotonic_ns=time.monotonic_ns())
+        return empty
 
 
 def clock_ns(value, now):
@@ -790,6 +819,119 @@ def verify_worker_binding(receipt, reservation):
         need(receipt.get(name) == reservation[name], 'worker_receipt_binding')
 
 
+def _memory_within_limits(sample):
+    fields = ('memory_max_bytes', 'memory_swap_max_bytes', 'memory_current_bytes', 'memory_peak_bytes')
+    events = sample.get('memory_events')
+    return (all(type(sample.get(name)) is int for name in fields)
+            and sample['memory_max_bytes'] == 6 * GIB and sample['memory_swap_max_bytes'] == 0
+            and 0 <= sample['memory_current_bytes'] <= sample['memory_peak_bytes'] <= 6 * GIB
+            and sample['memory_peak_bytes'] > 0 and type(events) is dict
+            and all(type(events.get(name)) is int and events[name] == 0 for name in ('oom', 'oom_kill')))
+
+
+def terminal_transition(unit, work, reservation, initial, started, anchors, report):
+    """Observe an already completed, empty worker; never retry a failed active check."""
+    failure = report['resource_observation_failure']
+    began = clock_ns(failure['failed_monotonic_ns'], time.monotonic_ns())
+    deadline = min(began + TERMINAL_TRANSITION_SECONDS * 10 ** 9, started + 330 * 10 ** 9)
+    transition = {'status': 'failed', 'eligible': False, 'stop_reason': None,
+                  'started_monotonic_ns': began, 'deadline_monotonic_ns': deadline,
+                  'limit_seconds': TERMINAL_TRANSITION_SECONDS,
+                  'maximum_observations': TERMINAL_TRANSITION_OBSERVATIONS, 'observations': []}
+    report['terminal_transition'] = transition
+    try:
+        prior = report.get('last_resource_observation')
+        need(type(prior) is dict and prior.get('verified') is True, 'terminal_transition_requires_running')
+        need(failure.get('reason') == 'cgroup_process_inventory' and failure.get('process_ids') == []
+             and type(failure.get('process_inventory_count')) is int and failure['process_inventory_count'] == 0
+             and failure.get('process_inventory_truncated') is False, 'terminal_transition_inventory')
+        need(_memory_within_limits(failure) and failure.get('memory_oom_group') == 1
+             and failure.get('pids_max') == 128 and type(failure.get('cgroup_events')) is dict
+             and type(failure['cgroup_events'].get('populated')) is int
+             and failure['cgroup_events']['populated'] in (0, 1), 'terminal_transition_resources')
+        receipt = read_json(work / 'evidence/worker.json')
+        verify_worker_binding(receipt, reservation)
+        report['worker_phase'] = receipt.get('phase')
+        _, _, prepared = load_inputs()
+        need(prepared['request_sha256'] == reservation['request_sha256'], 'worker_inputs_changed')
+        observed = execution_observation(receipt, reservation, prepared)
+        scorer = receipt.get('scorer', {})
+        need(type(scorer) is dict and receipt.get('phase') == 'worker_complete' and receipt.get('status') == 'passed'
+             and receipt.get('response_validated') is True and scorer.get('status') == 'passed'
+             and scorer.get('phase') == 'complete' and scorer.get('model_loaded') is True
+             and scorer.get('tokenization_verified') is True
+             and all(observed.get(name) == 3 for name in ('attempted_forwards', 'completed_forwards',
+                     'valid_scores', 'completed_forwards_lower_bound', 'forward_attempt_ceiling')),
+             'terminal_transition_worker_incomplete')
+        need(file_sha256(work / 'evidence/response.json') == receipt.get('response_sha256'),
+             'response_file_changed')
+        sample = receipt.get('terminal_memory')
+        need(type(sample) is dict and sample.get('verified') is True, 'terminal_memory_missing')
+        pid = sample.get('main_pid')
+        need(type(pid) is int and pid > 0 and pid == prior.get('main_pid') == failure.get('main_pid')
+             and all(row.get('invocation_id') == initial['InvocationID']
+                     and row.get('control_group') == '/system.slice/' + unit for row in (sample, prior, failure))
+             and all(type(row.get('properties')) is dict and owned(row['properties'], unit, work)
+                     and row['properties'].get('InvocationID') == initial['InvocationID']
+                     and row['properties'].get('MainPID') == str(pid)
+                     and row['properties'].get('ExecMainStartTimestampMonotonic')
+                     == initial['ExecMainStartTimestampMonotonic'] for row in (sample, prior, failure)),
+             'terminal_memory_identity')
+        namespace = sample.get('network_namespace')
+        need(sample.get('parent_netns') == prior.get('parent_netns') == reservation['parent_netns']
+             and type(namespace) is str and re.fullmatch(r'net:\[\d+\]', namespace) is not None
+             and namespace == prior.get('network_namespace') and namespace != reservation['parent_netns'],
+             'terminal_memory_identity')
+        need(_memory_within_limits(sample) and _memory_within_limits(prior), 'terminal_memory_limits')
+        service_limits(sample['properties'], work)
+        service_limits(prior['properties'], work)
+        now = time.monotonic_ns()
+        sampled = clock_ns(sample.get('observed_monotonic_ns'), now)
+        need(sampled >= clock_ns(receipt['runtime']['scoring_completed_monotonic_ns'], now)
+             and clock_ns(prior.get('observed_monotonic_ns'), now)
+             >= clock_ns(receipt['runtime']['worker_started_monotonic_ns'], now), 'terminal_memory_order')
+        receipt_sha = sha256(canonical(receipt))
+        transition['worker_receipt_object_sha256'] = receipt_sha
+        for _ in range(TERMINAL_TRANSITION_OBSERVATIONS):
+            now = time.monotonic_ns()
+            reason = deadline_reason(receipt, now, started, anchors)
+            need(reason is None, reason or 'worker_deadline')
+            need(now < deadline, 'terminal_transition_deadline')
+            observation = {'observed_monotonic_ns': now, 'manager_properties': {}, 'group': {}}
+            transition['observations'].append(observation)
+            values = _show(unit, min(1, (deadline - now) / 10 ** 9))
+            observation.update(manager_properties=values, observed_monotonic_ns=time.monotonic_ns())
+            report['final_properties'] = values
+            need(owned(values, unit, work) and values['InvocationID'] == initial['InvocationID']
+                 and values.get('ExecMainStartTimestampMonotonic') == initial['ExecMainStartTimestampMonotonic'],
+                 'service_identity_changed')
+            need(values.get('ExecMainPID') == str(pid) and values.get('MainPID') in ('0', str(pid)),
+                 'terminal_memory_identity')
+            service_limits(values, work)
+            refreshed = read_json(work / 'evidence/worker.json')
+            verify_worker_binding(refreshed, reservation)
+            need(sha256(canonical(refreshed)) == receipt_sha, 'worker_receipt_changed')
+            need(empty_group(unit, observation=observation['group']), 'terminal_transition_group_not_empty')
+            now = time.monotonic_ns()
+            reason = deadline_reason(refreshed, now, started, anchors)
+            need(reason is None, reason or 'worker_deadline')
+            need(now < deadline, 'terminal_transition_deadline')
+            transition['eligible'] = True
+            if terminal(values):
+                clock_ns(_integer(values.get('ExecMainExitTimestampMonotonic')) * 1000, now)
+                need(values.get('ControlPID') == '0' and values.get('Result') == 'success'
+                     and values.get('ExecMainCode') == '1' and values.get('ExecMainStatus') == '0',
+                     'worker_exit_or_receipt_failed')
+                transition['status'] = 'terminal_observed'
+                return values, refreshed
+            time.sleep(min(POLL_SECONDS, (deadline - now) / 10 ** 9))
+        raise CanaryError('terminal_transition_observation_limit')
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, KeyboardInterrupt) as error:
+        transition['stop_reason'] = (str(error) if isinstance(error, CanaryError)
+                                     else 'terminal_transition_observation_failed')
+        raise
+
+
 def monitor_service(unit, work, reservation):
     report = {'schema_version': 1, 'scope': 'qwen_cpu_supervision', 'status': 'failed',
               'stop_reason': None, 'unit': unit, 'observed_cgroup_peak_bytes': None,
@@ -817,31 +959,42 @@ def monitor_service(unit, work, reservation):
             if reason:
                 report['stop_reason'] = reason
                 break
-            if terminal(values):
-                proof = terminal_memory(unit, work, receipt, initial, values)
-                report['terminal_memory'] = proof
-                report['observed_cgroup_peak_bytes'] = max(report['observed_cgroup_peak_bytes'] or 0,
-                                                          proof['memory_peak_bytes'])
-                passed = (observed_running and values.get('Result') == 'success'
-                          and values.get('ExecMainCode') == '1' and values.get('ExecMainStatus') == '0'
-                          and receipt.get('phase') == 'worker_complete' and receipt.get('status') == 'passed'
-                          and receipt.get('response_validated') is True)
-                report['status'] = 'passed' if passed else 'failed'
-                report['stop_reason'] = None if passed else 'worker_exit_or_receipt_failed'
-                break
-            try:
-                observation = service_memory(unit, work, reservation['parent_netns'], values)
-            except (OSError, ValueError):
-                if terminal(_show(unit)):
+            if not terminal(values):
+                diagnostics = {}
+                try:
+                    observation = service_memory(unit, work, reservation['parent_netns'], values,
+                                                 diagnostics=diagnostics)
+                except (OSError, ValueError) as error:
+                    reason = str(error) if isinstance(error, CanaryError) else 'resource_observation_unavailable'
+                    diagnostics.update(reason=reason, failed_monotonic_ns=time.monotonic_ns())
+                    report['resource_observation_failure'] = diagnostics
+                    if reason != 'cgroup_process_inventory':
+                        raise
+                    values, receipt = terminal_transition(unit, work, reservation, initial, started, anchors, report)
+                else:
+                    observed_running = True
+                    report['last_resource_observation'] = observation
+                    report['observed_cgroup_peak_bytes'] = max(report['observed_cgroup_peak_bytes'] or 0,
+                                                              observation['memory_peak_bytes'])
+                    time.sleep(POLL_SECONDS)
                     continue
-                raise
-            observed_running = True
-            report['last_resource_observation'] = observation
+            proof = terminal_memory(unit, work, receipt, initial, values)
+            report['terminal_memory'] = proof
             report['observed_cgroup_peak_bytes'] = max(report['observed_cgroup_peak_bytes'] or 0,
-                                                      observation['memory_peak_bytes'])
-            time.sleep(POLL_SECONDS)
+                                                      proof['memory_peak_bytes'])
+            reason = deadline_reason(receipt, time.monotonic_ns(), started, anchors)
+            need(reason is None, reason or 'worker_deadline')
+            passed = (observed_running and values.get('Result') == 'success'
+                      and values.get('ExecMainCode') == '1' and values.get('ExecMainStatus') == '0'
+                      and receipt.get('phase') == 'worker_complete' and receipt.get('status') == 'passed'
+                      and receipt.get('response_validated') is True)
+            report['status'] = 'passed' if passed else 'failed'
+            report['stop_reason'] = None if passed else 'worker_exit_or_receipt_failed'
+            break
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, KeyboardInterrupt) as error:
         report['stop_reason'] = str(error) if isinstance(error, CanaryError) else 'supervision_observation_failed'
+        if report['stop_reason'] == 'service_identity_changed':
+            positively_owned = False
     finally:
         deadline = started / 10 ** 9 + 350 if started is not None else time.monotonic() + 20
         try:

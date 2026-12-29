@@ -581,6 +581,295 @@ class SupervisionTests(unittest.TestCase):
             changed = {**self.receipt, 'request_sha256': 'e' * 64}
             self.assertEqual(self._monitor(work, receipt=changed)['stop_reason'], 'worker_receipt_binding')
 
+    def _transition_inputs(self):
+        _, _, prepared = canary.load_inputs()
+        self.reservation['request_sha256'] = prepared['request_sha256']
+        live = {**self.values, 'MainPID': '42', 'ControlPID': '0', 'SubState': 'running',
+                'ExecMainCode': '0', 'ExecMainExitTimestampMonotonic': '0',
+                'Description': canary.description(self.work), 'Transient': 'yes', 'LoadState': 'loaded',
+                'User': '1001', 'Type': 'exec', 'ReadWritePaths': str(self.work / 'evidence'),
+                'WorkingDirectory': str(canary.ROOT), 'ControlGroup': '/system.slice/' + self.unit,
+                'ExecStart': '{ path=/usr/bin/env ; argv[]=/usr/bin/env '
+                + str(canary.ROOT / 'scripts/issue_reranker_canary.py')
+                + ' worker --work ' + str(self.work) + ' ; }',
+                'MemoryAccounting': 'yes', 'MemoryMax': str(6 * canary.GIB), 'MemorySwapMax': '0',
+                'CPUAccounting': 'yes', 'CPUQuotaPerSecUSec': '3s', 'TasksMax': '128',
+                'RuntimeMaxUSec': '330s', 'TimeoutStopUSec': '20s', 'KillMode': 'control-group',
+                'SendSIGKILL': 'yes', 'Restart': 'no', 'OOMPolicy': 'kill', 'RemainAfterExit': 'yes',
+                'PrivateNetwork': 'yes', 'PrivateDevices': 'yes', 'NoNewPrivileges': 'yes',
+                'ProtectSystem': 'strict', 'ReadOnlyPaths': str(self.work / 'assets') + ' ' + str(canary.ROOT)}
+        end = {**live, 'MainPID': '0', 'SubState': 'exited', 'ExecMainCode': '1',
+               'ExecMainStatus': '0', 'ExecMainExitTimestampMonotonic': '103000000'}
+        sample = {**self.receipt['terminal_memory'], 'properties': live,
+                  'memory_max_bytes': 6 * canary.GIB, 'memory_swap_max_bytes': 0,
+                  'memory_current_bytes': 1000, 'memory_oom_group': 1, 'pids_max': 128,
+                  'cgroup_events': {'populated': 1}, 'process_ids': [42], 'contained_process_ids': [42],
+                  'network_namespace': 'net:[2]'}
+        # The last external sample may legitimately follow the worker's own
+        # pre-exit sample; the original hosted observations had this order.
+        prior = {**sample, 'observed_monotonic_ns': 102_600_000_000}
+        receipt = {**copy.deepcopy(self.receipt), **self.reservation, 'terminal_memory': sample,
+                   'forward_attempt_ceiling': 3, 'progress': [],
+                   'scorer': {'status': 'passed', 'phase': 'complete', 'attempted': 3,
+                              'completed': 3, 'valid_scores': 3, 'model_loaded': True,
+                              'tokenization_verified': True, 'request_sha256': prepared['request_sha256']}}
+        for index, pair in enumerate(prepared['request']['pairs']):
+            start = 101_000_000_000 + index * 400_000_000
+            receipt['progress'].extend([
+                {'phase': 'forward_start', 'pair_index': index, 'number': pair['number'],
+                 'attempted': index, 'completed': index, 'next_attempt': index + 1, 'monotonic_ns': start},
+                {'phase': 'forward_complete', 'pair_index': index, 'number': pair['number'],
+                 'attempted': index + 1, 'completed': index + 1, 'monotonic_ns': start + 200_000_000},
+            ])
+        evidence = self.work / 'evidence'
+        evidence.mkdir()
+        request = prepared['request']
+        canary.write_json(evidence / 'response.json', {
+            'schema_version': 1, 'request_sha256': prepared['request_sha256'],
+            'model_id': request['model_id'], 'revision': request['revision'], 'score_kind': request['score_kind'],
+            'scores': [{'number': pair['number'], 'score': '0.5'} for pair in request['pairs']],
+        })
+        receipt['response_sha256'] = canary.file_sha256(evidence / 'response.json')
+        failure = {**prior, 'verified': False, 'cgroup_events': {'populated': 0}, 'process_ids': [],
+                   'process_inventory_count': 0, 'process_inventory_truncated': False}
+        return live, end, prior, receipt, failure
+
+    def _transition_monitor(self, live, refreshes, prior, receipt, failure, *, current_empty=True,
+                            cleanup=True, running=True, start=103.0, reason='cgroup_process_inventory',
+                            on_refresh=None):
+        canary.write_json(self.work / 'evidence/worker.json', receipt)
+        clock = SimpleNamespace(seconds=start)
+        sequence = [live, live, live] if running else [live, live]
+        before_refresh = len(sequence)
+        sequence.extend(refreshes)
+        manager_calls, resource_calls = [], []
+
+        def show(_unit, timeout=2):
+            manager_calls.append(timeout)
+            if on_refresh and len(manager_calls) > before_refresh:
+                on_refresh(len(manager_calls) - before_refresh)
+            return copy.deepcopy(sequence.pop(0) if len(sequence) > 1 else sequence[0])
+
+        def resource(_unit, _work, _namespace, properties=None, *, diagnostics=None):
+            resource_calls.append(properties)
+            if running and len(resource_calls) == 1:
+                return copy.deepcopy(prior)
+            if diagnostics is not None:
+                diagnostics.update(copy.deepcopy(failure), observed_monotonic_ns=int(clock.seconds * 10 ** 9))
+            raise canary.CanaryError(reason)
+
+        def empty(_unit, *, observation=None):
+            if observation is not None:
+                observation.update(control_group='/system.slice/' + self.unit, cgroup_missing=False,
+                                   cgroup_events={'populated': int(not current_empty)},
+                                   process_ids=[] if current_empty else [42], empty=current_empty,
+                                   observed_monotonic_ns=int(clock.seconds * 10 ** 9))
+            return current_empty
+
+        def sleep(seconds):
+            clock.seconds += seconds
+
+        with mock.patch.object(canary, '_show', side_effect=show), \
+                mock.patch.object(canary.os, 'getuid', return_value=1001), \
+                mock.patch.object(canary, 'service_memory', side_effect=resource), \
+                mock.patch.object(canary, '_counters', side_effect=FileNotFoundError), \
+                mock.patch.object(canary, 'empty_group', side_effect=empty), \
+                mock.patch.object(canary, 'cleanup', return_value={'confirmed': cleanup}) as cleaned, \
+                mock.patch.object(canary.time, 'monotonic', side_effect=lambda: clock.seconds), \
+                mock.patch.object(canary.time, 'monotonic_ns', side_effect=lambda: int(clock.seconds * 10 ** 9)), \
+                mock.patch.object(canary.time, 'sleep', side_effect=sleep), \
+                mock.patch.object(canary.subprocess, 'run', side_effect=AssertionError('inert observations only')):
+            result = canary.monitor_service(self.unit, self.work, self.reservation)
+        self.assertEqual(result, canary.read_json(self.work / 'evidence/supervision.json'))
+        return result, manager_calls, resource_calls, cleaned.call_args, clock.seconds
+
+    def test_empty_completed_worker_waits_for_fresh_terminal_exit_and_retains_observations(self):
+        live, end, prior, receipt, failure = self._transition_inputs()
+        result, calls, resources, cleaned, _ = self._transition_monitor(
+            live, [live, live, end], prior, receipt, failure)
+        self.assertEqual(result['status'], 'passed')
+        self.assertEqual(len(resources), 2)
+        self.assertEqual(result['resource_observation_failure']['process_ids'], [])
+        self.assertEqual(result['resource_observation_failure']['reason'], 'cgroup_process_inventory')
+        transition = result['terminal_transition']
+        self.assertTrue(transition['eligible'])
+        self.assertEqual(transition['status'], 'terminal_observed')
+        self.assertEqual(len(transition['observations']), 3)
+        self.assertTrue(all(row['group']['empty'] for row in transition['observations']))
+        self.assertEqual([row['manager_properties']['SubState'] for row in transition['observations']],
+                         ['running', 'running', 'exited'])
+        self.assertTrue(all(0 < timeout <= 2 for timeout in calls[3:]))
+        self.assertEqual(result['terminal_memory']['source'], 'worker_pre_exit_snapshot')
+        self.assertEqual(result['observed_cgroup_peak_bytes'], 2000)
+        self.assertTrue(cleaned.kwargs['positively_owned'])
+        self.assertEqual(cleaned.kwargs['deadline'], 450)
+
+    def test_terminal_wait_requires_all_prerequisites_and_cannot_hide_bad_inventory(self):
+        changes = [
+            ('incomplete', 'receipt', lambda row: row.update(phase='forward_returned')),
+            ('unvalidated', 'receipt', lambda row: row.update(response_validated=False)),
+            ('partial_scores', 'receipt', lambda row: row['scorer'].update(valid_scores=2)),
+            ('missing_scorer', 'receipt', lambda row: row.update(scorer=None)),
+            ('missing_progress', 'receipt', lambda row: row.update(progress=[])),
+            ('foreign_snapshot', 'receipt', lambda row: row['terminal_memory'].update(invocation_id='d' * 32)),
+            ('missing_snapshot', 'receipt', lambda row: row.pop('terminal_memory')),
+            ('snapshot_after_now', 'receipt', lambda row: row['terminal_memory'].update(observed_monotonic_ns=999 * 10 ** 9)),
+            ('duplicate', 'failure', lambda row: row.update(process_ids=[42, 42], process_inventory_count=2)),
+            ('other_process', 'failure', lambda row: row.update(process_ids=[99], process_inventory_count=1)),
+            ('oversized', 'failure', lambda row: row.update(process_ids=list(range(129)), process_inventory_count=129)),
+            ('unknown', 'failure', lambda row: row.pop('process_ids')),
+            ('oom', 'failure', lambda row: row.update(memory_events={'oom': 1, 'oom_kill': 0})),
+            ('memory_limit', 'failure', lambda row: row.update(memory_max_bytes=7 * canary.GIB)),
+        ]
+        for name, target, change in changes:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                self.work = Path(directory)
+                live, end, prior, receipt, failure = self._transition_inputs()
+                change(receipt if target == 'receipt' else failure)
+                result, _, _, _, _ = self._transition_monitor(live, [end], prior, receipt, failure)
+                self.assertEqual(result['status'], 'failed')
+                self.assertFalse(result.get('terminal_transition', {}).get('eligible', False))
+
+    def test_terminal_wait_requires_prior_running_and_current_empty_group(self):
+        for running, current_empty in ((False, True), (True, False)):
+            with self.subTest(running=running), tempfile.TemporaryDirectory() as directory:
+                self.work = Path(directory)
+                live, end, prior, receipt, failure = self._transition_inputs()
+                result, _, _, _, _ = self._transition_monitor(
+                    live, [end], prior, receipt, failure, running=running, current_empty=current_empty)
+                self.assertEqual(result['status'], 'failed')
+                self.assertEqual(result['stop_reason'], 'terminal_transition_group_not_empty' if running
+                                 else 'terminal_transition_requires_running')
+                self.assertFalse(result['terminal_transition']['eligible'])
+
+    def test_terminal_wait_cannot_pass_a_still_running_manager_or_extend_worker_deadline(self):
+        for start, expected in ((103.0, 'terminal_transition_deadline'), (429.5, 'active_worker_deadline')):
+            with self.subTest(start=start), tempfile.TemporaryDirectory() as directory:
+                self.work = Path(directory)
+                live, _, prior, receipt, failure = self._transition_inputs()
+                result, _, resources, cleaned, stopped = self._transition_monitor(
+                    live, [live], prior, receipt, failure, start=start)
+                transition = result['terminal_transition']
+                self.assertEqual(result['status'], 'failed')
+                self.assertEqual(result['stop_reason'], expected)
+                self.assertEqual(transition['stop_reason'], expected)
+                self.assertLessEqual(len(transition['observations']), 9)
+                self.assertLessEqual(stopped * 10 ** 9, transition['deadline_monotonic_ns'])
+                self.assertLessEqual(transition['deadline_monotonic_ns'], 430 * 10 ** 9)
+                self.assertLessEqual(transition['deadline_monotonic_ns'] - transition['started_monotonic_ns'],
+                                     2 * 10 ** 9)
+                self.assertEqual(len(resources), 2)
+                self.assertEqual(cleaned.kwargs['deadline'], 450)
+
+    def test_changed_manager_or_completed_receipt_stops_the_terminal_wait(self):
+        for change in ('invocation', 'receipt', 'limits'):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as directory:
+                self.work = Path(directory)
+                live, end, prior, receipt, failure = self._transition_inputs()
+                if change == 'invocation':
+                    end['InvocationID'] = 'd' * 32
+                elif change == 'limits':
+                    end['MemoryMax'] = str(7 * canary.GIB)
+
+                def changed_receipt(index):
+                    if index == 2 and change == 'receipt':
+                        changed = copy.deepcopy(receipt)
+                        changed['runtime']['worker_started_monotonic_ns'] += 1
+                        canary.write_json(self.work / 'evidence/worker.json', changed)
+
+                result, _, _, cleaned, _ = self._transition_monitor(
+                    live, [live, end], prior, receipt, failure, on_refresh=changed_receipt)
+                expected = {'invocation': 'service_identity_changed', 'receipt': 'worker_receipt_changed',
+                            'limits': 'manager_limits_unverified'}[change]
+                self.assertEqual(result['status'], 'failed')
+                self.assertEqual(result['stop_reason'], expected)
+                self.assertEqual(result['terminal_transition']['stop_reason'], expected)
+                self.assertEqual(len(result['terminal_transition']['observations']), 2)
+                self.assertEqual(cleaned.kwargs['positively_owned'], change != 'invocation')
+
+    def test_terminal_wait_still_requires_exit_zero_memory_proof_and_cleanup(self):
+        for change in ('exit_status', 'exit_timestamp', 'memory_proof', 'cleanup'):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as directory:
+                self.work = Path(directory)
+                live, end, prior, receipt, failure = self._transition_inputs()
+                if change == 'exit_status':
+                    end['ExecMainStatus'] = '1'
+                elif change == 'exit_timestamp':
+                    end['ExecMainExitTimestampMonotonic'] = '999000000'
+                proof = canary.terminal_memory
+                if change == 'memory_proof':
+                    proof = mock.Mock(side_effect=canary.CanaryError('terminal_memory_limits'))
+                with mock.patch.object(canary, 'terminal_memory', side_effect=proof):
+                    result, _, _, _, _ = self._transition_monitor(
+                        live, [end], prior, receipt, failure, cleanup=change != 'cleanup')
+                self.assertEqual(result['status'], 'failed')
+                self.assertEqual(result['stop_reason'], {
+                    'exit_status': 'worker_exit_or_receipt_failed', 'exit_timestamp': 'worker_clock_invalid',
+                    'memory_proof': 'terminal_memory_limits', 'cleanup': 'cleanup_not_confirmed',
+                }[change])
+
+    def test_non_inventory_resource_failures_never_enter_terminal_wait(self):
+        live, end, prior, receipt, failure = self._transition_inputs()
+        result, calls, _, _, _ = self._transition_monitor(
+            live, [end], prior, receipt, failure, reason='kernel_memory_unverified')
+        self.assertEqual(result['status'], 'failed')
+        self.assertEqual(result['stop_reason'], 'kernel_memory_unverified')
+        self.assertEqual(result['resource_observation_failure']['reason'], 'kernel_memory_unverified')
+        self.assertNotIn('terminal_transition', result)
+        self.assertEqual(len(calls), 3)
+
+    def test_real_inventory_check_retains_bounded_failed_values_and_stays_fail_closed(self):
+        live, _, _, _, _ = self._transition_inputs()
+        for process_ids in ([], [42, 42], [99], list(range(1, 131))):
+            values = {'memory.max': str(6 * canary.GIB), 'memory.swap.max': '0',
+                      'memory.current': '1000', 'memory.peak': '2000', 'memory.oom.group': '1',
+                      'pids.max': '128', 'memory.events': 'oom 0\noom_kill 0\n',
+                      'cgroup.events': 'populated 0\n', 'cgroup.procs': '\n'.join(map(str, process_ids))}
+
+            def read(path, *args, **kwargs):
+                self.assertEqual(path.parent, Path('/sys/fs/cgroup/system.slice') / self.unit)
+                return values[path.name]
+
+            diagnostics = {}
+            with self.subTest(process_ids=process_ids), \
+                    mock.patch.object(Path, 'read_text', autospec=True, side_effect=read), \
+                    mock.patch.object(canary.os, 'getuid', return_value=1001):
+                with self.assertRaisesRegex(canary.CanaryError, '^cgroup_process_inventory$'):
+                    canary.service_memory(self.unit, self.work, 'net:[1]', live, diagnostics=diagnostics)
+            self.assertEqual(diagnostics['process_ids'], process_ids[:129])
+            self.assertEqual(diagnostics['process_inventory_count'], len(process_ids))
+            self.assertEqual(diagnostics['process_inventory_truncated'], len(process_ids) > 129)
+            self.assertEqual(diagnostics['cgroup_events'], {'populated': 0})
+            self.assertEqual(diagnostics['memory_events'], {'oom': 0, 'oom_kill': 0})
+            self.assertFalse(diagnostics['verified'])
+
+    def test_empty_group_observation_records_present_pruned_and_unknown_states(self):
+        for populated, process_ids in ((0, []), (1, []), (0, [42])):
+            observation = {}
+            with self.subTest(populated=populated, process_ids=process_ids), \
+                    mock.patch.object(canary, '_counters', return_value={'populated': populated}), \
+                    mock.patch.object(Path, 'read_text', return_value='\n'.join(map(str, process_ids))):
+                empty = canary.empty_group(self.unit, observation=observation)
+            self.assertEqual(empty, populated == 0 and not process_ids)
+            self.assertEqual(observation['empty'], empty)
+            self.assertEqual(observation['process_ids'], process_ids)
+            self.assertFalse(observation['cgroup_missing'])
+        for group_exists in (False, True):
+            observation = {}
+            with self.subTest(group_exists=group_exists), \
+                    mock.patch.object(canary, '_counters', side_effect=FileNotFoundError), \
+                    mock.patch.object(Path, 'is_dir', return_value=True), \
+                    mock.patch.object(Path, 'exists', return_value=group_exists):
+                empty = canary.empty_group(self.unit, observation=observation)
+            self.assertEqual(empty, not group_exists)
+            self.assertEqual(observation['empty'], empty)
+            self.assertEqual(observation['cgroup_missing'], not group_exists)
+        observation = {}
+        with mock.patch.object(canary, '_counters', side_effect=PermissionError):
+            with self.assertRaises(PermissionError):
+                canary.empty_group(self.unit, observation=observation)
+        self.assertFalse(observation['empty'])
+
     def test_unowned_service_is_never_stopped(self):
         with mock.patch.object(canary, '_run', side_effect=AssertionError('must not stop foreign unit')):
             result = canary.cleanup(self.unit, self.work, {}, positively_owned=False, deadline=1000)

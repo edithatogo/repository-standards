@@ -14,8 +14,12 @@ the exact native 0.2.0 consumer replay are recorded in received
 [PR #746](https://github.com/edithatogo/repository-standards/pull/746).
 The current SM03/SM08 increment adds the existing Qwen candidate's
 [authored CPU scorer canary](../../../docs/qwen-reranker-cpu-canary.md).
-Its [source receiving and first acquisition observation](../frontier_06_agent_assurance_20261113/qwen-cpu-acquisition-20261229.md)
-retain PR #750 and the failed pre-inference run separately.
+Its [source and execution record](../frontier_06_agent_assurance_20261113/qwen-cpu-acquisition-20261229.md)
+retains both failed acquisition runs and the subsequent three-score native
+observation. That later worker completed and its saved response replays exactly,
+but the overall run failed its final process-inventory observation. Complete
+functional qualification therefore remains open alongside the separately
+received D03 offline collection boundary and bundle preparation.
 Task-quality qualification and routine service admission remain open.
 
 ## Decision and scope
@@ -459,9 +463,15 @@ calibration and locked evaluation splits, and retrieval-recall measurement.
 The current single-candidate diagnostic cannot establish ranking benefit.
 Task quality, routine inference and F03 issue-write authority remain open.
 
-At 1:03:27 pm Brisbane, the maintenance workflow was active with unchanged
+At 3:02:35 pm Brisbane on 29 December, the maintenance workflow was active with unchanged
 `43 0,12 * * *` (10:43 am and 10:43 pm daily). The latest observed natural
 [run 52404089585](https://github.com/edithatogo/repository-standards/actions/runs/52404089585)
-succeeded. The complete bounded schedule collection contained no later matching
-receipt, so sustained twice-daily execution remains unverified. This receiving
+was created at 8:59:54 am Brisbane and completed successfully. The cadence reached main through #732 at
+10:09:51 pm on 28 December; two slots have since fallen due, at 10:43 pm on
+28 December and 10:43 am on 29 December. The run metadata does not identify
+which slot produced that receipt. The complete bounded collection returned
+all 40 repository schedule records since 28 December 00:00 UTC and no later
+matching maintenance receipt. The next configured slot is 10:43 pm on
+29 December. No configuration defect was found, but sustained twice-daily
+execution remains unverified. This receiving
 record changes no workflow, cadence, model condition, admission or authority.
