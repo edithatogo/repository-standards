@@ -892,3 +892,35 @@ Current-base integration: PR #793 was received at
 Its 16 disjoint paths are preserved. The current candidate uses that base;
 all scanner, registry and new-test bytes match the original review object.
 The historical local test/preflight observations above remain separately bound.
+
+PR #794 first hosted qualification at
+`cca3690b1301ed76f9af21768a6bb32a7779d4ba` failed its native/privacy gates
+on the scanner source digest in its own review metadata. The enrolled Python
+security gate also found the two new manual Git SHA-1 calculations. Preserve
+those failures and continue this same candidate and ownership boundary; see
+[the correction record](../../../privacy/glkvm-source-identity-review-20261229.md#pr-794-initial-hosted-failures-and-bounded-correction).
+
+- [x] Derive the scanner content identity from its immutable public source
+  and reproduce the original and actual temporary-merge detections. Admit
+  only the original occurrence; keep the temporary merge blocked.
+- [x] Reuse existing Git `hash-object` helpers for the two source identities.
+  Use typed current control metadata and preserve all eight decoded digests.
+  Add no security-rule admission or scanner behavior change.
+- [x] Preserve the complete 450-entry candidate prefix and unchanged 304 KiB
+  cap. Whitespace-only compaction of entries 24–52 permits the one exact
+  addition: 451 records, 311,293 bytes. Preserve the original proposal's
+  450-record measurements as historical observations.
+- [x] Preserve six-method test-first evidence with nine expected failures,
+  then pass 54 scanner/source/line-registry tests without failures or skips.
+- [x] Run whole-current-tree, submitted-range and complete-history smoke
+  checks. Current content is clean and the range is 1/1/0, but complete
+  ancestry is 2/1/1. Independently reproduce the same pre-existing blocker
+  in received base ancestry (1/0/1); preserve it without admission or a claim
+  of complete-history cleanliness.
+- [x] Preserve the stale-base/missing-dependency preflight failure. The
+  unchanged command with explicit actual base selects five paths and passes
+  all applicable checks. Keep native test receipts distinct.
+- [ ] Bind smoke evidence to the final reconciled source; obtain fresh
+  independent review and hosted qualification before ordinary protected
+  receiving and consumer adoption. Adjudication of the unrelated historic
+  finding remains a separate dependency.

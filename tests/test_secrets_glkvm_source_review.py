@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -27,6 +28,13 @@ IDENTITIES = {
     (SOURCE_HEAD, SOURCE_PATH, RULE, line, digest)
     for line, digest in VALUE_DIGESTS.items()
 }
+PRODUCER_HEAD = "cca3690b1301ed76f9af21768a6bb32a7779d4ba"
+PRODUCER_TESTED_MERGE = "019e8670138cefc9caa391fbc958d9712a452a11"
+PRODUCER_PATH = "privacy/glkvm-source-identity-review-20261229.json"
+PRODUCER_IDENTITY = (
+    PRODUCER_HEAD, PRODUCER_PATH, RULE, 302,
+    "3d3c82ec0392e4005bdfe6f129b44ca3525c79cc513065a6ad41ce40b0262a4e",
+)
 
 
 class GlkvmSourceRegistryTests(unittest.TestCase):
@@ -38,7 +46,7 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
         }
         self.assertEqual(actual, IDENTITIES)
 
-    def test_prior_448_entries_and_registry_cap_remain_unchanged(self) -> None:
+    def test_prior_entries_and_registry_cap_remain_unchanged(self) -> None:
         raw = scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes()
         entries = json.loads(raw)["findings"]
         prior = json.dumps(
@@ -48,8 +56,34 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
             hashlib.sha256(prior).hexdigest(),
             "b89bb2b9b972c7d305915a141daf68b5a3f74dfeabd4f2f1f73dcafa47a8642b",
         )
+        prior_candidate = json.dumps(
+            entries[:450], sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode()
+        self.assertEqual(
+            hashlib.sha256(prior_candidate).hexdigest(),
+            "602aa77e3707eac2f5b9809b32054a3e2ab3b914ade15bdbba19a2543c34aeeb",
+        )
         self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 304 * 1024)
         self.assertLessEqual(len(raw), 304 * 1024)
+
+    def test_only_original_producer_scanner_identity_is_registered(self) -> None:
+        actual = {
+            identity
+            for identity in scanner.load_reviewed_findings()
+            if identity[0] in {PRODUCER_HEAD, PRODUCER_TESTED_MERGE}
+        }
+        self.assertEqual(actual, {PRODUCER_IDENTITY})
+
+    def test_current_control_identities_are_typed_and_recompute(self) -> None:
+        root = scanner.TRUSTED_REVIEWED_FINDINGS.parent.parent
+        record = json.loads((root / PRODUCER_PATH).read_text())
+        for path, identity in record["unchanged_controls"].items():
+            with self.subTest(path=path):
+                self.assertTrue(identity.startswith("sha256:"), "Untyped content identity")
+                self.assertTrue(
+                    identity == "sha256:" + hashlib.sha256((root / path).read_bytes()).hexdigest(),
+                    "Control source changed",
+                )
 
 
 @unittest.skipUnless(GITLEAKS_BINARY, "Verified Gitleaks binary not available")
@@ -57,8 +91,10 @@ class GlkvmSourceNativeTests(RepositoryCase):
     def test_exact_partial_mismatch_staged_merge_and_neighbor_controls(self) -> None:
         # Only invented values enter this disposable fixture, never source matches.
         body = b"Invented source file for exact review regression.\n"
+        source_file = self.directory / "invented-source"
+        source_file.write_bytes(body)
         values = [
-            hashlib.sha1(b"blob " + str(len(body)).encode() + b"\0" + body).hexdigest(),
+            self.git("hash-object", str(source_file)),
             hashlib.sha256(body).hexdigest(),
         ]
         fields = ("credential_blob", "credential_sha256")
@@ -155,10 +191,13 @@ class GlkvmSourceCanaryTests(unittest.TestCase):
 
         source = scanner.git_bytes(root, "cat-file", "blob", SOURCE_HEAD + ":ipkvm/src/creds.rs")
         self.assertEqual(len(source), 6311)
-        content_ids = [
-            hashlib.sha1(b"blob " + str(len(source)).encode() + b"\0" + source).hexdigest(),
-            hashlib.sha256(source).hexdigest(),
-        ]
+        with tempfile.TemporaryDirectory(prefix="public-source-identity-") as directory:
+            source_file = Path(directory) / "source"
+            source_file.write_bytes(source)
+            content_ids = [
+                scanner.git_output(root, "hash-object", str(source_file)),
+                hashlib.sha256(source).hexdigest(),
+            ]
         readiness = scanner.git_bytes(root, "cat-file", "blob", SOURCE_HEAD + ":" + SOURCE_PATH)
         self.assertEqual(hashlib.sha256(readiness).hexdigest(), SOURCE_DIGEST)
         for line, field, content_id in zip(

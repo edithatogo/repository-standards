@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "observed_utc": "2026-12-29T18:37:17.707354+00:00",
-  "status": "locally_tested_pending_independent_review_and_hosted_receiving",
+  "status": "corrected_after_initial_hosted_failures_pending_fresh_qualification",
   "producer_base": "53edc302560029ea40f9f39bf535f52abd7660fb",
   "owning_track": "privacy_secrets_rollout_20261110",
   "concurrency": {
@@ -299,14 +299,14 @@
   ],
   "new_test_sha256": "4a5a409d582959ad73405b2b1c477d12860b740b258b8107a4225965a25e08c9",
   "unchanged_controls": {
-    "scripts/secrets_scan.py": "e9b97dc3f6becbb65845d2aa93675ad96384327179b61e77ef9256bcd1609182",
-    "scripts/privacy_scan.py": "3c61fd23634b3bb123a4f65ecf8fca53d0bd6961360cbd49afbae1970f4406a2",
-    "scripts/privacy_guard.py": "e2ab2ecb706afc6052e79d1304262810840b11b64739cffae82d6ca7f80b8150",
-    "scripts/install_gitleaks.py": "5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711",
-    "privacy/gitleaks.toml": "5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330",
-    "privacy/reviewed-merge-copies.json": "32b87b3385908c9a3f7f620cc8ebc733100ccba069d6908d59c282e96f7967a1",
-    "privacy/reviewed-privacy-findings.json": "621c96f5d099ebb5110422f6422d76878638ffb0eda2f1580ab1ca3e2d352a16",
-    ".github/actions/privacy-secrets/action.yml": "e5b004e75c29426fedd39056eea942200665d9834342b689f5a1a6e34f0f5dd2"
+    "scripts/secrets_scan.py": "sha256:e9b97dc3f6becbb65845d2aa93675ad96384327179b61e77ef9256bcd1609182",
+    "scripts/privacy_scan.py": "sha256:3c61fd23634b3bb123a4f65ecf8fca53d0bd6961360cbd49afbae1970f4406a2",
+    "scripts/privacy_guard.py": "sha256:e2ab2ecb706afc6052e79d1304262810840b11b64739cffae82d6ca7f80b8150",
+    "scripts/install_gitleaks.py": "sha256:5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711",
+    "privacy/gitleaks.toml": "sha256:5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330",
+    "privacy/reviewed-merge-copies.json": "sha256:32b87b3385908c9a3f7f620cc8ebc733100ccba069d6908d59c282e96f7967a1",
+    "privacy/reviewed-privacy-findings.json": "sha256:621c96f5d099ebb5110422f6422d76878638ffb0eda2f1580ab1ca3e2d352a16",
+    ".github/actions/privacy-secrets/action.yml": "sha256:e5b004e75c29426fedd39056eea942200665d9834342b689f5a1a6e34f0f5dd2"
   },
   "original_failed_hosted_log_sha256": "ee43bdb8e275775e1e75f154f9c0675d390f0f137ba485370735972398c06185",
   "open_gates": [
@@ -411,5 +411,391 @@
     "prior_review_object": "0bff77d5b83b3dc013860f26062d83222ed7922b",
     "native_test_and_scanner_bytes_unchanged": true,
     "current_open_prs_observed": 0
+  },
+  "hosted_gate_correction": {
+    "historical_proposal_commit": "cca3690b1301ed76f9af21768a6bb32a7779d4ba",
+    "historical_proposal_entries": 450,
+    "historical_proposal_measurements_preserved": true,
+    "actual_tested_merge": "019e8670138cefc9caa391fbc958d9712a452a11",
+    "source_proof": {
+      "source_base": "9668b9383fb2b6af8d76bbddc5c285ff2e686305",
+      "review_path": "privacy/glkvm-source-identity-review-20261229.json",
+      "review_blob": "git-blob:31ada5728c42ccd5f79ff0721724de949d16373e",
+      "review_content_id": "sha256:5e5e285cee32fb7236b2f8a9d69f31e1228f3d9bfb8bc3f3b894c12a2a4e5bd2",
+      "review_bytes": 13711,
+      "scanner_source_url": "https://github.com/edithatogo/repository-standards/blob/cca3690b1301ed76f9af21768a6bb32a7779d4ba/scripts/secrets_scan.py",
+      "scanner_blob": "git-blob:67448ce9b633dbc1ab01bb9dad6d1fbe062d446d",
+      "scanner_bytes": 25770,
+      "scanner_content_id": "sha256:e9b97dc3f6becbb65845d2aa93675ad96384327179b61e77ef9256bcd1609182",
+      "matched_value_sha256": "3d3c82ec0392e4005bdfe6f129b44ca3525c79cc513065a6ad41ce40b0262a4e",
+      "line": 302,
+      "source_value_derivation_verified": true
+    },
+    "original_hosted_failures": [
+      {
+        "name": "canary-scan",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52590225117/job/162729500866",
+        "log_sha256": "d1c99582eb96ef60181753608d515ffc17f26adda6bd0c43e65120662a30264a",
+        "detected": 2,
+        "reviewed": 0,
+        "blocking": 2,
+        "conclusion": "failure"
+      },
+      {
+        "name": "privacy-and-secrets",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52590225194/job/162729503255",
+        "log_sha256": "af8b56f7a227e89398a5b05622fa135d47dbad649df766d277ace9fbf73121fe",
+        "detected": 2,
+        "reviewed": 0,
+        "blocking": 2,
+        "conclusion": "failure"
+      },
+      {
+        "name": "python-security",
+        "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/52590225239",
+        "artifact_id": 18174655389,
+        "archive_sha256": "b0ffb3876a85fe418712936019803f44bf634ad885fc82cf141da9516538cf9c",
+        "archive_members_verified": 3,
+        "rule": "python_crypto_rule-hash-sha1",
+        "detected": 62,
+        "reviewed_not_applicable": 60,
+        "verdict": "fail"
+      }
+    ],
+    "git_identity_correction": {
+      "path": "tests/test_secrets_glkvm_source_review.py",
+      "original_test_sha256": "4a5a409d582959ad73405b2b1c477d12860b740b258b8107a4225965a25e08c9",
+      "corrected_test_sha256": "9d022301827da13e1e4cc6ab795a8d386d977578804275439e4fe782045ef87d",
+      "original_manual_sha1_call_lines": [
+        61,
+        159
+      ],
+      "current_manual_sha1_call_lines": [],
+      "method": "Existing Git helpers invoke hash-object on temporary exact source bytes; no new abstraction or security admission.",
+      "security_engine_rerun_claimed": false
+    },
+    "typed_current_controls": {
+      "count": 8,
+      "prefix": "sha256:",
+      "all_decoded_values_unchanged": true
+    },
+    "registry_preservation": {
+      "source_commit": "cca3690b1301ed76f9af21768a6bb32a7779d4ba",
+      "before_entries": 450,
+      "after_entries": 451,
+      "before_bytes": 311283,
+      "after_bytes": 311293,
+      "cap_bytes": 311296,
+      "remaining_bytes": 3,
+      "bytes_after_append_before_additional_compaction": 311815,
+      "additional_internally_compacted_prior_entry_numbers": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "prior_object_text_unchanged_count": 421,
+      "all_prior_parsed_values_and_order_unchanged": true,
+      "whitespace_outside_strings_only": true,
+      "prior_canonical_sha256": "602aa77e3707eac2f5b9809b32054a3e2ab3b914ade15bdbba19a2543c34aeeb",
+      "before_sha256": "0e387f0840def992e9340fe92e5529352288d9580ad831ff839bcf409ba447dc",
+      "after_sha256": "4fcb24e2ab19e105aad180bf023b6a33fa13f137d35e25adff506e6f5ea4ea51",
+      "new_exact_review": {
+        "commit": "cca3690b1301ed76f9af21768a6bb32a7779d4ba",
+        "path": "privacy/glkvm-source-identity-review-20261229.json",
+        "rule_id": "generic-api-key",
+        "line": 302,
+        "value_sha256": "3d3c82ec0392e4005bdfe6f129b44ca3525c79cc513065a6ad41ce40b0262a4e",
+        "reason": "SHA-256 recomputed from the 25770 public bytes of scripts/secrets_scan.py at this commit; source integrity metadata with no authentication role.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/cca3690b1301ed76f9af21768a6bb32a7779d4ba/scripts/secrets_scan.py"
+        ]
+      },
+      "typed_control_identities": 8
+    },
+    "actual_local_native_results": [
+      {
+        "scope": "Original candidate range",
+        "with_correction": false,
+        "detected": 1,
+        "reviewed": 0,
+        "blocking": 1,
+        "exit_code": 1
+      },
+      {
+        "scope": "Actual original temporary merge range",
+        "with_correction": false,
+        "detected": 2,
+        "reviewed": 0,
+        "blocking": 2,
+        "exit_code": 1
+      },
+      {
+        "scope": "Original candidate range",
+        "with_correction": true,
+        "detected": 1,
+        "reviewed": 1,
+        "blocking": 0,
+        "exit_code": 0
+      },
+      {
+        "scope": "Actual original temporary merge range",
+        "with_correction": true,
+        "detected": 2,
+        "reviewed": 1,
+        "blocking": 1,
+        "exit_code": 1
+      }
+    ],
+    "test_first": {
+      "methods": 6,
+      "failure_count": 9,
+      "failed_method_categories": 2,
+      "untyped_control_subcase_failures": 8,
+      "missing_admission_failures": 1,
+      "errors": 0,
+      "skips": 0,
+      "seconds": 5.875,
+      "exit_code": 1
+    },
+    "scanner_regression_green": {
+      "methods": 54,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "seconds": 33.651,
+      "exit_code": 0,
+      "runtime": "Python 3.14.11"
+    },
+    "retained_receipts": [
+      {
+        "name": "focused-red.log",
+        "bytes": 10209,
+        "sha256": "2f206c9e2fff7235f8a05facd30a90db7eb1715cf54bb715559658707ca5f5aa"
+      },
+      {
+        "name": "focused-red.json",
+        "bytes": 551,
+        "sha256": "6e6324be7ccfccacf77b399b7595e9f843015ebbdec729dfe2d1eeed6393e9c2"
+      },
+      {
+        "name": "original-native-red.json",
+        "bytes": 3411,
+        "sha256": "f1e13ab50d1ef37c7ae4bf6e182283b461d963eae17f2c946de72faf0218cf9f"
+      },
+      {
+        "name": "scanner-regressions-green.log",
+        "bytes": 8668,
+        "sha256": "ec269c2055993aa668e3251db6a4527bbd8b01008f9b237e728aaca75daa792e"
+      },
+      {
+        "name": "scanner-regressions-green.json",
+        "bytes": 976,
+        "sha256": "4ad9e4573c5d4a9d3318a63773b4b39efd91557448290a47846dbfc12faf2af3"
+      },
+      {
+        "name": "original-native-green.json",
+        "bytes": 1288,
+        "sha256": "aa838abe8b5af647b190f1fd1bc2c41a2bf4d7271881910d614739c86bc6ad4f"
+      },
+      {
+        "name": "registry-correction.json",
+        "bytes": 1625,
+        "sha256": "3db0c76ce3934905b9f99aab168cf6adcbbb42f5283377478a498bd844840f05"
+      },
+      {
+        "name": "python-security-source-correction.json",
+        "bytes": 917,
+        "sha256": "c59b9271eee0e44a2ca6bce7686e27513d279570a071edebc081acb9fbda7a7a"
+      }
+    ],
+    "retained_receipt_location": "Local session evidence/rs-pr794-correction; filenames identify retained execution records, not repository-relative files.",
+    "remaining_gates": [
+      "Separately bind smoke evidence to the final reconciled source",
+      "Fresh independent actual-diff review",
+      "Fresh enrolled Python security, native/privacy and all other applicable hosted gates",
+      "Ordinary protected receiving and separate consumer adoption",
+      "Separate adjudication of the pre-existing unreviewed complete-history finding"
+    ],
+    "unchanged_boundaries": [
+      "No scanner, detector rule, matcher, merge-copy registry, threshold, exclusion or registry-cap change",
+      "Only the original cca occurrence is newly admitted; the historical test merge remains blocked",
+      "Original first hosted failures and original 450-entry proposal remain historical evidence",
+      "No application, device, physical, scientific, release or production qualification"
+    ],
+    "initial_candidate_smoke": {
+      "receipt": {
+        "name": "candidate-smoke-initial.json",
+        "bytes": 3843,
+        "sha256": "1028e87ae09b9f34af7712a2be4f7fd0ef37636667afc0536966397d35c41922"
+      },
+      "tree": "b2a79de73a23f4a271b3d0bc92b2daa342146e71",
+      "projection_commit": "879d47f396409fa3c9e13da364a8a3d943509fed",
+      "all_tracked_content_snapshot": "f2adf8bdfa4a2549a70343db652af4e13db4f109",
+      "synthetic_local_projection": true,
+      "observations": [
+        {
+          "scope": "all_tracked_current_content",
+          "head": "f2adf8bdfa4a2549a70343db652af4e13db4f109",
+          "tree": "b2a79de73a23f4a271b3d0bc92b2daa342146e71",
+          "exit_code": 0,
+          "summary": {
+            "scanner": "gitleaks",
+            "status": "clean",
+            "finding_count": 0,
+            "counts_by_rule": {},
+            "findings": [],
+            "summary_truncated": false,
+            "detected_finding_count": 0,
+            "reviewed_nonsecret_count": 0,
+            "mode": "full_history"
+          }
+        },
+        {
+          "scope": "candidate_complete_ancestry",
+          "head": "879d47f396409fa3c9e13da364a8a3d943509fed",
+          "tree": "b2a79de73a23f4a271b3d0bc92b2daa342146e71",
+          "exit_code": 1,
+          "summary": {
+            "scanner": "gitleaks",
+            "status": "findings",
+            "finding_count": 1,
+            "counts_by_rule": {
+              "generic-api-key": 1
+            },
+            "findings": [
+              {
+                "rule_id": "generic-api-key",
+                "file": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.json",
+                "line": 10394
+              }
+            ],
+            "summary_truncated": false,
+            "detected_finding_count": 2,
+            "reviewed_nonsecret_count": 1,
+            "mode": "full_history"
+          }
+        },
+        {
+          "scope": "candidate_submitted_range",
+          "head": "879d47f396409fa3c9e13da364a8a3d943509fed",
+          "tree": "b2a79de73a23f4a271b3d0bc92b2daa342146e71",
+          "exit_code": 0,
+          "summary": {
+            "scanner": "gitleaks",
+            "status": "reviewed_nonsecret",
+            "finding_count": 0,
+            "counts_by_rule": {},
+            "findings": [],
+            "summary_truncated": false,
+            "detected_finding_count": 1,
+            "reviewed_nonsecret_count": 1,
+            "mode": "commit_range"
+          }
+        }
+      ]
+    },
+    "received_base_history_smoke": {
+      "receipt": {
+        "name": "received-base-history-smoke.json",
+        "bytes": 1292,
+        "sha256": "e27e1f362f4d17238cf2a3b1d48ed1a02ac2f75f036b82a9f5baa31f4e09e383"
+      },
+      "source": "9668b9383fb2b6af8d76bbddc5c285ff2e686305",
+      "source_tree": "739baba89966818c3ef6f789db11e2f8bade2a05",
+      "exit_code": 1,
+      "summary": {
+        "scanner": "gitleaks",
+        "status": "findings",
+        "finding_count": 1,
+        "counts_by_rule": {
+          "generic-api-key": 1
+        },
+        "findings": [
+          {
+            "rule_id": "generic-api-key",
+            "file": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.json",
+            "line": 10394
+          }
+        ],
+        "summary_truncated": false,
+        "detected_finding_count": 1,
+        "reviewed_nonsecret_count": 0,
+        "mode": "full_history"
+      },
+      "unreviewed_exact_identities": [
+        {
+          "commit": "926dade4ec7631547bb4b68dac75ac998d120d69",
+          "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.json",
+          "rule_id": "generic-api-key",
+          "line": 10394,
+          "value_sha256": "0d871fad4b962aede65767010c860d6e5c9dff829438b7167e07830b6fae65ff"
+        }
+      ],
+      "adjudication": "Pre-existing finding; not assessed or admitted by this correction. Complete-history cleanliness is not claimed."
+    },
+    "preflight_correction": {
+      "failed_attempt": {
+        "receipt": {
+          "name": "preflight-initial.json",
+          "bytes": 28046,
+          "sha256": "ca76930cc224db80c7696f68921f728496d6354cfe146d885de1e972f4ab0a84"
+        },
+        "log": {
+          "name": "preflight-initial.log",
+          "bytes": 7075,
+          "sha256": "d708589cf61cedfa12123338f4bf3d19d784a5e94b78c850d698c606d49d334d"
+        },
+        "effective_base": "origin/main",
+        "changed_path_count": 67,
+        "status": "fail",
+        "cause": "Stale default origin/main selected already received changes; the fixture-only Python environment lacked PyYAML and fastjsonschema required by those modules.",
+        "all_original_results_preserved": true
+      },
+      "correct_base_attempt": {
+        "receipt": {
+          "name": "preflight-correct-base.json",
+          "bytes": 4618,
+          "sha256": "9157723782da5548a6a8a545afac0533161a6d36b8c6f416aad0bcf839ebbb46"
+        },
+        "log": {
+          "name": "preflight-correct-base.log",
+          "bytes": 549,
+          "sha256": "eaac855f695e69d055bd5da387c928828975a474445b9188dcd5c538186e54d0"
+        },
+        "effective_base": "9668b9383fb2b6af8d76bbddc5c285ff2e686305",
+        "changed_path_count": 5,
+        "status": "pass",
+        "seconds": 2.7232,
+        "runtime": "3.14.11",
+        "tests_or_gates_modified": false,
+        "dependencies_installed": false
+      }
+    }
   }
 }

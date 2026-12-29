@@ -188,3 +188,99 @@ record. The scanner, registry and test bytes are unchanged from reviewed
 object `0bff77d5b83b3dc013860f26062d83222ed7922b`. Hosted qualification must
 use the new integration base; historical local observations retain their
 original source identities. No open producer PR remained at that check.
+
+## PR #794 initial hosted failures and bounded correction
+
+The first published candidate was
+`cca3690b1301ed76f9af21768a6bb32a7779d4ba`, based on the received PR #793
+above. Its actual temporary merge was
+`019e8670138cefc9caa391fbc958d9712a452a11`. Both the
+[native canary](https://github.com/edithatogo/repository-standards/actions/runs/52590225117/job/162729500866)
+and [privacy gate](https://github.com/edithatogo/repository-standards/actions/runs/52590225194/job/162729503255)
+failed with two detected, zero reviewed and two blocking `generic-api-key`
+occurrences at line 302 of this review's JSON record. The original logs remain
+failed, with SHA-256 values
+`d1c99582eb96ef60181753608d515ffc17f26adda6bd0c43e65120662a30264a` and
+`af8b56f7a227e89398a5b05622fa135d47dbad649df766d277ace9fbf73121fe`.
+
+The matched field identified the unchanged scanner source. Recomputing SHA-256
+from the exact 25,770 public bytes of
+[`scripts/secrets_scan.py`](https://github.com/edithatogo/repository-standards/blob/cca3690b1301ed76f9af21768a6bb32a7779d4ba/scripts/secrets_scan.py),
+Git blob `67448ce9b633dbc1ab01bb9dad6d1fbe062d446d`, reproduces that source
+identity. The matched-value SHA-256 is
+`3d3c82ec0392e4005bdfe6f129b44ca3525c79cc513065a6ad41ce40b0262a4e`.
+Only the original candidate's exact commit/path/rule/line/value-digest identity
+is admitted. The old temporary merge receives no admission. Current control
+metadata uses explicit `sha256:` content identifiers; decoding each of the
+eight values yields its unchanged source digest.
+
+The enrolled Python security artifact `18174655389`, from
+[run 52590225239](https://github.com/edithatogo/repository-standards/actions/runs/52590225239),
+reported 62 `python_crypto_rule-hash-sha1` occurrences, with 60 already
+reviewed. The two added calls were this module's hand-built Git blob
+calculations. The correction reuses the existing Git helpers with
+`hash-object` on temporary source bytes. It adds no security-rule exemption
+or reviewed-security admission. The archive and all three report members
+were independently hash-checked; source AST inspection confirms both added
+manual calls are gone. That inspection is distinct from a fresh hosted
+security-engine result.
+
+The original **450-entry, 311,283-byte** proposal and its observations above
+remain historical evidence. Adding the single original producer occurrence
+would require 311,815 bytes. Additional whitespace-only compaction within
+prior entries 24–52 produces **451 entries and 311,293 bytes**, three bytes
+below the unchanged 304 KiB cap. All 450 preceding parsed values and their
+order are exact; 421 preceding object texts remain byte-identical. Their
+canonical prefix SHA-256 is
+`602aa77e3707eac2f5b9809b32054a3e2ab3b914ade15bdbba19a2543c34aeeb`.
+The corrected complete registry SHA-256 is
+`4fcb24e2ab19e105aad180bf023b6a33fa13f137d35e25adff506e6f5ea4ea51`.
+
+The test-first correction run executed six methods in 5.875 seconds, with
+nine expected failures: eight untyped-control subcases and the missing
+original producer admission. It had no errors or skips. After the correction,
+the existing scanner, source-review and line-exact registry suites passed
+**54 tests in 33.651 seconds**, with no failures or skips. These local native
+tests use Python 3.14.11 and the same verified Gitleaks 8.30.1 executable.
+The original candidate range changed from 1/0/1 to 1/1/0
+(detected/reviewed/blocking); the old temporary merge changed from 2/0/2 to
+2/1/1 and remains blocked. The sanitized record binds these retained receipts.
+
+An isolated local Git projection of the complete corrected tree, including
+all five owned paths, produced these native smoke observations. An orphan
+snapshot checks all tracked current content; the parented projection preserves
+the candidate's complete ancestry without unrelated branch refs.
+
+| Scope | Detected | Reviewed | Blocking | Exit |
+| --- | ---: | ---: | ---: | ---: |
+| All tracked current content | 0 | 0 | 0 | 0 |
+| Submitted range from the received base | 1 | 1 | 0 | 0 |
+| Complete candidate ancestry | 2 | 1 | 1 | 1 |
+| Unchanged received-base ancestry | 1 | 0 | 1 | 1 |
+
+The complete-history finding predates this package: commit
+`926dade4ec7631547bb4b68dac75ac998d120d69`, path
+`conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.json`,
+line 10394, rule `generic-api-key`. Its matched-value digest is
+`0d871fad4b962aede65767010c860d6e5c9dff829438b7167e07830b6fae65ff`.
+This bounded correction does not adjudicate or admit it. The matched value
+was not disclosed, and complete-history cleanliness is not claimed. The
+initial candidate and received-base smoke receipts have SHA-256 values
+`1028e87ae09b9f34af7712a2be4f7fd0ef37636667afc0536966397d35c41922` and
+`e27e1f362f4d17238cf2a3b1d48ed1a02ac2f75f036b82a9f5baa31f4e09e383`.
+The final reconciled source requires a separately bound smoke receipt.
+
+The first local preflight selected 67 paths because its default `origin/main`
+was stale. The fixture-only Python environment lacked PyYAML and
+fastjsonschema required by some of that already received work, so that attempt
+failed and is retained. Re-running the unchanged documented preflight with
+the actual immutable base,
+`--base-ref 9668b9383fb2b6af8d76bbddc5c285ff2e686305`, selected this package's
+five paths and passed all applicable checks in 2.7232 seconds. No dependencies,
+tests or gates were changed to obtain that result. The independent 54-test
+native run remains distinct from the preflight's isolated capability checks.
+
+Fresh independent actual-diff review, all applicable hosted gates and ordinary
+protected receiving remain required. The unrelated historical finding requires
+its own source adjudication. No prior failed gate is reclassified as successful,
+and no consumer, device or release qualification follows from this correction.
