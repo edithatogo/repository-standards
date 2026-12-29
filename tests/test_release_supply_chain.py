@@ -1179,10 +1179,13 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
         )
         self.assertNotIn("--hosted-attestation-verified", non_comment_text)
         self.assertIn("scripts/release_supply_chain.py", text)
-        self.assertIn("actions/attest-build-provenance", text)
+        self.assertNotIn("actions/attest-build-provenance", text)
 
         inputs = doc["on"]["workflow_call"]["inputs"]
         self.assertEqual(inputs["artifact-path"]["required"], "true")
+        for name in ("artifact-id", "artifact-archive-sha256", "artifact-sha256"):
+            self.assertEqual(inputs[name]["required"], "true")
+        self.assertEqual(inputs["retain-inventory"]["default"], "false")
         for opt_name in ("contract-path", "contract-sha256", "trusted-builder-id", "not-before", "standards-ref"):
             self.assertIn(opt_name, inputs)
             self.assertEqual(inputs[opt_name]["required"], "false")
@@ -1199,11 +1202,23 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
         self.assertEqual(evidence_job["needs"], "verify-contract")
         self.assertEqual(
             evidence_job["permissions"],
-            {"contents": "read", "id-token": "write", "attestations": "write"},
+            {"contents": "read", "actions": "read"},
         )
         self.assertEqual(evidence_job["runs-on"], "ubuntu-24.04")
         self.assertIn("timeout-minutes", evidence_job)
         self.assertNotIn("continue-on-error", evidence_job)
+
+        self.assertEqual(evidence_job["if"], "github.event_name != 'pull_request_target'")
+        central_checkouts = [
+            step["with"]
+            for job in (verify_job, evidence_job)
+            for step in job["steps"]
+            if step.get("with", {}).get("repository") == "edithatogo/repository-standards"
+        ]
+        self.assertEqual(len(central_checkouts), 2)
+        for checkout in central_checkouts:
+            self.assertEqual(checkout["ref"], "${{ job.workflow_sha }}")
+            self.assertEqual(checkout["persist-credentials"], "false")
 
         for job_name, job in doc["jobs"].items():
             for step in job["steps"]:
@@ -1233,7 +1248,10 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
         wf_sha = "b" * 40
         base_env = {
             "EVENT_NAME": "push",
-            "ARTIFACT_PATH": "dist/app.tar.gz",
+            "ARTIFACT_PATH": "example-1.2.3-py3-none-any.whl",
+            "ARTIFACT_ID": "101",
+            "ARCHIVE_DIGEST": "d" * 64,
+            "PAYLOAD_DIGEST": "e" * 64,
             "CONTRACT_PATH": "",
             "CONTRACT_SHA256": "",
             "TRUSTED_BUILDER_ID": TRUSTED_BUILDERS[0],
@@ -1276,6 +1294,11 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
                 {**contract_inputs, "TRUSTED_BUILDER_ID": "https://"},
                 {**contract_inputs, "TRUSTED_BUILDER_ID": "https://a b"},
                 {"EVENT_NAME": "pull_request_target"},
+                {"ARTIFACT_ID": ""},
+                {"ARCHIVE_DIGEST": ""},
+                {"PAYLOAD_DIGEST": ""},
+                {"WORKFLOW_REPOSITORY": "other/repo"},
+                {"WORKFLOW_REF": "edithatogo/repository-standards/.github/workflows/supply-chain-evidence.yml@refs/heads/main"},
                 {"ARTIFACT_PATH": "../outside.tar.gz"},
                 {"CONTRACT_SHA256": "c" * 64},
                 {"CONTRACT_PATH": "../escape.json", "CONTRACT_SHA256": "c" * 64},
@@ -1304,7 +1327,7 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
             "Verify F05 release supply-chain contract (offline fail-closed)",
         )["run"]
 
-        def run_step(contract_doc: dict, *, sha_override=None, event_name="push", use_symlink=False):
+        def run_step(contract_doc: dict, *, sha_override=None, event_name="push", use_symlink=False, payload_override=None):
             with tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 caller_dir = root / "caller" / "evidence"
@@ -1328,6 +1351,9 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
                     {
                         "CONTRACT_PATH": rel_path,
                         "CONTRACT_SHA256": digest,
+                        "ARTIFACT_PATH": contract_doc["artifacts"][0]["name"],
+                        "PAYLOAD_DIGEST": payload_override or contract_doc["artifacts"][0]["sha256"],
+                        "GITHUB_OUTPUT": str(runner_temp / "github-output"),
                         "EXPECTED_REPOSITORY": REPOSITORY,
                         "EXPECTED_SOURCE_SHA": COMMIT_SHA,
                         "TRUSTED_BUILDER_ID": TRUSTED_BUILDERS[0],
@@ -1360,6 +1386,13 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
         self.assertEqual(receipt["slsa_level_claim"], "none")
         self.assertTrue(receipt["all_actions_sha_pinned"])
         self.assertTrue(receipt["hosted_gates_open"])
+        self.assertEqual(receipt["expected_build_sha256"], _fresh_contract_doc()["artifacts"][0]["sha256"])
+        self.assertEqual(receipt["expected_build_size"], _fresh_contract_doc()["artifacts"][0]["size_bytes"])
+
+        # A valid held contract is not evidence for a different build subject.
+        mismatch, mismatch_receipt = run_step(_fresh_contract_doc(), payload_override="9" * 64)
+        self.assertNotEqual(mismatch.returncode, 0)
+        self.assertIsNone(mismatch_receipt)
 
         # Negative control 1: tampered contract digest fails closed.
         proc_bad_sha, receipt_bad_sha = run_step(_fresh_contract_doc(), sha_override="0" * 64)
@@ -2233,7 +2266,7 @@ class HardeningRegressionTests(unittest.TestCase):
             self.assertNotEqual(bad_offset_res.returncode, 0, f"{bad_field}={bad_ts}")
             self.assertIn("contract_trust_window_invalid", bad_offset_res.stderr)
 
-        # L4: supply-chain-evidence.yml rejects leading slash on ARTIFACT_PATH and allows foo..bar.json.
+        # L4: supply-chain-evidence.yml rejects leading slash on ARTIFACT_PATH and allows a valid wheel basename with consecutive dots.
         ev_wf = yaml.safe_load(SUPPLY_CHAIN_WORKFLOW_PATH.read_text(encoding="utf-8"))
         guard_run = _find_step(ev_wf["jobs"]["verify-contract"], "Validate trigger boundary, inputs, and central workflow identity")["run"]
         with tempfile.TemporaryDirectory() as tmp:
@@ -2243,6 +2276,9 @@ class HardeningRegressionTests(unittest.TestCase):
                 {
                     "EVENT_NAME": "workflow_dispatch",
                     "ARTIFACT_PATH": "/etc/passwd",
+                    "ARTIFACT_ID": "101",
+                    "ARCHIVE_DIGEST": "d" * 64,
+                    "PAYLOAD_DIGEST": "e" * 64,
                     "CONTRACT_PATH": "",
                     "CONTRACT_SHA256": "",
                     "TRUSTED_BUILDER_ID": TRUSTED_BUILDERS[0],
@@ -2259,7 +2295,7 @@ class HardeningRegressionTests(unittest.TestCase):
 
             ok_dots = subprocess.run(
                 ["bash", "-c", guard_run],
-                env={**base_ev_env, "ARTIFACT_PATH": "dist/foo..bar.tar.gz"},
+                env={**base_ev_env, "ARTIFACT_PATH": "foo..bar-1.2.3-py3-none-any.whl"},
                 capture_output=True,
                 text=True,
                 check=False,

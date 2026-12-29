@@ -694,32 +694,44 @@ separate upload job are described in the [CI security contract](reusable-ci-secu
 
 #### supply-chain-evidence
 
-[Supply-chain evidence](../.github/workflows/supply-chain-evidence.yml). Inventories and attests the selected already-built subject. Retains `sbom.spdx.json`, `sbom.cyclonedx.json` and `CHECKSUMS.sha256` in `supply-chain-evidence-` plus run ID for 90 days, and requests GitHub build-provenance attestation. These outputs do not replace building/testing the subject or the consumer release gate.
+[Supply-chain evidence](../.github/workflows/supply-chain-evidence.yml). SEC-21
+introduces a versioned caller migration: the caller must pass the single
+already-built wheel's immutable same-run artifact ID, upload archive digest,
+and independently computed wheel digest. The build must upload exactly one
+file under the artifact name
+`f05-build-<run-id>-<run-attempt>-<wheel-basename>`. Source directories,
+cross-run artifacts, expired archives and unknown artifact formats fail closed.
+Rerun the build and evidence jobs together; a previous attempt is not the
+current build. No release or attestation is minted by this revision.
 
-When `contract-path` is supplied, the preceding `verify-contract` job checks the
-F05 contract against its independently supplied digest, the caller repository
-and source commit, trusted builder and freshness floor. It resolves the central
-verifier from the immutable workflow revision. Invalid inputs or a rejected
-contract fail that job and prevent evidence generation. The accepted offline
-result remains `held`, with hosted attestation, publication and write authority
-false; the workflow retains `f05-contract-verification.json` as
-`supply-chain-contract-verification-` plus run ID and attempt for 90 days.
-Without `contract-path`, the offline check is skipped and evidence generation
-continues. A digest supplied without a contract path is rejected.
+The read-only receiving job checks archive and payload identity, extracts
+only the three expected wheel metadata members without installation, inventories
+once using digest-pinned Syft 1.58.0 and derives SPDX and CycloneDX from that
+canonical inventory. It verifies package identity parity and rehashes the
+original wheel and metadata. This is a metadata-only profile, not a complete
+runtime/dependency inventory. It retains one seven-day evidence artifact
+(`supply-chain-evidence-<run-id>-<attempt>-<artifact-id>`) containing
+the receipt and tool identity; raw reports require explicit opt-in.
+The optional F05 contract check remains separate and held, and its declared
+single wheel digest, name and size must agree with the transported artifact.
 
 | Input | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
-| `artifact-path` | string | Required | Built artifact or directory to inventory and attest |
-| `contract-path` | string | Optional; empty string | Clean repository-relative path to an assembled F05 v1 release supply-chain contract; symlink components are rejected |
-| `contract-sha256` | string | Optional; empty string | Expected 64-character lowercase hexadecimal SHA-256; required when `contract-path` is supplied |
-| `trusted-builder-id` | string | Optional; `https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml` | Expected HTTPS builder identity for the offline contract check |
-| `not-before` | string | Optional; empty string | RFC 3339 UTC freshness floor; an empty value uses 24 hours before verification |
-| `standards-ref` | string | Optional; empty string | Expected 40-character central commit, which must match the immutable workflow revision when contract verification runs |
+| `artifact-path` | string | Required | Single portable wheel basename, not a checkout path |
+| `artifact-id` | string | Required | Immutable numeric upload-artifact ID |
+| `artifact-archive-sha256` | string | Required | Upload artifact archive digest |
+| `artifact-sha256` | string | Required | Independent original wheel SHA-256 |
+| `retain-inventory` | boolean | Optional; false | Approve raw SBOM retention in the caller repository |
+| `contract-path` | string | Optional; empty | Repository-relative assembled F05 v1 contract |
+| `contract-sha256` | string | Optional; empty | Expected contract digest, required with contract-path |
+| `trusted-builder-id` | string | Optional | Expected HTTPS builder identity for offline contract verification; legacy default retained |
+| `not-before` | string | Optional; empty | Contract freshness floor (default 24 hours) |
+| `standards-ref` | string | Optional; empty | Expected central workflow commit, checked even without a contract |
 
-The [F05 contract](release-supply-chain-standard.md) defines the retained
-offline and hosted acceptance boundaries. `pull_request_target` is rejected.
-Contract verification has `contents: read`; the separate evidence job requests
-`id-token: write` and `attestations: write` for GitHub provenance generation.
+Callers require `contents: read` and `actions: read` only. Existing pinned
+legacy callers are unchanged and must not update the pin until their actual
+build profile is qualified. This workflow does not authorize a release,
+verify hosted signatures, or replace the separate F05 publication gate.
 
 #### typst-ci
 

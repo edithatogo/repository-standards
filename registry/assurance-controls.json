@@ -12,7 +12,9 @@
       "status": "implemented_as_reusable_workflow",
       "scope": "repositories_with_published_artifacts",
       "evidence": "managed-files/templates/slsa-verification.yml",
-      "attestation_workflow": ".github/workflows/supply-chain-evidence.yml"
+      "workflow": ".github/workflows/supply-chain-evidence.yml",
+      "attestation_minting_status": "held_pending_f05_trust_qualification",
+      "hosted_attestation_verified": false
     },
     "best_practices_badge": {
       "status": "pilot_gated",
