@@ -119,3 +119,26 @@ and `verify`) prove only structural, digest, and policy consistency:
 - Live release tagging, hosted Sigstore/OIDC attestation verification, hosted
   Grype release-SBOM rescan, and downstream consumer canary runs remain open
   external gates until observed on hosted runners.
+
+## SEC-21 same-run wheel transport (candidate)
+
+The existing reusable workflow now has an explicit caller contract: build
+once, upload a single wheel named `f05-build-<run-id>-<attempt>-<wheel-basename>`,
+and pass the numeric artifact ID, upload archive SHA-256 and independently
+computed file SHA-256 through the build job's outputs. The receiver checks
+repository, head repository, run, provider head SHA, attempt-specific name,
+expiry, byte length, archive digest and exact member digest. Both archive
+and payload are capped at 64 MiB. No checkout path substitutes for a build.
+
+The initial profile is a single wheel's bounded dist-info metadata, not
+an arbitrary release archive or complete dependency inventory. Syft 1.58.0
+is acquired by digest and runs without networking on those metadata bytes.
+SPDX and CycloneDX derive from one native inventory, and exact package
+identity parity and unchanged source members are required. Raw SBOM retention
+is opt-in; one evidence upload retains the receipt and tool identity.
+Caller permissions are contents/actions read. No attestation is minted;
+existing F05 held release and signing verification gates remain in force.
+An optional v1 contract must declare the same wheel name, digest and size;
+this is subject binding only, not cryptographic verification of the contract's
+claimed SBOM, audit or provenance. Existing pinned consumers must qualify
+before migrating. See [interface reference](interface-reference.md#supply-chain-evidence).

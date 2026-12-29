@@ -149,10 +149,15 @@ class RegistryIntegrityTests(unittest.TestCase):
         self.assertIn("workflow_call:", slsa_text)
         self.assertIn("slsa-verifier", slsa_text)
 
-        attestation_path = resolve_repo_path(slsa["attestation_workflow"])
-        attestation_text = attestation_path.read_text(encoding="utf-8")
-        self.assertIn("workflow_call:", attestation_text)
-        self.assertIn("actions/attest-build-provenance", attestation_text)
+        self.assertEqual(slsa["attestation_minting_status"], "held_pending_f05_trust_qualification")
+        self.assertIs(slsa["hosted_attestation_verified"], False)
+        evidence_path = resolve_repo_path(slsa["workflow"])
+        evidence_text = evidence_path.read_text(encoding="utf-8")
+        self.assertIn("workflow_call:", evidence_text)
+        self.assertIn("artifact-archive-sha256:", evidence_text)
+        self.assertNotIn("actions/attest-build-provenance", evidence_text)
+        self.assertNotIn("attestations: write", evidence_text)
+        self.assertNotIn("id-token: write", evidence_text)
 
     def test_assurance_controls_privacy_pin_matches_active_manifest(self) -> None:
         doc = load_json_strict(REGISTRY_DIR / "assurance-controls.json")
