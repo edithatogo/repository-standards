@@ -21,5 +21,7 @@
   ],
   "immutable_reference_concordance_record": "evidence/immutable-reference-concordance-20261229.json",
   "exact_review_contract": "docs/opengrep-reviewed-findings.md",
-  "native_reference_qualification_record": "evidence/native-reference-qualification-20261229.json"
+  "native_reference_qualification_record": "evidence/native-reference-qualification-20261229.json",
+  "admitted_policy_contract": "docs/opengrep-admitted-policy.md",
+  "admitted_policy_candidate": "https://github.com/edithatogo/repository-standards/pull/745"
 }

@@ -203,6 +203,13 @@ evidence. F02 integrates policy changes with the relevant tool owner.
   151 of 154 native identities. The legacy coverage decision, independently
   admitted exact findings and receiving-consumer qualification remain required
   before promotion or replacement.
+
+  PR #743 is received at `be560f40014cc32f41c1f798d3c9074213bddea0`.
+  The [admission continuation](phase1-admitted-python-20261229.md) carries the
+  remaining scoped promotion work: an independently reviewed producer catalogue,
+  explicit finding policy, complete observations and actual consumer receiving.
+  The existing advisory defaults and legacy callers remain unchanged until
+  their own enrollment is qualified.
 - [x] **SEC-12 — common reporting and pilot reception.** Extend existing
   evidence helpers with the smallest shared report/SARIF adapter needed.
   Distinguish findings from execution/coverage failures, redact secret/PII

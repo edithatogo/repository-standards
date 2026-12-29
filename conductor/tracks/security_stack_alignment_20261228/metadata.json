@@ -67,5 +67,8 @@
   "phase1_consumer_receiving_commit": "99483b2f0b115efd4159716118772520dcda62c5",
   "phase1_full_policy_gate_run": 52302204946,
   "phase1_exact_review_record": "phase1-exact-review-20261229.md",
-  "phase1_native_reference_qualification": "../opengrep_sast_20261120/evidence/native-reference-qualification-20261229.json"
+  "phase1_native_reference_qualification": "../opengrep_sast_20261120/evidence/native-reference-qualification-20261229.json",
+  "phase1_exact_review_receiving_commit": "be560f40014cc32f41c1f798d3c9074213bddea0",
+  "phase1_admitted_python_record": "phase1-admitted-python-20261229.md",
+  "phase1_admission_native_qualification": "phase1-admission-native-qualification-20261229.json"
 }

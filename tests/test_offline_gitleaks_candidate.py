@@ -177,6 +177,14 @@ class GitleaksCandidateTests(unittest.TestCase):
                         CANDIDATE.download({"url": "https://go.dev/dl/fixture", **record},
                                            self.root / str(index))
 
+    def test_download_rejects_non_https_before_request(self):
+        destination = self.root / "unused"
+        with mock.patch.object(CANDIDATE.urllib.request, "urlopen") as request:
+            with self.assertRaises(CANDIDATE.CandidateError):
+                CANDIDATE.download({"url": "http://fixture.invalid/archive"}, destination)
+        request.assert_not_called()
+        self.assertFalse(destination.exists())
+
     def test_only_observed_go_mod_changes_are_accepted(self):
         catalog, _ = CANDIDATE.load_catalog()
         original = ("module example.invalid/public\n\ngo "

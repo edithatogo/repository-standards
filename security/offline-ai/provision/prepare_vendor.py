@@ -213,6 +213,8 @@ def download(source, destination):
     """Hash a bounded streamed download before publishing it for a consumer."""
     if destination.exists() or destination.is_symlink():
         raise PreparationError("download-destination")
+    if urllib.parse.urlsplit(source["url"]).scheme != "https":
+        raise PreparationError("download-transport")
     request = urllib.request.Request(source["url"],
                                      headers={"User-Agent": "repository-standards-offline-preparation"})
     checksum, total = hashlib.sha256(), 0
