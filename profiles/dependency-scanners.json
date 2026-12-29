@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "platform": "linux-x86_64",
+  "source_owners": {"pypi": "pip-audit", "npm": "npm-audit", "cargo": "cargo-audit"},
+  "pr_delta_owner": "dependency-review",
+  "built_inventory_owner": "grype",
+  "cargo_deny_scope": "Existing license, ban and source policy; advisory overlap needs an explicit consumer decision",
+  "osv": {
+    "activation": "held",
+    "requires": "Unique ecosystem coverage or reviewed replacement; immutable executable and ecosystem database snapshots",
+    "strict_offline_call_analysis": false
+  },
+  "reachability": "unknown",
+  "vex_suppression": false,
+  "sarif_upload": false,
+  "max_database_age_hours": 120,
+  "grype_archive_size": 32723797,
+  "grype_binary_size": 95482016,
+  "grype_binary_sha256": "322a7839c1c9f6c1b6ac0aa6b61a7d94139b7f24780b82a05b63caab56d4286b",
+  "limits": {
+    "database_archive_bytes": 536870912,
+    "database_expanded_bytes": 4294967296,
+    "installed_archive_bytes": 805306368,
+    "snapshot_bytes": 1610612736,
+    "working_disk_bytes": 8589934592,
+    "sbom_bytes": 16777216,
+    "report_bytes": 33554432,
+    "native_seconds": 180,
+    "download_seconds": 120
+  }
+}

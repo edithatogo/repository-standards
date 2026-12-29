@@ -285,13 +285,17 @@ source YAML alone cannot establish that the required check runs.
 Start after the shared identity/report contract is qualified. The Grype and
 F05 owners can prepare their separate input and release contracts in parallel.
 
-- [ ] **SEC-20 — dependency snapshots and scope.** Select one primary source
+- [~] **SEC-20 — dependency snapshots and scope.** Select one primary source
   dependency owner per ecosystem; enable OSV only where it adds coverage.
   Freeze OSV/Grype database identities, freshness policy and archives; preserve
   original results. Record lockfile and built-inventory differences explicitly.
   Do not claim call-analysis reachability in strict OSV offline mode. Unknown
   reachability remains unknown; OpenVEX requires source/artifact-bound evidence,
   an owner, review and expiry/reassessment before suppression.
+  The [29 December implementation record](phase2-dependency-snapshots-20261229.md)
+  reserves one additive Grype acquisition/offline evaluation package. Existing
+  source audits retain ownership; OSV activation and consumer release use remain
+  separately qualified. SEC-20 remains open until its receiving evidence exists.
 - [ ] **SEC-21 — artifact transport and release trust.** F05 first fixes the
   missing cross-job build-artifact transport: immutable artifact ID, digest,
   download verification and no rebuild after scan. Produce one canonical Syft

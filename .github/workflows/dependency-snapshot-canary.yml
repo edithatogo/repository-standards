@@ -1,0 +1,108 @@
+name: Dependency snapshot replay
+
+on:
+  pull_request:
+    paths:
+      - .github/actions/grype-snapshot/**
+      - .github/workflows/dependency-snapshot-canary.yml
+      - profiles/dependency-scanners.json
+      - scripts/dependency_snapshot*.py
+      - scripts/grype_scan.py
+      - scripts/security_tooling.py
+      - tests/test_dependency_snapshot.py
+  push:
+    branches: [main]
+    paths:
+      - .github/actions/grype-snapshot/**
+      - .github/workflows/dependency-snapshot-canary.yml
+      - profiles/dependency-scanners.json
+      - scripts/dependency_snapshot*.py
+      - scripts/grype_scan.py
+      - scripts/security_tooling.py
+      - tests/test_dependency_snapshot.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-snapshot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  qualify:
+    name: Frozen dependency snapshot qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - name: Verify functional input and policy controls
+        env:
+          PYTHONPATH: scripts
+        run: python -m unittest discover -s tests -p test_dependency_snapshot.py -v
+      - name: Prepare public package-metadata fixture
+        id: prepare
+        run: |
+          python -I -S -B scripts/dependency_snapshot_canary.py prepare \
+            --directory "$RUNNER_TEMP/dependency-canary" --source-sha "$GITHUB_SHA"
+      - name: Acquire and retain verified native inputs
+        id: acquire
+        run: |
+          set -euo pipefail
+          python -I -S -B scripts/dependency_snapshot.py acquire \
+            --output "$RUNNER_TEMP/dependency-canary/snapshot" > "$RUNNER_TEMP/dependency-canary/acquisition.json"
+          python -I -S -B - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          record = json.loads((Path(os.environ["RUNNER_TEMP"]) / "dependency-canary/acquisition.json").read_text())
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+              stream.write(f"snapshot-sha256={record['snapshot_sha256']}\n")
+          PY
+      - name: Current advisory assessment without networking
+        id: first
+        uses: ./.github/actions/grype-snapshot
+        with:
+          snapshot: ${{ runner.temp }}/dependency-canary/snapshot
+          snapshot-sha256: ${{ steps.acquire.outputs.snapshot-sha256 }}
+          sbom: ${{ runner.temp }}/dependency-canary/fixture.cdx.json
+          scope: qualification-fixture
+          output-directory: ${{ runner.temp }}/dependency-canary/first
+      - name: Replay the same snapshot and require enforced findings
+        id: second
+        continue-on-error: true # Final verification requires gate exit 1 and retained native exit 2.
+        uses: ./.github/actions/grype-snapshot
+        with:
+          snapshot: ${{ runner.temp }}/dependency-canary/snapshot
+          snapshot-sha256: ${{ steps.acquire.outputs.snapshot-sha256 }}
+          sbom: ${{ runner.temp }}/dependency-canary/fixture.cdx.json
+          scope: qualification-fixture
+          purpose: replay
+          replay-receipt: ${{ runner.temp }}/dependency-canary/first/policy.json
+          replay-receipt-sha256: ${{ steps.first.outputs.receipt-sha256 }}
+          mode: enforce
+          output-directory: ${{ runner.temp }}/dependency-canary/second
+      - name: Require actual detection, offline repetition and truthful gates
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        env:
+          FIRST_EXIT: ${{ steps.first.outputs.exit-code }}
+          SECOND_EXIT: ${{ steps.second.outputs.exit-code }}
+        run: |
+          python -I -S -B scripts/dependency_snapshot_canary.py verify \
+            --directory "$RUNNER_TEMP/dependency-canary" --source-sha "$GITHUB_SHA" \
+            --first-exit "$FIRST_EXIT" --second-exit "$SECOND_EXIT"
+      - name: Retain this public fixture's original inputs and results
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-snapshot-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dependency-canary
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

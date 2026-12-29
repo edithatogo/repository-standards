@@ -127,6 +127,11 @@ release or publication. Unmerged PRs and unobserved hosted checks remain open.
 
 ## Upstream contracts
 
+For separately acquired, retained databases and original-bound offline replay,
+use the [frozen dependency snapshot profile](dependency-snapshots.md). Existing
+connected actions retain their current behavior until a consumer explicitly
+qualifies and receives an immutable producer update.
+
 - [Grype 0.122.1 release](https://github.com/anchore/grype/releases/tag/v0.122.1)
 - [Syft 1.57.2 release](https://github.com/anchore/syft/releases/tag/v1.57.2)
 - [Grype database validation](https://oss.anchore.com/docs/guides/vulnerability/database/)
