@@ -331,3 +331,84 @@ proof. No new credentials or model role. All track readiness flags and
 [#192](https://github.com/edithatogo/repository-standards/issues/192) holds
 remain unchanged. Record native results and protected receiving on the
 candidate PR, without backdating evidence.
+
+## CF-D2 protected source receiving
+
+[PR #768](https://github.com/edithatogo/repository-standards/pull/768) was
+squash-received at `a2789a1b344effc9d2b578d9dfb6b808bde092d6` with tested
+and received tree `6b0de1058377a075e5e4d1eff4b1c148b68a5045`. The corrected
+candidate completed 32 checks (24 passed, eight skipped).
+The [native policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52479134721/job/162349211655)
+reported 4,699 tests, 4,565 passed and 134 skipped, zero failures/errors.
+CF-D2 14/14 and CF-D1 10/10 passed; the native synthetic Git replay is not
+a live authenticated fetch canary. The first Ruff failure and superseded
+candidate remain recorded in #768. Separate agent-panel review was unavailable.
+This supersedes the candidate-only status of the preceding increment.
+
+## CF-D3: claim and runtime qualification boundary — 29 December 2026
+
+### CF-D3A: synthetic composition and evidence consistency
+
+Reuse `remediation_ledger.reserve_recovery` / `check_recovery`, the existing
+advisory reservation and fence, and the canonical model role reassessment
+planner. Do not introduce another ledger or a new model role. The incumbent
+recovery dispatch consumes an already-prepared candidate tree; a semantic
+residual has no such tree. Do not fabricate a tree to reach that contract.
+The hosted maintenance journal currently handles issue/delivery operations,
+not a commissioned conflict execution claim. The role registry is synthetic
+and all fourteen champions remain null, including coding.
+
+| Requirement | Acceptance boundary |
+| --- | --- |
+| Must: preserve exact replay identity | Validate the full CF-D2 receipt, independently supplied expected receipt digest, normalized snapshot, policy and both observation hashes. |
+| Must: distinguish claim from authority | A reported current synthetic advisory claim must match the operation; missing, historical, malformed or conflicting claims hold. A reported fence is not an authenticated live claim. |
+| Must: retain existing exclusion | Native synthetic regression uses the real SQLite ledger and confirms one reservation, identical replay, competing claimant/evidence exclusion and no dispatch when the candidate tree is absent. |
+| Must: reuse role review and cadence | Coding role only, existing model identity, rights/runtime/resource/benchmark receipt bindings and reassessment rules; missing, changed, expired or cross-role evidence holds. |
+| Must: remain non-authorizing | Consistency, recency and matching fixture identities never imply runtime qualification, claim authentication, inference or publication. |
+| Should: independently qualify | Native tests and normal protected receiving with immutable source and evidence. Preserve the distinct external agent-panel review and live qualification requirements. |
+| Won't: activate execution | No new runtime, model downloads, workflow, hosted reservation mutations, live dispatch, writer or permission change in CF-D3A. |
+
+```mermaid
+flowchart TD
+    replay["CF-D2 replay receipt"] --> bind{"Exact fixture binding?"}
+    bind -->|No| hold["Hold"]
+    bind -->|Yes| claim["Review existing advisory claim report"]
+    claim --> role["Review coding-role identity and reassessment status"]
+    role --> consistent{"Fixture evidence consistent?"}
+    consistent -->|No| hold
+    consistent -->|Yes| report["Non-authorizing consistency report"]
+    report --> gates["Live claim, model admission and runtime remain held"]
+```
+
+The [offline evidence reviewer](../../../scripts/merge_conflict_execution_evidence.py)
+reuses the existing model role planner rather than adding a separate admission
+policy. It accepts only synthetic scope. It does not call reservation APIs,
+dispatchers, models, network or writers. A claim report has no reservation
+evidence digest or independently authenticated journal binding, so the
+reviewer cannot establish a live fence. The task benchmark context and the
+operation replay receipt are separate identities. All authority flags remain
+false and operational holds are explicit, even on a fixture consistency pass.
+
+Local RED: missing reviewer import. GREEN: nine new unit methods plus 23
+CF-D1/CF-D2 unit methods passed under Python 3.13.5; source compilation passed.
+The local directory contains retrieved controller/transport/ledger excerpts,
+exact role-admission source and exact role registry, not the complete native
+checkout. The tenth new regression uses the actual SQLite ledger and remains
+pending hosted qualification at this checkpoint. The locally tested new
+source and test blob identities are
+`3211c38a2efb45f6e99f834fe38f464acb9c76eb` and
+`7c75721babe14d88a275604cf9654abb7d93ca83`.
+Record final native and receiving evidence on the PR.
+
+### CF-D3B: live commissioning remains held
+
+No eligible conflict-specific admitted runtime, authenticated durable hosted
+conflict claim, live retained-input replay or independent task-level
+acceptance has been established by this increment. Retain those as explicit
+open acceptance conditions under existing F03/F04/F06 ownership and
+[#192](https://github.com/edithatogo/repository-standards/issues/192). The
+current candidate-tree dispatch contract cannot be repurposed by pretending
+a residual is a prepared tree. Do not change readiness flags, initialize
+another live ledger, activate an unattended agent, or infer admission from
+ordinary source tests. CF-E and CF-F remain subject to their existing gates,
+including [#24](https://github.com/edithatogo/repository-standards/issues/24).
