@@ -71,13 +71,9 @@ def _residual(value, snapshot):
     _check(digest(value) == digest(expected), 'invalid_residual_binding')
 
 
-def check_public_handoff(*, envelope, state, expected_queue_commit, expected_policy_sha256,
-                         expected_operation_key, expected_repository_id, fresh_snapshot, residual):
-    """Return a non-authorizing receipt for one exact public operation or raise.
-
-    Only callers with separately witnessed data may use a matching result as
-    consistency evidence. No network, repository checkout, claims or execution.
-    """
+def check_public_handoff_inputs(*, envelope, state, expected_queue_commit, expected_policy_sha256,
+                                expected_operation_key, expected_repository_id, fresh_snapshot):
+    """Validate decoded handoff bindings before reacquiring any source."""
     try:
         _shape(envelope, ENVELOPE, 'invalid_envelope')
         _check(type(envelope['schema_version']) is int and envelope['schema_version'] == 1
@@ -125,12 +121,31 @@ def check_public_handoff(*, envelope, state, expected_queue_commit, expected_pol
                    and snapshot['repository'] == selected['snapshot']['repository']
                    and operation_key(snapshot, expected_policy_sha256) == expected_operation_key,
                    'operation_binding_mismatch')
-        _residual(residual, fresh_snapshot)
-        return {'schema_version': 1, 'status': 'evidence_matched',
+        return {'schema_version': 1, 'status': 'inputs_matched',
                 'operation_key': expected_operation_key, 'policy_sha256': expected_policy_sha256,
                 'queue_commit': expected_queue_commit, 'state_sha256': digest(state),
-                'fresh_snapshot_sha256': digest(fresh_snapshot), 'residual_sha256': digest(residual),
+                'fresh_snapshot_sha256': digest(fresh_snapshot),
                 **dict.fromkeys(sorted(FLAGS), False)}
+    except HandoffError:
+        raise
+    except (ControllerError, KeyError, TypeError, ValueError, RecursionError):
+        raise HandoffError('invalid_handoff_evidence') from None
+
+
+def check_public_handoff(*, envelope, state, expected_queue_commit, expected_policy_sha256,
+                         expected_operation_key, expected_repository_id, fresh_snapshot, residual):
+    """Return a non-authorizing receipt for one exact public operation or raise.
+
+    Only callers with separately witnessed data may use a matching result as
+    consistency evidence. No network, repository checkout, claims or execution.
+    """
+    receipt = check_public_handoff_inputs(
+        envelope=envelope, state=state, expected_queue_commit=expected_queue_commit,
+        expected_policy_sha256=expected_policy_sha256, expected_operation_key=expected_operation_key,
+        expected_repository_id=expected_repository_id, fresh_snapshot=fresh_snapshot)
+    try:
+        _residual(residual, fresh_snapshot)
+        return dict(receipt, status='evidence_matched', residual_sha256=digest(residual))
     except HandoffError:
         raise
     except (ControllerError, KeyError, TypeError, ValueError, RecursionError):

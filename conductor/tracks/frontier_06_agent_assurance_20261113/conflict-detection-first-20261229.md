@@ -266,3 +266,68 @@ configuration is changed.
 The already recorded CF-A–CF-C historical results and all track readiness
 booleans remain unchanged. A consistency match is not execution, admission,
 verification of a repair, or live service acceptance.
+
+## CF-D1 protected source receiving
+
+[PR #766](https://github.com/edithatogo/repository-standards/pull/766) was
+squash-received at `fd705eb9b89b365de20c2f19dcb9dddc2f65face`. Its
+received tree `37611b6be4bbaf497fa0439e2cbde71082685182` matched the
+tested tree; 32 hosted checks completed, 24 passed and eight skipped.
+The [native policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52476513150/job/162340462002)
+ran 4,682 tests (4,550 passed, 132 skipped, zero failures/errors).
+The ten CF-D1 tests passed on Python 3.15.1. Separate independent agent-panel
+review remained unavailable; receipt and review limits are retained on #766.
+This supersedes the historical unsubmitted-source status above only.
+
+## CF-D2: retained public input reacquisition — 29 December 2026
+
+Reuse the existing bounded read transport, public QueueStore loader, current PR
+observation and native preparation. Split the existing CF-D1 checker so decoded
+bindings are validated before acquisition without requiring a fabricated
+residual. Preserve its original full check and non-authorizing receipt contract.
+
+| Requirement | Acceptance |
+| --- | --- |
+| Must: select independently | Current exact queue commit, policy, numeric repository and operation supplied by caller; select from the queue, not from arbitrary handoff paths. |
+| Must: public scope only | Existing public owner repository, eligible and unchanged exact input pair; reject incomplete, malformed, stale or private records before preparation. |
+| Must: bounded native replay | Reuse the existing isolated object acquisition and native assembler once. Match its private on-disk receipt to the returned residual, with existing report limits. No repository checkout or consumer code execution. |
+| Must: reobserve | Reload the exact queue and observe PR again, compare both decoded states, policy and observations; any change holds. These are bracketed reads, not an atomic lease. |
+| Must: preserve authority | Return only digest-bound metadata. No claim, inference, merge, write, durable source retention guarantee or permission change. |
+| Should: qualify integration | Exercise actual queue reader, producer handoff, native Git resolver and receiving checker with a synthetic repository; mock only provider transport and remote fetch. |
+| Won't: commission service | No workflow trigger, private access, live execution or writer change. Preserve CF-D3, CF-E and CF-F gates. |
+
+```mermaid
+flowchart TD
+    request["Explicit selected operation"] --> queue["Read exact current public queue"]
+    queue --> bind["Validate CF-D1 input binding and scope"]
+    bind --> observe["Observe current PR"]
+    observe --> valid{"Exact eligible pair?"}
+    valid -->|No| hold["Hold / obtain fresh evidence"]
+    valid -->|Yes| replay["Bounded native preparation in private temporary store"]
+    replay --> receipt{"Exact canonical residual receipt?"}
+    receipt -->|No| hold
+    receipt -->|Yes| recheck["Re-read queue and PR; recheck policy"]
+    recheck --> unchanged{"Unchanged?"}
+    unchanged -->|No| hold
+    unchanged -->|Yes| matched["Source-free replay receipt; no authority"]
+```
+
+Candidate [receiver](../../../scripts/merge_conflict_retained_inputs.py) and
+[tests](../../../tests/test_merge_conflict_retained_inputs.py). Local RED was
+the missing receiver import; subsequent focused Python 3.13.5 tests on
+retrieved controller excerpts and local transport doubles passed 23 methods
+(10 existing CF-D1 and 13 new unit methods). Compilation passed. The additional
+native producer/consumer integration test requires the full repository,
+pinned runtime and actual native Git and remains pending hosted qualification
+at this checkpoint. No actual live residual or authenticated live service
+qualification is claimed. A later caller must supply independently witnessed
+identities, retain the receipt and re-observe before any further operation.
+Expired or unavailable Git objects defer; this receipt does not archive
+source or guarantee future object availability. The existing queue reader
+checks tree/blob integrity; the provider-reported commit and non-atomic
+observation bracket do not constitute a signed commit or atomic freshness
+proof. No new credentials or model role. All track readiness flags and
+[#24](https://github.com/edithatogo/repository-standards/issues/24) /
+[#192](https://github.com/edithatogo/repository-standards/issues/192) holds
+remain unchanged. Record native results and protected receiving on the
+candidate PR, without backdating evidence.
