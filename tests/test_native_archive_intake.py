@@ -129,6 +129,80 @@ class NativeArchiveIntakeTests(unittest.TestCase):
         self.assertEqual(result['disposition'], 'held')
         self.assertEqual(result['evidence_class'], 'declared_metadata_only')
 
+    def test_matching_expected_context_preserves_held_result_and_inputs(self):
+        document = fixture()
+        expected = {key: deepcopy(document[key]) for key in ('source', 'run', 'required_targets')}
+        expected['required_targets'].reverse()
+        before = deepcopy((document, expected))
+        self.assertEqual(assess_intake(document, expected_context=expected), assess_intake(document))
+        self.assertEqual((document, expected), before)
+
+    def test_expected_source_mismatch_is_rejected(self):
+        for key, value in (('repository', 'fixture/other'), ('commit', 'b' * 40), ('tag', 'v2.0.0')):
+            document = fixture()
+            expected = {key: deepcopy(document[key]) for key in ('source', 'run', 'required_targets')}
+            expected['source'][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                assess_intake(document, expected_context=expected)
+
+    def test_expected_run_or_attempt_mismatch_is_rejected(self):
+        for key in ('id', 'attempt'):
+            document = fixture()
+            expected = {key: deepcopy(document[key]) for key in ('source', 'run', 'required_targets')}
+            expected['run'][key] += 1
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                assess_intake(document, expected_context=expected)
+
+    def test_expected_required_target_set_must_match(self):
+        document = fixture()
+        for targets in (
+            document['required_targets'][:1],
+            document['required_targets'] + ['aarch64-unknown-linux-gnu'],
+        ):
+            expected = {key: deepcopy(document[key]) for key in ('source', 'run', 'required_targets')}
+            expected['required_targets'] = targets
+            with self.subTest(targets=targets), self.assertRaises(ValueError):
+                assess_intake(document, expected_context=expected)
+
+    def test_expected_context_requires_all_three_fields(self):
+        document = fixture()
+        complete = {key: deepcopy(document[key]) for key in ('source', 'run', 'required_targets')}
+        for expected in (
+            {},
+            {'source': document['source']},
+            {**complete, 'disposition': 'held'},
+            [],
+            'not a context object',
+        ):
+            with self.subTest(expected=expected), self.assertRaises(ValueError):
+                assess_intake(document, expected_context=expected)
+
+    def test_expected_context_is_validated_without_numeric_coercion(self):
+        document = fixture()
+        for field, value in (
+            ('source', {**document['source'], 'commit': 'invalid'}),
+            ('run', {'id': 10.0, 'attempt': 1}),
+            ('run', {'id': 10, 'attempt': 1.0}),
+            ('run', {'id': 10, 'attempt': True}),
+            ('required_targets', []),
+            ('required_targets', document['required_targets'] * 2),
+        ):
+            expected = {key: deepcopy(document[key]) for key in ('source', 'run', 'required_targets')}
+            expected[field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                assess_intake(document, expected_context=expected)
+
+    def test_matching_expected_context_keeps_missing_target_explicit(self):
+        document = fixture()
+        expected = {key: deepcopy(document[key]) for key in ('source', 'run', 'required_targets')}
+        document['targets'].pop()
+        result = assess_intake(document, expected_context=expected)
+        self.assertEqual(result['missing_targets'], ['x86_64-unknown-linux-gnu'])
+        self.assertEqual(result['disposition'], 'held')
+        self.assertFalse(result['publish_authorized'])
+        self.assertFalse(result['write_authorized'])
+        self.assertFalse(result['hosted_attestation_verified'])
+
 
 if __name__ == '__main__':
     unittest.main()
