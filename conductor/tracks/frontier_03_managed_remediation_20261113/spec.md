@@ -68,3 +68,9 @@ Provider issue state and workflow summaries are not qualification evidence.
 An accidental issue closure must be reconciled without discarding the original
 failed transaction or inferring writer admission. Missing dispatch capability
 must remain an access prerequisite; do not weaken owner, event or main guards.
+
+Report-only telemetry must not change durable queue bytes, attempt accounting,
+work selection or callback error handling. When a controller source change
+changes its policy identity, preserve prior charged records and superseded
+handoffs. Require a current-policy handoff before preparing another candidate;
+do not conceal a source-identity change to avoid bounded re-preparation.
