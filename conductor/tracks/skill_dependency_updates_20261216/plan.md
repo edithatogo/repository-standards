@@ -453,3 +453,31 @@ and all three gitlinks remain unchanged.
 Final-candidate CI, protected reception and clearance of the executing service's
 warning remain separate receiving observations; the earlier #625 results do not
 qualify a subsequent changed candidate.
+
+## Validation dependency maintenance: 30 December 2026
+
+The [bounded maintenance record](renovate-maintenance-20261230.md) preserves the
+original PR #794 hosted audit failure on the unchanged Renovate 45.38.0 / tar
+8.1.5 graph. The separate prerequisite advances the isolated validator to the
+official Renovate 45.59.1 release and its native tar 8.1.12 dependency. The
+historical completed track scope above is unchanged; this follow-up remains
+pending receiving.
+
+- [x] Reconcile current main and active ownership, preserve the original failed
+  hosted log, and bind the official release, source catalogue and npm archives.
+- [x] Generate the native lock without force-fix, tar overrides or audit
+  exemptions. Preserve the initial local 24-pass/3-failure result.
+- [x] Review the unchanged Yarn caller and adapter sources, rebind its explicit
+  consumer-version record, and verify both maintained metadata-client paths.
+- [x] Complete a final frozen install and explicit RE2 build on Node 24.24.0;
+  strict configuration, all 27 native contracts and the unchanged low-threshold
+  audit pass. No native skips or cancellations occurred.
+- [ ] Obtain independent actual-diff review and fresh exact-candidate hosted
+  checks, including full repository policy, security and privacy requirements.
+- [ ] Receive through the protected branch, verify the receiving tree, reconcile
+  this maintenance follow-up and let the separate PR #794 adopt the prerequisite.
+
+The review packet retains source/archive inventories, all lock deltas, final
+exact-base preflight and original logs. No change to Starter dependencies,
+workflow permissions, privacy registry, scanner, security admissions or update
+provider authority is included.

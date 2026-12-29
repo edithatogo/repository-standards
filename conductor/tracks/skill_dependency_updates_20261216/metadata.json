@@ -1,9 +1,9 @@
 {
   "track_id": "skill_dependency_updates_20261216",
   "title": "Versioned agent skill updates",
-  "status": "completed",
+  "status": "in_progress",
   "created_at": "2026-12-16",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-30",
   "type": "feature",
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -12,7 +12,7 @@
     "conductor_cycle_20261216"
   ],
   "implementation_complete": true,
-  "completion_scope": "central skill-update implementation, APM 0.42 qualification and 50-alert Dependabot remediation verified received on main (#504, #508, #516); whole-estate consumer rollout remains separate and out of scope",
+  "completion_scope": "Historical central feature reception is retained in historical_completion and existing receiving records; the 30 December validation dependency maintenance is implemented and locally qualified, with independent review, hosted qualification and protected receiving pending.",
   "receiving_prs": [
     "https://github.com/edithatogo/renovate-config/pull/17",
     "https://github.com/edithatogo/repository-standards/pull/504",
@@ -24,7 +24,7 @@
   ],
   "estate_rollout": "not_in_scope",
   "operational_observation": "first native APM source-pin update observed on 2026-12-20 through hosted Renovate 45.41.4 and received in PR #625 at 08d471098131c563ad18b26861b36dafb1e6b04a; final head 8862df2d12a0e0311f9298910132946aab871e42 has 15 successful checks and two intentional skips, including frozen APM 0.42.0 deployment, native audit and five live tests; task branch deleted; later PR #626 at b95483b615841565708f3ae8c0439a4df4e037e0 preserves all nine received paths and superseded ordinary post-merge validation runs; source, main-run and cleanup details remain in https://github.com/edithatogo/repository-standards/pull/625",
-  "hosted_reception_verified": true,
+  "hosted_reception_verified": false,
   "main_merge_commits": {
     "pr_504": "4ffa433445e516337dde35f7041d6352905baa36",
     "pr_508": "b754ce5c1d27849a4491b57a1c4830bb567bafac",
@@ -39,5 +39,17 @@
     "fixed_tracked": 50,
     "fixed_total": 70
   },
-  "completed_at": "2026-12-16"
+  "maintenance_followup": {
+    "as_of": "2026-12-30",
+    "status": "implemented_locally_qualified_pending_independent_review_hosted_checks_and_protected_receiving",
+    "record": "renovate-maintenance-20261230.json",
+    "historical_completion_preserved": true,
+    "receiving_pending": true
+  },
+  "historical_completion": {
+    "status": "completed",
+    "completed_at": "2026-12-16",
+    "completion_scope": "central skill-update implementation, APM 0.42 qualification and 50-alert Dependabot remediation verified received on main (#504, #508, #516); whole-estate consumer rollout remains separate and out of scope",
+    "hosted_reception_verified": true
+  }
 }

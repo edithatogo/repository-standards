@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-30",
+  "time_zone": "Australia/Brisbane",
+  "track_id": "skill_dependency_updates_20261216",
+  "scope": "Bounded dependency maintenance for the isolated Renovate validation installation; historical completed feature and separate Starter/privacy work remain distinct.",
+  "status": "implemented_locally_qualified_pending_independent_review_hosted_checks_and_protected_receiving",
+  "base_commit": "a4e9b02632aab16a77fdea5474c763414588099a",
+  "original_failure": {
+    "workflow_run": 52632327844,
+    "job": 162873571517,
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/52632327844/job/162873571517",
+    "head": "663c0f6b9af25f4ba0d064638f049c85c6eadee8",
+    "tested_merge": "7a07ed82e86bbbdf43f3dba88965e86e0c33c6a8",
+    "tested_tree": "940c5939c08574cb3c1856f56cd5a97d155abf79",
+    "renovate": "45.38.0",
+    "tar": "8.1.5",
+    "config_validation": "passed",
+    "native_tests": {
+      "tests": 27,
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "audit_exit_code": 1,
+    "advisory": "GHSA-2h56-6pjq-xv8m",
+    "low_dependency_records": 2,
+    "first_fixed_tar": "8.1.6",
+    "log_sha256": "sha256:fe896e143a511dbbab13b1a7608c4e5c43c4b3358ebc5504e9e26075eb757a91",
+    "raw_audit_json_available": false,
+    "qualification": "Original provider log retained. No new execution of the affected package or vulnerability reproduction was needed."
+  },
+  "maintained_release": {
+    "renovate": "45.59.1",
+    "release_url": "https://github.com/renovatebot/renovate/releases/tag/45.59.1",
+    "published_at": "2026-12-29T21:59:11Z",
+    "prerelease": false,
+    "immutable_release": true,
+    "source_commit": "86254d4bac9c2b708e2f7099aef38286a2d9993b",
+    "source_url": "https://github.com/renovatebot/renovate/tree/86254d4bac9c2b708e2f7099aef38286a2d9993b",
+    "npm_git_head_published": false,
+    "source_dependency_reconciliation": "All declared dependencies, engines and license match registry metadata after resolving the exact official pnpm workspace catalogue. This is not an independent build provenance proof.",
+    "node_engine": "^24.22.3 || ^26.13.1",
+    "license": "AGPL-3.0-only",
+    "archive": {
+      "url": "https://registry.npmjs.org/renovate/-/renovate-45.59.1.tgz",
+      "integrity": "sha512-oMGIVsS3XXEoTHvJahwVoGvA8dUgTv7OAjqKPGTR6cy3h2q+EO3A58JHPsGxOEn6ntOJqfVJcQnEjMiMk9CqcA==",
+      "sha256": "sha256:9a44f8e8b2be6fef99c7911eb3c71f773fe716eccfcc8dc736b82fc77a37fc39",
+      "regular_files_verified_against_final_install": 3211
+    },
+    "tar": {
+      "version": "8.1.12",
+      "selection": "Native upstream dependency, with no tar override",
+      "url": "https://registry.npmjs.org/tar/-/tar-8.1.12.tgz",
+      "integrity": "sha512-4XjYPYgLAbjmPxcXv/3CNUO3aNJ17yVhYGbGLlI7ZUnT9BU8Jy24Vs1+6IhLzx3DGPdTom1SNkuvvXblX4CH2w==",
+      "sha256": "sha256:002aba3677e222829f8f3800e537bce7259a95ff0f6c7e2e9a300eaccf9669a0",
+      "license": "BlueOak-1.0.0",
+      "regular_files_verified_against_final_install": 382
+    }
+  },
+  "change": {
+    "lock_package_records_changed": 61,
+    "metadata_graph": "Both callers now resolve gcp-metadata 9.3.0 / gaxios 8.4.0; obsolete metadata 8.1.4 override removed; final native lock unchanged by removing that unused override.",
+    "yarn_review": "Only consumer.version changes to 45.59.1. The exact caller bytes, sole runtime importer, upstream requirement, exported functions, original-package golden observations and adapter implementation are unchanged.",
+    "yarn_caller_sha256": "sha256:9442500d0763946c28d36e7c7d4bea7c3c0dd67e479dba34364c5263dc8317e0",
+    "literal_adapter": "Implementation, source pin, sole mv caller and fail-closed qualification guards unchanged. Existing boundary tests execute only after asserting the private replacement.",
+    "unchanged_control_paths": 56,
+    "installed_lock_records": 528,
+    "new_declared_license_types": [],
+    "inventory_limit": "Locked and installed package-manifest inventory; not a complete built-artifact SBOM, independent source rebuild or new licensing approval."
+  },
+  "local_execution": {
+    "environment": {
+      "node": "24.24.0",
+      "npm": "11.21.3",
+      "platform": "Linux x86_64"
+    },
+    "initial_after_package_update": {
+      "strict_config_exit": 0,
+      "native": {
+        "tests": 27,
+        "pass": 24,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "failures": [
+        "Old direct gcp-metadata version guard expected 8.1.4; maintained release resolves 9.3.0.",
+        "Old gaxios guard expected 7.3.1; maintained release resolves 8.4.0.",
+        "Yarn consumer-version guard required fresh review of 45.59.1; caller and importer identities were independently compared before rebinding."
+      ],
+      "audit_exit": 0
+    },
+    "corrected": {
+      "strict_config_exit": 0,
+      "native": {
+        "tests": 27,
+        "pass": 27,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "audit_exit": 0
+    },
+    "final_frozen_install_exit": 0,
+    "final_explicit_re2_build_exit": 0,
+    "final_manifest_and_lock_unchanged": true,
+    "final": {
+      "observed_utc": "2026-12-29T23:10:44.593095+00:00",
+      "strict_config_exit": 0,
+      "native": {
+        "tests": 27,
+        "pass": 27,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "audit_exit": 0,
+      "audit_vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      }
+    },
+    "warnings": [
+      "npm emitted its existing unknown http-proxy environment-option warning; command exit codes remained successful."
+    ],
+    "repository_preflight": "Final exact-base receipt is maintained separately with the frozen candidate.",
+    "initial_repository_preflight": {
+      "exit_code": 1,
+      "finding": "completed_with_open_plan_tasks",
+      "cause": "The historically completed track metadata conflicted with the two new open receiving tasks. Reopen the existing track and regenerate its canonical view, while retaining the historical completion scope and original receiving records."
+    }
+  },
+  "source_bindings": [
+    {
+      "path": "tooling/renovate-validation/package.json",
+      "sha256": "sha256:770803cc3722e54850389400ed71ff053d08c71c91c09d70ae3c4712ceb39dbe"
+    },
+    {
+      "path": "tooling/renovate-validation/package-lock.json",
+      "sha256": "sha256:b177b49e95d6dfff6f18af08ac019c718d1e437f576fd7a7726f35b1e31ecf95"
+    },
+    {
+      "path": "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+      "sha256": "sha256:692f6593a9585ae790a03b039ff1fb47fbe2dd8b69dc160da287c2036bced698"
+    },
+    {
+      "path": "tests/test_tooling_dependency_compat.mjs",
+      "sha256": "sha256:d060b10938043d5ff4d04a028c49ef48916464c74957834477407990b4bb7562"
+    },
+    {
+      "path": "tests/test_renovate_dependency_security.mjs",
+      "sha256": "sha256:030b0cbe5358b912557e1a27fef24f5028cdb5b08867c6d830a258f93eeeb453"
+    }
+  ],
+  "receipt_bindings": [
+    {
+      "name": "job-162873571517.log",
+      "sha256": "sha256:fe896e143a511dbbab13b1a7608c4e5c43c4b3358ebc5504e9e26075eb757a91"
+    },
+    {
+      "name": "initial-qualification.json",
+      "sha256": "sha256:f5363e152dafa9c5cabb99faebea56a12e7ac925c42c33bf9fe38ecc39c184c2"
+    },
+    {
+      "name": "initial-native-contracts.stdout",
+      "sha256": "sha256:5203242e55f1435ee7ad87d9ae7dcaabf8129d60cae0b07715f7241f25f888db"
+    },
+    {
+      "name": "initial-audit.stdout",
+      "sha256": "sha256:c69f8efff74e5cbf44b2d22cc7d662a41a0d4de230b11dabe3f0c1df418bd519"
+    },
+    {
+      "name": "initial-lock-delta.json",
+      "sha256": "sha256:cd8245da753597cbe8d49ccfaf3a5fcf6132ae2e991754fbbda20a85d6ff3f44"
+    },
+    {
+      "name": "source-catalogue-resolution.json",
+      "sha256": "sha256:086a01abee2d9c6696bd5d778e3ff74d1bc265a97f09e0070f506b14958de2c9"
+    },
+    {
+      "name": "retired-override-lock.json",
+      "sha256": "sha256:ddbe93626f8fe4020b446600792b5f236771fafeea84d2035cc03720ecc26ee0"
+    },
+    {
+      "name": "final-installation-results.json",
+      "sha256": "sha256:1dd01919de92ec6219cd365012d63ec709ff806f22066594a9f15f84d011f56e"
+    },
+    {
+      "name": "final-frozen-install.log",
+      "sha256": "sha256:bc82c40f590829e4653dfe93cc7c87daeecc009c0b48e1944571c72f34143702"
+    },
+    {
+      "name": "final-re2-native-build.log",
+      "sha256": "sha256:8c1882c0e2d6fa8bdfc84d4a8c87506a0eaf150f9ab3308f7f6c3e796b042300"
+    },
+    {
+      "name": "final-qualification.json",
+      "sha256": "sha256:2bcba7f8015a3f151332b4969466a5e822231964422fd171b2aca5e893897f97"
+    },
+    {
+      "name": "final-strict-config.stdout",
+      "sha256": "sha256:8d713bf5164a9413fcfbb50ce16bdc24dae33015774a82f2141b588739f3d7bc"
+    },
+    {
+      "name": "final-native-contracts.stdout",
+      "sha256": "sha256:fea30512a7c505b6b83a81dc21f511a8cdb57a1bf48796d3f8ca7b6810624275"
+    },
+    {
+      "name": "final-audit.stdout",
+      "sha256": "sha256:c69f8efff74e5cbf44b2d22cc7d662a41a0d4de230b11dabe3f0c1df418bd519"
+    },
+    {
+      "name": "official-installed-archive-proof.json",
+      "sha256": "sha256:707b81c3c90baf043c9ba5eb8bd559e09a8999214eb01d9577e1d522428ce412"
+    },
+    {
+      "name": "final-dependency-inventory.json",
+      "sha256": "sha256:ecdf409362bae7d94d981a94a4964b39f3ec59a7adf24081c0b294a3d9fe271c"
+    },
+    {
+      "name": "final-preservation-proof.json",
+      "sha256": "sha256:1272550634ea09b4ff3964325ba26f1b7e45066d575555ba3c737ccf421fc08a"
+    },
+    {
+      "name": "initial-exact-base-preflight.json",
+      "sha256": "sha256:a5fbdfbfdf1a418dae6d111f3bf7c94140ef04810c01d5dcfb2737933e610d0e"
+    },
+    {
+      "name": "initial-exact-base-preflight.log",
+      "sha256": "sha256:3bfda877bceb485b02303775dc597c145c59e79e9509e851ca6daf5c8a4d58d9"
+    }
+  ],
+  "remaining_gates": [
+    "Independent actual-diff agent-panel review.",
+    "Fresh exact-candidate hosted skill-updates and full repository policy/security/privacy checks.",
+    "Ordinary protected receiving, received-tree verification and Conductor receiving reconciliation.",
+    "Rebase the separately held PR #794 only after this prerequisite is received."
+  ],
+  "limitations": [
+    "Local Linux execution is not hosted qualification or cross-platform support evidence.",
+    "This update applies only to the validation installation and does not operate the hosted Renovate service.",
+    "Original failed hosted and local attempts remain failed and preserved.",
+    "No Starter distribution, scanner, privacy registry, security admission, workflow permission or operational device-control change."
+  ]
+}

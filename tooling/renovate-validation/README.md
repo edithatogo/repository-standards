@@ -13,9 +13,10 @@ the hosted Renovate service or packages installed in consumer repositories.
 - `cacache` 21.0.2 uses the maintained glob 14 dependency line. Native tests
   exercise Renovate's actual cache writes, expiry, removal and integrity scan,
   including a directory containing literal braces.
-- `gcp-metadata` 8.1.4 uses the compatible gaxios 7.3.1 release, which removes
-  its unused rimraf dependency. The separate metadata 9.3.0/gaxios 8.4.0 path
-  is preserved. Both JSON-response/error contracts are tested.
+- Renovate 45.59.1 selects the maintained `tar` 8.1.12 dependency directly.
+  Its metadata consumers now share `gcp-metadata` 9.3.0 and gaxios 8.4.0;
+  the obsolete override for the retired metadata 8 path is removed. Both
+  callers retain tested JSON-response/error contracts and no legacy rimraf path.
 - The reviewed Renovate consumer uses only three pure functions from Yarn core.
   The [private parser replacement](compat/yarn-parser/README.md) retains those
   BSD-licensed functions, their original behavior and source attribution. It
@@ -49,3 +50,9 @@ npm audit --prefix tooling/renovate-validation --audit-level=low
 The audit remains enabled for the complete installed graph. Adapter provenance
 and behavior tests supplement the audit's package-name matching; a zero audit
 count is not by itself a correctness or security review.
+
+The [30 December 2026 maintenance qualification](../../conductor/tracks/skill_dependency_updates_20261216/renovate-maintenance-20261230.md)
+binds the original hosted audit failure, official release/source identities,
+native lock delta, unchanged adapter implementations and local results. Fresh
+hosted checks, independent review and protected receiving qualify the candidate
+separately from the historical track completion.
