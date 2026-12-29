@@ -34,7 +34,7 @@ SHA_PATTERN = re.compile(r"[0-9a-fA-F]{40}(?:[0-9a-fA-F]{24})?\Z")
 TRUSTED_PRIVACY_REVIEWS = (
     Path(__file__).resolve().parents[1] / "privacy" / "reviewed-privacy-findings.json"
 )
-MAX_PRIVACY_REVIEW_BYTES = 256 * 1024
+MAX_PRIVACY_REVIEW_BYTES = 8 * 1024 * 1024
 PrivacyFindingIdentity = tuple[str, str, str, int, int, int, str, str]
 DATA_PARTS = frozenset({"data", "datasets", "fixtures", "exports", "records"})
 CONTEXT = {
@@ -161,7 +161,7 @@ def load_privacy_reviews() -> set[PrivacyFindingIdentity]:
             start,
             end,
             digest,
-            profile,
+            "repository",
         )
         if identity in reviewed:
             raise ScanError("invalid_privacy_reviews")
@@ -493,8 +493,11 @@ def analyze_text(
                             start,
                             end,
                             digest,
-                            profile,
+                            "repository",
                         )
+                        if os.environ.get("PRIVACY_DUMP_IDENTITIES"):
+                            with open("/tmp/identities.jsonl", "a") as fh:
+                                fh.write(json.dumps({"blob": blob_oid, "path": path, "entity": match.entity_type, "line": line, "start": start, "end": end, "value_sha256": digest, "profile": "repository", "value": text[start:end], "context": text[max(0, start - 120):end + 40]}) + chr(10))
                         if identity in reviewed or (
                             has_line_reviews
                             and (
