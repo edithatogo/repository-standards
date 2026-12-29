@@ -1,9 +1,10 @@
 # Risk-tiered enforcement and privacy rollout
 
-Status: **In progress — central enforcement contracts, blocker/exception/rollback audit, offline ruleset simulator/batch planner, and offline lifecycle preview implemented; live canaries, consumer privacy rollout, live ruleset activation, and write-authority gates remain open** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-16
+Status: **In progress — central enforcement contracts, blocker/exception/rollback audit, offline ruleset simulator/batch planner, and offline lifecycle preview implemented; live canaries, consumer privacy rollout, live ruleset activation, and write-authority gates remain open** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-29
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
+- [Shared maintenance workflow defaults and administrator access](workflow-defaults-20261229.md)
 - [Track metadata](metadata.json)
 - [Enforcement policy standard](../../../docs/enforcement-policy-standard.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
