@@ -95,6 +95,30 @@ class NativeArchiveIntakeTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 assess_intake(value)
 
+    def test_integer_identifiers_and_sizes_are_not_floats_or_booleans(self):
+        for key, value in (
+            ('artifact_id', 11.0),
+            ('artifact_id', True),
+            ('archive_size_bytes', 20.0),
+            ('archive_size_bytes', True),
+        ):
+            data = fixture()
+            data['targets'][0][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                assess_intake(data)
+        for key in ('id', 'attempt'):
+            data = fixture()
+            data['run'][key] = 1.0
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                assess_intake(data)
+
+    def test_held_flags_require_actual_booleans(self):
+        for key in ('publish_authorized', 'write_authorized', 'hosted_attestation_verified'):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                assess_intake(dict(fixture(), **{key: 0}))
+        with self.assertRaises(ValueError):
+            assess_intake(dict(fixture(), schema_version=True))
+
     def test_all_declared_references_are_not_verification(self):
         value = fixture()
         value['targets'][0]['inventory_sha256'] = '4' * 64

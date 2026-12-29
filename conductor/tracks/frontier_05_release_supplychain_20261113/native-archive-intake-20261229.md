@@ -43,3 +43,17 @@ eight tests passed. Draft 2020-12 schema check passed. Tested Git blob IDs:
 This is not full repository discovery, the declared 3.15.1 environment, or
 central hosted qualification. Independent review, full policy checks,
 receiving, actual native F05 profile and consumer acceptance remain open.
+
+## Hosted environment correction — 29 December 2026
+
+The initial [Policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52502212162/job/162426727461) at `976354a8487325500f5c69a3067a8396db9bf935` failed to import the new test module because the pinned CPython 3.15.1 environment does not provide `jsonschema`. The other 365 modules passed; the summary was 4728 tests, zero assertion failures, one import error, 140 skipped. The separate maintenance workflow failed in its agent loop; its branch publisher and PR creator were skipped. No maintenance retry or permission change is proposed.
+
+Reproduced the import error locally on the exact original bytes by blocking the `jsonschema` import. Reused the established `fastjsonschema` dependency with defaults disabled and a draft-07 schema (all used keywords are supported). Explicitly require actual integer IDs and byte counts and literal false authority flags; tests written before the correction exposed four previously accepted integral-float cases. No dependency lock or existing F05 contract changes.
+
+Ten focused isolated tests passed on CPython 3.13.5 / fastjsonschema 2.21.2 with the `jsonschema` import blocked. Corrected exact tested blobs:
+
+- `scripts/native_archive_intake.py`: `bd0a24e6cdd23f731b5d7556a62d4fd3140e38dc`
+- `tests/test_native_archive_intake.py`: `ba7e2e583381a492db81b0891b66071161e82f32`
+- `schemas/native-archive-intake-v1.schema.json`: `b84806044632bb05428f45255078740d25ee73a7`
+
+Full hosted policy checks on the corrected bytes and independent review/receiving remain pending. The contract is metadata-only and held; it still cannot establish artifact identity, resolved inventory, provenance or publication authority.
