@@ -221,3 +221,48 @@ does not admit a conflict executor, writer or estate service.
 F03/F06 `implementation_complete`, `hosted_canary_verified`,
 `estate_rollout_verified` and `frontier_certified` remain false. This increment
 does not complete either track or grant operational authority.
+
+## CF-D1: public handoff evidence consistency — 29 December 2026
+
+Candidate only, based on `92aa80d788a9540748f2e43c31e58a4ec2008436`. The existing CF-D
+requirement is unchanged. Before any future conflict-consumer admission, match
+one selected operation against an independently witnessed current queue
+commit, decoded queue state, active policy identity, current eligible public
+PR snapshot and reacquired native assembler residual. Reuse the controller's
+operation identity, state validation, disposition and semantic-residual
+predicate. Refuse missing persistence, ambiguous duplicates, contradictory
+retained outcomes, changed input identity, new holds, private scope and
+noncanonical residual receipts. A valid match produces only a digest-bound
+consistency receipt; all execution, inference, write and merge flags remain
+false. The queue's Git-object provenance, source acquisition, freshness of
+provider reads, durable claim, task-specific model admission and runtime are
+separate evidence prerequisites; the new function authenticates none of them.
+No consumer workflow, permission, cadence, budget, queue schema or writer
+configuration is changed.
+
+- Candidate code: [handoff evidence checker](../../../scripts/merge_conflict_handoff_check.py).
+- Candidate regressions: [focused tests](../../../tests/test_merge_conflict_handoff_check.py).
+- Local Python 3.13.5 focused checks: ten methods passed (including subcases);
+  compilation passed. The initial import failure for the missing module
+  preceded implementation. The local environment lacks a network-accessible
+  full repository checkout and the pinned Python runtime. Tests used
+  controller helper excerpts and the assembler semantic-reason constant
+  transcribed from the verified base; schema-2 continuation and full producer
+  integration are not qualified by this run. No independent review or native
+  repository CI is claimed. The tested source/test SHA-256 values are
+  `12feb7a46253ccfda1d9bb7c33a9c0e7126fcb8d9d2a81aa5f9bd5bd2e4805cd`
+  and `e4ac809abb216581088af3f75f8900dcb526c12e9f3bff341f8f9ca1d1e2be72`.
+- Keep this unsubmitted candidate separate from #763's D03 prompt-panel
+  work. Fresh paid-review settings observation, native preflight, full policy
+  tests and independent review remain required for protected reception.
+
+| CF-D1 follow-through | State |
+| --- | --- |
+| Offline evidence consistency checker and synthetic regressions | Candidate implemented, excerpt-based tests pass |
+| Witnessed producer/consumer fixture replay, native checks and receiving | Pending |
+| Actual retained input acquisition, durable claim and task-specific admission | Pending, existing gates retained |
+| CF-E independently verified publication and CF-F estate qualification | Pending, existing #24/#192 gates retained |
+
+The already recorded CF-A–CF-C historical results and all track readiness
+booleans remain unchanged. A consistency match is not execution, admission,
+verification of a repair, or live service acceptance.
