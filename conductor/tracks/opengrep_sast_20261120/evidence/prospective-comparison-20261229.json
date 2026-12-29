@@ -1,0 +1,199 @@
+{
+  "attempts": [
+    {
+      "analysis_errors": 0,
+      "coordinate_findings_sha256": "b3590c700f46e39f3f059e594750c1a6177ee1346a49abb784f7875b64d3ae5d",
+      "diagnostic_bytes": 1690,
+      "elapsed_seconds": 49.864,
+      "error_types": {},
+      "exit_code": 0,
+      "finding_count": 90,
+      "findings_by_rule": {
+        "python.lang.security.audit.dangerous-os-exec-tainted-env-args.dangerous-os-exec-tainted-env-args": 1,
+        "python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args": 16,
+        "python.lang.security.audit.insecure-file-permissions.insecure-file-permissions": 7,
+        "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true": 1,
+        "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1": 62,
+        "python.lang.security.use-defused-xml-parse.use-defused-xml-parse": 3
+      },
+      "findings_by_severity": {
+        "ERROR": 21,
+        "WARNING": 69
+      },
+      "loaded_rules": 151,
+      "peak_child_rss_kib": 471408,
+      "qualified_execution": true,
+      "raw_report_bytes": 766722,
+      "scanned_files": 663,
+      "skipped_files": 0,
+      "skipped_rules": 0
+    },
+    {
+      "analysis_errors": 0,
+      "coordinate_findings_sha256": "b3590c700f46e39f3f059e594750c1a6177ee1346a49abb784f7875b64d3ae5d",
+      "diagnostic_bytes": 1690,
+      "elapsed_seconds": 44.091,
+      "error_types": {},
+      "exit_code": 0,
+      "finding_count": 90,
+      "findings_by_rule": {
+        "python.lang.security.audit.dangerous-os-exec-tainted-env-args.dangerous-os-exec-tainted-env-args": 1,
+        "python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args": 16,
+        "python.lang.security.audit.insecure-file-permissions.insecure-file-permissions": 7,
+        "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true": 1,
+        "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1": 62,
+        "python.lang.security.use-defused-xml-parse.use-defused-xml-parse": 3
+      },
+      "findings_by_severity": {
+        "ERROR": 21,
+        "WARNING": 69
+      },
+      "loaded_rules": 151,
+      "peak_child_rss_kib": 529756,
+      "qualified_execution": true,
+      "raw_report_bytes": 766938,
+      "scanned_files": 663,
+      "skipped_files": 0,
+      "skipped_rules": 0
+    }
+  ],
+  "capture_origin": "https://semgrep.dev/c/p/python",
+  "comparison_kind": "prospective_only",
+  "comparison_selection": "Same explicit tracked Python inventory; registry default-ignore behavior is not reproduced.",
+  "decision": {
+    "prerequisite": "Admissible immutable reference/candidate pair, rights appropriate to each use, complete rule/parser/target coverage review, exact finding dispositions and receiving-consumer qualification.",
+    "promote_frozen_profile": false,
+    "replace_legacy_gate": false,
+    "suppress_findings": false
+  },
+  "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+  "engine_version": "1.33.1",
+  "finding_identity_scope": "Rule, public source path, line and severity only; not the complete native finding fingerprint required for dispositions.",
+  "frozen_candidate": {
+    "configuration_sha256": "548d0f0f088cf248b688028a0eecd249f213b15460e2659011c7fbc273fb041d",
+    "coverage": {
+      "scanned": 663,
+      "selected": 663,
+      "skipped": 0
+    },
+    "effective_rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+    "finding_count": 163,
+    "findings_by_rule": {
+      "python_assert_rule-assert-used": 62,
+      "python_crypto_rule-hash-sha1": 62,
+      "python_exec_rule-exec-used": 4,
+      "python_exec_rule-start-process-with-no-shell": 1,
+      "python_exec_rule-subprocess-call": 1,
+      "python_exec_rule-subprocess-popen-shell-true": 1,
+      "python_requests_rule-request-without-timeout": 3,
+      "python_sql_rule-hardcoded-sql-expression": 2,
+      "python_tmpdir_rule-hardcodedtmp": 4,
+      "python_urlopen_rule-urllib-urlopen": 13,
+      "python_xml_rule-element": 10
+    },
+    "findings_by_severity": {
+      "error": 1,
+      "note": 62,
+      "warning": 100
+    },
+    "inventory_sha256": "9bc89726b8fa489109de495d0a530fc4a8d2c24196460e3db32ec92fe180e097",
+    "invocation": {
+      "error_code": null,
+      "exit_code": 0,
+      "status": "completed"
+    },
+    "license": "MIT",
+    "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+    "policy": {
+      "mode": "advisory",
+      "threshold": "warning",
+      "verdict": "pass"
+    },
+    "reports_sha256": "a7ce7cd36b9741500c9580835b7739346b5d830e71b6acc95aa2332c68dc5cbc",
+    "resource_observation": {
+      "elapsed_seconds": 11.391,
+      "peak_child_rss_kib": 284092,
+      "profile": "python-security",
+      "rss_scope": "maximum single child; not aggregate job memory"
+    },
+    "reviewed_count": 0,
+    "rule_severities": {
+      "ERROR": 11,
+      "INFO": 4,
+      "WARNING": 53
+    },
+    "rules": 68,
+    "source_commit": "aad7b397f8d818305917c0655f37400a0b8b79ac",
+    "upstream_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0"
+  },
+  "historical_recovery": [
+    {
+      "job_id": 135855553779,
+      "listed_artifacts": 0,
+      "repository": "edithatogo/rcagent",
+      "resolved_rule_bytes_recovered": false,
+      "run_id": 44607662431
+    },
+    {
+      "job_id": 162125832057,
+      "listed_artifacts": 0,
+      "repository": "edithatogo/rcagent",
+      "resolved_rule_bytes_recovered": false,
+      "run_id": 52411927410
+    },
+    {
+      "job_id": 148973498800,
+      "listed_artifacts": 0,
+      "repository": "edithatogo/rare-venomics",
+      "resolved_rule_bytes_recovered": false,
+      "run_id": 48494558048
+    }
+  ],
+  "historical_registry_parity": "unavailable",
+  "inventory_sha256": "9bc89726b8fa489109de495d0a530fc4a8d2c24196460e3db32ec92fe180e097",
+  "license": "Semgrep Rules License v1.0",
+  "license_inventory": {
+    "Semgrep Rules License v1.0": 151
+  },
+  "loaded_warning_error_rules": 147,
+  "network_denied": true,
+  "observed_on": "2026-12-29",
+  "pack_bytes": 502489,
+  "pack_sha256": "fe02c5825aed72db1cfd630f1c58c58e11ce12ab95fcaf92c98c90c81d908b76",
+  "private_raw_reports_deleted": true,
+  "redistribution_admitted": false,
+  "reference_admission": "diagnostic_only_restricted_rules_not_an_open_source_replacement",
+  "repeat_equal": true,
+  "replayable_from_repository": false,
+  "retained_archive": {
+    "archive_bytes": 31588,
+    "archive_sha256": "ec9c8fa394f3c7af1f166c233b2c91641e10ee5f971261f9801030e79fe8fdd6",
+    "artifact_id": 18047645446,
+    "finding_coordinate_records": 111,
+    "member": "qodana-advisory-diagnostic.json",
+    "member_bytes": 129315,
+    "member_sha256": "67b39a2f2fd4953861e5a6707562dcd14daa076bc0df67f4d99e6a51dce01a82",
+    "repository": "edithatogo/repository-standards",
+    "resolved_registry_rule_bytes_present": false,
+    "rule_metadata_records": 187,
+    "run_id": 52286349014
+  },
+  "rule_count": 151,
+  "rule_severities": {
+    "ERROR": 55,
+    "INFO": 4,
+    "WARNING": 92
+  },
+  "schema_version": 1,
+  "selected_files": 663,
+  "source_commit": "aad7b397f8d818305917c0655f37400a0b8b79ac",
+  "structural_comparison": {
+    "complete_canonical_rule_matches": 0,
+    "exact_rule_id_matches": 0,
+    "general_semantic_equivalence_established": false,
+    "raw_matching_structure_pairs": 2,
+    "scope": "Raw structures exclude id,message,metadata,severity,fix,fix-regex; Qodana effective compatibility transform has a separate identity.",
+    "shared_cwe_labels": 13
+  },
+  "timezone": "Australia/Brisbane"
+}

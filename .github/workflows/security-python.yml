@@ -23,7 +23,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      artifact-id: ${{ steps.static.outputs.artifact-id }}
+      publication-artifact-id: ${{ steps.static.outputs.publication-artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,7 +48,7 @@ jobs:
     name: Publish qualified Python report
     needs: python-security
     if: >-
-      ${{ !cancelled() && needs.python-security.outputs.artifact-id != '' &&
+      ${{ !cancelled() && needs.python-security.outputs.publication-artifact-id != '' &&
           vars.SECURITY_STATIC_SARIF == 'true' && github.event.repository.private == false &&
           github.event_name == 'push' }}
     runs-on: ubuntu-24.04
@@ -60,7 +60,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          artifact-ids: ${{ needs.python-security.outputs.artifact-id }}
+          artifact-ids: ${{ needs.python-security.outputs.publication-artifact-id }}
           path: ${{ runner.temp }}/python-security
           digest-mismatch: error
       - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

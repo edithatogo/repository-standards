@@ -1,8 +1,16 @@
 """Permission and artifact boundaries for the new static profile callers."""
+import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 
 import yaml
+
+import security_reports as reports
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +28,9 @@ class StaticWorkflowTests(unittest.TestCase):
                 scan = next(step for step in steps if step.get("id") == "static")
                 self.assertEqual(scan["uses"], "./.github/actions/security-static")
                 self.assertNotIn("continue-on-error", scan)
+                self.assertEqual(job["outputs"], {
+                    "publication-artifact-id": "${{ steps.static.outputs.publication-artifact-id }}",
+                })
                 gate = steps[-1]
                 self.assertEqual(gate["env"]["SCAN_EXIT"], "${{ steps.static.outputs.exit-code }}")
                 self.assertIn('exit "$SCAN_EXIT"', gate["run"])
@@ -33,7 +44,8 @@ class StaticWorkflowTests(unittest.TestCase):
                 self.assertEqual(job["permissions"], {"contents": "read", "actions": "read", "security-events": "write"})
                 condition = job["if"]
                 for guard in ("vars.SECURITY_STATIC_SARIF == 'true'", "github.event.repository.private == false",
-                              "github.event_name == 'push'"):
+                              "github.event_name == 'push'", "outputs.publication-artifact-id != ''",
+                              "!cancelled()"):
                     self.assertIn(guard, condition)
                 self.assertNotIn("pull_request", condition)
                 for step in job["steps"]:
@@ -41,7 +53,7 @@ class StaticWorkflowTests(unittest.TestCase):
                     self.assertNotIn("actions/checkout", step.get("uses", ""))
                 download = job["steps"][0]["with"]
                 self.assertEqual(download["digest-mismatch"], "error")
-                self.assertIn("outputs.artifact-id", download["artifact-ids"])
+                self.assertIn("outputs.publication-artifact-id", download["artifact-ids"])
 
     def test_composite_keeps_acquisition_separate_and_uploads_only_normalized_files(self):
         action = yaml.safe_load((ROOT / ".github/actions/security-static/action.yml").read_text())
@@ -56,6 +68,74 @@ class StaticWorkflowTests(unittest.TestCase):
                          ["reports.json", "results.sarif", "metrics.json"])
         self.assertEqual(upload["with"]["if-no-files-found"], "error")
         self.assertIn("github.run_attempt", upload["with"]["name"])
+        self.assertEqual(action["outputs"]["publication-artifact-id"]["value"],
+                         "${{ steps.scan.outputs.reports-complete == 'true' && "
+                         "steps.artifact.outcome == 'success' && steps.artifact.outputs.artifact-id || '' }}")
+
+    def test_actual_composite_shell_separates_findings_errors_and_no_scope(self):
+        action = yaml.safe_load((ROOT / ".github/actions/security-static/action.yml").read_text())
+        scan = next(step for step in action["runs"]["steps"] if step.get("id") == "scan")
+        tool = {"name": "opengrep", "version": "1.33.1", "sha256": "a" * 64, "rules_sha256": "b" * 64}
+        source = {"commit": "c" * 40, "inventory_sha256": "d" * 64, "config_sha256": "e" * 64}
+        coverage = {"selected": 1, "scanned": 1, "skipped": 0}
+        complete = reports.build_report(tool, source, coverage, [])
+        blocking = reports.build_report(tool, source, coverage,
+                                        [{"rule_id": "inert.rule", "severity": "warning"}], exit_code=1)
+        incomplete = reports.build_report(tool, source,
+                                          {"selected": 1, "scanned": 0, "skipped": 1}, [], mode="advisory")
+        not_applicable = reports.build_report(tool, source,
+                                             {"selected": 0, "scanned": 0, "skipped": 0}, [],
+                                             status="not_applicable", exit_code=None)
+        cases = (
+            ("clean", 0, complete, True), ("blocking", 1, blocking, True),
+            ("coverage", 2, incomplete, False), ("unexpected", 7, complete, False),
+            ("no_scope", 0, not_applicable, False), ("missing", 0, None, False),
+            ("invalid", 0, {}, False), ("mismatched_coverage", 0, incomplete, False),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scripts = root / "scripts"
+            scripts.mkdir()
+            shutil.copyfile(ROOT / "scripts/security_reports.py", scripts / "security_reports.py")
+            (scripts / "security_scanners.py").write_text(
+                "import os\nfrom pathlib import Path\n"
+                "payload = os.environ.get('INERT_REPORT')\n"
+                "if payload:\n"
+                "    (Path(os.environ['REPORT_DIRECTORY']) / 'reports.json').write_text(payload)\n"
+                "raise SystemExit(int(os.environ['INERT_EXIT']))\n"
+            )
+            binaries = root / "bin"
+            binaries.mkdir()
+            (binaries / "python").write_text('#!/bin/sh\nexec "$INERT_PYTHON" "$@"\n')
+            (binaries / "python").chmod(0o755)
+            for name, exit_code, report, admitted in cases:
+                with self.subTest(case=name):
+                    output = root / f"{name}.outputs"
+                    report_directory = root / name
+                    report_directory.mkdir()
+                    environment = dict(os.environ, PRODUCER=str(root), PROFILE="python-security",
+                                       PUBLIC_PATHS="false", TOOL_DIRECTORY=str(root),
+                                       REPORT_DIRECTORY=str(report_directory), GITHUB_WORKSPACE=str(root),
+                                       GITHUB_OUTPUT=str(output), INERT_EXIT=str(exit_code), INERT_PYTHON=sys.executable,
+                                       INERT_REPORT=json.dumps([report]) if report is not None else "",
+                                       PATH=str(binaries) + os.pathsep + os.environ["PATH"])
+                    result = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", scan["run"]],
+                                            env=environment, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    values = dict(line.split("=", 1) for line in output.read_text().splitlines())
+                    self.assertEqual(values["exit-code"], str(exit_code), result.stderr)
+                    self.assertEqual(values.get("reports-complete") == "true", admitted)
+
+    def test_caller_enforces_scan_gate_even_when_findings_are_publishable(self):
+        for filename, job_id in (("zizmor.yml", "zizmor"), ("security-python.yml", "python-security")):
+            workflow = yaml.safe_load((ROOT / ".github/workflows" / filename).read_text())
+            gate = workflow["jobs"][job_id]["steps"][-1]["run"]
+            for value, expected in (("0", 0), ("1", 1), ("2", 2), ("7", 2), ("", 2)):
+                with self.subTest(filename=filename, scan_exit=value):
+                    result = subprocess.run(["bash", "-eo", "pipefail", "-c", gate],
+                                            env=dict(os.environ, SCAN_EXIT=value),
+                                            capture_output=True, timeout=10)
+                    self.assertEqual(result.returncode, expected)
 
 
 if __name__ == "__main__":

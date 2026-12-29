@@ -111,10 +111,14 @@ def describe(row):
 
 
 def self_test():
-    assert score_repo("careops", 100, 0, 0) < score_repo("other-repo", 40, 3, 2)
-    assert score_repo("a", 80, 2, 0) < score_repo("b", 50, 0, 0)
-    assert alert_observation(None) == (None, "unknown")
-    assert alert_observation([]) == (0, "observed")
+    checks = (
+        score_repo("careops", 100, 0, 0) < score_repo("other-repo", 40, 3, 2),
+        score_repo("a", 80, 2, 0) < score_repo("b", 50, 0, 0),
+        alert_observation(None) == (None, "unknown"),
+        alert_observation([]) == (0, "observed"),
+    )
+    if not all(checks):
+        raise RuntimeError("HYGIENE_SELF_TEST_FAILED")
     print("SELF_TEST_OK")
     return 0
 
