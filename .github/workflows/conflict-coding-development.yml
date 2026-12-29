@@ -70,14 +70,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15.1'
-      - name: Start the existing pinned fast tier and its separate setup smoke
+      - name: Start the existing pinned accurate tier and its separate setup smoke
         id: local-llm
         timeout-minutes: 15
         uses: ./.github/actions/setup-local-llm
         with:
-          model_repo: unsloth/Qwen3.5-4B-MTP-GGUF
-          model_file: Qwen3.5-4B-Q4_K_M.gguf
-          model_alias: qwen3.5-4b-mtp
+          model_repo: unsloth/Qwen3.5-9B-MTP-GGUF
+          model_file: Qwen3.5-9B-Q4_K_M.gguf
+          model_alias: qwen3.5-9b-mtp
       - name: Collect twelve bounded authored-fixture responses without a writer
         timeout-minutes: 11
         env:

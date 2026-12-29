@@ -1,4 +1,4 @@
-"""Collect the six existing authored conflict fixtures on the pinned local fast tier.
+"""Collect the six existing authored conflict fixtures on the pinned local accurate tier.
 
 This development collector accepts no repository input or provider endpoint.
 The existing setup action owns acquisition/startup; its smoke is separate from
@@ -24,7 +24,7 @@ import conflict_coding_development as development
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_ALIAS = 'qwen3.5-4b-mtp'
+MODEL_ALIAS = 'qwen3.5-9b-mtp'
 BUNDLE_SHA256 = '08e0fbf81bdaaf4249e8a3b82c5676c03c7c4e677b1a090c67599cf7ee7f25c7'
 MAX_WIRE_BYTES = 64 * 1024
 REQUEST_SECONDS = 60
@@ -246,7 +246,7 @@ def _resources(pid):
 
 def _runtime(model_path, pid):
     spec = json.loads((ROOT / 'managed-files/manifest.json').read_bytes())['local_agentic_maintenance']
-    model = spec['tiers']['fast']
+    model = spec['tiers']['accurate']
     path = Path(model_path).absolute()
     _require(path.resolve(strict=True) == path and path.is_file() and path.name == model['model_file']
              and model['model_alias'] == MODEL_ALIAS and _file_sha(path) == model['model_sha256'],
