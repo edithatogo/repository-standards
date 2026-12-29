@@ -113,6 +113,249 @@ class InputTests(unittest.TestCase):
             self.assertEqual(target.read_bytes(), raw)
 
 
+class AcquisitionTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.evidence = self.root / 'evidence'
+        self.evidence.mkdir()
+        self.receipt_path = self.evidence / 'assets.json'
+        condition = canary.read_json(canary.CONDITION_PATH)
+        self.manifest = canary.read_json(canary.ROOT / condition['asset_manifest']['path'])
+        self.payloads = {name: ('fake asset ' + name).encode() for name in self.manifest['assets']}
+        for name, expected in self.manifest['assets'].items():
+            expected.update(bytes=len(self.payloads[name]), sha256=canary.sha256(self.payloads[name]))
+
+    def _result(self, command, options, *, code=0, status=b'200', payload=None):
+        target = Path(command[command.index('--output') + 1])
+        target.write_bytes(self.payloads[target.name] if payload is None else payload)
+        options['stdout'].write(status)
+        return SimpleNamespace(returncode=code, stderr=b'ignored credential and signed redirect URL')
+
+    def test_success_preserves_exact_transport_limits_and_filters_environment(self):
+        environment = {'HTTPS_PROXY': 'http://private-user:private-password@proxy.invalid:8080',
+                       'NO_PROXY': 'localhost', 'CURL_CA_BUNDLE': '/private/trust.pem',
+                       'SSL_CERT_DIR': '/private/certs', 'HF_TOKEN': 'hf-private-token',
+                       'GITHUB_TOKEN': 'private-github-token', 'HOME': '/private/home',
+                       'CURL_HOME': '/private/curl-config'}
+        forwarded = canary.acquisition_environment(environment)
+        self.assertEqual(set(forwarded), {'PATH', 'LANG', 'HTTPS_PROXY', 'NO_PROXY',
+                                         'CURL_CA_BUNDLE', 'SSL_CERT_DIR'})
+        seen = []
+
+        def download(command, **options):
+            row = self.manifest['assets'][Path(command[command.index('--output') + 1]).name]
+            self.assertEqual(command[:2], ['/usr/bin/curl', '--disable'])
+            for key, value in (('--proto', '=https'), ('--proto-redir', '=https'),
+                               ('--retry', '0'), ('--connect-timeout', '20'),
+                               ('--max-filesize', str(row['bytes'])), ('--write-out', '%{http_code}')):
+                self.assertEqual(command[command.index(key) + 1], value)
+            self.assertLessEqual(float(command[command.index('--max-time') + 1]), 180)
+            self.assertGreater(options['timeout'], 0)
+            self.assertLessEqual(options['timeout'], 180)
+            self.assertEqual(options['env'], forwarded)
+            self.assertEqual(options['stderr'], canary.subprocess.DEVNULL)
+            self.assertEqual(options['stdin'], canary.subprocess.DEVNULL)
+            for forbidden in ('--insecure', '-k', '--user', '--header', '--location-trusted', '--netrc'):
+                self.assertNotIn(forbidden, command)
+            before = canary.read_json(self.receipt_path)
+            self.assertEqual(before['verified_files'], len(seen))
+            self.assertEqual(before['files'][len(seen)]['status'], 'in_progress')
+            seen.append(command)
+            return self._result(command, options)
+
+        with mock.patch.dict(canary.os.environ, environment, clear=True), \
+                mock.patch.object(canary.subprocess, 'run', side_effect=download), \
+                mock.patch('issue_reranker_assets.verify_assets', return_value={'model_bytes_verified': True}):
+            report = canary.acquire_assets(self.manifest, self.root / 'assets', receipt_path=self.receipt_path)
+        self.assertEqual(len(seen), 6)
+        self.assertEqual(report, canary.read_json(self.receipt_path))
+        self.assertTrue(report['verified'])
+        self.assertEqual(report['verified_files'], 6)
+        self.assertEqual({row['curl_exit_code'] for row in report['files']}, {0})
+        self.assertEqual({row['http_status'] for row in report['files']}, {200})
+        self.assertEqual({path.name for path in (self.root / 'assets').iterdir()}, set(self.payloads))
+        self.assertEqual((self.root / 'assets').stat().st_mode & 0o777, 0o555)
+        serialized = self.receipt_path.read_text()
+        for value in environment.values():
+            self.assertNotIn(value, serialized)
+        self.assertNotIn('signed redirect', serialized)
+
+    def test_nonzero_curl_exit_keeps_first_failed_asset_and_no_raw_diagnostics(self):
+        private_output = b'https://private-user:private-password@cdn.invalid/file?signature=private-value'
+
+        def download(command, **options):
+            return self._result(command, options, code=22, status=b'403', payload=b'error')
+
+        with mock.patch.object(canary.subprocess, 'run', side_effect=download) as process, \
+                mock.patch('issue_reranker_assets.verify_assets') as verify:
+            with self.assertRaisesRegex(canary.CanaryError, '^asset_acquisition_failed$'):
+                canary.acquire_assets(self.manifest, self.root / 'assets', receipt_path=self.receipt_path)
+        process.assert_called_once()
+        verify.assert_not_called()
+        report = canary.read_json(self.receipt_path)
+        self.assertEqual(report['failed_asset'], next(iter(self.payloads)))
+        self.assertEqual(report['attempted_files'], 1)
+        self.assertEqual(report['verified_files'], 0)
+        self.assertEqual(report['files'][0]['curl_exit_code'], 22)
+        self.assertEqual(report['files'][0]['http_status'], 403)
+        self.assertEqual(report['files'][0]['observed_bytes'], 5)
+        self.assertTrue(all(row['status'] == 'not_attempted' for row in report['files'][1:]))
+        self.assertLess(self.receipt_path.stat().st_size, 8192)
+        # Even unexpected stdout cannot enter the receipt as text or a URL.
+        with mock.patch.object(canary.subprocess, 'run', side_effect=lambda command, **options:
+                               self._result(command, options, code=7, status=private_output, payload=b'')):
+            with self.assertRaises(canary.CanaryError):
+                canary.acquire_assets(self.manifest, self.root / 'other-assets',
+                                      receipt_path=self.evidence / 'other.json')
+        other = canary.read_json(self.evidence / 'other.json')
+        self.assertIsNone(other['files'][0]['http_status'])
+        self.assertNotIn('private-', (self.evidence / 'other.json').read_text())
+
+    def test_process_timeout_retains_numeric_partial_file_without_exception_text(self):
+        secret = b'Authorization: Bearer hidden-token; https://cdn.invalid/?signature=hidden-value'
+
+        def download(command, **options):
+            self._result(command, options, status=b'000', payload=b'part')
+            raise canary.subprocess.TimeoutExpired(command, options['timeout'], output=secret, stderr=secret)
+
+        with mock.patch.object(canary.subprocess, 'run', side_effect=download):
+            with self.assertRaisesRegex(canary.CanaryError, '^asset_acquisition_deadline$'):
+                canary.acquire_assets(self.manifest, self.root / 'assets', receipt_path=self.receipt_path)
+        report = canary.read_json(self.receipt_path)
+        self.assertFalse(report['verified'])
+        self.assertTrue(report['files'][0]['process_timeout'])
+        self.assertIsNone(report['files'][0]['curl_exit_code'])
+        self.assertIsNone(report['files'][0]['http_status'])
+        self.assertEqual(report['files'][0]['observed_bytes'], 4)
+        self.assertNotIn('hidden-', self.receipt_path.read_text())
+
+    def test_oversized_and_incorrect_bytes_remain_integrity_failures(self):
+        expected = next(iter(self.payloads.values()))
+        for label, payload in (('oversized', expected + b'x'), ('wrong-digest', b'x' * len(expected))):
+            path = self.evidence / (label + '.json')
+            with self.subTest(label=label), \
+                    mock.patch.object(canary.subprocess, 'run', side_effect=lambda command, **options:
+                                      self._result(command, options, payload=payload)), \
+                    mock.patch('issue_reranker_assets.verify_assets') as verify:
+                with self.assertRaisesRegex(canary.CanaryError, '^asset_bytes_unverified$'):
+                    canary.acquire_assets(self.manifest, self.root / label, receipt_path=path)
+            verify.assert_not_called()
+            report = canary.read_json(path)
+            self.assertFalse(report['verified'])
+            self.assertEqual(report['files'][0]['curl_exit_code'], 0)
+            self.assertEqual(report['files'][0]['observed_bytes'], len(payload))
+            self.assertEqual(report['verified_files'], 0)
+
+    def test_partial_success_then_failure_preserves_completed_prefix(self):
+        calls = []
+
+        def download(command, **options):
+            calls.append(command)
+            if len(calls) == 1:
+                return self._result(command, options)
+            before = canary.read_json(self.receipt_path)
+            self.assertEqual(before['files'][0]['status'], 'verified')
+            return self._result(command, options, code=7, status=b'000', payload=b'part')
+
+        with mock.patch.object(canary.subprocess, 'run', side_effect=download):
+            with self.assertRaises(canary.CanaryError):
+                canary.acquire_assets(self.manifest, self.root / 'assets', receipt_path=self.receipt_path)
+        report = canary.read_json(self.receipt_path)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(report['attempted_files'], 2)
+        self.assertEqual(report['verified_files'], 1)
+        self.assertEqual(report['failed_asset'], list(self.payloads)[1])
+        self.assertEqual([row['status'] for row in report['files']],
+                         ['verified', 'failed', 'not_attempted', 'not_attempted', 'not_attempted', 'not_attempted'])
+
+    def test_aggregate_budget_is_not_reset_for_each_asset(self):
+        clock, observed = [100.0], []
+
+        def download(command, **options):
+            observed.append(options['timeout'])
+            clock[0] += 100 if len(observed) == 1 else 81
+            return self._result(command, options)
+
+        with mock.patch.object(canary.time, 'monotonic', side_effect=lambda: clock[0]), \
+                mock.patch.object(canary.subprocess, 'run', side_effect=download):
+            with self.assertRaisesRegex(canary.CanaryError, '^asset_acquisition_deadline$'):
+                canary.acquire_assets(self.manifest, self.root / 'assets', receipt_path=self.receipt_path)
+        self.assertEqual(observed, [180, 80])
+        self.assertEqual(canary.read_json(self.receipt_path)['verified_files'], 1)
+
+    def test_receipt_persistence_time_reduces_the_remaining_transfer_budget(self):
+        clock = [100.0]
+        save = canary.write_json
+
+        def persisted(path, report, **options):
+            save(path, report, **options)
+            if report['files'][0]['status'] == 'in_progress':
+                clock[0] += 11
+
+        def download(command, **options):
+            self.assertEqual(options['timeout'], 169)
+            self.assertEqual(float(command[command.index('--max-time') + 1]), 169)
+            return self._result(command, options, code=22, status=b'403', payload=b'error')
+
+        with mock.patch.object(canary.time, 'monotonic', side_effect=lambda: clock[0]), \
+                mock.patch.object(canary, 'write_json', side_effect=persisted), \
+                mock.patch.object(canary.subprocess, 'run', side_effect=download):
+            with self.assertRaisesRegex(canary.CanaryError, '^asset_acquisition_failed$'):
+                canary.acquire_assets(self.manifest, self.root / 'assets', receipt_path=self.receipt_path)
+
+    def test_deadline_before_dispatch_records_zero_transport_attempts(self):
+        clock = [100.0]
+        save = canary.write_json
+
+        def persisted(path, report, **options):
+            save(path, report, **options)
+            if report['files'][0]['status'] == 'in_progress':
+                clock[0] += 181
+
+        with mock.patch.object(canary.time, 'monotonic', side_effect=lambda: clock[0]), \
+                mock.patch.object(canary, 'write_json', side_effect=persisted), \
+                mock.patch.object(canary.subprocess, 'run') as process:
+            with self.assertRaisesRegex(canary.CanaryError, '^asset_acquisition_deadline$'):
+                canary.acquire_assets(self.manifest, self.root / 'assets', receipt_path=self.receipt_path)
+        process.assert_not_called()
+        report = canary.read_json(self.receipt_path)
+        self.assertEqual(report['attempted_files'], 0)
+        self.assertEqual(report['verified_files'], 0)
+        self.assertFalse(report['files'][0]['attempted'])
+        self.assertIsNone(report['files'][0]['curl_exit_code'])
+
+    def test_controller_retains_first_failure_receipt_in_artifact_manifest(self):
+        install, event = self.root / 'install.json', self.root / 'event.json'
+        canary.write_json(install, {})
+        canary.write_json(event, {})
+        work = self.root / 'work'
+        contract = self.root / 'contract'
+
+        def download(command, **options):
+            target = Path(command[command.index('--output') + 1])
+            target.write_bytes(b'error')
+            options['stdout'].write(b'403')
+            return SimpleNamespace(returncode=22)
+
+        with mock.patch.object(canary, 'verify_contract_source', return_value={'source': str(contract)}), \
+                mock.patch.object(canary, 'verify_source_checkout', return_value='a' * 40), \
+                mock.patch.dict(canary.os.environ, {'GITHUB_EVENT_PATH': str(event)}), \
+                mock.patch.object(canary, 'github_context', return_value={'run_id': '123'}), \
+                mock.patch.object(canary, 'verify_install', return_value={'verified': True}), \
+                mock.patch.object(canary, 'hardware_preflight', return_value={'parent_netns': 'net:[1]'}), \
+                mock.patch.object(canary.subprocess, 'run', side_effect=download), \
+                mock.patch.object(canary, '_show', side_effect=AssertionError('no service after failed assets')):
+            summary = canary.run_canary(work, install, contract)
+        self.assertEqual(summary['stop_reason'], 'asset_acquisition_failed')
+        self.assertFalse(summary['actual_native_observed'])
+        self.assertEqual(canary.read_json(work / 'evidence/worker.json')['status'], 'not_started')
+        acquired = canary.read_json(work / 'evidence/assets.json')
+        self.assertEqual(acquired['files'][0]['curl_exit_code'], 22)
+        manifest = canary.read_json(work / 'evidence/manifest.json')
+        binding = next(row for row in manifest['files'] if row['name'] == 'assets.json')
+        self.assertEqual(binding['sha256'], canary.file_sha256(work / 'evidence/assets.json'))
+
+
 class ContextAndProgressTests(unittest.TestCase):
     def _context(self, input_name='execute_native_canary'):
         environment = {

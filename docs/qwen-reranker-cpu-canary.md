@@ -118,6 +118,12 @@ runtime packages. Failed observations remain failed. The receiving PR records
 the exact source tree, hosted checks and subsequent immutable run/artifact
 receipts, so source acceptance and runtime observations can be assessed together.
 
+The [first acquisition receiving record](../conductor/tracks/frontier_06_agent_assurance_20261113/qwen-cpu-acquisition-20261229.md)
+preserves received source PR #750 and failed native run `52448309695`.
+That run verified the installed runtime but stopped before worker launch;
+it supplies no model scores or model-weight byte verification. Its original
+artifact remains failed while acquisition diagnostics are corrected.
+
 Operational model admission, real-issue accuracy, calibration, independently
 adjudicated grouped evaluation, candidate-retrieval recall and ranking benefit
 remain separate SM03/SM08 work. The existing issue-write and maintenance
