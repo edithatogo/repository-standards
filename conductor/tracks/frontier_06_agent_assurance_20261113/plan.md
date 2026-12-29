@@ -1,5 +1,22 @@
 # Execution plan — Agent harness, context and change safety
 
+## 29 December — canonical conflict residual handoff
+
+Use the [shared F03/F06 increment](conflict-detection-first-20261229.md) for
+MoSCoW requirements, Mermaid design, source qualification and remaining gates.
+Keep the existing model and consumer owners, with one implementation integrator.
+
+- [x] CF-B: require a canonical semantic hold, no candidate tree and no failed
+  verification before emitting an exact-input handoff. Deduplicate identical
+  inputs and invalidate a handoff when its head, live base or policy changes.
+- [~] CF-C: independently review and qualify the exact source before protected
+  reception; a queued handoff remains evidence of planning only.
+- [ ] CF-D: qualify the actual conflict adapter, retained input binding,
+  durable claim and task-specific runtime through the existing maintenance
+  plane before any model call.
+- [ ] CF-E/CF-F: retain independent consumer verification, commissioned writer
+  and observed estate-service requirements under their existing owners.
+
 ## 19 December — shadow review fixture under [#192](https://github.com/edithatogo/repository-standards/issues/192)
 
 - [Verify a changed line](../../../docs/local-ai-pr-review-standard.md#synthetic-changed-line-check)

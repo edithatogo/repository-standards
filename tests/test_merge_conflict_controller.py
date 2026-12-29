@@ -3,7 +3,7 @@
 import copy
 import unittest
 
-from merge_conflict_controller import (ControllerError, disposition, empty_state,
+from merge_conflict_controller import (ControllerError, detection, disposition, empty_state,
     normalize, operation_key, reconcile, rollout_priority, validate_state)
 
 
@@ -23,6 +23,73 @@ def fixture(number=1):
 class ReconciliationTests(unittest.TestCase):
     def snapshot(self):
         return normalize(*fixture())
+
+    def test_detection_separates_current_conflicts_from_repair_holds(self):
+        snap = self.snapshot()
+        snap['pr_base_sha'] = snap['base_sha']
+        for change, reason in (({'draft': True}, 'draft'),
+                               ({'hold_label': True}, 'explicit_hold'),
+                               ({'archived': True}, 'archived'),
+                               ({'head_repository_id': 99}, 'fork_requires_owner_route'),
+                               ({'review_decision': 'CHANGES_REQUESTED'}, 'changes_requested')):
+            with self.subTest(reason=reason):
+                row = detection(dict(snap, **change), POLICY)
+                self.assertEqual(row['classification'], 'conflict')
+                self.assertEqual((row['repair_disposition'], row['repair_reason']), ('held', reason))
+                self.assertEqual(row['next_action'], 'hold')
+
+    def test_detection_does_not_treat_stale_or_unknown_metadata_as_current(self):
+        snap = self.snapshot()
+        for mergeable, state in (('MERGEABLE', 'CLEAN'), ('CONFLICTING', 'DIRTY')):
+            with self.subTest(mergeable=mergeable):
+                row = detection(dict(snap, mergeable=mergeable, merge_state=state), POLICY)
+                self.assertEqual(row['classification'], 'current_base_check_required')
+                self.assertEqual(row['next_action'], 'confirm_current_base')
+        for change in ({'mergeable': 'UNKNOWN'}, {'merge_state': 'UNKNOWN'},
+                       {'mergeable': 'MERGEABLE', 'merge_state': 'DIRTY'},
+                       {'mergeable': 'MERGEABLE', 'merge_state': 'UNRECOGNIZED'},
+                       {'head_ref_sha': 'd' * 40}):
+            with self.subTest(change=change):
+                self.assertEqual(detection(dict(snap, **change), POLICY)['classification'], 'unknown')
+
+    def test_detection_binds_exact_inputs_and_clear_is_a_noop(self):
+        snap = dict(self.snapshot(), mergeable='MERGEABLE', merge_state='CLEAN')
+        snap['pr_base_sha'] = snap['base_sha']
+        row = detection(snap, POLICY)
+        self.assertEqual(row['operation_key'], operation_key(snap, POLICY))
+        for field in ('repository', 'repository_id', 'number', 'head_repository_id',
+                      'head_sha', 'base_sha', 'base_ref', 'pr_base_sha'):
+            self.assertEqual(row[field], snap[field])
+        self.assertEqual((row['classification'], row['next_action']), ('clear', 'none'))
+
+    def test_semantic_routing_requires_the_canonical_residual_contract(self):
+        good = {'disposition': 'hold', 'hold_category': 'semantic', 'reason': 'semantic_conflict'}
+        for change in ({'reason': 'protected_path'}, {'reason': 'git_timeout'},
+                       {'reason': 'candidate_validation_failed'}, {'reason': None},
+                       {'reason': []}, {'hold_category': 'hard'}, {'disposition': 'unexpected'},
+                       {'candidate_tree_sha': 'e' * 40},
+                       {'protected_changed_paths': ['.github/workflows/ci.yml']},
+                       {'requires_protected_path_review': True}):
+            with self.subTest(change=change):
+                snap, state = self.snapshot(), empty_state()
+                result = reconcile(snap, observe=lambda _: snap, prepare=lambda _: good | change,
+                                   state=state, policy_digest=POLICY)
+                self.assertEqual(result['status'], 'held')
+                validate_state(state)
+
+    def test_each_canonical_residual_routes_once_at_the_current_pair(self):
+        for reason in ('semantic_conflict', 'json_value_conflict', 'json_array_conflict'):
+            with self.subTest(reason=reason):
+                snap, state, calls = self.snapshot(), empty_state(), []
+                def prepare(value):
+                    calls.append(value)
+                    return {'disposition': 'hold', 'hold_category': 'semantic', 'reason': reason}
+                for _ in range(2):
+                    result = reconcile(snap, observe=lambda _: snap, prepare=prepare,
+                                       state=state, policy_digest=POLICY)
+                    self.assertEqual(result['status'], 'agent_required')
+                self.assertEqual(len(calls), 1)
+                validate_state(state)
 
     def test_live_base_tip_is_distinct_from_pr_base_and_enters_operation_identity(self):
         snap = self.snapshot()
@@ -152,7 +219,8 @@ class ReconciliationTests(unittest.TestCase):
     def test_unknown_to_conflicting_at_same_pair_is_progress(self):
         snap, state = self.snapshot(), empty_state()
         result = reconcile(dict(snap, mergeable='UNKNOWN'), observe=lambda _: snap,
-                           prepare=lambda _: {'disposition': 'hold', 'hold_category': 'semantic'},
+                           prepare=lambda _: {'disposition': 'hold', 'hold_category': 'semantic',
+                                              'reason': 'semantic_conflict'},
                            state=state, policy_digest=POLICY)
         self.assertEqual(result['status'], 'agent_required')
 

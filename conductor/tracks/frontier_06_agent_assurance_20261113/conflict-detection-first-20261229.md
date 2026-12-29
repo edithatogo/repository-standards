@@ -1,0 +1,223 @@
+# Conflict detection and bounded residual handoff — 29 December 2026
+
+Owner: the existing F03/F06 integrator under
+[#192](https://github.com/edithatogo/repository-standards/issues/192).
+Implementation base: `2507ec6f847e2bcc9f5dc44159b15a47c08c90c5`.
+This is one increment of the existing tracks, with one implementation writer
+and independent read-only review. F03 owns observation, durable state and
+publication; F06 owns residual eligibility and qualified agent execution;
+F04 retains independent candidate and consumer verification.
+
+## Requirement
+
+Every conflict-controller run must first observe its declared repository and
+open-PR scope. A current, confirmed-clear pair ends without source acquisition,
+repair preparation or a model call. A confirmed eligible conflict enters the
+existing deterministic resolver. An unresolved semantic conflict produces one
+exact-input agent handoff. Actual execution follows only after the existing
+admission, durable reservation and verification prerequisites pass.
+
+This requirement applies to relevant controller wakeups, rather than adding a
+model or another controller to every CI job. Complete estate coverage requires
+both installed event subscriptions and a catch-up sweep, with the observed
+denominator and unavailable targets reported. Scheduled intent alone does not
+prove that every repository or conflict was observed or serviced.
+
+## MoSCoW requirements
+
+| ID | Priority | Requirement and acceptance evidence |
+| --- | --- | --- |
+| CF01 | Must | Observe before loading durable retry state. A queue failure must still leave a usable detection report, while preventing preparation and queue publication. Never substitute an empty ledger after a failed load. |
+| CF02 | Must | Classify conflict state independently of repair eligibility. Preserve confirmed conflict plus draft/hold status; keep unknown or inconsistent provider metadata unresolved. Confirm against the live base when provider base metadata is stale. |
+| CF03 | Must | Reuse the existing operation identity, binding numeric repository/PR identity, source head, live target base, target branch and policy digest. Repeated events reuse the same work; changed inputs invalidate the prior result. |
+| CF04 | Must | Attempt deterministic resolution only for eligible work after complete required observation and valid state. Apply existing per-run, per-repository and per-operation budgets; make deferred work visible. Clear current pairs acquire no source objects and call no model. |
+| CF05 | Must | Create an agent handoff only for an unresolved canonical semantic hold with no candidate tree and no failed verification. Protected paths, malformed results, resource limits, transport failures and policy holds stay in their own failure or retry routes. |
+| CF06 | Must | Distinguish handoff required, admitted, claimed, executed, verified and published. A queued handoff cannot imply a model ran. Qualify the actual conflict consumer, durable claim and exact runtime before any call; reuse the existing maintenance plane. |
+| CF07 | Must | Independently verify deterministic and agent candidates with repository-owned checks, reobserve head/base and eligibility, and use only the commissioned writer with native protections. A model output or successful merge operation alone cannot establish correctness. |
+| CF08 | Must | Report detection coverage independently of state persistence, preparation, execution and publication. Preserve unavailable repositories and private-scope gaps; do not describe a complete public sweep as coverage of the whole estate. |
+| CF09 | Should | Qualify installed PR changes, target-branch changes, named CI completions and scheduled catch-up for each enrolled consumer. Include nondefault target branches and retained failed or missed wakeups in rollout evidence. |
+| CF10 | Should | Measure pending age, duplicate suppression, deterministic success, semantic handoffs, agent acceptance and verification failures against an observed denominator. Qualify a fair continuation cursor before claiming bounded eventual service under a sustained backlog. |
+| CF11 | Could | Tighten catch-up cadence after measured workload, runtime and API-budget evidence supports it. Reuse the existing schedule and queue rather than creating another service. |
+| CF12 | Won't in this increment | Activate an unqualified model or writer, widen private access, treat every deterministic error as an agent task, bypass consumer checks, or claim estate deployment from source tests. These remain independently owned receiving conditions. |
+
+## Intended workflow
+
+```mermaid
+flowchart TD
+    wake["Event or catch-up"] --> observe["Observe declared scope"]
+    observe --> classify{"Conflict state"}
+    classify -->|"Current and clear"| noop["Report no work"]
+    classify -->|"Unknown or inconsistent"| retry["Bounded refresh or defer"]
+    classify -->|"Conflict or stale base"| eligible{"Eligible and state available"}
+    eligible -->|"No"| hold["Report hold or deferral"]
+    eligible -->|"Yes"| deterministic["Native deterministic preparation"]
+    deterministic -->|"Candidate"| verify["Independent consumer verification"]
+    deterministic -->|"Canonical semantic residual"| handoff["Exact-input agent handoff"]
+    deterministic -->|"Other refusal"| hold
+    handoff --> admitted{"Qualified executor and durable claim"}
+    admitted -->|"Missing"| pending["Retain pending handoff"]
+    admitted -->|"Available"| agent["Bounded agent proposal"]
+    agent --> verify
+    verify -->|"Fail or unavailable"| hold
+    verify -->|"Pass"| fresh{"Inputs fresh and writer commissioned"}
+    fresh -->|"No"| hold
+    fresh -->|"Yes"| publish["Protected publication and receiving checks"]
+```
+
+The detector records facts even when repair is held. Required scope must be
+complete before preparation or public queue publication: partial observation
+may produce a read-only plan, but cannot authorize isolated execution. A queue
+error affects state availability, not an already completed observation. Unknown
+mergeability never becomes clear merely because a retry or budget is exhausted.
+
+The native resolver remains the first preparation step. A stale provider base
+requires native confirmation before deciding whether a conflict exists. The
+existing tree assembler owns canonical semantic reasons:
+`semantic_conflict`, `json_value_conflict` and `json_array_conflict`. Routing
+must check the complete result contract, including hold disposition and absent
+candidate, instead of trusting a `semantic` category label alone. A mixture of
+semantic and protected conflicts remains a hard hold.
+
+## Existing components and handoff boundary
+
+| Component | Responsibility in this increment |
+| --- | --- |
+| `scripts/merge_conflict_controller.py` | Current-pair classification, exact operation deduplication, bounded reconciliation and canonical residual eligibility. |
+| `scripts/merge_conflict_github.py` | Public/repository discovery, detection before durable-state dependency, independent detection reporting and bounded deterministic preparation. |
+| `scripts/merge_conflict_tree.py` | Native merge assembly, supported deterministic conflict handling and canonical semantic refusal reasons. |
+| Existing public `QueueStore` | Durable public metadata and retry state; a load/save failure is reported and never silently resets the ledger. |
+| Existing conflict caller and estate workflows | Event wakeups, catch-up and artifacts under their present identity and permission boundaries. |
+| Existing F03/F06 maintenance plane | Future admitted conflict consumer, durable execution claim, qualified runtime and independently verified publication. Existing commissioned issue execution does not itself consume conflict handoffs. |
+
+The residual handoff must retain the exact operation identity and deterministic
+result binding, declared next stage and missing prerequisites. Its identity
+must be stable across duplicate wakeups and must change when head, live base or
+policy changes. A per-repository invocation-local ledger does not establish
+cross-run execution exclusivity. Before actual execution, the existing durable
+reservation must own the operation and retained inputs must remain available
+at their exact revisions. Temporary workflow artifacts alone cannot guarantee
+later replay after expiry.
+
+Keep handoff records non-authorizing. An existing `agent_required` result is a
+request for qualified work; it is neither an admission decision nor evidence of
+an attempted model call. A missing runtime or failed infrastructure read needs
+its own bounded recovery and must not consume another semantic attempt.
+
+## Implementation and receiving plan
+
+| Unit | Owner | Status and acceptance boundary |
+| --- | --- | --- |
+| CF-A: detection and reporting | F03 | Source implemented; focused regressions pass in this work package. Require observation on queue failure, clear no-op, held-conflict visibility, unknown deferral and complete-scope gating. |
+| CF-B: canonical residual handoff | F06 | Source implemented; focused regressions pass. Require canonical semantic-only routing, stable duplicate identity, changed-input invalidation and explicit non-execution status. |
+| CF-C: source reception | F03/F06 | Independent source review passed. Full validation and normal hosted receiving evidence remain separately recorded below; this does not admit an executor or writer. |
+| CF-D: executable conflict consumer | F03/F06 | Pending reuse of the existing maintenance executor with a qualified conflict adapter, durable claim, retained input binding and task-specific model admission. Do not connect observation directly to a privileged issue worker. |
+| CF-E: verified publication | F03/F04 | Pending repository-owned checks, fresh input comparison, commissioned writer and receiving evidence. Preserve [#24](https://github.com/edithatogo/repository-standards/issues/24)'s provider-transaction qualification and [#192](https://github.com/edithatogo/repository-standards/issues/192)'s readiness gates. |
+| CF-F: estate service qualification | F03/F07 | Pending reviewed consumer installation, authenticated private scope where authorized, observed event/catch-up coverage and sustained backlog evidence. Keep present cadence and budgets until measurements justify changes. |
+
+### Verification evidence
+
+The source increment adds 20 regression methods: five controller contracts and
+15 workflow/report contracts. On repository-local Python 3.15.1:
+
+| Check | Observed result |
+| --- | --- |
+| Controller and replay routing | 36 tests passed. |
+| Detection, provider orchestration and metadata diagnostics | 101 tests passed. |
+| Required full unittest discovery | 4,634 tests in 264.647 seconds: 4,505 passed, 125 skipped, three failures and one error. Original failures are retained, not reclassified as passes. |
+| Preflight smoke recheck | Passed after replacing the checkout's stale `origin/main` with independently observed main `2507ec6`. The original failure identified unavailable ancestor `aad7b397f8d818305917c0655f37400a0b8b79ac`; it was a checkout baseline failure. |
+| Remaining local full-suite failures | Three existing DLP socket cases hit `PermissionError: [Errno 1] Operation not permitted` at ordinary Unix-socket creation. An independent standard-library check reproduced the executor limitation. No socket permission, unrelated source or assertion was changed. Subsequent hosted validation is recorded below. |
+| Initial changed-file agent preflight | Passed: two isolated changed test modules, 17 blob/integrity checks, four Conductor checks and four compileall/diff checks. Workflow hygiene is not applicable because no workflow/action files changed. |
+| Independent agent review | No blocking source findings. The central-trigger documentation correction was applied. Review grants no model, writer or estate authority. |
+
+Initial failing regression runs, the full-suite log, smoke recheck and socket
+capability diagnosis are retained in the integrator's ignored runtime evidence.
+The hosted PR checks must qualify the candidate under the repository's normal
+required checks; local environment failures cannot be waived into acceptance.
+No model execution or hosted conflict-service acceptance is claimed here.
+
+Independent review bound these exact source/test identities:
+
+| File | SHA-256 |
+| --- | --- |
+| `scripts/merge_conflict_controller.py` | `57b180cfccfee7798db078d3683c70b5087746605a451f51c95f5b052ecccfbc` |
+| `scripts/merge_conflict_github.py` | `62d17375a5783f5b067003101666c14d9f0a1eb1082e4bf1efce77c84cf835b9` |
+| `tests/test_merge_conflict_controller.py` | `50f3e2d906fe131b2261273a73f08549cfc192a618fb6745c991542a9bffd99f` |
+| `tests/test_merge_conflict_detection.py` | `6d4e79ab8717fee78e34e47e698ef1bfff0af2db6f39f74e9a23fde8b9756751` |
+
+Authenticated read-only inspection of the repository's Copilot review and
+Advanced Security settings on 29 December found no automatic Copilot review
+rulesets. Review secret/license/dependency AI additions, repository and PR AI
+scans, AI-application scanning, Copilot Autofix, agentic autofix and Copilot
+approval were Off. No settings were changed or paid review requested. The
+active default-branch ruleset still requires normal PR reception, strict
+`policy-gate`, `Analyze (actions)` and `Analyze (python)` checks, resolved review
+threads and squash merging; required human approval count remains zero.
+
+### Initial hosted candidate and policy prerequisite
+
+The initial candidate for [PR #759](https://github.com/edithatogo/repository-standards/pull/759) was
+`8f8bc1e7c9cb1dd8cfcd340cce041a4e3881ede1`, with tree
+`fff844b6f3681e319841d6f2e5ac0d97b169bacc`, identical to the local
+qualification commit `ee800a4bab461ab065afe27ffd504ea410f5b496`.
+Its hosted
+[native policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52465691456/job/162305005683)
+ran 4,634 tests: 4,509 passed and 125 skipped, with zero failures,
+errors, crashes or timeouts, in 94.93 seconds total. The earlier local failures
+and their environment diagnosis above remain preserved as separate evidence.
+
+At this readback all candidate checks were green except
+[Enrolled Python security](https://github.com/edithatogo/repository-standards/actions/runs/52465691378/job/162305006082).
+The changed `scripts/merge_conflict_github.py` invalidated the exact-source
+bindings of four reviewed Git SHA-1 object-identity findings. Independent
+review confirmed the complete `NoRedirect`, `API` and `QueueStore`
+implementations and those expressions remain byte-identical to the
+implementation base. Changed containing-file bytes still require fresh native
+finding hashes and catalogue admission; the failed check is retained.
+
+A fresh native scan covered 680 of 680 selected Python files and retained 150
+observations: 97 WARN/ERROR and 53 INFO, with no analysis errors or skipped
+files. The old matcher admitted 93 blocking observations and reported four
+inactive catalogue entries. The four fresh finding bindings were independently
+checked. A separate main-based producer candidate replaces those four entries
+and the root consumer's `review_source`, retaining the other 93 root entries,
+the `.github` record and the existing engine, rules and enforcement controls.
+Its catalogue SHA-256 is
+`43c6e7bd33b952545a1f595cd1dcc03997c93f38d4488c4be053596fa869fb69`.
+
+The actual native CLI using that producer against this exact consumer tree
+passed with exit code zero, 97 admitted observations and zero inactive entries;
+all 150 observations were retained. It took 22.063 seconds and measured
+283,520 KiB peak child RSS, defined as the maximum single child rather than
+aggregate job memory. The integrator retains the native scan/receipt in
+`.venv/pr759-native-opengrep.json` and
+`.venv/pr759-native-opengrep-receipt.json`, and the pairing's reports and
+metrics in `conflict-policy-native/new-producer-current-consumer` in the parent
+workspace.
+
+### Received producer and consumer adoption
+
+The [policy prerequisite](conflict-policy-prerequisite-20261229.md) was received
+through [PR #760](https://github.com/edithatogo/repository-standards/pull/760) at
+`a69fba58c4088503ffa9ce589dd0efba393b804b`. Its received tree
+`97b3dacbe052ac9557dad7df508dc4e271b115e6` equals the reviewed and tested
+producer tree. All 41 reported candidate checks completed: 32 succeeded and
+nine were skipped. Its
+[hosted policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52467712992/job/162311646125)
+ran 4,614 tests: 4,489 passed, 125 skipped, zero failures, errors, crashes or
+timeouts, in 162.49 seconds total. The earlier local socket failures remain
+recorded in the prerequisite; no protection setting was changed.
+
+This increment adopts that exact received producer in
+`.github/workflows/security-python.yml` and the corresponding immutable-pin
+assertion in `tests/test_security_static_workflows.py`. The received catalogue
+remains independent of the consumer candidate. Final consumer qualification
+and normal protected receiving remain pending at this adoption checkpoint;
+their completed results and transaction are recorded on
+[PR #759](https://github.com/edithatogo/repository-standards/pull/759), separately
+from the initial candidate and native pairing above. The original failed
+security result remains part of that history. Receiving this source increment
+does not admit a conflict executor, writer or estate service.
+
+F03/F06 `implementation_complete`, `hosted_canary_verified`,
+`estate_rollout_verified` and `frontier_certified` remain false. This increment
+does not complete either track or grant operational authority.
