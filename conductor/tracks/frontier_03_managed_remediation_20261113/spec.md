@@ -29,3 +29,8 @@ frozen consumer checks between fresh head/base observations and preserves stale
 candidates as superseded. It does not commission a writer. The owned-branch
 repair-PR alternative has a separate snapshot contract and cannot qualify the
 failed atomic dual-ref transaction in #24.
+
+Keep owner PR-target execution in its separately scoped caller when the provider
+requires an event-policy decision. Preserve all-branch push, named CI completion,
+schedule and dispatch behavior. Source receiving, provider policy readback and
+actual event execution are separate requirements; no broad exception is implied.

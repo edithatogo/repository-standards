@@ -168,7 +168,9 @@ class NativeDevelopmentTests(unittest.TestCase):
                 binary.parent.mkdir()
                 shutil.copyfile('/bin/sleep', binary)
                 binary.chmod(0o700)
-                with subprocess.Popen([str(binary), '30']) as process:
+                # Multicall coreutils selects sleep by argv[0], while /proc
+                # must still identify the exact copied fixture executable.
+                with subprocess.Popen(['sleep', '30'], executable=str(binary)) as process:
                     try:
                         (root / 'llama-server.pid').write_text(str(process.pid))
                         identity = native._process_identity(process.pid)

@@ -6,6 +6,7 @@ on:
       - '.github/workflows/conflict-controller-qualification.yml'
       - '.github/workflows/estate-merge-conflicts.yml'
       - '.github/workflows/merge-conflict-reconcile.yml'
+      - '.github/workflows/merge-conflict-pr-target.yml'
       - '.github/workflows/reusable-merge-conflict-reconcile.yml'
       - '.github/workflows/reusable-merge-conflict-reconcile-uv.yml'
       - '.github/actions/observer-uv-runtime/action.yml'

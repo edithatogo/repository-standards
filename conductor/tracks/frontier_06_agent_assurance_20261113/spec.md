@@ -29,3 +29,8 @@ six-case development corpus supports iteration only; it cannot replace an
 independent holdout or operational admission. Preserve raw failure/abstention
 evidence and count startup smoke separately. Reuse `models_lang`, the existing
 local runtime and claim journal; no parallel registry or scheduler.
+
+Repeatable incorrect outputs remain failures. The actual 4B development sample
+52523603130 scored 3/6 in both passes and grants no task or runtime admission.
+Preserve that original evidence when comparing another existing qualified
+runtime/model component; every new collection needs its own exact source binding.

@@ -20,8 +20,11 @@ Keep the existing model and consumer owners, with one implementation integrator.
   local runtime for actual response collection, two greedy repetitions, raw
   response/latency/resource receipts and deterministic evaluation. Native
   execution results and protected receiving remain separate acceptance gates.
-- [ ] CF-D: receive independently reviewed native development evidence, then
-  qualify an independent task holdout and authenticated operational admission.
+- [x] CF-D development evidence: independently verify original native run
+  52523603130 and artifact 18145848168: 12 actual 4B responses, 3/6 correct in
+  each pass, six identical pairs. Preserve this negative task result; no admission.
+- [ ] CF-D: receive source and qualify an independent task holdout and
+  authenticated operational admission after task-quality requirements pass.
   The existing synthetic role registry still rejects non-null champions.
 - [ ] CF-D: qualify the composed conflict adapter, retained input binding,
   durable claim and task-specific runtime through the existing maintenance

@@ -31,10 +31,10 @@ below retain their original source identities and results.
 | CF-A/B/C detection and semantic handoff | Received; confirmed clear pairs skip preparation, and only eligible semantic residuals enter the handoff. |
 | CF-D retained inputs and proposal tree | #776 retains native inputs during proposal creation. The follow-through candidate exports reproducible candidate bundles and an exact manifest for independent receiving. Local retention is separate from durable artifact storage. |
 | CF-D durable residual attempt | #776 provides private-journal claims. The follow-through composes consumption-before-callback and independent receiving without granting admission; authenticated runtime commissioning and actual conflict-task qualification remain open. |
-| CF-D native development evaluation | Existing six-case corpus and pinned runtime are reused by a fixture-only collector. Native task receipts, repeatability and independent review are required; development scores cannot qualify operational use. |
+| CF-D native development evaluation | Actual Qwen3.5-4B run 52523603130 retained 12 responses: 3/6 correct in each pass, all six response pairs identical. This is reproducible negative task evidence. Independent holdout and operational admission remain open. |
 | CF-E publication | The candidate independently verifies retained bytes, source/tree identity, behavior and freshness. It grants no publication authority. #24's failed atomic transaction remains open; the owned-branch repair-PR alternative requires distinct receiving qualification. |
 | CF-F backlog service | Explicit schema-3 FIFO preparation tickets use the existing public queue. Actual persisted-service observations and sustained-backlog qualification remain required. |
-| CF-F wakeups | Central caller uses received immutable source and owner-only direct events plus all-branch pushes. The candidate audit distinguishes immutable configured callers from actual reconciliation-step execution. Estate and nondefault-branch receiving remain incomplete. |
+| CF-F wakeups | Reviewed source separates owner-only PR-target events from the existing all-branch push, CI, catch-up and manual caller. Native push and CI-completion samples are verified; PR-target startup is blocked by the provider's default event policy. Source receiving, a narrowly scoped owner policy decision, actual event execution and estate/nondefault-target coverage remain separate. |
 
 The mutable status above is authoritative for the current package. Completing
 source work does not set track-wide readiness or commission unattended writes.
@@ -250,7 +250,7 @@ from the historical rationale or refreshed hash alone.
 | `scripts/merge_conflict_proposal.py` | `8475ae1e8a351ec077d29a172ed50e13c401bf30be1ebfc9ea82a2a619de0373` |
 | `scripts/merge_conflict_receiving.py` | `e7eec58acf8a101e33e0ef012e729ada59aa36091e3b2561e966c8a4ba7bde3b` |
 | `scripts/merge_conflict_execution.py` | `cb9337c58dbf74328a331dd9e0a14280ea0dbc651a453e95e915dea5ec29f480` |
-| `scripts/merge_conflict_wakeups.py` | `cbee1efe179365dcf9485183a8909cb475894c32bf623a43583b5b5caf6510e6` |
+| `scripts/merge_conflict_wakeups.py` | `8adb92a01e16fccdbfdb35f7bb4c771aa3c188dbdfe5db3d590ee4bff8e30071` |
 | `scripts/maintenance_completion.py` | `3d42d73901d57e3f6621b6daeb56cddc0a4c75a8892934c059a2aa9042255563` |
 | `scripts/conflict_coding_native.py` | `49a4581e15a29b36b13adf5c21202b68a2f121fce713a3257d9916997aaf6f82` |
 | `.github/workflows/conflict-coding-development.yml` | `b7f204aa1fda3efd835f2154d2677538a4cf1e4c468edaaaa1a161c0ffb03755` |
@@ -274,6 +274,144 @@ collector/evaluator tests and workflow hygiene pass; a native shell check
 verified the initialized path. This fixes source configuration only. Actual
 hosted collection and policy receiving remain required, and the failed run is
 preserved as a negative result.
+
+### Actual native development result
+
+The corrected [run 52523603130](https://github.com/edithatogo/repository-standards/actions/runs/52523603130),
+attempt 1 at `c66b2975fc5dcc91b3f90c143a5a3a428749f686`, tree
+`96a40ca18b89473b25ddbd5e1b6d17298d022b34`, completed native job
+`162500665913`. The collector implementer downloaded and verified original
+artifact `18145848168` (26,126 bytes), including ZIP CRC and its SHA-256
+`93f6b2b638dd98274531abeeb3627f75d400b0806eb2da6ece0af4ea548f15c3`,
+all seven manifest members, every retained HTTP response, the recomputed
+evaluator and model/source/process/cleanup bindings. A reviewer independent of
+the collector implementation separately recomputed the retained original ZIP,
+raw-response results and authored expected answers. A second independent reviewer
+checked the ZIP digest and CRC; that narrower review is not credited as a second
+full inference-evidence review.
+
+| Measurement | Observed result |
+| --- | --- |
+| Model | Existing Qwen3.5-4B-MTP Q4_K_M, revision `86835bf9949e4d14d6860f7910b1340ad4f271a9`, llama.cpp `b11960` |
+| Actual task requests/responses | 12/12; the separate setup smoke is excluded |
+| Correctness | 3 correct and 3 incorrect in each six-case pass; no invalid, abstained, refused, unavailable or missing cases |
+| Repetition | All 6 response pairs byte-identical, including the incorrect answers |
+| Request time | 39.736268 seconds total; mean 3.311356, median 3.328926, maximum 3.810176 seconds |
+| Reported tokens | 1,510 prompt + 176 completion = 1,686; reported by the native model server |
+| Server CPU delta | 139.04 seconds |
+| Process high-water memory | 5,983,862,784 bytes, including startup smoke; cgroup peak unavailable |
+
+The feature array used the wrong order, the label dropped `Draft`, and regions
+selected `north` instead of the shared `east`. Limits, pipeline and retention
+were correct. The model therefore fails this development cohort; stable output
+does not establish correctness. No claim was consumed and no live repository
+candidate was proposed or published by this run. All task/runtime/admission/
+live/write/merge qualification flags remain false. Required-abstention cases,
+unrelated repository preservation, independent held-out labels, restart
+reproducibility, runtime isolation/memory enforcement and authenticated live
+claim integration remain separate work.
+
+### Hosted validation and event-policy holds
+
+The actual full-policy [run 52523603023](https://github.com/edithatogo/repository-standards/actions/runs/52523603023)
+tested merge commit `fca096a99e15e089dd09d000953e38fd831883d0`, whose tree is
+the exact candidate `96a40ca18b89473b25ddbd5e1b6d17298d022b34`. It ran
+4,875 tests with three failures, zero errors and 140 skips. All failures were
+cleanup-fixture cases: the newer runner's multicall `sleep` binary exits when
+invoked with the copied name `llama-server`. The test-only fix supplies `sleep`
+as argv[0] while retaining the exact copied executable path. Independent review
+and all 22 focused tests passed; production process-identity checks are unchanged.
+Original artifact `18145224413` has SHA-256
+`fa9efcec40f84e439c8851470925d923f9a8f19aeb301699e80ae67cbab99d4a`.
+
+Actual branch-push [run 52522702287](https://github.com/edithatogo/repository-standards/actions/runs/52522702287)
+executed reusable `47d11100` and retained artifact `18144368873`, SHA-256
+`21ba9f0bf59064d94cddb1ef9a0d321ff7c36e30f15d0706d80178082016447c`.
+Actual CI-completion-class [run 52524475763](https://github.com/edithatogo/repository-standards/actions/runs/52524475763)
+executed the still-current default caller's `3ddfb837` reusable, artifact
+`18145259656`, SHA-256
+`3684ef6ff9ce428462c240a9eed90310729858797c1287f542e9bf6c193ed636`.
+Both original artifacts independently verify one repository/one PR, two API
+requests, a clear current pair and zero preparations, handoffs or model calls.
+Both use ephemeral state. The push witness is a nondefault source branch, not
+a nondefault PR target; neither establishes repeated durable schema-3 service.
+
+PR-target [run 52522766978](https://github.com/edithatogo/repository-standards/actions/runs/52522766978)
+failed before any job. Its live provider annotation explicitly identifies
+GitHub's default public-repository `pull_request_target` event restriction.
+Settings inspection confirms no custom Actions policies. An owner-only actor
+policy on the current combined caller would also restrict bot-origin push/CI
+events. A separately scoped owner-only event caller is the proposed design
+alternative; no settings exception or broad event permission has been applied.
+See [GitHub's event-policy documentation](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)
+and [policy configuration](https://docs.github.com/en/rest/actions/policies).
+
+### Separately scoped PR-target caller
+
+The reviewed follow-through keeps all-branch pushes, named CI completion,
+scheduled catch-up and dispatch in `merge-conflict-reconcile.yml`. The separate
+`merge-conflict-pr-target.yml` contains only the existing eight PR activity
+types, with owner actor, triggering owner, owner PR author and same-repository
+guards. Both callers retain the existing shared concurrency group, read-only
+permissions, disabled cache access and two exact received `47d11100` source
+pins. No PR source is checked out by these callers.
+
+The renderer's split mode is explicit. All 24 independently compared legacy
+parameter combinations remain byte-for-byte unchanged. The audit independently
+checks active workflow registration, default-branch bytes and coherent caller
+pins/runtime/path before crediting the separate caller. Missing, inactive,
+ambiguous, unavailable or modified caller evidence remains scoped and visible;
+an active combined caller plus an active separate caller is refused as duplicate
+PR-event configuration. Actual native job/step identity is still required, and
+`actions_policy_verified` remains false.
+
+Seventeen new TDD regressions passed with the 94-test focused suite. Independent
+implementation/authority and reliability/coverage reviewers each ran 80 tests
+and found no blocking issue. The full native inventory is expected to be 4,892
+tests; that is an expected count, not a hosted pass. The previously reviewed
+`tests/test_merge_conflict_wakeups.py` bytes remain unchanged. The earlier
+wakeup implementation `cbee1efe179365dcf9485183a8909cb475894c32bf623a43583b5b5caf6510e6`
+is retained in PR #778's `c66b2975` checkpoint.
+
+| Priority | Receiving condition |
+| --- | --- |
+| Must | Receive the independently reviewed caller and audit source through ordinary protected PR checks. |
+| Must | Obtain the separate owner decision on the exact-path Actions policy below; preserve all other policies and branch protections. |
+| Must | Read back the actual provider policy and retain an original owner PR-event run/job/step/artifact before claiming execution. |
+| Should | Extend observed activity types, nondefault targets and private scope with explicit denominators and missed-event recovery evidence. |
+| Won't | Infer policy acceptance, event execution, live model admission or estate qualification from source installation. |
+
+The concrete, unapplied repository policy is:
+
+```json
+{
+  "name": "Owner conflict-detection PR target",
+  "enforcement": "active",
+  "conditions": {
+    "workflow_path": {
+      "include": [".github/workflows/merge-conflict-pr-target.yml"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {"type": "restrict_actions_actors", "parameters": {"allowed_actors": [{"id": 15080672, "type": "User"}]}},
+    {"type": "restrict_action_events", "parameters": {"allowed_events": ["pull_request_target"]}}
+  ]
+}
+```
+
+```mermaid
+flowchart TD
+    pr["Owner PR activity"] --> policy{"Scoped provider policy accepted"}
+    policy -->|"No"| blocked["Retain startup refusal"]
+    policy -->|"Yes"| owner["Owner and same-repository guards"]
+    owner --> controller["Received read-only controller"]
+    other["Branch pushes and CI completions"] --> ordinary["Existing event caller"]
+    catchup["Schedule and manual catch-up"] --> ordinary
+    ordinary --> controller
+    controller --> observation["Fresh deterministic observation"]
+    observation --> evidence["Original detection and queue evidence"]
+```
 
 ## Requirement
 

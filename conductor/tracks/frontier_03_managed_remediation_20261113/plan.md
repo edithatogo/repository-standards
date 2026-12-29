@@ -21,6 +21,9 @@ or a parallel implementation track.
   retain reproducible candidate bundles and independently verify source/tree,
   frozen behavior checks and freshness. Local retained bytes are not proof of
   off-host durability. Receive and qualify the actual hosted path separately.
+- [x] CF-F source candidate: separate owner PR-target events from all-branch
+  push/CI/catch-up/dispatch; preserve legacy renderer bytes and independently
+  verify both caller contracts. Provider policy and event execution remain open.
 - [ ] CF-D: qualify authenticated operational coding admission; synthetic model
   consistency and a non-null registry field cannot grant admission. Preserve
   separate fixture-development and live proposal authority.

@@ -17,6 +17,13 @@ for MoSCoW requirements, workflow design, measured public scope and current stat
   configuration from exact native run/attempt/job/step/reusable-source witnesses.
   Census 108 public and 127 private repositories; retain private details outside
   public artifacts. Caller presence does not establish event execution.
+- [x] Independently verify original native branch-push 52522702287 and
+  CI-completion 52524475763 detection artifacts: clear pair, no preparation or
+  model call, ephemeral state. Neither proves nondefault-target or estate coverage.
+- [x] Review the split owner PR-target caller and scoped audit; preserve the
+  observed provider-policy startup refusal and unchanged other event routes.
+- [ ] Receive the split source, obtain the narrowly scoped owner policy decision,
+  read back provider policy and witness actual PR-event execution.
 - [x] Historical completion source candidate: independently verify original
   receiving and report later proven source changes without clearing current
   holds or updating checkboxes. Unknown current bytes remain unavailable.

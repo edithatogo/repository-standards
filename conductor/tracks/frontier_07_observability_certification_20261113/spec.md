@@ -27,3 +27,9 @@ execution still requires its original detection artifact to establish coverage.
 Qualify missed/coalesced-event recovery and repeated schema-3 queue persistence,
 backlog age, preparation latency, repository fairness, duplicate suppression,
 attempts and API consumption before claiming sustained estate service.
+
+Audit separately scoped PR-target callers against active registration and exact
+immutable default-branch bytes, requiring coherent pins and runtime with the
+ordinary caller. Preserve scoped missing/unavailable evidence and reject duplicate
+PR-event configuration. Provider policy acceptance needs its own readback; workflow
+success without an actual reconciliation step gives no execution credit.

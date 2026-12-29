@@ -11,10 +11,11 @@ from urllib.parse import quote
 
 import estate_evidence as evidence
 from merge_conflict_controller import ControllerError, require_repo, require_sha
-from merge_conflict_enroll import render, require_workflow_names
+from merge_conflict_enroll import render, render_pr_target, require_workflow_names
 
 
 CALLER = '.github/workflows/merge-conflict-reconcile.yml'
+PR_TARGET_CALLER = '.github/workflows/merge-conflict-pr-target.yml'
 EVENTS = frozenset(('push', 'pull_request_target', 'workflow_run', 'schedule', 'workflow_dispatch'))
 RECONCILE_STEP = 'Reconcile current repository metadata and bounded proposals'
 
@@ -61,20 +62,26 @@ def _target_identity(api, root, branch, head):
 
 
 def _execution(api, root, run_id, repository_id, workflow_id, target_branch, target_head,
-               default_branch, default_head, caller, target_caller):
+               default_branch, default_head, caller, target_caller, *, pr_target_caller=None):
     """Verify a named native attempt without inferring the event's payload or scope."""
     result = dict(run_id=run_id, outcome='unverified')
     try:
         path = root + f'/actions/runs/{run_id}'
         run = _metadata(api, path)
         event = run.get('event')
+        caller_path = CALLER
+        if run.get('path') == PR_TARGET_CALLER and pr_target_caller is not None:
+            if event != 'pull_request_target':
+                raise ControllerError('execution_trigger_unverified')
+            caller_path = PR_TARGET_CALLER
+            workflow_id, caller = pr_target_caller
         default_context = event in ('pull_request_target', 'workflow_run', 'schedule')
         source = caller if default_context else target_caller
         branch, head, events = ((default_branch, default_head, caller['on']) if default_context
                                else (target_branch, target_head, target_caller['on']))
         if (not evidence.positive_id(run.get('id')) or run['id'] != run_id
                 or not evidence.positive_id(run.get('workflow_id')) or run['workflow_id'] != workflow_id
-                or run.get('path') != CALLER or run.get('head_sha') != head
+                or run.get('path') != caller_path or run.get('head_sha') != head
                 or run.get('head_branch') != branch or event not in EVENTS or event not in events
                 or run.get('repository', {}).get('id') != repository_id
                 or run.get('head_repository', {}).get('id') != repository_id
@@ -116,7 +123,7 @@ def _execution(api, root, run_id, repository_id, workflow_id, target_branch, tar
             raise ControllerError('execution_evidence_changed')
         result.update(outcome='execution_observed', event=event, attempt=attempt,
                       job_id=job['id'], head=head, branch=branch, standards_revision=revision,
-                      source_is_target_branch=branch == target_branch)
+                      source_is_target_branch=branch == target_branch, caller_path=caller_path)
     except (ControllerError, evidence.EvidenceError) as error:
         result.update(reason=str(error))
         if str(error) == 'metadata_unavailable':
@@ -150,6 +157,45 @@ def _subscription(document, branch):
         if not any(document == evidence.workflow_document(text.encode()) for text in expected):
             raise ControllerError('unsupported_owner_observer')
     return names
+
+
+def _separate_pr_target(workflows, read, head, caller, branch, names):
+    """A missing or unverified second caller must not erase other event evidence."""
+    result = dict(path=PR_TARGET_CALLER, status='absent')
+    matches = [(identifier, row) for identifier, row in workflows.items()
+               if row['path'] == PR_TARGET_CALLER]
+    if not matches:
+        return result, None
+    if len(matches) != 1:
+        return dict(result, status='unverified', reason='ambiguous'), None
+    identifier, row = matches[0]
+    if row['state'] not in ('active', 'disabled_manually', 'disabled_inactivity', 'disabled_fork', 'deleted'):
+        return dict(result, status='unverified', reason='workflow_state_unknown'), None
+    if row['state'] != 'active':
+        return dict(result, status='unavailable', reason='inactive', state=row['state']), None
+    try:
+        document, blob = read(row, head)
+        revision = document['jobs']['reconcile']['with']['standards_revision']
+        expected = [evidence.workflow_document(render_pr_target(revision, uv_runtime=uv).encode())
+                    for uv in (False, True)]
+        if document not in expected:
+            raise ControllerError('unsupported_owner_observer')
+        job, primary = document['jobs']['reconcile'], caller['jobs']['reconcile']
+        if job['uses'] != primary['uses'] or job['with'] != primary['with']:
+            raise ControllerError('split_source_mismatch')
+        expected_primary = [evidence.workflow_document(render(revision, branch, names,
+            uv_runtime=uv, owner_only_pr_target=True, complete_wakeups=True,
+            separate_pr_target=True).encode()) for uv in (False, True)]
+        if caller not in expected_primary:
+            raise ControllerError('unsupported_split_observer')
+        return dict(result, status='installed', workflow_id=identifier, blob=blob,
+                    standards_revision=revision), (identifier, document)
+    except evidence.EvidenceError as error:
+        return dict(result, status='unavailable', reason=str(error)), None
+    except ControllerError as error:
+        return dict(result, status='unverified', reason=str(error)), None
+    except (KeyError, TypeError, AttributeError):
+        return dict(result, status='unverified', reason='unsupported_owner_observer'), None
 
 
 def _trigger(document, branch):
@@ -219,7 +265,7 @@ def inspect(api, repository, repository_id, head, names=None, *, target_branch=N
     result = dict(repository=repository, repository_id=repository_id, head=head,
                   branch=branch, target_branch=target_branch, target_head=target_head,
                   coverage_scope='explicit_public_target_branch',
-                  private_estate_coverage=False, estate_coverage_verified=False,
+                  private_estate_coverage=False, estate_coverage_verified=False, actions_policy_verified=False,
                   mode='proposed' if names is not None else 'installed')
     execution = dict(scope='supplied_native_runs', runs=[], witnessed_event_classes=[],
                      detection_reports_verified=False, activity_types_verified=False,
@@ -231,12 +277,18 @@ def inspect(api, repository, repository_id, head, names=None, *, target_branch=N
         caller_id, caller_row = callers[0]
         caller, result['caller_blob'] = read(caller_row, head)
         names = _subscription(caller, branch)
+        if ('pull_request_target' in caller['on'] and any(row['path'] == PR_TARGET_CALLER
+                and row['state'] == 'active' for row in workflows.values())):
+            raise ControllerError('duplicate_pr_target_callers')
+        result['pr_target_caller'], pr_target_caller = _separate_pr_target(
+            workflows, read, head, caller, branch, names)
         if target_branch == branch:
             target_caller, result['target_caller_blob'] = caller, result['caller_blob']
         else:
             target_caller, result['target_caller_blob'] = read(caller_row, target_head)
             _subscription(target_caller, branch)
-        result['direct_pr_target'] = 'owner_only' if 'pull_request_target' in caller['on'] else 'absent'
+        direct_caller = pr_target_caller[1] if pr_target_caller is not None else caller
+        result['direct_pr_target'] = 'owner_only' if 'pull_request_target' in direct_caller['on'] else 'absent'
         result['default_all_target_branch_pushes'] = caller['on'].get('push') == {'branches': ['**']}
         result['all_target_branch_pushes'] = target_caller['on'].get('push') == {'branches': ['**']}
         result['target_branch_pushes'] = (result['all_target_branch_pushes']
@@ -244,9 +296,10 @@ def inspect(api, repository, repository_id, head, names=None, *, target_branch=N
         result['pr_target_and_eligibility_edits'] = (
             result['direct_pr_target'] == 'owner_only'
             and {'edited', 'ready_for_review', 'converted_to_draft', 'labeled', 'unlabeled'}
-            <= set(caller['on']['pull_request_target']['types']))
+            <= set(direct_caller['on']['pull_request_target']['types']))
         execution['runs'] = [_execution(api, root, run_id, repository_id, caller_id,
-            target_branch, target_head, branch, head, caller, target_caller) for run_id in witness_runs]
+            target_branch, target_head, branch, head, caller, target_caller,
+            pr_target_caller=pr_target_caller) for run_id in witness_runs]
         execution['witnessed_event_classes'] = sorted({row['event'] for row in execution['runs']
                                                        if row['outcome'] == 'execution_observed'})
     rows = []
