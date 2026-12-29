@@ -253,7 +253,27 @@ from the historical rationale or refreshed hash alone.
 | `scripts/merge_conflict_wakeups.py` | `cbee1efe179365dcf9485183a8909cb475894c32bf623a43583b5b5caf6510e6` |
 | `scripts/maintenance_completion.py` | `3d42d73901d57e3f6621b6daeb56cddc0a4c75a8892934c059a2aa9042255563` |
 | `scripts/conflict_coding_native.py` | `49a4581e15a29b36b13adf5c21202b68a2f121fce713a3257d9916997aaf6f82` |
-| `.github/workflows/conflict-coding-development.yml` | `0200d410cb76ec6d0401456171b5b40eeb0202dc798ed15c94b07dc05a1ad044` |
+| `.github/workflows/conflict-coding-development.yml` | `b7f204aa1fda3efd835f2154d2677538a4cf1e4c468edaaaa1a161c0ffb03755` |
+
+### Hosted follow-through candidate
+
+[PR #778](https://github.com/edithatogo/repository-standards/pull/778) initially
+published `e5ee8012b087d36413bcfb988ff127a8e6cf0826`, exact local/remote tree
+`d17fb5bfbc67cd55c1fa5478b0bb03b9d4817a16`. Native development
+[run 52522699157](https://github.com/edithatogo/repository-standards/actions/runs/52522699157)
+failed at workflow startup with zero jobs, zero artifacts and zero model
+responses. Its workflow hash was
+`0200d410cb76ec6d0401456171b5b40eeb0202dc798ed15c94b07dc05a1ad044`.
+
+The correction removes unsupported job-level `runner.temp` evaluation and sets
+the same evidence path from trusted runner shell variables through `GITHUB_ENV`
+in the first native-job step. Independent review reconstructed and matched the
+original workflow bytes after reversing exactly this change. Permissions,
+owner scope, deadlines, cleanup and retention are unchanged. All 22 focused
+collector/evaluator tests and workflow hygiene pass; a native shell check
+verified the initialized path. This fixes source configuration only. Actual
+hosted collection and policy receiving remain required, and the failed run is
+preserved as a negative result.
 
 ## Requirement
 

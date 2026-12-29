@@ -58,8 +58,11 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONPATH: scripts
-      EVIDENCE_DIR: ${{ runner.temp }}/conflict-coding-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: Initialize the run-scoped evidence directory
+        shell: bash
+        run: |
+          printf 'EVIDENCE_DIR=%s/conflict-coding-%s-%s\n' "$RUNNER_TEMP" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
