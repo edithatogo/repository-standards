@@ -32,7 +32,7 @@
     "community_bootstrap_20261115"
   ],
   "remaining_gates": [
-    "Admissible immutable OpenGrep reference/candidate pair, coverage review and exact finding dispositions before legacy gate replacement or frozen-profile promotion",
+    "Legacy OpenGrep coverage decision, independently admitted exact finding dispositions and receiving-consumer qualification before legacy gate replacement or frozen-profile promotion",
     "Reconcile alert categories and rule ownership before optional SARIF upload",
     "Phase 2 frozen dependency inputs, artifact identity and release trust qualification",
     "Phase 3 applicability and resource qualification for specialized profiles"
@@ -66,5 +66,6 @@
   "phase1_consumer_pull_request": 21,
   "phase1_consumer_receiving_commit": "99483b2f0b115efd4159716118772520dcda62c5",
   "phase1_full_policy_gate_run": 52302204946,
-  "phase1_exact_review_record": "phase1-exact-review-20261229.md"
+  "phase1_exact_review_record": "phase1-exact-review-20261229.md",
+  "phase1_native_reference_qualification": "../opengrep_sast_20261120/evidence/native-reference-qualification-20261229.json"
 }

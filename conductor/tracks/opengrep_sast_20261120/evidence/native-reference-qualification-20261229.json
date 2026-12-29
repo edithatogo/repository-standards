@@ -1,0 +1,177 @@
+{
+  "kind": "immutable-python-rule-native-qualification",
+  "schema_version": 1,
+  "observed_on": "2026-12-29",
+  "source": {
+    "repository": "edithatogo/repository-standards",
+    "qualified_local_commit": "5d922e25c08370c5488e031166cd8348b78ff266",
+    "published_equal_tree_commit": "929da69d8a9a2dc4a883035c7da93085d16f58f0",
+    "git_tree": "3aca51bcb93855be8d28ef8ae7a1f2a50172459c",
+    "source_path": ".",
+    "selected_python_files": 666,
+    "selected_bytes": 9182526,
+    "inventory_sha256": "0a4e47989b3bf691bc3d91edda49fe48af8cfe99efee4c57fcd9601f59c2ccf2",
+    "worktree_index_head_equal": true
+  },
+  "engine": {
+    "name": "opengrep",
+    "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+    "version": "1.33.1"
+  },
+  "producer_configuration_sha256": "6e3b8baee5759ff8645a4d0649383473a7c7a8b16e46a40aad1b9ed14a9bb542",
+  "runtime": {
+    "python": "3.15.1",
+    "pyyaml": "6.0.4"
+  },
+  "source_concordance_record": "immutable-reference-concordance-20261229.json",
+  "reference_integrity": {
+    "repository": "gitlab-org/security-products/sast-rules",
+    "revision": "33f1b38cd66c74655cf5b12fc0e3dec303804fb9",
+    "python_tree": "8aab61d480e37dc9af0e3c03c9704764cc920a49",
+    "verified_mit_rule_files": 68,
+    "root_licence_reverified": true,
+    "upstream_tests_or_examples_acquired": false
+  },
+  "evaluation": {
+    "network_namespace_command": "unshare --user --map-root-user --net",
+    "new_network_namespace": true,
+    "interfaces": [
+      "lo"
+    ],
+    "ipv4_routes": 0,
+    "metrics_enabled": false,
+    "version_checks_enabled": false,
+    "limits": {
+      "diagnostic_bytes": 4194304,
+      "jobs": 4,
+      "raw_report_bytes": 67108864,
+      "shared_evaluation_budget_seconds": 300
+    },
+    "total_wall_seconds": 40.129,
+    "rss_scope": "Cumulative maximum child RSS; not simultaneous aggregate process-tree memory",
+    "source_and_producer_rechecked_after_execution": true
+  },
+  "runs": [
+    {
+      "manifest_sha256": "aa0ff45a7bd786a1fc36af2f5038e29d7244dc587e1ad4e733a7ad73631a701f",
+      "engine_version": "1.33.1",
+      "rules_loaded": 68,
+      "tracked_python_files": 666,
+      "scanned_python_files": 666,
+      "native_results": 154,
+      "severity_counts": {
+        "ERROR": 1,
+        "INFO": 53,
+        "WARNING": 100
+      },
+      "analysis_errors": 0,
+      "skipped_files": 0,
+      "wall_seconds": 14.167,
+      "children_maxrss_kib_cumulative": 283696,
+      "accepted_option_notices": 1,
+      "compatibility_transforms": [
+        {
+          "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+          "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e",
+          "name": "python-wildcard-call-selector",
+          "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+          "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+          "rule_id": "python_exec_rule-linux-command-wildcard-injection"
+        }
+      ],
+      "label": "reference-1",
+      "source_repository": "gitlab-org/security-products/sast-rules",
+      "source_revision": "33f1b38cd66c74655cf5b12fc0e3dec303804fb9",
+      "effective_sha256": "c4610453d0ce8975dcd9f4ed387e7dc9b7e8e27b37616840e943f2b668d8e6c9",
+      "skipped_rules": 0,
+      "raw_report_bytes": 599211,
+      "diagnostic_bytes": 4075
+    },
+    {
+      "manifest_sha256": "aa0ff45a7bd786a1fc36af2f5038e29d7244dc587e1ad4e733a7ad73631a701f",
+      "engine_version": "1.33.1",
+      "rules_loaded": 68,
+      "tracked_python_files": 666,
+      "scanned_python_files": 666,
+      "native_results": 154,
+      "severity_counts": {
+        "ERROR": 1,
+        "INFO": 53,
+        "WARNING": 100
+      },
+      "analysis_errors": 0,
+      "skipped_files": 0,
+      "wall_seconds": 12.832,
+      "children_maxrss_kib_cumulative": 285616,
+      "accepted_option_notices": 1,
+      "compatibility_transforms": [
+        {
+          "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+          "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e",
+          "name": "python-wildcard-call-selector",
+          "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+          "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+          "rule_id": "python_exec_rule-linux-command-wildcard-injection"
+        }
+      ],
+      "label": "reference-2",
+      "source_repository": "gitlab-org/security-products/sast-rules",
+      "source_revision": "33f1b38cd66c74655cf5b12fc0e3dec303804fb9",
+      "effective_sha256": "c4610453d0ce8975dcd9f4ed387e7dc9b7e8e27b37616840e943f2b668d8e6c9",
+      "skipped_rules": 0,
+      "raw_report_bytes": 599314,
+      "diagnostic_bytes": 4075
+    },
+    {
+      "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+      "engine_version": "1.33.1",
+      "rules_loaded": 68,
+      "tracked_python_files": 666,
+      "scanned_python_files": 666,
+      "native_results": 154,
+      "severity_counts": {
+        "ERROR": 1,
+        "INFO": 53,
+        "WARNING": 100
+      },
+      "analysis_errors": 0,
+      "skipped_files": 0,
+      "wall_seconds": 12.458,
+      "children_maxrss_kib_cumulative": 285616,
+      "accepted_option_notices": 1,
+      "compatibility_transforms": [
+        {
+          "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+          "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e",
+          "name": "python-wildcard-call-selector",
+          "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+          "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+          "rule_id": "python_exec_rule-linux-command-wildcard-injection"
+        }
+      ],
+      "label": "frozen-candidate",
+      "source_repository": "qodana/opengrep-sast-rules",
+      "source_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+      "effective_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8"
+    }
+  ],
+  "comparison": {
+    "reference_complete_native_inventory_repeat_equal": true,
+    "full_native_common": 3,
+    "full_native_reference_only": 151,
+    "full_native_candidate_only": 151,
+    "complete_inventory_equal_after_removing_only_extra_metadata": true,
+    "scope": "Exact selected source only; full report JSON includes differing timing data",
+    "finding_identities_and_native_content_published": false
+  },
+  "limits": {
+    "historical_registry_parity": "unavailable",
+    "historical_registry_parity_established": false,
+    "finding_dispositions_admitted": false,
+    "legacy_gate_changed": false,
+    "frozen_profile_promoted": false,
+    "downstream_receiving_qualified": false,
+    "sec11_closed": false,
+    "raw_reports_and_diagnostics_removed": true
+  }
+}

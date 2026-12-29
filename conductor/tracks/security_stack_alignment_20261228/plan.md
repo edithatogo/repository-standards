@@ -196,8 +196,13 @@ evidence. F02 integrates policy changes with the relevant tool owner.
   immutable GitLab/Qodana source comparison establishes an MIT upstream reference:
   all 68 detection projections match, with metadata-only differences in 66 files.
   This supplies neither additional coverage nor transferable native dispositions.
-  Native reference qualification, the legacy coverage decision and independently
-  admitted exact findings remain required before promotion or replacement.
+  The [native reference qualification](../opengrep_sast_20261120/evidence/native-reference-qualification-20261229.json)
+  subsequently completed both immutable sources on 666 Python files with all
+  68 rules and no errors or skips. The reference repeated its complete native
+  finding inventory; the two sources agree only after excluding metadata from
+  151 of 154 native identities. The legacy coverage decision, independently
+  admitted exact findings and receiving-consumer qualification remain required
+  before promotion or replacement.
 - [x] **SEC-12 — common reporting and pilot reception.** Extend existing
   evidence helpers with the smallest shared report/SARIF adapter needed.
   Distinguish findings from execution/coverage failures, redact secret/PII
