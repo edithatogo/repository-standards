@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "independently_adjudicated": false,
+  "held_out": false,
+  "label_origin": "author_proposed_not_independently_adjudicated",
+  "families": {
+    "cli-example": {
+      "relations": {
+        "cli-example-c1": "same_outcome_same_scope",
+        "cli-example-c2": "related_distinct",
+        "cli-example-c3": "broader_or_narrower",
+        "cli-example-c4": "unrelated"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "config-default": {
+      "relations": {
+        "config-default-c1": "related_distinct",
+        "config-default-c2": "same_outcome_same_scope",
+        "config-default-c3": "broader_or_narrower",
+        "config-default-c4": "unrelated"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "install-order": {
+      "relations": {
+        "install-order-c1": "related_distinct",
+        "install-order-c2": "broader_or_narrower",
+        "install-order-c3": "same_outcome_same_scope",
+        "install-order-c4": "unrelated"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "changelog-entry": {
+      "relations": {
+        "changelog-entry-c1": "related_distinct",
+        "changelog-entry-c2": "broader_or_narrower",
+        "changelog-entry-c3": "unrelated",
+        "changelog-entry-c4": "same_outcome_same_scope"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "units-docs": {
+      "relations": {
+        "units-docs-c1": "same_outcome_same_scope",
+        "units-docs-c2": "related_distinct",
+        "units-docs-c3": "broader_or_narrower",
+        "units-docs-c4": "unrelated"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "example-path": {
+      "relations": {
+        "example-path-c1": "related_distinct",
+        "example-path-c2": "same_outcome_same_scope",
+        "example-path-c3": "broader_or_narrower",
+        "example-path-c4": "unrelated"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "api-name": {
+      "relations": {
+        "api-name-c1": "related_distinct",
+        "api-name-c2": "broader_or_narrower",
+        "api-name-c3": "same_outcome_same_scope",
+        "api-name-c4": "unrelated"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "sample-order": {
+      "relations": {
+        "sample-order-c1": "related_distinct",
+        "sample-order-c2": "broader_or_narrower",
+        "sample-order-c3": "unrelated",
+        "sample-order-c4": "same_outcome_same_scope"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "format-example": {
+      "relations": {
+        "format-example-c1": "same_outcome_same_scope",
+        "format-example-c2": "related_distinct",
+        "format-example-c3": "broader_or_narrower",
+        "format-example-c4": "unrelated"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "test-description": {
+      "relations": {
+        "test-description-c1": "related_distinct",
+        "test-description-c2": "same_outcome_same_scope",
+        "test-description-c3": "broader_or_narrower",
+        "test-description-c4": "unrelated"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "version-support": {
+      "relations": {
+        "version-support-c1": "related_distinct",
+        "version-support-c2": "broader_or_narrower",
+        "version-support-c3": "same_outcome_same_scope",
+        "version-support-c4": "unrelated"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "doc-heading": {
+      "relations": {
+        "doc-heading-c1": "related_distinct",
+        "doc-heading-c2": "broader_or_narrower",
+        "doc-heading-c3": "unrelated",
+        "doc-heading-c4": "same_outcome_same_scope"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "new-guide": {
+      "relations": {
+        "new-guide-c1": "related_distinct",
+        "new-guide-c2": "broader_or_narrower",
+        "new-guide-c3": "unrelated",
+        "new-guide-c4": "broader_or_narrower"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "new-flag": {
+      "relations": {
+        "new-flag-c1": "related_distinct",
+        "new-flag-c2": "broader_or_narrower",
+        "new-flag-c3": "unrelated",
+        "new-flag-c4": "broader_or_narrower"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "new-metric": {
+      "relations": {
+        "new-metric-c1": "related_distinct",
+        "new-metric-c2": "broader_or_narrower",
+        "new-metric-c3": "unrelated",
+        "new-metric-c4": "broader_or_narrower"
+      },
+      "review_status": "pending_independent_adjudication"
+    },
+    "new-tutorial": {
+      "relations": {
+        "new-tutorial-c1": "related_distinct",
+        "new-tutorial-c2": "broader_or_narrower",
+        "new-tutorial-c3": "unrelated",
+        "new-tutorial-c4": "broader_or_narrower"
+      },
+      "review_status": "pending_independent_adjudication"
+    }
+  }
+}

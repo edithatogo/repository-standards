@@ -163,3 +163,7 @@ Pezeshkpour and Hruschka, NAACL 2024 (option order),
 [Liquid decision-model documentation](https://docs.liquid.ai/lfm/fine-tuning/model-type/decision-sft)
 and the pinned [Qwen3-Reranker card](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B).
 These motivate experiments, not an assumption that any proposed wording is best.
+
+### Next development cohort
+
+The [multi-candidate development pilot and evaluation protocol](d03-multicandidate-development-20261229.md) is a separate authored source increment with sixteen query families and sixty-four candidate pairs. Reference labels are proposed only; independent adjudication and locked evaluation remain open. The zero-eligible native D03 replay is preserved.
