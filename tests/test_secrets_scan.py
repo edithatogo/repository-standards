@@ -20,7 +20,7 @@ import secrets_scan as scanner
 
 
 # Independent of the implementation. Every review fixture shares this hard limit.
-EXPECTED_REVIEW_REGISTRY_BYTES = 288 * 1024
+EXPECTED_REVIEW_REGISTRY_BYTES = 304 * 1024
 
 
 class RepositoryCase(unittest.TestCase):
@@ -637,7 +637,7 @@ class GitleaksIntegrationTests(RepositoryCase):
 
     def test_provenance_hash_projection_preserves_exact_history_controls(self) -> None:
         # Fixed invented bytes keep detector entropy independent of commit timestamps.
-        revision = hashlib.sha1(b"synthetic-regression-provenance-revision").hexdigest()
+        revision = hashlib.sha256(b"synthetic-regression-provenance-revision").hexdigest()[:40]
         repair = json.dumps({"initial_api_head": revision}, indent=2) + "\n"
         digest = hashlib.sha256(repair.encode()).hexdigest()
         review = json.dumps(
@@ -870,7 +870,7 @@ class GitleaksIntegrationTests(RepositoryCase):
 
     def test_real_cli_exact_admission_and_extra_secret_resistance(self) -> None:
         self.verify_exact_admission(
-            hashlib.sha1(b"public-object-regression-fixture").hexdigest()
+            hashlib.sha256(b"public-object-regression-fixture").hexdigest()[:40]
         )
 
     def test_real_cli_exact_sha256_admission_and_extra_secret_resistance(self) -> None:
@@ -951,15 +951,15 @@ class GitleaksIntegrationTests(RepositoryCase):
 
     def test_research_provenance_merge_occurrences_require_exact_review(self) -> None:
         fields = {
-            "tokenizer_revision": hashlib.sha1(
+            "tokenizer_revision": hashlib.sha256(
                 b"synthetic-tokenizer-revision"
-            ).hexdigest(),
+            ).hexdigest()[:40],
             "tokenized_train_sha256": hashlib.sha256(
                 b"synthetic-token-rows"
             ).hexdigest(),
-            "pretrained_tokenizer_revision": hashlib.sha1(
+            "pretrained_tokenizer_revision": hashlib.sha256(
                 b"synthetic-pretrained-tokenizer-revision"
-            ).hexdigest(),
+            ).hexdigest()[:40],
             "tests/numerics/test_token_count_mixin.py": hashlib.sha256(
                 b"synthetic-public-regression-source"
             ).hexdigest(),

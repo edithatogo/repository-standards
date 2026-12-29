@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/models_lang",
+  "source_commit": "977ef0482cc6451bf45bf7a95a4e1337d76a2ae9",
+  "source_base": "1ee2f67deb6798800cc19b01cc382649e2216b90",
+  "observed_test_merge": "bb1b84ead42403dc8ce61554a1ed61035ed9ecff",
+  "source_tree": "776a6eeca49f747ffb4444bf80a7ea00620d7fec",
+  "native_run": 52484516541,
+  "native_source_commit": "1ee2f67deb6798800cc19b01cc382649e2216b90",
+  "failed_privacy_run": 52487883589,
+  "failed_privacy_job": 162378362095,
+  "pinned_guard": "3ec16363f2d9fccf4c8ebdddb31100bb449429a7",
+  "gitleaks_version": "8.30.1",
+  "gitleaks_binary_sha256": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+  "original_detected_count": 24,
+  "original_reviewed_count": 0,
+  "original_blocking_count": 24,
+  "unique_review_identities_per_commit": 8,
+  "unique_value_fingerprints": 4,
+  "independent_source_review_sha256": "60533aa1cd470fd45a9af90a48540a9716a100ee958b132db991ca3e03618c2b",
+  "raw_matched_values_included": false,
+  "registry_candidate": {
+    "findings": {
+      "bytes": 301395,
+      "records": 437,
+      "cap_bytes": 311296,
+      "sha256": "da987b5c52231c8beaaef732d6a427d2e7d3b24d404dfcc52f93ec283ffdfe9d",
+      "prior_bytes": 294497,
+      "prior_sha256": "33124ee13be88943f9585c2a9526cbf49bb106f71206aba5ef78fd01fd56ca09",
+      "prior_canonical_sha256": "7944539f439a5c48c700ace4b40fff09051a1542a5fb32f66ccf774fadefee46"
+    },
+    "copies": {
+      "bytes": 14595,
+      "records": 13,
+      "cap_bytes": 16384,
+      "sha256": "8790c021d2971f607e680b328d520ac1c300e453b0cdd4707751533b16a07c9e",
+      "prior_bytes": 5757,
+      "prior_sha256": "f5454df530582495ece59820ce7e6fea8694e9947982c5fb7017792583cf8d08",
+      "prior_canonical_sha256": "193c69cb700ca4b7f5fe2876f8a14173b137360fc5dbbe4fab529a628fa7b154"
+    }
+  },
+  "finding_proofs": [
+    {
+      "commit": "977ef0482cc6451bf45bf7a95a4e1337d76a2ae9",
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261229/run-52484516541/dflash2-receipt.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "2d53a5f787ed9a359b81c8877c9454ae47fbbf26d3c5e2ef052a503ce1defc21",
+      "source_blob": "7232d0e4d3f20efd6c6428e4dd1a857c1d936083",
+      "source_file_sha256": "82c3a3427a611ed2a6981355465f0f36308e717b654234b425d1134863ef7beb",
+      "source_file_bytes": 19046,
+      "json_pointers": [
+        "/observations/0/baseline/output_token_sha256",
+        "/observations/0/accelerated/output_token_sha256"
+      ],
+      "source_generation_proof": {
+        "kind": "returned_token_sequence_digest",
+        "generator_source_commit": "1ee2f67deb6798800cc19b01cc382649e2216b90",
+        "provided_response_inputs": [
+          {
+            "export_path": "arms/000/step-003.json",
+            "export_file_sha256": "4707ab8b6369d9ca8ed7bde77a597e133f39d6b58f62c65fff5b9f3acfc9bba6",
+            "raw_response_sha256": "a1cc7ef42418c2a5fb97cb369e5c18dc797bec64f2f2cdf668e690c7f6a707fe",
+            "raw_response_bytes": 2050,
+            "input_pointer": "/tokens",
+            "token_count": 24,
+            "input_canonical_bytes": 113
+          },
+          {
+            "export_path": "arms/001/step-003.json",
+            "export_file_sha256": "4ebf04fb954ed3ad3121143a52d38cd33d305da144fea96e2295fe0c7cea2aa1",
+            "raw_response_sha256": "3ba0ca3a80df7880f8017f9991c520a1b7ee36e0cd8453886468042e46251b45",
+            "raw_response_bytes": 2094,
+            "input_pointer": "/tokens",
+            "token_count": 24,
+            "input_canonical_bytes": 113
+          }
+        ],
+        "operation": "SHA-256 of the already supplied ordered integer-token JSON array; no retokenization or hash inversion"
+      }
+    },
+    {
+      "commit": "977ef0482cc6451bf45bf7a95a4e1337d76a2ae9",
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261229/run-52484516541/dflash2-receipt.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "b744cc36cc78e34d785a68de53b4ad2783bf95dfd2ff1380cf033ee982d4920f",
+      "source_blob": "7232d0e4d3f20efd6c6428e4dd1a857c1d936083",
+      "source_file_sha256": "82c3a3427a611ed2a6981355465f0f36308e717b654234b425d1134863ef7beb",
+      "source_file_bytes": 19046,
+      "json_pointers": [
+        "/observations/2/baseline/output_token_sha256"
+      ],
+      "source_generation_proof": {
+        "kind": "returned_token_sequence_digest",
+        "generator_source_commit": "1ee2f67deb6798800cc19b01cc382649e2216b90",
+        "provided_response_inputs": [
+          {
+            "export_path": "arms/004/step-003.json",
+            "export_file_sha256": "b49e5ca7ed7d914950a89f9084bcc6dd8b8b3c3bc287cb4a1f5c44d2604bf532",
+            "raw_response_sha256": "47e3d23f598f5040c1f46f195eb3ab494fd003fcf89dc1cb0348dd26daacdb11",
+            "raw_response_bytes": 1990,
+            "input_pointer": "/tokens",
+            "token_count": 19,
+            "input_canonical_bytes": 91
+          }
+        ],
+        "operation": "SHA-256 of the already supplied ordered integer-token JSON array; no retokenization or hash inversion"
+      }
+    },
+    {
+      "commit": "977ef0482cc6451bf45bf7a95a4e1337d76a2ae9",
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261229/run-52484516541/dflash2-receipt.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "bbdc3022fb0b3d735ef4172d45c0f0c1932be32df30b5f30b1570da64a84e1bc",
+      "source_blob": "7232d0e4d3f20efd6c6428e4dd1a857c1d936083",
+      "source_file_sha256": "82c3a3427a611ed2a6981355465f0f36308e717b654234b425d1134863ef7beb",
+      "source_file_bytes": 19046,
+      "json_pointers": [
+        "/target/tokenizer_sha256"
+      ],
+      "source_generation_proof": {
+        "kind": "target_tokenizer_field_manifest_digest",
+        "generator_source_commit": "1ee2f67deb6798800cc19b01cc382649e2216b90",
+        "provided_input_path": "metadata-target.json",
+        "provided_input_file_sha256": "af8825a2686e52b4b4be61b0ee57ebbd186eaa5934a9ca1b67db82f908dd0256",
+        "input_pointer": "/tokenizer_witness/fields",
+        "input_rows": 11,
+        "input_canonical_bytes": 1420,
+        "operation": "SHA-256 of the supplied canonical tokenizer field-manifest JSON; no hash inversion",
+        "comparison": "equals existing /tokenizer_witness/tokenizer_sha256 and portable /target/tokenizer_sha256"
+      }
+    },
+    {
+      "commit": "977ef0482cc6451bf45bf7a95a4e1337d76a2ae9",
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261229/run-52484516541/dflash2-receipt.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "ffea302cff5ce9013a348886c87f45ae6f29430640670734956bfa7450c78dc4",
+      "source_blob": "7232d0e4d3f20efd6c6428e4dd1a857c1d936083",
+      "source_file_sha256": "82c3a3427a611ed2a6981355465f0f36308e717b654234b425d1134863ef7beb",
+      "source_file_bytes": 19046,
+      "json_pointers": [
+        "/observations/1/baseline/output_token_sha256",
+        "/observations/1/accelerated/output_token_sha256"
+      ],
+      "source_generation_proof": {
+        "kind": "returned_token_sequence_digest",
+        "generator_source_commit": "1ee2f67deb6798800cc19b01cc382649e2216b90",
+        "provided_response_inputs": [
+          {
+            "export_path": "arms/002/step-003.json",
+            "export_file_sha256": "c2bdf86bd5a3c962f024680c04ba215eb0d161195901783f9726fa09990d3d60",
+            "raw_response_sha256": "e3d1e9dfd7bec555f1bd8304573692fcfa759eaf553838679307480b2d826d95",
+            "raw_response_bytes": 1929,
+            "input_pointer": "/tokens",
+            "token_count": 9,
+            "input_canonical_bytes": 45
+          },
+          {
+            "export_path": "arms/003/step-003.json",
+            "export_file_sha256": "bc5a625075ef8a8edb13b64f93ae5e2d05d247cad41c2eb8acb51a1ba2792bd3",
+            "raw_response_sha256": "8968c742fb4deb3f107b2eb4f4caecfe406e8e36849cbd0e0792e5be39450c15",
+            "raw_response_bytes": 1888,
+            "input_pointer": "/tokens",
+            "token_count": 9,
+            "input_canonical_bytes": 45
+          }
+        ],
+        "operation": "SHA-256 of the already supplied ordered integer-token JSON array; no retokenization or hash inversion"
+      }
+    },
+    {
+      "commit": "977ef0482cc6451bf45bf7a95a4e1337d76a2ae9",
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261229/run-52484516541/dspark-receipt.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "bbdc3022fb0b3d735ef4172d45c0f0c1932be32df30b5f30b1570da64a84e1bc",
+      "source_blob": "154c1d80cfc75cea5c34f3020198d93086393d0f",
+      "source_file_sha256": "1b009874dfd3f056b7091bba254465b333f92fb3833d3a8682273079b31a38bd",
+      "source_file_bytes": 18268,
+      "json_pointers": [
+        "/target/tokenizer_sha256"
+      ],
+      "source_generation_proof": {
+        "kind": "target_tokenizer_field_manifest_digest",
+        "generator_source_commit": "1ee2f67deb6798800cc19b01cc382649e2216b90",
+        "provided_input_path": "metadata-target.json",
+        "provided_input_file_sha256": "af8825a2686e52b4b4be61b0ee57ebbd186eaa5934a9ca1b67db82f908dd0256",
+        "input_pointer": "/tokenizer_witness/fields",
+        "input_rows": 11,
+        "input_canonical_bytes": 1420,
+        "operation": "SHA-256 of the supplied canonical tokenizer field-manifest JSON; no hash inversion",
+        "comparison": "equals existing /tokenizer_witness/tokenizer_sha256 and portable /target/tokenizer_sha256"
+      }
+    },
+    {
+      "commit": "977ef0482cc6451bf45bf7a95a4e1337d76a2ae9",
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261229/run-52484516541/native-summary.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "2d53a5f787ed9a359b81c8877c9454ae47fbbf26d3c5e2ef052a503ce1defc21",
+      "source_blob": "3425100efbe3b5f656fa3d9a09de21d23724a977",
+      "source_file_sha256": "2e12310135428d00db12d09d423a151a6334220530d69cef23a7ba7f970aa5fe",
+      "source_file_bytes": 40866,
+      "json_pointers": [
+        "/observations/0/output_token_sha256",
+        "/observations/1/output_token_sha256"
+      ],
+      "source_generation_proof": {
+        "kind": "returned_token_sequence_digest",
+        "generator_source_commit": "1ee2f67deb6798800cc19b01cc382649e2216b90",
+        "provided_response_inputs": [
+          {
+            "export_path": "arms/000/step-003.json",
+            "export_file_sha256": "4707ab8b6369d9ca8ed7bde77a597e133f39d6b58f62c65fff5b9f3acfc9bba6",
+            "raw_response_sha256": "a1cc7ef42418c2a5fb97cb369e5c18dc797bec64f2f2cdf668e690c7f6a707fe",
+            "raw_response_bytes": 2050,
+            "input_pointer": "/tokens",
+            "token_count": 24,
+            "input_canonical_bytes": 113
+          },
+          {
+            "export_path": "arms/001/step-003.json",
+            "export_file_sha256": "4ebf04fb954ed3ad3121143a52d38cd33d305da144fea96e2295fe0c7cea2aa1",
+            "raw_response_sha256": "3ba0ca3a80df7880f8017f9991c520a1b7ee36e0cd8453886468042e46251b45",
+            "raw_response_bytes": 2094,
+            "input_pointer": "/tokens",
+            "token_count": 24,
+            "input_canonical_bytes": 113
+          }
+        ],
+        "operation": "SHA-256 of the already supplied ordered integer-token JSON array; no retokenization or hash inversion"
+      }
+    },
+    {
+      "commit": "977ef0482cc6451bf45bf7a95a4e1337d76a2ae9",
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261229/run-52484516541/native-summary.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "b744cc36cc78e34d785a68de53b4ad2783bf95dfd2ff1380cf033ee982d4920f",
+      "source_blob": "3425100efbe3b5f656fa3d9a09de21d23724a977",
+      "source_file_sha256": "2e12310135428d00db12d09d423a151a6334220530d69cef23a7ba7f970aa5fe",
+      "source_file_bytes": 40866,
+      "json_pointers": [
+        "/observations/4/output_token_sha256"
+      ],
+      "source_generation_proof": {
+        "kind": "returned_token_sequence_digest",
+        "generator_source_commit": "1ee2f67deb6798800cc19b01cc382649e2216b90",
+        "provided_response_inputs": [
+          {
+            "export_path": "arms/004/step-003.json",
+            "export_file_sha256": "b49e5ca7ed7d914950a89f9084bcc6dd8b8b3c3bc287cb4a1f5c44d2604bf532",
+            "raw_response_sha256": "47e3d23f598f5040c1f46f195eb3ab494fd003fcf89dc1cb0348dd26daacdb11",
+            "raw_response_bytes": 1990,
+            "input_pointer": "/tokens",
+            "token_count": 19,
+            "input_canonical_bytes": 91
+          }
+        ],
+        "operation": "SHA-256 of the already supplied ordered integer-token JSON array; no retokenization or hash inversion"
+      }
+    },
+    {
+      "commit": "977ef0482cc6451bf45bf7a95a4e1337d76a2ae9",
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261229/run-52484516541/native-summary.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "ffea302cff5ce9013a348886c87f45ae6f29430640670734956bfa7450c78dc4",
+      "source_blob": "3425100efbe3b5f656fa3d9a09de21d23724a977",
+      "source_file_sha256": "2e12310135428d00db12d09d423a151a6334220530d69cef23a7ba7f970aa5fe",
+      "source_file_bytes": 40866,
+      "json_pointers": [
+        "/observations/2/output_token_sha256",
+        "/observations/3/output_token_sha256"
+      ],
+      "source_generation_proof": {
+        "kind": "returned_token_sequence_digest",
+        "generator_source_commit": "1ee2f67deb6798800cc19b01cc382649e2216b90",
+        "provided_response_inputs": [
+          {
+            "export_path": "arms/002/step-003.json",
+            "export_file_sha256": "c2bdf86bd5a3c962f024680c04ba215eb0d161195901783f9726fa09990d3d60",
+            "raw_response_sha256": "e3d1e9dfd7bec555f1bd8304573692fcfa759eaf553838679307480b2d826d95",
+            "raw_response_bytes": 1929,
+            "input_pointer": "/tokens",
+            "token_count": 9,
+            "input_canonical_bytes": 45
+          },
+          {
+            "export_path": "arms/003/step-003.json",
+            "export_file_sha256": "bc5a625075ef8a8edb13b64f93ae5e2d05d247cad41c2eb8acb51a1ba2792bd3",
+            "raw_response_sha256": "8968c742fb4deb3f107b2eb4f4caecfe406e8e36849cbd0e0792e5be39450c15",
+            "raw_response_bytes": 1888,
+            "input_pointer": "/tokens",
+            "token_count": 9,
+            "input_canonical_bytes": 45
+          }
+        ],
+        "operation": "SHA-256 of the already supplied ordered integer-token JSON array; no retokenization or hash inversion"
+      }
+    }
+  ],
+  "scope": "Exact original identities and separately bound unchanged whole-file two-parent merge copies. No squash, ordinary-commit, staged or pattern-wide admission."
+}

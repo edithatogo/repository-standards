@@ -1,5 +1,54 @@
 # Plan and evidence
 
+## models_lang QS-04 native output checksum review — 29 December 2026
+
+The QS-04 integrator owns branch
+`codex/models-lang-qs04-token-reviews-20261229`, isolated from producer main
+`3e3e8aa7810c22cac02519e37491c81179852ccb`. No open producer candidate
+overlapped these paths at intake. The
+[source review](../../../privacy/models-lang-qs04-token-review-20261229.md)
+records the actual consumer PR #80 privacy failure: 24 detected, zero reviewed
+and 24 blocking across original `977ef0482cc6451bf45bf7a95a4e1337d76a2ae9`
+and its observed test merge. Independent source review recomputed four
+noncredential checksums from supplied metadata and response token arrays.
+
+Append eight exact original identities and eight explicit whole-file copy
+bindings using the existing merge proof. Preserve all 429 earlier finding
+records and five earlier copy records. The resulting 301,395-byte findings
+registry requires an explicit 304 KiB capacity; exact-boundary acceptance
+and one-byte-overflow rejection remain required. The 14,595-byte merge-copy
+registry stays below its unchanged 16 KiB cap. Matching, detector rules,
+raw evidence, unknown outcomes and consumer runtime bounds are unchanged.
+
+Acceptance requires actual source/native-scanner regression, independent
+candidate review, the documented full producer validation, hosted receiving,
+then an immutable consumer pin and a fresh consumer privacy check. Actual
+squash identities remain unreviewed until they exist. No privacy result
+changes the failed native run or establishes decoder/task qualification.
+
+Independent review accepted the nine-file candidate. The six new exact-source
+scanner tests passed without skips (author 3.768 seconds; independent 4.437
+seconds), and three existing capacity-boundary controls passed independently.
+Candidate original/test-merge replay returned 12/12/0 and 24/24/0 detected,
+reviewed and blocking; withholding the new copy bindings retained 12 merge
+blocks. Complete local discovery ran 4,709 tests in 271.495 seconds with
+134 skips, two failures and one error, all three failures due to the existing
+AF_UNIX-denied executor cases. It started before the additive six-test module;
+those final source checks ran separately. This is not a clean full-suite pass.
+The linked source review retains the limits and requires final hosted full
+discovery and consumer receiving before closing the privacy gate.
+
+Producer PR #770's initial head `de9d737b` passed all 363 hosted policy
+modules (4,715 reported tests, 138 explicit skips, zero failures/errors).
+Its enrolled Python security check separately blocked four synthetic SHA1
+fixture generators after the expected-cap edit invalidated their whole-file
+review bindings. The reviewed correction generates the same 40-character
+input shape using SHA256 prefixes, preserving the fixed input bytes, actual
+Git provenance and all 168 assertions. Author and independent native scanner
+replays passed all four affected/companion methods without skips. No rule,
+catalogue, exclusion or enforcer pin changes. Full final-source discovery and
+fresh hosted receiving remain required; preserve the initial failed job.
+
 ## models_lang QS-04 metadata digest review — 29 December 2026
 
 The QS-04 integrator owns an isolated producer change based on
