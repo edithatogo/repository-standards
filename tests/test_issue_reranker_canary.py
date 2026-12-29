@@ -211,6 +211,33 @@ class AcquisitionTests(unittest.TestCase):
         self.assertIsNone(other['files'][0]['http_status'])
         self.assertNotIn('private-', (self.evidence / 'other.json').read_text())
 
+    def test_small_git_file_avoids_redirect_body_without_relaxing_size_limit(self):
+        seen = {}
+
+        def download(command, **options):
+            target = Path(command[command.index('--output') + 1])
+            expected = self.manifest['assets'][target.name]
+            url = command[-1]
+            seen[target.name] = url
+            self.assertEqual(command[command.index('--max-filesize') + 1], str(expected['bytes']))
+            if target.name == 'generation_config.json' and '/resolve/' in url:
+                return self._result(command, options, code=63, status=b'307', payload=b'')
+            if expected.get('publisher_lfs_sha256'):
+                self.assertIn('/resolve/' + self.manifest['revision'] + '/', url)
+            return self._result(command, options)
+
+        with mock.patch.object(canary.subprocess, 'run', side_effect=download), \
+                mock.patch('issue_reranker_assets.verify_assets', return_value={'model_bytes_verified': True}):
+            report = canary.acquire_assets(self.manifest, self.root / 'assets', receipt_path=self.receipt_path)
+        self.assertTrue(report['verified'])
+        self.assertEqual(report['verified_files'], 6)
+        self.assertIn('/raw/' + self.manifest['revision'] + '/generation_config.json',
+                      seen['generation_config.json'])
+        self.assertIn('/resolve/', seen['tokenizer.json'])
+        self.assertIn('/resolve/', seen['model.safetensors'])
+        self.assertEqual([row['source_route'] for row in report['files']],
+                         ['raw', 'raw', 'raw', 'raw', 'resolve', 'resolve'])
+
     def test_process_timeout_retains_numeric_partial_file_without_exception_text(self):
         secret = b'Authorization: Bearer hidden-token; https://cdn.invalid/?signature=hidden-value'
 

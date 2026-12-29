@@ -124,6 +124,14 @@ That run verified the installed runtime but stopped before worker launch;
 it supplies no model scores or model-weight byte verification. Its original
 artifact remains failed while acquisition diagnostics are corrected.
 
+Acquisition uses the immutable raw-file route for the four Git-managed
+configuration/template files. LFS-backed tokenizer and model files retain the
+resolve route. This targets the observed HTTP 307/curl 63 size-limit rejection
+without relaxing any asset limit; successful hosted acquisition remains
+unobserved. The actual asset's exact size and digest remain mandatory.
+Each numeric acquisition receipt identifies the selected route without saving
+redirect URLs or response bodies.
+
 Operational model admission, real-issue accuracy, calibration, independently
 adjudicated grouped evaluation, candidate-retrieval recall and ranking benefit
 remain separate SM03/SM08 work. The existing issue-write and maintenance

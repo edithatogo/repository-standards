@@ -2,8 +2,9 @@
 
 Date: 29 December 2026. Existing owners: F03/F06 SM03 and SM08.
 
-Status: **Native scorer source received. First execution stopped during asset
-acquisition before model execution.**
+Status: **Native scorer and acquisition diagnostics received. Two execution
+attempts stopped during asset acquisition before model execution; the second
+identifies the small-file redirect failure.**
 
 ## Received source
 
@@ -68,3 +69,35 @@ The separate Liquid eight-request/100-answer condition and D03 collection
 requirements remain unchanged. Actual model execution, authored functional
 qualification, independent task quality and operational admission are distinct
 states. SM03 and SM08 remain open.
+
+## Diagnostic receiving and second observation
+
+[PR #752](https://github.com/edithatogo/repository-standards/pull/752) received
+incremental acquisition receipts at `d0b0b54988eee4b84d6c5342cd1bdf2c12909197`,
+tree `0bc8519a728c196b1850f153b04bf3d212808a08`. All 30 source checks settled:
+23 successes and seven intentional skips. The full hosted policy gate passed
+350/350 modules and 4,557 tests, with 125 skips and zero failures or errors.
+
+[Run 52450747874](https://github.com/edithatogo/repository-standards/actions/runs/52450747874)
+used that received source, public manual dispatch and attempt 1. Its retained
+acquisition receipt identifies `generation_config.json`: curl exit 63 and HTTP
+307 under the exact 214-byte limit. The preceding `config.json` transfer passed
+its 727-byte/hash checks with HTTP 200. Two files were attempted, one verified,
+and the remaining four were not attempted. No allowlisted proxy or CA environment
+settings were present to inherit. The worker remained reserved/not started, so
+no native forward ran.
+
+Original artifact `18115346439`, `qwen-reranker-evidence-52450747874-1.zip`,
+contains 188,626 bytes. Its ZIP SHA-256 is
+`b4fb60da9efa03f8166a027ebd84a3ea6e82aee67cea78f342780a7670e5d4e1`.
+The original archive and all ten manifest-listed members pass size/hash checks.
+This new observation identifies the current failure; it does not retroactively
+add missing transport evidence to the first run.
+
+The route correction uses the immutable raw endpoint for manifest-listed
+Git-managed files, preserving resolve for LFS-backed assets. It retains every
+asset's exact transfer limit and final byte/hash verification, the original
+180-second aggregate deadline, no retries and all worker limits. A fake-process
+regression models the rejected small-file redirect and verifies that both
+LFS-backed files still resolve through their original route. This is a source
+correction; successful hosted acquisition and native scoring remain unobserved.

@@ -393,6 +393,7 @@ def acquire_assets(manifest, directory, *, receipt_path):
         need(type(name) is str and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,119}', name),
              'asset_filename')
         records.append({'name': name, 'bytes': expected['bytes'], 'sha256': expected['sha256'],
+                        'source_route': 'resolve' if expected.get('publisher_lfs_sha256') else 'raw',
                         'status': 'not_attempted', 'attempted': False, 'curl_exit_code': None,
                         'http_status': None, 'observed_bytes': None, 'stop_reason': None})
     report = {'schema_version': 1, 'scope': 'qwen_asset_acquisition', 'status': 'in_progress',
@@ -412,7 +413,7 @@ def acquire_assets(manifest, directory, *, receipt_path):
             target = directory / record['name']
             remaining = deadline - time.monotonic()
             need(remaining > 0, 'asset_acquisition_deadline')
-            url = ('https://huggingface.co/' + manifest['model_id'] + '/resolve/'
+            url = ('https://huggingface.co/' + manifest['model_id'] + '/' + record['source_route'] + '/'
                    + manifest['revision'] + '/' + record['name'])
             command = ['/usr/bin/curl', '--disable', '--fail', '--silent', '--location',
                        '--proto', '=https', '--proto-redir', '=https', '--retry', '0',
