@@ -10,8 +10,12 @@ finding and its verified resolution, and 22 independently reproduced authored
 fixture tests. Its earlier leaf and test digests remain historical evidence.
 Receiving preparation adds this status/link update and replaces one test-helper
 lambda assignment with an equivalent function for the pinned Ruff gate; the
-reviewed evaluator is unchanged. The root integrator reviews that small delta.
-Native analysis and task acceptance remain separate.
+reviewed evaluator was unchanged at that preparation step. A later authored
+cross-repository intake check found a one-ULP inversion in complete-data bounds.
+The [bounded arithmetic repair](evidence/d03-prompt-panel-evaluation-rounding-20261229.md)
+preserves the earlier review identities and records the failing regression,
+corrected evaluator identity and 23 passing authored tests. The root integrator
+reviews the receiving deltas. Native analysis and task acceptance remain separate.
 
 This leaf belongs to the existing [D03 prompt programme](d03-prompt-panels-20261229.md)
 and [multi-candidate development pilot](d03-multicandidate-development-20261229.md).
@@ -211,3 +215,5 @@ cannot complete F06 D03 or models_lang QS-03 scientific acceptance.
 ## Publication integration check
 
 The integrator rechecked current main `7ae751e0cd3aee6c4cffb98e089e8485be518129`, tree `d662cd052753e4ec7f3a4db12eb363abcad3da45`. The intervening #782 change affects three separate conflict-policy paths; none overlaps this candidate or its pinned evaluation components. The integrator independently reviewed the lint-only lambda-to-local-function test change and reran all 22 authored tests: passed on Python 3.12.16 in 1.756 seconds. Source evaluation bytes remain unchanged. Full Python 3.15.1 hosted policy validation and protected receiving remain pending.
+
+The integrator then reviewed the bounded-outcome arithmetic correction and its authored regression. All 23 focused tests passed independently on Python 3.12.16 in 2.371 seconds. The repaired evaluator digest is `7d3846430ab3050c64ce6bce7e937b8a94d6f5d4932714ef601eb5a44deca040`; previous test/source identities remain historical. No native observations were scored in this review.

@@ -185,10 +185,11 @@ def _bounded_summary(values):
     """Unobserved bounded outcomes stay unknown, rather than becoming zero scores."""
     observed = [value for value in values if value is not None]
     planned = len(values)
+    missing = planned - len(observed)
     total = math.fsum(observed)
-    return {'planned': planned, 'observed': len(observed), 'missing': planned - len(observed),
+    return {'planned': planned, 'observed': len(observed), 'missing': missing,
             'observed_mean': total / len(observed) if observed else None,
-            'frozen_mean_bounds': [total / planned, (total + planned - len(observed)) / planned]
+            'frozen_mean_bounds': [total / planned, (total + missing) / planned]
             if planned else None}
 
 

@@ -146,6 +146,16 @@ class PromptPanelEvaluationTests(unittest.TestCase):
             self.assertEqual(panel['policy_vs_deterministic']['all_cases']['overall']['eligible'], 14)
         self.assertEqual(report['historical_p00']['status'], 'not_supplied')
 
+    def test_complete_rank_outcomes_have_identical_full_cohort_bounds(self):
+        rankings = evaluation.evaluate_wave(self.wave)['evaluation']['pilot']['ranking']
+        for panel, ranking in rankings.items():
+            for metric, summary in ranking['metrics'].items():
+                with self.subTest(panel=panel, metric=metric):
+                    self.assertEqual(summary['observed'], summary['planned'])
+                    self.assertEqual(summary['missing'], 0)
+                    self.assertEqual(summary['frozen_mean_bounds'],
+                                     [summary['observed_mean'], summary['observed_mean']])
+
     def test_full_panels_reuse_existing_policy_projection_and_multiclass_brier(self):
         row = next(row for row in self.wave['parts']['rubric']['records']
                    if row['panel'] == 'P02' and row['id'] == 'bug_complete')
