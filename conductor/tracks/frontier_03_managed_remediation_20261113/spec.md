@@ -12,3 +12,12 @@ Apply mode initially fails closed; canary acceptance proves no direct-to-main wr
 
 ## Policy ownership
 Central standards controls and evidence contracts only; consumer repositories retain their own product behavior, scientific correctness, and stronger controls. Write authority is separately gated. Never count scheduled/queued/unobserved checks as passed.
+
+## Conflict detection and residual handoff
+
+The [29 December F03/F06 requirements](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md)
+define MoSCoW acceptance and the intended workflow. Observe the declared scope
+on every conflict-controller run before durable retry-state dependencies; keep
+clear, unknown and held outcomes distinct. Reuse deterministic preparation and
+bind residual handoffs to exact inputs. Executable consumption, independent
+verification, commissioned publication and estate rollout retain separate gates.
