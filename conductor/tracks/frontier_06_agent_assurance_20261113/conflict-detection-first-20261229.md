@@ -412,3 +412,125 @@ a residual is a prepared tree. Do not change readiness flags, initialize
 another live ledger, activate an unattended agent, or infer admission from
 ordinary source tests. CF-E and CF-F remain subject to their existing gates,
 including [#24](https://github.com/edithatogo/repository-standards/issues/24).
+
+### CF-D3A protected source receiving
+
+[PR #769](https://github.com/edithatogo/repository-standards/pull/769) received
+at `3e3e8aa7810c22cac02519e37491c81179852ccb`, tree
+`42f2df88bb334bd0e2b47616531636597d204276`. All 36 hosted checks completed,
+25 successful and 11 skipped. The [native policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52482326978/job/162359726808)
+passed 362/362 modules, 4,709 tests (4,575 passed, 134 skipped, no failures or
+errors). All ten CF-D3A regressions passed. Original test result artifact
+18127973564 was re-read: 6,844 bytes, SHA-256
+`f27784632ff4f5a8cb669d8d9a94b1ce1582c094f48edb8c7e631efea599de78`,
+valid ZIP CRC. The native SQLite test qualifies synthetic advisory
+reservation only. Separate agent-panel review remained unavailable.
+
+### CF-D3B: commissioning adjudication — 29 December 2026
+
+**HOLD / not commissioned.** This is an actual-evidence reconciliation,
+not another synthetic gate, new runtime, new reservation ledger, or
+authorization to perform live execution. Reviewed source at
+`e4d77d7a74b97d436025d1cc63810e46efb19f50`; current role and conflict candidate profiles,
+hosted ownership, public queue and historical/native producer receipts
+were read independently of the preceding source-acceptance summaries.
+
+#### Public live observation and retained queue
+
+[Scheduled estate run 52474784169](https://github.com/edithatogo/repository-standards/actions/runs/52474784169),
+29 December 07:40:34 UTC, source
+`86a6aa9bc5467dbd31366a98881f2340b98be088`, attempt 1.
+The [public-estate job](https://github.com/edithatogo/repository-standards/actions/runs/52474784169/job/162334782884)
+succeeded. Original artifact 18125017335 was independently downloaded:
+5,170 bytes, SHA-256
+`dacb910c359dbac4ad80cd698b04079f01f54788637158945613ea286018f755`,
+valid archive CRC; the standalone handoff envelope equals the embedded
+envelope. The exact summary SHA-256 is
+`1f701da12eddd1dde9a092a15703c7e5c89dcbf84ed8421496e4f0779075d29a`.
+108 public repositories (nine archived), 13 open PR observations,
+zero unavailable targets, complete public enumeration/detection:
+eight clear, five current-base-check-required, zero confirmed conflicts,
+zero unknown. One deterministic preparation; final results six clear,
+six held, one candidate-ready; zero semantic handoffs and no model call.
+Private-estate coverage is false. The overall workflow **failed** in its
+separate completion job, not in public conflict reconciliation. Original
+completion artifact 18125491034 (352 bytes, SHA-256
+`2e461c6870ce803104b59f88339fb8ff65d9e23af0bf49ce6f977493e01fe159`)
+reports `stale_main` and incomplete observation, no closure authority.
+Do not treat the full scheduled workflow as successful or replay stale
+completion work to manufacture a pass.
+
+Readback of public queue `02e91620921412716d68a6fc353d19c8d4968854`
+was stable across the object reads. The sole regular tree entry
+`queue.json`, 266,744 bytes, matches independently recomputed native
+Git blob `d5c9f6da63daca9c45c07296b0a50b14652208b9` and tree
+`4e306b7bad0eb1184f67058b430254c96896c898`. Native object ID hashes
+were recomputed using the Git object header and bytes; the SHA-1/SHA-256
+implementation was checked against the known abc test vectors.
+Exact decoded bytes equal canonical JSON; SHA-256
+`00ae452ad1e027ea867668647bbfb73c94de9084dd84ba982d9b3eb6fe6c4eb1`
+matches the original observer envelope. Schema 2: 327 historical
+records (313 held, six clear, five superseded, three candidate_ready,
+zero agent_required), no private rows. This is a witnessed queue read,
+not proof of current live PR eligibility, atomic freshness or signed
+commit provenance. No live CF-D2 semantic replay is available from
+this retained evidence; do not synthesize a handoff or consume a claim.
+
+#### Native functional evidence intake, not coding-role admission
+
+| Original run / artifact | Independently observed disposition |
+| --- | --- |
+| [Liquid D03 52467004338](https://github.com/edithatogo/models_lang/actions/runs/52467004338), 18121078467 | Completed native functional condition: 10/10 valid responses, 111 validated answers; supervision and cleanup passed, terminal peak 1,413,427,200 bytes. `qualification_status: unqualified`, semantic accuracy and independent labels not established. |
+| [Qwen CPU 52462073969](https://github.com/edithatogo/repository-standards/actions/runs/52462073969), 18120066599 | Three valid native scores, supervision and cleanup passed, verified kernel peak 2,762,989,568 bytes; authored functional fixture, not paired decision execution or ranking benefit. `qualification_status: unqualified`. |
+| [D03 saved replay 52468582497](https://github.com/edithatogo/models_lang/actions/runs/52468582497), 18123520109 | Replay of the same original ten decisions, zero eligible reranker cases and zero reranker calls. All 14 authored cases: typed baseline 4 correct, decision arm 5 correct; 10 residual cases: 0 versus 1 correct, nine abstentions. Decision-plus-reranker arm identical. No independently labelled or held-out conflict coding evidence. |
+| [Liquid research 47516195315](https://github.com/edithatogo/repository-standards/actions/runs/47516195315), 15931076767 | Historical 32/32 responses over 16 authored cases, isolated native execution and cleanup observed; production runtime and independent licence review false. |
+| [Liquid maintenance 47520445843](https://github.com/edithatogo/repository-standards/actions/runs/47520445843), 15933106952 | Historical 127/128 valid responses, incomplete diagnostic (exit 2); production runtime not qualified. Preserve adverse research results and do not tune or promote on this set. |
+
+The first two original ZIP archives have respectively 87,356 and
+197,607 bytes; SHA-256
+`29e79cb1cb99262d1ac451c381d2b415d8b0d2c08fe29f70d15d306b51820372` and
+`daf102475764a34ad29fd005c83e6683614afabe74e1929b3a69489925926f8f`.
+Archive CRC, unique members, and all 15 and 14 manifest-listed member
+lengths and hashes were independently checked. These establish original
+receipt integrity, not new inference or fresh independent task accuracy.
+The saved replay ZIP (57,918 bytes) matches
+`514227eaa4c7178621b77c725660286c1aaeb7c11f8446f295dbf4e4977e7269`;
+its native-run and collection bytes equal the original producer bytes,
+and paired evaluation SHA-256 matches
+`7bb7d392d815d957ab6958e2055afde761bfc73f17179f8de53411a7233688fc`.
+Its originating PR is still a separate receiving boundary in models_lang.
+The historical research archives independently match their recorded SHA-256
+values `3e97461d904babef9e979db61f09b483af7b4542116d388b151c909827dbf3cf`
+and `ba1ab357db0fc8501578c8e95d0b9ee11a0c0f3d9aaef6c8d75e216eb9d8739b`.
+The received [conflict-specific authored screening fixture #316](https://github.com/edithatogo/repository-standards/pull/316)
+is relevant precedent but source tests and fixed-candidate screening do
+not qualify actual open-ended conflict repair generation.
+
+#### Commissioning disposition and remaining acceptance
+
+At reviewed source, `registry/model-roles.json` blob
+`20440eba27f982d6620eb6414f1c435e4986e111` is synthetic with zero
+champions across 14 roles. `profiles/merge-conflict-models.json` blob
+`4e407fd639276ef2b5415afcdb83600485cb15ad` lists 12 unadmitted
+candidates, four for coding, all authority flags false.
+`profiles/maintenance-rollout.json` blob
+`f9b8f324964b15a44e05d309f0ffb1c9d983f5a6` has no targets.
+The hosted maintenance journal is not a commissioned conflict claimant.
+Existing advisory reservation and candidate-tree dispatch are not a
+live semantic-residual execution lease. The current workflow connector
+does not expose a fresh manual native dispatch or independent private
+state commissioning; a network-restricted local runner cannot
+substitute for received hosted runtime evidence. No actual inference,
+new hosted claim, credential, deployment, or writer action was performed.
+
+| Existing gate | Disposition / next acceptance |
+| --- | --- |
+| CF-D2 live receipt | Public queue read verified; require an eligible real residual and independently witnessed source acquisition/replay. |
+| CF-D3 durable claim | Reuse existing repository-wide ownership and independently witnessed private state; establish residual-specific claim semantics and restart/duplicate exclusion without substituting a candidate tree. Existing live commissioning and authority gates remain closed. |
+| CF-D3 task model | Reuse existing coding-role comparator and model profile; independently adjudicate frozen rights-cleared conflict repair fixtures, compare deterministic-first baseline, retain refusals, exact native runtime/resource/cleanup and task-specific acceptance. Functional decision or reranking evidence cannot be substituted. |
+| CF-D3 execution | Require separately reviewed admitted conflict consumer, exact runtime, authenticated claim and revalidated inputs before a bounded authorized proposal; absent evidence remains held. No commissioning by declaration. |
+| CF-E / CF-F | Preserve independent repository checks and fresh-input verification; [#24](https://github.com/edithatogo/repository-standards/issues/24) external transaction hold and [#192](https://github.com/edithatogo/repository-standards/issues/192) remain open. Separate private scope, receiving and operational cadence qualification. |
+
+This adjudication is complete for the evidence observed, not completion of
+CF-D3B live commissioning. No source implementation, runtime admission,
+workflow, permissions, protection or readiness flag is changed.
