@@ -61,8 +61,32 @@ for MoSCoW requirements, workflow design, measured public scope and current stat
   tests and privacy; verify its active caller, finished-branch pruning and
   original post-merge push/completion witnesses. Ordinary PR, no protections
   existed; the first interpreter mismatch remains preserved evidence.
+- [x] Receive HPO #40 at `f6c34032` after original Windows QC, all 307 tests,
+  native full-workflow lint, docs and privacy checks. Preserve both earlier
+  failures and the unchanged advisory. Verify installed source, active caller,
+  finished-branch pruning and original default-push/CI-completion artifacts.
+  This ordinary PR had no protections; no protected-merge claim follows.
+- [x] Refresh source census after receiving: 235 repositories, 108 public and
+  127 private. Among nonarchived sources, 91 public and one private subscription
+  are recognized; six public callers are missing and two unsupported. Preserve
+  all 83 unsupported private callers in restricted evidence. Four new public
+  installations have separate execution witnesses; the census is not atomic
+  or an estate-wide workflow/event execution qualification.
 - [ ] Obtain the narrowly scoped owner policy decision, read back provider
   policy and witness actual PR-event execution.
+- [x] Independently reconcile the three original schema-3 samples: 103 controller
+  API requests, six unique new preparations, no duplicate same-input charges,
+  and every prior charged record preserved. Record whole reconciliation steps
+  of 28/23/33 seconds separately from unmeasured per-operation duration and age.
+- [x] Verify two later normal public runs 52568105826 and 52569454190 from
+  original artifacts and native persisted queue objects. Pilot #10 is first
+  deferred with zero attempts, then prepared once with a semantic handoff;
+  all 324 prior charged records remain unchanged and pilot #1 is deduplicated.
+  Across these five samples, nine new preparations use 170 controller requests.
+  Their 448-second queue-commit interval is not a per-subject backlog-age metric.
+- [ ] Add bounded clock observations to the existing service telemetry before
+  claiming backlog age or preparation latency. Existing FIFO/item records have
+  no timestamps; ticket order and workflow duration cannot supply those metrics.
 - [x] Historical completion source candidate: independently verify original
   receiving and report later proven source changes without clearing current
   holds or updating checkboxes. Unknown current bytes remain unavailable.

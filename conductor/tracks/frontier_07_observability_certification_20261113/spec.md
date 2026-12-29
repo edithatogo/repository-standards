@@ -47,3 +47,11 @@ disabled Actions and required native authoring gates as installation constraints
 For recovery, bind the actual observed nondefault head/target pair and timing to
 the original later artifact; an earlier cancelled zero-job run gives no direct
 event-execution credit and does not establish why the provider cancelled it.
+
+The current schema-3 FIFO tickets encode order without clock observations.
+Report missing backlog age and per-preparation duration explicitly. Future
+telemetry must retain a bounded first/last observation time for the declared
+operation identity and a monotonic elapsed duration for each actual preparation,
+preserving unknown historical values and unchanged durable attempt semantics.
+Handle clock skew explicitly; never subtract monotonic clocks across runs.
+Report the scope of API counters and whole-step startup/runtime separately.

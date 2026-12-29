@@ -18,6 +18,27 @@ on:
         description: 'Exercise read-only isolation and stack retention'
         type: boolean
         default: false
+      qualify_pilot:
+        description: 'Witness the fixed public Aurora proposal and receiving contract'
+        type: boolean
+        default: false
+      pilot_mode:
+        description: 'Prepare from a real handoff, or verify a retained candidate is stale'
+        type: choice
+        options: [prepare, stale]
+        default: prepare
+      pilot_run_id:
+        description: 'Original public estate run, or prior fixed-pilot witness run'
+        type: string
+        default: ''
+      pilot_artifact_id:
+        description: 'Independently selected original artifact ID'
+        type: string
+        default: ''
+      pilot_artifact_sha256:
+        description: 'Independently verified original ZIP SHA-256'
+        type: string
+        default: ''
 
 permissions:
   contents: read # Fetch reviewed source and immutable public queue objects.
@@ -130,3 +151,47 @@ jobs:
           path: ${{ runner.temp }}/public-advisory-qualification.json
           if-no-files-found: error
           retention-days: 14
+
+
+  fixed-pilot-receiving:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.qualify_pilot == true &&
+      github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
+      github.actor == 'edithatogo' && github.run_attempt == 1 &&
+      github.event.repository.visibility == 'public' && github.event.repository.fork == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Verify the fixed public pilot without publication
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QUALIFY_PILOT: ${{ inputs.qualify_pilot }}
+          PILOT_MODE: ${{ inputs.pilot_mode }}
+          PILOT_RUN_ID: ${{ inputs.pilot_run_id }}
+          PILOT_ARTIFACT_ID: ${{ inputs.pilot_artifact_id }}
+          PILOT_ARTIFACT_SHA256: ${{ inputs.pilot_artifact_sha256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python -B -S scripts/merge_conflict_pilot_qualification.py \
+            --mode "$PILOT_MODE" --run-id "$PILOT_RUN_ID" \
+            --artifact-id "$PILOT_ARTIFACT_ID" --sha256 "$PILOT_ARTIFACT_SHA256" \
+            --output-directory "$RUNNER_TEMP/fixed-pilot-receiving-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fixed-pilot-receiving-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fixed-pilot-receiving-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 30
