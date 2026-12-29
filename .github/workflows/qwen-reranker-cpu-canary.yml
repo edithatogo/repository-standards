@@ -1,0 +1,175 @@
+name: Qwen reranker CPU functional canary
+
+on:
+  workflow_dispatch:
+    inputs:
+      execute_native_canary:
+        description: Run the reviewed three-candidate CPU functional condition
+        type: boolean
+        required: false
+        default: false
+  pull_request:
+    paths:
+      - '.github/workflows/qwen-reranker-cpu-canary.yml'
+      - 'scripts/issue_reranker_native.py'
+      - 'scripts/issue_reranker_canary.py'
+      - 'scripts/issue_reranker_assets.py'
+      - 'scripts/issue_triage_rerank.py'
+      - 'scripts/issue_triage_native.py'
+      - 'profiles/qwen-reranker-*.json'
+      - 'profiles/merge-conflict-models.json'
+      - 'tests/test_issue_reranker_*.py'
+      - 'tests/test_issue_triage_native_rerank.py'
+      - 'tests/fixtures/qwen-reranker-functional-v1.json'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/qwen-reranker-cpu-canary.yml'
+      - 'scripts/issue_reranker_native.py'
+      - 'scripts/issue_reranker_canary.py'
+      - 'scripts/issue_reranker_assets.py'
+      - 'scripts/issue_triage_rerank.py'
+      - 'scripts/issue_triage_native.py'
+      - 'profiles/qwen-reranker-*.json'
+      - 'profiles/merge-conflict-models.json'
+      - 'tests/test_issue_reranker_*.py'
+      - 'tests/test_issue_triage_native_rerank.py'
+      - 'tests/fixtures/qwen-reranker-functional-v1.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qwen-reranker-cpu-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline-guards:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: ${{ github.workspace }}/scripts:${{ github.workspace }}/tests:${{ github.workspace }}/.generated/qwen-native-contract/src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - name: Check out the received native decision contract
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/models_lang
+          ref: 195c374eb6cdc585dcfae538a4bd41f3bc308fe8
+          path: .generated/qwen-native-contract
+          persist-credentials: false
+          submodules: false
+      - name: Verify frozen inputs and offline contract behavior
+        run: |
+          python -B scripts/issue_reranker_canary.py plan --contract-source .generated/qwen-native-contract
+          python -B -m unittest test_issue_reranker_native test_issue_reranker_canary test_issue_reranker_assets test_issue_triage_native_rerank -v
+
+  native-functional-canary:
+    needs: offline-guards
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.execute_native_canary == true &&
+      github.repository == 'edithatogo/repository-standards' &&
+      github.repository_id == '1318044577' &&
+      github.event.repository.visibility == 'public' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: ${{ github.workspace }}/scripts:${{ github.workspace }}/.generated/qwen-native-contract/src
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '3'
+      MKL_NUM_THREADS: '3'
+      PIP_CONFIG_FILE: /dev/null
+      PIP_NO_INPUT: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.16'
+      - name: Check out the received native decision contract
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/models_lang
+          ref: 195c374eb6cdc585dcfae538a4bd41f3bc308fe8
+          path: .generated/qwen-native-contract
+          persist-credentials: false
+          submodules: false
+      - name: Verify the reviewed condition and freeze runtime requirements
+        run: |
+          python -B scripts/issue_reranker_canary.py requirements \
+            --output "$RUNNER_TEMP/qwen-runtime.lock" \
+            --contract-source .generated/qwen-native-contract
+      - name: Install the exact CPU wheel closure in a private environment
+        run: |
+          python -m venv --copies "$RUNNER_TEMP/qwen-runtime"
+          timeout --signal=TERM --kill-after=5 240 \
+            "$RUNNER_TEMP/qwen-runtime/bin/python" -m pip --isolated install \
+            --disable-pip-version-check --no-cache-dir --no-index --no-deps \
+            --only-binary=:all: --require-hashes --retries 0 --timeout 30 \
+            --report "$RUNNER_TEMP/qwen-runtime-install.json" \
+            -r "$RUNNER_TEMP/qwen-runtime.lock"
+          "$RUNNER_TEMP/qwen-runtime/bin/python" -m pip check
+      - name: Collect the bounded authored scorer canary
+        run: |
+          "$RUNNER_TEMP/qwen-runtime/bin/python" -B scripts/issue_reranker_canary.py run \
+            --work "$RUNNER_TEMP/qwen-reranker-${GITHUB_RUN_ID}" \
+            --install-report "$RUNNER_TEMP/qwen-runtime-install.json" \
+            --contract-source "$GITHUB_WORKSPACE/.generated/qwen-native-contract"
+      - name: Retain context when the native receipt is unavailable
+        if: ${{ always() }}
+        run: |
+          python -B - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          evidence = Path(os.environ['RUNNER_TEMP']) / ('qwen-reranker-' + os.environ['GITHUB_RUN_ID']) / 'evidence'
+          evidence.mkdir(parents=True, exist_ok=True)
+          if not any(evidence.iterdir()):
+              report = {'schema_version': 1, 'status': 'incomplete',
+                        'reason': 'native_receipt_unavailable',
+                        'run_id': os.environ['GITHUB_RUN_ID'],
+                        'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+                        'source_sha': os.environ['GITHUB_SHA'],
+                        'qualification_status': 'unqualified'}
+              (evidence / 'pre-execution.json').write_text(json.dumps(report, sort_keys=True) + '\n')
+          PY
+      - name: Preserve functional receipts without model or runtime assets
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qwen-reranker-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/pre-execution.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/reservation.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/condition.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/fixture.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/asset-manifest.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/runtime-lock.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/install-report.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/context.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/assets.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/worker.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/worker.log
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/response.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/consumer-replay.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/supervision.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/summary.json
+            ${{ runner.temp }}/qwen-reranker-${{ github.run_id }}/evidence/manifest.json
+          if-no-files-found: error
+          retention-days: 7
