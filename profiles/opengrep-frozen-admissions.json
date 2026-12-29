@@ -18,11 +18,11 @@
       "repository_id": 1318044577,
       "source_path": ".",
       "review_source": {
-        "commit": "8f8bc1e7c9cb1dd8cfcd340cce041a4e3881ede1",
-        "inventory_sha256": "0ff5c3f12098c7245ef81b83602a38abe186c05ffced275a6ebc0a00196b91a2",
-        "native_findings": 150,
-        "in_scope_findings": 97,
-        "review_url": "https://github.com/edithatogo/repository-standards/pull/759#top"
+        "commit": "da954f13064403e6fcbe6259c2d6d7b03e70abee",
+        "inventory_sha256": "6bf619aacb70bc91dc76202e43eadd3b862e168790297f590aef597b019a5dee",
+        "native_findings": 146,
+        "in_scope_findings": 93,
+        "review_url": "https://github.com/edithatogo/repository-standards/pull/776#top"
       },
       "findings": [
         {
@@ -383,11 +383,11 @@
           "finding_sha256": "880f7e4956072f1d217bca2bae570895a32253ca677dba29b42353e373929bb4",
           "rule_id": "python_crypto_rule-hash-sha1",
           "severity": "WARNING",
-          "source_sha256": "598578fb3ea7dae95fab4c04d9f25415a8646ad512ffd9df624e352616884670",
+          "source_sha256": "279816e16207a3aa4e071cc672859a91a0c833ad5e3adbc2cfb500b4147d8bc0",
           "prerequisites": [],
           "inventory_prerequisites": [],
           "reason": "oid builds the Git object header from kind and byte length. The current tree_id and state-fetch paths use it for blob/tree identities of the private-state document. This occurrence implements Git object addressing, not secret derivation or a replacement for state/publication authorization.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/776#top"
         },
         {
           "path": "scripts/merge_conflict_external_check.py",
@@ -457,47 +457,47 @@
         },
         {
           "path": "scripts/merge_conflict_github.py",
-          "finding_sha256": "36d8919118b951bbd8fb88bea05504080ace22a01a60281f982833b00c6d2ed3",
+          "finding_sha256": "1986b0046441f4d967f224d4614835fb1770a6adf43f7d2e09853b3b11d787cd",
           "rule_id": "python_crypto_rule-hash-sha1",
           "severity": "WARNING",
-          "source_sha256": "62d17375a5783f5b067003101666c14d9f0a1eb1082e4bf1efce77c84cf835b9",
-          "prerequisites": [],
-          "inventory_prerequisites": [],
-          "reason": "The queue-state loader constructs the expected one-file Git tree bytes and compares their Git tree ID with the provider tree identity before reading the blob. This is a Git protocol consistency check; the finding does not identify password hashing or use of SHA-1 as an independent authorization mechanism.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/759#top"
-        },
-        {
-          "path": "scripts/merge_conflict_github.py",
-          "finding_sha256": "4be7fed6bb5427c2ffcfd4a5c8234f4d10c3958f6456545cee5c91c0c0a32470",
-          "rule_id": "python_crypto_rule-hash-sha1",
-          "severity": "WARNING",
-          "source_sha256": "62d17375a5783f5b067003101666c14d9f0a1eb1082e4bf1efce77c84cf835b9",
-          "prerequisites": [],
-          "inventory_prerequisites": [],
-          "reason": "_publish_state computes the Git blob ID of the exact canonical queue-state bytes while verifying a newly returned Git tree. This occurrence is expected Git object identity, not the mechanism that authorizes or accepts the remote transaction.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/759#top"
-        },
-        {
-          "path": "scripts/merge_conflict_github.py",
-          "finding_sha256": "d63205206135c84c74794b1f399932890b9be6b2375543ac6d8ed5ff4bd757d9",
-          "rule_id": "python_crypto_rule-hash-sha1",
-          "severity": "WARNING",
-          "source_sha256": "62d17375a5783f5b067003101666c14d9f0a1eb1082e4bf1efce77c84cf835b9",
+          "source_sha256": "1d1d7a40fd1d7df81f41e356cd036f26767c79a36f479cb2cc7358904ca034ce",
           "prerequisites": [],
           "inventory_prerequisites": [],
           "reason": "The queue-state loader reconstructs the Git blob ID of the decoded queue bytes and checks it against the tree-selected blob and size before validate_state. SHA-1 is used for the provider Git object identity, not for credential or password storage.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/759#top"
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/776#top"
         },
         {
           "path": "scripts/merge_conflict_github.py",
-          "finding_sha256": "e7a9eac29c62d0ae03a38d6e4906b2870144ba11923921b0f706c7e29273d9b2",
+          "finding_sha256": "34d16e067e75d0dbc92f04de499bdaaffb1162d47208e076749f39f95cd5ec40",
           "rule_id": "python_crypto_rule-hash-sha1",
           "severity": "WARNING",
-          "source_sha256": "62d17375a5783f5b067003101666c14d9f0a1eb1082e4bf1efce77c84cf835b9",
+          "source_sha256": "1d1d7a40fd1d7df81f41e356cd036f26767c79a36f479cb2cc7358904ca034ce",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_publish_state computes the Git blob ID of the exact canonical queue-state bytes while verifying a newly returned Git tree. This occurrence is expected Git object identity, not the mechanism that authorizes or accepts the remote transaction.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/776#top"
+        },
+        {
+          "path": "scripts/merge_conflict_github.py",
+          "finding_sha256": "3c9b215b9362a4f0d2d8df1079cba249dc6b4616ec00ae720a8b882b1e2d238d",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "1d1d7a40fd1d7df81f41e356cd036f26767c79a36f479cb2cc7358904ca034ce",
           "prerequisites": [],
           "inventory_prerequisites": [],
           "reason": "_publish_state computes the Git tree ID from the exact queue filename, mode and previously calculated blob ID, then compares it with the API response. The SHA-1 use is Git tree serialization compatibility, not application-key or signature hashing.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/759#top"
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/776#top"
+        },
+        {
+          "path": "scripts/merge_conflict_github.py",
+          "finding_sha256": "8cea2c81fa362860192e87276fac8a6d62d990e4e8fa7fde3bba5be15e4551ed",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "1d1d7a40fd1d7df81f41e356cd036f26767c79a36f479cb2cc7358904ca034ce",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The queue-state loader constructs the expected one-file Git tree bytes and compares their Git tree ID with the provider tree identity before reading the blob. This is a Git protocol consistency check; the finding does not identify password hashing or use of SHA-1 as an independent authorization mechanism.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/776#top"
         },
         {
           "path": "scripts/merge_conflict_launch.py",
@@ -1017,11 +1017,11 @@
           "finding_sha256": "a16eb38b6a6fb53f31015d8beffedf44e50d1e39893665b0457d5e91c75ce75f",
           "rule_id": "python_crypto_rule-hash-sha1",
           "severity": "WARNING",
-          "source_sha256": "2a9d2180f0ea56bd4c94b6451c0a322b616793b796ed8a5cc95a81aeb4710b6e",
+          "source_sha256": "c29130aecb5ebd18f6f4289a9f9504b86b5704775e07d1eb7829f369856e6dcb",
           "prerequisites": [],
           "inventory_prerequisites": [],
           "reason": "The mocked provider get method computes Git blob IDs of synthetic workflow files and builds matching mock Git tree/contents responses. This SHA-1 use represents Git fixture metadata, not a password, token or real-provider authenticity check.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/776#top"
         },
         {
           "path": "tests/test_merge_conflict_watchdog_provider.py",
@@ -1168,50 +1168,6 @@
           "prerequisites": [],
           "inventory_prerequisites": [],
           "reason": "git_blob_identity implements the Git blob header for exact source/review binding in the privacy alignment regression. The digest identifies the fixture source object rather than a password, authentication token or independent security primitive.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
-        },
-        {
-          "path": "tests/test_secrets_scan.py",
-          "finding_sha256": "0a4e1ece66bf158ade16c40d8d605e512aa33f14fd9d4be5aa092b48bc13ceb4",
-          "rule_id": "python_crypto_rule-hash-sha1",
-          "severity": "WARNING",
-          "source_sha256": "4571af91e8e10355a6d97f298cc1f5cd8a451784a7d8e6e53a2ee1b569aeebff",
-          "prerequisites": [],
-          "inventory_prerequisites": [],
-          "reason": "The pretrained_tokenizer_revision fixture value is derived from its own fixed invented marker. This separate occurrence creates deterministic provenance-shaped detector input; it is not a real model revision integrity check or password hash.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
-        },
-        {
-          "path": "tests/test_secrets_scan.py",
-          "finding_sha256": "1ee9f2f7c80cbf4c042a261513c96c178860c404892b305e2b407fc7e6851645",
-          "rule_id": "python_crypto_rule-hash-sha1",
-          "severity": "WARNING",
-          "source_sha256": "4571af91e8e10355a6d97f298cc1f5cd8a451784a7d8e6e53a2ee1b569aeebff",
-          "prerequisites": [],
-          "inventory_prerequisites": [],
-          "reason": "The tokenizer_revision fixture value is derived from a fixed invented marker inside the research-provenance privacy regression. It is deliberately synthetic text for exact review matching, not verification of an actual tokenizer asset or hashing of credentials.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
-        },
-        {
-          "path": "tests/test_secrets_scan.py",
-          "finding_sha256": "4a2fb2612556c6bd724ac6bd68f2c96aa614469ac76d7359efcac9536bc304be",
-          "rule_id": "python_crypto_rule-hash-sha1",
-          "severity": "WARNING",
-          "source_sha256": "4571af91e8e10355a6d97f298cc1f5cd8a451784a7d8e6e53a2ee1b569aeebff",
-          "prerequisites": [],
-          "inventory_prerequisites": [],
-          "reason": "test_provenance_hash_projection_preserves_exact_history_controls hashes a fixed invented provenance-revision marker to keep fixture entropy deterministic. It is synthetic detector input, not a real revision credential, password or security decision made using SHA-1.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
-        },
-        {
-          "path": "tests/test_secrets_scan.py",
-          "finding_sha256": "5bf7ad762c3cc9b16324fdc9517b9160f6f4a9c45b5c3975e90b91bcb1a8a542",
-          "rule_id": "python_crypto_rule-hash-sha1",
-          "severity": "WARNING",
-          "source_sha256": "4571af91e8e10355a6d97f298cc1f5cd8a451784a7d8e6e53a2ee1b569aeebff",
-          "prerequisites": [],
-          "inventory_prerequisites": [],
-          "reason": "test_real_cli_exact_admission_and_extra_secret_resistance passes the hash of a fixed public-object fixture marker into its exact-admission test helper. This occurrence generates inert Git-shaped detector test text; it does not hash or authenticate a real secret.",
           "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
         },
         {
