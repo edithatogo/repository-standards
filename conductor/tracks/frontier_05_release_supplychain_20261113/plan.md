@@ -103,3 +103,189 @@ separate conflict-resolution work and is unchanged.
 This increment validates declarations only. Native profile admission,
 artifact transport, actual built inventory, provenance, consumer acceptance
 and release authorization retain their existing gates under issue #761.
+
+## Additive native F05 profile — 29 December 2026
+
+Base: `ccec09530b3f78870aba9143fcdfb6f74c6c6aef`. Existing issue #761 owns this
+offline implementation. At that original baseline, PRs #778/#782 owned
+nonoverlapping conflict, F06 and scanner work. The assigned writer owns the two
+new native schemas, helper,
+tests, [profile documentation](../../../docs/native-binary-release-profile.md),
+this plan and the integrator-approved closed selector in `release_supply_chain.py`.
+The original generic v1 schema and wheel transport implementation are unchanged.
+
+- [x] Demonstrate the fixture module's import failure before the helper exists.
+- [x] Implement a genuine native target profile and exact-target aggregate,
+  reusing F05 policy/inventory checks and received intake context validation.
+- [x] Bind actual supplied archive/member, inventory, licence and audit bytes;
+  preserve source-lock separation and unconditional offline trust/support holds.
+- [x] Preserve the second test-first red: 21 tests exposed five errors involving
+  absent aggregate context, nonobject audit/database inputs, missing source-lock
+  reporting and unreadable ZIP handling. Correct those boundaries.
+- [x] Run 90 focused native-profile, intake, wheel-transport and existing F05
+  tests on Python 3.15.1: zero failures/errors/skips. This is local inert evidence.
+- [x] Run changed-path preflight: isolated native-profile module, 17/17 producer
+  pin/integrity checks, 4/4 Conductor checks and 4/4 compile/diff checks passed.
+  Workflow hygiene was inapplicable because no workflow or action changed.
+- [x] Obtain integrator actual-code/schema/documentation review without a
+  substantive finding; preserve the separate independent panel outcome below.
+- [x] Address independent finding R1 at the native boundary: malformed nested
+  audit/inventory data and decompression errors now return fixed validation
+  reasons; existing `SupplyChainError` reasons remain unchanged. Two inert
+  regressions first produced six subcase errors, then passed after correction.
+  The initial regression also retained an already-correct shared SBOM reason;
+  its expectation was corrected rather than changing the shared scanner.
+- [x] Complete the second independent actual-code review after R1 correction:
+  accepted for offline machinery only, with no remaining substantive finding.
+  The implementor reran 92 tests and changed-path preflight; the reviewer
+  independently ran 96 tests including wheel inventory. All passed without
+  failures, errors or skips. Reviewed helper blob
+  `896079acc2b6353d8f27935e3c88873d8933f992` and test blob
+  `c61b58c7125975816c563394d486230988cc14f5` retain the original generic schema,
+  six-kind behavior and wheel transport. Local corrected test-log SHA-256:
+  `d6a4ebc7217d8b5d134c20bf578bd63105ca9035ea10bc718b5e43cc5ac39c01`.
+- [x] Verify required hosted checks on the exact final candidate; retain the
+  original hosted result in the [receiving record](#protected-receiving-of-the-offline-profile).
+- [x] Receive the offline implementation normally and record the
+  reviewed/tested/receiving identities below.
+- [ ] Qualify native immutable transport, actual built inventory/licences,
+  independent provenance/rebuilds and consumer/package acceptance before release
+  or support promotion. Release and support acceptance under #761 and the F05
+  track remains open.
+
+### Current-base reconciliation before receiving
+
+The first candidate, reviewed head `fc9909cdda37510b839cf7b8f4ec66f7ecf589d5`,
+completed 33 head checks: 24 success, nine skips, no failures or pending checks.
+Policy run [52533556195](https://github.com/edithatogo/repository-standards/actions/runs/52533556195),
+job `162532920117`, tested checkout `c801c739d98092fbcf25dce3c1daac61a628ef9d`
+with the same tree `e83aac4db90129d7e0a94bc44be2e9ee8fdd51fc`. It passed
+4,829 tests across 371 modules, with 140 skips and no failures,
+errors, crashes or timeouts. Validated coverage measured 44,125 of 52,160 lines;
+artifact `18148924491` has provider digest
+`3f06fdb24e86b26650cc62ac4a85437b503b264877c0773ee4601339b2260b60`.
+Publisher job `162538829770` verified that artifact and submitted the report
+with OIDC for the measured checkout. External processing completion is not
+inferred from upload submission.
+
+Concurrent #782 was received at `7ae751e0cd3aee6c4cffb98e089e8485be518129`
+before this candidate's merge. Strict branch protection required integrating
+that actual current base and obtaining fresh candidate checks. Its three F06/
+scanner-profile files do not overlap this native-profile change; no base file
+is overwritten and the reviewed native code/schema/test blobs stay unchanged.
+This base update retains the successful first-candidate receipt rather than
+treating it as current-base receiving evidence.
+
+Separate PR-target reconciliation run `52533556399` failed before jobs; its
+provider annotation states that the public-repository policy blocks
+`pull_request_target` without explicit permission. The same caller's edited-event
+run `52534406626` also failed before jobs, but exposed no diagnostic annotation
+when inspected, so its exact cause remains unconfirmed. Existing #778 owns
+the workflow and its unapplied exact-path owner-policy proposal. Branch-push
+reconciliation run `52533548712` was cancelled. These outcomes are retained
+separately from the successful head checks; no Actions policy or protection
+was changed by the F05 lane.
+
+
+A second nonoverlapping main update, documentation-only #786 at
+`74fb606310c0fd3f8e24fcc62d8899d98a4f0ad2`, arrived while the updated head
+`3a1c9d14043fd291d455b43abc47e94b5f376c7f` was queued. At observation that
+head had four skipped and 22 queued checks; no policy test result is claimed
+for it. Its PR-target run `52539091323` also ended in `startup_failure` before
+jobs; its precise diagnostic has not been independently established. The
+existing candidate incorporates the two received F03 documentation files
+unchanged, retains every native code/schema/test blob, and requires fresh
+checks on the resulting current-base candidate. No workflow was manually
+cancelled, rerun or weakened for this reconciliation.
+
+
+The superseded `3a1c9d14043fd291d455b43abc47e94b5f376c7f` ultimately
+reported 34 checks: 11 success, six skips and 17 cancellations. Its 13 workflow
+runs comprised five successes, seven cancellations and the already-recorded
+startup failure. Policy run `52539095705`, job `162551919930`, was cancelled;
+this attempt supplies no successful policy qualification.
+
+The subsequent head `c418024ffab933d0fe40abfc633259bd5412b601` completed
+33 checks: 24 success, nine skips and no failed, cancelled or pending checks.
+Its policy run [52540455055](https://github.com/edithatogo/repository-standards/actions/runs/52540455055),
+job `162556788920`, passed 4,829 tests across 371 modules, with 140 skips and
+no failures, errors, crashes or timeouts. Actual checkout
+`0471ad00b5509d7d23db506e571ddba2dbc8e5d7` matched candidate tree
+`a6f652c5315dc88d7f2a14c17ba85f1e517c2784`. Normalized coverage remained
+44,125 of 52,160 lines; provider artifact `18151559412` has digest
+`dcd5e31d97bde5a83303a99a040fe6ff8ec2b95a23a4b266957c753974201e16`.
+This successful receipt is retained separately from subsequent receiving.
+
+Before its merge, documentation-only #787 advanced main to
+`cdc457cca03fef0f0bbfa84187e89c116fa040eb`. The ten Conductor records do not
+overlap F05; they are preserved byte for byte, and all reviewed native code,
+schemas, tests and profile documentation remain unchanged. The existing PR
+incorporates this third actual base update and requires new protected checks.
+Its inherited F02 records grant this lane no settings or policy authority.
+
+### Protected receiving of the offline profile
+
+[PR #783](https://github.com/edithatogo/repository-standards/pull/783) was received
+by ordinary protected squash auto-merge at `2026-12-29T14:39:15Z`.
+The active strict ruleset required `policy-gate`, `Analyze (actions)` and
+`Analyze (python)`; all three succeeded before receiving. The final base was
+`cdc457cca03fef0f0bbfa84187e89c116fa040eb`. No required context, threshold,
+workflow permission or protection was changed for this work.
+
+| Identity | Immutable value |
+| --- | --- |
+| Reviewed final head | `5b343d2c16e7efba188bd1dea57d71654b306aca` |
+| Actual hosted policy checkout | `e2f0bfd6c5ff5846e722f51f677cbf52430cdaf2` |
+| Received commit | `598ee311a32e246cb1b0c467cfc9e1a3276ba7a4` |
+| Identical reviewed, tested and received tree | `b8022ca69d0db9fbea0b1b232f1e618712e31e08` |
+
+Original policy [run 52542602719](https://github.com/edithatogo/repository-standards/actions/runs/52542602719),
+[job 162563989960](https://github.com/edithatogo/repository-standards/actions/runs/52542602719/job/162563989960),
+reported PASS for 4,829 tests across 371/371 modules, with 140 skips and zero failures,
+errors, crashes or timeouts. Test wall time was 108.21 seconds. Before receiving,
+the same job normalized and validated coverage for the actual checkout above:
+240 files, 44,125 of 52,160 lines, XML SHA-256
+`fc04bf5e0bd771f7bd74c42565b1b563eb22921fa9ef2444a4cda278ea81b0f8`.
+
+The original upload logs and provider metadata agree on these policy artifacts:
+
+- Test JSON archive `18154246263`, `policy-test-result-52542602719-1`, 6,912 bytes,
+  provider SHA-256 `0c9c047ccb1de772ae6eb637906e4ed238ab5709997082435a290a81e9aec450`.
+- Coverage and validation-receipt archive `18153252869`,
+  `policy-coverage-52542602719-1`, 174,044 bytes, provider SHA-256
+  `9b25d46087f8786ac64a945e2f24094763a22b611147992e221335582b5b5127`.
+
+This receiving review checked the original logs and provider metadata; it did
+not independently download and rehash those archives. The separate coverage
+[publisher job 162566204515](https://github.com/edithatogo/repository-standards/actions/runs/52542602719/job/162566204515)
+subsequently downloaded the matching digest and submitted coverage with OIDC
+for `e2f0bfd6c5ff5846e722f51f677cbf52430cdaf2`. Its log reports external processing
+queued at `14:39:56Z`; completed external processing was not independently
+observed. These are policy-test/coverage artifacts, not native release archives
+or built-inventory qualification.
+
+Some ordinary checks completed after receiving. At `2026-12-29T14:43:05Z`, the
+final head had 34 completed check runs: 25 success and nine skips, with no
+failed, cancelled or pending check. Separate workflow history still matters.
+The `c418024f` candidate retains PR-target startup failure `52540450807` and
+cancelled push reconciliation `52540446535`. The received head retains
+PR-target startup failures `52542600475` and `52544174267`; their exact
+diagnostics have not been independently established. At `14:44:34Z`, its 14
+workflow records comprised 12 successes and those two startup failures. The
+earlier candidates, cancellations and directly observed policy diagnostic
+remain recorded above; no run was manually cancelled or retried by this lane.
+
+Issue #761 was closed immediately after receiving, at
+`14:39:16Z` (event `41126033396`). The merged description contained a negated
+closing-keyword phrase. The integrator removed that phrase and restored the
+issue's open state at `14:43:16Z` (event `41126472508`), because the broader
+acceptance requirements remain unmet. Provider issue state was independently
+read back as `open`, reason `reopened`. Both events are retained as history.
+
+Only the offline implementation, review, hosted-test and protected-receiving
+items are complete. All nine gates remain open: native execution, immutable
+artifact transport, inventory completeness, licence review, independent
+provenance verification, independent rebuild, minimum-runtime/package lifecycle,
+consumer/support acceptance and publication authorization. Issue #761 and the
+F05 track remain open. This snapshot records the received implementation without
+creating a further receiving task for the snapshot itself.

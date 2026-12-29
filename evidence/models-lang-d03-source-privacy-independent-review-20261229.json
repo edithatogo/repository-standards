@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/consumer_d03",
+  "disposition": "no unresolved substantive findings in the six-path frozen candidate",
+  "repository": "edithatogo/repository-standards",
+  "base_revision": "81ea2e3fbd8692ed684bc5a75aa20c36518d3a4c",
+  "base_tree": "7ea2914284d47a428ca47d95d1ad00d900fbeb31",
+  "files": {
+    "privacy/reviewed-findings.json": {
+      "bytes": 311175,
+      "sha256": "efdd8da073652ff5ed02889d38f81e3b58644d1353e77c9a8a0c322a0c4543ae",
+      "git_blob": "dfd4484962895fe7577f0e168715f2d13ade9db9"
+    },
+    "privacy/reviewed-merge-copies.json": {
+      "bytes": 16275,
+      "sha256": "32b87b3385908c9a3f7f620cc8ebc733100ccba069d6908d59c282e96f7967a1",
+      "git_blob": "94c303c3b60f3ae5ca7d76a2cf46b158a54961c2"
+    },
+    "privacy/reviewed-findings.md": {
+      "bytes": 31725,
+      "sha256": "605f963ce6285f423a0a1a36649daebd3f9026920bb33c6f4c0b210b572f8088",
+      "git_blob": "c5519dca546c3371ca170ed2beeab866cd3189f0"
+    },
+    "privacy/models-lang-d03-source-review-20261229.json": {
+      "bytes": 7174,
+      "sha256": "1d3a9ef65e94059477f211e10e063f23f81401f6416ae1f6bd614585756ea4f2",
+      "git_blob": "003c86e5477054c51910cab40c0c8bdd205ab3d4"
+    },
+    "privacy/models-lang-d03-source-review-20261229.md": {
+      "bytes": 6345,
+      "sha256": "4704177aacfc8f914f724fb00211db418a5d0b8857396ed45d4aaf36bded2cc7",
+      "git_blob": "ee83a99ca8168487636cbf16660743cdf073531c"
+    },
+    "tests/test_secrets_models_lang_d03_source_review.py": {
+      "bytes": 13266,
+      "sha256": "2fb8fa837ea663b5bd3bbaa5854d4d1a682cd355fe0e2c0ceef96ca6180469c9",
+      "git_blob": "7ff5fa17996f600d530e2180d0dc11cf6ca86756"
+    }
+  },
+  "independent_tests": {
+    "passed": 8,
+    "skipped": 0,
+    "seconds": 11.741,
+    "python": "3.12.16",
+    "native_models_or_saved_response_scoring": false
+  },
+  "future_squash_admitted": false,
+  "hosted_python_3_15_1_pending": true,
+  "remote_writes": false,
+  "artifacts": {
+    "native-d03-digest-independent-classification.json": {
+      "bytes": 3317,
+      "sha256": "57acb169be4402a81317dcecf483d3d2b83e59ac1e3f2c9c2aaebbcf71606059"
+    },
+    "native-privacy-independent-tests.log": {
+      "bytes": 1728,
+      "sha256": "f67244dff0d37b5a7c03213f28c797dd9691d889eb46589388e2a361051af26e"
+    },
+    "native-privacy-independent-registry-conservation.json": {
+      "bytes": 4668,
+      "sha256": "565dcfd54a7bd5b092f4bc73c5e086120ac68b53e3945071a5c1a51088335ba8"
+    },
+    "native-privacy-independent-remote.json": {
+      "bytes": 18620,
+      "sha256": "59f09517058562e043445cb57a41cf8985afd9e93f111e5653b1a78bbe5c9283"
+    },
+    "native-privacy-publication-manifest.json": {
+      "bytes": 4101,
+      "sha256": "8472c61e118db4526ae6d12a892b748129e57ef5bafbf1813aa73ad872ec39b2"
+    },
+    "native-privacy-candidate.patch": {
+      "bytes": 50306,
+      "sha256": "d0dd44dec2fd45e2161114fce4742a63a30ac9fcb3998b696d46e59c164652e9"
+    },
+    "native-privacy-independent-review.md": {
+      "bytes": 8222,
+      "sha256": "6b3e51e339188e1a7ecac13a5eff2541cd6dad31080cebaf6ccb1c0237c4300e"
+    }
+  }
+}

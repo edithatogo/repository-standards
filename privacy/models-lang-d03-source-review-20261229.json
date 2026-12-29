@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "reviewed_public_source_checksum",
+  "producer_repository": "edithatogo/repository-standards",
+  "producer_base_revision": "81ea2e3fbd8692ed684bc5a75aa20c36518d3a4c",
+  "producer_base_tree": "7ea2914284d47a428ca47d95d1ad00d900fbeb31",
+  "receipt": {
+    "bytes": 39480,
+    "git_blob": "be3957fca31c9a183cb65275c0d7c7f24c02d301",
+    "introducing_commit": "9ee8170fe894ae5a2f21363f16d04560de5c098c",
+    "introducing_parent": "35af8227bc62824fd2170e3965dbfaaa98e7fe7c",
+    "introducing_tree": "62d5c5ec1d4728179a64920a8a5ca131cb190c19",
+    "json_field": "producer_source_files[training/decision_models/liquid_prompt_tokens.py]",
+    "line": 884,
+    "original_unchanged": true,
+    "path": "conductor/tracks/qualification-system_20261229/evidence/native-d03-52557266059/d03-native-52557266059-independent-verification.json",
+    "sha256": "d052111dd0fe8ee060dd39df418cedaab0d33e5b52ae8b75a16f43c4a543e697"
+  },
+  "source": {
+    "bytes": 23716,
+    "git_blob": "4999d9885aa8e75d9296b6bf21a2bd175622738f",
+    "independent_remote_blob_fetch_verified": true,
+    "path": "training/decision_models/liquid_prompt_tokens.py",
+    "repository": "edithatogo/models_lang",
+    "revision": "35af8227bc62824fd2170e3965dbfaaa98e7fe7c",
+    "sha256": "38b7f941db6cd0760209e6738c54dfdd5f85a49a377a142b1893d511d6a8765c"
+  },
+  "finding_identity": {
+    "reported_commit": "9ee8170fe894ae5a2f21363f16d04560de5c098c",
+    "path": "conductor/tracks/qualification-system_20261229/evidence/native-d03-52557266059/d03-native-52557266059-independent-verification.json",
+    "rule_id": "generic-api-key",
+    "line": 884,
+    "matched_value_sha256": "e57390c57985360cd3d4ae24ef121d144dbfd665aed78420a858fd69069f2a77"
+  },
+  "derivation": "SHA-256 of exact pinned public source bytes equals the receipt field; SHA-256 of that hexadecimal UTF-8 value equals the registry fingerprint. No authentication role.",
+  "immutable_evidence_urls": [
+    "https://github.com/edithatogo/models_lang/blob/9ee8170fe894ae5a2f21363f16d04560de5c098c/conductor/tracks/qualification-system_20261229/evidence/native-d03-52557266059/d03-native-52557266059-independent-verification.json#L884",
+    "https://github.com/edithatogo/models_lang/blob/35af8227bc62824fd2170e3965dbfaaa98e7fe7c/training/decision_models/liquid_prompt_tokens.py",
+    "https://api.github.com/repos/edithatogo/models_lang/git/blobs/be3957fca31c9a183cb65275c0d7c7f24c02d301",
+    "https://api.github.com/repos/edithatogo/models_lang/git/blobs/4999d9885aa8e75d9296b6bf21a2bd175622738f"
+  ],
+  "scanner": {
+    "binary_sha256": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+    "configuration_sha256": "5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330",
+    "log_range": "35af8227bc62824fd2170e3965dbfaaa98e7fe7c..9ee8170fe894ae5a2f21363f16d04560de5c098c",
+    "path_scope": "complete actual source commit range",
+    "rules_changed": false,
+    "source_sha256": "e9b97dc3f6becbb65845d2aa93675ad96384327179b61e77ef9256bcd1609182",
+    "version": "8.30.1",
+    "configuration_unchanged": true,
+    "source_unchanged": true
+  },
+  "registry_conservation": {
+    "reviewed-findings.json": {
+      "before_bytes": 310473,
+      "after_bytes": 311175,
+      "cap": 311296,
+      "prior_count": 447,
+      "after_count": 448,
+      "prior_parsed_values_and_order_unchanged": true,
+      "whitespace_only_compacted_prior_indices": [],
+      "prior_canonical_sha256": "4090a5e8d0744a1352eabe7ed9fab3a75598126d1c709bc37ececf3c42e3b322",
+      "before_sha256": "854dcd73a872c06fb666f1aa2cee6509dd16c1af47c34a2f98cf9e9ba7692182",
+      "after_sha256": "efdd8da073652ff5ed02889d38f81e3b58644d1353e77c9a8a0c322a0c4543ae"
+    },
+    "reviewed-merge-copies.json": {
+      "before_bytes": 15720,
+      "after_bytes": 16275,
+      "cap": 16384,
+      "prior_count": 14,
+      "after_count": 15,
+      "prior_parsed_values_and_order_unchanged": true,
+      "whitespace_only_compacted_prior_indices": [
+        0,
+        1
+      ],
+      "prior_canonical_sha256": "c6e6872697715b11634bb2e5ab7dd49430ec71c8155da56e945ae7de8eb34058",
+      "before_sha256": "27438092d026422fce424fd3215c5111608503415f7f41e37dca281c5da53333",
+      "after_sha256": "32b87b3385908c9a3f7f620cc8ebc733100ccba069d6908d59c282e96f7967a1"
+    }
+  },
+  "independent_noncredential_classification": {
+    "sha256": "57acb169be4402a81317dcecf483d3d2b83e59ac1e3f2c9c2aaebbcf71606059",
+    "reviewer": "/root/consumer_d03",
+    "patch_acceptance": false
+  },
+  "validation": {
+    "python": "3.12.16",
+    "new_tests": {
+      "run": 8,
+      "passed": 8,
+      "skipped": 0,
+      "seconds": 10.575,
+      "red_failures": 4,
+      "red_other_tests_passed": 4
+    },
+    "companions": {
+      "run": 67,
+      "passed": 64,
+      "skipped": 3,
+      "seconds": 32.95,
+      "skip_reason": "Optional historical sampled source/archive replay not requested"
+    },
+    "ruff": {
+      "version": "0.14.10",
+      "result": "passed"
+    },
+    "original_counts_before": {
+      "detected": 1,
+      "reviewed": 0,
+      "blocking": 1
+    },
+    "original_counts_after": {
+      "detected": 1,
+      "reviewed": 1,
+      "blocking": 0
+    },
+    "private_two_parent_fixture_without_copy": {
+      "detected": 2,
+      "reviewed": 1,
+      "blocking": 1
+    },
+    "private_two_parent_fixture_with_copy": {
+      "detected": 2,
+      "reviewed": 2,
+      "blocking": 0
+    },
+    "private_merge_is_observed_github_receiving": false,
+    "negative_controls": [
+      "changed commit/path/rule/line/value",
+      "staged input despite exact and copy records",
+      "sole-parent squash",
+      "incorrect source commit/blob/digest/line",
+      "changed complete file bytes",
+      "unreviewed neighboring value"
+    ],
+    "full_repository_python_3_15_1_gate": "pending hosted receiving; isolated local snapshot contains35 exact current-main files",
+    "staged_candidate_scan": {
+      "counts_by_rule": {},
+      "detected_finding_count": 0,
+      "finding_count": 0,
+      "findings": [],
+      "mode": "staged",
+      "reviewed_nonsecret_count": 0,
+      "scanner": "gitleaks",
+      "status": "clean",
+      "summary_truncated": false
+    }
+  },
+  "historical_hosted_failure": {
+    "run_id": 52565710186,
+    "job_id": 162644277417,
+    "original_commit": "9ee8170fe894ae5a2f21363f16d04560de5c098c",
+    "test_merge": "fa83261f2f55e6268e5661ee0e6a5b988fafd849",
+    "detected": 2,
+    "reviewed": 0,
+    "blocking": 2,
+    "preserved": true,
+    "observation_source": "Integrator observed original hosted job; preserved failure, not rerun by author"
+  },
+  "remaining_receiving": [
+    "independent patch review",
+    "complete hosted producer checks and protected receiving",
+    "consumer immutable action pin and fresh hosted scan",
+    "separate exact review after any actual sole-parent receiving squash exists"
+  ],
+  "original_evidence_modified": false,
+  "scanner_or_caps_modified": false,
+  "raw_scanner_report_retained": false,
+  "remote_mutation": false,
+  "native_model_execution": false,
+  "saved_model_response_scoring": false,
+  "model_qualification_admitted": false,
+  "deployment_authorized": false
+}

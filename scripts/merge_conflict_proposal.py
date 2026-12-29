@@ -6,12 +6,15 @@ This adapter bounds call count and input/output size; it cannot interrupt an
 arbitrary Python callable. The future admitted runtime must supply its own
 process deadline, resource limits and isolation. No runtime is provided here.
 
-Only the private temporary bare store is changed. Returned metadata does not
-retain source or replacement text, admit a model, verify behavior or authorize
-execution/publication. The caller must independently satisfy those gates.
+Only the private temporary bare store and an optional caller-owned empty
+retention directory are changed. Retained native objects contain source and
+replacement bytes. They do not admit a model, verify behavior or authorize
+execution/publication. The caller must independently satisfy those gates and
+provide durable access-controlled storage beyond the local retention receipt.
 """
 from copy import deepcopy
 import hashlib
+import os
 from pathlib import Path
 import tempfile
 
@@ -26,6 +29,107 @@ from merge_conflict_retained_inputs import _read_queue, _require
 AUTHORITY_FLAGS = frozenset(('evidence_authenticated', 'execution_claimed', 'inference_authorized',
                             'runtime_verified', 'consumer_verification_passed', 'atomic_freshness_verified',
                             'source_retention_guaranteed', 'write_authorized', 'merge_authorized'))
+MAX_RETAINED_BUNDLE_BYTES = native.MAX_CAPTURE
+MAX_RETAINED_METADATA_BYTES = 16 * 1024
+RETAINED_REF = 'refs/retention/candidate'
+
+
+def _retention_destination(path):
+    """Open an exclusively caller-owned, existing empty directory without links."""
+    descriptor = None
+    try:
+        directory = Path(path).absolute()
+        _require(directory != Path(directory.anchor) and directory.resolve(strict=True) == directory,
+                 'unsafe_retention_directory')
+        descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        info = os.fstat(descriptor)
+        _require(info.st_uid == os.getuid() and not info.st_mode & 0o077
+                 and not os.listdir(descriptor), 'unsafe_retention_directory')
+        current = directory.stat(follow_symlinks=False)
+        _require((info.st_dev, info.st_ino) == (current.st_dev, current.st_ino),
+                 'unsafe_retention_directory')
+        return directory, descriptor
+    except (OSError, TypeError, ValueError):
+        if descriptor is not None:
+            os.close(descriptor)
+        raise HandoffError('unsafe_retention_directory') from None
+
+
+def _retain_candidate(git, directory, *, snapshot, ancestor, refs, result):
+    """Retain one bounded native bundle, then write the manifest completion marker.
+
+    The existing native Git capture/deadline ceiling also bounds complete source
+    histories. Large histories are refused, never truncated into a usable bundle.
+    The synthetic commit is only an export root, not a publication candidate.
+    """
+    directory, descriptor = _retention_destination(directory)
+    created = []
+    try:
+        _require(not directory.is_relative_to(git.repo.parent), 'unsafe_retention_directory')
+        commit_bytes = (f"tree {result['candidate_tree_sha']}\nparent {snapshot['head_sha']}\n"
+                        f"parent {snapshot['base_sha']}\n"
+                        'author Conflict proposal <proposal@example.invalid> 0 +0000\n'
+                        'committer Conflict proposal <proposal@example.invalid> 0 +0000\n\n'
+                        'Retained conflict proposal.\n').encode('ascii')
+        commit = tree._oid(git.required('hash-object', '-t', 'commit', '-w', '--stdin', data=commit_bytes))
+        git.required('update-ref', '--no-deref', RETAINED_REF, commit, '0' * 40)
+        try:
+            bundle = git.required('-c', 'pack.threads=1', 'bundle', 'create', '--version=2', '-', RETAINED_REF)
+        except native.CandidateError as exc:
+            if str(exc) == 'git_output_budget':
+                raise HandoffError('retained_bundle_budget') from None
+            raise
+        finally:
+            git.required('update-ref', '--no-deref', '-d', RETAINED_REF, commit)
+        _require(0 < len(bundle) <= MAX_RETAINED_BUNDLE_BYTES, 'retained_bundle_budget')
+        _require(git.required('for-each-ref', '--format=%(refname) %(objectname)') == refs,
+                 'local_refs_changed')
+        receipt = dict(result, repository_id=snapshot['repository_id'], head_sha=snapshot['head_sha'],
+                       base_sha=snapshot['base_sha'], ancestor_sha=ancestor, candidate_commit_sha=commit)
+        raw_receipt = tree._canonical(receipt)
+        manifest = dict(schema_version=1, kind='merge_conflict_candidate',
+                        **{key: receipt[key] for key in (
+                            'repository_id', 'operation_key', 'queue_commit', 'policy_sha256',
+                            'head_sha', 'base_sha', 'ancestor_sha', 'candidate_tree_sha',
+                            'candidate_commit_sha', 'candidate_envelopes_sha256', 'proposal_calls')},
+                        bundle_sha256=hashlib.sha256(bundle).hexdigest(), bundle_bytes=len(bundle),
+                        proposal_receipt_sha256=hashlib.sha256(raw_receipt).hexdigest(),
+                        proposal_receipt_bytes=len(raw_receipt))
+        raw_manifest = tree._canonical(manifest)
+        _require(max(len(raw_receipt), len(raw_manifest)) <= MAX_RETAINED_METADATA_BYTES,
+                 'retained_metadata_budget')
+        for name, raw in (('candidate.bundle', bundle), ('proposal.json', raw_receipt),
+                          ('manifest.json', raw_manifest)):
+            output = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                             0o600, dir_fd=descriptor)
+            with os.fdopen(output, 'wb') as stream:
+                info = os.fstat(stream.fileno())
+                created.append((name, info.st_dev, info.st_ino))
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+        os.fsync(descriptor)
+        current = directory.stat(follow_symlinks=False)
+        opened = os.fstat(descriptor)
+        _require(directory.resolve(strict=True) == directory
+                 and (opened.st_dev, opened.st_ino) == (current.st_dev, current.st_ino),
+                 'unsafe_retention_directory')
+        return dict(result, candidate_commit_sha=commit, candidate_retained=True,
+                    retained_manifest_sha256=hashlib.sha256(raw_manifest).hexdigest(),
+                    retained_bundle_sha256=manifest['bundle_sha256'])
+    except BaseException:
+        # Remove only files created by this invocation, never pre-existing data
+        # or a replaced file. Without the last manifest there is no complete packet.
+        for name, device, inode in reversed(created):
+            try:
+                info = os.stat(name, dir_fd=descriptor, follow_symlinks=False)
+                if (info.st_dev, info.st_ino) == (device, inode):
+                    os.unlink(name, dir_fd=descriptor)
+            except OSError:
+                pass
+        raise
+    finally:
+        os.close(descriptor)
 
 
 def _replacement(propose, path, arguments):
@@ -87,12 +191,14 @@ def _candidate(git, *, native_tree, paths, inventories, refs, propose):
 
 
 def propose_public_handoff(api, *, envelope, expected_queue_commit, expected_policy_sha256,
-                            expected_operation_key, expected_repository_id, propose):
+                            expected_operation_key, expected_repository_id, propose,
+                            retention_directory=None):
     """Reacquire, propose and validate one exact public handoff in a scoped store.
 
 The callback is not an admission token or executable model adapter. Independent
-claim/runtime checks belong to the caller. Tests use authored replacement
-functions, with real native Git acquisition/assembly and mocked transport only.
+claim/runtime checks belong to the caller. An optional existing empty retention
+directory receives bounded native objects before temporary source cleanup. Tests
+use authored replacements, real native Git and mocked transport only.
 """
     binding = dict(envelope=envelope, expected_queue_commit=expected_queue_commit,
                    expected_policy_sha256=expected_policy_sha256,
@@ -100,6 +206,9 @@ functions, with real native Git acquisition/assembly and mocked transport only.
                    expected_repository_id=expected_repository_id)
     try:
         _require(callable(propose), 'proposal_callback_required')
+        if retention_directory is not None:
+            retention_directory, descriptor = _retention_destination(retention_directory)
+            os.close(descriptor)
         _require(source_identity() == expected_policy_sha256, 'producer_policy_changed')
         state = _read_queue(api, expected_queue_commit)
         snapshot = state['items'][expected_operation_key]['snapshot']
@@ -146,6 +255,9 @@ functions, with real native Git acquisition/assembly and mocked transport only.
                           requires_protected_path_review=bool(protected),
                           requires_independent_verification=True, freshness_bracket_matched=True,
                           **dict.fromkeys(sorted(AUTHORITY_FLAGS - matched.keys()), False))
+            if retention_directory is not None:
+                result = _retain_candidate(git, retention_directory, snapshot=before,
+                                           ancestor=ancestor, refs=refs, result=result)
         _require(not root.exists(), 'temporary_cleanup_unverified')
         return dict(result, temporary_store_removed=True)
     except HandoffError:
