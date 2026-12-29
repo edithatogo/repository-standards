@@ -13,9 +13,16 @@ Keep the existing model and consumer owners, with one implementation integrator.
   retain independent exact-source review, native checks and protected reception.
 - [x] CF-D source: residual claims, bounded not-started recovery and actual native
   proposal-tree assembly implemented in #776. No model ran.
-- [ ] CF-D: implement authenticated operational coding-admission reception
-  and claim-before-runtime composition with retained candidate bytes. The
-  existing role registry is synthetic and rejects non-null champions.
+- [x] CF-D source candidate: retain exact native candidate bundles and compose
+  existing private-journal consumption before the bounded proposal callback.
+  Independent receiving preserves negative results and grants no authority.
+- [x] CF-D development source: reuse the existing six-case corpus and pinned
+  local runtime for actual response collection, two greedy repetitions, raw
+  response/latency/resource receipts and deterministic evaluation. Native
+  execution results and protected receiving remain separate acceptance gates.
+- [ ] CF-D: receive independently reviewed native development evidence, then
+  qualify an independent task holdout and authenticated operational admission.
+  The existing synthetic role registry still rejects non-null champions.
 - [ ] CF-D: qualify the composed conflict adapter, retained input binding,
   durable claim and task-specific runtime through the existing maintenance
   plane before operational model calls.

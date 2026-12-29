@@ -16,3 +16,14 @@ Frontier designation is evidence-backed and dated, never permanent; all P0 hard 
 
 ## Policy ownership
 Central standards controls and evidence contracts only; consumer repositories retain their own product behavior, scientific correctness, and stronger controls. Write authority is separately gated. Never count scheduled/queued/unobserved checks as passed.
+
+## Conflict service evidence
+
+Use the shared [F03/F06 package](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md).
+Report archived, unavailable, private and unsupported callers against the
+observed denominator. Verify default and target branch configuration separately
+from native run, attempt, job, reconciliation step and reusable revision. Event
+execution still requires its original detection artifact to establish coverage.
+Qualify missed/coalesced-event recovery and repeated schema-3 queue persistence,
+backlog age, preparation latency, repository fairness, duplicate suppression,
+attempts and API consumption before claiming sustained estate service.

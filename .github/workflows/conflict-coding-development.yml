@@ -1,0 +1,159 @@
+name: Conflict coding native development
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - '.github/workflows/conflict-coding-development.yml'
+      - 'scripts/conflict_coding_native.py'
+      - 'scripts/conflict_coding_development.py'
+      - 'scripts/decision_conflict_cohort.py'
+      - 'tests/test_conflict_coding_native.py'
+  workflow_dispatch:
+    inputs:
+      execute_development:
+        description: Collect only the six frozen authored conflicts twice
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conflict-coding-development-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: scripts:tests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - name: Verify the frozen development contract without loading a model
+        run: python -B -m unittest test_conflict_coding_development test_conflict_coding_native -v
+
+  native-development:
+    needs: offline-contract
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.repository_id == '1318044577' && github.event.repository.visibility == 'public' &&
+      github.run_attempt == '1' &&
+      ((github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+        github.event.pull_request.user.login == 'edithatogo' &&
+        github.event.pull_request.head.repo.full_name == 'edithatogo/repository-standards') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+        inputs.execute_development == true))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: scripts
+      EVIDENCE_DIR: ${{ runner.temp }}/conflict-coding-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - name: Start the existing pinned fast tier and its separate setup smoke
+        id: local-llm
+        timeout-minutes: 15
+        uses: ./.github/actions/setup-local-llm
+        with:
+          model_repo: unsloth/Qwen3.5-4B-MTP-GGUF
+          model_file: Qwen3.5-4B-Q4_K_M.gguf
+          model_alias: qwen3.5-4b-mtp
+      - name: Collect twelve bounded authored-fixture responses without a writer
+        timeout-minutes: 11
+        env:
+          MODEL_PATH: ${{ steps.local-llm.outputs.model_path }}
+          SERVER_PID: ${{ steps.local-llm.outputs.server_pid }}
+        run: |
+          python -B scripts/conflict_coding_native.py collect \
+            --output-directory "$EVIDENCE_DIR" --model-path "$MODEL_PATH" --server-pid "$SERVER_PID"
+      - name: Stop only the observed local server and retain cleanup and setup logs
+        if: always()
+        run: |
+          python -B - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import select
+          import signal
+
+          root = Path(os.environ['RUNNER_TEMP']).resolve()
+          output = Path(os.environ['EVIDENCE_DIR'])
+          output.mkdir(mode=0o700, exist_ok=True)
+          receipt = {'verified': False, 'reason': 'server_identity_unavailable',
+                     'server_process': None, 'runtime_identity_bound': False}
+          try:
+              runtime_path = output / 'runtime.json'
+              expected = json.loads(runtime_path.read_bytes())['server_process'] if runtime_path.is_file() else None
+              pid = expected['pid'] if expected else int((root / 'llama-server.pid').read_text().strip())
+              if pid <= 1:
+                  raise ValueError('invalid pid')
+              receipt['server_process'] = expected
+              process = Path(f'/proc/{pid}')
+              try:
+                  handle = os.pidfd_open(pid)
+              except ProcessLookupError:
+                  receipt.update(verified=True, reason='server_already_absent', runtime_identity_bound=expected is not None)
+              else:
+                  try:
+                      executable = (process / 'exe').resolve(strict=True)
+                      ticks = process.joinpath('stat').read_text().rsplit(')', 1)[1].split()
+                      observed = {'pid': pid, 'executable': str(executable), 'start_time_ticks': int(ticks[19])}
+                      if (not executable.is_relative_to(root / 'local-llm-cache')
+                              or executable.name != 'llama-server' or process.stat().st_uid != os.getuid()
+                              or (expected is not None and observed != expected)):
+                          raise ValueError('unexpected process')
+                      receipt.update(server_process=observed, runtime_identity_bound=expected is not None)
+                      for action in (signal.SIGTERM, signal.SIGKILL):
+                          try:
+                              signal.pidfd_send_signal(handle, action)
+                          except ProcessLookupError:
+                              pass
+                          if select.select([handle], [], [], 5)[0]:
+                              receipt.update(verified=True, reason='observed_server_cleanup')
+                              break
+                  finally:
+                      os.close(handle)
+          except (OSError, ValueError, KeyError, TypeError, IndexError):
+              pass
+          log = root / 'llama-server.log'
+          if log.is_file():
+              with log.open('rb') as stream:
+                  raw = stream.read(2 * 1024 * 1024)
+              (output / 'setup-and-server.log').write_bytes(raw)
+              receipt.update(server_log_retained_bytes=len(raw), server_log_original_bytes=log.stat().st_size)
+          (output / 'cleanup.json').write_text(json.dumps(receipt, sort_keys=True))
+          raise SystemExit(0 if receipt['verified'] else 1)
+          PY
+      - name: Evaluate retained outputs and preserve the full planned denominator
+        if: always()
+        env:
+          SETUP_OUTCOME: ${{ steps.local-llm.outcome }}
+        run: |
+          python -B scripts/conflict_coding_native.py report \
+            --output-directory "$EVIDENCE_DIR" --setup-outcome "$SETUP_OUTCOME"
+      - name: Retain original complete, partial and failed development evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conflict-coding-development-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE_DIR }}/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

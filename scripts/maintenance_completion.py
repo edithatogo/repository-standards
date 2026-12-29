@@ -3,6 +3,7 @@
 Read-only: propose one exact checkbox change, never close an issue or track.
 """
 import argparse
+from copy import deepcopy
 from dataclasses import dataclass
 import hashlib
 import json
@@ -241,6 +242,40 @@ def verify_source(get, ancestor, blob, revision, task, *, reviewed_blob=None, ta
     return {'merged_revision': merge, 'evidence_run_ids': runs}
 
 
+def receiving_history(get, ancestor, blob, revision, task, *, reviewed_blob=None):
+    """Verify original receiving separately from the unchanged current-source hold."""
+    result = {'status': 'held_provider_unavailable', 'current_acceptance_verified': False}
+    try:
+        path_pr = ROOT + '/pulls/' + str(task['pr'])
+        pr = deepcopy(get(path_pr))
+        merge = pr.get('merge_commit_sha')
+        require(sha(merge) and ancestor(merge, revision), 'unreceived_pr')
+        try:
+            source = verify_source(lambda path: pr if path == path_pr else get(path),
+                                   ancestor, blob, merge, task, reviewed_blob=reviewed_blob)
+        except Hold as error:
+            if str(error) == 'source_changed':
+                raise Hold('original_source_changed') from None
+            raise
+        sources = []
+        for path in task['paths']:
+            expected = (reviewed_blob or blob)(task['head'], path)
+            received, current_blob = blob(merge, path), blob(revision, path)
+            require(sha(expected) and expected == received, 'original_source_changed')
+            require(sha(current_blob), 'current_source_unavailable')
+            sources.append(dict(path=path, reviewed_blob=expected, received_blob=received,
+                                current_blob=current_blob, current_matches=current_blob == expected))
+        require(get(path_pr) == pr, 'candidate_changed')
+        require(any(not item['current_matches'] for item in sources), 'source_observation_changed')
+        result.update(status='verified_superseded_source', reviewed_revision=task['head'],
+                      observed_revision=revision, sources=sources, **source)
+    except Hold as error:
+        result['status'] = 'held_' + str(error)
+    except (ValueError, KeyError, TypeError, OSError, AttributeError, RecursionError):
+        pass
+    return result
+
+
 def criterion(get, ancestor, blob, revision, task, track, *, reviewed_blob=None):
     row = {'id': task['id'], 'issue': task['issue'], 'pr': task['pr']}
     try:
@@ -258,6 +293,9 @@ def criterion(get, ancestor, blob, revision, task, track, *, reviewed_blob=None)
                    **source, issue_change=issue_change, track_change=track_change)
     except Hold as error:
         row['outcome'] = 'held_' + str(error)
+        if str(error) == 'source_changed':
+            row['historical_receiving'] = receiving_history(
+                get, ancestor, blob, revision, task, reviewed_blob=reviewed_blob)
     except (ValueError, KeyError, TypeError, OSError, AttributeError, RecursionError):
         row['outcome'] = 'held_provider_unavailable'
     return row

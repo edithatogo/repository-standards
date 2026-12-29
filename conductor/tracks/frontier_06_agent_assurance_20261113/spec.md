@@ -21,3 +21,11 @@ semantic holds may request an agent. Infrastructure, resource, protected-path
 and verification refusals retain their own routes. A stable exact-input handoff
 does not admit a runtime or establish execution; qualified consumption, durable
 reservation and independent consumer verification remain required.
+
+Task admission requires actual native response receipts, exact runtime/weight
+identities, correctness, unrelated-change preservation, behavioral validity,
+appropriate abstention, repeatability and bounded resources/latency. The existing
+six-case development corpus supports iteration only; it cannot replace an
+independent holdout or operational admission. Preserve raw failure/abstention
+evidence and count startup smoke separately. Reuse `models_lang`, the existing
+local runtime and claim journal; no parallel registry or scheduler.

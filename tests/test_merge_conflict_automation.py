@@ -21,7 +21,7 @@ class AutomationTests(unittest.TestCase):
     def assert_observer_caller(self, workflow, *, central=False, revision='a' * 40,
                                workflow_names=('Quality', 'Pull request integration plan')):
         if central:
-            expected = render('3ddfb8371e3e6dfe02734a1394b43773142a3764', 'main',
+            expected = render('47d11100b2be3174c9f00d2031e532e3171eb304', 'main',
                               ['Policy gate', 'Pull request integration plan'],
                               owner_only_pr_target=True, complete_wakeups=True)
             self.assertEqual(workflow, yaml.load(expected, Loader=yaml.BaseLoader))

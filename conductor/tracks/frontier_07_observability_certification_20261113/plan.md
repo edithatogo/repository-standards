@@ -13,6 +13,13 @@ for MoSCoW requirements, workflow design, measured public scope and current stat
   do not prove live service.
 - [x] Extend declared owner PR and target-branch wakeups in #776 while preserving
   fixed trusted source, read-only permissions and scheduled catch-up.
+- [x] CF-F audit source candidate: distinguish immutable default/target caller
+  configuration from exact native run/attempt/job/step/reusable-source witnesses.
+  Census 108 public and 127 private repositories; retain private details outside
+  public artifacts. Caller presence does not establish event execution.
+- [x] Historical completion source candidate: independently verify original
+  receiving and report later proven source changes without clearing current
+  holds or updating checkboxes. Unknown current bytes remain unavailable.
 - [ ] Verify actual persisted scheduling and per-consumer/per-target event
   receiving. Keep private-scope, model, publication and frontier readiness open.
 

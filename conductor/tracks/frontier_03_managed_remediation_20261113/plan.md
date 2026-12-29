@@ -17,9 +17,13 @@ or a parallel implementation track.
   native proposal adapter implemented in #776; live execution remains separate.
 - [x] CF-F source: bounded durable FIFO preparation, schema-3 reader compatibility
   and declared owner/target wakeups implemented in #776; qualify actual service.
-- [ ] CF-D: implement authenticated operational coding admission and compose
-  claim-before-runtime execution with durable candidate retention; synthetic
-  model consistency and a non-null registry field cannot grant admission.
+- [x] CF-D/E source candidate: compose existing claim consumption before runtime,
+  retain reproducible candidate bundles and independently verify source/tree,
+  frozen behavior checks and freshness. Local retained bytes are not proof of
+  off-host durability. Receive and qualify the actual hosted path separately.
+- [ ] CF-D: qualify authenticated operational coding admission; synthetic model
+  consistency and a non-null registry field cannot grant admission. Preserve
+  separate fixture-development and live proposal authority.
 - [ ] CF-D/CF-E: qualify the composed conflict consumer, durable claim,
   repository verification and commissioned publication; retain the current
   transaction canary prerequisite until qualified directly or through a
