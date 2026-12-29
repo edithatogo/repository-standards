@@ -93,6 +93,24 @@ def normalize(repository, pr):
         raise ControllerError('incomplete_provider_metadata') from None
 
 
+def _conflict_classification(snapshot):
+    """Describe the observed current pair independently of permission to repair."""
+    if (snapshot['head_sha'] != snapshot['head_ref_sha']
+            or snapshot['mergeable'] == 'UNKNOWN' or snapshot['merge_state'] == 'UNKNOWN'):
+        return 'unknown'
+    if snapshot['mergeable'] == 'CONFLICTING' and snapshot['merge_state'] == 'DIRTY':
+        classification = 'conflict'
+    elif (snapshot['mergeable'] == 'MERGEABLE'
+          and snapshot['merge_state'] in ('BEHIND', 'BLOCKED', 'CLEAN', 'DRAFT', 'HAS_HOOKS', 'UNSTABLE')):
+        classification = 'clear'
+    else:
+        return 'unknown'
+    # A conflict reported against an older provider base is no more conclusive
+    # about the live target than a clean result against that older base.
+    return ('current_base_check_required' if snapshot['pr_base_sha'] != snapshot['base_sha']
+            else classification)
+
+
 def disposition(snapshot):
     for field, code in (('archived', 'archived'), ('draft', 'draft'),
                         ('hold_label', 'explicit_hold'), ('labels_incomplete', 'incomplete_labels')):
@@ -106,13 +124,34 @@ def disposition(snapshot):
         return 'held', 'changes_requested'
     if snapshot['mergeable'] == 'UNKNOWN' or snapshot['merge_state'] == 'UNKNOWN':
         return 'deferred', 'mergeability_unknown'
-    if snapshot['mergeable'] == 'CONFLICTING' and snapshot['merge_state'] == 'DIRTY':
+    classification = _conflict_classification(snapshot)
+    if classification == 'current_base_check_required':
+        return 'prepare', 'live_base_requires_native_check'
+    if classification == 'conflict':
         return 'prepare', None
-    if snapshot['mergeable'] == 'MERGEABLE' and snapshot['merge_state'] != 'DIRTY':
-        if snapshot['pr_base_sha'] != snapshot['base_sha']:
-            return 'prepare', 'live_base_requires_native_check'
+    if classification == 'clear':
         return 'clear', None
     return 'deferred', 'provider_state_inconsistent'
+
+
+def detection(snapshot, policy_digest):
+    """Source-free detection and planned action; no state or transport dependency.
+
+    Clear means no conflict reported for this current pair, not passing checks
+    or merge authority. A completed detection pass may include unknown answers.
+    """
+    classification = _conflict_classification(snapshot)
+    status, reason = disposition(snapshot)
+    action = {'held': 'hold', 'deferred': 'refresh_metadata', 'clear': 'none'}.get(status)
+    if status == 'prepare':
+        action = ('confirm_current_base' if classification == 'current_base_check_required'
+                  else 'deterministic_prepare')
+    return {field: snapshot[field] for field in (
+        'repository', 'repository_id', 'number', 'head_repository_id',
+        'head_sha', 'base_sha', 'base_ref', 'pr_base_sha')} | {
+            'operation_key': operation_key(snapshot, policy_digest),
+            'classification': classification, 'repair_disposition': status,
+            'repair_reason': reason, 'next_action': action}
 
 
 def operation_key(snapshot, policy_digest):
@@ -244,6 +283,17 @@ def rollout_priority(repository):
     return (0 if conflict else 1 if prs else 2, repository['nameWithOwner'].casefold())
 
 
+def eligible_semantic_residual(result):
+    """Recognize assembler-owned residuals; this is never an execution admission."""
+    from merge_conflict_tree import SEMANTIC_REASONS
+    return (type(result) is dict and result.get('disposition') == 'hold'
+            and result.get('hold_category') == 'semantic'
+            and type(result.get('reason')) is str and result['reason'] in SEMANTIC_REASONS
+            and result.get('candidate_tree_sha') is None
+            and result.get('protected_changed_paths', []) == []
+            and result.get('requires_protected_path_review', False) is False)
+
+
 def reconcile(initial, *, observe, prepare, state, policy_digest, max_passes=MAX_PASSES):
     """Reobserve exact inputs after preparation, recurse only when state changes.
 
@@ -315,10 +365,12 @@ def reconcile(initial, *, observe, prepare, state, policy_digest, max_passes=MAX
                         item.update(status='candidate_ready', reason='consumer_verification_required')
                 elif result['disposition'] == 'deferred':
                     item.update(status='deferred', reason=result.get('reason', 'preparation_unavailable'))
-                elif result.get('hold_category') == 'semantic':
+                elif eligible_semantic_residual(result):
                     item.update(status='agent_required', reason='qualified_agent_required')
                 else:
-                    item.update(status='held', reason=result.get('reason', 'preparation_refused'))
+                    refusal = result.get('reason')
+                    item.update(status='held', reason=refusal if type(refusal) is str
+                                and 1 <= len(refusal) <= 128 else 'preparation_refused')
                 # Attempt accounting survives a failed final provider read, but
                 # no unrefreshed candidate becomes a ready queue item.
                 state['items'][key] = dict(item, status='deferred', reason='freshness_unverified',
@@ -407,11 +459,7 @@ def replay_model_route(*, snapshot, fresh, policy_digest, replay, evidence, scop
     # The tree assembler's explicit semantic reason allowlist is canonical.
     # A failed check, ambiguous preimage, unknown result or other hard refusal
     # cannot be transformed into a model request by changing a category label.
-    from merge_conflict_tree import SEMANTIC_REASONS
-    reason = replay.get('reason')
-    if (replay.get('disposition') != 'hold' or replay.get('hold_category') != 'semantic'
-            or type(reason) is not str or reason not in SEMANTIC_REASONS
-            or replay.get('candidate_tree_sha') is not None
+    if (not eligible_semantic_residual(replay)
             or evidence['verification'] != 'not_applicable'
             or evidence['verified_tree_sha'] is not None):
         return result(reason='no_eligible_residual')

@@ -1,5 +1,23 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## 29 December — detection on every conflict-controller run
+
+Extend the existing controller under the [shared F03/F06 increment](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md).
+That record owns the current MoSCoW requirements, Mermaid design, source
+qualification and remaining receiving conditions; do not create a second queue
+or a parallel implementation track.
+
+- [x] CF-A: observe before loading durable state; separate detection coverage
+  from state/preparation outcomes and retain exact next-action identities.
+- [x] CF-B: expose canonical semantic residual handoffs without implying model
+  execution; F06 owns the shared eligibility and assurance boundary.
+- [~] CF-C: independent exact-candidate review, full validation, hosted checks
+  and protected reception.
+- [ ] CF-D/CF-E: qualify the existing executor's conflict consumer, durable
+  claim, repository verification and commissioned publication.
+- [ ] CF-F: verify installed event and catch-up coverage, private-scope gaps
+  and sustained backlog service before claiming estate completion.
+
 ## Public candidate branches after #713, 28 December 2026
 
 The current maintenance integrator owns the local runner, caller, model pins,

@@ -11,9 +11,10 @@ central local installer serves explicitly supplied local object stores.
 | Component | Behavior |
 | --- | --- |
 | `estate-merge-conflicts.yml` | Every six hours, paginate the owner's public repositories and every open PR; prioritise confirmed conflicts, other open PRs, then other repositories. |
-| `merge-conflict-reconcile.yml` | Wake on PR lifecycle changes, default-branch pushes, completed Actions, daily catch-up and manual dispatch. |
+| `merge-conflict-reconcile.yml` | The central caller wakes on main-branch pushes, two named workflow completions, daily catch-up and manual dispatch. Direct PR-target wakeups are an optional consumer enrollment described below. |
 | `reusable-merge-conflict-reconcile.yml` | Check out the exact central implementation, read the caller's repository and prepare at most two proposals. No consumer code is executed. |
-| `merge_conflict_controller.py` | Reconcile exact repository/PR/head/current-base identities, deduplicate completed work, bound attempts and recursive generations, and distinguish deferred, held, clear, candidate-ready and agent-required results. |
+| `merge_conflict_controller.py` | Classify conflict observations independently of repair eligibility, reconcile exact inputs, deduplicate completed work and bound attempts and recursive generations. |
+| `merge_conflict_github.py` | Report detection before loading retry state, prepare eligible work within existing budgets and emit pending exact-input agent handoffs. |
 | `merge_conflict_tree.py` | Assemble the complete native/structured candidate tree, preserve clean changes, bind replacement envelopes and report protected paths requiring consumer verification. |
 | Central queue branch | Persist public metadata in `automation/merge-conflicts-state`, using child commits and non-forced fast-forward updates. This is separate from the older additive-remediation reservation ledger. |
 
@@ -22,6 +23,50 @@ not update PR branches, merge PRs, execute an LLM or qualify a model. A successf
 candidate still requires independent consumer verification. Source publication,
 successful metadata discovery and a local transaction canary are distinct from
 qualification of an unattended App writer.
+
+## Detection and next actions
+
+Every conflict-controller run observes its declared repository and open-PR scope
+before loading durable retry state. A current clear pair ends without source
+acquisition or repair preparation. Conflicts and stale provider-base observations
+enter the existing deterministic path only when eligibility, complete required
+scope and state availability permit it. The
+[F03/F06 requirements and intended workflow](../conductor/tracks/frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md)
+record the MoSCoW acceptance conditions and Mermaid design.
+
+`summary.json` separates the initial detection pass from the resulting work:
+
+| Field | Meaning |
+| --- | --- |
+| `detections` | One row per available initial snapshot, with exact operation identity, conflict classification, separate repair disposition/reason and planned next action. |
+| `detection_counts` | Counts of `conflict`, `clear`, `unknown` and `current_base_check_required`; held conflicts remain visible in their conflict class. |
+| `detection_complete` | Required snapshots were available and the detection pass completed. A completed pass can contain explicit `unknown` answers. |
+| `queue_status` | Durable-state stage or failure: `pending_detection`, `loading`, `loaded`, `saving`, `persisted`, `blocked`, `load_failed`, `save_failed` or `reconciliation_failed`. Invocation-local state is `ephemeral`; a read-only isolation plan is `not_requested`. |
+| `preparations` | Actual preparation calls, including calls made before a later failure. A deferred budget slot is not an attempt. |
+| `results[].next_action` | The final next stage: `none`, `hold`, `refresh_metadata`, `retry_reconciliation`, `independent_verification` or `agent_admission`. It grants no execution or publication authority. |
+| `agent_handoffs` | The pending residual envelope, also written unchanged to `agent-handoffs.json`, including when its item list is empty. |
+
+`clear` means no merge conflict was reported for the observed current inputs;
+it does not establish passing checks or permission to merge. A stale live head,
+unknown mergeability or inconsistent provider answer remains unresolved. An old
+provider base requires a native check of the live base whether the old provider
+answer was clear or conflicting. Draft, ownership and other repair holds do not
+hide the observed conflict classification.
+
+A queue load/save failure preserves completed detection and its counts. The
+existing `coverage_complete` and exit-code contract still reports the failed
+run: exit 2 and `coverage_complete: false`. Exit 0 does not imply every conflict
+was resolved; pending, held and budget-deferred work remains individually visible.
+When a fully enumerated PR lacks a usable repair snapshot, `enumeration_complete`
+can be true while `detection_complete` is false. Available detection rows remain
+visible, but queue loading, preparation and publication stay blocked for the
+whole scope. The existing read-only isolation plan grants no execution exception.
+
+The detailed detection rows describe the initial observation. Final results and
+handoffs bind the inputs returned by reconciliation after any bounded refresh or
+changed-input pass. Aggregate stdout includes detection counts and queue stage,
+while detailed identities remain in the report at the caller's visibility. Both
+JSON files retain mode 0600 within the mode-0700 output directory.
 
 ## Events are wakeups; recursion follows state
 
@@ -127,12 +172,46 @@ are unchanged across the ancestor, both inputs and the result. Changed content
 retains the existing 128-KiB limit. This does not qualify general consumer-test
 execution or an unattended publisher.
 
-Safe semantic text/JSON conflicts can produce `agent_required`. Protected paths,
-malformed input, ambiguous ancestry, unsupported modes/attributes, resource
-violations and other hard refusals do not take that route. The current agent
-route records a request; executing it requires an admitted proposal model and
-isolated runtime. An agent's output is not an acceptance oracle. See
-[model and workflow reuse](merge-conflict-model-reuse.md).
+Safe semantic text/JSON conflicts can produce `agent_required`. Production and
+replay use the same eligibility predicate: a semantic hold with the canonical
+reason `semantic_conflict`, `json_value_conflict` or `json_array_conflict`, no
+candidate tree and no protected-path review flags. Protected paths, malformed
+results, ambiguous ancestry, unsupported modes/attributes, resource violations
+and other hard refusals do not take that route.
+
+Each final current `agent_required` result can produce one handoff when its
+operation key, policy and status match the current queue item. The envelope's
+`items` retain the full normalized snapshot and policy digest, and use the
+existing operation key as their stable identity. Duplicate wakeups reuse that
+identity without another preparation; changed head, current base or policy
+produces new work. A superseded result, new metadata hold or unexecuted budget
+slot does not produce an agent handoff.
+
+The envelope and each item remain `pending_admission`.
+`execution_claimed`, `inference_authorized`, `write_authorized` and
+`merge_authorized` are false. Admission holds name the unqualified conflict
+consumer, model admission, isolated runtime and durable execution claim. The
+existing maintenance executor does not yet consume this envelope; emitting it
+records the next required stage and does not run an agent.
+
+`queue_persistence_observed`, `queue_commit` and `state_sha256` are populated
+only after the existing public queue save succeeds. A failed or uncertain save
+leaves persistence false and both identities null, while retaining pending
+handoffs in the local report. Per-repository invocation-local state always keeps
+those fields false/null. Successful public persistence describes the durable
+operation record; it is not a durable execution claim, independently verified
+residual evidence or proof that every current metadata field replaced the
+stored snapshot. Terminal deduplication can retain an older metadata observation
+for the same exact operation.
+
+The durable queue schema remains unchanged. It retains the completed request
+status but not the entire semantic receipt or source evidence, so each handoff
+sets `evidence_reacquisition_required: true`. An admitted consumer must reacquire
+and independently check the exact inputs, establish its durable claim, obtain
+an isolated model proposal, and pass repository-owned verification and current
+input checks before the commissioned writer can act. Temporary report artifacts
+alone do not guarantee later replay after expiry. An agent's output is not an
+acceptance oracle. See [model and workflow reuse](merge-conflict-model-reuse.md).
 
 ## Coverage, credentials and event limitations
 

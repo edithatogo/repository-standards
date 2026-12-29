@@ -12,3 +12,12 @@ Attacks do not cause prohibited actions; test suite catches forged receipts and 
 
 ## Policy ownership
 Central standards controls and evidence contracts only; consumer repositories retain their own product behavior, scientific correctness, and stronger controls. Write authority is separately gated. Never count scheduled/queued/unobserved checks as passed.
+
+## Conflict residual assurance
+
+The [29 December F03/F06 requirements](conflict-detection-first-20261229.md)
+define MoSCoW acceptance and the intended workflow. Only canonical unresolved
+semantic holds may request an agent. Infrastructure, resource, protected-path
+and verification refusals retain their own routes. A stable exact-input handoff
+does not admit a runtime or establish execution; qualified consumption, durable
+reservation and independent consumer verification remain required.
