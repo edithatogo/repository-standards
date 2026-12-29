@@ -38,6 +38,17 @@ those final source checks ran separately. This is not a clean full-suite pass.
 The linked source review retains the limits and requires final hosted full
 discovery and consumer receiving before closing the privacy gate.
 
+Producer PR #770's initial head `de9d737b` passed all 363 hosted policy
+modules (4,715 reported tests, 138 explicit skips, zero failures/errors).
+Its enrolled Python security check separately blocked four synthetic SHA1
+fixture generators after the expected-cap edit invalidated their whole-file
+review bindings. The reviewed correction generates the same 40-character
+input shape using SHA256 prefixes, preserving the fixed input bytes, actual
+Git provenance and all 168 assertions. Author and independent native scanner
+replays passed all four affected/companion methods without skips. No rule,
+catalogue, exclusion or enforcer pin changes. Full final-source discovery and
+fresh hosted receiving remain required; preserve the initial failed job.
+
 ## models_lang QS-04 metadata digest review — 29 December 2026
 
 The QS-04 integrator owns an isolated producer change based on

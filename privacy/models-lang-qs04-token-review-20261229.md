@@ -119,3 +119,31 @@ source. A squash creates a different exact identity and requires separate
 adjudication after it exists. Neither this review nor a privacy pass supplies
 runtime fidelity or task qualification. The underlying native run remains
 five completed arms, one failed arm and 58 unattempted arms.
+
+## Receiving correction for synthetic scanner fixtures
+
+The initial [producer PR #770](https://github.com/edithatogo/repository-standards/pull/770)
+head `de9d737b681ee4f8610b84f4a6bb846feccbcd05` passed the hosted
+[policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52491035867/job/162388948706):
+4,715 reported tests, zero failures/errors and 138 explicit skips across all
+363 modules. Its separate
+[enrolled Python security job](https://github.com/edithatogo/repository-standards/actions/runs/52491035939/job/162388948542)
+failed. The actual completed scan found four previously reviewed calls whose
+whole-file review bindings became inactive when the independent expected-cap
+constant changed in `tests/test_secrets_scan.py`.
+
+The four calls generate invented 40-character hexadecimal fixture values;
+none validates SHA1 output or represents an actual Git object. The bounded
+repair uses `hashlib.sha256(...).hexdigest()[:40]` for those four generators.
+Fixed input bytes, actual Git commit provenance, all 168 existing assertion
+calls and the separate 64-character fixture remain unchanged. No scanner rule,
+review catalogue, exclusion, enforcement setting or enforcer pin changes.
+
+Author and independent Gitleaks 8.30.1 replays passed all four affected and
+companion tests, with zero skips, in 16.161 and 14.558 seconds respectively.
+They retain the three original provenance findings, both input lengths,
+four/eight research-history occurrences and the additional blocking finding.
+The reviewed test file is 56,398 bytes, SHA-256
+`c7891e2626fe806ef4d36d6516832ae0c7b0b4596b8b8bc4da4f5ea0f95c977e`.
+Complete local discovery is rerun on this final source. Fresh hosted checks
+must cover the repaired file blob; the original failed job remains recorded.
