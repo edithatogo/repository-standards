@@ -119,3 +119,99 @@ The original native run remains a failed load-only condition with confirmed
 cleanup, an observed standard-target health response, no attempted draft loads
 and zero inference attempts. Resolving these privacy false positives supplies
 no runtime, decoder-fidelity, task-quality or personal-device qualification.
+
+## Receiving and historical-fixture follow-up
+
+[Producer PR #762](https://github.com/edithatogo/repository-standards/pull/762)
+received at `b25997a3d728f0c239ca9394573cd34502fc7046`, with tree
+`3fc18dc39c4553e950fb51220ba0b14ec8a33892`. The required policy gate and
+Actions/Python CodeQL checks passed. The separate
+[Digital Equity historical canary](https://github.com/edithatogo/repository-standards/actions/runs/52469881965/job/162318703150)
+failed before its historical native scan: its test fixture substituted the first
+311 historical finding reviews but retained the current merge-copy registry.
+The three newly received copy records reference origins outside that historical
+prefix, so the unchanged production loader correctly raised
+`invalid_reviewed_merge_copies`.
+
+The bounded follow-up changes only that historical test fixture and this note.
+The fixture now pairs its historical finding list with the complete existing
+copy records whose original identities occur in that list. Both temporary
+registries still pass through the real production loaders. A new regression
+requires the inconsistent combination to keep failing and the paired fixture
+to load exactly its applicable copies. Existing native source, count, mismatch
+and staged-scope assertions are preserved. Production scanners, registries,
+limits and rules are unchanged by this fixture repair.
+
+The original complete local producer run recorded 4,621 tests in 377.084
+seconds, with 97 skips, two failures and one error. All three nonpassing cases
+were `test_offline_dlp_socket_contract.py` attempts to create AF_UNIX sockets,
+which this executor rejects with `PermissionError` / `EPERM`. That capability
+limit and the original test results remain recorded; neither the implementation
+nor those tests are changed. `DIGITAL_EQUITY_HISTORY_ROOT` was absent locally,
+so that optional historical native canary was skipped there. Its hosted failure
+is separate evidence and must be checked again on the repaired source.
+
+Focused follow-up verification on CPython 3.15.1 and verified Gitleaks 8.30.1
+ran 61 tests in 31.059 seconds: 57 passed, four explicitly skipped, and none
+failed or errored. This includes the existing secret-scanner suite, all seven
+models_lang source/native checks and the historical registry tests, including
+the new inconsistent-pair rejection control. The four skipped cases are the
+unchanged optional Digital Equity native-history checks whose source checkout
+is absent. This local result does not claim their hosted canary has passed.
+
+The fixture repair is prepared for the same central follow-up that will receive
+the actual consumer squash identities. It does not add those unknown future
+identities in advance or replace the consumer's explicit pin and fresh hosted
+receiving requirements. The earlier failed hosted job remains part of the
+record.
+
+## Actual consumer squash and exact-identity follow-up
+
+The consumer [PR #72](https://github.com/edithatogo/models_lang/pull/72) received
+at `c58832d5e77fe39bb196272fde285c0f97eb4e6f`, with tree
+`79b3be1b85afbff834cd63c95898a86f5a06e85f` and the single parent
+`5283a57a15b4ccd49cf71257a57f9d15f67b8011`. All seven applicable PR checks
+passed with the privacy action pinned to producer
+`b25997a3d728f0c239ca9394573cd34502fc7046`; the native job was skipped. This
+receiving result records no additional native model execution.
+
+The receiving squash preserves all three source blobs, complete-file hashes,
+metadata manifests and matched-value digests recorded above. It introduces
+three new exact commit identities. The original reviews and the existing
+whole-file copy mechanism for genuine two-parent merges do not admit these
+single-parent identities. An exact-source Gitleaks replay therefore reported
+three detected, zero reviewed and three blocking findings before the follow-up
+reviews. The actual [receiving privacy job](https://github.com/edithatogo/models_lang/actions/runs/52471214147/job/162323076143)
+also failed on the received source; all five other applicable push checks
+passed and the native job was skipped. Both this failure and the original
+privacy job `162310741236` remain part of the evidence.
+
+The combined producer follow-up appends exactly three reviews for commit
+`c58832d5e77fe39bb196272fde285c0f97eb4e6f` and the same three paths, rule,
+line and matched-value digests. The registry now contains 426 records and
+292,118 UTF-8 bytes. Its unchanged 288 KiB limit is 294,912 bytes, leaving
+2,794 bytes. The first 423 records are preserved in order; their canonical
+JSON SHA-256 is
+`2582da5f18956e964277b3600ebbbf5652f692e47b1c0249c4a97ecff0f4d97b`
+using the same UTF-8, non-ASCII-escaped, sorted-key, compact serialization as
+the earlier prefix proof. The existing merge-copy registry remains unchanged
+at five records and 5,757 bytes. No copy record or detector exception is added
+for the squash.
+
+The focused source/native suite now has nine tests, including the actual
+squash identities and preservation of the earlier 423-record prefix. The
+author run passed all nine in 5.578 seconds, and the independent review run
+passed all nine in 5.336 seconds. Independent review also accepted the exact
+three-record append and the historical-fixture repair described above. The
+complete local producer suite is running; no complete-suite result is claimed
+by this entry. The earlier AF_UNIX capability failures and optional historical
+source skips remain recorded without changing their tests or production
+behavior.
+
+This follow-up combines the actual squash reviews with the bounded historical
+fixture repair. It still requires normal producer receiving, an immutable
+consumer action-pin update to that received producer, and a fresh hosted scan
+covering the actual consumer squash. The repaired historical canary also
+requires its own hosted result. Scanner logic, rules, limits, repository
+settings and original receipt bytes remain unchanged. Privacy review does not
+establish model load, inference, fidelity or task qualification.
