@@ -59,3 +59,9 @@ API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerge
   archive/metadata identity parity; retain the earlier offline contract gate.
 - [ ] Qualify other build profiles, signing and the legacy SLSA migration
   before changing existing consumer pins. No release authority is inferred.
+
+## Native archive metadata intake (issue #761)
+
+- [x] Prepare [held intake schema and assessor](native-archive-intake-20261229.md); eight isolated fixtures passed. Preserve existing F05 and SEC-21 contracts.
+- [ ] Full policy checks, independent review and receiving of this increment.
+- [ ] Separately establish native F05 artifact profile, verified inventory and provenance; no native-release authority is granted by metadata intake.

@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Held native archive intake metadata v1",
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "const": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "triple": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+(?:-[a-z0-9_]+){2,5}$",
+      "maxLength": 100
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "source",
+    "run",
+    "required_targets",
+    "targets",
+    "disposition",
+    "publish_authorized",
+    "write_authorized",
+    "hosted_attestation_verified"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "profile": {
+      "const": "native_archive_intake_candidate"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit",
+        "tag"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+          "maxLength": 200
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "not": {
+            "const": "0000000000000000000000000000000000000000"
+          }
+        },
+        "tag": {
+          "type": "string",
+          "pattern": "^v[0-9][A-Za-z0-9._+-]{0,63}$"
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "attempt"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "required_targets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/triple"
+      }
+    },
+    "targets": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target",
+          "artifact_id",
+          "transport_sha256",
+          "archive_sha256",
+          "archive_size_bytes",
+          "member_sha256",
+          "inventory_sha256",
+          "target_contract_sha256"
+        ],
+        "properties": {
+          "target": {
+            "$ref": "#/$defs/triple"
+          },
+          "artifact_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "transport_sha256": {
+            "$ref": "#/$defs/digest"
+          },
+          "archive_sha256": {
+            "$ref": "#/$defs/digest"
+          },
+          "archive_size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "member_sha256": {
+            "$ref": "#/$defs/digest"
+          },
+          "inventory_sha256": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_contract_sha256": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "disposition": {
+      "const": "held"
+    },
+    "publish_authorized": {
+      "const": false
+    },
+    "write_authorized": {
+      "const": false
+    },
+    "hosted_attestation_verified": {
+      "const": false
+    }
+  }
+}
