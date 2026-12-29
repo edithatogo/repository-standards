@@ -9,10 +9,12 @@ saved-response reranking and twice-daily cadence increment was received through
 `4a53491afab50b1664d81b63141ae9478b2e5a10`. Native issue-contract integration and
 reranker asset preparation were received through
 [PR #736](https://github.com/edithatogo/repository-standards/pull/736) at
-`3f7abd1236011d8e7ee66c5be79cb77c525055f9`. The current consumer increment
-accepts the received producer's explicit Liquid score profile and immutable
-0.2.0 package pin. Native model qualification and routine service admission
-remain open.
+`3f7abd1236011d8e7ee66c5be79cb77c525055f9`. Liquid's bounded functional run and
+the exact native 0.2.0 consumer replay are recorded in received
+[PR #746](https://github.com/edithatogo/repository-standards/pull/746).
+The current SM03/SM08 increment adds the existing Qwen candidate's
+[authored CPU scorer canary](../../../docs/qwen-reranker-cpu-canary.md).
+Task-quality qualification and routine service admission remain open.
 
 ## Decision and scope
 
@@ -173,6 +175,12 @@ credentials, model admission or automatic issue mutation is implied.
   Add the decision-followed-by-reranker comparison above. The candidate's
   `triage-rerank prepare/evaluate` commands consume saved synthetic results;
   they do not establish actual model execution or real-issue acceptance.
+  The separate Qwen CPU condition collects three native candidate scores on
+  an explicitly authored decision fixture, with full runtime/resource receipts.
+  It preserves the existing preparation manifest and Liquid condition. Its
+  receiving PR retains exact source evidence and any subsequent actual execution
+  receipt; independently labelled quality and the separate ten-request D03
+  collection remain open.
 - [ ] SM04 — Qualify documentation reconciliation first as the low-risk
   coding-agent service. Cover CLI defaults, interface/schema descriptions,
   installation, README/onboarding, examples, architecture, changelog and

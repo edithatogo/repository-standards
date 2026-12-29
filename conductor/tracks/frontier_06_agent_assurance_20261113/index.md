@@ -4,6 +4,7 @@ Status: **Containment, shared reasoning boundaries and bounded runtime qualifica
 
 - [Native targets, research replay and remaining boundary qualification (15 December)](reasoning-qualification-20261215.md)
 - [Requested decision model trial candidates (16 December)](decision-candidates-20261216.md)
+- [Qwen reranker authored CPU functional canary (29 December)](../../../docs/qwen-reranker-cpu-canary.md) — shared F03/F06 SM03/SM08 work; exact native scores and resource receipts, with independent task-quality admission remaining separate.
 - [Source-aware evidence and explainable reasoning received (15 December)](reasoning-capabilities-20261215.md)
 - [Six scoped consumers received; bounded provenance rejection (14 December)](neurosymbolic-standardisation-20261214.md)
 - [Specification](spec.md)
