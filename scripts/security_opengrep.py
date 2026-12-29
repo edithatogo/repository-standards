@@ -18,15 +18,18 @@ import re
 import selectors
 import signal
 import subprocess
-import sys
 import tempfile
 import time
 
 
 ROOT = Path(__file__).resolve().parents[1]
-# The direct CLI also works with -I, without importing consumer-owned modules.
-sys.path.insert(0, str(ROOT / "scripts"))
-import security_opengrep_review as review
+# Load the producer's helper by path, including for the isolated direct CLI.
+_REVIEW_SPEC = importlib.util.spec_from_file_location(
+    "security_opengrep_review", ROOT / "scripts/security_opengrep_review.py")
+if _REVIEW_SPEC is None or _REVIEW_SPEC.loader is None:
+    raise RuntimeError("offline_opengrep_incomplete")
+review = importlib.util.module_from_spec(_REVIEW_SPEC)
+_REVIEW_SPEC.loader.exec_module(review)
 
 _SPEC = importlib.util.spec_from_file_location(
     "security_qodana", ROOT / "opengrep/scan_qodana.py")

@@ -118,6 +118,15 @@ review, applicable hosted checks and protected receiving remain required for
 this candidate. Preserve local environment failures and capability skips; no
 test or required check may be weakened to accept it.
 
+The first committed candidate's full local target executed 4,443 tests in
+242.036 seconds: 4,315 passed, 125 capability skips, two failures and one error.
+All three unsuccessful cases are the unchanged AF_UNIX socket contract tests,
+which encounter executor `EPERM` before bind. The first hosted Python quality
+job separately found E402 in the helper import. The correction loads the helper
+through the same explicit producer-file specification mechanism as the Qodana
+adapter. It adds no lint exception. Final-source qualification and hosted
+receiving must cover that correction; earlier successful checks remain historical.
+
 SEC-11 still requires native reference/candidate qualification, the legacy
 coverage decision, independently admitted exact finding dispositions and
 receiving-consumer evidence before replacement or frozen-profile promotion.
