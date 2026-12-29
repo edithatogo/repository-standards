@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "kind": "phase1-admission-native-qualification",
+  "producer_commit": "c3797e58a4b87d1d2976a421a02cdffefca2ef0e",
+  "producer_tree": "11b9ddf6487c80f4d092d70e845ad5efcaeab243",
+  "network_boundary": {
+    "all_cli_cases_invoked_under": "unshare --user --map-root-user --net",
+    "initial_segment_interface_snapshot": "not retained before private verifier cleanup error",
+    "completion_segment_interfaces": [
+      "lo"
+    ],
+    "completion_segment_ipv4_routes": 0
+  },
+  "verification": {
+    "normalized_repeat_equal": true,
+    "strict_report_and_sarif_validation": true,
+    "all_native_findings_retained": true,
+    "sarif_suppressions": false,
+    "initial_verifier_error": "nonexistent private verification helper; corrected",
+    "second_verifier_error": "cleanup of staged newly added private fixture; corrected",
+    "completion_verifier_error": "sysfs interface listing unavailable; used procfs namespace observation",
+    "completed_cases_revalidated_from_saved_outputs": 6,
+    "missing_engine_case_executed_on_resume": true,
+    "private_control_worktree_restored": true
+  },
+  "raw_native_reports_retained": false,
+  "cases": [
+    {
+      "case": "root",
+      "gate_exit_code": 0,
+      "source": {
+        "commit": "c3797e58a4b87d1d2976a421a02cdffefca2ef0e",
+        "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+        "inventory_sha256": "37905c013d2ac4163aa76b1e7eb675bb9396796e2e16537b13ccf03fb0410e17"
+      },
+      "coverage": {
+        "scanned": 668,
+        "selected": 668,
+        "skipped": 0
+      },
+      "tool": {
+        "name": "opengrep",
+        "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      },
+      "native_findings": 150,
+      "reviewed_count": 97,
+      "unresolved_in_scope": 0,
+      "info_count": 53,
+      "admission": {
+        "catalogue_sha256": "122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f",
+        "inactive_count": 0,
+        "kind": "producer_catalogue"
+      },
+      "metrics": {
+        "elapsed_seconds": 20.957,
+        "peak_child_rss_kib": 287428,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "reports_sha256": "a11c9619a3314b6bbdda1d8dccbe063a39010d6dab8af2327d157d219de0d26d",
+      "sarif_sha256": "5085842623ececc22ec63a48e7ebe4e8ecc12d1c5ad85ab3d3fe81875a72010f"
+    },
+    {
+      "case": "root-repeat",
+      "gate_exit_code": 0,
+      "source": {
+        "commit": "c3797e58a4b87d1d2976a421a02cdffefca2ef0e",
+        "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+        "inventory_sha256": "37905c013d2ac4163aa76b1e7eb675bb9396796e2e16537b13ccf03fb0410e17"
+      },
+      "coverage": {
+        "scanned": 668,
+        "selected": 668,
+        "skipped": 0
+      },
+      "tool": {
+        "name": "opengrep",
+        "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      },
+      "native_findings": 150,
+      "reviewed_count": 97,
+      "unresolved_in_scope": 0,
+      "info_count": 53,
+      "admission": {
+        "catalogue_sha256": "122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f",
+        "inactive_count": 0,
+        "kind": "producer_catalogue"
+      },
+      "metrics": {
+        "elapsed_seconds": 21.419,
+        "peak_child_rss_kib": 278904,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "reports_sha256": "a11c9619a3314b6bbdda1d8dccbe063a39010d6dab8af2327d157d219de0d26d",
+      "sarif_sha256": "5085842623ececc22ec63a48e7ebe4e8ecc12d1c5ad85ab3d3fe81875a72010f"
+    },
+    {
+      "case": "consumer",
+      "gate_exit_code": 0,
+      "source": {
+        "commit": "99483b2f0b115efd4159716118772520dcda62c5",
+        "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+        "inventory_sha256": "3ccb8dde12ed3d375fc784fe6b1d49509af0e4d4b33db5a0f12449e24e72f9b5"
+      },
+      "coverage": {
+        "scanned": 1,
+        "selected": 1,
+        "skipped": 0
+      },
+      "tool": {
+        "name": "opengrep",
+        "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      },
+      "native_findings": 1,
+      "reviewed_count": 1,
+      "unresolved_in_scope": 0,
+      "info_count": 0,
+      "admission": {
+        "catalogue_sha256": "122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f",
+        "inactive_count": 0,
+        "kind": "producer_catalogue"
+      },
+      "metrics": {
+        "elapsed_seconds": 7.51,
+        "peak_child_rss_kib": 272368,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "reports_sha256": "b89e2411b6d6cb4a588144fffb91fd716359d4eb35ed3f89cbf49980ca8e3925",
+      "sarif_sha256": "c57c6cfe9c809e564d8dae5bad1ef9b08ddb9a3ea9d2bf663df6b613d1ab6860"
+    },
+    {
+      "case": "changed-source",
+      "gate_exit_code": 1,
+      "source": {
+        "commit": "99483b2f0b115efd4159716118772520dcda62c5",
+        "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+        "inventory_sha256": "1b4dc9fa91b660a6c2a976b2cf92433f0f59d930b6f40ce671ea057d9cffccc2"
+      },
+      "coverage": {
+        "scanned": 1,
+        "selected": 1,
+        "skipped": 0
+      },
+      "tool": {
+        "name": "opengrep",
+        "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      },
+      "native_findings": 1,
+      "reviewed_count": 0,
+      "unresolved_in_scope": 1,
+      "info_count": 0,
+      "admission": {
+        "catalogue_sha256": "122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f",
+        "inactive_count": 1,
+        "kind": "producer_catalogue"
+      },
+      "metrics": {
+        "elapsed_seconds": 7.76,
+        "peak_child_rss_kib": 272504,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "reports_sha256": "a105feece7ee9c281f58086f561ec9e6fc0e305269bfea60b7cd9f86e668f4fc",
+      "sarif_sha256": "94a61127cccb21ba5b78ec88f570193b28e0cab23f88eb28b13d8cc861c6982d"
+    },
+    {
+      "case": "changed-prerequisite",
+      "gate_exit_code": 1,
+      "source": {
+        "commit": "99483b2f0b115efd4159716118772520dcda62c5",
+        "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+        "inventory_sha256": "3ccb8dde12ed3d375fc784fe6b1d49509af0e4d4b33db5a0f12449e24e72f9b5"
+      },
+      "coverage": {
+        "scanned": 1,
+        "selected": 1,
+        "skipped": 0
+      },
+      "tool": {
+        "name": "opengrep",
+        "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      },
+      "native_findings": 1,
+      "reviewed_count": 0,
+      "unresolved_in_scope": 1,
+      "info_count": 0,
+      "admission": {
+        "catalogue_sha256": "122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f",
+        "inactive_count": 1,
+        "kind": "producer_catalogue"
+      },
+      "metrics": {
+        "elapsed_seconds": 6.516,
+        "peak_child_rss_kib": 272352,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "reports_sha256": "012a8cfbd436816cd49952d666f4e62b7c7fce00e80e410c05760ccd7e63e8d8",
+      "sarif_sha256": "0974b76ad9ef74461163a120e1c2d566ad50889e871aff67872ec21b3cb5a7dd"
+    },
+    {
+      "case": "new-observation",
+      "gate_exit_code": 1,
+      "source": {
+        "commit": "99483b2f0b115efd4159716118772520dcda62c5",
+        "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+        "inventory_sha256": "8131e7c7858ecc571333d42b7d12df0ea573ee17d17e43fd4240fa26d00b90ad"
+      },
+      "coverage": {
+        "scanned": 2,
+        "selected": 2,
+        "skipped": 0
+      },
+      "tool": {
+        "name": "opengrep",
+        "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      },
+      "native_findings": 2,
+      "reviewed_count": 0,
+      "unresolved_in_scope": 2,
+      "info_count": 0,
+      "admission": {
+        "catalogue_sha256": "122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f",
+        "inactive_count": 1,
+        "kind": "producer_catalogue"
+      },
+      "metrics": {
+        "elapsed_seconds": 6.404,
+        "peak_child_rss_kib": 272496,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "reports_sha256": "a3d1d306569d52f536fa15eec7ab5e874cff6ccbbf8e86bba7a8b6b775773999",
+      "sarif_sha256": "dc1c96bbf347bf03db94922e7851165445c8ac0c97318343749df519eda1398e"
+    },
+    {
+      "case": "missing-engine",
+      "gate_exit_code": 2,
+      "invocation": {
+        "status": "error",
+        "exit_code": 2,
+        "error_code": "execution_failed"
+      },
+      "coverage": {
+        "scanned": 0,
+        "selected": 1,
+        "skipped": 1
+      },
+      "reviewed_count": 0,
+      "admission": {
+        "catalogue_sha256": "122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f",
+        "inactive_count": 1,
+        "kind": "producer_catalogue"
+      },
+      "metrics": {
+        "elapsed_seconds": 0.01,
+        "peak_child_rss_kib": 22296,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "reports_sha256": "8a988bef16914e70d56b7eb3f077318fcb0a0ae6f0c52b8d4d5cd809855e5c37",
+      "sarif_sha256": "24cfc2b838c64203b64faa4875ddfe9d892c3bbad97350cfff7fd1720312d38c"
+    }
+  ],
+  "producer_received": false,
+  "consumer_enrolled": false
+}

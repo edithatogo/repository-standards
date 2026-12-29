@@ -80,17 +80,108 @@ producer pin. Common report version one and default advisory behavior stay
 compatible; the opt-in report contract must preserve every observed occurrence,
 state admitted counts separately and derive its gate without SARIF suppression.
 
+## Independently reviewed candidate
+
+[PR #745](https://github.com/edithatogo/repository-standards/pull/745#top)
+records the implementation and finding reviews. Its initial public source
+`bb38149eb8b4cb025937f24f7f5247832253821a` has exactly the tree of local reviewed
+commit `d1f65e19dd8796f5d26dc5319144780017842d39`. The final native observation on
+that source covered all 668 Python files, 9,253,318 bytes and all 68 rules in
+14.561 seconds with network access denied. It retained 150 observations:
+97 WARNING/ERROR and 53 INFO, with zero analysis errors or skipped files.
+Compared with the received source, three missing-timeout findings and the
+fixed log-name finding disappeared through source corrections.
+
+Three independent read-only agents supplied finding-specific reviews and
+implementation review. Five changed-source native identities were reviewed
+again after the narrow source corrections; old declarations were not reused
+for them. The unchanged Git-blob identity occurrence in the changed Gitleaks
+download-helper file also received an explicit independent read-back against
+its new whole-file bytes; its source-specific rationale remains applicable.
+The producer catalogue contains all 97 remaining root WARNING/ERROR
+observations and the one `.github` pilot observation. Root decisions use exact
+finding-file and individual prerequisite bytes; none requires a whole-source
+caller census. The consumer's one-file Python census is explicit. The public
+source paths and non-secret source-policy hashes were classified for these
+two public repositories; private source and raw reports are not included.
+
+The catalogue is 100,787 bytes, SHA-256
+`122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f`.
+Its actual PR reference records review provenance and does not authenticate an
+approval. Receiving the producer and adopting its immutable pin remain required.
+Narrow urllib scheme decisions retain separate redirect/host/resource limits.
+The pilot helper's missing-analysis/pagination completeness limitations remain
+outside these decisions; that helper is not approved as an admission gate.
+
+Independent implementation review found and corrected strict aggregate-count
+typing, final deadline enforcement, physical inventory-directory validation,
+repeated inventory cost, and canonical target coverage including empty scope.
+The 57 focused optimized-Python tests pass, as do 81 related acquisition/probe
+tests with inert substitutes. The latter initially exposed an added test's
+missing mock import; the corrected run passed and the failed log is retained.
+Exact Ruff 0.14.10 passes all changed Python files. Current-source preflight
+passes all eight isolated modules, 17 pin checks, 13 workflow checks and four
+Conductor checks; the view audit reports zero drift and malformed metadata.
+
+Full discovery on local `d1f65e1` ran 4,481 tests in 246.559 seconds: 4,353
+passed, 125 skipped, two failures and one error. The same three
+`test_offline_dlp_socket_contract` cases fail because this environment cannot
+create the required Unix socket. The tests and their failed outcome remain
+unchanged. Hosted policy and image qualification must be inspected separately;
+this local run is not a passing full gate.
+
+## Native admission qualification
+
+The [count-only native receipt](phase1-admission-native-qualification-20261229.json)
+binds local candidate `c3797e58a4b87d1d2976a421a02cdffefca2ef0e`, its complete
+source tree, the producer configuration and the independently reviewed catalogue.
+All seven actual CLI evaluations ran under `unshare --user --map-root-user --net`.
+The completion namespace exposed only loopback and no IPv4 route. No raw native
+finding, snippet, credential or review reason is included in this receipt.
+
+| Case | Native findings | Admitted occurrences | Unresolved WARNING/ERROR | Gate |
+| --- | ---: | ---: | ---: | ---: |
+| Root, all 668 Python files | 150 | 97 | 0 | 0 |
+| Identical root repeat | 150 | 97 | 0 | 0 |
+| Pilot, its one Python file | 1 | 1 | 0 | 0 |
+| Inert comment changes finding-file bytes | 1 | 0 | 1 | 1 |
+| Inert comment changes prerequisite bytes | 1 | 0 | 1 | 1 |
+| New inert static observation and changed census | 2 | 0 | 2 | 1 |
+| Engine missing | No completed analysis | 0 | Not evaluable | 2 |
+
+Root normalized JSON and SARIF are byte-identical across repeats. Every report
+passes strict reconstruction, every SARIF document equals the canonical
+projection, and no result is suppressed. The missing-engine report records
+incomplete coverage and leaves every admission inactive. The fixture functions
+were not executed, and the private control worktree is restored.
+
+Root evaluation took 20.957 and 21.419 seconds; the pilot took 7.510 seconds.
+Observed peak child RSS was 287,428 KiB or less, measured as the maximum single
+child rather than total job memory. These are local observations, not hosted
+runner benchmarks or installation/disk measurements.
+
+Private qualification-driver errors are preserved separately: an obsolete
+verification helper name, cleanup of a staged new control file, and an
+unavailable sysfs interface listing. The completed scanner cases were checked
+against saved reports, metrics and observed exit results; the missing-engine
+case completed on resume and procfs supplied the namespace observation.
+None of these verifier corrections changed the product or converted a failed
+scan into a pass. Default behavior remains covered by the focused contract
+tests and the existing advisory hosted job.
+
 ## Acceptance still required
 
-- Implement and independently review the narrow admission and report path.
-- Admit actual finding-specific decisions against final source and prerequisite
-  bytes; the prior 101 WARNING/ERROR classifications are not yet admissions.
-- Qualify complete, network-denied native execution, unchanged/default behavior,
-  new or mismatched findings, input failure, privacy and resource limits.
+- Receive the independently reviewed admission and reporting implementation,
+  with actual finding-specific decisions bound to final source and prerequisite
+  bytes; the earlier 101-entry classification remains historical.
+- Receive the network-denied native qualification, including exact-repeat,
+  new or mismatched findings, input failure, privacy and resource observations.
 - Pass the complete policy target and hosted required checks; receive the
   producer without protection changes.
 - Qualify and receive explicit root and downstream pilot enrollment against the
   immutable producer, preserving all existing consumer gates and ownership.
 
-SEC-11 remains open. No finding disposition, profile promotion, consumer
-activation, estate rollout or later-phase completion is claimed by this plan.
+SEC-11 remains open. The finding-specific candidate reviews and local admission
+qualification are complete; they do not yet establish received operational
+admissions, profile promotion, consumer activation, estate rollout or later-phase
+completion.

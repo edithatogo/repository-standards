@@ -165,3 +165,17 @@ incompatibilities and continues adoption one repository at a time.
 
 - [rcagent#200](https://github.com/edithatogo/rcagent/pull/200) is now `merged` (`f9fd8e997d75fe2731326bee214fae402144de67`, `2026-11-30T14:21:40Z`).
 - Open gates preserved: parser/target coverage qualification, historical registry parity and retained finding disposition, other consumer rollouts, required-check enforcement after observed consumer acceptance, `implementation_complete: false`, and `estate_rollout_verified: false`.
+
+## 29 December 2026 — enrolled finding policy candidate
+
+[PR #745](https://github.com/edithatogo/repository-standards/pull/745#top) adds
+an explicit producer-owned admission contract for the qualified 68-rule MIT
+Python supplement. The [SEC-11 continuation](../security_stack_alignment_20261228/phase1-admitted-python-20261229.md)
+records individual review of the 97 remaining root WARNING/ERROR observations
+and the actual `.github` pilot observation, narrow source corrections,
+unchanged INFO visibility, retained local socket failures and receiving status.
+The [operator contract](../../../docs/opengrep-admitted-policy.md) separates
+whole-source review evidence, current-source applicability and immutable
+producer authority. Default callers remain advisory and legacy registry
+coverage/replacement remains a separate decision. No estate-wide enforcement
+or release is claimed by this candidate.

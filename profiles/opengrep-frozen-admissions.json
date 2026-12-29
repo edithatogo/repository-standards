@@ -12,5 +12,1302 @@
     },
     "producer_config_sha256": "6e3b8baee5759ff8645a4d0649383473a7c7a8b16e46a40aad1b9ed14a9bb542"
   },
-  "consumers": []
+  "consumers": [
+    {
+      "repository": "edithatogo/repository-standards",
+      "repository_id": 1318044577,
+      "source_path": ".",
+      "review_source": {
+        "commit": "bb38149eb8b4cb025937f24f7f5247832253821a",
+        "inventory_sha256": "37905c013d2ac4163aa76b1e7eb675bb9396796e2e16537b13ccf03fb0410e17",
+        "native_findings": 150,
+        "in_scope_findings": 97,
+        "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+      },
+      "findings": [
+        {
+          "path": "examples/workbench-public/editions/pilots/verify.py",
+          "finding_sha256": "39127b60047fcf33605273804b6758fa3692eefa8e06ea5b0e1b650fa5bc3abb",
+          "rule_id": "python_xml_rule-element",
+          "severity": "WARNING",
+          "source_sha256": "409a98e419be7a3ac11b0d4893363c9c2e3ad6f62d0b2c6a79efc9d5b69862f3",
+          "prerequisites": [
+            {
+              "path": "examples/workbench-public/editions/pilots/SHA256SUMS",
+              "sha256": "894ec84abe3324f801a278e861fee48f769963b125242ae3ec031c5232ce6a0f"
+            },
+            {
+              "path": "examples/workbench-public/editions/pilots/diagrams/pipeline.bpmn",
+              "sha256": "2dae505ea030efb5ce8e6db28e49268128664d3a3a2b40fef497e0b7f171ab72"
+            },
+            {
+              "path": "examples/workbench-public/editions/pilots/evidence.json",
+              "sha256": "ba3a220a69fced58180432aaa2b6f3e997f942ddb3dbe2bd758f70274fe2c304"
+            },
+            {
+              "path": "examples/workbench-public/editions/pilots/pilot.py",
+              "sha256": "ca3b781cd27a7b7b3d3e425c9a785b6a24bda622c3eb566006da41bb84e4707e"
+            },
+            {
+              "path": "examples/workbench-public/editions/pilots/review.py",
+              "sha256": "d5451f1b3e34a397223a03afc1fc178512be82a6ffef2f70142d269f154c1a52"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "This occurrence parses only the fixed pilots example artifact diagrams/pipeline.bpmn under the example root defined by pilot.py. I inspected that exact tracked BPMN as text: it is a small descriptive diagram with no DOCTYPE or ENTITY declaration. Its SHA-256 agrees with both the exact SHA256SUMS member and evidence.json diagram reference; evidence.json is itself covered by SHA256SUMS. verify.main checks manifest file hashes and evidence locator hashes before this literal-path parse, and the imported replay functions return generated data rather than rewriting the diagram. The CWE-611 concern is not applicable to this exact, repository-owned diagram/replay use with these prerequisite bytes bound. This is not approval to parse caller-supplied XML, accept a changed manifest/evidence/diagram, or rely on these checks against a hostile concurrent filesystem writer.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "examples/workbench-public/editions/reconciliation/verify.py",
+          "finding_sha256": "467ebd1a73ceacf9793e27969f9ba729471f63150136f5876892058ab0fbdb1a",
+          "rule_id": "python_xml_rule-element",
+          "severity": "WARNING",
+          "source_sha256": "5e8c33874ae95b0820e898a7c53d416e139b59c8d8b36958b8ea5ebfcc673dfa",
+          "prerequisites": [
+            {
+              "path": "examples/workbench-public/editions/reconciliation/SHA256SUMS",
+              "sha256": "bfa4a293a47c968e22671b612807f98ddc0e1d2559d5ebb875c58644876b7711"
+            },
+            {
+              "path": "examples/workbench-public/editions/reconciliation/diagrams/pipeline.bpmn",
+              "sha256": "1db24f63971c0c4c44afea9f57aacc25382fbd419a3e01feb69fdf83bf6ab733"
+            },
+            {
+              "path": "examples/workbench-public/editions/reconciliation/evidence.json",
+              "sha256": "725d63529878648e73a7ff920b2989c0761873e27b31072d612ce89f54b25df4"
+            },
+            {
+              "path": "examples/workbench-public/editions/reconciliation/replay.py",
+              "sha256": "812bfe944e1a99f6c3a31903da0f5b88609bb53f7234949a1b977f9e29647fa8"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "This occurrence parses only the fixed reconciliation example artifact diagrams/pipeline.bpmn under the example root defined by replay.py. I inspected that exact tracked BPMN as text: it is a small descriptive diagram with no DOCTYPE or ENTITY declaration. Its SHA-256 agrees with both the exact SHA256SUMS member and evidence.json diagram reference; evidence.json is itself covered by SHA256SUMS. verify.main checks manifest file hashes and evidence locator hashes before this literal-path parse, and the imported replay functions return generated data rather than rewriting the diagram. The CWE-611 concern is not applicable to this exact, repository-owned diagram/replay use with these prerequisite bytes bound. This is not approval to parse caller-supplied XML, accept a changed manifest/evidence/diagram, or rely on these checks against a hostile concurrent filesystem writer.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "examples/workbench-public/editions/review/verify.py",
+          "finding_sha256": "f5c1803b0b83340c025c5bdcaa55b22274b5298ab2b1c5084eb21987349c1ee1",
+          "rule_id": "python_xml_rule-element",
+          "severity": "WARNING",
+          "source_sha256": "5e8c33874ae95b0820e898a7c53d416e139b59c8d8b36958b8ea5ebfcc673dfa",
+          "prerequisites": [
+            {
+              "path": "examples/workbench-public/editions/review/SHA256SUMS",
+              "sha256": "5e727543c7304502f6262090feb3e212c5c9aefe0c2ab37b689883bba375520e"
+            },
+            {
+              "path": "examples/workbench-public/editions/review/diagrams/pipeline.bpmn",
+              "sha256": "8244f5e7de5fcedb53ffab39be782b8ea5fd549e14842d6673f5e88dd6200e78"
+            },
+            {
+              "path": "examples/workbench-public/editions/review/evidence.json",
+              "sha256": "aa46cd75c2272fe4e1cc098ee80ae4652ceb03abd2b467ce00c49b3640a2ef68"
+            },
+            {
+              "path": "examples/workbench-public/editions/review/replay.py",
+              "sha256": "f0b7556a90d473e2fecbe4a07b188fa0b0ea8fd6bf81d33c6a91ab91bc420039"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "This occurrence parses only the fixed review example artifact diagrams/pipeline.bpmn under the example root defined by replay.py. I inspected that exact tracked BPMN as text: it is a small descriptive diagram with no DOCTYPE or ENTITY declaration. Its SHA-256 agrees with both the exact SHA256SUMS member and evidence.json diagram reference; evidence.json is itself covered by SHA256SUMS. verify.main checks manifest file hashes and evidence locator hashes before this literal-path parse, and the imported replay functions return generated data rather than rewriting the diagram. The CWE-611 concern is not applicable to this exact, repository-owned diagram/replay use with these prerequisite bytes bound. This is not approval to parse caller-supplied XML, accept a changed manifest/evidence/diagram, or rely on these checks against a hostile concurrent filesystem writer.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "opengrep/scan_qodana.py",
+          "finding_sha256": "3c251cd7e4110140d679acdcf2c232e2b4563d03d3418894ba946904d1067e01",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "32dbff05cae1d9ddd7393bcb5726e01035a363a5ca4eeded966c6c1b948ef944",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "verify_record constructs the Git blob header for the exact rule-file bytes and compares the resulting object ID with git_blob_sha1. The same conditional independently checks the file SHA-256. This occurrence implements the pinned Git-source identity format; it is not a password, key, signature or independently chosen application-security digest.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/action_dependency_update.py",
+          "finding_sha256": "b12576273315ff1705df9fdb211b6393b92fa5216be6411655cc84010479b868",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "b1d64c72def32450c23c6989fde7dc0236b52fcbe391d861e77f3d005b3bd2f4",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "blob serializes the Git blob header and source bytes for the action-dependency reviewer. Its caller checks this Git object ID against the reviewed workflow source object. The use is source-object interoperability, rather than hashing credentials or replacing the workflow publication trust boundary.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/agent_preflight.py",
+          "finding_sha256": "398525dc9c6318f78466c1bb56dc6ea56d99902bc6885bf6d32e111009710654",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "745267c562b459568dc1cc65bf3bff379ecf949c7675cf5409e678d569609f32",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "git_blob_sha1 explicitly constructs a Git blob header. The preflight uses its result to compare actual producer-file bytes with PRODUCER_PINS. This is the Git object identity required by that pin contract, not an application authentication or password digest.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/build_privacy_guard_wheels.py",
+          "finding_sha256": "2188c2304eb2e1ec4c568b565c73b44c95bb144721caf0c8a79693320dde6e57",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "79cbe78689391f3b6569dd973d5816a0d907b102d8505dc2dd8a40f1a74c025e",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "This guard-wheel source download selects name from the closed SOURCES table before constructing a literal https://files.pythonhosted.org/packages/ prefix. The CLI supplies only a destination, and the supported build iterates the three fixed Presidio/PyYAML source entries. The response is read with a 10 MiB plus one byte limit and the table SHA-256 is checked before extraction. A caller cannot choose an initial file or other URL scheme through this path. This decision concerns the matched arbitrary-scheme warning only: automatic redirects are not confined here to the initial origin, and this review does not qualify wheel execution or the wider build pipeline.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/build_privacy_wheels.py",
+          "finding_sha256": "f3e4ecff1dc425dde13991ce15310a4b0251e0b8ffea283597d7676a9155913a",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "150e7a72bbcd00215a0b26e5a5fa5020f467e72e98b0819fa836b4401426987c",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "This separate Python 3.15.2 wheel builder obtains the source suffix and expected digest from its closed SOURCES table, then constructs the initial URL with the literal https://files.pythonhosted.org/packages/ prefix. The supported build iterates the fixed two Presidio sources and PyYAML 6.0.3; no CLI URL is accepted. It rejects responses over 10 MiB and mismatched source digests before extraction. The matched arbitrary initial-scheme concern does not apply to these bound inputs. Redirect-origin confinement is not implemented by this observation, and no package-build or runtime qualification is granted.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/cargo_dependency_update.py",
+          "finding_sha256": "0c71636e7367a426828b7620101cc57f3dc8d1435958b9314b7d1d347eaa16f1",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "684d19a4c55bcd0f86e2bbe414170a67fda72ebe948c50beb3eb7afb2d91aea7",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "blob constructs a Git-format blob ID for Cargo source bytes, and _decode compares it with the supplied exact source-object identity before interpreting the data. The SHA-1 choice belongs to the Git object format; this call does not hash a credential or replace package-content integrity checks.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/conductor_cycle.py",
+          "finding_sha256": "41626062caebf1c203046468558be9c9756971eb44abec7be574a81d85d24497",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "62c727ed3844459ddfcd7c7127b8dfe5195e99b27a0eb9b5f9432bd7954b6864",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_files_snapshot starts the regular-file identity with a Git blob header and updates SHA-1 and SHA-256 together over every byte, recording both in the candidate snapshot. Metadata uses SHA-256 alone. This individual SHA-1 occurrence supplies the Git-compatible component of a dual identity, not the sole content-change or credential-security decision.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/conductor_cycle_workflow.py",
+          "finding_sha256": "28b27b6a8f7be80192cbf9a3e87fbcbff1e387638d4c3c03cea72c7b49b022db",
+          "rule_id": "python_exec_rule-start-process-with-no-shell",
+          "severity": "WARNING",
+          "source_sha256": "47269b92069e4afd8ff63195fd443b00e3e080a7f8c5a4e55964e4e925ced6d7",
+          "prerequisites": [
+            {
+              "path": ".github/workflows/reusable-conductor-cycle.yml",
+              "sha256": "6642677830ef1ef4b5bc04cff4320cfb98e6c49f54e0aeb0f02d0cc6bbf5913b"
+            },
+            {
+              "path": "docs/conductor-cycle.md",
+              "sha256": "771690d050b492200f1b9a596c5f6c1ca2dd111a4a3daae7b1ceaee34eb0d935"
+            },
+            {
+              "path": "scripts/conductor_cycle.py",
+              "sha256": "62c727ed3844459ddfcd7c7127b8dfe5195e99b27a0eb9b5f9432bd7954b6864"
+            },
+            {
+              "path": "scripts/prepare_ci_python.py",
+              "sha256": "677c1afc8177e0ed55dc66d53b5610ea54b145ce6391bbe4f502a9cfabd14b81"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "main replaces the wrapper with the fixed argv returned by prepare: the current qualified interpreter, the central conductor_cycle.py path, a checked mode, and separately delimited root/config/state arguments. prepare checks the clean expected tooling revision and private physical paths; the reusable workflow supplies the authoritative workflow revision and restricts its execution route. No shell or concatenated data-to-command expression is used. execv intentionally preserves direct controller cancellation. This disposition does not commission a runner or grant controller write authority.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/conductor_runtime.py",
+          "finding_sha256": "eb573e420e2e67e6cb04c91a1181226854ab02fecc0049bdbf5722e2eb8233e0",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "152aeb557ec6687834a0e295eb2fce023dac9288f018974bd45af0c07a88d4f3",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "published_release constructs the Request by appending a release tag to the literal https://api.github.com/repos/gemini-cli-extensions/conductor/releases/tags/ prefix; it does not accept a complete request URL. Its inspected prepare_update caller first requires conductor-vMAJOR.MINOR.PATCH, and the response is limited to 1 MiB plus one byte. The matched arbitrary initial URL-scheme warning is therefore inapplicable to this call. Automatic redirect confinement and authorization of any later update are separate matters; neither is approved by this disposition.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/coverage_report.py",
+          "finding_sha256": "860511f6e71e65985232349fa315e6049043c1d9510a564f8a21d630eb7e4b1a",
+          "rule_id": "python_xml_rule-element",
+          "severity": "WARNING",
+          "source_sha256": "5fd3ec477d2f9210df1e9f6cc50c6388bc9fc31bb76a6019d83495940e69f390",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "At this specific validate_report call, ET.fromstring receives text only after _read_regular has limited a regular, non-symlink report to 16 MiB and checked read stability, rejected empty/NUL-containing bytes, decoded UTF-8, and rejected DOCTYPE and ENTITY declaration text before parsing. These guards are inside the callee and apply regardless of which caller supplies the report. The identified CWE-611 external-entity concern is addressed before this parse; this is not a blanket approval of ElementTree or a guarantee against every XML resource-consumption risk. The actual policy caller produces Cobertura XML locally and supplies a tested-commit binding, but the disposition does not rely solely on that input-origin assumption.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/coverage_report.py",
+          "finding_sha256": "b80a4500d182dc20c9714657f40fcdfbba8325a946cca40fca5d945f649cba9c",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "5fd3ec477d2f9210df1e9f6cc50c6388bc9fc31bb76a6019d83495940e69f390",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_git_blob_id constructs the Git blob identifier of a source file so coverage normalization can associate those exact bytes with the tested commit tree. The call is Git tree/source compatibility, not password hashing or a substitute for the tested-revision receiving checks.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/decision_cpu_probe.py",
+          "finding_sha256": "d96e4c07b0e8b9ce30fad387c54d8860f9453442e21e4b1ed67e8e712775737d",
+          "rule_id": "python_tmpdir_rule-hardcodedtmp",
+          "severity": "WARNING",
+          "source_sha256": "4723147c1c108e3e2bc2e4e49c243e7163abaf3e2fe42d9d285d74ce50817fb2",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "This surviving match is os.statvfs(/tmp), which only reads filesystem flags for the scratch_noexec isolation check and creates no temporary file. The broad rule matches the /tmp argument, but its insecure temporary-file creation condition is absent at this occurrence. The separate fixed-name server.log write has been replaced with tempfile.TemporaryFile in this source revision; it is not treated as an admitted finding here. This decision does not depend on a particular caller or launcher and grants no model-execution or isolation qualification.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/document_alignment.py",
+          "finding_sha256": "f3312676ec6a591cb09a9f52f6578f4068e9a6d6809682ba20f21a65b668f254",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "107379574cefe64aec086c3c1558ab069a748cd9e192ec890473fa4ef08babe2",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "assess_release_card hashes a length-prefixed Git blob representation of the release-card bytes and compares that object identity with the observed repository objects. Its source explicitly separates upstream release SHA-256 verification. This occurrence is the Git identity comparison for documentation alignment, not a new cryptographic release-authentication design.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/estate_evidence.py",
+          "finding_sha256": "284966326bfc50eac6944a18118f6f5ab18150cd8be58082a07320dde01674c0",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "c1219afa5f5197a9d2a7eaac458d09cd6881fbd2cb369b7d12da6fbcb1bec33a",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "workflow_source reconstructs the Git blob object ID of the decoded workflow response, then checks its size, returned blob ID and expected tree entry. The digest is a Git API object-format check. This individual occurrence is not password hashing and does not itself claim provider or workflow approval.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/external_hold_recheck.py",
+          "finding_sha256": "e19138dcb96fb4f800cac155704228d681f3c97c9d9712defd83321e130825a5",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "c6f262ba3a9e76b2fb96cd83491936a0409a04e65cca9500647dd20fb3c1103c",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "default_http_fetcher parses the supplied URL and raises before Request/urlopen unless its initial scheme is exactly https. The default npm probe uses the fixed registry.npmjs.org package endpoint; the production GitHub probe instead delegates to GitHubAPIClient. Thus this observation does not permit arbitrary initial schemes such as file. The helper does not itself constrain every HTTPS host, does not confine redirect destinations, and reads the response without a byte bound despite its bounded-request docstring. Those separate limitations remain open and are not waived by this scheme-specific decision.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/grype_scan.py",
+          "finding_sha256": "293137e61afbd3df29021f3ea1fc70a9d557cfbb3a73be1b5df89df3538d548d",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "08d5cf680b975edb7b139f1164728bb11a9022f09cbfb34c1812599eae5ba7dc",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "download_tool indexes the closed TOOLS mapping before URL construction and accepts only the mapped Linux amd64/arm64 platform. The two tool names and versions produce an initial literal https://github.com/anchore/ release URL; there is no caller URL argument. The mapped archive SHA-256 must match before binary extraction. This rejects the arbitrary initial URL-scheme interpretation for this occurrence. The archive copy has no explicit byte ceiling, and redirects are not origin-confined; checksum verification after acquisition does not resolve those resource or egress limitations.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/install_gitleaks.py",
+          "finding_sha256": "b564861bff3dec9a9118911b4db3b82dbda4586a6d08f4f6ce4bd8e39906914f",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "install selects a suffix and digest from the fixed OS/architecture ASSETS table and constructs the initial URL under literal https://github.com/gitleaks/gitleaks/releases/download/ using the fixed VERSION. The CLI accepts a destination only. The download is limited to 64 MiB plus one byte and extract_verified checks the archive digest before extracting the bounded binary. The matched caller-selected initial-scheme condition is absent. Redirect-origin confinement and broader installation-directory policy are not established by this disposition.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/issue_reranker_assets.py",
+          "finding_sha256": "dfa1364d7bd4e05f035344fa22dfa17c74962ab06f5c255409585462f56d188c",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "01cb4dc36d16a9614dfd2f01af0910ca41d2e328665b187d79aed91511470f4e",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_lfs_pointer_oid constructs a Git LFS pointer containing the asset SHA-256 and byte count, then computes the Git blob ID of that pointer text. SHA-1 identifies the small Git pointer object; it is not the model-weight content digest or evidence that the model was executed.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/local_agent_maintenance.py",
+          "finding_sha256": "8b092ba30a0cf1cca52a17b2a4a3535299853ce47d8ee8c97568959c3d10f558",
+          "rule_id": "python_exec_rule-subprocess-popen-shell-true",
+          "severity": "ERROR",
+          "source_sha256": "fa56a7d0a142e189383643465fcd94283fd3f108f55c003dd61beb6471612c25",
+          "prerequisites": [
+            {
+              "path": ".github/workflows/local-agent-maintenance.yml",
+              "sha256": "737581c60432c2b2645d1eb74aa278f49b8b8854b9c789956ba15e798d697da4"
+            },
+            {
+              "path": "config/mini_swe_agent.yaml",
+              "sha256": "59e76aeeb2e03083c60b3271b6de3d71346b349c1fa3107fda41fc637e9a8d0b"
+            },
+            {
+              "path": "docs/local-agentic-maintenance-standard.md",
+              "sha256": "726f759af6a3b7ee8f2d6034c69f5d91ccb11e523eeb410bb3d6086bfc299d8e"
+            },
+            {
+              "path": "tooling/local-agent/requirements.txt",
+              "sha256": "fc6fea08fd612aca1105fc20334c6bbe85550603aa60d41ffcb9c4751aaf3227"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "_run_bash is the explicit whole-command Bash interpreter for the reviewed opt-in maintenance interface. GuardedLocalEnvironment passes the agent action as program text; it is not interpolating an ostensibly inert argument into a separate shell command. The configuration expressly requires Bash commands, and the workflow separates the read-permission agent job from publication, disables persisted checkout credentials, strips named credentials and validates the resulting diff. Preserving Bash syntax is intentional. Command regexes are defense in depth, not an operating-system sandbox, and this decision does not establish isolation, model qualification, or publication authority for any new caller.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/maintenance_inventory.py",
+          "finding_sha256": "5dadbeec1c9ecb1b80c3353b17c3b6d3dcdc3737fe13555b14f665262ecabd0f",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "d7edb3c809986903c2bea2fc48f77db3a55fd30761dca00e781b5fc56ee884fe",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "fetch compares downloaded package-record bytes with their selected Git blob ID and declared size before decoding the JSON package. The length-prefixed blob construction is the Git source-identity contract. It does not choose SHA-1 for a password, signature or separately designed security token.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/maintenance_inventory.py",
+          "finding_sha256": "7ac59fc80973ddbea5674aa1f9ba4b93c61dd1e584eb74cfc721fa690b336391",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "d7edb3c809986903c2bea2fc48f77db3a55fd30761dca00e781b5fc56ee884fe",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "source reconstructs each fetched source file as a Git blob and requires agreement with both the blob response and selected Git tree entry, with a byte-count check. This SHA-1 occurrence is the Git object identity needed to bind repository source, not a credential digest or an assertion of maintenance permission.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/maintenance_state.py",
+          "finding_sha256": "880f7e4956072f1d217bca2bae570895a32253ca677dba29b42353e373929bb4",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "598578fb3ea7dae95fab4c04d9f25415a8646ad512ffd9df624e352616884670",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "oid builds the Git object header from kind and byte length. The current tree_id and state-fetch paths use it for blob/tree identities of the private-state document. This occurrence implements Git object addressing, not secret derivation or a replacement for state/publication authorization.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_external_check.py",
+          "finding_sha256": "0cb435ee086830e3e9354c24b8b0771ed59d86ce27036b5cfcf6584a29a1e0d3",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "fcce4c868218eec0882cc562d328c5e15bdc099a6c0858a5c8b8001ce29eba58",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "run constructs Git blob IDs for a fixed inert state-oracle control and puts those IDs into its synthetic Git tree entries. The occurrence serves Git fixture identity; it does not protect a credential or independently admit a real merge candidate.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_external_check.py",
+          "finding_sha256": "29e8cc2eab860cd1ba5380f515d49788e7554dd229396f94a8dc73f99fd5ae50",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "fcce4c868218eec0882cc562d328c5e15bdc099a6c0858a5c8b8001ce29eba58",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "capture computes a Git blob ID for each bounded fixed-fixture file, compares it with the supplied tree entry and records a separate SHA-256 for the same bytes. This use binds the external-check fixture to Git object identity; the SHA-1 occurrence is not a standalone application-security digest.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_external_check.py",
+          "finding_sha256": "c6c28066ed3d4fd36a80b41b7c7d31254759a66b30d8da8ecc48a09dd372da8f",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "fcce4c868218eec0882cc562d328c5e15bdc099a6c0858a5c8b8001ce29eba58",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "capture hashes the assembled Git tree serialization, including the fixed modes, names and blob IDs, and compares it with tree_sha. The call is the Git tree-format identity of the bounded oracle fixture, not hashing credentials or approving the fixture outcome.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_external_check.py",
+          "finding_sha256": "f3f6e32a0e2420adabc24f0be41a3eac0e75ee692afa70a78ec9fa076fe03c40",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "fcce4c868218eec0882cc562d328c5e15bdc099a6c0858a5c8b8001ce29eba58",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "run computes the Git tree ID of the same fixed state-oracle control before passing it to capture. The purpose is a correctly identified test fixture whose expected outcome is checked separately, not a password, signature or security-token digest.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_external_probe.py",
+          "finding_sha256": "344335dca11f151b9a68501dd6f555e79d9586f765aac8a4c1240efa72d1bff2",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "4cb55af8400ed9dd9bcad751be39e44a80bf4068c0f697f3fbaa04e0d02c2a2c",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "main reconstructs a Git blob ID for each fixed probe input and checks it alongside the declared byte count and an independent SHA-256. The SHA-1 occurrence identifies the Git object; it is not the sole input-integrity check or an application credential hash.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_external_probe.py",
+          "finding_sha256": "345da27c0625c5a889368b3cfdca68809d058cc462a093525fd6ebfff4859f90",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "4cb55af8400ed9dd9bcad751be39e44a80bf4068c0f697f3fbaa04e0d02c2a2c",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "main computes the Git tree ID of the fixed mode/name/blob serialization and compares it with the supplied fixture tree. The checker source is separately SHA-256-bound. This occurrence is Git tree interoperability, not a replacement for probe execution or evidence acceptance.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_github.py",
+          "finding_sha256": "121a6018b60ce92044f9001e66992f065b130f3e03a6e892e692fba26a7c6703",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "118c20246cbeb681338a05a8f9a7cff73c523fd622426e2634d49b6ff739bc86",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The queue-state loader constructs the expected one-file Git tree bytes and compares their Git tree ID with the provider tree identity before reading the blob. This is a Git protocol consistency check; the finding does not identify password hashing or use of SHA-1 as an independent authorization mechanism.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_github.py",
+          "finding_sha256": "29d42430469b494f6ca6729fa51777e6514faba5e410b9f2f63553d75cf6c40c",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "118c20246cbeb681338a05a8f9a7cff73c523fd622426e2634d49b6ff739bc86",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_publish_state computes the Git blob ID of the exact canonical queue-state bytes while verifying a newly returned Git tree. This occurrence is expected Git object identity, not the mechanism that authorizes or accepts the remote transaction.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_github.py",
+          "finding_sha256": "940e961300ee6cf472d921b310784d73990c8d9855a4da3d0f8f0d27798a2ba7",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "118c20246cbeb681338a05a8f9a7cff73c523fd622426e2634d49b6ff739bc86",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_publish_state computes the Git tree ID from the exact queue filename, mode and previously calculated blob ID, then compares it with the API response. The SHA-1 use is Git tree serialization compatibility, not application-key or signature hashing.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_github.py",
+          "finding_sha256": "f890a3a8cc36941324d4223f94102fb9ef791bbd03dc396837293e790dbded02",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "118c20246cbeb681338a05a8f9a7cff73c523fd622426e2634d49b6ff739bc86",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The queue-state loader reconstructs the Git blob ID of the decoded queue bytes and checks it against the tree-selected blob and size before validate_state. SHA-1 is used for the provider Git object identity, not for credential or password storage.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_launch.py",
+          "finding_sha256": "9989bc1e5816291a80338b0929ad3ed4b5397a20f5f1301bb635aeff3be5f06b",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "10dfcbeac98b209e9d2279795c358373a12cc26ee308b200bb9dbad92b6cee21",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_blob constructs a Git-format blob ID for the installation payload record. verify_installation compares records containing byte count, SHA-256 and this Git ID against a manifest bound by an externally supplied SHA-256. The SHA-1 component is source-object interoperability, not independent publisher authentication.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_launch.py",
+          "finding_sha256": "b47783460dcc4ccf67096ccb62485d51af219d425c2277dd73c0e6b1eef9e763",
+          "rule_id": "python_exec_rule-exec-used",
+          "severity": "WARNING",
+          "source_sha256": "10dfcbeac98b209e9d2279795c358373a12cc26ee308b200bb9dbad92b6cee21",
+          "prerequisites": [
+            {
+              "path": "scripts/bounded_process.py",
+              "sha256": "912cbdbd8e8e44cbdada6f2a0d6a8b9fde52f02edf80f92c640e296db56113d5"
+            },
+            {
+              "path": "scripts/integration_baseline.py",
+              "sha256": "d6be8bc139582b7145933113103a0f322e13701f3069c876b71286ebe0166373"
+            },
+            {
+              "path": "scripts/merge_conflict_batch.py",
+              "sha256": "bf1f13540063f769fd701b63af408e0ee6b379163548ab9e705ad72b036e3be2"
+            },
+            {
+              "path": "scripts/merge_conflict_canary.py",
+              "sha256": "3b3af1a9199c89167d84c78db46be350fcbaa09897470cfeb458e702d8c5fac3"
+            },
+            {
+              "path": "scripts/merge_conflict_candidate.py",
+              "sha256": "33072cb539e8d4289227965c1483ab4e1c09c374f229b8efee19978d36e52844"
+            },
+            {
+              "path": "scripts/merge_conflict_install.py",
+              "sha256": "741ca1e3fa99e48f5a28d68195db0d69a4d178dad75bd324c4ac459138022aff"
+            },
+            {
+              "path": "scripts/merge_conflict_recovery.py",
+              "sha256": "85822625804ca90cd96e68c1b4c75063cef386839c1776a826550c8c12e18b12"
+            },
+            {
+              "path": "scripts/merge_conflict_repair.py",
+              "sha256": "3dd76867b74112683d77efe3436ba406a57a30c23a460e2187f88417b01e330f"
+            },
+            {
+              "path": "scripts/merge_conflict_verify.py",
+              "sha256": "fc8a87be65b125539c123a7d047ca39b36ad0e282d75e5d9ebc385e1035016d1"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "_load is the deliberately explicit loader for the fixed PAYLOAD_PATHS installation. In the reviewed main path, raw comes from verify_installation after the external manifest digest, exact inventory, private regular-file ownership, byte limits, SHA-256 and Git-object identities have been checked. compile/exec uses those already-read bytes without resolving imports from the consumer checkout. The installer binds the same literal payload set to its selected revision. This is loading explicitly trusted installation code, not interpreting consumer data as Python; the launcher itself states that integrity cannot authenticate its bootstrap or publisher.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_npm_canary.py",
+          "finding_sha256": "d6b7e3f1d1490f712c10e998ba311b496e86f54e8432adb79b91418d8480199a",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "adf3537436c4888a69afc11eba191f9b77d9157d7232ec672b78b4dbc53e7cc9",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "git_oid builds Git blob and tree identifiers for the fixed npm lockfile fixture assembled by the same module. Its kind/length/object serialization is the Git format; it is not the npm archive digest, a password digest or authority to modify a consumer lockfile.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_receive_pack.py",
+          "finding_sha256": "abf17c5458f4e11c9ac8d310eee3d617c2f89e3f1c74060c627f8ba6aae3d709",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "af6d2c6f1c9a537da858c0dc477973f610c6a133eba5f600aeaffe275207da88",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_EMPTY appends the format-defined SHA-1 trailer to the constant version-two, zero-object Git PACK header. This individual call implements Git transport framing for an empty pack, not an application-chosen digest for credentials or authentication.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_remote_transaction.py",
+          "finding_sha256": "1a4690bc388eabcac41925bf4d79b8810d2cc6301250eb23ba4007f127f0d17c",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "71d666a74d328b722334a537fca93b7eeef26ad3b83f4db03bbd00a430b41ff1",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "object_id constructs Git object identifiers; current callers use it to calculate expected blob and tree IDs during constrained remote transaction validation. The header fixes the Git object format. This occurrence is interoperability with Git object responses, not a password or separate signing scheme.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_tree.py",
+          "finding_sha256": "12ba3847ac113e1c1a030c412650d228898c6c45afa737d634cadb3c60f331e3",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "bd642af0ec12237c8019845626f8c824ba8003d2688f1e179f9fb2445b6b56cf",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_prepare independently reconstructs the Git blob ID of proposal bytes after Git hash-object and also checks exact blob readback. The SHA-1 occurrence is comparison with native Git object identity; it does not authorize the proposal or substitute for proposal validation.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_uv_canary.py",
+          "finding_sha256": "5cc47f16ceb12344e4dcba0523df7bc3e1c02303ca59fceb92b49b79f21c6c68",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "bdfed0bbfdce0537a736914c1a0cd94b6a621ea70676c34ccce7149e1e19f8fb",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "oid constructs Git blob/tree identities for the fixed synthetic uv lockfile and wheel fixture. Separate SHA-256 values identify the wheel/tool contents. The flagged use provides Git fixture addressing and does not authenticate model, package or consumer execution.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_verify.py",
+          "finding_sha256": "9c379904d497e1ba87a3c36a9ff78283abb19bd6ff549fe3ecc1a7071c4f6f76",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "fc8a87be65b125539c123a7d047ca39b36ad0e282d75e5d9ebc385e1035016d1",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_assemble reconstructs the Git blob ID of a previously checked candidate, compares it with hash-object output and requires exact blob readback. This is native Git object compatibility. Candidate validity is checked separately and is not established by choosing SHA-1 here.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/merge_conflict_watchdog_provider.py",
+          "finding_sha256": "1c2b1d9f2cf99c1d6f9cf386f55d274a18f5127222834973dd20e5d06c3a6be6",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "df8449c0515c822c143ff1ab4b0c089c7566e26525ebd4f14146ac8cab816247",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_workflow_bytes checks the decoded workflow Git blob ID against the provider response and separately checks the expected workflow SHA-256 and size. The SHA-1 occurrence is the Git-source identity component, not the sole workflow integrity or authorization test.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/nli_asset_preflight.py",
+          "finding_sha256": "2cb29df9e28d7459055a5496b608f11546533af776a5ee80bcbe944ff54e5ccc",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "90b01154a99b868ce7a52b83f979c175e26fb413c019e2ec49f953c86a754be3",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_verify_small computes the Git blob ID of bounded non-LFS metadata and compares it with the reviewed object ID, then returns a separate SHA-256 of the bytes. This is source-metadata object identity; it does not load model weights or establish runtime qualification.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/nli_model_load_probe.py",
+          "finding_sha256": "2e8b94881be33f0f66cdb251297fc93c59b69b4612dfc5d10035ee5d77d54701",
+          "rule_id": "python_tmpdir_rule-hardcodedtmp",
+          "severity": "WARNING",
+          "source_sha256": "4362f8639a53318894d829ac7cb0e6654f9b329af5bf9cdcdf7e0b52aeb3da4f",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The matched os.statvfs call only reads the /tmp filesystem flags. _boundary_flags uses the result to check writable/noexec/nosuid/nodev scratch properties; this occurrence performs no file creation or write. The insecure temporary-file condition described by the rule does not apply. No disposition is made for other scratch operations, and these flags alone are not claimed to prove exclusive directory ownership.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/pip_dependency_update.py",
+          "finding_sha256": "90e4b00e6bf34582855dae54242fb4acb81c5fbfb05b51e0688bb312f9e27a68",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "58f162415a6f0370245d03e2c605b7815d0e6408625a812f24c5876f32393c09",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "blob reconstructs the Git blob ID used to bind the exact requirements source before lock review. The module separately parses exact package pins and SHA-256 alternatives. This SHA-1 call is Git source identity, not the package-distribution integrity or credential digest.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/remediation_ledger.py",
+          "finding_sha256": "53001d792a625ef8b08b96e25e5edf0ff16255c011681df5e37e3f02d9b9b7f2",
+          "rule_id": "python_sql_rule-hardcoded-sql-expression",
+          "severity": "WARNING",
+          "source_sha256": "7d8ee1220c7e9366dde186c7c64656e00f34ebec48b6f00da7f5afde3f7b920a",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "In _issue_latest, the only interpolated SQL fragment is ','.join(ISSUE_COLUMNS). ISSUE_COLUMNS is a module-local tuple of fixed identifier string literals defined in this same bound file; repository inspection found no other assignment or mutation. The table, predicates, sort and limit are fixed literals. repository_id and issue_id are supplied separately as the two sqlite3 bound parameters, rather than being concatenated into SQL. No caller-controlled value reaches the SQL grammar at this occurrence, so the CWE-89 finding is not applicable to this exact query. This does not approve arbitrary dynamic column names or unrelated database/path operations.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/remediation_ledger.py",
+          "finding_sha256": "7064db2cac8577c652ae22095ab5bd2397953c8a6dac7f7dbe30f48cef970f05",
+          "rule_id": "python_sql_rule-hardcoded-sql-expression",
+          "severity": "WARNING",
+          "source_sha256": "7d8ee1220c7e9366dde186c7c64656e00f34ebec48b6f00da7f5afde3f7b920a",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "In _issue_active, the SELECT column list comes only from the same fixed, module-local ISSUE_COLUMNS tuple. The issue_claims table, retired_at predicate and LIMIT 2 are literal SQL. The only caller value, repository_id, is supplied in the sqlite3 parameter tuple for a single '?' placeholder. There is no caller-controlled SQL identifier or expression at this occurrence, so the CWE-89 finding is not applicable to this exact active-claim query; future dynamic column construction would require a new review.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "scripts/systemone_anchor_publication.py",
+          "finding_sha256": "73602515e26b0733ef136537899e54e5d1f6c1edcfbc846b21f460d2a696ce5d",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "1b43b42382bb6667db94c1fd0d55c6e6397bf85ae52977a3863f6770401e6575",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "_oid constructs Git object headers for checkpoint blob, tree and commit identities used by the publication protocol. The current callers explicitly select those Git kinds. This occurrence is format-defined object addressing, not the checkpoint content SHA-256 or publication authority.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "security/offline-ai/provision/collect_vulnerabilities.py",
+          "finding_sha256": "0a668c70778315f21b196f842e0ac1641b3be0d723af8e5dd79fea429ede321a",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "e104cdcb4b091f5e4931129c62071c61e22b6b02156e74ece1b4a71c4ca97591",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "This occurrence is the OSV advisory POST, not the separate Grype archive downloader. Request receives the fixed OSV_QUERY constant https://api.osv.dev/v1/query; the supplied commit appears only in the JSON body. It reads at most 2 MiB plus one byte and rejects an oversized body or a final response URL unequal to that constant. There is no arbitrary initial URL parameter at this call. The final-URL comparison occurs after the request and is not a pre-contact redirect allowlist; this decision neither waives that distinction nor qualifies advisory completeness or image release.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "security/offline-ai/provision/gitleaks_candidate.py",
+          "finding_sha256": "1b7e5abb72aa710b4cb8080c1236c2e8336b9be3a2fec43318ec2570a24c1edb",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "7961139f2bc1ebf6d8489430065196e527192c8b245c2122a4bbf6a8efbe9b18",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "download now parses record[\"url\"] and calls require with an initial-scheme equality check for https before urlopen, destination creation or response handling. A record with a non-HTTPS initial scheme is rejected inside the callee, so this arbitrary-scheme warning no longer depends on the complete caller set or on catalog validation in a separate entrypoint. Existing final HTTPS/host checks, exact byte-count and digest checks and transfer-time check remain in place. This narrow decision does not prove confinement of every redirect hop, approve an arbitrary HTTPS host or record, or qualify the Gitleaks build.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "security/offline-ai/provision/gitleaks_candidate.py",
+          "finding_sha256": "6154b595275770c55cd291c3e90687fc09ba4685aaabcfcd7d9a2f094da48f91",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "7961139f2bc1ebf6d8489430065196e527192c8b245c2122a4bbf6a8efbe9b18",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "git_blob returns the Git-format blob ID of a candidate file. file_record records it alongside the byte count and an independent SHA-256. The SHA-1 field is source provenance metadata and does not authenticate or qualify the candidate tool by itself.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "security/offline-ai/provision/prepare_model.py",
+          "finding_sha256": "a02a5ff68bf789c6a1925a830f03bae432c3325d4c6cd88955b7d9814f0a7660",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "2c63cde2ddaecfeb4cec57c7eee221852f90b1eeb4e008e01769f17e8a2a65b5",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "download now checks urllib.parse.urlsplit(url).scheme against https and raises before urlopen or opening the destination when the initial scheme differs. The checked property is enforced by the callee for all callers, so no caller census or catalog prerequisite is needed to reject the matched arbitrary initial URL-scheme interpretation. Existing exact-size/digest validation, transfer-time check and final-response HTTPS check remain. The final check is post-contact and does not confine all redirect hosts; arbitrary HTTPS endpoints, model provenance and runtime qualification are not approved by this decision.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "security/offline-ai/provision/prepare_os_packages.py",
+          "finding_sha256": "2ea15553310c0dae6f4415fff28c2c4f5ca9be1e678468aa42e4adb762e911ab",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "c57407c9bb553d273c5111c507783efdb11185967d47cf7da0f9a04009a8230c",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "download now rejects package[\"url\"] unless urlsplit reports the initial scheme https, before Request/urlopen or any destination creation. This removes the matched arbitrary initial-scheme possibility within the callee without relying on the caller inventory or the catalog reader. Existing destination preservation, streaming size/digest verification and final-response HTTPS checks remain intact. The decision does not validate arbitrary HTTPS hosts, establish pre-contact redirect confinement, or qualify package installation or an image release.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "security/offline-ai/provision/prepare_vendor.py",
+          "finding_sha256": "feab517ebf0a772e8ba47ae788f043e668777b4ce2708af7b647643dc9fa289c",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "9d0cea9c717594e8589e20c979c64f949dd01ee6305ef37997412e220fd1528d",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "download retains its existing-destination guard, then rejects source[\"url\"] unless the initial scheme is https before constructing Request, opening the new output or calling urlopen. The matched arbitrary initial-scheme condition is therefore prevented locally, with no prerequisite on the complete caller set or catalog loader. Existing streamed byte-limit/digest checks and final-response HTTPS checks are preserved. This decision does not approve arbitrary HTTPS hosts or source records, confine every redirect hop, or qualify the vendor bundle or image.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "security/offline-ai/provision/resolve_candidate.py",
+          "finding_sha256": "44af0b276f84c26600687b456277b38e0847aa99342fd12ca0649415c8588292",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "0d65e4de77af842ec8c16d6b00f0f559dfe4f27f51892e729c66c35678f720c7",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "candidate records each generated file with size, SHA-256 and its Git blob identity. The surrounding receipt explicitly remains unreviewed and unqualified. This SHA-1 occurrence is Git-compatible bookkeeping for candidate bytes, not a security approval or credential digest.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_conductor_cycle.py",
+          "finding_sha256": "426d296bbb4ce9f3b211b569685d877cc1505bd7f97b2a1ba3f7c3ea104be79f",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "ed04ed453750c79c4df1b48d8f323e486321ddcfc6f815371f1c26d39dec3070",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The local regression fixture recomputes the format-defined Git-index trailer after changing synthetic index metadata. The test then checks the source-drift control separately. This SHA-1 occurrence is Git index interoperability inside a temporary test repository, not application authentication or secret hashing.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_coverage_report.py",
+          "finding_sha256": "2266e0660e772e537deab9cfd82d358a103948bb82d17987968f3ee99e848e2d",
+          "rule_id": "python_xml_rule-element",
+          "severity": "WARNING",
+          "source_sha256": "09f98fad16d7a785eb2152816faf5f9b312adc4faeabdf217c829b0be1f7ae53",
+          "prerequisites": [
+            {
+              "path": "scripts/coverage_report.py",
+              "sha256": "5fd3ec477d2f9210df1e9f6cc50c6388bc9fc31bb76a6019d83495940e69f390"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "In test_accepts_and_preserves_measured_branch_counts, the test changes only literal branch counters in the locally constructed self.document() object, then parses the normalized output from coverage_report.validate_report to check the expected condition-coverage attribute. The bound producer reconstructs and serializes typed ElementTree nodes, so the input at this occurrence is generated test output, not an external-entity document. The CWE-611 concern is not applicable to this specific branch-count assertion.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_coverage_report.py",
+          "finding_sha256": "3e5b07e48f138e6244cb3af236b6b859ef398a94a06cc071d633d29f1606bfce",
+          "rule_id": "python_xml_rule-element",
+          "severity": "WARNING",
+          "source_sha256": "09f98fad16d7a785eb2152816faf5f9b312adc4faeabdf217c829b0be1f7ae53",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "This occurrence clones lines[0] by immediately parsing ET.tostring(lines[0]) after resetting document to self.document(). The line node contains the fixed test number/hit attributes and is duplicated to check rejection of repeated executable-line evidence. No external XML or entity declaration reaches this parse. The CWE-611 concern is not applicable to this exact, locally serialized line-node clone.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_coverage_report.py",
+          "finding_sha256": "43963b1665f927e28791b7555a78963d66ffe62c111b2dab3ccd316d3d4f5542",
+          "rule_id": "python_xml_rule-element",
+          "severity": "WARNING",
+          "source_sha256": "09f98fad16d7a785eb2152816faf5f9b312adc4faeabdf217c829b0be1f7ae53",
+          "prerequisites": [
+            {
+              "path": "scripts/coverage_report.py",
+              "sha256": "5fd3ec477d2f9210df1e9f6cc50c6388bc9fc31bb76a6019d83495940e69f390"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "In test_normalizes_real_source_and_reports_digests_without_provider_claim, the parsed exported bytes are returned by coverage_report.validate_report for self.document(), an ElementTree object assembled from literal test attributes and a fresh temporary source directory. The producer builds a new normalized ElementTree and serializes it with ET.tostring; it does not echo untrusted XML markup. This parse inspects that generated result for normalized paths and digests, rather than ingesting external XML. The CWE-611 concern is not applicable to these exact generated test bytes, with the serializer implementation bound.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_coverage_report.py",
+          "finding_sha256": "50cfe5ca57dd6a58f1e7d9a1a6dd0edbc301366ad29ca8f027691cf05392542f",
+          "rule_id": "python_xml_rule-element",
+          "severity": "WARNING",
+          "source_sha256": "09f98fad16d7a785eb2152816faf5f9b312adc4faeabdf217c829b0be1f7ae53",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "This occurrence clones classes[0] in test_rejects_duplicate_sources_and_line_numbers by immediately parsing ET.tostring(classes[0]). The element was created by self.document() from fixed test literals in this same source file. The round trip creates a duplicate class solely to check rejection by the coverage validator; it does not read an external XML source or an entity declaration. The CWE-611 concern is not applicable to this exact in-memory clone.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_coverage_report.py",
+          "finding_sha256": "926bee90ce7bd6e65e014ac5aa8496f5274d6ab3ddbd2c7fede67f16f8a2a83c",
+          "rule_id": "python_xml_rule-element",
+          "severity": "WARNING",
+          "source_sha256": "09f98fad16d7a785eb2152816faf5f9b312adc4faeabdf217c829b0be1f7ae53",
+          "prerequisites": [
+            {
+              "path": "scripts/coverage_report.py",
+              "sha256": "5fd3ec477d2f9210df1e9f6cc50c6388bc9fc31bb76a6019d83495940e69f390"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "In test_accepts_coveragepy_multiline_statement_starts, the exported XML comes from the bound coverage normalizer using literal MULTILINE_SOURCE/MULTILINE_MEASUREMENTS, a test-created document and a temporary committed source tree. The normalizer reconstructs its output with ElementTree serialization. This occurrence only extracts attributes from that generated output for comparison to the fixed expected measurements; it accepts no external XML document. The CWE-611 concern is not applicable to this exact multiline-normalization assertion.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_document_alignment.py",
+          "finding_sha256": "0c7f1569d4c49f311e98a088895c313da7ffd03bb4a26856ff7c00a822810af2",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "6752aa6aaf85b630e36e3e2d577cda142f11656f2dc732456c8564fff7299eb2",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The test helper oid computes the Git blob ID of an invented release card to construct source-alignment fixtures. The header and caller data are Git-object test data, not a password, key or live authentication value.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_estate_evidence.py",
+          "finding_sha256": "64e07134f905d52f568f9ff2a7df8c9979c3f535fc57d737fab07061faa003ef",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "5c96a52e2be9acb79068c735b6feab3f5ed3f9286beed3f45681ca9add160169",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "CollectorTests.replies constructs the Git blob ID of a literal synthetic workflow and returns it in mocked provider replies. The occurrence makes the mock Git metadata internally consistent; it is not hashing a credential or authenticating a real provider response.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_estate_evidence_schedule.py",
+          "finding_sha256": "0d8bd23a7cdfa23ba9d4aa144a8602289b62ebc7342ce6d83020fcec3151bee7",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "c90ab69ce1f94b13daaa9fea4e009f1082a2e9e29dcd559be226f9a756681c2f",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "source_reply computes a Git blob ID for synthetic workflow text and places it in a mocked contents response with size and base64 content. The SHA-1 choice follows that Git fixture format, not a credential-security requirement.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_inventory_coverage_receipt.py",
+          "finding_sha256": "4cb0b98b41bb37f6c9155f7f798bfb58b69464b4a5d606a013c7b69b6a7e5892",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "86fe59f7476dce03e82762fed8dc83a735c6424718e0fb217f6c08340bfb0a4b",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "This regression recomputes Git blob IDs of the repository-owned producer files to compare them with PRODUCER_PINS. The flagged call tests exact Git-object pin coherence; it is not a signature verification, password hash or independently designed security digest.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_inventory_provenance_workflow.py",
+          "finding_sha256": "d59654a96fc3b93beec534a93899f796fafc0c09b92f2e7c848f9701aa7fe4e8",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "05b23147287d32a3247d28d09cd576020a709047cd2ebe438c065e255a4b5a56",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The test reconstructs the actual signed-producer workflow Git blob ID and compares it with SIGNED_WORKFLOW_SHA. SHA-1 identifies the Git source object; the call is not performing the producer signature or attestation verification itself.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_issue_lifecycle_coordinator.py",
+          "finding_sha256": "c66c2f3f83b549b298dc757011754ffd38546d5deda35f0742e91c02dc4c2b07",
+          "rule_id": "python_tmpdir_rule-hardcodedtmp",
+          "severity": "WARNING",
+          "source_sha256": "c8e11a074f37f94c854218cdd52697174acf878373da9fc5dca7cbbb525f3778",
+          "prerequisites": [
+            {
+              "path": "tests/test_conductor_cycle.py",
+              "sha256": "ed04ed453750c79c4df1b48d8f323e486321ddcfc6f815371f1c26d39dec3070"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "The matched Path(/tmp).resolve call only chooses the base used while patching tempfile.tempdir for the test fixture. It does not open a predictable output file. The bound test_conductor_cycle.CycleTests.setUp immediately allocates the actual fixture root with tempfile.TemporaryDirectory, and all later test files are created below that allocated root. Thus the insecure shared-directory temporary-file creation condition is absent for this occurrence; the decision depends on that allocator remaining unchanged and does not exempt other /tmp writes.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_issue_reranker_assets.py",
+          "finding_sha256": "fb065730aec675218ee916d7dabffc91e3f30a7357e0f9f62b7dd6a02333a5eb",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "df22c71871bda9d93180d9a16a445e86bbc8497e3f5ea6e035d06880b561619f",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "setUp reconstructs a Git LFS pointer containing a synthetic asset SHA-256 and byte length, then computes the Git blob ID of that pointer. This test occurrence models pointer-object metadata, not the content hash of model weights or a credential digest.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_maintenance_adoption.py",
+          "finding_sha256": "2fd91094f2bc95d59580d5db3253e8e339565f04cf0d7390f2e29e1fc3d156f9",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "97929a41f24dfd594ca9cdbb56c8b24f0b85816aefb97f97f5a6310f4d5c95b6",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "tree creates mock Git tree rows whose sha values are the Git blob IDs of synthetic file bytes. The call implements internally consistent Git fixtures for adoption tests and is not used to derive or verify a secret.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_merge_conflict_external_check.py",
+          "finding_sha256": "c090e86367950b36790c4aecca38656c3457e7f669a9f70242e0b79aa17dceb6",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "ddf6f0af16c76ced34607b6aefc96c40ab40e4b855222772fe77bead8aaf68df",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "fixture constructs Git blob IDs for the fixed external-check test files and uses them in tree entries. The SHA-1 occurrence is Git fixture identity; oracle correctness and acceptance are separate assertions.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_merge_conflict_external_check.py",
+          "finding_sha256": "cafe5ff4ab5dbdaa108eb40c575c2340cc5369a5a68deaa962db018c82077d37",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "ddf6f0af16c76ced34607b6aefc96c40ab40e4b855222772fe77bead8aaf68df",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "fixture computes the Git tree ID of the synthetic mode/name/blob serialization returned to the external-check tests. It is a format-required fixture identifier, not an application authentication or password hash.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_merge_conflict_github.py",
+          "finding_sha256": "3a088fae30800a066b338330283bdfda210e7070e713eb348769c5485f98623d",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "427dc66cd3594a899a1cf61313a89816179932362ec2116214b1f19750e31c7c",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "load_responses computes the Git tree ID of the synthetic queue.json tree and places it in mocked commit/tree responses. This is Git object-format consistency for a test fixture, not cryptographic authentication of a live queue.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_merge_conflict_github.py",
+          "finding_sha256": "ee25af795238e6f938ad4b8bb6795534e9937fd6a3095a5f3d42ff164fb6272e",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "427dc66cd3594a899a1cf61313a89816179932362ec2116214b1f19750e31c7c",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "load_responses computes the Git blob ID of synthetic canonical queue-state bytes for mocked GitHub API replies. The flagged digest supplies mock Git object identity; no real credentials or remote authorization are being hashed.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_merge_conflict_uv_canary.py",
+          "finding_sha256": "3ce96e1388246e4123bf9f60fa451d40fb5247af14236fe563fdb760a8ece11f",
+          "rule_id": "python_exec_rule-exec-used",
+          "severity": "WARNING",
+          "source_sha256": "c685662c812cb70e45e64bdc6d212407c04e5be911ff8bd64cc5a7b7154c1c3e",
+          "prerequisites": [
+            {
+              "path": "scripts/merge_conflict_uv_canary.py",
+              "sha256": "bdfed0bbfdce0537a736914c1a0cd94b6a621ea70676c34ccce7149e1e19f8fb"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "The test compiles the repository-owned merge_conflict_uv_canary.py module with a fixed /check.py filename and a non-main namespace to verify mounted-checker initialization. The reviewed source has standard-library imports and a main guard, so this load does not dispatch its canary. It does not accept user-supplied program text. Binding the exact checker source preserves that distinction.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_merge_conflict_wakeups.py",
+          "finding_sha256": "a16eb38b6a6fb53f31015d8beffedf44e50d1e39893665b0457d5e91c75ce75f",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "2a9d2180f0ea56bd4c94b6451c0a322b616793b796ed8a5cc95a81aeb4710b6e",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The mocked provider get method computes Git blob IDs of synthetic workflow files and builds matching mock Git tree/contents responses. This SHA-1 use represents Git fixture metadata, not a password, token or real-provider authenticity check.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_merge_conflict_watchdog_provider.py",
+          "finding_sha256": "82fe3c456776f36cd77405618475b53ef5e3d50fc7ec7504b5880a2fd620e23c",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "a78bc95e9278788b328f591988b56c8e877982cbdaade0f3bc9c6d821a74c21f",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "BLOB is the Git blob ID of the literal synthetic observer workflow used by ProviderFixture. EXPECTED separately includes that fixture content SHA-256. The occurrence constructs static Git test metadata, not a credential digest.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_merge_conflict_workflow.py",
+          "finding_sha256": "a4ad4d78230f430fdbbf13a05292245524eda61d7dba835f71b45b5c8303fe57",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "d1da626da17294f903c3acba40a940b251694c4eac93f7fdea749c63564c577a",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The test recomputes Git blob IDs of scanner components and compares them with the explicitly allowed PRODUCER_PINS values. The SHA-1 occurrence is a test of Git-source pin coherence, not a replacement for component review or execution qualification.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_model_catalogue_evidence.py",
+          "finding_sha256": "c9b65f04b3fb8114d477d6d849f41c48dd0e03c0cb36ba2824ec325bfa8cfad5",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "543af043d02a21a98c90938148ab676f8283789ce9ef8655b20d2c9571cf420d",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "test_reviewed_producer_pins_match_actual_files hashes the exact producer-file Git blob representation and compares it with the reviewed object pin. It tests source identity; it neither hashes model weights with SHA-1 nor establishes model admission.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_nli_asset_preflight.py",
+          "finding_sha256": "1d2fd641d1058e4e5b5e2b3505a3ad9519434aee2fa2cfe455539ae4ac5167c0",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "c2f607e6de5aaf1d226af85e5a5049526fbb7a2ff2cc40e0cf023c8f631cc650",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "git_blob is the Git-object helper for synthetic model-card/configuration metadata in preflight tests. Its length-prefixed blob serialization is source-object test data, not model-weight integrity or a credential hash.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_nli_asset_snapshot.py",
+          "finding_sha256": "ad9c64530214f2a91f874ad43ab9fd38ae1efe8cc03a8c9bf46eb629e244dcbd",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "bbf5957437e27081eb60bff06e44e5b24507beee0b38fbdcd51818e405b93283",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "git_blob constructs Git blob IDs used by synthetic snapshot metadata fixtures. This occurrence preserves the Git source-object format in the test and does not protect or derive authentication material.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_opengrep_canary_receipt.py",
+          "finding_sha256": "7077825dfe642d69fa7831d816c13b5b191c79f8f44657001078c83ed3e93553",
+          "rule_id": "python_exec_rule-exec-used",
+          "severity": "WARNING",
+          "source_sha256": "64ad20dd5b8c6ba0087eb9c1498bd0dabe7a09994b5eafd530494e8a0ab3c5e6",
+          "prerequisites": [
+            {
+              "path": ".github/workflows/opengrep-explicit-targets-canary.yml",
+              "sha256": "750ec69ec57c0b04784507473c051d35f0a58aacf25dd72a336d04a9ef300a3b"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "This second execution uses the same trusted workflow validation/publication block with a synthetic inconsistent rules_loaded count and expects SystemExit without publication. Native result text is decoded as JSON, not executed. The exact workflow prerequisite binds the extracted program; this is a failure-path contract test, not arbitrary input evaluation.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_opengrep_canary_receipt.py",
+          "finding_sha256": "8a148cc9663c59111fc1af93e3ad2f4a3b155823e857853386c1f119148d1002",
+          "rule_id": "python_exec_rule-exec-used",
+          "severity": "WARNING",
+          "source_sha256": "64ad20dd5b8c6ba0087eb9c1498bd0dabe7a09994b5eafd530494e8a0ab3c5e6",
+          "prerequisites": [
+            {
+              "path": ".github/workflows/opengrep-explicit-targets-canary.yml",
+              "sha256": "750ec69ec57c0b04784507473c051d35f0a58aacf25dd72a336d04a9ef300a3b"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "The test executes only the receipt validation/publication suffix extracted from the exact repository-owned workflow, beginning at receipt = json.loads(result.stdout). result is a synthetic SimpleNamespace, with fixed helper names and expected counts. The extracted block does not acquire tools, run Git or invoke a scanner. Executing this trusted workflow block tests the real publication logic rather than interpreting scanner output as Python.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_privacy_rare_venomics_native_review.py",
+          "finding_sha256": "e775ce238d7d1157f104d8e558eee5d4e00106e1f2e2d9260c3e60f7101efaa9",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "6090bf6d00a911b073d75409a154435e55b1f72d47351a40d9d1b5e7ac30567d",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "setUp hashes a fixed invented provenance marker to obtain stable Git-shaped test text for an exact privacy-review fixture. No real token, password, model revision or secret is supplied to this call; it exercises detector/review behavior on synthetic content.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_privacy_searchright_reviews.py",
+          "finding_sha256": "76f5d038265f22b9551cbc1f233ef54ebeeff7da955122ec86d6aec8c1cf5fb1",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "a55b749453bf6bb6e12e3c4ec19b9af628998b56715dd0975f7ff15d494f8168",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The test computes the Git blob ID of its regenerated synthetic benchmark text and compares it with the pinned fixture blob before checking review records. SHA-1 supplies the historical Git object identity of test source, not a credential or signature digest.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_qodana_profiles.py",
+          "finding_sha256": "30b66b82432b86de155892d831ed7e27a638c4ee2dbad51c3a42ab033ce4b166",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "d19e3fc58e616c8b6d23e1edad06d8635094491051fad6dc09c0480efe8b63da",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The derivative-rule regression checks both SHA-256 and the Git blob ID of the staged C# rule bytes after the exact declared transformation. The flagged SHA-1 occurrence verifies the Git-object field of that derivative manifest; it is not application crypto or an assertion of semantic rule coverage.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_research_evidence.py",
+          "finding_sha256": "3c15ceeba10ca2d06cca30ef9a00bcfe75105bdbd5ffd8be5c0b19300b2481d0",
+          "rule_id": "python_xml_rule-element",
+          "severity": "WARNING",
+          "source_sha256": "da96efe05c326197e64c3a7b1300012ec76d585a81ed4534c13b62cbd4715775",
+          "prerequisites": [
+            {
+              "path": "scripts/research_evidence.py",
+              "sha256": "d6dd54b2a2b57b4cf359c558fc6498cbfc1e760f94430db5179d31fb49129cbb"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "In test_diagrams_share_step_identity_and_are_deterministic, first[0] is generated by render_pipeline from the literal two-step Acquire/Check graph and one literal edge in this test. The bound renderer validates bounded IDs/labels and acyclicity, constructs namespace-qualified ElementTree nodes, and serializes them; it does not splice raw XML from a caller. This parse checks the generated descriptive BPMN's non-executable flag and identifiers. The CWE-611 concern is not applicable to these exact generated bytes; the decision depends on the reviewed renderer, not on an exemption for all tests or all BPMN files.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_secrets_align_review.py",
+          "finding_sha256": "aecddfa2a778ce91c263b0ea8e5146c64c9c799ae28e29eb17b92ffbc2ccd466",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "f25cec75fdda91b3046e39ec0be38f1af512516a281fe651acd90e31a86ba0ad",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "git_blob_identity implements the Git blob header for exact source/review binding in the privacy alignment regression. The digest identifies the fixture source object rather than a password, authentication token or independent security primitive.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_secrets_scan.py",
+          "finding_sha256": "0a4e1ece66bf158ade16c40d8d605e512aa33f14fd9d4be5aa092b48bc13ceb4",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "4571af91e8e10355a6d97f298cc1f5cd8a451784a7d8e6e53a2ee1b569aeebff",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The pretrained_tokenizer_revision fixture value is derived from its own fixed invented marker. This separate occurrence creates deterministic provenance-shaped detector input; it is not a real model revision integrity check or password hash.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_secrets_scan.py",
+          "finding_sha256": "1ee9f2f7c80cbf4c042a261513c96c178860c404892b305e2b407fc7e6851645",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "4571af91e8e10355a6d97f298cc1f5cd8a451784a7d8e6e53a2ee1b569aeebff",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The tokenizer_revision fixture value is derived from a fixed invented marker inside the research-provenance privacy regression. It is deliberately synthetic text for exact review matching, not verification of an actual tokenizer asset or hashing of credentials.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_secrets_scan.py",
+          "finding_sha256": "4a2fb2612556c6bd724ac6bd68f2c96aa614469ac76d7359efcac9536bc304be",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "4571af91e8e10355a6d97f298cc1f5cd8a451784a7d8e6e53a2ee1b569aeebff",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "test_provenance_hash_projection_preserves_exact_history_controls hashes a fixed invented provenance-revision marker to keep fixture entropy deterministic. It is synthetic detector input, not a real revision credential, password or security decision made using SHA-1.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_secrets_scan.py",
+          "finding_sha256": "5bf7ad762c3cc9b16324fdc9517b9160f6f4a9c45b5c3975e90b91bcb1a8a542",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "4571af91e8e10355a6d97f298cc1f5cd8a451784a7d8e6e53a2ee1b569aeebff",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "test_real_cli_exact_admission_and_extra_secret_resistance passes the hash of a fixed public-object fixture marker into its exact-admission test helper. This occurrence generates inert Git-shaped detector test text; it does not hash or authenticate a real secret.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_systemone_anchor_contract.py",
+          "finding_sha256": "f9c8704d4c4d5ba993b6c0a65509f72798c60913ac5d4b46571049d46341a11b",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "6248ed8cd7e6d53577cb571121c93b76b8af95d4166b2b88a97335ced7d19892",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "oid builds Git blob/tree/commit identifiers for the synthetic checkpoint publication fixture. The object-kind and length header are the Git protocol format, while the fixture also has a separate SHA-256 digest helper. This occurrence does not provide credential or publication authority.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tests/test_validation_scope.py",
+          "finding_sha256": "aa766a07f19a68aed8efed009e0351af345ab59ab1022997b7cb89065cab53d8",
+          "rule_id": "python_exec_rule-subprocess-call",
+          "severity": "WARNING",
+          "source_sha256": "970dbc0b49fd591d8fb436be9832d6fe130c592169944cc84a031cf88fae1a6a",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "The nested git helper passes an argv tuple to check_output with a fixed git executable and -C pointing to the freshly created TemporaryDirectory. All invocations are the adjacent literal Git setup/commit/diff commands in this test, with no shell and no consumer-provided command string. It obtains real Git raw-diff formatting for inert files; it does not execute generated repository content or interpolate data into a shell.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tooling/npm-cli/audit_upstream_backport.py",
+          "finding_sha256": "4a3a15ae8de5e6b326aa0139f1c3eee2d0f814349aa43886ac9744e200fa6a47",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "9715ff08414db8e1cb1e52d6b6bd50bbce13a2cc1d2974b4007842dba7828cab",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "Request is constructed with the literal ENDPOINT https://registry.npmjs.org/-/npm/v1/security/advisories/bulk. Manifest package name/version values are serialized only into the POST body, and there is no CLI URL override. read_response limits the response to 256 KiB plus one byte and validates its structure. The matched arbitrary initial-scheme condition is absent. Redirect-origin confinement is not implemented at this call; this disposition does not establish full advisory coverage, approve a backport, or replace native npm audit.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        },
+        {
+          "path": "tooling/npm-cli/rebuild_distributions.py",
+          "finding_sha256": "ee49b276ffcef26b869337b295710c1c62b6949b754e189b89c2d92670fbe2ff",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "8b3d0b46671f4b33bf49fed1710118c6ae915a8edbf7e8d226fee1f4e37297ab",
+          "prerequisites": [
+            {
+              "path": "tooling/npm-cli/audit_upstream_backport.py",
+              "sha256": "9715ff08414db8e1cb1e52d6b6bd50bbce13a2cc1d2974b4007842dba7828cab"
+            },
+            {
+              "path": "tooling/npm-cli/backport-manifest.json",
+              "sha256": "77f18a2b961cae9079ff98b6615eb2a33fbc28e49c30848d93aa5de0eedcb713"
+            },
+            {
+              "path": "tooling/npm-cli/vendor/reconstruction.json",
+              "sha256": "6970930f8b7f37f338da78719f9bc5562d22d338e2423260918fbb34c7d7cc23"
+            }
+          ],
+          "inventory_prerequisites": [],
+          "reason": "This main-only acquisition reads the fixed repository-local vendor/reconstruction.json; the bound recipe has exactly the Debian HTTPS tar source and HTTPS npm registry archive, with no CLI URL parameter. The bound backport manifest includes that recipe in evidence_files, and the bound audit_upstream_backport checked_path/digest helpers verify those evidence bytes before the download loop. Each received archive is checked against the recipe digest before extraction. For these exact source prerequisites the arbitrary initial-scheme condition is absent. The downloader still has an unbounded response.read and no redirect-origin confinement; those are separate unresolved limitations, and this decision does not qualify the reconstruction or later build execution.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/.github",
+      "repository_id": 1292286862,
+      "source_path": ".",
+      "review_source": {
+        "commit": "99483b2f0b115efd4159716118772520dcda62c5",
+        "inventory_sha256": "3ccb8dde12ed3d375fc784fe6b1d49509af0e4d4b33db5a0f12449e24e72f9b5",
+        "native_findings": 1,
+        "in_scope_findings": 1,
+        "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+      },
+      "findings": [
+        {
+          "path": ".github/actions/code-scanning-gate/check_code_scanning_alerts.py",
+          "finding_sha256": "5a86955089a3fd0f1ce386449105c9ceae206ca37ebb1d49cdc38fd9c3e34dfd",
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "source_sha256": "dee8b7c3ab61a24ea2fb284b6360acf7a2e2926bf21f14bac829b24170315c63",
+          "prerequisites": [
+            {
+              "path": ".github/actions/code-scanning-gate/action.yml",
+              "sha256": "27ae973e83070afd54a083068f44bc590e3035c18f8b9b9516c792f24e4dba1d"
+            }
+          ],
+          "inventory_prerequisites": [
+            {
+              "scope": ".",
+              "kind": "python",
+              "sha256": "58e1d1cbbcd621b67f8ec173933c57546143d615585fb2ecef32ffba205dfd73"
+            }
+          ],
+          "reason": "For this bound one-file Python inventory, the sole internal _http_get_json caller is _fetch_page, which constructs its initial URL with literal https://api.github.com/repos/ and appends repository/pagination values in the path/query. The CLI and bound composite action expose no arbitrary URL input. The matched caller-selected initial-scheme condition is therefore absent in this inspected internal chain; direct external use of _http_get_json is outside the decision. This does not waive automatic redirects with an Authorization header, unbounded response reads, the silent 100-page ceiling, the lack of successful current-source analysis proof, native alert-text logging, or shell interpolation of action timeout inputs. The helper may report no matching alerts without proving complete coverage and is not approved as an admission gate.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+        }
+      ]
+    }
+  ]
 }
