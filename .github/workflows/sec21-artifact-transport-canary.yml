@@ -1,0 +1,80 @@
+name: SEC-21 artifact transport canary
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/sec21-artifact-transport-canary.yml'
+      - 'scripts/sec21_artifact_transport.py'
+      - 'scripts/f05_wheel_inventory.py'
+      - 'tests/test_f05_build_transport.py'
+      - 'tests/test_f05_wheel_inventory.py'
+      - '.github/workflows/supply-chain-evidence.yml'
+      - 'tests/test_sec21_artifact_transport.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sec21-artifact-transport-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      archive-digest: ${{ steps.upload.outputs.artifact-digest }}
+      payload-digest: ${{ steps.build.outputs.payload-digest }}
+    steps:
+      - name: Produce inert wheel bytes exactly once
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 -I -B - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          import zipfile
+
+          artifact = Path(os.environ["RUNNER_TEMP"]) / "sec21_canary-0.1.0-py3-none-any.whl"
+          prefix = "sec21_canary-0.1.0.dist-info/"
+          metadata = {
+              prefix + "METADATA": "Metadata-Version: 2.1\nName: sec21-canary\nVersion: 0.1.0\n",
+              prefix + "WHEEL": "Wheel-Version: 1.0\nGenerator: sec21-fixture\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
+          }
+          metadata[prefix + "RECORD"] = "".join(name + ",,\n" for name in (*metadata, prefix + "RECORD"))
+          with zipfile.ZipFile(artifact, "x") as archive:
+              for name, value in sorted(metadata.items()):
+                  archive.writestr(zipfile.ZipInfo(name), value)
+          digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+              stream.write(f"payload-digest={digest}\n")
+          PY
+      - name: Upload the immutable build artifact
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: f05-build-${{ github.run_id }}-${{ github.run_attempt }}-sec21_canary-0.1.0-py3-none-any.whl
+          path: ${{ runner.temp }}/sec21_canary-0.1.0-py3-none-any.whl
+          if-no-files-found: error
+          retention-days: 7
+
+  verify-inventory:
+    needs: build-fixture
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/supply-chain-evidence.yml
+    with:
+      artifact-path: sec21_canary-0.1.0-py3-none-any.whl
+      artifact-id: ${{ needs.build-fixture.outputs.artifact-id }}
+      artifact-archive-sha256: ${{ needs.build-fixture.outputs.archive-digest }}
+      artifact-sha256: ${{ needs.build-fixture.outputs.payload-digest }}
+      retain-inventory: true

@@ -4,9 +4,26 @@ on:
   workflow_call:
     inputs:
       artifact-path:
-        description: Built artifact or directory to inventory and attest
+        description: Exact basename of the single uploaded wheel; source directories are not supported
         required: true
         type: string
+      artifact-id:
+        description: Numeric immutable build artifact ID from the same run and attempt
+        required: true
+        type: string
+      artifact-archive-sha256:
+        description: Archive digest emitted by the pinned upload-artifact action
+        required: true
+        type: string
+      artifact-sha256:
+        description: Independently computed SHA-256 of the original wheel bytes
+        required: true
+        type: string
+      retain-inventory:
+        description: Explicit approval to retain raw wheel-metadata SBOMs in this repository
+        required: false
+        type: boolean
+        default: false
       contract-path:
         description: Optional repository-relative path to an assembled F05 v1 release supply-chain contract JSON to verify fail-closed
         required: false
@@ -49,6 +66,8 @@ jobs:
       contents: read
     outputs:
       verify-contract: ${{ steps.guard.outputs.verify_contract }}
+      standards-sha: ${{ steps.guard.outputs.standards_sha }}
+      contract-artifact-size: ${{ steps.verify.outputs.artifact-size }}
     steps:
       - name: Validate trigger boundary, inputs, and central workflow identity
         id: guard
@@ -56,6 +75,9 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           ARTIFACT_PATH: ${{ inputs.artifact-path }}
+          ARTIFACT_ID: ${{ inputs.artifact-id }}
+          ARCHIVE_DIGEST: ${{ inputs.artifact-archive-sha256 }}
+          PAYLOAD_DIGEST: ${{ inputs.artifact-sha256 }}
           CONTRACT_PATH: ${{ inputs.contract-path }}
           CONTRACT_SHA256: ${{ inputs.contract-sha256 }}
           TRUSTED_BUILDER_ID: ${{ inputs.trusted-builder-id }}
@@ -76,18 +98,44 @@ jobs:
             exit 2
           fi
 
-          if [[ -z "$ARTIFACT_PATH" || "$ARTIFACT_PATH" == /* || "$ARTIFACT_PATH" == -* || "$ARTIFACT_PATH" == *$'\n'* || "$ARTIFACT_PATH" == *$'\r'* || "/$ARTIFACT_PATH/" == */../* ]]; then
-            echo "Invalid artifact-path input" >&2
+          if [[ ! "$ARTIFACT_PATH" =~ ^[A-Za-z0-9][A-Za-z0-9_.+!-]*\.whl$ || ${#ARTIFACT_PATH} -gt 240 ]]; then
+            echo "Unsupported single wheel basename" >&2
+            exit 2
+          fi
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]{0,18}$ ]] || exit 2
+          [[ "$ARCHIVE_DIGEST" =~ ^(sha256:)?[0-9a-f]{64}$ ]] || exit 2
+          [[ "$PAYLOAD_DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 2
+
+          expected_repo=edithatogo/repository-standards
+          expected_file=.github/workflows/supply-chain-evidence.yml
+          expected_path="${expected_repo}/${expected_file}"
+
+          [[ "$WORKFLOW_REPOSITORY" = "$expected_repo" ]] || { echo "Untrusted workflow repository" >&2; exit 2; }
+          [[ "$WORKFLOW_FILE_PATH" = "$expected_file" ]] || { echo "Unexpected workflow file path" >&2; exit 2; }
+          [[ "${#WORKFLOW_SHA}" -eq 40 && "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Workflow SHA must be 40 lowercase hex chars" >&2; exit 2; }
+          if [[ -n "$STANDARDS_REF" && "$STANDARDS_REF" != "$WORKFLOW_SHA" ]]; then
+            echo "standards-ref does not match pinned workflow SHA" >&2
             exit 2
           fi
 
-          if [[ -z "$CONTRACT_PATH" ]]; then
-            if [[ -n "$CONTRACT_SHA256" ]]; then
-              echo "contract-sha256 provided without contract-path" >&2
+          case "$WORKFLOW_REF" in
+            "${expected_path}@${WORKFLOW_SHA}") ;;
+            "${expected_path}@"|"${expected_path}")
+              [[ "$CALLER_REPOSITORY" = "$expected_repo" && "$CALLER_SHA" = "$WORKFLOW_SHA" ]] || exit 2
+              ;;
+            "${expected_path}@${CALLER_REF}")
+              [[ "$CALLER_REPOSITORY" = "$expected_repo" && "$CALLER_SHA" = "$WORKFLOW_SHA" ]] || { echo "Mutable ref disallowed for remote callers" >&2; exit 2; }
+              ;;
+            *)
+              echo "Workflow must be pinned to an immutable 40-character commit SHA" >&2
               exit 2
-            fi
-            echo "No F05 contract-path supplied; skipping offline contract check (hosted_attestation_verified=false, publish_authorized=false)"
-            printf 'verify_contract=false\n' >> "$GITHUB_OUTPUT"
+              ;;
+          esac
+
+          if [[ -z "$CONTRACT_PATH" ]]; then
+            [[ -z "$CONTRACT_SHA256" ]] || exit 2
+            echo "No F05 contract supplied; publication remains held"
+            printf 'verify_contract=false\nstandards_sha=%s\n' "$WORKFLOW_SHA" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -105,31 +153,6 @@ jobs:
             exit 2
           fi
 
-          expected_repo=edithatogo/repository-standards
-          expected_file=.github/workflows/supply-chain-evidence.yml
-          expected_path="${expected_repo}/${expected_file}"
-
-          [[ "$WORKFLOW_REPOSITORY" = "$expected_repo" ]] || { echo "Untrusted workflow repository" >&2; exit 2; }
-          [[ "$WORKFLOW_FILE_PATH" = "$expected_file" ]] || { echo "Unexpected workflow file path" >&2; exit 2; }
-          [[ "${#WORKFLOW_SHA}" -eq 40 && "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Workflow SHA must be 40 lowercase hex chars" >&2; exit 2; }
-          if [[ -n "$STANDARDS_REF" && "$STANDARDS_REF" != "$WORKFLOW_SHA" ]]; then
-            echo "standards-ref does not match pinned workflow SHA" >&2
-            exit 2
-          fi
-
-          case "$WORKFLOW_REF" in
-            "${expected_path}@${WORKFLOW_SHA}"|"${expected_path}@"|"${expected_path}") ;;
-            "${expected_path}@refs/heads/main")
-              [[ "$CALLER_REPOSITORY" = "$expected_repo" ]] || { echo "Mutable refs/heads/main disallowed for remote callers" >&2; exit 2; }
-              [[ "$CALLER_REF" = refs/heads/main ]] || { echo "Local mutable ref allowed only on refs/heads/main" >&2; exit 2; }
-              [[ "$CALLER_SHA" = "$WORKFLOW_SHA" ]] || { echo "Local workflow SHA mismatch" >&2; exit 2; }
-              ;;
-            *)
-              echo "Workflow must be pinned to an immutable 40-character commit SHA" >&2
-              exit 2
-              ;;
-          esac
-
           printf 'verify_contract=true\nstandards_sha=%s\n' "$WORKFLOW_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Checkout caller repository without credentials
@@ -145,7 +168,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: edithatogo/repository-standards
-          ref: ${{ steps.guard.outputs.standards_sha }}
+          ref: ${{ job.workflow_sha }}
           persist-credentials: false
           submodules: false
           path: standards
@@ -181,11 +204,14 @@ jobs:
           python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r standards/tooling/estate-evidence-requirements.txt
 
       - name: Verify F05 release supply-chain contract (offline fail-closed)
+        id: verify
         if: steps.guard.outputs.verify_contract == 'true'
         shell: bash
         env:
           CONTRACT_PATH: ${{ inputs.contract-path }}
           CONTRACT_SHA256: ${{ inputs.contract-sha256 }}
+          ARTIFACT_PATH: ${{ inputs.artifact-path }}
+          PAYLOAD_DIGEST: ${{ inputs.artifact-sha256 }}
           EXPECTED_REPOSITORY: ${{ github.repository }}
           EXPECTED_SOURCE_SHA: ${{ github.sha }}
           TRUSTED_BUILDER_ID: ${{ inputs.trusted-builder-id }}
@@ -196,6 +222,7 @@ jobs:
           umask 077
           python -W error - <<'PY'
           import datetime as dt
+          import hashlib
           import json
           import os
           from pathlib import Path
@@ -298,6 +325,24 @@ jobs:
           if failed:
               raise SystemExit(f"F05 contract failed offline gate invariants: {','.join(failed)}")
 
+          # Bind only the already verified contract, using the same validated
+          # path and independent digest. This is not signature verification.
+          with contract_file.open("rb") as stream:
+              raw = stream.read(1048577)
+          if len(raw) > 1048576 or hashlib.sha256(raw).hexdigest() != expected_sha:
+              raise SystemExit("contract digest mismatch")
+          doc = json.loads(raw)
+          artifacts = doc["artifacts"]
+          if (doc["archetype"] != "python_wheel" or len(artifacts) != 1
+                  or artifacts[0]["kind"] != "python_wheel"
+                  or artifacts[0]["name"] != os.environ["ARTIFACT_PATH"]
+                  or artifacts[0]["sha256"] != os.environ["PAYLOAD_DIGEST"]
+                  or type(artifacts[0]["size_bytes"]) is not int
+                  or not 0 < artifacts[0]["size_bytes"] <= 67108864):
+              raise SystemExit("contract build subject mismatch")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+              stream.write(f"artifact-size={artifacts[0]['size_bytes']}\n")
+
           receipt = {
               "schema_version": 1,
               "workflow": ".github/workflows/supply-chain-evidence.yml",
@@ -305,6 +350,8 @@ jobs:
               "mode": "offline_contract_only",
               "status": verdict["status"],
               "contract_sha256": verdict["contract_sha256"],
+              "expected_build_sha256": artifacts[0]["sha256"],
+              "expected_build_size": artifacts[0]["size_bytes"],
               "repository": verdict["repository"],
               "release_tag": verdict["release_tag"],
               "archetype": verdict["archetype"],
@@ -335,52 +382,131 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+
+
   evidence:
-    name: Generate SBOMs and build provenance attestation
+    name: Verify received build and generate canonical SBOM evidence
     needs: verify-contract
+    if: github.event_name != 'pull_request_target'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     permissions:
       contents: read
-      id-token: write
-      attestations: write
+      actions: read
     steps:
-      - name: Checkout caller repository without credentials
+      - name: Checkout exact central standards revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: edithatogo/repository-standards
+          ref: ${{ job.workflow_sha }}
           persist-credentials: false
           submodules: false
+          path: standards
 
-      - name: Generate SPDX SBOM
-        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-        with:
-          path: ${{ inputs.artifact-path }}
-          format: spdx-json
-          output-file: sbom.spdx.json
-
-      - name: Generate CycloneDX SBOM
-        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-        with:
-          path: ${{ inputs.artifact-path }}
-          format: cyclonedx-json
-          output-file: sbom.cyclonedx.json
-
-      - name: Generate checksums
+      - name: Verify central checkout
         shell: bash
-        run: sha256sum sbom.spdx.json sbom.cyclonedx.json > CHECKSUMS.sha256
+        env:
+          STANDARDS_SHA: ${{ needs.verify-contract.outputs.standards-sha }}
+        run: |
+          set -euo pipefail
+          [[ "$STANDARDS_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2
+          test "$(git --no-replace-objects -C standards rev-parse --verify 'HEAD^{commit}')" = "$STANDARDS_SHA"
+          test -z "$(git --no-replace-objects -C standards status --porcelain --untracked-files=all)"
 
-      - name: Attest build provenance
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          subject-path: ${{ inputs.artifact-path }}
+          python-version: "3.15.1"
 
-      - name: Upload supply-chain evidence
+      - name: Retrieve exact same-run artifact by numeric ID
+        id: transport
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ inputs.artifact-id }}
+          ARCHIVE_DIGEST: ${{ inputs.artifact-archive-sha256 }}
+          PAYLOAD_DIGEST: ${{ inputs.artifact-sha256 }}
+          ARTIFACT_PATH: ${{ inputs.artifact-path }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          EXPECTED_REPOSITORY_ID: ${{ github.repository_id }}
+          CONTRACT_ARTIFACT_SIZE: ${{ needs.verify-contract.outputs.contract-artifact-size }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]{0,18}$ ]] || exit 2
+          work="$RUNNER_TEMP/f05-build-received"
+          mkdir -m 700 "$work"
+          # Limit both provider downloads before reading the contents.
+          (ulimit -f 1024; gh api --hostname github.com "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" > "$work/metadata.json")
+          (ulimit -f 65536; gh api --hostname github.com "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$work/archive.zip")
+          size_args=()
+          if [[ -n "$CONTRACT_ARTIFACT_SIZE" ]]; then
+            [[ "$CONTRACT_ARTIFACT_SIZE" =~ ^[1-9][0-9]{0,7}$ ]] || exit 2
+            size_args=(--expected-size "$CONTRACT_ARTIFACT_SIZE")
+          fi
+          python -I -B standards/scripts/sec21_artifact_transport.py \
+            --archive "$work/archive.zip" --metadata "$work/metadata.json" \
+            --artifact-id "$ARTIFACT_ID" --run-id "$GITHUB_RUN_ID" \
+            --repository-id "$EXPECTED_REPOSITORY_ID" --head-sha "$EXPECTED_HEAD" \
+            --archive-digest "$ARCHIVE_DIGEST" --payload-digest "$PAYLOAD_DIGEST" \
+            --filename "$ARTIFACT_PATH" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --output "$work/verified" "${size_args[@]}"
+
+      - name: Derive bounded wheel metadata from verified bytes
+        shell: bash
+        working-directory: standards
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/f05-build-received"
+          python -B -m scripts.f05_wheel_inventory prepare \
+            --verified "$work/verified" --scan-input "$work/inventory-input"
+
+      - name: Acquire Syft and inventory once without networking
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$RUNNER_TEMP/f05-build-received"
+          mkdir -m 700 "$work/tool" "$work/evidence"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --max-time 120 --output "$work/tool/syft.tar.gz" \
+            https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz
+          printf '%s  %s\n' '8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8' "$work/tool/syft.tar.gz" | sha256sum --check --strict
+          tar -xzf "$work/tool/syft.tar.gz" -C "$work/tool" syft
+          cd "$work"
+          printf '{}\n' > "$work/tool/syft.yaml"
+          "$work/tool/syft" version > "$work/evidence/syft-version.txt"
+          sha256sum "$work/tool/syft" | cut -d ' ' -f 1 > "$work/evidence/syft-binary.sha256"
+          sudo unshare --net -- runuser -u "$(id -un)" -- env SYFT_CHECK_FOR_APP_UPDATE=false \
+            "$work/tool/syft" scan "dir:$work/inventory-input" --config "$work/tool/syft.yaml" \
+            --override-default-catalogers python-installed-package-cataloger \
+            -o "syft-json=$work/evidence/canonical.syft.json"
+          sudo unshare --net -- runuser -u "$(id -un)" -- env SYFT_CHECK_FOR_APP_UPDATE=false \
+            "$work/tool/syft" convert "$work/evidence/canonical.syft.json" \
+            --config "$work/tool/syft.yaml" -o "spdx-json=$work/evidence/sbom.spdx.json" \
+            -o "cyclonedx-json=$work/evidence/sbom.cyclonedx.json"
+
+      - name: Require package parity and unchanged build bytes
+        shell: bash
+        working-directory: standards
+        env:
+          STANDARDS_SHA: ${{ needs.verify-contract.outputs.standards-sha }}
+          RETAIN_INVENTORY: ${{ inputs.retain-inventory }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/f05-build-received"
+          retain=()
+          if [[ "$RETAIN_INVENTORY" == true ]]; then
+            retain=(--retain-inventory)
+          fi
+          python -B -m scripts.f05_wheel_inventory finalize \
+            --verified "$work/verified" --scan-input "$work/inventory-input" \
+            --evidence "$work/evidence" --source-sha "$GITHUB_SHA" \
+            --standards-sha "$STANDARDS_SHA" "${retain[@]}"
+
+      - name: Retain one non-authorizing supply-chain evidence artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: supply-chain-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            sbom.spdx.json
-            sbom.cyclonedx.json
-            CHECKSUMS.sha256
+          name: supply-chain-evidence-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.artifact-id }}
+          path: ${{ runner.temp }}/f05-build-received/evidence/
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 7

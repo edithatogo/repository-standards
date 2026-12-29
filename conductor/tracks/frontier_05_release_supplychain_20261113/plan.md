@@ -51,3 +51,11 @@ remains a separate experiment, not a change in updater or release authority.
 
 ## Blockers and recovery
 API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment or SLSA certification when only local contract checks pass.
+
+## SEC-21 transport integration candidate (29 December)
+
+- [ ] Receive and qualify the new same-run wheel artifact interface in
+  the existing reusable workflow, including actual caller invocation and
+  archive/metadata identity parity; retain the earlier offline contract gate.
+- [ ] Qualify other build profiles, signing and the legacy SLSA migration
+  before changing existing consumer pins. No release authority is inferred.

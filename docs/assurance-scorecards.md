@@ -24,24 +24,21 @@ reproducibility accounting, publication separation, pinned action monitoring,
 and rollback instructions. Two reusable workflows enforce distinct stages of
 this contract without merging verification with publication:
 
-- **Producer contract check and attestation generation
+- **Producer contract check and immutable build evidence
   (`.github/workflows/supply-chain-evidence.yml`)**:
-  - A dedicated read-only `verify-contract` job (`permissions: { contents: read }`)
-    gates the `evidence` job (`needs: verify-contract`). When a caller supplies
-    `contract-path` and its expected 64-hex `contract-sha256`, the workflow
-    pins the central standards checkout to the caller's immutable
-    `job.workflow_sha`, rejects `pull_request_target` and path traversal, and
-    runs `scripts/release_supply_chain.py verify` fail-closed in offline mode
-    (never passing `--hosted-attestation-verified`).
-  - Any digest mismatch, schema failure, mutable toolchain reference, blocked
-    Grype audit, unpinned action, untrusted PR publication attempt, or forged
-    offline SLSA-level claim (`slsa_level_claim != "none"` or
-    `verification.status == "pass"` without hosted verification) fails closed
-    before the `evidence` job can mint build provenance.
-  - The `evidence` job holds only `contents: read`, `id-token: write`, and
-    `attestations: write` to generate SPDX and CycloneDX SBOMs, checksums, and
-    build provenance via `actions/attest-build-provenance`. It never publishes
-    releases or authorizes downstream writes.
+  - The existing read-only offline contract job verifies any supplied F05
+    contract against its independent digest and exact caller/source identity.
+    Its result remains held and its single declared wheel must match the
+    transported build subject.
+  - A separate `evidence` job with `contents: read` and `actions: read`
+    verifies the same-run artifact ID, attempt-specific archive name, provider
+    metadata, archive digest and original wheel digest. It generates one
+    canonical Syft metadata inventory and derives both SBOM formats; package
+    identity parity and unchanged input bytes are required.
+  - Raw inventories are retained only by explicit caller opt-in. This
+    revision does not mint provenance or publish a release, and never passes
+    `--hosted-attestation-verified` to the offline contract verifier.
+    Signature-trust qualification and release acceptance remain separate.
 - **Consumer verification gate (`managed-files/templates/slsa-verification.yml`)**:
   - Runs strictly read-only (`permissions: { contents: read }`) and separate
     from build or publication workflows, passing every caller input through
