@@ -120,3 +120,26 @@ The native fixture milestone is qualified on the identified tested tree.
 Production transport integration, independent source review, hosted signature
 and trust qualification, legacy SLSA migration and protected receiving remain
 open. This evidence-only record does not close SEC-21 or F05.
+
+## Reusable workflow integration candidate
+
+The next increment integrates the qualified route into the existing F05
+`supply-chain-evidence.yml` rather than retaining a second implementation.
+Its initial supported profile is a single wheel's metadata; the caller passes
+an immutable same-run build artifact ID, provider archive digest and independently
+computed wheel digest. Attempt-specific name, exact source and repository
+metadata, archive and payload size bounds and byte identity are checked.
+The optional offline F05 contract stays held and its declared artifact name,
+SHA-256 and size must match. The canary now invokes the actual reusable
+workflow. Raw SBOM retention is explicitly opt-in; no signing credentials,
+attestation minting or release authority are introduced. Existing pinned
+consumer workflows are unchanged; the observed glkvm-8021x caller supplies a
+Rust source directory and must qualify its build profile separately.
+
+The pre-fix regression run on `9425ff022e54860eca1dc0e0d2ebaf6473ce4517`
+([policy run 52465875440](https://github.com/edithatogo/repository-standards/actions/runs/52465875440))
+failed the four new transport-interface cases (old verifier did not accept
+filename/attempt) and three existing concurrency policy tests. The candidate
+adds the missing canary concurrency declaration and the required transport
+contract. Native reusable-workflow execution, full policy, independent review
+and receiving are pending. SEC-21 remains open.

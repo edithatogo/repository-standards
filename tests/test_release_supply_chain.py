@@ -1179,10 +1179,13 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
         )
         self.assertNotIn("--hosted-attestation-verified", non_comment_text)
         self.assertIn("scripts/release_supply_chain.py", text)
-        self.assertIn("actions/attest-build-provenance", text)
+        self.assertNotIn("actions/attest-build-provenance", text)
 
         inputs = doc["on"]["workflow_call"]["inputs"]
         self.assertEqual(inputs["artifact-path"]["required"], "true")
+        for name in ("artifact-id", "artifact-archive-sha256", "artifact-sha256"):
+            self.assertEqual(inputs[name]["required"], "true")
+        self.assertEqual(inputs["retain-inventory"]["default"], "false")
         for opt_name in ("contract-path", "contract-sha256", "trusted-builder-id", "not-before", "standards-ref"):
             self.assertIn(opt_name, inputs)
             self.assertEqual(inputs[opt_name]["required"], "false")
@@ -1199,7 +1202,7 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
         self.assertEqual(evidence_job["needs"], "verify-contract")
         self.assertEqual(
             evidence_job["permissions"],
-            {"contents": "read", "id-token": "write", "attestations": "write"},
+            {"contents": "read", "actions": "read"},
         )
         self.assertEqual(evidence_job["runs-on"], "ubuntu-24.04")
         self.assertIn("timeout-minutes", evidence_job)
@@ -1233,7 +1236,10 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
         wf_sha = "b" * 40
         base_env = {
             "EVENT_NAME": "push",
-            "ARTIFACT_PATH": "dist/app.tar.gz",
+            "ARTIFACT_PATH": "example-1.2.3-py3-none-any.whl",
+            "ARTIFACT_ID": "101",
+            "ARCHIVE_DIGEST": "d" * 64,
+            "PAYLOAD_DIGEST": "e" * 64,
             "CONTRACT_PATH": "",
             "CONTRACT_SHA256": "",
             "TRUSTED_BUILDER_ID": TRUSTED_BUILDERS[0],
@@ -1276,6 +1282,11 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
                 {**contract_inputs, "TRUSTED_BUILDER_ID": "https://"},
                 {**contract_inputs, "TRUSTED_BUILDER_ID": "https://a b"},
                 {"EVENT_NAME": "pull_request_target"},
+                {"ARTIFACT_ID": ""},
+                {"ARCHIVE_DIGEST": ""},
+                {"PAYLOAD_DIGEST": ""},
+                {"WORKFLOW_REPOSITORY": "other/repo"},
+                {"WORKFLOW_REF": "edithatogo/repository-standards/.github/workflows/supply-chain-evidence.yml@refs/heads/main"},
                 {"ARTIFACT_PATH": "../outside.tar.gz"},
                 {"CONTRACT_SHA256": "c" * 64},
                 {"CONTRACT_PATH": "../escape.json", "CONTRACT_SHA256": "c" * 64},
@@ -2233,7 +2244,7 @@ class HardeningRegressionTests(unittest.TestCase):
             self.assertNotEqual(bad_offset_res.returncode, 0, f"{bad_field}={bad_ts}")
             self.assertIn("contract_trust_window_invalid", bad_offset_res.stderr)
 
-        # L4: supply-chain-evidence.yml rejects leading slash on ARTIFACT_PATH and allows foo..bar.json.
+        # L4: supply-chain-evidence.yml rejects leading slash on ARTIFACT_PATH and allows a valid wheel basename with consecutive dots.
         ev_wf = yaml.safe_load(SUPPLY_CHAIN_WORKFLOW_PATH.read_text(encoding="utf-8"))
         guard_run = _find_step(ev_wf["jobs"]["verify-contract"], "Validate trigger boundary, inputs, and central workflow identity")["run"]
         with tempfile.TemporaryDirectory() as tmp:
@@ -2243,6 +2254,9 @@ class HardeningRegressionTests(unittest.TestCase):
                 {
                     "EVENT_NAME": "workflow_dispatch",
                     "ARTIFACT_PATH": "/etc/passwd",
+                    "ARTIFACT_ID": "101",
+                    "ARCHIVE_DIGEST": "d" * 64,
+                    "PAYLOAD_DIGEST": "e" * 64,
                     "CONTRACT_PATH": "",
                     "CONTRACT_SHA256": "",
                     "TRUSTED_BUILDER_ID": TRUSTED_BUILDERS[0],
@@ -2259,7 +2273,7 @@ class HardeningRegressionTests(unittest.TestCase):
 
             ok_dots = subprocess.run(
                 ["bash", "-c", guard_run],
-                env={**base_ev_env, "ARTIFACT_PATH": "dist/foo..bar.tar.gz"},
+                env={**base_ev_env, "ARTIFACT_PATH": "foo..bar-1.2.3-py3-none-any.whl"},
                 capture_output=True,
                 text=True,
                 check=False,

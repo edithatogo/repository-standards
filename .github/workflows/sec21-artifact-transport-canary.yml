@@ -5,16 +5,27 @@ on:
     paths:
       - '.github/workflows/sec21-artifact-transport-canary.yml'
       - 'scripts/sec21_artifact_transport.py'
+      - 'scripts/f05_wheel_inventory.py'
+      - 'tests/test_f05_build_transport.py'
+      - 'tests/test_f05_wheel_inventory.py'
+      - '.github/workflows/supply-chain-evidence.yml'
       - 'tests/test_sec21_artifact_transport.py'
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: sec21-artifact-transport-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-fixture:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
       archive-digest: ${{ steps.upload.outputs.artifact-digest }}
@@ -50,185 +61,20 @@ jobs:
         id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: sec21-build-${{ github.run_id }}-${{ github.run_attempt }}
+          name: f05-build-${{ github.run_id }}-${{ github.run_attempt }}-sec21_canary-0.1.0-py3-none-any.whl
           path: ${{ runner.temp }}/sec21_canary-0.1.0-py3-none-any.whl
           if-no-files-found: error
           retention-days: 7
 
   verify-inventory:
     needs: build-fixture
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
     permissions:
       contents: read
       actions: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          submodules: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.15.1"
-      - name: Run bounded transport contract tests
-        shell: bash
-        run: python -W error -m unittest discover -s tests -p test_sec21_artifact_transport.py
-      - name: Retrieve exact provider archive by artifact ID
-        id: transport
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARTIFACT_ID: ${{ needs.build-fixture.outputs.artifact-id }}
-          ARCHIVE_DIGEST: ${{ needs.build-fixture.outputs.archive-digest }}
-          PAYLOAD_DIGEST: ${{ needs.build-fixture.outputs.payload-digest }}
-          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-          EXPECTED_REPOSITORY_ID: ${{ github.repository_id }}
-        run: |
-          set -euo pipefail
-          umask 077
-          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]{0,18}$ ]] || exit 2
-          [[ "$ARCHIVE_DIGEST" =~ ^(sha256:)?[0-9a-f]{64}$ ]] || exit 2
-          [[ "$PAYLOAD_DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 2
-          work="$RUNNER_TEMP/sec21-received"
-          mkdir -m 700 "$work"
-          gh api --hostname github.com "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" > "$work/metadata.json"
-          gh api --hostname github.com "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$work/archive.zip"
-          python -I -B scripts/sec21_artifact_transport.py \
-            --archive "$work/archive.zip" --metadata "$work/metadata.json" \
-            --artifact-id "$ARTIFACT_ID" --run-id "$GITHUB_RUN_ID" \
-            --repository-id "$EXPECTED_REPOSITORY_ID" --head-sha "$EXPECTED_HEAD" \
-            --archive-digest "$ARCHIVE_DIGEST" --payload-digest "$PAYLOAD_DIGEST" \
-            --output "$work/verified"
-
-      - name: Acquire digest-pinned Syft and generate a single canonical inventory
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          work="$RUNNER_TEMP/sec21-received"
-          mkdir -m 700 "$work/tool" "$work/evidence"
-          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-            --max-time 120 --output "$work/tool/syft.tar.gz" \
-            https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz
-          printf '%s  %s\n' '8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8' "$work/tool/syft.tar.gz" | sha256sum --check --strict
-          tar -xzf "$work/tool/syft.tar.gz" -C "$work/tool" syft
-          export SYFT_CHECK_FOR_APP_UPDATE=false
-          "$work/tool/syft" version > "$work/evidence/syft-version.txt"
-          sha256sum "$work/tool/syft" > "$work/evidence/syft-binary.sha256"
-          # The installed-package cataloger requires internal .dist-info paths.
-          # Read only the three fixed fixture members from the already verified
-          # wheel, without executing or installing its contents.
-          cp "$work/verified/transport-receipt.json" "$work/evidence/transport-receipt.json"
-          python -I -B - <<'PY'
-          import hashlib
-          import io
-          import json
-          import os
-          import stat
-          from pathlib import Path
-          import zipfile
-
-          work = Path(os.environ["RUNNER_TEMP"]) / "sec21-received"
-          receipt = json.loads((work / "verified/transport-receipt.json").read_text(encoding="utf-8"))
-          wheel = work / "verified/sec21_canary-0.1.0-py3-none-any.whl"
-          with wheel.open("rb") as stream:
-              raw = stream.read(1048577)
-          if not 0 < len(raw) <= 1048576 or hashlib.sha256(raw).hexdigest() != receipt["payload_sha256"]:
-              raise SystemExit("verified wheel digest mismatch")
-          prefix = "sec21_canary-0.1.0.dist-info/"
-          names = {prefix + name for name in ("METADATA", "WHEEL", "RECORD")}
-          root = work / "inventory-input"
-          root.mkdir(mode=0o700)
-          (root / prefix).mkdir(mode=0o700)
-          manifest = {}
-          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-              entries = archive.infolist()
-              if len(entries) != len(names) or {entry.filename for entry in entries} != names:
-                  raise SystemExit("unexpected fixture wheel members")
-              for entry in entries:
-                  mode = stat.S_IFMT(entry.external_attr >> 16)
-                  if mode not in (0, stat.S_IFREG) or entry.flag_bits & 1 or not 0 < entry.file_size <= 65536:
-                      raise SystemExit("invalid fixture wheel member")
-                  with archive.open(entry) as stream:
-                      data = stream.read(65537)
-                  if len(data) != entry.file_size:
-                      raise SystemExit("invalid fixture wheel member length")
-                  with (root / entry.filename).open("xb") as stream:
-                      stream.write(data)
-                  manifest[entry.filename] = hashlib.sha256(data).hexdigest()
-          (work / "evidence/wheel-members.json").write_text(
-              json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-          PY
-          # A single inventory of the verified wheel contents; no installation or rebuild.
-          # Run cataloguing and conversion without external networking, as the runner user.
-          sudo unshare --net -- runuser -u "$(id -un)" -- env SYFT_CHECK_FOR_APP_UPDATE=false \
-            "$work/tool/syft" scan "dir:$work/inventory-input" \
-            --override-default-catalogers python-installed-package-cataloger \
-            -o "syft-json=$work/evidence/canonical.syft.json"
-          sudo unshare --net -- runuser -u "$(id -un)" -- env SYFT_CHECK_FOR_APP_UPDATE=false \
-            "$work/tool/syft" convert "$work/evidence/canonical.syft.json" \
-            -o "spdx-json=$work/evidence/sbom.spdx.json" \
-            -o "cyclonedx-json=$work/evidence/sbom.cyclonedx.json"
-      - name: Validate fixture inventory parity and retained build digest
-        shell: bash
-        run: |
-          set -euo pipefail
-          PYTHONPATH=scripts python -W error - <<'PY'
-          import hashlib
-          import json
-          import os
-          from pathlib import Path
-          from grype_scan import inventory_summary
-
-          work = Path(os.environ["RUNNER_TEMP"]) / "sec21-received"
-          evidence = work / "evidence"
-          receipt = json.loads((work / "verified/transport-receipt.json").read_text(encoding="utf-8"))
-          payload = work / "verified" / receipt["payload_filename"]
-          if hashlib.sha256(payload.read_bytes()).hexdigest() != receipt["payload_sha256"]:
-              raise SystemExit("received artifact changed")
-          names = ("canonical.syft.json", "sbom.spdx.json", "sbom.cyclonedx.json")
-          docs = [json.loads((evidence / name).read_text(encoding="utf-8")) for name in names]
-          counts = []
-          for name, doc in zip(names, docs, strict=True):
-              try:
-                  counts.append(inventory_summary(doc)["identified_packages"])
-              except ValueError:
-                  raise SystemExit(f"invalid resolved inventory: {name}") from None
-          expected = {"pkg:pypi/sec21-canary@0.1.0"}
-          purls = [
-              {item["purl"] for item in docs[0]["artifacts"] if item.get("purl")},
-              {ref["referenceLocator"] for item in docs[1]["packages"]
-               for ref in item.get("externalRefs", []) if ref.get("referenceType") == "purl"},
-              {item["purl"] for item in docs[2]["components"] if item.get("purl")},
-          ]
-          if counts != [1, 1, 1] or any(value != expected for value in purls):
-              raise SystemExit("fixture inventory parity failed")
-          manifest = json.loads((evidence / "wheel-members.json").read_text(encoding="utf-8"))
-          import zipfile
-          with zipfile.ZipFile(payload) as wheel:
-              observed = {name: hashlib.sha256(wheel.read(name)).hexdigest() for name in wheel.namelist()}
-          scanned = {name: hashlib.sha256((work / "inventory-input" / name).read_bytes()).hexdigest()
-                     for name in manifest}
-          if manifest != observed or manifest != scanned:
-              raise SystemExit("fixture member digest mismatch")
-          receipt.update({
-              "inventory_status": "format_parity_verified",
-              "inventory_scope": "verified wheel metadata, unpacked without installation",
-              "network_isolation": "linux-network-namespace",
-              "source_checkout_sha": os.environ["GITHUB_SHA"],
-              "run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
-              "inventory": {name: {"sha256": hashlib.sha256((evidence / name).read_bytes()).hexdigest(),
-                                   "identified_packages": count} for name, count in zip(names, counts, strict=True)},
-              "syft_archive_sha256": "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8",
-              "qualification_scope": "public inert wheel; transport and format parity only",
-          })
-          (evidence / "transport-receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-          PY
-      - name: Upload a single compact inventory evidence artifact
-        if: ${{ always() && steps.transport.outcome == 'success' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: sec21-inventory-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/sec21-received/evidence/
-          if-no-files-found: error
-          retention-days: 30
+    uses: ./.github/workflows/supply-chain-evidence.yml
+    with:
+      artifact-path: sec21_canary-0.1.0-py3-none-any.whl
+      artifact-id: ${{ needs.build-fixture.outputs.artifact-id }}
+      artifact-archive-sha256: ${{ needs.build-fixture.outputs.archive-digest }}
+      artifact-sha256: ${{ needs.build-fixture.outputs.payload-digest }}
+      retain-inventory: true
