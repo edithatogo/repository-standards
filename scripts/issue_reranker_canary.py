@@ -17,6 +17,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 import tomllib
 from urllib.parse import unquote, urlsplit
@@ -362,38 +363,123 @@ def hardware_preflight(work):
             'parent_netns': netns, 'ancestor_memory': observations}
 
 
-def acquire_assets(manifest, directory):
-    """One bounded anonymous acquisition pass, using the proven curl deadlines."""
-    directory.mkdir(mode=0o700)
-    deadline = time.monotonic() + BUDGETS['asset_acquisition_seconds']
+ACQUISITION_ENV_KEYS = (
+    'CURL_CA_BUNDLE', 'SSL_CERT_FILE', 'SSL_CERT_DIR',
+    'HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY',
+    'http_proxy', 'https_proxy', 'all_proxy', 'no_proxy',
+)
+
+
+def acquisition_environment(environment=None):
+    """Retain transport routing and trust settings, without provider credentials."""
+    environment = os.environ if environment is None else environment
+    result = {'PATH': '/usr/bin:/bin', 'LANG': 'C'}
+    for name in ACQUISITION_ENV_KEYS:
+        if name in environment:
+            value = environment[name]
+            need(type(value) is str and len(value) <= 8192 and '\x00' not in value,
+                 'asset_transport_environment')
+            result[name] = value
+    return result
+
+
+def acquire_assets(manifest, directory, *, receipt_path):
+    """One anonymous pass; retain bounded numeric diagnostics even on failure."""
+    began = time.monotonic()
+    deadline = began + BUDGETS['asset_acquisition_seconds']
+    need(type(manifest['assets']) is dict and 0 < len(manifest['assets']) <= 6, 'asset_inventory')
     records = []
     for name, expected in manifest['assets'].items():
-        need(Path(name).name == name and name not in ('.', '..'), 'asset_filename')
-        remaining = deadline - time.monotonic()
-        need(remaining > 0, 'asset_acquisition_deadline')
-        target = directory / name
-        url = ('https://huggingface.co/' + manifest['model_id'] + '/resolve/'
-               + manifest['revision'] + '/' + name)
-        command = ['curl', '--fail', '--silent', '--show-error', '--location',
-                   '--proto', '=https', '--proto-redir', '=https', '--retry', '0',
-                   '--connect-timeout', '20', '--max-time', str(max(0.001, remaining)),
-                   '--max-filesize', str(expected['bytes']), '--output', str(target), url]
-        result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                timeout=remaining, check=False,
-                                env={'PATH': '/usr/bin:/bin', 'LANG': 'C'})
-        need(result.returncode == 0 and time.monotonic() <= deadline, 'asset_acquisition_failed')
-        info = target.lstat()
-        need(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
-             and info.st_size == expected['bytes']
-             and file_sha256(target) == expected['sha256'], 'asset_bytes_unverified')
-        target.chmod(0o444)
-        records.append({'name': name, 'bytes': info.st_size, 'sha256': expected['sha256']})
-    directory.chmod(0o555)
-    from issue_reranker_assets import verify_assets
-    verified = verify_assets(directory, manifest=manifest)
-    need(verified['model_bytes_verified'] is True, 'asset_snapshot_unverified')
-    return {'verified': True, 'files': records, 'asset_verification': verified,
-            'elapsed_seconds': BUDGETS['asset_acquisition_seconds'] - (deadline - time.monotonic())}
+        need(type(name) is str and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,119}', name),
+             'asset_filename')
+        records.append({'name': name, 'bytes': expected['bytes'], 'sha256': expected['sha256'],
+                        'status': 'not_attempted', 'attempted': False, 'curl_exit_code': None,
+                        'http_status': None, 'observed_bytes': None, 'stop_reason': None})
+    report = {'schema_version': 1, 'scope': 'qwen_asset_acquisition', 'status': 'in_progress',
+              'verified': False, 'condition_sha256': CONDITION_SHA256,
+              'model_id': manifest['model_id'], 'revision': manifest['revision'],
+              'maximum_seconds': BUDGETS['asset_acquisition_seconds'], 'retries': 0,
+              'inherited_transport_settings': [], 'files': records, 'failed_asset': None,
+              'stop_reason': None, 'attempted_files': 0, 'verified_files': 0, 'elapsed_seconds': 0}
+    write_json(receipt_path, report, exclusive=True)
+    current, target, asset_started = None, None, None
+    try:
+        environment = acquisition_environment()
+        report['inherited_transport_settings'] = sorted(set(environment) - {'PATH', 'LANG'})
+        directory.mkdir(mode=0o700)
+        for record in records:
+            current = record
+            target = directory / record['name']
+            remaining = deadline - time.monotonic()
+            need(remaining > 0, 'asset_acquisition_deadline')
+            url = ('https://huggingface.co/' + manifest['model_id'] + '/resolve/'
+                   + manifest['revision'] + '/' + record['name'])
+            command = ['/usr/bin/curl', '--disable', '--fail', '--silent', '--location',
+                       '--proto', '=https', '--proto-redir', '=https', '--retry', '0',
+                       '--connect-timeout', '20', '--max-time', str(max(0.001, remaining)),
+                       '--max-filesize', str(record['bytes']), '--output', str(target),
+                       '--write-out', '%{http_code}', url]
+            asset_started = time.monotonic()
+            record['status'] = 'in_progress'
+            write_json(receipt_path, report)
+            # Only a fixed numeric write-out is read, never stderr, headers or a
+            # redirect URL. A temporary descriptor also bounds captured RAM.
+            with tempfile.TemporaryFile(dir=directory) as diagnostic:
+                try:
+                    remaining = deadline - time.monotonic()
+                    need(remaining > 0, 'asset_acquisition_deadline')
+                    command[command.index('--max-time') + 1] = str(max(0.001, remaining))
+                    record['attempted'] = True
+                    report['attempted_files'] += 1
+                    result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=diagnostic,
+                                            stderr=subprocess.DEVNULL, timeout=remaining,
+                                            check=False, env=environment)
+                    record['curl_exit_code'] = result.returncode
+                finally:
+                    diagnostic.seek(0)
+                    status = diagnostic.read(4)
+                    if re.fullmatch(rb'[1-5][0-9]{2}', status):
+                        record['http_status'] = int(status)
+            need(time.monotonic() <= deadline, 'asset_acquisition_deadline')
+            need(result.returncode == 0, 'asset_acquisition_failed')
+            info = target.lstat()
+            need(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                 and info.st_size == record['bytes']
+                 and file_sha256(target) == record['sha256'], 'asset_bytes_unverified')
+            target.chmod(0o444)
+            record.update(status='verified', observed_bytes=info.st_size,
+                          elapsed_seconds=time.monotonic() - asset_started)
+            report['verified_files'] += 1
+            write_json(receipt_path, report)
+            current, target, asset_started = None, None, None
+        directory.chmod(0o555)
+        from issue_reranker_assets import verify_assets
+        verified = verify_assets(directory, manifest=manifest)
+        need(verified['model_bytes_verified'] is True, 'asset_snapshot_unverified')
+        need(time.monotonic() <= deadline, 'asset_acquisition_deadline')
+        report.update(status='passed', verified=True, asset_verification=verified)
+    except (Exception, KeyboardInterrupt) as error:
+        reason = ('asset_acquisition_deadline' if isinstance(error, subprocess.TimeoutExpired)
+                  else str(error) if isinstance(error, CanaryError) else 'asset_acquisition_failed')
+        report.update(status='failed', stop_reason=reason,
+                      failed_asset=current['name'] if current else None)
+        if current is not None:
+            current.update(status='failed', stop_reason=reason,
+                           process_timeout=isinstance(error, subprocess.TimeoutExpired))
+            if asset_started is not None:
+                current['elapsed_seconds'] = time.monotonic() - asset_started
+            if target is not None:
+                try:
+                    info = target.lstat()
+                    if stat.S_ISREG(info.st_mode) and info.st_nlink == 1:
+                        current['observed_bytes'] = info.st_size
+                except OSError:
+                    pass
+        raise CanaryError(reason) from None
+    finally:
+        report['elapsed_seconds'] = time.monotonic() - began
+        write_json(receipt_path, report)
+    return report
 
 
 PROPERTIES = (
@@ -984,8 +1070,7 @@ def run_canary(work, install_report, contract_source):
                'actual_native_observed': False, 'supervision_passed': False, **FALSE_CLAIMS}
     attempted_service, launch_passed = False, False
     try:
-        assets = acquire_assets(inputs['asset_manifest'], work / 'assets')
-        write_json(evidence / 'assets.json', assets, exclusive=True)
+        acquire_assets(inputs['asset_manifest'], work / 'assets', receipt_path=evidence / 'assets.json')
         prior = _show(unit)
         need(prior.get('LoadState') == 'not-found' and prior.get('ActiveState') == 'inactive'
              and empty_group(unit), 'service_already_exists')

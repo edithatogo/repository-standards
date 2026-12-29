@@ -14,6 +14,8 @@ the exact native 0.2.0 consumer replay are recorded in received
 [PR #746](https://github.com/edithatogo/repository-standards/pull/746).
 The current SM03/SM08 increment adds the existing Qwen candidate's
 [authored CPU scorer canary](../../../docs/qwen-reranker-cpu-canary.md).
+Its [source receiving and first acquisition observation](../frontier_06_agent_assurance_20261113/qwen-cpu-acquisition-20261229.md)
+retain PR #750 and the failed pre-inference run separately.
 Task-quality qualification and routine service admission remain open.
 
 ## Decision and scope
