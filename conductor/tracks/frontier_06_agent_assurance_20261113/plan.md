@@ -13,9 +13,31 @@ Keep the existing model and consumer owners, with one implementation integrator.
   retain independent exact-source review, native checks and protected reception.
 - [x] CF-D source: residual claims, bounded not-started recovery and actual native
   proposal-tree assembly implemented in #776. No model ran.
-- [ ] CF-D: implement authenticated operational coding-admission reception
-  and claim-before-runtime composition with retained candidate bytes. The
-  existing role registry is synthetic and rejects non-null champions.
+- [x] CF-D source candidate: retain exact native candidate bundles and compose
+  existing private-journal consumption before the bounded proposal callback.
+  Independent receiving preserves negative results and grants no authority.
+- [x] CF-D development source: reuse the existing six-case corpus and pinned
+  local runtime for actual response collection, two greedy repetitions, raw
+  response/latency/resource receipts and deterministic evaluation. Native
+  execution results and protected receiving remain separate acceptance gates.
+- [x] CF-D development evidence: independently verify original native run
+  52523603130/artifact 18145848168 and repeat 52529081710/artifact 18149242774:
+  24 actual 4B responses, 3/6 correct in every pass and identical answers across
+  both runs. Preserve the repeatable errors; no task or operational admission.
+- [x] Independently review the test-only copied-Python cleanup fixture after
+  the copied multicall executable still failed on Ubuntu 26. Keep both hosted
+  failures; original hosted run 52538348846 now passes all 4,899 tests with
+  zero failures/errors and 140 skips at exact tree `c0acd0cce9`.
+- [x] Replay all six original native 4B outputs through unchanged proposal and
+  independent receiving components. Retain six native candidate bundles, three
+  verified snapshots and three behavioral refusals; independently verify all
+  109 retained files. This supplies no operational claim or new inference.
+- [x] Prepare, independently review and publish stacked 9B development #784;
+  original offline contract passes 22 tests. Keep native results, parent
+  receiving and all task/runtime admission criteria separately gated.
+- [ ] CF-D: receive source and qualify an independent task holdout and
+  authenticated operational admission after task-quality requirements pass.
+  The existing synthetic role registry still rejects non-null champions.
 - [ ] CF-D: qualify the composed conflict adapter, retained input binding,
   durable claim and task-specific runtime through the existing maintenance
   plane before operational model calls.

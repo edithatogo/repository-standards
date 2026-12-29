@@ -1,0 +1,26 @@
+name: Merge conflict PR target reconciliation
+
+on:
+  pull_request_target:  # Owner and same repository only. No PR code or secrets.
+    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read  # Reads current PR mergeability without changing the PR.
+
+concurrency:
+  group: merge-conflict-reconciliation
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    cache-mode: none
+    if: >-
+      (github.event_name != 'pull_request_target' ||
+       (github.actor == github.repository_owner &&
+        github.triggering_actor == github.repository_owner &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.event.pull_request.head.repo.id == github.event.repository.id))
+    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@47d11100b2be3174c9f00d2031e532e3171eb304
+    with:
+      standards_revision: 47d11100b2be3174c9f00d2031e532e3171eb304

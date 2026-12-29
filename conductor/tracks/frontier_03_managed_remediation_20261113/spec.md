@@ -21,3 +21,21 @@ on every conflict-controller run before durable retry-state dependencies; keep
 clear, unknown and held outcomes distinct. Reuse deterministic preparation and
 bind residual handoffs to exact inputs. Executable consumption, independent
 verification, commissioned publication and estate rollout retain separate gates.
+
+Consumption must be confirmed by the existing private journal before any runtime
+callback. Candidate export must survive producer cleanup with exact native
+commit, tree, parents, source and digest identities. Independent receiving runs
+frozen consumer checks between fresh head/base observations and preserves stale
+candidates as superseded. It does not commission a writer. The owned-branch
+repair-PR alternative has a separate snapshot contract and cannot qualify the
+failed atomic dual-ref transaction in #24.
+
+Ordinary owner-directed protected receiving of implementation or caller PRs is
+evidence for those exact changes. It does not qualify an unattended repair-PR
+writer or the failed dual-ref transaction. Adopt only the actual received
+policy producer revision, then validate the complete combined consumer source.
+
+Keep owner PR-target execution in its separately scoped caller when the provider
+requires an event-policy decision. Preserve all-branch push, named CI completion,
+schedule and dispatch behavior. Source receiving, provider policy readback and
+actual event execution are separate requirements; no broad exception is implied.

@@ -16,3 +16,26 @@ Frontier designation is evidence-backed and dated, never permanent; all P0 hard 
 
 ## Policy ownership
 Central standards controls and evidence contracts only; consumer repositories retain their own product behavior, scientific correctness, and stronger controls. Write authority is separately gated. Never count scheduled/queued/unobserved checks as passed.
+
+## Conflict service evidence
+
+Use the shared [F03/F06 package](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md).
+Report archived, unavailable, private and unsupported callers against the
+observed denominator. Verify default and target branch configuration separately
+from native run, attempt, job, reconciliation step and reusable revision. Event
+execution still requires its original detection artifact to establish coverage.
+Qualify missed/coalesced-event recovery and repeated schema-3 queue persistence,
+backlog age, preparation latency, repository fairness, duplicate suppression,
+attempts and API consumption before claiming sustained estate service.
+
+Audit separately scoped PR-target callers against active registration and exact
+immutable default-branch bytes, requiring coherent pins and runtime with the
+ordinary caller. Preserve scoped missing/unavailable evidence and reject duplicate
+PR-event configuration. Provider policy acceptance needs its own readback; workflow
+success without an actual reconciliation step gives no execution credit.
+
+For a newly enrolled consumer, retain its original native receiving checks,
+resulting default tree, exact installed caller and active registration separately
+from actual post-receiving events. A feature-branch push is not a nondefault
+PR-target witness. A private job refused before startup is an observed coverage
+gap; keep the private repository identity and provider details access-controlled.

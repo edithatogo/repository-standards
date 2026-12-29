@@ -128,6 +128,74 @@ class CompletionTests(unittest.TestCase):
         self.assertIsNone(row['issue_change'])
         self.assertIsNone(row['track_change'])
 
+    def test_later_edits_preserve_verified_original_receiving_without_completing(self):
+        p = Provider()
+        p.blobs[MAIN] = 'e' * 40
+        report = p.run()
+        row = report['criteria'][0]
+        self.assertEqual(row['outcome'], 'held_source_changed')
+        history = row['historical_receiving']
+        self.assertEqual(history['status'], 'verified_superseded_source')
+        self.assertEqual(history['reviewed_revision'], HEAD)
+        self.assertEqual(history['merged_revision'], MERGE)
+        self.assertEqual(history['observed_revision'], MAIN)
+        self.assertEqual(history['evidence_run_ids'], [11, 12])
+        self.assertEqual(history['sources'], [{'path': 'scripts/fixture.py',
+            'reviewed_blob': 'd' * 40, 'received_blob': 'd' * 40,
+            'current_blob': 'e' * 40, 'current_matches': False}])
+        self.assertFalse(history['current_acceptance_verified'])
+        self.assertFalse(report['all_criteria_verified'])
+        self.assertNotIn('issue_change', row)
+        self.assertNotIn('track_change', row)
+
+    def test_original_receiving_drift_is_not_relabelled_as_later_supersession(self):
+        p = Provider()
+        p.blobs[MERGE] = 'e' * 40
+        row = p.decision()
+        self.assertEqual(row['outcome'], 'held_source_changed')
+        self.assertEqual(row['historical_receiving']['status'], 'held_original_source_changed')
+        self.assertNotIn('evidence_run_ids', row['historical_receiving'])
+
+    def test_superseded_source_still_requires_original_native_checks(self):
+        p = Provider()
+        p.blobs[MAIN] = 'e' * 40
+        p.jobs[11]['jobs'][0]['conclusion'] = 'skipped'
+        row = p.decision()
+        self.assertEqual(row['outcome'], 'held_source_changed')
+        self.assertEqual(row['historical_receiving']['status'], 'held_job_not_passed')
+        self.assertNotIn('issue_change', row)
+
+    def test_missing_current_source_is_not_verified_supersession(self):
+        p = Provider()
+        p.blobs[MAIN] = None
+        row = p.decision()
+        self.assertEqual(row['outcome'], 'held_source_changed')
+        self.assertEqual(row['historical_receiving']['status'], 'held_current_source_unavailable')
+        self.assertNotIn('sources', row['historical_receiving'])
+
+    def test_historical_pr_movement_or_provider_error_stays_unverified(self):
+        for change in ('movement', 'unavailable'):
+            with self.subTest(change=change):
+                p = Provider()
+                p.blobs[MAIN] = 'e' * 40
+                original = p.get
+                reads = 0
+                def get(path):
+                    nonlocal reads
+                    if path == ROOT + '/pulls/284':
+                        reads += 1
+                        if reads == 3:
+                            if change == 'unavailable':
+                                raise OSError('private provider diagnostic')
+                            return dict(p.pr, merge_commit_sha='f' * 40)
+                    return copy.deepcopy(original(path))
+                p.get = get
+                row = p.decision()
+                self.assertEqual(row['outcome'], 'held_source_changed')
+                self.assertEqual(row['historical_receiving']['status'],
+                    'held_candidate_changed' if change == 'movement' else 'held_provider_unavailable')
+                self.assertNotIn('private provider diagnostic', str(row))
+
     def test_merge_alone_and_stale_source_are_not_completion(self):
         for change in ('open', 'wrong_head', 'not_ancestor', 'changed_source'):
             with self.subTest(change=change):

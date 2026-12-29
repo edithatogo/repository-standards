@@ -13,6 +13,37 @@ for MoSCoW requirements, workflow design, measured public scope and current stat
   do not prove live service.
 - [x] Extend declared owner PR and target-branch wakeups in #776 while preserving
   fixed trusted source, read-only permissions and scheduled catch-up.
+- [x] CF-F audit source candidate: distinguish immutable default/target caller
+  configuration from exact native run/attempt/job/step/reusable-source witnesses.
+  Census 108 public and 127 private repositories; retain private details outside
+  public artifacts. Caller presence does not establish event execution.
+- [x] Independently verify original native branch-push 52522702287 and
+  CI-completion 52524475763 detection artifacts: clear pair, no preparation or
+  model call, ephemeral state. Neither proves nondefault-target or estate coverage.
+- [x] Review the split owner PR-target caller and scoped audit; preserve the
+  observed provider-policy startup refusal and unchanged other event routes.
+- [x] Receive the first public consumer canary, nztaxmicrosim #221, at
+  `e225797e601b7bc125703bc9e946e50fafc71a9b`; independently verify original
+  native consumer checks, installed immutable caller bytes, active workflow
+  and automatic finished-branch pruning. Its feature-branch push is witnessed;
+  default-branch installation and later event execution remain distinct.
+- [x] Independently verify actual post-merge default push 52535753948 and
+  CI-completion-class 52535888550, with original artifacts, immutable reusable
+  pins and queue delays. They establish two event witnesses for one consumer.
+- [x] Independently verify second public schema-3 job in run 52539289543 and
+  persisted queue `14a4334f`: all 316 historical and 318 pre-run charges remain,
+  one new charged hold, three uncharged deferrals and prior candidate deduplication.
+  The separate completion job fails `stale_main` and publication is skipped.
+  Reconcile archive #907 as externally merged/source-superseded; retain its
+  original tree-budget refusal. Sustained service qualification remains open.
+- [x] Inspect one explicitly authorized private consumer's active workflow
+  and original scheduled-run refusal. Preserve the provider diagnostic in
+  restricted evidence; zero private detection executions are credited.
+- [ ] Receive the split source, obtain the narrowly scoped owner policy decision,
+  read back provider policy and witness actual PR-event execution.
+- [x] Historical completion source candidate: independently verify original
+  receiving and report later proven source changes without clearing current
+  holds or updating checkboxes. Unknown current bytes remain unavailable.
 - [ ] Verify actual persisted scheduling and per-consumer/per-target event
   receiving. Keep private-scope, model, publication and frontier readiness open.
 

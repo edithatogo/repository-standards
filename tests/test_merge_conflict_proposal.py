@@ -3,6 +3,8 @@
 Provider transport/fetch and proposal output are fixtures. No model is invoked.
 """
 from copy import deepcopy
+import hashlib
+import json
 from pathlib import Path
 import shutil
 import unittest
@@ -72,7 +74,8 @@ class ProposalAdapterTests(unittest.TestCase):
                                             'head': b'{"value":1}\n', 'base': b'{"value":2}\n'})
         return '{"value":3}\n'  # Authored fixture output, not model-generated.
 
-    def execute(self, callback=None, *, after=None, before=None, state_after=None, policies=None):
+    def execute(self, callback=None, *, after=None, before=None, state_after=None, policies=None,
+                retention_directory=None):
         queue = github_fixture.QueueTests().load_responses(state=self.state)
         tail = github_fixture.QueueTests().load_responses(state=state_after or self.state)
         api = github_fixture.FakeAPI(queue + [before or self.observation] + tail + [after or self.observation])
@@ -80,7 +83,9 @@ class ProposalAdapterTests(unittest.TestCase):
         with patch.object(proposal, 'acquire', side_effect=self.acquire), \
                 patch.object(proposal, 'source_identity', side_effect=policies or [self.policy, self.policy]):
             try:
-                result = proposal.propose_public_handoff(api, **self.args, propose=callback or self.replacement)
+                result = proposal.propose_public_handoff(
+                    api, **self.args, propose=callback or self.replacement,
+                    retention_directory=retention_directory)
             finally:
                 self.assertTrue(all(not path.parent.exists() for path in self.destinations))
         self.assertEqual(api.responses, [])
@@ -186,6 +191,130 @@ class ProposalAdapterTests(unittest.TestCase):
         self.assertGreater(result['protected_changed_path_count'], 0)
         self.assertFalse(result['consumer_verification_passed'])
         self.assertNotIn('tests/check.json', str(result))
+
+    def destination(self, name='retained'):
+        directory = self.fixture.root / name
+        directory.mkdir(mode=0o700)
+        return directory
+
+    def test_retained_bundle_reconstructs_exact_candidate_and_sources_after_cleanup(self):
+        self.build()
+        directory = self.destination()
+        before = self.fixture.git('show-ref')
+        result = self.execute(retention_directory=directory)
+        self.assertEqual({p.name for p in directory.iterdir()},
+                         {'candidate.bundle', 'proposal.json', 'manifest.json'})
+        manifest_bytes = (directory / 'manifest.json').read_bytes()
+        manifest = json.loads(manifest_bytes)
+        receipt_bytes = (directory / 'proposal.json').read_bytes()
+        receipt = json.loads(receipt_bytes)
+        bundle = (directory / 'candidate.bundle').read_bytes()
+        self.assertEqual(result['retained_manifest_sha256'], hashlib.sha256(manifest_bytes).hexdigest())
+        self.assertEqual(manifest['proposal_receipt_sha256'], hashlib.sha256(receipt_bytes).hexdigest())
+        self.assertEqual(manifest['bundle_sha256'], hashlib.sha256(bundle).hexdigest())
+        self.assertEqual(manifest['bundle_bytes'], len(bundle))
+        self.assertEqual(manifest['proposal_receipt_bytes'], len(receipt_bytes))
+        self.assertEqual(manifest['head_sha'], self.head)
+        self.assertEqual(manifest['base_sha'], self.base)
+        self.assertEqual(manifest['ancestor_sha'], self.ancestor)
+        self.assertEqual(manifest['candidate_tree_sha'], result['candidate_tree_sha'])
+        self.assertEqual(manifest['operation_key'], self.args['expected_operation_key'])
+        self.assertEqual(receipt['candidate_commit_sha'], manifest['candidate_commit_sha'])
+        self.assertEqual(receipt['candidate_tree_sha'], manifest['candidate_tree_sha'])
+        self.assertTrue(result['candidate_retained'])
+        self.assertNotIn('temporary_store_removed', receipt)
+        for path in directory.iterdir():
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        verification = tree_fixture.TreeAdapterTests()
+        verification.setUp()
+        self.addCleanup(verification.doCleanups)
+        verification.git('bundle', 'verify', str(directory / 'candidate.bundle'))
+        verification.git('bundle', 'unbundle', str(directory / 'candidate.bundle'))
+        commit = manifest['candidate_commit_sha']
+        self.assertEqual(verification.git('show', '-s', '--format=%P', commit), self.head + ' ' + self.base)
+        self.assertEqual(verification.git('rev-parse', commit + '^{tree}'), result['candidate_tree_sha'])
+        self.assertEqual(verification.git('merge-base', self.head, self.base), self.ancestor)
+        self.assertEqual(verification.git('show', commit + ':' + self.path), '{"value":3}')
+        self.assertEqual(verification.git('show', commit + ':left.txt'), 'new left')
+        self.assertEqual(verification.git('show', commit + ':right.txt'), 'new right')
+        self.assertEqual(self.fixture.git('show-ref'), before)
+
+    def test_retention_is_deterministic_and_preserves_existing_destinations(self):
+        self.build()
+        first = self.destination('first')
+        second = self.destination('second')
+        a = self.execute(retention_directory=first)
+        b = self.execute(retention_directory=second)
+        self.assertEqual(a['retained_manifest_sha256'], b['retained_manifest_sha256'])
+        for path in first.iterdir():
+            self.assertEqual(path.read_bytes(), (second / path.name).read_bytes())
+        before = {p.name: p.read_bytes() for p in first.iterdir()}
+        self.requests.clear()
+        with self.assertRaisesRegex(HandoffError, '^unsafe_retention_directory$'):
+            self.execute(retention_directory=first)
+        self.assertEqual(self.requests, [])
+        self.assertEqual(before, {p.name: p.read_bytes() for p in first.iterdir()})
+
+    def test_unsafe_retention_path_is_rejected_before_any_proposal(self):
+        self.build()
+        directory = self.destination()
+        link = self.fixture.root / 'linked'
+        link.symlink_to(directory, target_is_directory=True)
+        for path in (link, self.fixture.root / 'missing', directory / '..' / 'retained'):
+            with self.subTest(path=str(path)), self.assertRaisesRegex(
+                    HandoffError, '^unsafe_retention_directory$'):
+                self.execute(retention_directory=path)
+        self.assertEqual(self.requests, [])
+        self.assertEqual(list(directory.iterdir()), [])
+
+    def test_retention_budget_failure_leaves_no_completed_bundle(self):
+        self.build()
+        directory = self.destination()
+        with patch.object(proposal, 'MAX_RETAINED_BUNDLE_BYTES', 64), \
+                self.assertRaisesRegex(HandoffError, '^retained_bundle_budget$'):
+            self.execute(retention_directory=directory)
+        self.assertEqual(list(directory.iterdir()), [])
+
+    def test_changed_inputs_leave_retention_destination_empty(self):
+        self.build()
+        directory = self.destination()
+        changed = deepcopy(self.observation)
+        changed['repository']['pullRequest']['baseRef']['target']['oid'] = 'f' * 40
+        with self.assertRaises(HandoffError):
+            self.execute(after=changed, retention_directory=directory)
+        self.assertEqual(list(directory.iterdir()), [])
+
+    def test_retention_directory_changed_during_proposal_is_not_overwritten(self):
+        self.build()
+        directory = self.destination()
+        sentinel = directory / 'caller-data'
+
+        def changed(request):
+            result = self.replacement(request)
+            sentinel.write_bytes(b'preserve caller data')
+            return result
+
+        with self.assertRaisesRegex(HandoffError, '^unsafe_retention_directory$'):
+            self.execute(changed, retention_directory=directory)
+        self.assertEqual(list(directory.iterdir()), [sentinel])
+        self.assertEqual(sentinel.read_bytes(), b'preserve caller data')
+
+    def test_retention_sync_failure_removes_only_partial_owned_files(self):
+        self.build()
+        directory = self.destination()
+        with patch.object(proposal.os, 'fsync', side_effect=OSError('fixture disk failure')), \
+                self.assertRaises(HandoffError):
+            self.execute(retention_directory=directory)
+        self.assertEqual(list(directory.iterdir()), [])
+
+    def test_retention_directory_must_be_private_for_independent_receiving(self):
+        self.build()
+        directory = self.destination()
+        directory.chmod(0o755)
+        with self.assertRaisesRegex(HandoffError, '^unsafe_retention_directory$'):
+            self.execute(retention_directory=directory)
+        self.assertEqual(self.requests, [])
+        self.assertEqual(list(directory.iterdir()), [])
 
 
 if __name__ == '__main__':
