@@ -1,9 +1,12 @@
 # F05 native binary archive profile v1
 
-Status: implemented offline candidate under existing [issue #761](https://github.com/edithatogo/repository-standards/issues/761).
-Independent review, hosted qualification, protected receiving and consumer
-adoption have separate receipts. This profile processes supplied evidence bytes;
-it performs no build, device operation, download, signing or publication.
+Status: offline implementation received through
+[PR #783](https://github.com/edithatogo/repository-standards/pull/783) at
+[`598ee311a32e246cb1b0c467cfc9e1a3276ba7a4`](https://github.com/edithatogo/repository-standards/commit/598ee311a32e246cb1b0c467cfc9e1a3276ba7a4).
+Broader release and support acceptance remains open under
+[issue #761](https://github.com/edithatogo/repository-standards/issues/761).
+This profile processes supplied evidence bytes; it performs no build, device
+operation, download, signing or publication.
 
 ## Additive contract and compatibility
 
@@ -99,4 +102,39 @@ authorization. Successful offline validation is never publisher permission.
 synthetic inventory/licence/audit records. Its eight-target aggregate models
 Linux GNU/musl x64/ARM64, Windows x64/ARM64 and macOS x64/ARM64; it supplies no
 native builds or runtime observations. The [owning plan](../conductor/tracks/frontier_05_release_supplychain_20261113/plan.md)
-records actual red/green results and remaining receiving gates.
+records actual red/green results, protected receiving, preserved failures and
+cancellations, and the remaining release/support gates.
+
+## Received implementation evidence
+
+The offline implementation received independent review after correcting R1's
+malformed-evidence error boundary. The reviewer independently passed 96 focused
+tests. Original hosted policy [run 52542602719](https://github.com/edithatogo/repository-standards/actions/runs/52542602719)
+then reported PASS for 4,829 tests across 371/371 modules, with 140 skips and no failures,
+errors, crashes or timeouts.
+
+| Identity | Immutable value |
+| --- | --- |
+| Reviewed final head | `5b343d2c16e7efba188bd1dea57d71654b306aca` |
+| Actual hosted policy checkout | `e2f0bfd6c5ff5846e722f51f677cbf52430cdaf2` |
+| Protected receiving commit | `598ee311a32e246cb1b0c467cfc9e1a3276ba7a4` |
+| Identical tree for all three | `b8022ca69d0db9fbea0b1b232f1e618712e31e08` |
+
+The three required contexts passed before protected receiving at
+`2026-12-29T14:39:15Z`. By `14:43:05Z`, all 34 check runs had completed:
+25 success and nine skips. Separate PR-target startup failures remain in the
+[receiving record](../conductor/tracks/frontier_05_release_supplychain_20261113/plan.md#protected-receiving-of-the-offline-profile),
+alongside the superseded candidates and cancellations.
+
+The successful policy job measured and validated 44,125 of 52,160 lines across
+240 files and retained test/coverage artifacts. A separate publisher verified
+the coverage artifact digest and submitted it for the actual tested checkout;
+external processing completion was not independently observed. The receiving
+record supplies the original job, artifact IDs, provider digests and claim
+limits. These receipts qualify the offline machinery and leave all nine gates
+above open.
+
+Issue #761 was observed closed immediately after merge and reopened at
+`14:43:16Z`; the provider now records it as open. The full native release,
+consumer, transport, provenance, inventory and support requirements remain
+outstanding. The receiving record preserves the closure and reopening events.
