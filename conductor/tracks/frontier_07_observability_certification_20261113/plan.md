@@ -27,6 +27,15 @@ for MoSCoW requirements, workflow design, measured public scope and current stat
   native consumer checks, installed immutable caller bytes, active workflow
   and automatic finished-branch pruning. Its feature-branch push is witnessed;
   default-branch installation and later event execution remain distinct.
+- [x] Independently verify actual post-merge default push 52535753948 and
+  CI-completion-class 52535888550, with original artifacts, immutable reusable
+  pins and queue delays. They establish two event witnesses for one consumer.
+- [x] Independently verify second public schema-3 job in run 52539289543 and
+  persisted queue `14a4334f`: all 316 historical and 318 pre-run charges remain,
+  one new charged hold, three uncharged deferrals and prior candidate deduplication.
+  The separate completion job fails `stale_main` and publication is skipped.
+  Reconcile archive #907 as externally merged/source-superseded; retain its
+  original tree-budget refusal. Sustained service qualification remains open.
 - [x] Inspect one explicitly authorized private consumer's active workflow
   and original scheduled-run refusal. Preserve the provider diagnostic in
   restricted evidence; zero private detection executions are credited.

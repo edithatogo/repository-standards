@@ -26,7 +26,15 @@ Keep the existing model and consumer owners, with one implementation integrator.
   both runs. Preserve the repeatable errors; no task or operational admission.
 - [x] Independently review the test-only copied-Python cleanup fixture after
   the copied multicall executable still failed on Ubuntu 26. Keep both hosted
-  failures; require a fresh actual Ubuntu 26 full-policy result.
+  failures; original hosted run 52538348846 now passes all 4,899 tests with
+  zero failures/errors and 140 skips at exact tree `c0acd0cce9`.
+- [x] Replay all six original native 4B outputs through unchanged proposal and
+  independent receiving components. Retain six native candidate bundles, three
+  verified snapshots and three behavioral refusals; independently verify all
+  109 retained files. This supplies no operational claim or new inference.
+- [x] Prepare, independently review and publish stacked 9B development #784;
+  original offline contract passes 22 tests. Keep native results, parent
+  receiving and all task/runtime admission criteria separately gated.
 - [ ] CF-D: receive source and qualify an independent task holdout and
   authenticated operational admission after task-quality requirements pass.
   The existing synthetic role registry still rejects non-null champions.
