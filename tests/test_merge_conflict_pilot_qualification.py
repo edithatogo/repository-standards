@@ -273,7 +273,7 @@ class NativeWitnessTests(unittest.TestCase):
         import base64
         import shutil
         import merge_conflict_proposal as proposal
-        from merge_conflict_controller import empty_state, normalize, reconcile, operation_key, digest
+        from merge_conflict_controller import empty_state, normalize, reconcile, digest
         from merge_conflict_github import _agent_handoff, _agent_handoffs
         from merge_conflict_tree import run
         from test_merge_conflict_tree import TreeAdapterTests
