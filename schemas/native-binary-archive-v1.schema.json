@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edithatogo/repository-standards/schemas/native-binary-archive-v1.schema.json",
+  "title": "F05 native binary archive offline profile v1",
+  "description": "Additive profile with native artifact identity and local byte bindings. Fixed local references reuse F05 v1 fields. Offline validation always holds publication, provenance, inventory completeness and support.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "repository",
+    "release_tag",
+    "archetype",
+    "source",
+    "toolchain",
+    "artifacts",
+    "sbom",
+    "dependency_audit",
+    "provenance",
+    "reproducibility",
+    "publication",
+    "rollback",
+    "pinned_actions_monitoring",
+    "verification",
+    "profile",
+    "native"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/schema_version"
+    },
+    "repository": {
+      "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/repository"
+    },
+    "release_tag": {
+      "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/release_tag"
+    },
+    "archetype": {
+      "const": "native_binary_archive"
+    },
+    "source": {
+      "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/source"
+    },
+    "toolchain": {
+      "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/toolchain"
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "sha256",
+          "size_bytes"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/artifacts/items/properties/name"
+          },
+          "kind": {
+            "const": "native_binary_archive"
+          },
+          "sha256": {
+            "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/artifacts/items/properties/sha256"
+          },
+          "size_bytes": {
+            "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/artifacts/items/properties/size_bytes"
+          }
+        }
+      }
+    },
+    "sbom": {
+      "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/sbom"
+    },
+    "dependency_audit": {
+      "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/dependency_audit"
+    },
+    "provenance": {
+      "allOf": [
+        {
+          "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/provenance"
+        },
+        {
+          "properties": {
+            "signing_status": {
+              "const": "unverified_offline"
+            },
+            "slsa_level_claim": {
+              "const": "none"
+            }
+          }
+        }
+      ]
+    },
+    "reproducibility": {
+      "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/reproducibility"
+    },
+    "publication": {
+      "allOf": [
+        {
+          "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/publication"
+        },
+        {
+          "properties": {
+            "dry_run": {
+              "const": true
+            },
+            "publish_authorized": {
+              "const": false
+            },
+            "target_channel": {
+              "const": "none"
+            }
+          }
+        }
+      ]
+    },
+    "rollback": {
+      "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/rollback"
+    },
+    "pinned_actions_monitoring": {
+      "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/pinned_actions_monitoring"
+    },
+    "verification": {
+      "allOf": [
+        {
+          "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/verification"
+        },
+        {
+          "properties": {
+            "mode": {
+              "const": "offline_contract_only"
+            },
+            "status": {
+              "const": "held"
+            },
+            "hosted_gates_open": {
+              "type": "array",
+              "minItems": 9,
+              "maxItems": 9,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "native_execution",
+                  "immutable_artifact_transport",
+                  "inventory_completeness",
+                  "license_review",
+                  "independent_provenance_verification",
+                  "independent_rebuild",
+                  "minimum_runtime_and_package_lifecycle",
+                  "consumer_support_acceptance",
+                  "publication_authorization"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "profile": {
+      "const": "native_binary_archive/v1"
+    },
+    "native": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "os",
+        "architecture",
+        "abi",
+        "minimum_runtime",
+        "archive_format",
+        "run",
+        "members",
+        "inventory",
+        "audit_inputs"
+      ],
+      "properties": {
+        "target": {
+          "$ref": "https://github.com/edithatogo/repository-standards/schemas/native-archive-intake-v1.schema.json#/definitions/triple"
+        },
+        "os": {
+          "enum": [
+            "linux",
+            "macos",
+            "windows"
+          ]
+        },
+        "architecture": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,64}$"
+        },
+        "abi": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,64}$"
+        },
+        "minimum_runtime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "archive_format": {
+          "enum": [
+            "tar.gz",
+            "zip"
+          ]
+        },
+        "run": {
+          "$ref": "https://github.com/edithatogo/repository-standards/schemas/native-archive-intake-v1.schema.json#/properties/run"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "role",
+              "sha256",
+              "size_bytes"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json#/properties/artifacts/items/properties/name"
+              },
+              "role": {
+                "enum": [
+                  "executable",
+                  "license",
+                  "documentation"
+                ]
+              },
+              "sha256": {
+                "$ref": "https://github.com/edithatogo/repository-standards/schemas/native-archive-intake-v1.schema.json#/definitions/digest"
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 67108864
+              }
+            }
+          }
+        },
+        "inventory": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis",
+            "evidence_class",
+            "target",
+            "archive_sha256",
+            "known_gaps",
+            "license_report"
+          ],
+          "properties": {
+            "basis": {
+              "const": "target_build"
+            },
+            "evidence_class": {
+              "enum": [
+                "synthetic_fixture",
+                "reported_build"
+              ]
+            },
+            "target": {
+              "$ref": "https://github.com/edithatogo/repository-standards/schemas/native-archive-intake-v1.schema.json#/definitions/triple"
+            },
+            "archive_sha256": {
+              "$ref": "https://github.com/edithatogo/repository-standards/schemas/native-archive-intake-v1.schema.json#/definitions/digest"
+            },
+            "known_gaps": {
+              "type": "array",
+              "maxItems": 128,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "license_report": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "filename",
+                "sha256"
+              ],
+              "properties": {
+                "filename": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,255}$"
+                },
+                "sha256": {
+                  "$ref": "https://github.com/edithatogo/repository-standards/schemas/native-archive-intake-v1.schema.json#/definitions/digest"
+                }
+              }
+            },
+            "source_lock_inventory": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "filename",
+                "sha256"
+              ],
+              "properties": {
+                "filename": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,255}$"
+                },
+                "sha256": {
+                  "$ref": "https://github.com/edithatogo/repository-standards/schemas/native-archive-intake-v1.schema.json#/definitions/digest"
+                }
+              }
+            }
+          }
+        },
+        "audit_inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "report_filename",
+            "database_status_filename",
+            "database_status_sha256",
+            "grype_exit_code"
+          ],
+          "properties": {
+            "report_filename": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,255}$"
+            },
+            "database_status_filename": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,255}$"
+            },
+            "database_status_sha256": {
+              "$ref": "https://github.com/edithatogo/repository-standards/schemas/native-archive-intake-v1.schema.json#/definitions/digest"
+            },
+            "grype_exit_code": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -103,3 +103,48 @@ separate conflict-resolution work and is unchanged.
 This increment validates declarations only. Native profile admission,
 artifact transport, actual built inventory, provenance, consumer acceptance
 and release authorization retain their existing gates under issue #761.
+
+## Additive native F05 profile — 29 December 2026
+
+Base: `ccec09530b3f78870aba9143fcdfb6f74c6c6aef`. Existing issue #761 owns this
+offline implementation. Open PRs #778/#782 own nonoverlapping conflict, F06 and
+scanner work. The assigned writer owns the two new native schemas, helper,
+tests, [profile documentation](../../../docs/native-binary-release-profile.md),
+this plan and the integrator-approved closed selector in `release_supply_chain.py`.
+The original generic v1 schema and wheel transport implementation are unchanged.
+
+- [x] Demonstrate the fixture module's import failure before the helper exists.
+- [x] Implement a genuine native target profile and exact-target aggregate,
+  reusing F05 policy/inventory checks and received intake context validation.
+- [x] Bind actual supplied archive/member, inventory, licence and audit bytes;
+  preserve source-lock separation and unconditional offline trust/support holds.
+- [x] Preserve the second test-first red: 21 tests exposed five errors involving
+  absent aggregate context, nonobject audit/database inputs, missing source-lock
+  reporting and unreadable ZIP handling. Correct those boundaries.
+- [x] Run 90 focused native-profile, intake, wheel-transport and existing F05
+  tests on Python 3.15.1: zero failures/errors/skips. This is local inert evidence.
+- [x] Run changed-path preflight: isolated native-profile module, 17/17 producer
+  pin/integrity checks, 4/4 Conductor checks and 4/4 compile/diff checks passed.
+  Workflow hygiene was inapplicable because no workflow or action changed.
+- [x] Obtain integrator actual-code/schema/documentation review without a
+  substantive finding; preserve the separate independent panel outcome below.
+- [x] Address independent finding R1 at the native boundary: malformed nested
+  audit/inventory data and decompression errors now return fixed validation
+  reasons; existing `SupplyChainError` reasons remain unchanged. Two inert
+  regressions first produced six subcase errors, then passed after correction.
+  The initial regression also retained an already-correct shared SBOM reason;
+  its expectation was corrected rather than changing the shared scanner.
+- [x] Complete the second independent actual-code review after R1 correction:
+  accepted for offline machinery only, with no remaining substantive finding.
+  The implementor reran 92 tests and changed-path preflight; the reviewer
+  independently ran 96 tests including wheel inventory. All passed without
+  failures, errors or skips. Reviewed helper blob
+  `896079acc2b6353d8f27935e3c88873d8933f992` and test blob
+  `c61b58c7125975816c563394d486230988cc14f5` retain the original generic schema,
+  six-kind behavior and wheel transport. Local corrected test-log SHA-256:
+  `d6a4ebc7217d8b5d134c20bf578bd63105ca9035ea10bc718b5e43cc5ac39c01`.
+- [ ] Verify required hosted checks on the exact candidate.
+- [ ] Receive normally and record reviewed/tested/receiving identities.
+- [ ] Qualify native immutable transport, actual built inventory/licences,
+  independent provenance/rebuilds and consumer/package acceptance before release
+  or support promotion. An offline profile does not close #761 or the F05 track.
