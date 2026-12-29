@@ -597,3 +597,188 @@ conflict coding holdout and frozen comparator; actual rights-cleared
 native runtime evidence; authenticated durable claim; eligible real
 retained-input replay. No automatic executor or live publication
 activation, registry promotion, or track readiness change.
+
+## CF-E: independent publication evidence — 29 December 2026
+
+**HOLD / not commissioned.** Do not interpret ordinary receiving of the
+CF-D source increments as conflict-writer qualification. The latest
+[development comparator #773](https://github.com/edithatogo/repository-standards/pull/773)
+was received at `6df7e32428b66b90773524cce719e18b259fc566`; its
+native tests establish offline scoring only. CF-D3B remains open.
+
+Re-read the original [transaction qualification run 50450265666](https://github.com/edithatogo/repository-standards/actions/runs/50450265666)
+denial and writer archives: 17293644075, 2,145 bytes, SHA-256
+`cc2bef6be2aa511a59f6161e714bed3235164230c9db15f4008c1aac36fa5bb2`;
+17294252744, 3,083 bytes, SHA-256
+`c396035a8c5dd89f5603e4aa7f59927e5b7e6438cb146a627c8cf2d5c6854eac`.
+Both match native provider metadata and have valid ZIP CRC. The denial
+receipt passed; the writer stopped after eight ref operations with
+`unexpected_remote_refs` and `owned_cleanup_incomplete`.
+Its `remote_ref_transaction_verified` and `remote_app_writer_verified`
+remain false. [#24](https://github.com/edithatogo/repository-standards/issues/24)
+is still open with the external hold; subsequent separately observed
+cleanup does not erase the mixed provider report. No new transaction
+or ref mutation was requested. Preserve the absent commissioning pin.
+
+### Actual public pilot candidate: structural match, publication refused
+
+Original [scheduled observer 52403941722](https://github.com/edithatogo/repository-standards/actions/runs/52403941722),
+artifact 18094752757, retains the native candidate for
+[branch-protection-pilot-20261228 #1](https://github.com/edithatogo/branch-protection-pilot-20261228/pull/1).
+Candidate receipt SHA-256
+`fe454e61c0155270d7dc3c793b01c1ead80c0cdf05177f3f19a3520aaf1dafbd`.
+The following exact public provider identities were independently read:
+
+| Subject | Identity |
+| --- | --- |
+| Repository | 1515123856 |
+| Ancestor | `0ca808ebe53dce8379bb4ebb79a39ec51407da80` |
+| PR head | `a02aff4b08bbdd60daf2eac21175cc2613f58729` |
+| Live base | `25904c0d36d2f9a1fdedc541ba4a685615866f18` |
+| Retained candidate tree | `bc41c2d0b859fa60fce714d9020b80997c3229a8` |
+| Provider's stale test merge | `c858ec5af60cb4209b2b3bbfd2391b20d0878819` |
+| Stale test-merge tree | `ca3acef24d96df3c3a8ee8aa057ebb1b88356420` |
+
+The untruncated ancestor/head/base inventories have disjoint additions
+(renovate configuration on the head, two fixture files on the base).
+Independently recomputed all directory/root Git tree IDs from the
+observed modes, names and blob IDs; the additive union exactly matches
+the retained candidate tree. This checks structural identity, not
+blob-content or behavioral correctness. The actual receipt still
+requires protected-path review for the fixture directory and both files,
+and explicitly denies consumer verification and remote freshness.
+The PR remains open, behind, on its original head. Its active ruleset
+30703617 requires strict `fictional-gate`, with zero bypass actors.
+The original head check failed; the stale test merge has no checks and
+uses the ancestor as its base. Repeated live head/base reads were stable.
+No current-candidate required suite has passed. Do not merge the pilot
+or alter its fixture/protection to manufacture a pass. This demonstrates
+the distinction between a retained tree and publishable work.
+
+CF-E remains open pending actual independent repository-owned checks
+for a current candidate, protected-path review, re-observation,
+provider reconciliation, commissioned writer and exact receiving
+evidence. No source writer, permissions or live acceptance changed.
+
+## CF-F: observed public-service sample and metrics
+
+The [offline metrics utility](../../../scripts/conflict_service_metrics.py)
+uses saved original summaries and separately acquired native metadata.
+It validates summary digests, refuses duplicate runs and nonpublic or
+authorizing summaries, distinguishes legacy reports lacking detection
+fields from measured zero conflicts, and keeps missing/partial runs
+in the selected run denominator. It counts preparation, outcomes and
+deduplication separately. Repeated pending spans use the same exact
+operation key only; they are not continuous queue age. No publication
+is inferred. The utility does not fetch, schedule, mutate, authenticate
+provider metadata or qualify estate service. No state schema or
+operational cadence changes.
+
+```sh
+python scripts/conflict_service_metrics.py < saved-schedule-sample.json
+```
+
+The input is a bounded JSON list (up to 100 first-attempt scheduled
+runs, 16 MiB) with run_id, attempt, event, created_at,
+workflow_conclusion, observer_conclusion, summary_json (original UTF-8
+text or null), and summary_sha256 (digest or null). Independently obtain
+native run/job metadata and the original archive before constructing
+the input. It is not a new evidence authority or a replacement for
+the existing estate and wakeup collectors.
+
+### Native sample: 26–29 December 2026 UTC
+
+Selected the eight latest estate schedule runs returned in the first
+100 provider schedule results (596 reported across workflows); this is
+a bounded sample, not an exhaustive schedule history. Independently
+matched every archive's native size and SHA-256, checked unique member
+names and ZIP CRC, and replayed the exact summary bytes through the
+new utility. Each public-estate job succeeded. The separate completion
+job failed on the first and last runs, so overall success is 6/8, not
+8/8. Historical seven reports predate detection-first and explicit
+queue status; only the last report has those measurements.
+
+| Run (UTC creation) | Artifact ID | Repos | PR observations | Preparations | Full workflow |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [51956321929](https://github.com/edithatogo/repository-standards/actions/runs/51956321929) 26 Dec 13:45:19 | 17915009346 | 105 | 9 | 1 | Failed |
+| [52017855302](https://github.com/edithatogo/repository-standards/actions/runs/52017855302) 26 Dec 22:25:27 | 17939970914 | 105 | 13 | 2 | Passed |
+| [52069531632](https://github.com/edithatogo/repository-standards/actions/runs/52069531632) 27 Dec 06:34:01 | 17960096351 | 105 | 7 | 0 | Passed |
+| [52119137610](https://github.com/edithatogo/repository-standards/actions/runs/52119137610) 27 Dec 13:58:11 | 17979348949 | 105 | 9 | 0 | Passed |
+| [52182495418](https://github.com/edithatogo/repository-standards/actions/runs/52182495418) 27 Dec 22:39:08 | 18004892484 | 105 | 12 | 0 | Passed |
+| [52247472770](https://github.com/edithatogo/repository-standards/actions/runs/52247472770) 28 Dec 07:24:14 | 18028929993 | 105 | 4 | 0 | Passed |
+| [52403941722](https://github.com/edithatogo/repository-standards/actions/runs/52403941722) 28 Dec 22:58:53 | 18094752757 | 108 | 31 | 4 | Passed |
+| [52474784169](https://github.com/edithatogo/repository-standards/actions/runs/52474784169) 29 Dec 07:40:34 | 18125017335 | 108 | 13 | 1 | Failed |
+
+| Artifact ID | Original archive SHA-256 | Original summary SHA-256 |
+| --- | --- | --- |
+| 17915009346 | `fd50175b2acebce2a7c166e1e8512ea5a4866830aa54974493efed5fa7b84610` | `75169880504fbef3a3e4c32ebd8235ad9c2eeb1e90e8c9faf20169914ac41062` |
+| 17939970914 | `77a57775ebf21fd3a96e50a06caf3435eb0df5b1d402ff8e19249fcd7fea4848` | `8f495c1d261e27d546c8f8855d7b69e99e38d8498832bf77a8552f39d094c4df` |
+| 17960096351 | `93e7a5532826923d5b100f04669f6a8f44264a3d36cf7b41acfbf21124d3ea09` | `40075a2ecbb4a893215586eeb6371bbc7cbf25fe0d9296457bd6848c3de353b9` |
+| 17979348949 | `69911a2ca6bed5b805f3943f0e4b5bc994a7fd5b951c0ecb748062a06b7b22e2` | `3c97a0a0603ce8cc3b7d5af5a4494b0d22cab4cb638e68aeb3e189138f84a572` |
+| 18004892484 | `3a7b88124564eac1ff6f384c56ad8b6e338f5c7a2db8e8bdbd1ef3ee28e9b89b` | `5a143756bd95f9184d5ddf1840cdb84f0e0bc4b5c8e5f4c01c20d1d747f046ec` |
+| 18028929993 | `2ce0dbe5d3f2229a066e4172db910951f215a51e1d5e244db026c7e8947d47a9` | `42319d83a78ccf41433a441fdf8f4d314e8242b6b1c0f98956b0456e0cee8d8b` |
+| 18094752757 | `ec4b9f91c64d926100baa4a6ddfbc2b336b906e8bbf5e04a84265536a4a2a684` | `277ea8c1fbc2d374fef1a8bededf109c4457dd10c8af00bed96abeee4e99b3ae` |
+| 18125017335 | `dacb910c359dbac4ad80cd698b04079f01f54788637158945613ea286018f755` | `1f701da12eddd1dde9a092a15703c7e5c89dcbf84ed8421496e4f0779075d29a` |
+
+Observed aggregates: 8/8 complete public observation reports,
+846 repository observations (72 archived), 98 PR observations,
+259 API requests, eight preparations, 66 clear, 26 held, four
+deferred, two candidate-ready, zero agent-required results.
+98 distinct operation keys across 98 results, one reported
+deduplication (which may refer to an intervening or unsampled wakeup).
+No exact pending key is observed at multiple distinct timestamps in
+this sample, so observed pending span and actual age are unknown.
+The two candidate-ready rows refer to the same pilot PR across
+different operation identities; neither is a verified publication.
+Four deferrals reported the sweep preparation budget. There were
+no unavailable targets in the eight reports. The only detection-first
+run had 8 clear, 0 confirmed conflicts, 5 current-base checks required,
+0 unknown; its queue persisted. Do not backfill these fields into
+the seven older reports.
+
+Maximum interval between the sampled scheduled run creations:
+56,079 seconds (15h 34m 39s), between 28 December 07:24:14 and
+22:58:53 UTC. Configured schedule remains `41 */6 * * *`;
+the observed gap is longer than six hours. This is not proof of a
+specific provider scheduling failure, a complete missing-slot inventory
+or a service latency bound. Retain the four-preparation budget until
+better age, resource and fairness evidence supports a change.
+
+### Installed event observations
+
+Current public workflow source and active registration readbacks
+were checked at stable default revisions for these selected repositories.
+The central caller at reviewed main has actual successful
+[push 52502184301](https://github.com/edithatogo/repository-standards/actions/runs/52502184301)
+and [named completion 52506468763](https://github.com/edithatogo/repository-standards/actions/runs/52506468763),
+including the actual reconciliation job; the last observed natural
+[daily run 52290114371](https://github.com/edithatogo/repository-standards/actions/runs/52290114371)
+predates the reviewed main. The central estate workflow is active.
+The selected public consumer glkvm-8021x (1509334985) at
+`2f240f0a5632e7ff84ad66d0aae8486571e841dd` has active caller
+469002414, blob `29ae5cc81964612f12d3a9982e3db4c4e00e594d`,
+pinned to standards `17dd98be1b5e9851b19c79e0b6d622bd420e1992`.
+Its [named completion 52500422836](https://github.com/edithatogo/glkvm-8021x/actions/runs/52500422836)
+actually executed reconciliation. Its [natural daily run 52288896633](https://github.com/edithatogo/glkvm-8021x/actions/runs/52288896633)
+succeeded at an older revision. Neither caller has a direct PR target
+event. The pilot's conventional caller path is absent at the observed
+default tip; this is not a full workflow inventory. These are scoped
+readbacks, not evidence of installation or direct/nondefault-target
+event coverage across the estate.
+
+Local RED: missing module, followed by 11 tests passing; a second
+test-first correction makes pending span null rather than zero when
+no repeated pending observations exist. Final focused 11/11 and
+compileall pass on Python 3.13.5. The complete eight-run original
+sample replay passes the CLI. Source and test Git blobs
+`1dc9f787c2fd1c447af11c7aa3a5f54f7665ccef` and
+`99ed98a8b321f1ccb71ae0b66cf9e131c8127528`.
+Native policy receiving remains pending at this checkpoint.
+
+CF-F remains partially qualified: actual public schedule and scoped
+event evidence plus reproducible sample metrics. Complete reviewed
+consumer installation, target-branch and missed-event recovery
+coverage, sustained fair backlog handling and independently authorized
+private-scope qualification remain open. No rollout/qualification
+boolean, schedule, permission, live writer or model changed. Do not
+close CF-E or CF-F merely on source reception.
