@@ -41,7 +41,8 @@ for package coverage or Grype's native findings exit code.
 ## Acceptance and current state
 
 The additive source implementation and two independent read-only reviews are
-complete. Native hosted qualification and protected receiving remain open.
+complete. Native hosted qualification passed at the bound revision below;
+the compact-artifact follow-up and protected receiving remain open.
 The reviews accepted the final source and integration bytes below after fixing
 original-receipt replay binding, single-read SBOM identity, strict schema types,
 input/output separation, failure-diagnostic retention, per-file input limits,
@@ -54,7 +55,7 @@ action startup/error classification and independent native-policy verification.
 | `tests/test_dependency_snapshot.py` | `0459c7b81784e25ffc07c7d3e0467881e24c42317f5463ac88d3b65455d0741b` |
 | `profiles/dependency-scanners.json` | `01c304467989b21acdcc84cceddafdc996fd427246baf632a5e7ffba2d89ab1b` |
 | `.github/actions/grype-snapshot/action.yml` | `aab7eb2432ed5208cee6b53ae189a96c13d8b9e24f12ea58ee187c4f7d1ee350` |
-| `.github/workflows/dependency-snapshot-canary.yml` | `1a72c4840c3d8d7dc9073b6f44674b9e7022d6b905bad3282811733b810345c7` |
+| `.github/workflows/dependency-snapshot-canary.yml` (initial native-qualified workflow) | `1a72c4840c3d8d7dc9073b6f44674b9e7022d6b905bad3282811733b810345c7` |
 
 All 33 focused tests pass under Python 3.15.1, including isolated stdlib execution.
 Changed-path preflight passes: blob pins, workflow pin hygiene, Conductor
@@ -112,6 +113,57 @@ and an insufficient expanded-database budget. The implementation now supports
 the observed compatible v6.1 patch format and transports a compressed installed
 cache. Failed attempts remain private evidence; they are not successful runs.
 No new hosted snapshot workflow has run at this checkpoint.
+
+### Hosted candidate qualification
+
+PR [#756](https://github.com/edithatogo/repository-standards/pull/756), initial
+head `57aa90977a389b723f6f6f5519b9cf374955ef16`, ran against merge commit
+`c58dfe505c6177f885f5061d6d8ba47b9a24883e`. Both commits have the independently
+reviewed tree `6cf2214991f0972fd294f496834d5c688bd7526a`.
+The [native job](https://github.com/edithatogo/repository-standards/actions/runs/52456487904/job/162274867555)
+passed on Ubuntu 24.04, from `2026-12-29T05:27:00Z` to
+`2026-12-29T05:29:38Z`: **158 seconds including artifact upload**, within the
+ten-minute pilot target. Its observed results are:
+
+| Observation | Hosted result |
+| --- | --- |
+| Acquisition / evaluations | 103.848 / 16.224 and 15.189 seconds |
+| Identified packages / matches / blocking matches | 1 / 8 / 2 |
+| Advisory / enforce gates; native findings exit | 0 / 1; native 2 |
+| Network-denied evaluations / normalized repetition | 2 / equal |
+| Retained snapshot | 909,940,955 bytes |
+| Sampled peak regular-file storage | 5,220,481,643 bytes |
+| Wrapper / largest-child RSS | 309,176 KiB each; not aggregate runner memory |
+| Snapshot manifest SHA-256 | `eee9b07ea28b595aa6591005d9e7b0b9faeebffbd72357416a828992613800e0` |
+| Installed database SHA-256 | `5641109fd7e43e5a8f932784e23f0d09ef2a39278cbb2b9227a20bc6ce381b21` |
+| Repeated normalized result SHA-256 | `7b27c39959059202fd1524486038cdb577ac4c9d02ee5b1aec967a702b9d9f58` |
+
+The original official database archive digest and fixture digest agree with the
+local observation. Installed cache and normalized snapshot-bound digests are
+recorded separately for this acquisition; no cross-acquisition byte equality
+is claimed. Replay remains historical, with no release or consumer authority.
+
+The [full hosted policy run](https://github.com/edithatogo/repository-standards/actions/runs/52456487835)
+passed all 352 modules: 4,614 tests, 4,489 passed, 125 skips, no failures,
+errors, crashes or timeouts. This includes all six unchanged socket tests.
+The downloaded result archive, artifact `18116673604`, is 6,673 bytes and its
+verified SHA-256 is
+`c2f650a92f73b045d711c6e6835e1baac52c3cf40b9dd7d22be85d8718ded45c`.
+All 34 active hosted checks passed; ten nonapplicable jobs were skipped.
+
+The original native snapshot artifact `18117434406` is 910,169,998 bytes with
+provider/upload-reported SHA-256
+`886ea40f788a3cd57340614ca0d5964aae8a9e1f3cc5b482d8d73268b8c1422b`.
+The connector could not download that large archive; its bytes were not
+independently rehashed locally. The recorded native metrics came from the
+source-bound completed job logs and provider metadata, not an invented
+download. Small artifact retrieval succeeded. The same candidate therefore adds
+a compact manifests/reports/receipts artifact for independent result inspection.
+The complete original snapshot remains the replay input. This artifact-only
+workflow follow-up requires fresh hosted checks and review before receiving;
+the scanner, policy and native fixture source remain unchanged.
+The workflow with the added compact artifact has SHA-256
+`3aeaf63383d88e978b92dd3aae5c96ad09bf898a998a2beccfbda9ce7398105b`.
 
 Raw database, SBOM and report bytes stay in the caller's qualified storage;
 public records contain only classified source data and aggregate receipts.

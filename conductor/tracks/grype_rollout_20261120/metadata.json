@@ -20,5 +20,6 @@
   ],
   "dependency_snapshot_record": "../security_stack_alignment_20261228/phase2-dependency-snapshots-20261229.md",
   "dependency_snapshot_source_received": false,
-  "dependency_snapshot_hosted_verified": false
+  "dependency_snapshot_hosted_verified": true,
+  "dependency_snapshot_hosted_source": "c58dfe505c6177f885f5061d6d8ba47b9a24883e"
 }

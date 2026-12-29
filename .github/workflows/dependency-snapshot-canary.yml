@@ -106,3 +106,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+      - name: Retain compact public qualification evidence
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-snapshot-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/dependency-canary/qualification.json
+            ${{ runner.temp }}/dependency-canary/qualification-input.json
+            ${{ runner.temp }}/dependency-canary/acquisition.json
+            ${{ runner.temp }}/dependency-canary/fixture.cdx.json
+            ${{ runner.temp }}/dependency-canary/snapshot/*.json
+            ${{ runner.temp }}/dependency-canary/first
+            ${{ runner.temp }}/dependency-canary/second
+          if-no-files-found: error
+          retention-days: 7

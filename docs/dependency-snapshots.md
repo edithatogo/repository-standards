@@ -198,6 +198,12 @@ It retains the original input snapshot and both results for seven days. Longer
 replay retention requires separately qualified archival storage; expiration is
 not historical coverage.
 
+The canary also retains a compact review artifact with the manifests,
+acquisition receipt, public fixture and both original reports and policy
+receipts. This enables independent result inspection without downloading the
+large executable/database archives. Full replay still requires the complete
+snapshot and its trusted digest; the compact artifact alone is not replay input.
+
 Measurements distinguish acquisition time, evaluation time, sampled regular-file
 storage and wrapper/largest-child RSS. They do not claim aggregate runner peak
 memory or total disk from one process's counters. The canary has a 15-minute
