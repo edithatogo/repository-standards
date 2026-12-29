@@ -131,3 +131,5 @@ jobs:
           git add scripts/privacy_scan.py privacy/reviewed-privacy-findings.json privacy/global-medicines-atlas-reviewed-privacy-findings.md
           git commit -m 'privacy: review exact global-medicines-atlas Presidio identities'
           git push origin HEAD:${{ github.ref_name }}
+# generate exact reviewed entries
+
