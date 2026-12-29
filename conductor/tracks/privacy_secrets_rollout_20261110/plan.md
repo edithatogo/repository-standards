@@ -1,5 +1,34 @@
 # Plan and evidence
 
+## models_lang QS-04 metadata digest review — 29 December 2026
+
+The QS-04 integrator owns an isolated producer change based on
+`2507ec6f847e2bcc9f5dc44159b15a47c08c90c5`, branch
+`codex/models-lang-qs04-reviewed-digests-20261229`. Current open candidates
+#758, #759 and #760 have no overlapping privacy-registry paths. This package
+is limited to three exact Gitleaks identities, the existing whole-file merge
+copy bindings, source-review evidence and focused tests. Scanner rules,
+registry limits and consumer application runtimes remain unchanged.
+
+Before publication, the disjoint #760 change was received at
+`a69fba58c4088503ffa9ce589dd0efba393b804b` and preserved in this candidate.
+Independent review passed all seven focused CPython 3.15.1 checks with the
+verified Gitleaks 8.30.1 and complete consumer source ancestry. The original
+range reports three reviewed nonsecrets; its test merge reports six. Identical
+staged receipts still report three blocking findings. The full producer suite
+and hosted receiving remain required. See the
+[exact source review](../../../privacy/models-lang-qs04-metadata-review-20261229.md).
+
+The receiving models_lang [PR #72](https://github.com/edithatogo/models_lang/pull/72)
+retains original native-load evidence. Its privacy check flags the three
+`tokenizer_witness.tokenizer_sha256` fields. Reproduce the matched identities
+with the pinned Gitleaks 8.30.1, recompute each digest from its complete metadata
+field manifest, obtain independent source review, and validate unchanged-file
+merge ancestry through the existing registry mechanism. Preserve raw receipts.
+Then receive the producer through normal checks and update only the consumer's
+immutable privacy-action pin and tooling comment. A fresh consumer privacy
+result is required; this review does not establish model/runtime qualification.
+
 ## Isolate the installer from project settings — 28 December 2026
 
 The build in [NLP Policy NZ #436](https://github.com/edithatogo/nlp-policy-nz/pull/436)
