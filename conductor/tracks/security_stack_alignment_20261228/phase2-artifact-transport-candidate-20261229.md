@@ -143,3 +143,54 @@ filename/attempt) and three existing concurrency policy tests. The candidate
 adds the missing canary concurrency declaration and the required transport
 contract. Native reusable-workflow execution, full policy, independent review
 and receiving are pending. SEC-21 remains open.
+
+## Native reusable-workflow qualification and receiving boundary
+
+The original canary now calls the F05 reusable workflow, not a parallel
+implementation. Run
+[52466791744](https://github.com/edithatogo/repository-standards/actions/runs/52466791744)
+on `cea214a671003c81771eb90834ba721820e13edf` passed all three jobs.
+Its downloaded build/evidence archives and three report digests were checked.
+The subsequent full gate rejected the stale assurance-registry assertion
+requiring the former attestation-minting step. CodeQL also reported one high
+alert. These are retained failures, not acceptance evidence.
+
+The correction at `1e96b1d6d0f2150de9176551162d995c5e9f4614` reconciles the registry with the held signing
+state, places the received payload and scan metadata at fixed local paths
+while preserving original archive-member hashes, and binds the optional
+contract's expected name/digest/size inside the already validated offline
+contract step. The regression tests cover the subject mismatch and held
+authorization. The initial supported profile remains same-repository,
+same-run, same-attempt single-wheel transport and wheel metadata inventory;
+no existing consumer pins or legacy SLSA template were changed.
+
+The corrected native run
+[52467549647, attempt 1](https://github.com/edithatogo/repository-standards/actions/runs/52467549647)
+passed all three jobs (build 6 s, contract/identity guard 5 s, inventory
+receiver 17 s). No optional contract was supplied in this native fixture;
+the offline contract tests are distinct evidence.
+
+- Tested PR merge and exact central checkout:
+  `7616cd9f53d1f35204bd16c830bdb31fa3a1b455`.
+- Candidate and tested merge tree:
+  `0e37e1c3f3399eee7a89ee5bb4589b07acf4ed42`.
+- Downloaded build archive ID 18122356489, 469 bytes, SHA-256
+  `57a03efa1a8cff5a98b1a65280e2d7016b6bbb0a423dd4a784b5cd725181a16c`.
+- Downloaded inventory evidence ID 18122052431, 6500 bytes, SHA-256
+  `ce51f2c6036daea92ea25e09443d3caa1cd355d022ca583d597ff72f452eec5a`.
+- Both provider archive digests and lengths independently recomputed.
+  Original wheel: 717 bytes, SHA-256
+  `e23c1cfbd1e18781f9fc4e3e45e20ea692fba60749b7c5a535a8a991e31af713`.
+  The three original metadata member hashes and each report hash match the
+  retained receipt. Raw Syft, SPDX 2.3 and CycloneDX 1.7 documents each
+  contain one identical PURL, `pkg:pypi/sec21-canary@0.1.0`.
+- The receipt records `transport_verified`, `format_parity_verified`,
+  no hosted attestation, no publication/write authority and no SLSA claim.
+
+Native fixture integration passes at that source revision. The CodeQL
+aggregate [check 162311339506](https://github.com/edithatogo/repository-standards/runs/162311339506)
+still reported a new high alert at the last observation. The available
+connection did not expose the annotation, so neither its exact cause nor
+resolution is claimed. Full policy and other checks were still running
+at that observation. Independent source review and protected receiving
+remain open. Do not merge or close SEC-21 on the native result alone.
