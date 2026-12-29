@@ -61,6 +61,15 @@ The final candidate still requires the repository's complete policy target,
 native profile qualification, independent final review, required hosted checks
 and normal protected receiving. Focused tests do not substitute for those gates.
 
+The first full local run executed 4,425 tests in 213.477 seconds, with two
+failures, two errors and 125 capability skips. One error identified the npm
+helper's old checksum in `backport-manifest.json`; this increment updates that
+identity to the independently reviewed verifier bytes and rechecks starter
+collection. The other three unsuccessful cases are the unchanged Unix-socket
+contract tests: this executor denies socket creation with `EPERM`. Preserve
+those results and require the complete hosted gate, including those tests,
+before receiving. No test is disabled or relaxed to accommodate the executor.
+
 ## SEC-11: concrete comparison and unresolved prerequisite
 
 The owning OpenGrep track retains the sanitized
