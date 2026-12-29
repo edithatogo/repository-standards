@@ -193,3 +193,26 @@ The hosted metadata archive had SHA-256
 `acb2bd845d2c146ca20cf45e21d90e4e6fee03160382aa841a681ddf3c8e7241`
 with 14-day retention. This closes the discovery and pilot checks. It
 does not grant source rights or qualify a wider deployment.
+
+## Post-merge verification
+
+After [Standards #700](https://github.com/edithatogo/repository-standards/pull/700)
+and [Atlas #1531](https://github.com/edithatogo/global-medicines-atlas/pull/1531)
+merged, the 27 December 2026 check at 08:13 UTC again matched all 108
+public listing IDs, access labels and canonical references. One source
+revision advanced between acceptance and this check. Its access stayed
+public. The [publisher check](https://github.com/edithatogo/repository-standards/actions/runs/52080037399)
+ran in verification mode and submitted nothing.
+
+The [hosted catalogue](https://github.com/edithatogo/repository-standards/actions/runs/52080003112)
+and the final local scan agreed on all 108 Hub rows and 809 GitHub candidate
+files. A project with no candidates advanced between scans. Only the
+`research.governance.github_projects` table differed, giving 30 matching
+hashes out of 31. Replaying the hosted revisions reproduced **31 of 31**
+table hashes. The [metadata](metadata.json) retains the hosted archive digest.
+
+The separate [Atlas sensitive scan](https://github.com/edithatogo/global-medicines-atlas/actions/runs/52079738480)
+reported 1,784 matches on the merged revision, the same count as on the
+base and candidate. The nine changed files introduced no new or changed
+matches. Those findings remained unresolved at this observation. Discovery
+acceptance covers neither privacy clearance nor wider rollout.

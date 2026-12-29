@@ -52,3 +52,10 @@ matched the reviewed files and all 108 listings. The
 found zero missing or held IDs and compared all 31 pilot tables twice.
 This completes the public catalogue pilot. Wider rollout and private
 collections remain outside this track.
+
+## 29 December 2026 reconciliation
+
+- [x] Reconcile both receiving commits with the [post-merge verification](qualification.md#post-merge-verification).
+  The saved evidence confirms the 108 listing matches and the reproducible
+  31-table replay. Keep the separate Atlas privacy findings outside pilot
+  acceptance.
