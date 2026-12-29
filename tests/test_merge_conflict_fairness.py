@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from merge_conflict_controller import (ControllerError, FAIR_PREPARATION_SCHEMA, MAX_SERVICE_TICKET,
-    canonical, empty_state, fair_preparation_plan, normalize, operation_key,
+    canonical, empty_state, fair_preparation_plan, normalize,
     record_preparation_service, validate_preparation_queue, validate_state)
 from merge_conflict_github import CENTRAL, QueueStore, continuation_context, main, source_identity
 from test_merge_conflict_controller import POLICY, fixture
