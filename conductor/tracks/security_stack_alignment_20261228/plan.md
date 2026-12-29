@@ -190,6 +190,14 @@ evidence. F02 integrates policy changes with the relevant tool owner.
   Nine optimization-sensitive verification checks are corrected; exact
   dispositions, an admissible replacement and consumer qualification remain
   required. Preserve this open marker and the incumbent blocking gate.
+
+  The [exact-review continuation](phase1-exact-review-20261229.md) adds opt-in
+  evidence validation without filtering findings or changing policy. A complete
+  immutable GitLab/Qodana source comparison establishes an MIT upstream reference:
+  all 68 detection projections match, with metadata-only differences in 66 files.
+  This supplies neither additional coverage nor transferable native dispositions.
+  Native reference qualification, the legacy coverage decision and independently
+  admitted exact findings remain required before promotion or replacement.
 - [x] **SEC-12 — common reporting and pilot reception.** Extend existing
   evidence helpers with the smallest shared report/SARIF adapter needed.
   Distinguish findings from execution/coverage failures, redact secret/PII

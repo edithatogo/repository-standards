@@ -18,11 +18,16 @@ import re
 import selectors
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# The direct CLI also works with -I, without importing consumer-owned modules.
+sys.path.insert(0, str(ROOT / "scripts"))
+import security_opengrep_review as review
+
 _SPEC = importlib.util.spec_from_file_location(
     "security_qodana", ROOT / "opengrep/scan_qodana.py")
 assert _SPEC and _SPEC.loader
@@ -170,14 +175,32 @@ def _reject_constant(_value):
     raise QualificationError("Non-finite scanner JSON number")
 
 
+def effective_rules_sha256(manifest_sha256: str) -> str:
+    effective = {"manifest_sha256": manifest_sha256,
+                 "compatibility_transform": qodana.PYTHON_TRANSFORM}
+    return hashlib.sha256(json.dumps(effective, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def review_configuration_sha256() -> str:
+    """Bind review semantics and scan implementation to producer-owned bytes."""
+    configuration = {
+        name: _file_sha256(qodana.regular_file(ROOT, name), MAX_SOURCE_FILE_BYTES)[0]
+        for name in ("scripts/security_opengrep.py", "scripts/security_opengrep_review.py",
+                     "opengrep/scan_qodana.py")
+    }
+    return hashlib.sha256(json.dumps(configuration, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def scan(root: Path, engine: Path, source: str = ".", *, engine_sha256: str,
          manifest_sha256: str, engine_version: str = "1.33.1", timeout: int = 300,
-         jobs: int = 4) -> tuple[dict, dict]:
+         jobs: int = 4, reviewed_findings: str | None = None) -> tuple[dict, dict]:
     """Evaluate a pinned local engine/rule bundle; never print private results.
 
     The caller must supply external lock identities. Complete execution is
     distinct from findings and does not replace the incumbent registry gate.
     ``inventory`` rejects an empty scope; callers handle applicability first.
+    Optional reviewed findings validate evidence only: raw results and policy
+    remain unchanged, and a matching reference does not establish approval.
     """
     try:
         if (type(timeout) is not int or not 1 <= timeout <= 600
@@ -206,6 +229,7 @@ def scan(root: Path, engine: Path, source: str = ".", *, engine_sha256: str,
             raise QualificationError("Rule manifest differs from the qualified identity")
         manifest = qodana.verify_bundle()
         before = inventory(root, source)
+        review_configuration = review_configuration_sha256() if reviewed_findings is not None else None
         with tempfile.TemporaryDirectory(prefix="security-opengrep-") as temporary:
             private = Path(temporary)
             if private.resolve().is_relative_to(root):
@@ -257,9 +281,25 @@ def scan(root: Path, engine: Path, source: str = ".", *, engine_sha256: str,
                         "inventory_sha256": before["sha256"], "source_bytes": before["bytes"],
                         "source_kind": "tracked-worktree", "skipped_files": 0,
                         "compatibility_transforms": applied, "accepted_option_notices": notices})
+        if reviewed_findings is not None:
+            expected = {
+                "engine": {"name": "opengrep", "version": engine_version, "sha256": engine_sha256},
+                "rules": {"manifest_sha256": manifest_sha256,
+                          "effective_sha256": effective_rules_sha256(manifest_sha256)},
+                "producer_config_sha256": review_configuration,
+                "source_path": source, "inventory_sha256": before["sha256"],
+            }
+            receipt["review_evidence"] = review.validate_reviewed_findings(
+                root, reviewed_findings, native_report=data, expected=expected,
+                targets=before["targets"], run_process=run_bounded, timeout=remaining())
+            if (inventory(root, source) != before
+                    or review_configuration_sha256() != review_configuration
+                    or _file_sha256(engine, MAX_ENGINE_BYTES)[0] != engine_sha256
+                    or _file_sha256(manifest_path, 1024 * 1024)[0] != manifest_sha256):
+                raise QualificationError("Qualified inputs changed during review validation")
         remaining()
         return data, receipt
-    except (OSError, UnicodeError, ValueError, TypeError, RecursionError,
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError, RecursionError,
             subprocess.SubprocessError):
         # Raw report/diagnostic text and source names never enter public exceptions.
         raise QualificationError("offline_opengrep_incomplete") from None
@@ -278,10 +318,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--engine-sha256", required=True)
     parser.add_argument("--manifest-sha256", required=True)
     parser.add_argument("--engine-version", default="1.33.1")
+    parser.add_argument("--reviewed-findings", help="Tracked v2 review evidence; never suppresses findings")
     try:
         args = parser.parse_args(argv)
         _, receipt = scan(args.root, args.engine, args.source, engine_sha256=args.engine_sha256,
-                          manifest_sha256=args.manifest_sha256, engine_version=args.engine_version)
+                          manifest_sha256=args.manifest_sha256, engine_version=args.engine_version,
+                          reviewed_findings=args.reviewed_findings)
         print(json.dumps(receipt, sort_keys=True, ensure_ascii=True))
         return 0
     except (OSError, ValueError, TypeError):

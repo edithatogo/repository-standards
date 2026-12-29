@@ -1,5 +1,23 @@
 # OpenGrep SAST pilot standard (20 November 2026)
 
+## 29 December 2026: frozen-profile review evidence
+
+The separately frozen MIT profile now has an opt-in
+[version-two exact review validator](opengrep-reviewed-findings.md). It binds
+the engine, original/effective rules, producer implementation, complete source
+and index census, and whole native finding identities. It records matching
+WARNING/ERROR declarations without filtering findings or changing either gate.
+The legacy workflow's version-one contract below remains distinct and unchanged.
+
+An [immutable upstream concordance](../conductor/tracks/opengrep_sast_20261120/evidence/immutable-reference-concordance-20261229.json)
+compared every selected MIT rule against GitLab revision
+`33f1b38cd66c74655cf5b12fc0e3dec303804fb9`. All 68 canonical detection projections
+match; 66 files change only metadata. This establishes an admissible source
+reference, not additional coverage, native finding equivalence or historical
+registry parity. Complete native findings include metadata, so a future metadata
+update still invalidates affected dispositions. SEC-11 remains open for its
+coverage decision, exact reviewed finding admission and consumer qualification.
+
 ## 9 December 2026: WARNING and ERROR coverage candidate
 
 The staged registry gate now explicitly selects both `--severity WARNING` and

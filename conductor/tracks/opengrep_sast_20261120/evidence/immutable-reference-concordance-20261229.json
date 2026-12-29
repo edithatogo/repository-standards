@@ -1,0 +1,100 @@
+{
+  "kind": "immutable-python-rule-source-concordance",
+  "schema_version": 1,
+  "observed_on": "2026-12-29",
+  "repository_checkout": {
+    "repository": "edithatogo/repository-standards",
+    "commit": "78471f88bd2aeba105cda200ef7a388800dadc28"
+  },
+  "frozen_source": {
+    "repository": "qodana/opengrep-sast-rules",
+    "revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+    "git_tree": "0ab2c1ac3db09fdee9204fc9f0d5b57e0bda57a0",
+    "manifest_path": "opengrep/qodana/manifest.json",
+    "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+    "rule_files": 68,
+    "rule_definitions": 68,
+    "total_rule_bytes": 154622
+  },
+  "reference_source": {
+    "repository": "gitlab-org/security-products/sast-rules",
+    "url": "https://gitlab.com/gitlab-org/security-products/sast-rules/-/tree/33f1b38cd66c74655cf5b12fc0e3dec303804fb9/python",
+    "gitlab_project_id": 27038823,
+    "revision": "33f1b38cd66c74655cf5b12fc0e3dec303804fb9",
+    "python_tree": "8aab61d480e37dc9af0e3c03c9704764cc920a49",
+    "scope": "Exactly the sorted path inventory in the frozen manifest",
+    "rule_files": 68,
+    "rule_definitions": 68,
+    "total_rule_bytes": 157328
+  },
+  "licence": {
+    "selected_rule_licence": "MIT",
+    "explicit_rule_header": "MIT (c) GitLab Inc.",
+    "matching_rule_headers_each_source": 68,
+    "root_licence_bytes": 2000,
+    "root_licence_git_blob_sha1": "e703dbc3471ddd772ccf6fafd25094762e72f17a",
+    "root_licence_sha256": "33acf42afdd03163d75fe856cb431e70710e0b5deede3362e6d1c4697cfe1c6a",
+    "root_licence_identical": true
+  },
+  "comparison_method": {
+    "python": "3.12.16",
+    "pyyaml": "6.0.3",
+    "duplicate_mapping_keys": "rejected",
+    "anchors_and_aliases": "rejected",
+    "document_shape": "Exactly one rules array containing one Python rule",
+    "canonical_json": "UTF-8; sort_keys=true; ensure_ascii=false; allow_nan=false; separators=(',', ':'); no terminal newline",
+    "full_document_input": "Complete parsed YAML document",
+    "detection_input": "Single parsed rule object, removing only the four listed top-level keys",
+    "detection_excluded_top_level_keys": ["id", "message", "metadata", "severity"],
+    "all_other_rule_fields_retained": true,
+    "inventory_encoding": "Each array is sorted by Unicode path and uses the declared canonical JSON encoding",
+    "sorted_paths_encoding": "Array of path strings",
+    "raw_inventory_encoding": "Array of objects with exactly path, git_blob_sha1, sha256 and bytes",
+    "canonical_inventory_encoding": "Array of objects with exactly path and sha256; hash each full document or detection projection as declared"
+  },
+  "integrity": {
+    "reference_file_api_commit_bindings_verified": 68,
+    "reference_byte_count_sha256_and_git_blob_verified": 68,
+    "reference_python_tree_blob_bindings_verified": 68,
+    "frozen_manifest_sha256_and_git_blob_verified": 68,
+    "unique_paths": 68,
+    "missing_paths": 0,
+    "additional_paths": 0,
+    "errors": 0
+  },
+  "results": {
+    "raw_equal": 2,
+    "full_canonical_equal": 2,
+    "detection_canonical_equal": 68,
+    "metadata_changed": 66,
+    "metadata_owasp_changed": 66,
+    "metadata_cwe_changed": 2,
+    "metadata_shortDescription_changed": 2,
+    "id_changed": 0,
+    "message_changed": 0,
+    "severity_changed": 0,
+    "detection_changed": 0
+  },
+  "metadata_corrections": [
+    {"path": "python/exec/rule-exec-used.yml", "frozen_cwe": "CWE-78", "reference_cwe": "CWE-95"},
+    {"path": "python/urlopen/rule-urllib-urlopen.yml", "frozen_cwe": "CWE-939", "reference_cwe": "CWE-918"}
+  ],
+  "inventory_sha256": {
+    "sorted_paths": "e2b9aff6d878de7ea760694bf0ada213b2b2e94b6d4fe6572d54ae2c3938fafd",
+    "frozen_raw": "cc11a681e2eb7ee2a37a6a92ad3f4514ec839340d31e2517854acac1825583bf",
+    "reference_raw": "4d9ec1163692547a166d32fa430f18062d804c4d1728c49c95030b656c859209",
+    "frozen_full_canonical": "2eccdec995bc3870aff24d4daba83f6af850d154adb9dbe06c86dbda1fe1344c",
+    "reference_full_canonical": "dd044817fdde70bce6a56ef62783304afd2ad5a9ad679bfebf0e2fd81f34edf9",
+    "frozen_detection_canonical": "0a269a9c4f3b87d793d50f2485d950b8c367eac159664ad9bd6ef2a85ff7feb1",
+    "reference_detection_canonical": "0a269a9c4f3b87d793d50f2485d950b8c367eac159664ad9bd6ef2a85ff7feb1"
+  },
+  "limits": {
+    "scanner_execution_performed": false,
+    "native_finding_identity_compared": false,
+    "historical_registry_parity_established": false,
+    "reference_rule_bytes_persisted_by_this_review": false,
+    "legacy_gate_changed": false,
+    "frozen_profile_promoted": false,
+    "sec11_closed": false
+  }
+}

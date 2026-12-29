@@ -13,6 +13,7 @@ capability tracks retain their implementation and consumer acceptance records.
 - [Hosted producer and consumer qualification](phase1-hosted-qualification-20261228.json)
 - [Seven-starter component qualification](phase1-starter-qualification-20261228.json)
 - [Phase 1 admission correction and remaining reference prerequisite](phase1-followthrough-20261229.md)
+- [Phase 1 exact-review contract and immutable MIT reference](phase1-exact-review-20261229.md)
 - [Static profile operator contract](../../../docs/security-static-standard.md)
 
 The Phase 1 producer and root CI integration are received through PR #734 at

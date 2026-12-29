@@ -1,5 +1,22 @@
 # OpenGrep SAST: shared qualified Python pilot
 
+## 29 December 2026 — exact-review evidence and immutable MIT source reference
+
+The [version-two review contract](../../../docs/opengrep-reviewed-findings.md)
+binds full native finding identities to the verified engine, effective rules,
+producer configuration and complete source/index census. Its opt-in validator
+returns matching counts without suppressing results or changing either gate.
+Independent approval is explicitly unverified by the checker; actual finding
+admission and consumer qualification remain separate.
+
+The [complete immutable source concordance](evidence/immutable-reference-concordance-20261229.json)
+establishes a 68-rule MIT GitLab reference at
+`33f1b38cd66c74655cf5b12fc0e3dec303804fb9`. Every detection projection matches
+the frozen Qodana candidate; 66 files change metadata only. This does not expand
+coverage, establish native-finding equality or recover historical registry bytes.
+The [security-stack continuation](../security_stack_alignment_20261228/phase1-exact-review-20261229.md)
+records implementation and remaining qualification. SEC-11 stays open.
+
 ## 29 December 2026 — prospective comparison and reference admission
 
 The [comparison receipt](evidence/prospective-comparison-20261229.json) binds

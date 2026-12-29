@@ -196,7 +196,8 @@ def scan_profile(root: Path, profile_name: str, tool_dir: Path, *, source: str =
         path: digest(regular(ROOT, path).read_bytes()) for path in (
             "profiles/security-scanners.json", "tooling/security-scanners.lock.json",
             "scripts/security_scanners.py", "scripts/security_tooling.py",
-            "scripts/security_reports.py", "scripts/security_opengrep.py", "opengrep/scan_qodana.py")
+            "scripts/security_reports.py", "scripts/security_opengrep.py",
+            "scripts/security_opengrep_review.py", "opengrep/scan_qodana.py")
     }
     source_identity = {"commit": commit, "inventory_sha256": before["sha256"],
                        "config_sha256": digest(json.dumps(configuration, sort_keys=True, separators=(",", ":")).encode())}
@@ -207,9 +208,7 @@ def scan_profile(root: Path, profile_name: str, tool_dir: Path, *, source: str =
         tool = {"name": name, "version": pin["version"], "sha256": pin["executable"]["sha256"],
                 "rules_sha256": rules["sha256"] if rules else pin["executable"]["sha256"]}
         if name == "opengrep":
-            effective_rules = {"manifest_sha256": rules["sha256"],
-                               "compatibility_transform": security_opengrep.qodana.PYTHON_TRANSFORM}
-            tool["rules_sha256"] = digest(json.dumps(effective_rules, sort_keys=True, separators=(",", ":")).encode())
+            tool["rules_sha256"] = security_opengrep.effective_rules_sha256(rules["sha256"])
         selected = len(before["targets"])
         options = {"mode": profile["finding_policy"][name], "threshold": "warning", "public_paths": public_paths}
         if selected == 0:

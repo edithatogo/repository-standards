@@ -18,5 +18,7 @@
     "Parser and target coverage qualification",
     "Admissible immutable reference/candidate pair; historical registry parity remains unavailable; exact finding dispositions required",
     "Required-check enforcement after observed consumer acceptance"
-  ]
+  ],
+  "immutable_reference_concordance_record": "evidence/immutable-reference-concordance-20261229.json",
+  "exact_review_contract": "docs/opengrep-reviewed-findings.md"
 }

@@ -109,6 +109,53 @@ class OfflineAdapterTests(unittest.TestCase):
         (self.root / "main.py").write_text("marker = 2\n")
         self.assertNotEqual(before["sha256"], adapter.inventory(self.root)["sha256"])
 
+    def test_optional_review_uses_qualified_native_results_and_preserves_default_receipt(self):
+        from test_security_opengrep_review import make_declaration
+
+        rule = next(rule for rule in self.manifest["rules"] if rule["severity"] == "WARNING")
+        self.report["results"] = [{"check_id": rule["id"], "path": "main.py",
+                                   "extra": {"severity": "WARNING", "message": "PRIVATE_SENTINEL"}}]
+        expected = {
+            "engine": {"name": "opengrep", "version": "1.33.1", "sha256": self.engine_sha},
+            "rules": {"manifest_sha256": MANIFEST_SHA256,
+                      "effective_sha256": adapter.effective_rules_sha256(MANIFEST_SHA256)},
+            "producer_config_sha256": adapter.review_configuration_sha256(),
+            "source_path": ".", "inventory_sha256": adapter.inventory(self.root)["sha256"],
+        }
+        document = make_declaration(self.root, self.report, expected, sorted(self.names))
+        (self.root / "review.json").write_text(json.dumps(document))
+        subprocess.run(["git", "-C", str(self.root), "add", "review.json"], check=True)
+        original, default_receipt = self.scan()
+        reviewed, receipt = self.scan(reviewed_findings="review.json")
+        self.assertEqual(reviewed, original)
+        self.assertEqual(receipt.pop("review_evidence")["matched_declarations"], 1)
+        self.assertEqual(receipt, default_receipt)
+        self.assertEqual(receipt["advisory_findings"], 1)
+        self.assertNotIn("PRIVATE_SENTINEL", json.dumps(receipt))
+        document["findings"][0]["finding_sha256"] = "0" * 64
+        (self.root / "review.json").write_text(json.dumps(document))
+        subprocess.run(["git", "-C", str(self.root), "add", "review.json"], check=True)
+        with self.assertRaisesRegex(adapter.QualificationError, "offline_opengrep_incomplete"):
+            self.scan(reviewed_findings="review.json")
+        self.assertTrue(all(not path.exists() for path in self.private_directories))
+
+    def test_consumer_cannot_replace_producer_review_module_or_configuration(self):
+        original = adapter.review_configuration_sha256()
+        scripts = self.root / "scripts"
+        scripts.mkdir()
+        (scripts / "security_opengrep_review.py").write_text("raise RuntimeError('PRIVATE_SPOOF_SENTINEL')\n")
+        self.assertEqual(adapter.review_configuration_sha256(), original)
+        self.assertTrue(Path(adapter.review.__file__).resolve().is_relative_to(ROOT))
+
+    def test_changed_source_during_review_validation_is_rejected(self):
+        def change_source(*_args, **_kwargs):
+            (self.root / "main.py").write_text("marker = 3\n")
+            return {"status": "matched"}
+
+        with mock.patch.object(adapter.review, "validate_reviewed_findings", side_effect=change_source):
+            with self.assertRaisesRegex(adapter.QualificationError, "offline_opengrep_incomplete"):
+                self.scan(reviewed_findings="review.json")
+
     def test_changed_inventory_during_scan_cannot_attest_coverage(self):
         self.after_scan = lambda: (self.root / "main.py").write_text("marker = 2\n")
         with self.assertRaises(adapter.QualificationError):
