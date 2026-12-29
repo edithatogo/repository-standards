@@ -2,11 +2,12 @@
 
 Status: **Containment, shared reasoning boundaries and bounded runtime qualification; model admission held** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-29
 
+- [D03 prompt-panel programme (29 December)](d03-prompt-panels-20261229.md) — versioned synthetic paired experiments, model-role comparisons, calibration and locked evaluation; preparation only.
 - [Conflict detection and bounded residual handoff (29 December)](conflict-detection-first-20261229.md) — shared F03/F06 requirements, MoSCoW priorities, intended Mermaid workflow and receiving gates; queued work does not establish agent execution.
 - [Native targets, research replay and remaining boundary qualification (15 December)](reasoning-qualification-20261215.md)
 - [Requested decision model trial candidates (16 December)](decision-candidates-20261216.md)
 - [Qwen reranker authored CPU functional canary (29 December)](../../../docs/qwen-reranker-cpu-canary.md) — shared F03/F06 SM03/SM08 work; exact native scores and resource receipts, with independent task-quality admission remaining separate.
-- [D03 native collection and saved-byte replay (29 December)](d03-native-collection-20261229.md) — ten frozen requests, 111 questions, exact artifact imports and eligible-only reranker preparation; actual D03 execution and task qualification remain open.
+- [D03 native collection and saved-byte replay (29 December)](d03-native-collection-20261229.md) — ten frozen requests, 111 questions, exact artifact imports and eligible-only reranker preparation; actual D03 execution and task qualification are tracked in the subsequent prompt-panel evidence record.
 - [Source-aware evidence and explainable reasoning received (15 December)](reasoning-capabilities-20261215.md)
 - [Six scoped consumers received; bounded provenance rejection (14 December)](neurosymbolic-standardisation-20261214.md)
 - [Specification](spec.md)
