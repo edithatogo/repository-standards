@@ -148,3 +148,36 @@ The original generic v1 schema and wheel transport implementation are unchanged.
 - [ ] Qualify native immutable transport, actual built inventory/licences,
   independent provenance/rebuilds and consumer/package acceptance before release
   or support promotion. An offline profile does not close #761 or the F05 track.
+
+### Current-base reconciliation before receiving
+
+The first candidate, reviewed head `fc9909cdda37510b839cf7b8f4ec66f7ecf589d5`,
+completed 33 head checks: 24 success, nine skips, no failures or pending checks.
+Policy run [52533556195](https://github.com/edithatogo/repository-standards/actions/runs/52533556195),
+job `162532920117`, tested checkout `c801c739d98092fbcf25dce3c1daac61a628ef9d`
+with the same tree `e83aac4db90129d7e0a94bc44be2e9ee8fdd51fc`. It passed
+4,829 tests across 371 modules, with 140 skips and no failures,
+errors, crashes or timeouts. Validated coverage measured 44,125 of 52,160 lines;
+artifact `18148924491` has provider digest
+`3f06fdb24e86b26650cc62ac4a85437b503b264877c0773ee4601339b2260b60`.
+Publisher job `162538829770` verified that artifact and submitted the report
+with OIDC for the measured checkout. External processing completion is not
+inferred from upload submission.
+
+Concurrent #782 was received at `7ae751e0cd3aee6c4cffb98e089e8485be518129`
+before this candidate's merge. Strict branch protection required integrating
+that actual current base and obtaining fresh candidate checks. Its three F06/
+scanner-profile files do not overlap this native-profile change; no base file
+is overwritten and the reviewed native code/schema/test blobs stay unchanged.
+This base update retains the successful first-candidate receipt rather than
+treating it as current-base receiving evidence.
+
+Separate PR-target reconciliation run `52533556399` failed before jobs; its
+provider annotation states that the public-repository policy blocks
+`pull_request_target` without explicit permission. The same caller's edited-event
+run `52534406626` also failed before jobs, but exposed no diagnostic annotation
+when inspected, so its exact cause remains unconfirmed. Existing #778 owns
+the workflow and its unapplied exact-path owner-policy proposal. Branch-push
+reconciliation run `52533548712` was cancelled. These outcomes are retained
+separately from the successful head checks; no Actions policy or protection
+was changed by the F05 lane.
