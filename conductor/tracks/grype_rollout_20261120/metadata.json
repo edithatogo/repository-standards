@@ -19,7 +19,10 @@
     "Private storage and existing publication qualification"
   ],
   "dependency_snapshot_record": "../security_stack_alignment_20261228/phase2-dependency-snapshots-20261229.md",
-  "dependency_snapshot_source_received": false,
+  "dependency_snapshot_source_received": true,
   "dependency_snapshot_hosted_verified": true,
-  "dependency_snapshot_hosted_source": "c58dfe505c6177f885f5061d6d8ba47b9a24883e"
+  "dependency_snapshot_hosted_source": "266a0d5090340cc4dfdc0b07a09c192fd4a7833f",
+  "dependency_snapshot_receiving_commit": "a824946529fa8974674e766c24b847bfa9bcc821",
+  "dependency_snapshot_pull_request": 756,
+  "dependency_snapshot_receiving_receipt": "../security_stack_alignment_20261228/phase2-dependency-receiving-20261229.json"
 }

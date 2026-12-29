@@ -285,7 +285,7 @@ source YAML alone cannot establish that the required check runs.
 Start after the shared identity/report contract is qualified. The Grype and
 F05 owners can prepare their separate input and release contracts in parallel.
 
-- [~] **SEC-20 — dependency snapshots and scope.** Select one primary source
+- [x] **SEC-20 — dependency snapshots and scope.** Select one primary source
   dependency owner per ecosystem; enable OSV only where it adds coverage.
   Freeze OSV/Grype database identities, freshness policy and archives; preserve
   original results. Record lockfile and built-inventory differences explicitly.
@@ -293,9 +293,14 @@ F05 owners can prepare their separate input and release contracts in parallel.
   reachability remains unknown; OpenVEX requires source/artifact-bound evidence,
   an owner, review and expiry/reassessment before suppression.
   The [29 December implementation record](phase2-dependency-snapshots-20261229.md)
-  reserves one additive Grype acquisition/offline evaluation package. Existing
-  source audits retain ownership; OSV activation and consumer release use remain
-  separately qualified. SEC-20 remains open until its receiving evidence exists.
+  records the additive Grype acquisition/offline evaluation package, received
+  through PR #756 at `a824946529fa8974674e766c24b847bfa9bcc821`. The
+  [receiving receipt](phase2-dependency-receiving-20261229.json) binds the reviewed,
+  hosted-tested and received tree, two network-denied evaluations, verified
+  compact evidence and the passing 4,614-test full policy gate. Existing source
+  audits retain ownership; conditional OSV activation, consumer rollout and
+  release acceptance remain separate. Completion is for this selected central
+  capability, with reachability/completeness unknown and no VEX suppression.
 - [ ] **SEC-21 — artifact transport and release trust.** F05 first fixes the
   missing cross-job build-artifact transport: immutable artifact ID, digest,
   download verification and no rebuild after scan. Produce one canonical Syft

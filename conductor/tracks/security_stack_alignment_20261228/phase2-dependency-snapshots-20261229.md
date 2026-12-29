@@ -1,5 +1,36 @@
 # SEC-20 — frozen dependency inputs, 29 December 2026
 
+## Current receiving state
+
+The selected central capability is **received** through
+[#756](https://github.com/edithatogo/repository-standards/pull/756) at
+`a824946529fa8974674e766c24b847bfa9bcc821`. Its tree
+`e83cc65b355331428221f917ca2915e576666667` exactly matches the independently
+reviewed head `525e569b574ff079d34ee8d80e5484d74386e57b` and hosted merge
+`266a0d5090340cc4dfdc0b07a09c192fd4a7833f`. All 34 active checks passed;
+ten nonapplicable jobs were skipped. The full policy gate again ran 4,614 tests:
+4,489 passed, 125 skipped and no failures, errors, crashes or timeouts.
+
+The final native qualification took **165 seconds including both uploads**.
+The 42,973-byte compact artifact was downloaded and independently rehashed;
+two read-only reviewers verified its original reports, native policy results,
+source/input/configuration identities and original-bound replay. Both reports
+retain eight findings, including two at the critical cutoff, with identical
+normalized results. Largest-child RSS was 377,028 KiB and sampled working files
+peaked at 5,220,481,643 bytes; these remain scoped measurements, not total runner
+peaks. The full 910 MB replay archive remains provider-retained and was not
+independently downloaded. See the
+[machine-readable receiving receipt](phase2-dependency-receiving-20261229.json)
+for exact run, artifact, source and digest bindings.
+
+This reconciliation uses `security/phase2-receiving-20261229`, based on the
+verified receiving commit, with seven Conductor-only files and one integrator.
+It records a completed protected-receiving transaction; it changes no scanner,
+workflow, admission, branch protection or downstream consumer. Earlier
+checkpoints below preserve their original pending states and failed attempts.
+SEC-21 is the next work package; the wider track, estate rollout and F05 release
+acceptance remain open.
+
 ## Work package and ownership
 
 The current security-stack integrator is the sole writer on
