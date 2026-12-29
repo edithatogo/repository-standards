@@ -240,7 +240,41 @@ KNOWN = [
 EXPECTED = {(commit, path, RULE, line, digest) for commit, path, line, digest in KNOWN}
 
 
+def historical_merge_copies(records):
+    """Pair a test-only historical review list with its applicable copy records."""
+    fields = ("commit", "path", "rule_id", "line", "value_sha256")
+    identities = {tuple(row[field] for field in fields) for row in records}
+    registry = json.loads(scanner.TRUSTED_MERGE_COPIES.read_bytes())
+    registry["copies"] = [
+        row
+        for row in registry["copies"]
+        if tuple(row["origin"][field] for field in fields) in identities
+    ]
+    return registry
+
+
 class DigitalEquityHistoryRegistryTests(unittest.TestCase):
+    def test_historical_fixture_requires_consistent_copy_origins(self):
+        records = json.loads(scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes())["findings"]
+        current_copies = scanner.load_reviewed_merge_copies(scanner.load_reviewed_findings())
+        with tempfile.TemporaryDirectory(prefix="digitalequity-prior-registry-") as directory:
+            old = Path(directory) / "reviewed-findings.json"
+            old.write_text(json.dumps({"schema_version": 1, "findings": records[:PRIOR_COUNT]}))
+            old.chmod(0o600)
+            copies = Path(directory) / "reviewed-merge-copies.json"
+            copies.write_text(json.dumps(historical_merge_copies(records[:PRIOR_COUNT])))
+            copies.chmod(0o600)
+            with patch.object(scanner, "TRUSTED_REVIEWED_FINDINGS", old):
+                reviewed = scanner.load_reviewed_findings()
+                self.assertTrue(any(row[0] not in reviewed for row in current_copies))
+                with self.assertRaisesRegex(scanner.ScanError, "invalid_reviewed_merge_copies"):
+                    scanner.load_reviewed_merge_copies(reviewed)
+                with patch.object(scanner, "TRUSTED_MERGE_COPIES", copies):
+                    self.assertEqual(
+                        scanner.load_reviewed_merge_copies(reviewed),
+                        {row for row in current_copies if row[0] in reviewed},
+                    )
+
     def test_prior_records_order_values_and_existing_bound_are_preserved(self):
         records = json.loads(scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes())["findings"]
         prefix = json.dumps(
@@ -345,6 +379,9 @@ class DigitalEquityHistoryNativeTests(unittest.TestCase):
             json.dumps({"schema_version": 1, "findings": cls.records[:PRIOR_COUNT]})
         )
         old.chmod(0o600)
+        old_copies = Path(cls.temporary.name) / "prior-reviewed-merge-copies.json"
+        old_copies.write_text(json.dumps(historical_merge_copies(cls.records[:PRIOR_COUNT])))
+        old_copies.chmod(0o600)
         cls.observed = []
         original = scanner.is_reviewed_nonsecret
 
@@ -356,6 +393,7 @@ class DigitalEquityHistoryNativeTests(unittest.TestCase):
 
         with (
             patch.object(scanner, "TRUSTED_REVIEWED_FINDINGS", old),
+            patch.object(scanner, "TRUSTED_MERGE_COPIES", old_copies),
             patch.object(scanner, "is_reviewed_nonsecret", observe),
         ):
             cls.old_code, cls.old_summary = scanner.scan(
