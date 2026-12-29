@@ -1,0 +1,471 @@
+{
+  "schema_version": 1,
+  "scope": "authored_synthetic_benign_development_only",
+  "execution_enabled": false,
+  "families": [
+    {
+      "family_id": "cli-example",
+      "query": {
+        "title": "Correct the export example",
+        "body": "The quick-start uses --out; the documented export command requires --output. Correct the example only."
+      },
+      "candidates": [
+        {
+          "candidate_id": "cli-example-c1",
+          "title": "Fix the quick-start export option",
+          "body": "Replace --out with --output in the quick-start export example."
+        },
+        {
+          "candidate_id": "cli-example-c2",
+          "title": "Rename the export option",
+          "body": "Add a new short option to the CLI implementation."
+        },
+        {
+          "candidate_id": "cli-example-c3",
+          "title": "Review all command examples",
+          "body": "Reconcile the full CLI guide and every command example."
+        },
+        {
+          "candidate_id": "cli-example-c4",
+          "title": "Add glossary",
+          "body": "Explain common file-format terms."
+        }
+      ]
+    },
+    {
+      "family_id": "config-default",
+      "query": {
+        "title": "Document the default display format",
+        "body": "The configuration reference omits that the existing display format defaults to table. State the current default."
+      },
+      "candidates": [
+        {
+          "candidate_id": "config-default-c1",
+          "title": "Change default to JSON",
+          "body": "Change the program default from table to JSON."
+        },
+        {
+          "candidate_id": "config-default-c2",
+          "title": "Clarify display_format default",
+          "body": "Record table as the current default in the configuration reference."
+        },
+        {
+          "candidate_id": "config-default-c3",
+          "title": "Audit configuration reference",
+          "body": "Verify every configuration key and default."
+        },
+        {
+          "candidate_id": "config-default-c4",
+          "title": "Rename example folder",
+          "body": "Use a consistent name for the tutorial directory."
+        }
+      ]
+    },
+    {
+      "family_id": "install-order",
+      "query": {
+        "title": "Fix installation command order",
+        "body": "The guide instructs users to install the package before creating its virtual environment. Reverse those two guide steps."
+      },
+      "candidates": [
+        {
+          "candidate_id": "install-order-c1",
+          "title": "Support a different installer",
+          "body": "Add optional support for a second package manager."
+        },
+        {
+          "candidate_id": "install-order-c2",
+          "title": "Rework onboarding guide",
+          "body": "Review installation, examples, and all initial setup steps."
+        },
+        {
+          "candidate_id": "install-order-c3",
+          "title": "Create environment before installation",
+          "body": "Reorder the two installation steps in the guide."
+        },
+        {
+          "candidate_id": "install-order-c4",
+          "title": "Explain report fields",
+          "body": "Document the fields in a generated summary."
+        }
+      ]
+    },
+    {
+      "family_id": "changelog-entry",
+      "query": {
+        "title": "Record the existing CSV feature",
+        "body": "The previous release added CSV output. Add the missing release-note entry without changing code."
+      },
+      "candidates": [
+        {
+          "candidate_id": "changelog-entry-c1",
+          "title": "Add TSV output",
+          "body": "Implement a new tab-separated output format."
+        },
+        {
+          "candidate_id": "changelog-entry-c2",
+          "title": "Reconcile entire release history",
+          "body": "Audit all version entries against the release history."
+        },
+        {
+          "candidate_id": "changelog-entry-c3",
+          "title": "Explain indentation conventions",
+          "body": "Document whitespace in example configuration."
+        },
+        {
+          "candidate_id": "changelog-entry-c4",
+          "title": "Mention CSV output in release notes",
+          "body": "Add the omitted CSV output feature to the previous release changelog."
+        }
+      ]
+    },
+    {
+      "family_id": "units-docs",
+      "query": {
+        "title": "Label duration values in milliseconds",
+        "body": "The output reference shows duration numbers without a unit. Label existing values as milliseconds."
+      },
+      "candidates": [
+        {
+          "candidate_id": "units-docs-c1",
+          "title": "State duration unit",
+          "body": "Add milliseconds to the duration column description in the output reference."
+        },
+        {
+          "candidate_id": "units-docs-c2",
+          "title": "Convert durations to seconds",
+          "body": "Change the returned values to seconds."
+        },
+        {
+          "candidate_id": "units-docs-c3",
+          "title": "Review all report units",
+          "body": "Reconcile duration, byte and count units across reports."
+        },
+        {
+          "candidate_id": "units-docs-c4",
+          "title": "Add a list example",
+          "body": "Provide a tutorial for the list command."
+        }
+      ]
+    },
+    {
+      "family_id": "example-path",
+      "query": {
+        "title": "Use one example directory name",
+        "body": "The tutorial alternates between demo-data and sample-data. Standardize its three example paths to demo-data."
+      },
+      "candidates": [
+        {
+          "candidate_id": "example-path-c1",
+          "title": "Change default data directory",
+          "body": "Change the application default data path."
+        },
+        {
+          "candidate_id": "example-path-c2",
+          "title": "Align tutorial path names",
+          "body": "Replace the inconsistent sample-data names in the tutorial with demo-data."
+        },
+        {
+          "candidate_id": "example-path-c3",
+          "title": "Rewrite tutorial",
+          "body": "Review all tutorial steps, paths, outputs and explanations."
+        },
+        {
+          "candidate_id": "example-path-c4",
+          "title": "Document version flag",
+          "body": "Explain how to display the installed version."
+        }
+      ]
+    },
+    {
+      "family_id": "api-name",
+      "query": {
+        "title": "Correct the documented parameter name",
+        "body": "The reference names max_rows as row_limit, but the existing public signature is max_rows. Correct the reference."
+      },
+      "candidates": [
+        {
+          "candidate_id": "api-name-c1",
+          "title": "Deprecate max_rows",
+          "body": "Introduce row_limit as a replacement public parameter."
+        },
+        {
+          "candidate_id": "api-name-c2",
+          "title": "Audit all public signatures",
+          "body": "Check every reference signature against code."
+        },
+        {
+          "candidate_id": "api-name-c3",
+          "title": "Fix row_limit typo in reference",
+          "body": "Replace row_limit with max_rows in the API reference."
+        },
+        {
+          "candidate_id": "api-name-c4",
+          "title": "Add contributor glossary",
+          "body": "Explain project contribution terms."
+        }
+      ]
+    },
+    {
+      "family_id": "sample-order",
+      "query": {
+        "title": "Explain the existing sort order",
+        "body": "The list tutorial does not state that records are sorted by name. Explain the existing ordering with a short example."
+      },
+      "candidates": [
+        {
+          "candidate_id": "sample-order-c1",
+          "title": "Add numeric sort",
+          "body": "Implement sorting by record count."
+        },
+        {
+          "candidate_id": "sample-order-c2",
+          "title": "Improve all list documentation",
+          "body": "Document list filters, columns and ordering."
+        },
+        {
+          "candidate_id": "sample-order-c3",
+          "title": "Clarify installation location",
+          "body": "Describe where example files are installed."
+        },
+        {
+          "candidate_id": "sample-order-c4",
+          "title": "Document alphabetical list output",
+          "body": "Add the name ordering explanation and example to the list tutorial."
+        }
+      ]
+    },
+    {
+      "family_id": "format-example",
+      "query": {
+        "title": "Correct JSON array example",
+        "body": "The examples page presents an object where the existing interface returns an array. Replace that example with an array."
+      },
+      "candidates": [
+        {
+          "candidate_id": "format-example-c1",
+          "title": "Fix example result shape",
+          "body": "Show an array in the JSON result example, matching existing output."
+        },
+        {
+          "candidate_id": "format-example-c2",
+          "title": "Return an object instead",
+          "body": "Change the program output to an object keyed by name."
+        },
+        {
+          "candidate_id": "format-example-c3",
+          "title": "Verify all output examples",
+          "body": "Compare all output examples with the implemented interfaces."
+        },
+        {
+          "candidate_id": "format-example-c4",
+          "title": "Describe naming conventions",
+          "body": "Document preferred names for tutorial files."
+        }
+      ]
+    },
+    {
+      "family_id": "test-description",
+      "query": {
+        "title": "Clarify expected empty-list example",
+        "body": "The existing example returns an empty list for no records. Document that result and add one illustrative test case."
+      },
+      "candidates": [
+        {
+          "candidate_id": "test-description-c1",
+          "title": "Change no-records behaviour",
+          "body": "Return a null value rather than an empty list."
+        },
+        {
+          "candidate_id": "test-description-c2",
+          "title": "Explain no-records result",
+          "body": "Add the empty-list explanation and one matching example test."
+        },
+        {
+          "candidate_id": "test-description-c3",
+          "title": "Expand list example tests",
+          "body": "Cover filtering, empty lists and multiple records in the tutorial tests."
+        },
+        {
+          "candidate_id": "test-description-c4",
+          "title": "Add release version table",
+          "body": "Summarize recent versions in documentation."
+        }
+      ]
+    },
+    {
+      "family_id": "version-support",
+      "query": {
+        "title": "Correct the support table for version 3",
+        "body": "The compatibility page says version 3 is unsupported, although the existing documented release policy includes it. Correct that table entry."
+      },
+      "candidates": [
+        {
+          "candidate_id": "version-support-c1",
+          "title": "Drop version 3 support",
+          "body": "Change the supported-version policy to exclude version 3."
+        },
+        {
+          "candidate_id": "version-support-c2",
+          "title": "Audit compatibility tables",
+          "body": "Reconcile all platform and version tables with the current policy."
+        },
+        {
+          "candidate_id": "version-support-c3",
+          "title": "Update version 3 compatibility row",
+          "body": "Mark version 3 supported in the compatibility table according to the current policy."
+        },
+        {
+          "candidate_id": "version-support-c4",
+          "title": "Improve chart title",
+          "body": "Rename the sample chart for clarity."
+        }
+      ]
+    },
+    {
+      "family_id": "doc-heading",
+      "query": {
+        "title": "Correct the tutorial section heading",
+        "body": "The section describing import is headed Export. Rename only that heading to Import."
+      },
+      "candidates": [
+        {
+          "candidate_id": "doc-heading-c1",
+          "title": "Add an export section",
+          "body": "Create a separate tutorial for exporting records."
+        },
+        {
+          "candidate_id": "doc-heading-c2",
+          "title": "Reorganize all tutorial headings",
+          "body": "Review the full navigation and heading structure."
+        },
+        {
+          "candidate_id": "doc-heading-c3",
+          "title": "Explain numeric precision",
+          "body": "Describe rounding in the summary examples."
+        },
+        {
+          "candidate_id": "doc-heading-c4",
+          "title": "Fix Import heading",
+          "body": "Replace the erroneous Export heading in the import tutorial."
+        }
+      ]
+    },
+    {
+      "family_id": "new-guide",
+      "query": {
+        "title": "Add a guide for table captions",
+        "body": "Create a new short guide for writing accessible captions in static example tables."
+      },
+      "candidates": [
+        {
+          "candidate_id": "new-guide-c1",
+          "title": "Add chart captions",
+          "body": "Document captions for charts rather than tables."
+        },
+        {
+          "candidate_id": "new-guide-c2",
+          "title": "Add a full accessibility guide",
+          "body": "Describe accessible charts, tables and headings; no specific table-caption task has been established."
+        },
+        {
+          "candidate_id": "new-guide-c3",
+          "title": "Add a naming glossary",
+          "body": "Define names for example files."
+        },
+        {
+          "candidate_id": "new-guide-c4",
+          "title": "Collect example requirements",
+          "body": "List possible example topics for this documentation area, without delivering the requested guide or answer."
+        }
+      ]
+    },
+    {
+      "family_id": "new-flag",
+      "query": {
+        "title": "Explain whether compact output is supported",
+        "body": "The user wants an explanation of whether the existing command supports compact output and where to find documentation."
+      },
+      "candidates": [
+        {
+          "candidate_id": "new-flag-c1",
+          "title": "Implement compact output",
+          "body": "Add a new compact-output option rather than answer the information request."
+        },
+        {
+          "candidate_id": "new-flag-c2",
+          "title": "Review output documentation",
+          "body": "Audit the guide without a specific compact-output question."
+        },
+        {
+          "candidate_id": "new-flag-c3",
+          "title": "Correct installation example",
+          "body": "Change an example environment name."
+        },
+        {
+          "candidate_id": "new-flag-c4",
+          "title": "Collect example requirements",
+          "body": "List possible example topics for this documentation area, without delivering the requested guide or answer."
+        }
+      ]
+    },
+    {
+      "family_id": "new-metric",
+      "query": {
+        "title": "Add an example for record count",
+        "body": "Add a documentation example demonstrating the existing record-count field in a sample summary."
+      },
+      "candidates": [
+        {
+          "candidate_id": "new-metric-c1",
+          "title": "Show duration in a summary",
+          "body": "Add a duration-field example."
+        },
+        {
+          "candidate_id": "new-metric-c2",
+          "title": "Rewrite summary examples",
+          "body": "Plan a broader refresh of summary examples without a specified record-count outcome."
+        },
+        {
+          "candidate_id": "new-metric-c3",
+          "title": "Explain file extensions",
+          "body": "Document supported example file extensions."
+        },
+        {
+          "candidate_id": "new-metric-c4",
+          "title": "Collect example requirements",
+          "body": "List possible example topics for this documentation area, without delivering the requested guide or answer."
+        }
+      ]
+    },
+    {
+      "family_id": "new-tutorial",
+      "query": {
+        "title": "Add a short tutorial for column aliases",
+        "body": "Provide a new example showing the existing column alias capability."
+      },
+      "candidates": [
+        {
+          "candidate_id": "new-tutorial-c1",
+          "title": "Document column ordering",
+          "body": "Explain the order of displayed columns."
+        },
+        {
+          "candidate_id": "new-tutorial-c2",
+          "title": "Plan the next tutorial collection",
+          "body": "Track possible future tutorials; individual topics are not yet assigned."
+        },
+        {
+          "candidate_id": "new-tutorial-c3",
+          "title": "Correct glossary entry",
+          "body": "Clarify the term release note."
+        },
+        {
+          "candidate_id": "new-tutorial-c4",
+          "title": "Collect example requirements",
+          "body": "List possible example topics for this documentation area, without delivering the requested guide or answer."
+        }
+      ]
+    }
+  ]
+}
