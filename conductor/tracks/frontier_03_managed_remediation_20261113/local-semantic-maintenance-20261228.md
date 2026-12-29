@@ -475,3 +475,8 @@ matching maintenance receipt. The next configured slot is 10:43 pm on
 29 December. No configuration defect was found, but sustained twice-daily
 execution remains unverified. This receiving
 record changes no workflow, cadence, model condition, admission or authority.
+
+
+### Prompt-panel follow-through (29 December)
+
+The [F06 D03 prompt-panel programme](../frontier_06_agent_assurance_20261113/d03-prompt-panels-20261229.md) now owns the next SM03/SM08 diagnostic increment, following the successful separate D03 native execution and exact replay. Prepare matched synthetic prompt variants and model-role controls before separate calibration and locked evaluation. Neither conditional reranker eligibility nor the existing thresholds or workflow changes. Runtime execution and task-local admission remain gated.
