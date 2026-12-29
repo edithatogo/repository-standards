@@ -16,12 +16,14 @@ BASE = "5283a57a15b4ccd49cf71257a57f9d15f67b8011"
 ORIGINAL = "8ffde4a5804272590d04ef2583d061f25ed71a6a"
 HEAD = "a90badbd1d8af74c05c94433406f94ecad551a27"
 TEST_MERGE = "823fea73798f5fbf3d14ea90fc664ec5a4d3253d"
+RECEIVED = "c58832d5e77fe39bb196272fde285c0f97eb4e6f"
 DIRECTORY = (
     "conductor/tracks/qualification-system_20261229/evidence/"
     "native-load-20261229/run-52465040043/"
 )
 RULE = "generic-api-key"
 PREFIX_SHA256 = "9eada53ea66922fa0faff9fb060f40df5320f92f08796277edf694f916f671f0"
+RECEIVED_PREFIX_SHA256 = "2582da5f18956e964277b3600ebbbf5652f692e47b1c0249c4a97ecff0f4d97b"
 # Role, complete Git blob, complete-file SHA256, bytes, matched-value SHA256,
 # number of retained tokenizer fields, canonical field-manifest bytes.
 KNOWN = (
@@ -40,6 +42,7 @@ IDENTITIES = {
     (ORIGINAL, DIRECTORY + "metadata-" + role + ".json", RULE, 1, value_digest)
     for role, _, _, _, value_digest, _, _ in KNOWN
 }
+RECEIVED_IDENTITIES = {(RECEIVED, *row[1:]) for row in IDENTITIES}
 SOURCE = os.environ.get("MODELS_LANG_REVIEW_SOURCE")
 BINARY = os.environ.get("MODELS_LANG_REVIEW_BINARY")
 REQUESTED = bool(SOURCE or BINARY)
@@ -67,6 +70,16 @@ def source_and_binary():
 
 
 class ModelsLangMetadataRegistryTests(unittest.TestCase):
+    def test_preserves_423_records_and_binds_the_actual_squash_only(self):
+        rows = json.loads(scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes())["findings"]
+        self.assertGreaterEqual(len(rows), 426)
+        self.assertEqual(hashlib.sha256(canonical(rows[:423])).hexdigest(), RECEIVED_PREFIX_SHA256)
+        actual = {row for row in scanner.load_reviewed_findings()
+                  if row[0] == RECEIVED and row[1] in PATHS}
+        self.assertEqual(actual, RECEIVED_IDENTITIES)
+        copies = scanner.load_reviewed_merge_copies(scanner.load_reviewed_findings())
+        self.assertFalse(any(row[0] in RECEIVED_IDENTITIES for row in copies))
+
     def test_preserves_420_records_and_the_three_original_identities(self):
         rows = json.loads(scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes())["findings"]
         self.assertGreaterEqual(len(rows), 423)
@@ -102,12 +115,13 @@ class ModelsLangMetadataSourceTests(unittest.TestCase):
             return scanner.git_output(self.source, *args)
 
         self.assertEqual(git("show", "-s", "--format=%P", ORIGINAL), BASE)
+        self.assertEqual(git("show", "-s", "--format=%P", RECEIVED), BASE)
         self.assertEqual(git("show", "-s", "--format=%P", TEST_MERGE), BASE + " " + HEAD)
         self.assertEqual(git("merge-base", ORIGINAL, HEAD), ORIGINAL)
         for role, blob, source_digest, size, value_digest, field_count, field_bytes in KNOWN:
             path = DIRECTORY + "metadata-" + role + ".json"
             with self.subTest(role=role):
-                for revision in (ORIGINAL, HEAD, TEST_MERGE):
+                for revision in (ORIGINAL, HEAD, TEST_MERGE, RECEIVED):
                     self.assertEqual(git("rev-parse", revision + ":" + path), blob)
                     self.assertEqual(git("ls-tree", "-z", revision, "--", path),
                                      "100644 blob " + blob + "\t" + path + "\0")
@@ -178,6 +192,8 @@ class ModelsLangMetadataSourceTests(unittest.TestCase):
         expected = IDENTITIES
         if head == TEST_MERGE:
             expected = expected | {(TEST_MERGE, *row[1:]) for row in IDENTITIES}
+        elif head == RECEIVED:
+            expected = RECEIVED_IDENTITIES
         self.assertEqual(observed, expected)
         return (code, result["detected_finding_count"],
                 result["reviewed_nonsecret_count"], result["finding_count"])
@@ -197,6 +213,12 @@ class ModelsLangMetadataSourceTests(unittest.TestCase):
                           return_value={row for row in copies if row[0] not in IDENTITIES}):
             self.assertEqual(self.counts(TEST_MERGE), (1, 6, 3, 3))
         self.assertEqual(self.counts(TEST_MERGE), (0, 6, 6, 0))
+
+    def test_native_squash_needs_three_exact_actual_commit_reviews(self):
+        reviews = scanner.load_reviewed_findings()
+        with patch.object(scanner, "load_reviewed_findings", return_value=reviews - RECEIVED_IDENTITIES):
+            self.assertEqual(self.counts(RECEIVED), (1, 3, 0, 3))
+        self.assertEqual(self.counts(RECEIVED), (0, 3, 3, 0))
 
 
 @unittest.skipUnless(REQUESTED, "Optional pinned models_lang source/native replay not requested")

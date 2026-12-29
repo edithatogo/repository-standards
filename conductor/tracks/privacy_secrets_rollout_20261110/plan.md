@@ -29,6 +29,54 @@ Then receive the producer through normal checks and update only the consumer's
 immutable privacy-action pin and tooling comment. A fresh consumer privacy
 result is required; this review does not establish model/runtime qualification.
 
+### Actual receiving and follow-up — 29 December 2026
+
+The preceding paragraphs preserve the original plan and its earlier source
+state. Producer [PR #762](https://github.com/edithatogo/repository-standards/pull/762)
+received at `b25997a3d728f0c239ca9394573cd34502fc7046`, tree
+`3fc18dc39c4553e950fb51220ba0b14ec8a33892`, after the disjoint producer
+changes were retained. Required policy and Actions/Python CodeQL checks
+passed. The separate historical Digital Equity canary failed because its
+311-record historical finding fixture was paired with current merge-copy
+records whose origins were absent. The follow-up pairs the historical fixture
+with only its applicable complete copy records and preserves production
+rejection of an inconsistent pair. All existing native assertions remain.
+
+Consumer [PR #72](https://github.com/edithatogo/models_lang/pull/72) then
+received at `c58832d5e77fe39bb196272fde285c0f97eb4e6f`, tree
+`79b3be1b85afbff834cd63c95898a86f5a06e85f`, with single parent
+`5283a57a15b4ccd49cf71257a57f9d15f67b8011`. All seven applicable PR checks
+passed; the native job was skipped. Its three original metadata blobs and
+manifests are unchanged. The squash creates three new exact commit identities,
+which the existing two-parent merge-copy mechanism does not admit. The actual
+[receiving privacy job](https://github.com/edithatogo/models_lang/actions/runs/52471214147/job/162323076143)
+failed; all five other applicable push checks passed, and the native job was
+skipped. A local exact-source replay confirmed three detected, zero reviewed
+and three blocking findings before the new reviews.
+
+The isolated follow-up on received producer `b25997a` appends only those three
+actual squash identities, combines the historical-fixture repair, and extends
+the focused source tests. All 423 earlier records remain unchanged, with
+canonical prefix SHA-256
+`2582da5f18956e964277b3600ebbbf5652f692e47b1c0249c4a97ecff0f4d97b`.
+The resulting 426-record registry is 292,118 bytes under the unchanged
+294,912-byte cap. The five-record, 5,757-byte merge-copy registry is unchanged.
+Author and independent runs passed all nine focused tests in 5.578 and 5.336
+seconds respectively. Independent review accepted both the exact append and
+fixture repair. Complete local discovery on received `b25997a3` plus this
+follow-up ran 4,644 tests in 379.998 seconds, with 97 skips, two failures and
+one error. All three nonpassing cases are the same executor AF_UNIX permission
+limit; this is not a clean full-suite pass. Absent optional historical source
+and failed hosted jobs remain recorded in the linked source review. The
+integrated branch also preserves the disjoint SEC21 changes received in
+`92aa80d7`; its current hosted checks remain the receiving evidence.
+
+Remaining acceptance is normal receiving of this producer follow-up, a new
+immutable consumer privacy-action pin, a fresh hosted scan covering the actual
+squash, and a hosted result for the repaired historical canary. No scanner,
+rule, cap, repository setting or raw receipt is changed. Neither privacy
+receiving nor skipped native jobs establish model/runtime qualification.
+
 ## Isolate the installer from project settings — 28 December 2026
 
 The build in [NLP Policy NZ #436](https://github.com/edithatogo/nlp-policy-nz/pull/436)
