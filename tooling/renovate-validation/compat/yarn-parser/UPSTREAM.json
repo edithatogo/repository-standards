@@ -50,7 +50,7 @@
   ],
   "consumer": {
     "package": "renovate",
-    "version": "45.38.0",
+    "version": "45.59.1",
     "upstream_requirement": "4.9.3",
     "caller": "dist/modules/manager/npm/extract/yarn.js",
     "caller_sha256": "9442500d0763946c28d36e7c7d4bea7c3c0dd67e479dba34364c5263dc8317e0",

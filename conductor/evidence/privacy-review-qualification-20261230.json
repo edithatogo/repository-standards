@@ -2,7 +2,7 @@
   "observed_on": "2026-12-30",
   "timezone": "Australia/Brisbane",
   "scanner_action": "a4e9b02632aab16a77fdea5474c763414588099a",
-  "status": "received_source_and_candidate_canary_verified_self_scan_adoption_pending",
+  "status": "received_guard_adoption_observed_prior_candidate_failed_dependency_audit_new_base_qualification_pending",
   "source_receiving": {
     "pull_request": 797,
     "head": "3a4626e1b586ea1f158ab23621fb222a26673715",
@@ -76,7 +76,7 @@
   "current_head_execution": {
     "status": "pending",
     "job_url": null,
-    "scope": "PR794 external action adoption on its exact future candidate"
+    "scope": "PR794 integration of received PR798, based on 28ce70a9c7a89667e36181a13911ef3fac4e0dfc; requires its own exact-candidate hosted checks"
   },
   "receiving_main_execution": {
     "status": "pending",
@@ -86,7 +86,240 @@
   "preserved_failures": [
     "PR794 original and corrected external-privacy failures",
     "PR797 initial two and final one PR-target startup failures with zero jobs",
-    "Receiving-main Starter catalogue validation failure remains with the existing template owner"
+    "Receiving-main Starter catalogue validation failure remains with the existing template owner",
+    "PR794 head663c Conductor run52632327844 job162873571517 audit failure after27 passing native contracts",
+    "PR798 run52636483865 zero-job startup failure; cause unestablished",
+    "PR798 post-ready run52638420018 zero-job startup failure at23:38:03Z; cause unestablished. The original pre-ready ten-run snapshot is preserved separately."
   ],
-  "scope_limit": "This record qualifies the received source and its original candidate-local action execution only. It does not claim execution of the new PR794 self-scan, complete-history cleanliness, current estate rollout, a full clean receiving main, or application, physical, release or support acceptance."
+  "scope_limit": "The received source canary and superseded candidate executions retain their exact source scopes. New integrated-head and receiving-main execution remain pending. No full-history cleanliness, estate rollout, physical, release or production-support acceptance is claimed.",
+  "superseded_candidate_execution": {
+    "head": "663c0f6b9af25f4ba0d064638f049c85c6eadee8",
+    "tested_checkout": "7a07ed82e86bbbdf43f3dba88965e86e0c33c6a8",
+    "tree": "940c5939c08574cb3c1856f56cd5a97d155abf79",
+    "external_privacy": {
+      "completed_at": "2026-12-29T22:59:15Z",
+      "conclusion": "success",
+      "head_sha": "663c0f6b9af25f4ba0d064638f049c85c6eadee8",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52632327742/job/162873571235",
+      "id": 162873571235,
+      "name": "privacy-and-secrets",
+      "started_at": "2026-12-29T22:58:52Z",
+      "status": "completed",
+      "workflow_run_id": 52632327742
+    },
+    "candidate_local_privacy": {
+      "completed_at": "2026-12-29T22:59:14Z",
+      "conclusion": "success",
+      "head_sha": "663c0f6b9af25f4ba0d064638f049c85c6eadee8",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52632327720/job/162873570890",
+      "id": 162873570890,
+      "name": "canary-scan",
+      "started_at": "2026-12-29T22:58:52Z",
+      "status": "completed",
+      "workflow_run_id": 52632327720
+    },
+    "each_gitleaks": {
+      "blocking": 0,
+      "detected": 1,
+      "reviewed": 1,
+      "scope": "commit_range"
+    },
+    "each_presidio": {
+      "advisory": 1,
+      "blocking": 0,
+      "coverage_complete": true,
+      "scanned": 13,
+      "scope": "changed",
+      "selected": 13,
+      "skipped": 0
+    },
+    "python": "3.15.1",
+    "policy_summary": {
+      "cpu_sum_duration_s": 535.6543,
+      "crashes": 0,
+      "errors": 0,
+      "failures": 0,
+      "modules_failed": 0,
+      "modules_passed": 384,
+      "modules_total": 384,
+      "skipped": 154,
+      "tests_run": 5060,
+      "timeouts": 0,
+      "wall_duration_s": 134.5732
+    },
+    "failed_conductor": {
+      "action": "Separate bounded dependency maintenance; preserve audit floor and requalify changed dependency graph.",
+      "advisory": "GHSA-2h56-6pjq-xv8m",
+      "assessment": "skill-updates-failure-assessment.json",
+      "command": "npm audit --prefix tooling/renovate-validation --audit-level=low",
+      "distinct_from_starter_private_tar7_failure": true,
+      "frozen_lock_renovate": "45.38.0",
+      "frozen_lock_tar": "8.1.5",
+      "job_id": 162873571517,
+      "original_decoded_log": "job-162873571517.log",
+      "owning_lock": "tooling/renovate-validation/package-lock.json",
+      "owning_manifest": "tooling/renovate-validation/package.json",
+      "owning_workflow": ".github/workflows/conductor.yml",
+      "raw_registry_json_available": false,
+      "run_id": 52632327844,
+      "source_unchanged_from_received_base": true
+    },
+    "outcomes": {
+      "cancellations": 0,
+      "check_count": 43,
+      "check_status_conclusion_counts": {
+        "completed/failure": 1,
+        "completed/skipped": 9,
+        "completed/success": 32,
+        "in_progress/success": 1
+      },
+      "commit_status_api": {
+        "note": "No legacy commit statuses; check-runs are assessed separately.",
+        "state": "pending",
+        "total_count": 0
+      },
+      "failed_jobs": [
+        162873571517
+      ],
+      "job_count": 42,
+      "job_status_conclusion_counts": {
+        "completed/failure": 1,
+        "completed/skipped": 9,
+        "completed/success": 31,
+        "in_progress/success": 1
+      },
+      "ledger": "workflow-job-check-ledger.json",
+      "provider_state_inconsistencies": [
+        {
+          "completed_at": "2026-12-29T22:58:57Z",
+          "conclusion": "success",
+          "id": 162873571406,
+          "name": "Shell script warnings",
+          "status": "in_progress"
+        }
+      ],
+      "rerun_attempts": 0,
+      "skipped_jobs": [
+        162873746936,
+        162873574718,
+        162873573382,
+        162873860735,
+        162873861230,
+        162873878136,
+        162873572845,
+        162875099248,
+        162875099403
+      ],
+      "startup_failure_runs": [
+        52632354594,
+        52632324959
+      ],
+      "workflow_count": 21,
+      "workflow_status_conclusion_counts": {
+        "completed/failure": 1,
+        "completed/startup_failure": 2,
+        "completed/success": 18
+      }
+    },
+    "qualification_manifest_sha256": "sha256:3ba0677c36c071d6a10ecdbb92b77633d44515c868e1ad93b98f7109ed5835b8",
+    "disposition": "Superseded candidate; successful privacy and policy checks do not erase the failed dependency audit. These executions are not evidence for the new integrated candidate."
+  },
+  "maintenance_prerequisite": {
+    "pull_request": 798,
+    "received_commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+    "reviewed_head": "17048deb2746ff3836c6edd5588601ec97bdd5a8",
+    "tested_checkout": "bd79257b3fa44e384668257f08cbc0e1eeae346c",
+    "identical_tree": "3449d1d28e139176eb2463fe14ebc7f10bcbadc6",
+    "receiving_method": "ordinary protected squash; no bypass or auto-merge requested by this integrator",
+    "changed_paths_preserved": 12,
+    "skill_updates": {
+      "run": 52636484051,
+      "job": 162887395276,
+      "completed_at": "2026-12-29T23:26:30Z",
+      "tested_checkout": "bd79257b3fa44e384668257f08cbc0e1eeae346c",
+      "node": "24.24.0",
+      "python": "3.15.1",
+      "frozen_install_and_explicit_re2_build": "passed",
+      "strict_configuration": "passed",
+      "native_contracts": {
+        "selected": 27,
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "audit": {
+        "command": "npm audit --prefix tooling/renovate-validation --audit-level=low",
+        "exit_code": 0,
+        "reported_vulnerabilities": 0,
+        "original_format": "Human-readable original job log; separate original audit JSON artifact unavailable."
+      },
+      "subsequent_apm": {
+        "frozen_install": "passed",
+        "native_check_count": 15,
+        "native_check_passed": 15,
+        "tests": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      "scope": "The original PR794 audit failure remains preserved in its own immutable packet. This is a new hosted execution on the maintained graph."
+    },
+    "qualification_manifest_sha256": "sha256:d3b6f7ac82f3bb2aeebca2217c020e49cd69d5c2a36bcde8116d6757c213f6a7",
+    "scope": "Maintained Renovate graph only; Starter private tar monitor remains separately held. The received privacy action remains pinned to a4e9; its implementation is unchanged by this dependency maintenance.",
+    "pre_ready_outcomes": {
+      "workflow_count": 10,
+      "workflows": {
+        "completed/success": 9,
+        "completed/startup_failure": 1
+      },
+      "job_count": 26,
+      "jobs": {
+        "completed/success": 21,
+        "completed/skipped": 5
+      },
+      "check_count": 27,
+      "checks": {
+        "completed/success": 22,
+        "completed/skipped": 5
+      },
+      "rerun_attempts": 0,
+      "cancellations": 0,
+      "startup_failure_runs": [
+        52636483865
+      ],
+      "startup_failure_detail": "52636483865 completed startup_failure with zero jobs; provider did not expose an established cause. This is retained as an unexecuted workflow failure, not recast as success.",
+      "skipped_job_ids": [
+        162887400187,
+        162887698875,
+        162887398705,
+        162888658077,
+        162888658241
+      ],
+      "ledger": "workflow-job-check-ledger.json"
+    },
+    "pre_ready_snapshot_collected_at_utc": "2026-12-29T23:32:57.125070+00:00",
+    "pre_ready_snapshot_scope": "Original draft-candidate collection; excludes later ready-for-review events and receiving-main workflows.",
+    "post_ready_startup_failure": {
+      "id": 52638420018,
+      "name": "Merge conflict PR target reconciliation",
+      "event": "pull_request_target",
+      "head_sha": "17048deb2746ff3836c6edd5588601ec97bdd5a8",
+      "created_at": "2026-12-29T23:38:03Z",
+      "updated_at": "2026-12-29T23:38:03Z",
+      "status": "completed",
+      "conclusion": "startup_failure",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52638420018",
+      "jobs": 0,
+      "cause": "unestablished",
+      "ready_at_utc": "2026-12-29T23:38:01Z",
+      "received_at_utc": "2026-12-29T23:38:14Z"
+    },
+    "combined_head_workflow_observation": {
+      "total": 11,
+      "success": 9,
+      "startup_failure": 2,
+      "job_and_check_results": "No new jobs in the post-ready failure; original 27 checks completed by23:29:35Z before receiving."
+    }
+  }
 }

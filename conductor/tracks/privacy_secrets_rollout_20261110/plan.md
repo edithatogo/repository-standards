@@ -1002,3 +1002,32 @@ bind the source identities, original hosted jobs and precise remaining gates.
 
 No estate rollout, full-history cleanliness, hardware, scientific, release,
 production-support or autonomous device-control acceptance is inferred.
+
+## Received maintenance prerequisite — 30 December 2026
+
+This is the next integration of the same PR #794, following its received-source
+review above. Earlier pending statements remain scoped to their dated candidates.
+At head `663c0f6b9af25f4ba0d064638f049c85c6eadee8`, both complete privacy actions
+passed (1 detected / 1 reviewed / 0 blocking; all 13 changed files scanned), and
+policy passed 5,060 selected tests across 384 modules with 154 capability skips.
+The separate Conductor job failed its unchanged low-threshold Renovate audit.
+That candidate was not received. Its failed job, two startup failures, explicit
+skips and contradictory shell-job provider state remain in the qualification record.
+
+- [x] Receive the separate maintained Renovate prerequisite, PR #798, through
+  ordinary protections at `28ce70a9c7a89667e36181a13911ef3fac4e0dfc`. Verify its
+  tree against reviewed head `17048deb` and actual tested merge `bd79257b`. All 27 native
+  contracts and the audit passed; preserve its two unexplained zero-job startup
+  failures (draft and post-ready observations) and five skipped jobs.
+- [x] Integrate all 12 received maintenance paths unchanged into this existing
+  candidate. Keep the a4e9 privacy action, registry, test, scanner, rules, locks
+  and admissions unchanged; reconcile only current execution/receiving records.
+- [ ] Complete independent review, exact-base preflight and all applicable
+  hosted checks on this new integrated head. Previous passes do not qualify it.
+- [ ] Receive PR #794 normally, verify its received source, then qualify the
+  consumer adoption separately. The unrelated F01 historical finding and
+  Starter private-tar monitor remain unadmitted, distinct work packages.
+
+The [qualification record](../../evidence/privacy-review-qualification-20261230.json)
+binds the original jobs and immutable prerequisite identities. No publication,
+production-support, physical or complete-history acceptance is inferred.

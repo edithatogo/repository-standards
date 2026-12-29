@@ -375,3 +375,47 @@ cleanliness is claimed. Independent actual-diff review, fresh hosted external
 action/canary/policy/security checks, normal protected receiving and verified
 consumer adoption remain required. Scanner, installer, runtime implementation,
 locks, security admissions and operational device behavior are unchanged.
+
+## Maintained dependency prerequisite received — 30 December 2026
+
+The previous #794 candidate, `663c0f6b9af25f4ba0d064638f049c85c6eadee8`,
+was tested as merge `7a07ed82e86bbbdf43f3dba88965e86e0c33c6a8`, tree
+`940c5939c08574cb3c1856f56cd5a97d155abf79`. Both the externally pinned a4e9
+action and candidate-local complete action passed: Gitleaks 1/1/0, Presidio
+13 selected and scanned files, one advisory, zero blocking findings and no
+skips. Policy passed 5,060 selected tests across 384 modules, with 154 explicit
+capability skips and no failures. These results supersede only that candidate's
+earlier pending execution statements.
+
+Its [Conductor audit failed](https://github.com/edithatogo/repository-standards/actions/runs/52632327844/job/162873571517)
+after strict configuration and 27 passing native contracts. The received
+Renovate 45.38.0 / tar 8.1.5 graph still triggered GHSA-2h56-6pjq-xv8m; the audit
+floor was not changed. Two zero-job startup failures and one contradictory
+shell-job status/conclusion record are preserved, not recast as passes.
+
+The separate [PR #798](https://github.com/edithatogo/repository-standards/pull/798)
+received official Renovate 45.59.1 with its declared tar 8.1.12 graph at
+`28ce70a9c7a89667e36181a13911ef3fac4e0dfc`. Reviewed head
+`17048deb2746ff3836c6edd5588601ec97bdd5a8`, actual tested merge
+`bd79257b3fa44e384668257f08cbc0e1eeae346c` and received commit share tree
+`3449d1d28e139176eb2463fe14ebc7f10bcbadc6`. Its unchanged audit reports zero
+vulnerabilities and all 27 native contracts pass. The original failures remain
+failed; the distinct Starter private-tar monitor has not been repaired by this
+validation-tool update.
+The original pre-ready qualification snapshot had ten workflows and one zero-job
+startup failure. After readiness at 23:38:01 UTC, run `52638420018` failed to
+start at 23:38:03 with zero jobs; merge followed at 23:38:14. Both unexplained
+startup failures remain recorded separately from the successful executed checks.
+
+All 12 received maintenance paths are carried forward unchanged. The 451-entry
+registry, exact scanner/source tests, workflow/template pin and action source
+retain their reviewed bytes. The current changes only reconcile these execution
+and receiving records against the new base. The same 304 KiB cap and all
+privacy/security rules and historical admissions remain unchanged.
+
+The [qualification record](../conductor/evidence/privacy-review-qualification-20261230.json)
+separates the successful superseded privacy execution, failed Conductor gate,
+received maintenance prerequisite and pending new-head checks. Independent
+review, exact-base preflight, fresh hosted qualification and ordinary protected
+receiving remain required for this integration. Full-history cleanliness,
+consumer acceptance, device operation and production support remain unclaimed.

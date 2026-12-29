@@ -132,11 +132,23 @@ test('metadata client retains JSON response and HTTP failure behavior', async ()
   const metadataRequire = createRequire(require.resolve('gcp-metadata/package.json'));
   const authRequire = createRequire(require.resolve('google-auth-library/package.json'));
   const authMetadataRequire = createRequire(authRequire.resolve('gcp-metadata/package.json'));
-  assert.equal(require('gcp-metadata/package.json').version, '8.1.4');
+  assert.equal(require('gcp-metadata/package.json').version, '9.3.0');
   assert.equal(authRequire('gcp-metadata/package.json').version, '9.3.0');
-  for (const [selectedRequire, version] of [[metadataRequire, '7.3.1'], [authMetadataRequire, '8.4.0']]) {
+  assert.equal(require.resolve('gcp-metadata'), authRequire.resolve('gcp-metadata'),
+    'Both maintained consumers must resolve the reviewed metadata implementation');
+  assert.equal(metadataRequire.resolve('gaxios'), authMetadataRequire.resolve('gaxios'));
+  const lock = JSON.parse(await readFile(new URL('../tooling/renovate-validation/package-lock.json', import.meta.url)));
+  const metadataVersions = Object.entries(lock.packages)
+    .filter(([path]) => /(?:^|\/)node_modules\/gcp-metadata$/.test(path))
+    .map(([, pkg]) => pkg.version);
+  const clientVersions = Object.entries(lock.packages)
+    .filter(([path]) => /(?:^|\/)node_modules\/gaxios$/.test(path))
+    .map(([, pkg]) => pkg.version);
+  assert.deepEqual(metadataVersions, ['9.3.0'], 'The retired metadata 8 path must not remain installed');
+  assert.deepEqual(clientVersions, ['8.4.0'], 'The retired gaxios 7 path must not remain installed');
+  for (const selectedRequire of [metadataRequire, authMetadataRequire]) {
     const manifest = JSON.parse(await readFile(join(dirname(selectedRequire.resolve('gaxios')), '../../../package.json')));
-    assert.equal(manifest.version, version, 'Repair the old client without downgrading the newer client');
+    assert.equal(manifest.version, '8.4.0', 'Preserve the maintained client for both callers');
     const { Gaxios } = selectedRequire('gaxios');
     let requests = 0;
     const client = new Gaxios({

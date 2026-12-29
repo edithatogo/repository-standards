@@ -74,7 +74,9 @@
     "received_selection_commit": "3723466f0686592669a08f1d5f0df8f0b5e0cfa0",
     "received_action_pin": "a4e9b02632aab16a77fdea5474c763414588099a",
     "qualification_evidence": "../../evidence/privacy-review-qualification-20261230.json",
-    "self_scan_adoption": "implemented_pending_exact_candidate_hosted_and_receiving",
-    "estate_rollout_counts_refreshed": false
+    "self_scan_adoption": "previous_candidate_hosted_passed_new_base_hosted_and_receiving_pending",
+    "estate_rollout_counts_refreshed": false,
+    "previous_candidate_self_scan": "head663c external action and candidate-local canary passed; overall Conductor dependency audit failed",
+    "integration_base": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc"
   }
 }
