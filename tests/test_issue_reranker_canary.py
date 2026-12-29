@@ -294,7 +294,8 @@ class SupervisionTests(unittest.TestCase):
 
     def test_success_requires_running_observation_exit_zero_and_cleanup(self):
         with tempfile.TemporaryDirectory() as directory:
-            work = Path(directory); (work / 'evidence').mkdir()
+            work = Path(directory)
+            (work / 'evidence').mkdir()
             self.assertEqual(self._monitor(work)['status'], 'passed')
             self.assertEqual(self._monitor(work, running=False)['status'], 'failed')
             self.assertEqual(self._monitor(work, exit_status='1')['status'], 'failed')
@@ -302,7 +303,8 @@ class SupervisionTests(unittest.TestCase):
 
     def test_worker_response_alone_and_wrong_receipt_binding_do_not_pass(self):
         with tempfile.TemporaryDirectory() as directory:
-            work = Path(directory); (work / 'evidence').mkdir()
+            work = Path(directory)
+            (work / 'evidence').mkdir()
             changed = {**self.receipt, 'phase': 'forward_returned'}
             self.assertEqual(self._monitor(work, receipt=changed)['status'], 'failed')
             changed = {**self.receipt, 'request_sha256': 'e' * 64}
@@ -492,7 +494,8 @@ class WorkerTests(unittest.TestCase):
         for failure in (False, True):
             with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
                 work = Path(directory)
-                evidence = work / 'evidence'; evidence.mkdir()
+                evidence = work / 'evidence'
+                evidence.mkdir()
                 canary.write_json(evidence / 'reservation.json', reservation)
                 canary.write_json(evidence / 'worker.json', {
                     **{k: reservation[k] for k in ('condition_sha256', 'request_sha256', 'unit',
