@@ -19,6 +19,7 @@ capability tracks retain their implementation and consumer acceptance records.
 - [Native admission qualification](phase1-admission-native-qualification-20261229.json)
 - [Admission producer and enrollment receiving](phase1-admission-receiving-20261229.json)
 - [Static profile operator contract](../../../docs/security-static-standard.md)
+- [Phase 2 dependency snapshot implementation](phase2-dependency-snapshots-20261229.md)
 
 The Phase 1 producer and root CI integration are received through PR #734 at
 `367159d31d912fcb034ee1bd8387b00f7dee035a`. The actual `.github` consumer is received

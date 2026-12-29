@@ -1,0 +1,99 @@
+name: Evaluate a frozen Grype snapshot
+description: Require verified local inputs and a Linux network namespace; retain findings without publishing alerts
+inputs:
+  snapshot:
+    description: Retained snapshot directory acquired separately with dependency_snapshot.py
+    required: true
+  snapshot-sha256:
+    description: Trusted SHA-256 of the exact snapshot.json, independent of a mutable cache lookup
+    required: true
+  sbom:
+    description: Resolved local CycloneDX, SPDX or Syft JSON
+    required: true
+  source-sha:
+    description: Exact source revision; does not prove a build-artifact binding
+    default: ${{ github.sha }}
+  scope:
+    description: built-inventory or qualification-fixture; source lock audits retain their existing owners
+    default: built-inventory
+  purpose:
+    description: current checks freshness now; replay reproduces the original assessment without current exposure authority
+    default: current
+  replay-receipt:
+    description: Exact original completed current-assessment policy.json; required for replay
+    default: ''
+  replay-receipt-sha256:
+    description: Trusted digest of the original receipt; required for replay
+    default: ''
+  mode:
+    description: advisory retains findings; enforce blocks the selected threshold; errors always fail
+    default: advisory
+  severity-cutoff:
+    default: critical
+    description: Existing Grype severity threshold
+  go-main-module:
+    default: ''
+    description: Optional exact caller Go main module allowed to remain explicitly unmatchable
+  output-directory:
+    required: true
+    description: New private directory outside the checkout; caller retains raw evidence under its storage policy
+outputs:
+  exit-code:
+    description: 0 completed within policy, 1 findings blocked, 2 execution/input failure
+    value: ${{ steps.evaluate.outputs.exit-code }}
+  evidence-directory:
+    description: Private evidence directory when a completed receipt exists
+    value: ${{ steps.evaluate.outputs.evidence-directory }}
+  receipt-sha256:
+    description: Digest of the original completed policy receipt for later replay
+    value: ${{ steps.evaluate.outputs.receipt-sha256 }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.15.1'
+    - name: Evaluate without network interfaces or elevated user privileges
+      id: evaluate
+      shell: bash
+      env:
+        SNAPSHOT_ACTION_PATH: ${{ github.action_path }}
+        SNAPSHOT_INPUT: ${{ inputs.snapshot }}
+        SNAPSHOT_DIGEST: ${{ inputs.snapshot-sha256 }}
+        SNAPSHOT_SBOM: ${{ inputs.sbom }}
+        SNAPSHOT_SOURCE: ${{ inputs.source-sha }}
+        SNAPSHOT_SCOPE: ${{ inputs.scope }}
+        SNAPSHOT_PURPOSE: ${{ inputs.purpose }}
+        SNAPSHOT_REPLAY: ${{ inputs.replay-receipt }}
+        SNAPSHOT_REPLAY_DIGEST: ${{ inputs.replay-receipt-sha256 }}
+        SNAPSHOT_MODE: ${{ inputs.mode }}
+        SNAPSHOT_CUTOFF: ${{ inputs.severity-cutoff }}
+        SNAPSHOT_GO_MAIN: ${{ inputs.go-main-module }}
+        SNAPSHOT_OUTPUT: ${{ inputs.output-directory }}
+      run: |
+        set -euo pipefail
+        if [[ -e "$SNAPSHOT_OUTPUT" || -L "$SNAPSHOT_OUTPUT" ]]; then
+          printf 'exit-code=2\n' >> "$GITHUB_OUTPUT"
+          echo '::error::Snapshot evaluation requires a new output directory'
+          exit 2
+        fi
+        python -I -S -B -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
+        interpreter="$(python -I -S -B -c 'import sys; print(sys.executable)')"
+        user_id="$(id -u)"
+        group_id="$(id -g)"
+        original=()
+        [[ -z "$SNAPSHOT_REPLAY" ]] || original+=(--replay-receipt "$SNAPSHOT_REPLAY")
+        [[ -z "$SNAPSHOT_REPLAY_DIGEST" ]] || original+=(--replay-receipt-sha256 "$SNAPSHOT_REPLAY_DIGEST")
+        set +e
+        sudo -n unshare --net -- setpriv --reuid="$user_id" --regid="$group_id" --clear-groups -- \
+          "$interpreter" -I -S -B "$SNAPSHOT_ACTION_PATH/../../../scripts/dependency_snapshot.py" evaluate \
+          --snapshot "$SNAPSHOT_INPUT" --snapshot-sha256 "$SNAPSHOT_DIGEST" --sbom "$SNAPSHOT_SBOM" \
+          --source-sha "$SNAPSHOT_SOURCE" --scope "$SNAPSHOT_SCOPE" --purpose "$SNAPSHOT_PURPOSE" \
+          "${original[@]}" --mode "$SNAPSHOT_MODE" --cutoff "$SNAPSHOT_CUTOFF" \
+          --go-main-module "$SNAPSHOT_GO_MAIN" --output "$SNAPSHOT_OUTPUT"
+        result=$?
+        set -e
+        python -I -S -B "$SNAPSHOT_ACTION_PATH/../../../scripts/dependency_snapshot.py" action-result \
+          --output "$SNAPSHOT_OUTPUT" --exit-code "$result" --source-sha "$SNAPSHOT_SOURCE" \
+          --snapshot-sha256 "$SNAPSHOT_DIGEST" --scope "$SNAPSHOT_SCOPE" --purpose "$SNAPSHOT_PURPOSE" \
+          --mode "$SNAPSHOT_MODE" --cutoff "$SNAPSHOT_CUTOFF"

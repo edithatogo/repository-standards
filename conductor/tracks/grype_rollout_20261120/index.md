@@ -28,6 +28,12 @@ is included. Keep this track open until actual consumer integration is observed.
 
 ## Dated reconciliation
 
+- [29 December 2026 — SEC-20 frozen dependency inputs](../security_stack_alignment_20261228/phase2-dependency-snapshots-20261229.md).
+  The existing security-stack integrator is preparing the additive snapshot CLI,
+  action and native qualification under this capability's ownership. Source and
+  hosted receiving remain pending; connected consumers and release holds retain
+  their own acceptance boundaries.
+
 - [30 November 2026 — current revisions, checks, review and owner handoffs](reconciliation-20261130.md)
 - [30 November morning follow-up — retained inventory, completed checks and remaining owner gates](reconciliation-20261130.md#morning-follow-up--30-november-2026)
 
