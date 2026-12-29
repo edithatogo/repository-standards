@@ -63,9 +63,13 @@ The resulting 426-record registry is 292,118 bytes under the unchanged
 294,912-byte cap. The five-record, 5,757-byte merge-copy registry is unchanged.
 Author and independent runs passed all nine focused tests in 5.578 and 5.336
 seconds respectively. Independent review accepted both the exact append and
-fixture repair. The complete local producer suite is running; its result is
-pending. Earlier local AF_UNIX capability failures, absent optional historical
-source and failed hosted jobs remain recorded in the linked source review.
+fixture repair. Complete local discovery on received `b25997a3` plus this
+follow-up ran 4,644 tests in 379.998 seconds, with 97 skips, two failures and
+one error. All three nonpassing cases are the same executor AF_UNIX permission
+limit; this is not a clean full-suite pass. Absent optional historical source
+and failed hosted jobs remain recorded in the linked source review. The
+integrated branch also preserves the disjoint SEC21 changes received in
+`92aa80d7`; its current hosted checks remain the receiving evidence.
 
 Remaining acceptance is normal receiving of this producer follow-up, a new
 immutable consumer privacy-action pin, a fresh hosted scan covering the actual

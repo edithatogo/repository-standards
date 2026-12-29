@@ -202,11 +202,19 @@ The focused source/native suite now has nine tests, including the actual
 squash identities and preservation of the earlier 423-record prefix. The
 author run passed all nine in 5.578 seconds, and the independent review run
 passed all nine in 5.336 seconds. Independent review also accepted the exact
-three-record append and the historical-fixture repair described above. The
-complete local producer suite is running; no complete-suite result is claimed
-by this entry. The earlier AF_UNIX capability failures and optional historical
-source skips remain recorded without changing their tests or production
-behavior.
+three-record append and the historical-fixture repair described above.
+Complete local discovery on received `b25997a3` plus this follow-up ran 4,644
+tests in 379.998 seconds, with 97 skips, two failures and one error. All three
+nonpassing cases are the same `test_offline_dlp_socket_contract.py` AF_UNIX
+permission failures described above. This is not a clean full-suite pass.
+The historical source-dependent checks remain explicit skips locally; their
+fresh hosted canary must supply the actual result. No test or production
+behavior was changed to accommodate this executor's socket limit.
+
+The candidate subsequently incorporated the disjoint SEC21 changes received
+in `92aa80d788a9540748f2e43c31e58a4ec2008436`. All five privacy-package paths
+remained unchanged by that integration. Local results above are bound to their
+stated base; the current integrated candidate needs its own hosted checks.
 
 This follow-up combines the actual squash reviews with the bounded historical
 fixture repair. It still requires normal producer receiving, an immutable
