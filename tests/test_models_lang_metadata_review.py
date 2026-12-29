@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -46,6 +47,19 @@ RECEIVED_IDENTITIES = {(RECEIVED, *row[1:]) for row in IDENTITIES}
 SOURCE = os.environ.get("MODELS_LANG_REVIEW_SOURCE")
 BINARY = os.environ.get("MODELS_LANG_REVIEW_BINARY")
 REQUESTED = bool(SOURCE or BINARY)
+HISTORICAL = "04cbc7b54fa040915b73a12a01d933a3662caf95"
+HISTORICAL_PARENT = "79dab9f39b391d5264f71ff1691892a334d96f92"
+HISTORICAL_PATH = (
+    "conductor/tracks/local-model-qualification_20261108/evidence/"
+    "lfm3-gguf-preflight-20261224/observed-reader-library-metadata.json"
+)
+HISTORICAL_BLOB = "066a47c9efb86303395ceb48d951b0a344c3e130"
+FULL_HISTORY_MAIN = "6e12697f63e663822db5fb1ed1d46d2974b7966b"
+HISTORICAL_ROWS = ((183, KNOWN[2]), (265, KNOWN[0]), (347, KNOWN[1]))
+HISTORICAL_IDENTITIES = {
+    (HISTORICAL, HISTORICAL_PATH, RULE, line, known[4])
+    for line, known in HISTORICAL_ROWS
+}
 
 
 def canonical(value):
@@ -70,6 +84,19 @@ def source_and_binary():
 
 
 class ModelsLangMetadataRegistryTests(unittest.TestCase):
+    def test_preserves_426_records_and_reviews_only_three_historical_coordinates(self):
+        rows = json.loads(scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes())["findings"]
+        self.assertGreaterEqual(len(rows), 429)
+        self.assertEqual(hashlib.sha256(canonical(rows[:426])).hexdigest(),
+                         "407d82f72922b77de8d8254a2a8c6b14e22eaa0305ba23a615c326a6e9b079fe")
+        reviews = scanner.load_reviewed_findings()
+        self.assertEqual({row for row in reviews if row[0] == HISTORICAL},
+                         HISTORICAL_IDENTITIES)
+        self.assertFalse(any(row[0] in HISTORICAL_IDENTITIES
+                             for row in scanner.load_reviewed_merge_copies(reviews)))
+        self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size,
+                             EXPECTED_REVIEW_REGISTRY_BYTES)
+
     def test_preserves_423_records_and_binds_the_actual_squash_only(self):
         rows = json.loads(scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes())["findings"]
         self.assertGreaterEqual(len(rows), 426)
@@ -109,6 +136,76 @@ class ModelsLangMetadataSourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.source, cls.binary = source_and_binary()
+
+    def test_historical_manifest_reproduces_exact_line_values_and_rejects_changed_identity(self):
+        self.assertEqual(scanner.git_output(self.source, "show", "-s", "--format=%P",
+                                            HISTORICAL), HISTORICAL_PARENT)
+        self.assertEqual(scanner.git_output(self.source, "rev-parse",
+                                            HISTORICAL + ":" + HISTORICAL_PATH), HISTORICAL_BLOB)
+        raw = scanner.git_bytes(self.source, "show", HISTORICAL + ":" + HISTORICAL_PATH)
+        self.assertEqual(len(raw), 26365)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         "06d5e08d85a0dbaf214a95e88d32b947b3cb491ccbcf52e5adfbf9af595cb473")
+        document = json.loads(raw)
+        self.assertIs(document["model_loaded"], False)
+        self.assertEqual(document["inference_attempts"], 0)
+        self.assertEqual(document["admission"], "none")
+        reviews = scanner.load_reviewed_findings()
+        for asset, (line, known) in zip(document["assets"], HISTORICAL_ROWS, strict=True):
+            with self.subTest(line=line):
+                witness = asset["tokenizer_witness"]
+                fields, value = witness["fields"], witness["tokenizer_sha256"]
+                self.assertEqual(len(fields), known[5])
+                self.assertEqual(len(canonical(fields)), known[6])
+                self.assertTrue(hashlib.sha256(canonical(fields)).hexdigest() == value,
+                                "Historical field-manifest digest differs")
+                self.assertEqual(hashlib.sha256(value.encode()).hexdigest(), known[4])
+                self.assertTrue(value.encode() in raw.splitlines()[line - 1])
+                finding = dict(Commit=HISTORICAL, File=HISTORICAL_PATH, RuleID=RULE,
+                               StartLine=line, EndLine=line, Secret=value, Match=value)
+                self.assertTrue(scanner.is_reviewed_nonsecret(finding, reviews, enabled=True))
+                self.assertFalse(scanner.is_reviewed_nonsecret(finding, reviews, enabled=False))
+                for key, changed in {"Commit": FULL_HISTORY_MAIN, "File": HISTORICAL_PATH + ".other",
+                                     "RuleID": "another-rule", "StartLine": line + 1,
+                                     "Secret": value + "0"}.items():
+                    self.assertFalse(scanner.is_reviewed_nonsecret(
+                        {**finding, key: changed}, reviews, enabled=True))
+                self.assertFalse(scanner.is_reviewed_nonsecret(
+                    {key: value for key, value in finding.items() if key != "Commit"},
+                    reviews, enabled=True))
+
+    def test_native_full_history_keeps_other_ref_findings_and_needs_exact_reviews(self):
+        # Fix the two observed public refs without importing unrelated local branches.
+        with tempfile.TemporaryDirectory(prefix="models-lang-full-history-") as directory:
+            root = Path(directory)
+            for args in (("init", "--quiet"),
+                         ("fetch", "--quiet", "--no-tags", str(self.source),
+                          FULL_HISTORY_MAIN + ":refs/heads/current",
+                          HISTORICAL + ":refs/heads/historical"),
+                         ("symbolic-ref", "HEAD", "refs/heads/current")):
+                subprocess.run(["git", "-C", str(root), *args], capture_output=True,
+                               check=True, timeout=60, env=scanner.clean_environment())
+            observed = set()
+            original_check = scanner.is_reviewed_nonsecret
+
+            def observe(finding, reviews, *, enabled):
+                observed.add(scanner.finding_identity(finding))
+                return original_check(finding, reviews, enabled=enabled)
+
+            def counts():
+                observed.clear()
+                with patch.object(scanner, "is_reviewed_nonsecret", side_effect=observe):
+                    code, result = scanner.scan(root, full_history=True, binary=self.binary)
+                self.assertEqual(result["mode"], "full_history")
+                self.assertEqual(observed, RECEIVED_IDENTITIES | HISTORICAL_IDENTITIES)
+                return (code, result["detected_finding_count"],
+                        result["reviewed_nonsecret_count"], result["finding_count"])
+
+            reviews = scanner.load_reviewed_findings()
+            with patch.object(scanner, "load_reviewed_findings",
+                              return_value=reviews - HISTORICAL_IDENTITIES):
+                self.assertEqual(counts(), (1, 6, 3, 3))
+            self.assertEqual(counts(), (0, 6, 6, 0))
 
     def test_exact_public_bytes_reproduce_field_manifests_and_scanner_coordinates(self):
         def git(*args):
