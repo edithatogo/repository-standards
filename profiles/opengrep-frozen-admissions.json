@@ -18,11 +18,11 @@
       "repository_id": 1318044577,
       "source_path": ".",
       "review_source": {
-        "commit": "da954f13064403e6fcbe6259c2d6d7b03e70abee",
-        "inventory_sha256": "6bf619aacb70bc91dc76202e43eadd3b862e168790297f590aef597b019a5dee",
-        "native_findings": 146,
-        "in_scope_findings": 93,
-        "review_url": "https://github.com/edithatogo/repository-standards/pull/776#top"
+        "commit": "3931d1e27b4319121702b98afa0a327abd59d827",
+        "inventory_sha256": "466afef72318f63b8e75ac2250c1e0922ba90da898907e5acfc8a36f017b0897",
+        "native_findings": 148,
+        "in_scope_findings": 95,
+        "review_url": "https://github.com/edithatogo/repository-standards/pull/778#top"
       },
       "findings": [
         {
@@ -1014,14 +1014,36 @@
         },
         {
           "path": "tests/test_merge_conflict_wakeups.py",
-          "finding_sha256": "a16eb38b6a6fb53f31015d8beffedf44e50d1e39893665b0457d5e91c75ce75f",
+          "finding_sha256": "0e722abd01728834ae592ff289385866bb88fb2708e3ba1f122acb9509016417",
           "rule_id": "python_crypto_rule-hash-sha1",
           "severity": "WARNING",
-          "source_sha256": "c29130aecb5ebd18f6f4289a9f9504b86b5704775e07d1eb7829f369856e6dcb",
+          "source_sha256": "c22aaf3002e5f546d57ca881a2a14fcc7494566bc8658683fddc08ea2f3ca5c1",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "TargetFixture.get computes Git blob IDs for in-memory workflow strings when constructing the synthetic nondefault target-branch tree response. This pairs authored fixture bytes with mock Git metadata; it does not protect credentials, produce signatures or authenticate a real provider.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/778#top"
+        },
+        {
+          "path": "tests/test_merge_conflict_wakeups.py",
+          "finding_sha256": "47164b60b8076624b77248be8e9617f89b48d3b87567778aba041d10665cecfb",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "c22aaf3002e5f546d57ca881a2a14fcc7494566bc8658683fddc08ea2f3ca5c1",
+          "prerequisites": [],
+          "inventory_prerequisites": [],
+          "reason": "TargetFixture.get computes the Git blob ID for an in-memory target-branch workflow when constructing the matching synthetic contents response. The hash is test protocol metadata for those fixture bytes, not a password, token or real-provider authenticity check.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/778#top"
+        },
+        {
+          "path": "tests/test_merge_conflict_wakeups.py",
+          "finding_sha256": "ab2546972a8e831a07470ba4ad7a4992522cd52d95831644d8447b52d6e25af8",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "source_sha256": "c22aaf3002e5f546d57ca881a2a14fcc7494566bc8658683fddc08ea2f3ca5c1",
           "prerequisites": [],
           "inventory_prerequisites": [],
           "reason": "The mocked provider get method computes Git blob IDs of synthetic workflow files and builds matching mock Git tree/contents responses. This SHA-1 use represents Git fixture metadata, not a password, token or real-provider authenticity check.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/776#top"
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/778#top"
         },
         {
           "path": "tests/test_merge_conflict_watchdog_provider.py",

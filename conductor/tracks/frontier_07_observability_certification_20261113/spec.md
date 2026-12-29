@@ -33,3 +33,9 @@ immutable default-branch bytes, requiring coherent pins and runtime with the
 ordinary caller. Preserve scoped missing/unavailable evidence and reject duplicate
 PR-event configuration. Provider policy acceptance needs its own readback; workflow
 success without an actual reconciliation step gives no execution credit.
+
+For a newly enrolled consumer, retain its original native receiving checks,
+resulting default tree, exact installed caller and active registration separately
+from actual post-receiving events. A feature-branch push is not a nondefault
+PR-target witness. A private job refused before startup is an observed coverage
+gap; keep the private repository identity and provider details access-controlled.

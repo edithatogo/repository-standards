@@ -21,8 +21,12 @@ Keep the existing model and consumer owners, with one implementation integrator.
   response/latency/resource receipts and deterministic evaluation. Native
   execution results and protected receiving remain separate acceptance gates.
 - [x] CF-D development evidence: independently verify original native run
-  52523603130 and artifact 18145848168: 12 actual 4B responses, 3/6 correct in
-  each pass, six identical pairs. Preserve this negative task result; no admission.
+  52523603130/artifact 18145848168 and repeat 52529081710/artifact 18149242774:
+  24 actual 4B responses, 3/6 correct in every pass and identical answers across
+  both runs. Preserve the repeatable errors; no task or operational admission.
+- [x] Independently review the test-only copied-Python cleanup fixture after
+  the copied multicall executable still failed on Ubuntu 26. Keep both hosted
+  failures; require a fresh actual Ubuntu 26 full-policy result.
 - [ ] CF-D: receive source and qualify an independent task holdout and
   authenticated operational admission after task-quality requirements pass.
   The existing synthetic role registry still rejects non-null champions.

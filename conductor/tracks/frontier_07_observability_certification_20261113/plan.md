@@ -22,6 +22,14 @@ for MoSCoW requirements, workflow design, measured public scope and current stat
   model call, ephemeral state. Neither proves nondefault-target or estate coverage.
 - [x] Review the split owner PR-target caller and scoped audit; preserve the
   observed provider-policy startup refusal and unchanged other event routes.
+- [x] Receive the first public consumer canary, nztaxmicrosim #221, at
+  `e225797e601b7bc125703bc9e946e50fafc71a9b`; independently verify original
+  native consumer checks, installed immutable caller bytes, active workflow
+  and automatic finished-branch pruning. Its feature-branch push is witnessed;
+  default-branch installation and later event execution remain distinct.
+- [x] Inspect one explicitly authorized private consumer's active workflow
+  and original scheduled-run refusal. Preserve the provider diagnostic in
+  restricted evidence; zero private detection executions are credited.
 - [ ] Receive the split source, obtain the narrowly scoped owner policy decision,
   read back provider policy and witness actual PR-event execution.
 - [x] Historical completion source candidate: independently verify original

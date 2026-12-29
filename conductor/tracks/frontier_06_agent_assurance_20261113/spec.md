@@ -30,7 +30,13 @@ independent holdout or operational admission. Preserve raw failure/abstention
 evidence and count startup smoke separately. Reuse `models_lang`, the existing
 local runtime and claim journal; no parallel registry or scheduler.
 
-Repeatable incorrect outputs remain failures. The actual 4B development sample
-52523603130 scored 3/6 in both passes and grants no task or runtime admission.
+Repeatable incorrect outputs remain failures. The actual 4B development samples
+52523603130 and 52529081710 each scored 3/6 in both passes, with identical
+answers across runs, and grant no task or runtime admission.
 Preserve that original evidence when comparing another existing qualified
 runtime/model component; every new collection needs its own exact source binding.
+
+An explicitly authorized owner-authored fixture-development comparison may run
+on a reviewed stacked PR while its implementation parent awaits receiving.
+Retain the parent-receiving dependency; it grants no production adoption,
+operational admission or permission to merge an unreceived producer.

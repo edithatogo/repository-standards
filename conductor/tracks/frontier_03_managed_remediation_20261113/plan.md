@@ -24,6 +24,10 @@ or a parallel implementation track.
 - [x] CF-F source candidate: separate owner PR-target events from all-branch
   push/CI/catch-up/dispatch; preserve legacy renderer bytes and independently
   verify both caller contracts. Provider policy and event execution remain open.
+- [x] Receive the independently reviewed policy prerequisite #782 at
+  `7ae751e0cd3aee6c4cffb98e089e8485be518129`; adopt that immutable producer in
+  #778 after a fresh complete native consumer scan. Retain the original hosted
+  fixture failures and require final combined-source checks before receiving.
 - [ ] CF-D: qualify authenticated operational coding admission; synthetic model
   consistency and a non-null registry field cannot grant admission. Preserve
   separate fixture-development and live proposal authority.
