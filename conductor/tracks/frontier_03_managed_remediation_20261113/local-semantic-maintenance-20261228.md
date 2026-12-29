@@ -393,3 +393,65 @@ test and broker blobs match receiving base `78471f88bd2aeba105cda200ef7a388800da
 No socket permission, test or source gate was weakened. Hosted CI must establish
 a green full suite before receiving; this local limitation is not a waiver or
 an accepted runtime/quality result.
+
+
+### 29 December — received benchmark and verified Liquid consumer replay
+
+[Benchmark #744](https://github.com/edithatogo/repository-standards/pull/744)
+was received through the existing protected checks at
+`d351a76c1964af2f12f6fb899951c5ebd890611e`, matching reviewed tree
+`c30201d11835737ffcc2e7cf1104052beb93cffd`. Both the receiving and
+[post-merge policy run](https://github.com/edithatogo/repository-standards/actions/runs/52434434887)
+completed 4,452 tests with 125 explicit skips and no failures or errors. All ten
+post-merge push workflows passed. This supersedes the earlier candidate/hosted-
+receiving hold for the benchmark software; its quality boundaries remain.
+
+The producer's [cleanup repair #61](https://github.com/edithatogo/models_lang/pull/61)
+was received at `960c5b3d8d21398532200169c6c5bc6f0944687e`, with 92 hosted
+Liquid tests and six applicable checks passing. Its first-attempt manual
+[run 52437603316](https://github.com/edithatogo/models_lang/actions/runs/52437603316)
+then passed the frozen eight requests and 100 answers, including successful
+worker exit, verified terminal-memory proof and confirmed owned cleanup.
+Native work took 156.946 seconds; the longest request took 27.875 seconds;
+verified kernel memory peaked at 1,202,970,624 bytes under the unchanged 6 GiB cap.
+The model/runtime assets, complete token counts and native admission were
+observed in that bounded run. The producer's functional receipt documentation was received in
+[#62](https://github.com/edithatogo/models_lang/pull/62) at
+`a6f78d1036f90c1989f360de05d5a9d4964be041`; its
+[immutable functional record](https://github.com/edithatogo/models_lang/blob/a6f78d1036f90c1989f360de05d5a9d4964be041/conductor/tracks/local-model-qualification_20261108/liquid-cpu-functional-receipt-20261229.md)
+binds the original archive, all manifest entries, timings and final accounting.
+
+A separate independent review reproduced the exact saved-response replay using
+this consumer's Python 3.15.1 and received native 0.2.0 package. All eight rows
+and 100 answers retained their original request/snapshot/policy bindings and
+native values. The original four-field fixture identity remains separately
+recorded from the explicit five-field Liquid median projection. This required
+no package change or further model inference.
+
+All eight actual decisions were `maintainer_review` with
+`uncertain_or_sensitive_category`; all eight reranker preparations returned
+`not_applicable` with `decision_not_duplicate`. There were zero eligible rows,
+zero prepared reranker requests and zero actual reranker observations. The
+replay report is bound by
+`sha256:79cbe7ab2909e3049c88fabf915751a29f3bb68019356dd507cf0a9566e0bfbe`.
+This is exact-canary compatibility evidence, not D03's separate ten-request
+residual collection. The earlier failed canary remains failed, and the separate
+[#60 raw-evidence import](https://github.com/edithatogo/models_lang/pull/60)
+remains unreceived with its privacy finding retained. The original ZIPs and
+consumer replay package are preserved unchanged in the owner's saved files.
+
+SM03/SM08 therefore advance to the existing Qwen candidate's pinned native
+scorer and bounded receipt collection: complete weight-byte verification,
+runtime identity, actual tokenization and resource/cleanup qualification.
+Actual paired D03 observations require their own frozen collection; benefit
+requires independently adjudicated multi-candidate data, grouped development,
+calibration and locked evaluation splits, and retrieval-recall measurement.
+The current single-candidate diagnostic cannot establish ranking benefit.
+Task quality, routine inference and F03 issue-write authority remain open.
+
+At 1:03:27 pm Brisbane, the maintenance workflow was active with unchanged
+`43 0,12 * * *` (10:43 am and 10:43 pm daily). The latest observed natural
+[run 52404089585](https://github.com/edithatogo/repository-standards/actions/runs/52404089585)
+succeeded. The complete bounded schedule collection contained no later matching
+receipt, so sustained twice-daily execution remains unverified. This receiving
+record changes no workflow, cadence, model condition, admission or authority.
