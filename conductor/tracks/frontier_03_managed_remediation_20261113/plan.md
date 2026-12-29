@@ -28,6 +28,19 @@ or a parallel implementation track.
   `7ae751e0cd3aee6c4cffb98e089e8485be518129`; adopt that immutable producer in
   #778 after a fresh complete native consumer scan. Retain the original hosted
   fixture failures and require final combined-source checks before receiving.
+- [x] Receive genuine pilot #8's frozen behavioral checker through unchanged
+  strict protections at `5536a607`, verify all 13 tests on its actual received
+  tree and prune the finished branch. Preserve pilot #1's consumer hold.
+- [x] Independently verify later combined-tree policy execution: 4,945 tests,
+  zero failures/errors, 140 skips, exact source and original artifacts. Preserve
+  each intervening received main change; current-commit receiving is separate.
+- [x] Receive #778 at `a592f084`, exact tree `868680de`, through the unchanged
+  strict protections: 4,952 tests, 145 skips and zero failures/errors; all
+  37 contexts complete with 28 success and nine intentional skips. Preserve
+  original artifacts and distinguish post-merge service execution.
+- [ ] Receive the main-only native-evidence signing prerequisite, then verify
+  one original signed development archive through the existing read-only
+  authenticator. A signature grants no operational coding or writer admission.
 - [ ] CF-D: qualify authenticated operational coding admission; synthetic model
   consistency and a non-null registry field cannot grant admission. Preserve
   separate fixture-development and live proposal authority.

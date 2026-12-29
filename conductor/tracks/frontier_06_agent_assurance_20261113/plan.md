@@ -33,9 +33,25 @@ Keep the existing model and consumer owners, with one implementation integrator.
   verified snapshots and three behavioral refusals; independently verify all
   109 retained files. This supplies no operational claim or new inference.
 - [x] Prepare, independently review and publish stacked 9B development #784;
-  original offline contract passes 22 tests. Keep native results, parent
-  receiving and all task/runtime admission criteria separately gated.
-- [ ] CF-D: receive source and qualify an independent task holdout and
+  original offline contract passes 22 tests. Independently verify its actual
+  12-response native run: 5/6 correct in each pass, with the wrong region
+  intersection preserved as a task failure. Parent receiving stays required.
+- [x] Retain seven actual collections and 84 responses on the same six cases.
+  First two 4B collections score 3/6, later four score 2/6, 9B scores 5/6.
+  Preserve selected CPU backend differences without inferring causation;
+  do not credit appropriate abstention from a corpus with no such required case.
+- [x] Reconcile existing models_lang 0.6.0 source and 15 unqualified records
+  against this consumer's still-pinned 0.2.0 dependency. Reuse the upstream
+  task/runtime/hardware contract without an unreceived dependency upgrade.
+- [x] Implement and independently review the separate main-only archive signer
+  and read-only original-byte receiver, reusing the unchanged attestation
+  verifier. Preserve RED evidence and pass 17 new receiver tests.
+- [ ] Receive this prerequisite and witness one explicit main fixture run's
+  actual archive signature and independent original-byte verification.
+  Authenticate failed results without granting task or runtime admission.
+- [x] Receive retained-candidate, claim-composition and independent-verification
+  source through protected #778 at `a592f084`; no live admission is granted.
+- [ ] CF-D: qualify an independent task holdout and
   authenticated operational admission after task-quality requirements pass.
   The existing synthetic role registry still rejects non-null champions.
 - [ ] CF-D: qualify the composed conflict adapter, retained input binding,

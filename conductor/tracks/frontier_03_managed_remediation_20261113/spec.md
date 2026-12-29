@@ -39,3 +39,10 @@ Keep owner PR-target execution in its separately scoped caller when the provider
 requires an event-policy decision. Preserve all-branch push, named CI completion,
 schedule and dispatch behavior. Source receiving, provider policy readback and
 actual event execution are separate requirements; no broad exception is implied.
+
+Use a genuine eligible consumer fixture for the repair-PR alternative. Preserve
+its required gate and independently frozen behavioral command, exact source and
+candidate identities, current input observations and received tree. Passing a
+checker-prerequisite PR is not evidence that a retained repair candidate was
+published or that a writer has been commissioned. Source and native evidence
+prerequisites may be received independently while that lifecycle remains held.

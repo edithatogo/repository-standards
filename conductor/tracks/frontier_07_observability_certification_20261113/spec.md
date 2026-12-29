@@ -39,3 +39,11 @@ resulting default tree, exact installed caller and active registration separatel
 from actual post-receiving events. A feature-branch push is not a nondefault
 PR-target witness. A private job refused before startup is an observed coverage
 gap; keep the private repository identity and provider details access-controlled.
+
+An ordinary consumer PR in a repository without enabled protection is not a
+protected receiving witness. A successful matrix label is not proof of its
+declared interpreter; inspect original execution logs. Preserve explicitly
+disabled Actions and required native authoring gates as installation constraints.
+For recovery, bind the actual observed nondefault head/target pair and timing to
+the original later artifact; an earlier cancelled zero-job run gives no direct
+event-execution credit and does not establish why the provider cancelled it.

@@ -28,5 +28,11 @@
     "push_estate_conformance_run_id": 49778800016,
     "push_note": "Separate push Conflict transaction qualification run 49778799971 failed."
   },
-  "code_scanning_alert_9_http_status": 403
+  "code_scanning_alert_9_http_status": 403,
+  "conflict_source_receipt": {
+    "pull_request": 778,
+    "commit": "a592f0843ec95a960f454ebe726cab93ee0e70d9",
+    "tree": "868680de75b0072797b9c32ad0326a47b1cdb605",
+    "scope": "received_source_components; live model, publication and estate qualification remain separate"
+  }
 }

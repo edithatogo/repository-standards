@@ -9,6 +9,10 @@ on:
       - 'scripts/conflict_coding_development.py'
       - 'scripts/decision_conflict_cohort.py'
       - 'tests/test_conflict_coding_native.py'
+      - 'scripts/conflict_coding_evidence.py'
+      - 'tests/test_conflict_coding_evidence.py'
+      - 'scripts/attested_evidence.py'
+      - 'scripts/inventory_coverage.py'
   workflow_dispatch:
     inputs:
       execute_development:
@@ -40,7 +44,7 @@ jobs:
         with:
           python-version: '3.15.1'
       - name: Verify the frozen development contract without loading a model
-        run: python -B -m unittest test_conflict_coding_development test_conflict_coding_native -v
+        run: python -B -m unittest test_conflict_coding_development test_conflict_coding_native test_conflict_coding_evidence.ConflictCodingEvidenceTests -v
 
   native-development:
     needs: offline-contract
@@ -55,6 +59,9 @@ jobs:
         inputs.execute_development == true))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      archive-id: ${{ steps.development-archive.outputs.artifact-id }}
+      archive-digest: ${{ steps.development-archive.outputs.artifact-digest }}
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONPATH: scripts
@@ -70,14 +77,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15.1'
-      - name: Start the existing pinned fast tier and its separate setup smoke
+      - name: Start the existing pinned accurate tier and its separate setup smoke
         id: local-llm
         timeout-minutes: 15
         uses: ./.github/actions/setup-local-llm
         with:
-          model_repo: unsloth/Qwen3.5-4B-MTP-GGUF
-          model_file: Qwen3.5-4B-Q4_K_M.gguf
-          model_alias: qwen3.5-4b-mtp
+          model_repo: unsloth/Qwen3.5-9B-MTP-GGUF
+          model_file: Qwen3.5-9B-Q4_K_M.gguf
+          model_alias: qwen3.5-9b-mtp
       - name: Collect twelve bounded authored-fixture responses without a writer
         timeout-minutes: 11
         env:
@@ -153,10 +160,82 @@ jobs:
             --output-directory "$EVIDENCE_DIR" --setup-outcome "$SETUP_OUTCOME"
       - name: Retain original complete, partial and failed development evidence
         if: always()
+        id: development-archive
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: conflict-coding-development-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.EVIDENCE_DIR }}/
           include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
+  attest-development:
+    needs: [native-development]
+    if: >-
+      always() && !cancelled() &&
+      github.repository == 'edithatogo/repository-standards' &&
+      github.repository_id == '1318044577' && github.event.repository.visibility == 'public' &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' && inputs.execute_development == true &&
+      (needs.native-development.result == 'success' || needs.native-development.result == 'failure') &&
+      needs.native-development.outputs.archive-id != '' &&
+      needs.native-development.outputs.archive-digest != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-digest: sha256:${{ needs.native-development.outputs.archive-digest }}
+          subject-name: conflict-coding-development-${{ github.run_id }}-${{ github.run_attempt }}.zip
+          create-storage-record: false
+
+  verify-development:
+    needs: [native-development, attest-development]
+    if: >-
+      always() && !cancelled() &&
+      github.repository == 'edithatogo/repository-standards' &&
+      github.repository_id == '1318044577' && github.event.repository.visibility == 'public' &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' && inputs.execute_development == true &&
+      needs.attest-development.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - name: Authenticate the original development archive without granting model admission
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_ID: ${{ github.event.repository.id }}
+          ARTIFACT_ID: ${{ needs.native-development.outputs.archive-id }}
+          ARCHIVE_SHA256: ${{ needs.native-development.outputs.archive-digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          evidence_output="$RUNNER_TEMP/conflict-coding-auth-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -m 700 "$evidence_output"
+          timeout --kill-after=5 360 python -B scripts/conflict_coding_evidence.py \
+            --repository "$GITHUB_REPOSITORY" --repository-id "$REPOSITORY_ID" \
+            --revision "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --artifact-id "$ARTIFACT_ID" --sha256 "$ARCHIVE_SHA256" --output-directory "$evidence_output"
+      - name: Retain original downloaded bytes and verification or refusal receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conflict-coding-authentication-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/conflict-coding-auth-${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: error
           retention-days: 30
