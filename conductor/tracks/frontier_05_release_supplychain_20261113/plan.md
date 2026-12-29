@@ -181,3 +181,15 @@ the workflow and its unapplied exact-path owner-policy proposal. Branch-push
 reconciliation run `52533548712` was cancelled. These outcomes are retained
 separately from the successful head checks; no Actions policy or protection
 was changed by the F05 lane.
+
+
+A second nonoverlapping main update, documentation-only #786 at
+`74fb606310c0fd3f8e24fcc62d8899d98a4f0ad2`, arrived while the updated head
+`3a1c9d14043fd291d455b43abc47e94b5f376c7f` was queued. At observation that
+head had four skipped and 22 queued checks; no policy test result is claimed
+for it. Its PR-target run `52539091323` also ended in `startup_failure` before
+jobs; its precise diagnostic has not been independently established. The
+existing candidate incorporates the two received F03 documentation files
+unchanged, retains every native code/schema/test blob, and requires fresh
+checks on the resulting current-base candidate. No workflow was manually
+cancelled, rerun or weakened for this reconciliation.
