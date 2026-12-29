@@ -72,20 +72,23 @@ def sweep(*, offset=0, state=None, repositories=None, limit=4, idle_seconds=100,
             raise observation_error
         return snapshot if observe_current is None else observe_current(snapshot)
 
-    monotonic = (lambda: clock.nanoseconds)
+    def monotonic():
+        return clock.nanoseconds
     if clock_error:
         def monotonic():
             raise OSError('authored clock unavailable')
     if regress:
         values = iter((100, 90, 100, 90, 100, 90))
-        monotonic = lambda: next(values)
+        def monotonic():
+            return next(values)
     now = clock.now
     if wall_clock_error:
         def now(_zone):
             raise OSError('authored wall clock unavailable')
     if wall_clock_regress:
         values = iter((20, 0, 20, 0, 20, 0))
-        now = lambda _zone: datetime(2026, 12, 29, tzinfo=timezone.utc) + timedelta(seconds=next(values))
+        def now(_zone):
+            return datetime(2026, 12, 29, tzinfo=timezone.utc) + timedelta(seconds=next(values))
     with tempfile.TemporaryDirectory() as temporary:
         output = Path(temporary) / 'report'
         with (patch.object(hosted, 'API', return_value=api),
@@ -292,12 +295,18 @@ class ServiceMeasurementTests(unittest.TestCase):
             timing = report.get('service_measurements')
             self.assertIsNotNone(timing)
             record = timing['preparations'][0]
-            if kind == 'negative': record['elapsed_ns'] = -1
-            elif kind == 'boolean': record['elapsed_ns'] = True
-            elif kind == 'foreign_key': record['operation_key'] = '0' * 64
-            elif kind == 'count': report['preparations'] += 1
-            elif kind == 'stamp': record['finished_at'] = 'not-a-time'
-            else: record['timing_status'] = 'clock_unavailable'
+            if kind == 'negative':
+                record['elapsed_ns'] = -1
+            elif kind == 'boolean':
+                record['elapsed_ns'] = True
+            elif kind == 'foreign_key':
+                record['operation_key'] = '0' * 64
+            elif kind == 'count':
+                report['preparations'] += 1
+            elif kind == 'stamp':
+                record['finished_at'] = 'not-a-time'
+            else:
+                record['timing_status'] = 'clock_unavailable'
             with self.subTest(kind=kind), self.assertRaises(ValueError):
                 metrics.summarize([report_row(report)])
 

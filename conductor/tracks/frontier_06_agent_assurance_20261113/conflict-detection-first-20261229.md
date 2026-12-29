@@ -394,8 +394,20 @@ The initial local-only consumer preview and original negative are preserved;
 neither is relabelled as hosted evidence for this integrated candidate.
 
 This consumer now adopts actual received `e95df800` in the Python security
-workflow and its existing immutable-pin assertion. The three telemetry source
+workflow and its existing immutable-pin assertion. Both production telemetry
 files remain exactly those independently reviewed in the frozen component.
+The first consumer head `f2b9880d`, tree `29e66965`, encountered nine Ruff style
+findings in the new test file: three assigned lambdas and six one-line branches.
+Original hosted Ruff 0.14.10 failure from run 52596623498, job 162751539924,
+is retained with log SHA-256
+`00b11e84d876dedecfdf4b8969e2e19f6ae72b5d5c1e22dfe072248446f65abd`.
+The correction expands those test helpers and branches without changing the
+assertions or production behavior. All 151 focused tests pass after correction;
+the available native Ruff 0.15.22 also passes the four changed Python files.
+Its distinct version is explicit, and fresh hosted Ruff 0.14.10 remains required.
+The earlier current-inventory local pairing at `07b14c99`, tree `29e66965`, stays
+bound to its original test bytes; do not relabel that execution as this updated
+consumer. Preserve the failed source check and qualify the exact new source.
 Combined native policy, preflight, independent integration review and ordinary
 protected consumer receiving remain required. After receiving, verify the
 original public-estate artifact and new policy-bound queue/handoff before pilot
