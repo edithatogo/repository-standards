@@ -46,6 +46,12 @@ Keep the existing model and consumer owners, with one implementation integrator.
 - [x] Observe subsequent upstream 0.7.0 at `35af8227`, retaining its exact
   source inventory and existing D03 intake scope. No record establishes this
   conflict task's admission; retain the consumer pin and previous assessment.
+- [x] Reobserve models_lang after upstream #91 at `8284121a`, tree `393110bf`.
+  Version remains 0.7.0; all 15 earlier functional records are preserved and
+  five additions yield 20 records with nine passed, seven failed and four
+  blocked. Every approval remains none and task records remain empty. The
+  new paired-canary and vision-load records grant no conflict-task admission;
+  retain this consumer's dependency pin and original failed evidence.
 - [x] Implement and independently review the separate main-only archive signer
   and read-only original-byte receiver, reusing the unchanged attestation
   verifier. Preserve RED evidence and pass 17 new receiver tests.
@@ -60,6 +66,27 @@ Keep the existing model and consumer owners, with one implementation integrator.
   the seven-collection checkpoint and subsequent source-bound receipts distinct.
 - [x] Receive retained-candidate, claim-composition and independent-verification
   source through protected #778 at `a592f084`; no live admission is granted.
+- [x] Receive the fixed isolated pilot supervisor through protected #792 at
+  `53edc302`, with original PR/main 5,002-test native receipts independently
+  verified. The guarded pilot job is skipped in those ordinary CI runs, so its
+  hosted lifecycle remains unwitnessed and all admission flags remain false.
+- [x] Prepare a separate six-case evaluation component with four resolvable
+  cases and two required abstentions. Independently review labels, complete
+  native bundles, unrelated changes and full-case accounting. Preserve the
+  v2 numeric-spelling scoring error and its original failing evidence.
+- [x] Correct numeric comparison with exact decimal values and type-preserving
+  structure checks. Freeze the six-path v3 package after 96 focused native tests
+  and exact-source preflight pass. Preserve the original import-guard failure;
+  remove the unnecessary test-only YAML dependency without relaxing the guard.
+  Verify unchanged default development outputs across the retained scenarios.
+- [ ] Receive the corrected evaluator and explicit evaluation-cohort collector
+  selection after exact-source implementation, reliability and assurance review.
+  Keep the existing development cohort as the default, and require owner/manual/
+  main/first-attempt/exact-source guards before evaluation-cohort inference.
+- [ ] Collect and authenticate actual native evaluation-cohort responses. Its
+  six authored cases form one source group; they are not an independently
+  sampled holdout, and authored oracle responses provide no model-performance
+  credit. Prespecify the admission protocol and adequate independent sample.
 - [ ] CF-D: qualify an independent task holdout and
   authenticated operational admission after task-quality requirements pass.
   The existing synthetic role registry still rejects non-null champions.

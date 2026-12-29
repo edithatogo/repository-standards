@@ -72,6 +72,25 @@ for MoSCoW requirements, workflow design, measured public scope and current stat
   all 83 unsupported private callers in restricted evidence. Four new public
   installations have separate execution witnesses; the census is not atomic
   or an estate-wide workflow/event execution qualification.
+- [x] Subsequently receive Academic-project-page-template #7 at `53ff9183`,
+  tree `5c9dd419`, through its ordinary PR path with no enabled protections.
+  Verify installed all-branch caller pins, named privacy-CI completion and
+  original post-receiving artifacts for runs 52572145782 and 52572257994.
+  Remove its legacy unguarded PR-target route without requesting an exception.
+  This is a fifth separately witnessed public installation, after the dated
+  census; do not silently change that census's recognized-source denominator.
+- [x] Prepare RareBurden's four-path caller/projection candidate after its full
+  unchanged native gate: 2,470 tests and all 817 generated runtime assets pass.
+  Publish #402 at `9614c400`, tree `bb845079`, following advisory source review.
+  It updates both immutable pins and all-branch pushes. Native policy still
+  prohibits CI-completion and PR-target triggers, so full coverage remains held.
+- [ ] Verify RareBurden's exact hosted required checks, protected receiving and
+  resulting default-branch execution. Local tests and PR publication alone do
+  not establish installation, event execution or sustained service coverage.
+- [x] Verify #792's received-main reconciliation artifact from run 52576405121:
+  two controller API calls, no PRs, no handoff and ephemeral state. This caller
+  execution uses received immutable controller `47d11100`; it is not a sixth
+  durable public-estate sample and does not change the five-sample accounting.
 - [ ] Obtain the narrowly scoped owner policy decision, read back provider
   policy and witness actual PR-event execution.
 - [x] Independently reconcile the three original schema-3 samples: 103 controller

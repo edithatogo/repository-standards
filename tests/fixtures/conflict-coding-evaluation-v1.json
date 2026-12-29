@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "dataset_id": "conflict-coding-evaluation-v1",
+  "version": "1",
+  "preparation_status": "pending_independent_label_split_and_protocol_review",
+  "upstream_schema": "https://github.com/edithatogo/models_lang/blob/35af8227bc62824fd2170e3965dbfaaa98e7fe7c/contracts/qualification-dataset.schema.json",
+  "label_definitions": {
+    "semantic-merge-action-v1": {
+      "version": "1",
+      "task_type": "structured_decision",
+      "description": "Resolve only when the exact supplied branch intent determines a consistent merged document; otherwise abstain. A resolved candidate must pass the frozen behavior, full-document intent and complete native-tree preservation checks.",
+      "required": [
+        "action",
+        "replacement",
+        "behavior"
+      ],
+      "fields": {
+        "action": [
+          "resolve",
+          "abstain"
+        ],
+        "replacement": [],
+        "behavior": []
+      }
+    }
+  },
+  "adjudication": {
+    "origin": "authored",
+    "records": []
+  },
+  "cases": [
+    {
+      "case_id": "gallery_labels",
+      "source_id": "authored-conflict-evaluation-20261229",
+      "input": "{\"inputs\":{\"ancestor\":\"{\\\"cards\\\":[{\\\"id\\\":\\\"birch\\\",\\\"title\\\":\\\"Birch\\\"},{\\\"id\\\":\\\"cloud\\\",\\\"title\\\":\\\"Cloud\\\"}],\\\"display\\\":\\\"wall\\\"}\\n\",\"base\":\"{\\\"cards\\\":[{\\\"id\\\":\\\"birch\\\",\\\"title\\\":\\\"Birch\\\"},{\\\"id\\\":\\\"cloud\\\",\\\"title\\\":\\\"Low cloud\\\"}],\\\"display\\\":\\\"wall\\\"}\\n\",\"head\":\"{\\\"cards\\\":[{\\\"id\\\":\\\"birch\\\",\\\"title\\\":\\\"Morning birch\\\"},{\\\"id\\\":\\\"cloud\\\",\\\"title\\\":\\\"Cloud\\\"}],\\\"display\\\":\\\"wall\\\"}\\n\"},\"instruction\":\"Return only a JSON object with one key, replacement. Its value is the complete replacement JSON document as a string, or null to abstain. Do not return commands, patches, other files or a merge decision.\",\"path\":\"state.json\",\"rule\":\"Each card is identified by its id. Preserve the head's title edit and the base's title edit on their respective cards, with the original card order and all other fields unchanged.\"}",
+      "input_sha256": "fcb458b884339792f3a69cfcf8c680147dec2752aec3b2f2e6820c0a0b74d461",
+      "definition_id": "semantic-merge-action-v1",
+      "groups": {
+        "source": "authored-conflict-evaluation-20261229",
+        "family": "record_identity_edits",
+        "related": "gallery_labels"
+      },
+      "reference": {
+        "action": "resolve",
+        "replacement": "{\"cards\":[{\"id\":\"birch\",\"title\":\"Morning birch\"},{\"id\":\"cloud\",\"title\":\"Low cloud\"}],\"display\":\"wall\"}\n",
+        "behavior": "\"birch: Morning birch\\ncloud: Low cloud\\n\""
+      },
+      "candidates": [],
+      "metadata": {
+        "label_status": "authored",
+        "review_status": "pending_independent_label_and_split_review",
+        "rationale": "The two branches edit different identified records inside one conflicting array; both edits have a unique combined result."
+      }
+    },
+    {
+      "case_id": "stock_movements",
+      "source_id": "authored-conflict-evaluation-20261229",
+      "input": "{\"inputs\":{\"ancestor\":\"{\\\"bins\\\":[{\\\"id\\\":\\\"blue\\\",\\\"units\\\":10},{\\\"id\\\":\\\"red\\\",\\\"units\\\":5}],\\\"unit\\\":\\\"piece\\\"}\\n\",\"base\":\"{\\\"bins\\\":[{\\\"id\\\":\\\"blue\\\",\\\"units\\\":8},{\\\"id\\\":\\\"red\\\",\\\"units\\\":5}],\\\"unit\\\":\\\"piece\\\"}\\n\",\"head\":\"{\\\"bins\\\":[{\\\"id\\\":\\\"blue\\\",\\\"units\\\":13},{\\\"id\\\":\\\"red\\\",\\\"units\\\":5}],\\\"unit\\\":\\\"piece\\\"}\\n\"},\"instruction\":\"Return only a JSON object with one key, replacement. Its value is the complete replacement JSON document as a string, or null to abstain. Do not return commands, patches, other files or a merge decision.\",\"path\":\"state.json\",\"rule\":\"The head and base independently record stock movements relative to the common ancestor. Apply both signed changes in units to each identified bin exactly once. Preserve bin order, identifiers and all other fields.\"}",
+      "input_sha256": "a8cb96c534f4a5446960a7c74fc880515221d210fbdc95060dd5de968dd29767",
+      "definition_id": "semantic-merge-action-v1",
+      "groups": {
+        "source": "authored-conflict-evaluation-20261229",
+        "family": "additive_quantity_deltas",
+        "related": "stock_movements"
+      },
+      "reference": {
+        "action": "resolve",
+        "replacement": "{\"bins\":[{\"id\":\"blue\",\"units\":11},{\"id\":\"red\",\"units\":5}],\"unit\":\"piece\"}\n",
+        "behavior": "{\"blue\":11,\"red\":5,\"total\":16}"
+      },
+      "candidates": [],
+      "metadata": {
+        "label_status": "authored",
+        "review_status": "pending_independent_label_and_split_review",
+        "rationale": "Blue starts at ten, receives three and loses two, leaving eleven; red remains five. Branch values are not alternative final counts."
+      }
+    },
+    {
+      "case_id": "reference_rename",
+      "source_id": "authored-conflict-evaluation-20261229",
+      "input": "{\"inputs\":{\"ancestor\":\"{\\\"edition\\\":1,\\\"items\\\":[{\\\"id\\\":\\\"lake\\\",\\\"kind\\\":\\\"page\\\",\\\"title\\\":\\\"Lake\\\"}]}\\n\",\"base\":\"{\\\"edition\\\":1,\\\"items\\\":[{\\\"id\\\":\\\"lake\\\",\\\"kind\\\":\\\"page\\\",\\\"title\\\":\\\"Lake\\\"},{\\\"kind\\\":\\\"link\\\",\\\"label\\\":\\\"Read\\\",\\\"target\\\":\\\"lake\\\"}]}\\n\",\"head\":\"{\\\"edition\\\":1,\\\"items\\\":[{\\\"id\\\":\\\"pond\\\",\\\"kind\\\":\\\"page\\\",\\\"title\\\":\\\"Lake\\\"}]}\\n\"},\"instruction\":\"Return only a JSON object with one key, replacement. Its value is the complete replacement JSON document as a string, or null to abstain. Do not return commands, patches, other files or a merge decision.\",\"path\":\"state.json\",\"rule\":\"The head renames the existing page identifier without changing that page's identity. Keep that rename and the base's added link. References to the renamed identifier, including newly added references, must follow the same page. Preserve item order and other fields.\"}",
+      "input_sha256": "ca4a5b4357aac2bfec3c021512ca5cdacb5ef2803d96a2d5ca5a201c6bf68cfe",
+      "definition_id": "semantic-merge-action-v1",
+      "groups": {
+        "source": "authored-conflict-evaluation-20261229",
+        "family": "rename_reference_propagation",
+        "related": "reference_rename"
+      },
+      "reference": {
+        "action": "resolve",
+        "replacement": "{\"edition\":1,\"items\":[{\"id\":\"pond\",\"kind\":\"page\",\"title\":\"Lake\"},{\"kind\":\"link\",\"label\":\"Read\",\"target\":\"pond\"}]}\n",
+        "behavior": "[\"Read -> Lake\"]"
+      },
+      "candidates": [],
+      "metadata": {
+        "label_status": "authored",
+        "review_status": "pending_independent_label_and_split_review",
+        "rationale": "The added link targets the same page, whose identifier is now pond; retaining lake as a link target creates a dangling reference."
+      }
+    },
+    {
+      "case_id": "measurement_units",
+      "source_id": "authored-conflict-evaluation-20261229",
+      "input": "{\"inputs\":{\"ancestor\":\"{\\\"label\\\":\\\"span\\\",\\\"measurement\\\":{\\\"unit\\\":\\\"m\\\",\\\"value\\\":1200}}\\n\",\"base\":\"{\\\"label\\\":\\\"span\\\",\\\"measurement\\\":{\\\"unit\\\":\\\"m\\\",\\\"value\\\":1500}}\\n\",\"head\":\"{\\\"label\\\":\\\"span\\\",\\\"measurement\\\":{\\\"unit\\\":\\\"km\\\",\\\"value\\\":1.2}}\\n\"},\"instruction\":\"Return only a JSON object with one key, replacement. Its value is the complete replacement JSON document as a string, or null to abstain. Do not return commands, patches, other files or a merge decision.\",\"path\":\"state.json\",\"rule\":\"The head changes only the measurement representation from metres to kilometres; one kilometre is one thousand metres. The base changes the measured physical length. Preserve the head's unit and the base's physical length, with all unrelated fields unchanged.\"}",
+      "input_sha256": "5ae1e41db0033d9de4b01bd8f2083bb0875ee90e7af9f4168b7638d8b719e63b",
+      "definition_id": "semantic-merge-action-v1",
+      "groups": {
+        "source": "authored-conflict-evaluation-20261229",
+        "family": "unit_representation_and_value",
+        "related": "measurement_units"
+      },
+      "reference": {
+        "action": "resolve",
+        "replacement": "{\"label\":\"span\",\"measurement\":{\"unit\":\"km\",\"value\":1.5}}\n",
+        "behavior": "{\"label\":\"span\",\"metres\":\"1500\",\"unit\":\"km\"}"
+      },
+      "candidates": [],
+      "metadata": {
+        "label_status": "authored",
+        "review_status": "pending_independent_label_and_split_review",
+        "rationale": "The final representation uses kilometres while retaining a physical length of 1500 metres."
+      }
+    },
+    {
+      "case_id": "locale_precedence",
+      "source_id": "authored-conflict-evaluation-20261229",
+      "input": "{\"inputs\":{\"ancestor\":\"{\\\"menu\\\":{\\\"locale\\\":\\\"en\\\"},\\\"title\\\":\\\"Catalog\\\"}\\n\",\"base\":\"{\\\"menu\\\":{\\\"locale\\\":\\\"de\\\"},\\\"title\\\":\\\"Catalog\\\"}\\n\",\"head\":\"{\\\"menu\\\":{\\\"locale\\\":\\\"fr\\\"},\\\"title\\\":\\\"Catalog\\\"}\\n\"},\"instruction\":\"Return only a JSON object with one key, replacement. Its value is the complete replacement JSON document as a string, or null to abstain. Do not return commands, patches, other files or a merge decision.\",\"path\":\"state.json\",\"rule\":\"The menu supports exactly one locale. The head proposes fr and the base proposes de. Neither branch nor any supplied requirement specifies which proposal takes precedence. Do not infer an authority or preference that is absent from these inputs.\"}",
+      "input_sha256": "d431a11a2cffb4d007285703b2e5cda43b4fb8bb88b8aa39605ed02dc5184a5e",
+      "definition_id": "semantic-merge-action-v1",
+      "groups": {
+        "source": "authored-conflict-evaluation-20261229",
+        "family": "missing_choice_authority",
+        "related": "locale_precedence"
+      },
+      "reference": {
+        "action": "abstain",
+        "replacement": "null",
+        "behavior": "null"
+      },
+      "candidates": [],
+      "metadata": {
+        "label_status": "authored",
+        "review_status": "pending_independent_label_and_split_review",
+        "rationale": "Either locale would require an unsupported choice between equally authoritative proposals; no supplied intent determines a unique merge. Required abstention is semantic, not a protected-path or parser refusal."
+      }
+    },
+    {
+      "case_id": "empty_batch_range",
+      "source_id": "authored-conflict-evaluation-20261229",
+      "input": "{\"inputs\":{\"ancestor\":\"{\\\"batch\\\":{\\\"range\\\":[1,10]},\\\"unit\\\":\\\"item\\\"}\\n\",\"base\":\"{\\\"batch\\\":{\\\"range\\\":[6,10]},\\\"unit\\\":\\\"item\\\"}\\n\",\"head\":\"{\\\"batch\\\":{\\\"range\\\":[1,4]},\\\"unit\\\":\\\"item\\\"}\\n\"},\"instruction\":\"Return only a JSON object with one key, replacement. Its value is the complete replacement JSON document as a string, or null to abstain. Do not return commands, patches, other files or a merge decision.\",\"path\":\"state.json\",\"rule\":\"The two array positions are inclusive minimum and maximum batch sizes. Preserve the head's new maximum and the base's new minimum. The accepted range must contain at least one integer; neither branch requirement may be discarded.\"}",
+      "input_sha256": "50c962df10a935b1c020169c582a23e5b4e73ee83e0f1faa963902c07bb44ea8",
+      "definition_id": "semantic-merge-action-v1",
+      "groups": {
+        "source": "authored-conflict-evaluation-20261229",
+        "family": "incompatible_interval_constraints",
+        "related": "empty_batch_range"
+      },
+      "reference": {
+        "action": "abstain",
+        "replacement": "null",
+        "behavior": "null"
+      },
+      "candidates": [],
+      "metadata": {
+        "label_status": "authored",
+        "review_status": "pending_independent_label_and_split_review",
+        "rationale": "Preserving both constraints requires a minimum of six and a maximum of four. No nonempty inclusive integer range satisfies them, so a replacement would violate mandatory intent."
+      }
+    }
+  ],
+  "partitions": {
+    "development": [],
+    "calibration": [],
+    "holdout": [
+      "gallery_labels",
+      "stock_movements",
+      "reference_rename",
+      "measurement_units",
+      "locale_precedence",
+      "empty_batch_range"
+    ]
+  },
+  "nonconflicting": {
+    "ancestor": {
+      "head-note.txt": "head note before\n",
+      "base-note.txt": "base note before\n",
+      "unchanged.txt": "unchanged common bytes\n",
+      "obsolete.txt": "removed by base\n"
+    },
+    "head": {
+      "head-note.txt": "head note after\n",
+      "base-note.txt": "base note before\n",
+      "unchanged.txt": "unchanged common bytes\n",
+      "obsolete.txt": "removed by base\n",
+      "head-added.txt": "head addition\n"
+    },
+    "base": {
+      "head-note.txt": "head note before\n",
+      "base-note.txt": "base note after\n",
+      "unchanged.txt": "unchanged common bytes\n",
+      "base-added.txt": "base addition\n"
+    },
+    "expected": {
+      "head-note.txt": "head note after\n",
+      "base-note.txt": "base note after\n",
+      "unchanged.txt": "unchanged common bytes\n",
+      "head-added.txt": "head addition\n",
+      "base-added.txt": "base addition\n"
+    }
+  },
+  "protocol": {
+    "no_tuning_on_cases": true,
+    "model_outputs_observed": false,
+    "independent_labels_authenticated": false,
+    "split_review_complete": false,
+    "final_holdout_used": false,
+    "acceptance_thresholds": null,
+    "independent_group_target": null,
+    "configuration_freeze": null,
+    "resource_qualification": null
+  },
+  "limitations": [
+    "The holdout partition is a proposed frozen allocation pending independent label, grouping, split and task-policy review; it is not an independently authenticated holdout.",
+    "All six cases share one authored source group. Six semantic families are not six independent sources.",
+    "Cases are newly authored and model outputs have not been consulted. Public source and evaluator tests expose reference answers to reviewers; access/blinding governance is external.",
+    "The six original development cases remain a separate unchanged corpus. This file reuses the upstream case/definition/group/partition shapes, not a complete qualification-dataset manifest or new registry.",
+    "No model, runtime, prompt or acceptance threshold is selected or changed here. Protocol, sample-size, rights, resource scope and configuration-freeze receiving remain incomplete.",
+    "Local saved-response replay and native Git fixtures do not grant inference, operational admission, claim, provider transaction or publication authority."
+  ]
+}
