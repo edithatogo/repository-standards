@@ -17,6 +17,7 @@ capability tracks retain their implementation and consumer acceptance records.
 - [Native immutable-reference qualification](../opengrep_sast_20261120/evidence/native-reference-qualification-20261229.json)
 - [Explicit Python policy admission and consumer enrollment](phase1-admitted-python-20261229.md)
 - [Native admission qualification](phase1-admission-native-qualification-20261229.json)
+- [Admission producer and enrollment receiving](phase1-admission-receiving-20261229.json)
 - [Static profile operator contract](../../../docs/security-static-standard.md)
 
 The Phase 1 producer and root CI integration are received through PR #734 at
@@ -30,7 +31,11 @@ independently reviewed candidates and ordinary reception under existing checks.
 
 SEC-10's source/input contract and SEC-00's planning reception are complete.
 Maintenance PR #730 is received and the active default CodeQL producer supplies
-the required checks. SEC-11 retains the legacy OpenGrep coverage/disposition
-gate. SEC-12's artifact/local reporting, actual consumer qualification and
+the required checks. Admission producer #745 is received at
+`8fef4d7c22ef3e1b8232042e1bb0699f83a5e280`. Pilot enrollment is received through
+[`.github` #22](https://github.com/edithatogo/.github/pull/22) at
+`638ccc42b6e217bec03231d4ce6c4e9b054c024b`; SEC-11 awaits explicit root
+enrollment in that scoped Python policy. Legacy registry replacement
+remains held separately. SEC-12's artifact/local reporting, actual consumer qualification and
 managed/starter reception are complete. Optional SARIF publication and estate
 rollout remain separate adoption gates. Reconcile current main before integration.

@@ -169,19 +169,83 @@ None of these verifier corrections changed the product or converted a failed
 scan into a pass. Default behavior remains covered by the focused contract
 tests and the existing advisory hosted job.
 
+## Received producer and enrollment candidate
+
+[PR #745](https://github.com/edithatogo/repository-standards/pull/745) is received
+at `8fef4d7c22ef3e1b8232042e1bb0699f83a5e280`. Its reviewed head
+`42c219889c66bf87149c8fc838fabb3706b7d593`, tested merge
+`9a2545f6cbcda890e440a6a5e449fbab1c90267c` and received commit share tree
+`ab8b49ccbf9bb8773cbef09075b57371c4ca56cb`. A normal three-way merge preserved
+the intervening documentation-only #746; independent read-back confirmed all
+scanner/configuration/catalogue and 107 root context files were unchanged.
+
+The current head passed 36 checks with ten intentional skips. The verified
+[hosted policy run](https://github.com/edithatogo/repository-standards/actions/runs/52440786057)
+ran 4,481 tests: 4,356 passed and 125 skipped, with no failures, errors,
+timeouts or crashes. All six socket-contract tests passed. Both static profiles
+and the affected lock/image workflows passed. Source-bound, digest-verified
+artifact summaries are in the [receiving receipt](phase1-admission-receiving-20261229.json).
+The root image's eight offline controls passed at the final source, while the
+separate Dapane controls remain bound to their existing pinned producer.
+Image vulnerability-review and release qualifications are not promoted by
+these results. Historical local failures and earlier-head results stay intact.
+
+Strict branch protection retained `policy-gate`, `Analyze (actions)` and
+`Analyze (python)`, no bypass actor and zero required human approvals. Normal
+squash receiving preserved the reviewed tree. No protection setting changed.
+
+The next candidate reserves the root Python workflow, its focused workflow
+tests, the two operator documents and these security tracks. It adds an
+independent `Enrolled Python security` job pinned to the received producer;
+the local advisory candidate and its optional publisher retain their owners.
+The existing `.github` Python job adopts that same pin and explicit opt-in.
+Both enrolled jobs retain aggregate-only artifacts, read-only permission and
+a strict exit-code gate. This is a source-policy CI gate; required-check status
+needs its own provider observation. Other callers and starters stay unchanged.
+
+## Enrollment qualification — 29 December 2026
+
+Both actual enrollment sources passed the received producer under a fresh
+network-denied namespace with only loopback and no IPv4 routes. Root local
+`4ab095cfbfe1d712eea3aa609d320e8b8a71e714` scanned all 668 Python files and
+retained 150 findings: 97 exact reviewed WARNING/ERROR occurrences and 53 INFO
+occurrences. The pilot local `9bac6cea5f8d1e8ac443a83bc86834801b4a2181`
+scanned its one Python file and retained its one reviewed warning. Both
+blocking gates passed with zero unresolved WARNING/ERROR findings. Strict
+JSON/SARIF reconstruction passed, source coordinates were absent, and no SARIF
+result was suppressed. The aggregate receipts retain exact input bindings.
+
+Root and pilot evaluation took 20.031 and 7.761 seconds respectively. Peak
+single-child RSS was 287,164 and 272,320 KiB; these observations exclude
+installation overhead and do not measure aggregate runner memory or disk.
+
+Enrollment preflight passed the changed workflow, isolated contract module,
+Conductor and compile/diff checks. Exact Ruff 0.14.10 passed the changed test.
+Full local discovery ran 4,482 tests in 242.358 seconds: 4,354 passed, 125
+skipped, two failures and one error. The same three socket-contract cases were
+denied AF_UNIX creation; their tests and failed outcomes are preserved.
+Executable and test inputs stayed unchanged during the run; a receipt-only
+correction retained Dapane's pending vulnerability review. This local result
+does not replace current-source hosted receiving.
+
+Pilot [PR #22](https://github.com/edithatogo/.github/pull/22) contains only its
+Python workflow opt-in. Its published head
+`4f3e5eece3d9df51cc2ed0713ba52d9412d7e6c6` exactly matches the reviewed local
+tree `0011c2f52cea31c7536b2fb593e45eb3c00f3118`. Hosted checks and actual
+receiving subsequently completed: all five checks passed, tested merge
+`e1f068ad23e9073af356748765c0ef042ceae99d` has the same tree, and ordinary
+squash receiving produced `638ccc42b6e217bec03231d4ce6c4e9b054c024b` with that
+tree unchanged. The digest-verified hosted archive retained one reviewed
+warning from its complete one-file scan, aggregate-only output and gate 0.
+Job logs bind both the tested consumer and the received producer. The pilot's
+main branch is unprotected; this is actual receiving, not protected receiving.
+
 ## Acceptance still required
 
-- Receive the independently reviewed admission and reporting implementation,
-  with actual finding-specific decisions bound to final source and prerequisite
-  bytes; the earlier 101-entry classification remains historical.
-- Receive the network-denied native qualification, including exact-repeat,
-  new or mismatched findings, input failure, privacy and resource observations.
-- Pass the complete policy target and hosted required checks; receive the
-  producer without protection changes.
-- Qualify and receive explicit root and downstream pilot enrollment against the
+- Qualify and receive explicit root enrollment against the
   immutable producer, preserving all existing consumer gates and ownership.
 
-SEC-11 remains open. The finding-specific candidate reviews and local admission
-qualification are complete; they do not yet establish received operational
-admissions, profile promotion, consumer activation, estate rollout or later-phase
-completion.
+SEC-11 remains open for actual root enrollment. The independently reviewed
+producer, native admission qualification and actual pilot enrollment are
+received. Broader consumer activation, estate rollout and later-phase
+completion remain separate.

@@ -179,3 +179,15 @@ whole-source review evidence, current-source applicability and immutable
 producer authority. Default callers remain advisory and legacy registry
 coverage/replacement remains a separate decision. No estate-wide enforcement
 or release is claimed by this candidate.
+
+The admission producer is now received through #745 at
+`8fef4d7c22ef3e1b8232042e1bb0699f83a5e280`, with 36 successful checks, ten
+intentional skips and 4,481 hosted tests (4,356 passed, 125 skipped).
+The [receiving record](../security_stack_alignment_20261228/phase1-admission-receiving-20261229.json)
+binds the exact reviewed/tested/received tree and verified aggregate artifacts.
+The `.github` opt-in caller is received through
+[pilot #22](https://github.com/edithatogo/.github/pull/22) at
+`638ccc42b6e217bec03231d4ce6c4e9b054c024b`. Root enrollment is the remaining
+bounded receiving unit; the legacy-replacement, other-consumer and
+branch-required enforcement gates stay separate. Overall implementation and
+estate rollout remain incomplete.

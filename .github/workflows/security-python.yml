@@ -44,6 +44,33 @@ jobs:
             *) echo '::error::Missing scanner gate'; exit 2 ;;
           esac
 
+  python-security-enforced:
+    name: Enrolled Python security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Enforce the received Python policy
+        id: static
+        uses: edithatogo/repository-standards/.github/actions/security-static@8fef4d7c22ef3e1b8232042e1bb0699f83a5e280
+        with:
+          profile: python-security
+          public-paths: 'false'
+          enforce-admitted: 'true'
+      - name: Require the admitted policy gate
+        env:
+          SCAN_EXIT: ${{ steps.static.outputs.exit-code }}
+        run: |
+          case "$SCAN_EXIT" in
+            0) exit 0 ;;
+            1|2) exit "$SCAN_EXIT" ;;
+            *) echo '::error::Missing scanner gate'; exit 2 ;;
+          esac
+
   python-security-sarif:
     name: Publish qualified Python report
     needs: python-security

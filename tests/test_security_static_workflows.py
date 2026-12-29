@@ -36,6 +36,35 @@ class StaticWorkflowTests(unittest.TestCase):
                 self.assertIn('exit "$SCAN_EXIT"', gate["run"])
                 self.assertIn("Missing scanner gate", gate["run"])
 
+    def test_enforcement_uses_received_producer_independently_of_candidate(self):
+        workflow = yaml.safe_load((ROOT / ".github/workflows/security-python.yml").read_text())
+        events = workflow.get("on", workflow.get(True))
+        self.assertEqual(set(events), {"pull_request", "push", "merge_group", "workflow_dispatch"})
+        jobs = workflow["jobs"]
+        candidate = next(step for step in jobs["python-security"]["steps"] if step.get("id") == "static")
+        self.assertEqual(candidate["uses"], "./.github/actions/security-static")
+        self.assertNotIn("enforce-admitted", candidate["with"])
+        enforced = jobs["python-security-enforced"]
+        self.assertEqual(enforced["permissions"], {"contents": "read"})
+        self.assertEqual(enforced["runs-on"], "ubuntu-24.04")
+        self.assertEqual(enforced["timeout-minutes"], 10)
+        for field in ("needs", "if", "continue-on-error", "outputs"):
+            self.assertNotIn(field, enforced)
+        self.assertFalse(enforced["steps"][0]["with"]["persist-credentials"])
+        scanner = next(step for step in enforced["steps"] if step.get("id") == "static")
+        self.assertEqual(scanner["uses"],
+                         "edithatogo/repository-standards/.github/actions/security-static@"
+                         "8fef4d7c22ef3e1b8232042e1bb0699f83a5e280")
+        self.assertEqual(scanner["with"], {"profile": "python-security", "public-paths": "false",
+                                           "enforce-admitted": "true"})
+        for step in enforced["steps"]:
+            self.assertNotIn("if", step)
+            self.assertNotIn("continue-on-error", step)
+        self.assertEqual(enforced["steps"][-1]["env"]["SCAN_EXIT"], "${{ steps.static.outputs.exit-code }}")
+        self.assertEqual(jobs["python-security-sarif"]["needs"], "python-security")
+        publishers = [job for job in jobs.values() if job.get("permissions", {}).get("security-events") == "write"]
+        self.assertEqual(publishers, [jobs["python-security-sarif"]])
+
     def test_presentation_is_explicit_public_trusted_event_without_source_execution(self):
         for filename, job_id in (("zizmor.yml", "sarif"), ("security-python.yml", "python-security-sarif")):
             with self.subTest(filename=filename):
@@ -132,11 +161,12 @@ class StaticWorkflowTests(unittest.TestCase):
                     self.assertEqual(values.get("reports-complete") == "true", admitted)
 
     def test_caller_enforces_scan_gate_even_when_findings_are_publishable(self):
-        for filename, job_id in (("zizmor.yml", "zizmor"), ("security-python.yml", "python-security")):
+        for filename, job_id in (("zizmor.yml", "zizmor"), ("security-python.yml", "python-security"),
+                                 ("security-python.yml", "python-security-enforced")):
             workflow = yaml.safe_load((ROOT / ".github/workflows" / filename).read_text())
             gate = workflow["jobs"][job_id]["steps"][-1]["run"]
             for value, expected in (("0", 0), ("1", 1), ("2", 2), ("7", 2), ("", 2)):
-                with self.subTest(filename=filename, scan_exit=value):
+                with self.subTest(filename=filename, job=job_id, scan_exit=value):
                     result = subprocess.run(["bash", "-eo", "pipefail", "-c", gate],
                                             env=dict(os.environ, SCAN_EXIT=value),
                                             capture_output=True, timeout=10)

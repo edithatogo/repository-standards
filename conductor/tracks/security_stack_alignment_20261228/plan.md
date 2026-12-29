@@ -210,6 +210,15 @@ evidence. F02 integrates policy changes with the relevant tool owner.
   explicit finding policy, complete observations and actual consumer receiving.
   The existing advisory defaults and legacy callers remain unchanged until
   their own enrollment is qualified.
+
+  The selected Phase 1 completion route is explicit enrollment of the root and
+  existing `.github` pilot in the qualified MIT Python policy. This is a bounded
+  prospective coverage decision. Historical registry parity and replacement of
+  the existing `p/python` gate remain held with the OpenGrep owner; they are not
+  prerequisites for the independently qualified scoped supplement. Close SEC-11
+  only after producer receiving and both actual enrollment receipts, with that
+  distinction preserved. Other languages, optional alert publication and broader
+  rollout retain their own acceptance gates.
 - [x] **SEC-12 — common reporting and pilot reception.** Extend existing
   evidence helpers with the smallest shared report/SARIF adapter needed.
   Distinguish findings from execution/coverage failures, redact secret/PII
@@ -232,7 +241,7 @@ contract. Every implementation PR reserves only its actual files.
 | --- | --- | --- |
 | SEC-10 / F02, scanner owners | **New** `profiles/security-scanners.json`, `tooling/security-scanners.lock.json`; existing scanner profiles and manifests | One explicit owner per surface; immutable executable/rule/configuration identities and reviewed licence groups; offline missing-input failure |
 | SEC-11 / F02 | `.github/workflows/zizmor.yml`, `managed-files/templates/zizmor.yml` | Exact analyzer version, explicit offline mode and qualified rule/target scope; workflow/action/starter YAML covered |
-| SEC-11 / OpenGrep | `.github/workflows/reusable-opengrep-sast.yml`, `profiles/opengrep-sast-pilot.json`, selected `opengrep/` manifests | Replace dynamic `p/python` resolution only after frozen-pack coverage/disposition review; preserve parser and target coverage receipts |
+| OpenGrep owner / held legacy replacement | `.github/workflows/reusable-opengrep-sast.yml`, `profiles/opengrep-sast-pilot.json`, selected `opengrep/` manifests | Replace dynamic `p/python` resolution only after its separate coverage/disposition admission; preserve the legacy gate while Phase 1 qualifies the scoped MIT supplement |
 | SEC-11 / F02 with OpenGrep | `.github/workflows/security-python.yml` | Root callable scan with explicit workflow-YAML exclusions and stable check identity; preserve separate privacy and workflow owners |
 | SEC-11 / F03, F05 | `tests/test_workflow_pin_coherence.py`, `.pre-commit-config.yaml`, selected starter hook configs | Check binary/container/rule identity beyond SHA-shaped action references; pinact supplies reviewable maintenance diffs without another alert source |
 | SEC-11 / F02, F03, offline owner | `ast-grep/sgconfig.yml`, selected `ast-grep/rules/`, `.github/workflows/searchright-workbench-privacy-qualification.yml` | Invoke applicable repository rules; resolve the existing Harden-Runner policy conflict through one reviewed decision |
