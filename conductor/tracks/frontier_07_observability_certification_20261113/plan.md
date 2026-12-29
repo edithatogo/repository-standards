@@ -22,8 +22,47 @@ for MoSCoW requirements, workflow design, measured public scope and current stat
   model call, ephemeral state. Neither proves nondefault-target or estate coverage.
 - [x] Review the split owner PR-target caller and scoped audit; preserve the
   observed provider-policy startup refusal and unchanged other event routes.
-- [ ] Receive the split source, obtain the narrowly scoped owner policy decision,
-  read back provider policy and witness actual PR-event execution.
+- [x] Receive the first public consumer canary, nztaxmicrosim #221, at
+  `e225797e601b7bc125703bc9e946e50fafc71a9b`; independently verify original
+  native consumer checks, installed immutable caller bytes, active workflow
+  and automatic finished-branch pruning. Its feature-branch push is witnessed;
+  default-branch installation and later event execution remain distinct.
+- [x] Independently verify actual post-merge default push 52535753948 and
+  CI-completion-class 52535888550, with original artifacts, immutable reusable
+  pins and queue delays. They establish two event witnesses for one consumer.
+- [x] Independently verify second public schema-3 job in run 52539289543 and
+  persisted queue `14a4334f`: all 316 historical and 318 pre-run charges remain,
+  one new charged hold, three uncharged deferrals and prior candidate deduplication.
+  The separate completion job fails `stale_main` and publication is skipped.
+  Reconcile archive #907 as externally merged/source-superseded; retain its
+  original tree-budget refusal. Sustained service qualification remains open.
+- [x] Inspect one explicitly authorized private consumer's active workflow
+  and original scheduled-run refusal. Preserve the provider diagnostic in
+  restricted evidence; zero private detection executions are credited.
+- [x] Receive pybibx #14 at `7473f354` through its ordinary reviewed PR path;
+  verify the exact installed caller, active workflow, finished-branch pruning
+  and original post-merge push/CI-completion artifacts. No branch protection
+  existed there; do not call this a protected-merge demonstration.
+- [x] Verify one bounded nondefault-target catch-up: original run 52543624508
+  observes #784 head `9064c110` against changed target `317c0c64`, preserving
+  `hold_attributes`. The prior push runs had zero jobs/artifacts. This proves
+  one later observation, not the cancellation cause or sustained recovery.
+- [x] Refresh remaining public caller gaps and preserve actual policy/tooling
+  constraints. Retain Krita's first nominal 3.13 lane as an actual 3.12 run;
+  require fresh native interpreter evidence after the narrow CI correction.
+- [x] Receive the split source through protected #778 at `a592f084` without
+  changing provider Actions policy or claiming direct PR-event execution.
+- [x] Verify actual received-main estate run 52555460452 and queue `de27df61`:
+  108 public repositories, 24 PRs, 36 API calls, three preparations across three
+  repositories, no semantic handoff/model and all 319 prior charged records
+  preserved. Historical completion now verifies all three superseded sources
+  while keeping current holds, empty patch and skipped publication.
+- [x] Receive Krita #9 at `3e913b2f` after actual corrected Python 3.12/3.13
+  tests and privacy; verify its active caller, finished-branch pruning and
+  original post-merge push/completion witnesses. Ordinary PR, no protections
+  existed; the first interpreter mismatch remains preserved evidence.
+- [ ] Obtain the narrowly scoped owner policy decision, read back provider
+  policy and witness actual PR-event execution.
 - [x] Historical completion source candidate: independently verify original
   receiving and report later proven source changes without clearing current
   holds or updating checkboxes. Unknown current bytes remain unavailable.

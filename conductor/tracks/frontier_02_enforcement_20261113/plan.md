@@ -1,5 +1,13 @@
 # Execution plan — Risk-tiered enforcement and privacy rollout
 
+## 29 December 2026 — repository defaults for shared maintenance
+
+- [x] Reconcile the approved repository IDs, active workflow sources and
+  [settings audit](workflow-defaults-20261229.md) under Deliverable 4.
+- [ ] Obtain an administrator readback for every selected repository. Verify
+  the requested default and unchanged pull request approval option. Resolve
+  each unknown or changed target before closing this item.
+
 ## Incremental deliverables
 1. Define fail-closed enforcement contract per risk/archetype: required checks, ruleset semantics, approval_count=0, signed/tag protection where applicable, scoped recovery and immutable evidence.
 2. On representative canaries, test safe/unsafe PR merge outcomes, missing checks, fail/skipped/queued/not-started jobs, stale SHA, bypass attempts and deletion/force-push protection.

@@ -30,7 +30,19 @@ candidates as superseded. It does not commission a writer. The owned-branch
 repair-PR alternative has a separate snapshot contract and cannot qualify the
 failed atomic dual-ref transaction in #24.
 
+Ordinary owner-directed protected receiving of implementation or caller PRs is
+evidence for those exact changes. It does not qualify an unattended repair-PR
+writer or the failed dual-ref transaction. Adopt only the actual received
+policy producer revision, then validate the complete combined consumer source.
+
 Keep owner PR-target execution in its separately scoped caller when the provider
 requires an event-policy decision. Preserve all-branch push, named CI completion,
 schedule and dispatch behavior. Source receiving, provider policy readback and
 actual event execution are separate requirements; no broad exception is implied.
+
+Use a genuine eligible consumer fixture for the repair-PR alternative. Preserve
+its required gate and independently frozen behavioral command, exact source and
+candidate identities, current input observations and received tree. Passing a
+checker-prerequisite PR is not evidence that a retained repair candidate was
+published or that a writer has been commissioned. Source and native evidence
+prerequisites may be received independently while that lifecycle remains held.

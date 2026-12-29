@@ -47,5 +47,11 @@
       "issue_24_atomic_stale_refusal",
       "issue_192_production_writer_and_model_holds"
     ]
+  },
+  "conflict_source_receipt": {
+    "pull_request": 778,
+    "commit": "a592f0843ec95a960f454ebe726cab93ee0e70d9",
+    "tree": "868680de75b0072797b9c32ad0326a47b1cdb605",
+    "scope": "received_source_components; live model, publication and estate qualification remain separate"
   }
 }

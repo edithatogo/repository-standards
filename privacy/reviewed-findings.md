@@ -1,5 +1,27 @@
 # Reviewed nonsecret findings
 
+## models_lang sampled receipt and receiving squash — 29 December 2026
+
+The [sampled receipt review](models-lang-sampled-receiving-review-20261229.md)
+independently reproduces 70 detections at each of two actual source commits.
+All 70 at a commit share one complete finding identity and the same tokenizer
+manifest checksum. The supplied eleven-field manifest reproduces that value;
+the original failed native receipt stays unchanged. Two exact entries cover
+the original and sole-parent receiving squash separately.
+
+One explicit whole-file copy binding anchors the received squash for a proven
+descendant two-parent merge. It does not admit the historical original test
+merge, another ordinary commit, staged input or changed bytes. Actual Gitleaks
+regressions retain these distinctions and unreviewed-neighbor blocking.
+
+All 445 earlier findings and 13 earlier copy bindings retain their contents and
+order. The 447-entry findings registry occupies 310,473 bytes under its unchanged
+304 KiB cap; the 14-entry copy registry occupies 15,720 bytes under its unchanged
+16 KiB cap. Scanner logic, default rules and preimage limits are unchanged.
+Independent receiving review, hosted producer checks and a separately pinned
+consumer scan remain required. This privacy decision grants no native model,
+task-qualification, release or deployment approval.
+
 ## models_lang native output checksums — 29 December 2026
 
 The [exact QS-04 source review](models-lang-qs04-token-review-20261229.md)

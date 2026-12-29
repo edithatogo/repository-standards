@@ -9,11 +9,13 @@ Status: **Autonomous commissioning authorized; central hosted continuation under
 - [Execution plan](plan.md)
 - [Issue assessment, unattended native Conductor continuation and verified closure (16 December)](issue-lifecycle-20261216.md)
 - [Local semantic maintenance services and twice-daily cadence (28 December)](local-semantic-maintenance-20261228.md)
+- [Public maintenance rollout and remaining receiving checks (29 December)](public-maintenance-receiving-20261229.md)
 - [D03 native collection and saved-byte replay (29 December)](../frontier_06_agent_assurance_20261113/d03-native-collection-20261229.md) — existing SM03/SM08 consumer collection boundary, with actual execution and independent quality work remaining separate.
 - [Consume-once execution reservation (6 December)](consume-once-execution-reservation-20261206.md)
 - [Local reconciler reception and remaining execution gates (6 December)](local-reconciler-reception-20261206.md)
 - [Native CI recovery and receiving evidence (4 December)](native-ci-recovery-20261204.md)
 - [Track metadata](metadata.json)
+- [Shared maintenance inventory and Actions settings audit](../frontier_02_enforcement_20261113/workflow-defaults-20261229.md) — F02 owns the outstanding administrator readback.
 - [Offline additive plan contract](offline-additive-plan-contract.md)
 - [Persistent advisory reservation ledger](persistent-reservation-ledger.md)
 - [Merge conflict implementation increment (2 December 2026)](merge-conflict-workflow-20261202.md)

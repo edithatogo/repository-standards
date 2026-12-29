@@ -30,7 +30,30 @@ independent holdout or operational admission. Preserve raw failure/abstention
 evidence and count startup smoke separately. Reuse `models_lang`, the existing
 local runtime and claim journal; no parallel registry or scheduler.
 
-Repeatable incorrect outputs remain failures. The actual 4B development sample
-52523603130 scored 3/6 in both passes and grants no task or runtime admission.
+Repeatable incorrect outputs remain failures. The actual 4B development samples
+52523603130 and 52529081710 each scored 3/6 in both passes, with identical
+answers across runs, and grant no task or runtime admission.
 Preserve that original evidence when comparing another existing qualified
 runtime/model component; every new collection needs its own exact source binding.
+
+An explicitly authorized owner-authored fixture-development comparison may run
+on a reviewed stacked PR while its implementation parent awaits receiving.
+Retain the parent-receiving dependency; it grants no production adoption,
+operational admission or permission to merge an unreceived producer.
+
+The existing main-branch attestation contract authenticates original bytes and
+producer identity only. The fixture workflow's signer must be isolated from
+checkout and inference, restricted to an explicit first-attempt main dispatch,
+and consume the exact upload digest. Its separate read-only receiver must bind
+repository/source/run/attempt/artifact identities, reobserve provider metadata
+and retain the downloaded original even when authentication fails. Do not relax
+the existing verifier to accept unsigned PR artifacts. Signed failed or partial
+collections remain failed or partial; all task, runtime, journal, publication
+and merge authority flags remain false.
+
+Appropriate abstention needs independently adjudicated cases requiring it.
+Repeated greedy answers to the same six development cases are not an expanded
+holdout. A selected CPU backend difference is an observation rather than a
+causal explanation; cross-run latency and process high-water results need their
+actual hardware and measurement scope. Prespecify task acceptance and an
+independent holdout before selecting an admitted conflict generator.
