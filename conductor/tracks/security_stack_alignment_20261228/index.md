@@ -34,8 +34,10 @@ Maintenance PR #730 is received and the active default CodeQL producer supplies
 the required checks. Admission producer #745 is received at
 `8fef4d7c22ef3e1b8232042e1bb0699f83a5e280`. Pilot enrollment is received through
 [`.github` #22](https://github.com/edithatogo/.github/pull/22) at
-`638ccc42b6e217bec03231d4ce6c4e9b054c024b`; SEC-11 awaits explicit root
-enrollment in that scoped Python policy. Legacy registry replacement
+`638ccc42b6e217bec03231d4ce6c4e9b054c024b`, and root enrollment through
+[#748](https://github.com/edithatogo/repository-standards/pull/748) at
+`ecabd8845a35d7e42a0f9b131dbbd5e6f03758fb`. SEC-11 is complete for the scoped
+MIT Python policy in these two repositories. Legacy registry replacement
 remains held separately. SEC-12's artifact/local reporting, actual consumer qualification and
 managed/starter reception are complete. Optional SARIF publication and estate
 rollout remain separate adoption gates. Reconcile current main before integration.

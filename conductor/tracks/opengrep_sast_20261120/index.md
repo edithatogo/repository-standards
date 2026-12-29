@@ -166,7 +166,7 @@ incompatibilities and continues adoption one repository at a time.
 - [rcagent#200](https://github.com/edithatogo/rcagent/pull/200) is now `merged` (`f9fd8e997d75fe2731326bee214fae402144de67`, `2026-11-30T14:21:40Z`).
 - Open gates preserved: parser/target coverage qualification, historical registry parity and retained finding disposition, other consumer rollouts, required-check enforcement after observed consumer acceptance, `implementation_complete: false`, and `estate_rollout_verified: false`.
 
-## 29 December 2026 — enrolled finding policy candidate
+## 29 December 2026 — scoped enrolled finding policy received
 
 [PR #745](https://github.com/edithatogo/repository-standards/pull/745#top) adds
 an explicit producer-owned admission contract for the qualified 68-rule MIT
@@ -187,7 +187,12 @@ The [receiving record](../security_stack_alignment_20261228/phase1-admission-rec
 binds the exact reviewed/tested/received tree and verified aggregate artifacts.
 The `.github` opt-in caller is received through
 [pilot #22](https://github.com/edithatogo/.github/pull/22) at
-`638ccc42b6e217bec03231d4ce6c4e9b054c024b`. Root enrollment is the remaining
-bounded receiving unit; the legacy-replacement, other-consumer and
-branch-required enforcement gates stay separate. Overall implementation and
-estate rollout remain incomplete.
+`638ccc42b6e217bec03231d4ce6c4e9b054c024b`, and root enrollment through
+[#748](https://github.com/edithatogo/repository-standards/pull/748) at
+`ecabd8845a35d7e42a0f9b131dbbd5e6f03758fb`. Both reviewed/tested/received trees
+match their own enrollment receipts. Root's complete hosted scan retains 150
+observations, applies 97 exact reviewed WARNING/ERROR decisions and passes with
+zero unresolved WARNING/ERROR findings. The source-policy CI gate is active;
+it is not yet a provider-required check. SEC-11's scoped enrollment is complete.
+The legacy-replacement, other-consumer and branch-required enforcement gates
+stay separate. Overall implementation and estate rollout remain incomplete.
