@@ -197,6 +197,28 @@ class Wakeups(unittest.TestCase):
             with self.subTest(before=before), self.assertRaises(ControllerError):
                 audit.inspect(api, NAME, 12, SHA)
 
+    def test_complete_wakeups_report_target_events_without_claiming_general_pr_coverage(self):
+        for uv in (False, True):
+            api = PublicFixture(event='push')
+            api.files[CALLER] = render('c' * 40, 'main', ['CI'], uv_runtime=uv,
+                                      owner_only_pr_target=True, complete_wakeups=True)
+            report = audit.inspect(api, NAME, 12, SHA)
+            self.assertEqual(report['status'], 'gap')
+            self.assertEqual(report['direct_pr_target'], 'owner_only')
+            self.assertTrue(report['all_target_branch_pushes'])
+            self.assertTrue(report['pr_target_and_eligibility_edits'])
+            api.files[CALLER] = api.files[CALLER].replace('github.actor ==', 'github.actor !=')
+            with self.assertRaisesRegex(ControllerError, 'unsupported_owner_observer'):
+                audit.inspect(api, NAME, 12, SHA)
+
+    def test_existing_installed_callers_remain_readable_with_explicit_event_gaps(self):
+        for owner in (False, True):
+            api = PublicFixture()
+            api.files[CALLER] = render('c' * 40, 'main', ['CI'], owner_only_pr_target=owner)
+            report = audit.inspect(api, NAME, 12, SHA)
+            self.assertFalse(report['all_target_branch_pushes'])
+            self.assertFalse(report['pr_target_and_eligibility_edits'])
+
     def test_malformed_or_legacy_subscription_is_not_a_verified_route(self):
         for before, after in [('["CI"]', '["*"]'), ('types: [completed]', 'types: [requested]'),
                               ('workflow_dispatch:', 'pull_request_target:'),

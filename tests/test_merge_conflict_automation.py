@@ -20,6 +20,12 @@ class AutomationTests(unittest.TestCase):
 
     def assert_observer_caller(self, workflow, *, central=False, revision='a' * 40,
                                workflow_names=('Quality', 'Pull request integration plan')):
+        if central:
+            expected = render('3ddfb8371e3e6dfe02734a1394b43773142a3764', 'main',
+                              ['Policy gate', 'Pull request integration plan'],
+                              owner_only_pr_target=True, complete_wakeups=True)
+            self.assertEqual(workflow, yaml.load(expected, Loader=yaml.BaseLoader))
+            return
         # Keep the existing observer routes without direct PR execution events.
         self.assertEqual(set(workflow['on']),
                          {'push', 'workflow_run', 'workflow_dispatch', 'schedule'})
@@ -147,6 +153,38 @@ class AutomationTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 enroll([value for value in args if value != '--owner-only-pr-target'])
             self.assertEqual(out.read_text(), render('a' * 40, 'main', ['CI'], owner_only_pr_target=True))
+
+    def test_complete_wakeups_are_explicit_and_keep_the_owner_source_boundary(self):
+        for uv in (False, True):
+            document = yaml.load(render('a' * 40, 'release/main', ['CI'], uv_runtime=uv,
+                                       owner_only_pr_target=True, complete_wakeups=True), Loader=yaml.BaseLoader)
+            self.assertEqual(document['on']['push'], {'branches': ['**']})
+            self.assertEqual(set(document['on']['pull_request_target']['types']),
+                             {'opened', 'reopened', 'synchronize', 'edited', 'ready_for_review',
+                              'converted_to_draft', 'labeled', 'unlabeled'})
+            self.assertNotIn('branches', document['on']['pull_request_target'])
+            self.assertEqual(document['permissions'], {'contents': 'read', 'pull-requests': 'read'})
+            job = document['jobs']['reconcile']
+            self.assertEqual(set(document['jobs']), {'reconcile'})
+            self.assertEqual(set(job), {'cache-mode', 'if', 'uses', 'with'})
+            self.assertEqual(job['cache-mode'], 'none')
+            self.assertIn('github.triggering_actor == github.repository_owner', job['if'])
+            self.assertIn('head.repo.id == github.event.repository.id', job['if'])
+            self.assertTrue(job['uses'].endswith('@' + job['with']['standards_revision']))
+        for value in (True, 1, None, 'true'):
+            with self.subTest(value=value), self.assertRaises(ControllerError):
+                render('a' * 40, 'main', ['CI'], complete_wakeups=value)
+
+    def test_complete_wakeups_cli_keeps_legacy_callers_unchanged(self):
+        with TemporaryDirectory() as folder:
+            out = Path(folder) / 'caller.yml'
+            args = ['--revision', 'a' * 40, '--default-branch', 'main', '--workflow-name', 'CI',
+                    '--owner-only-pr-target', '--complete-wakeups', '--output', str(out)]
+            self.assertEqual(enroll(args), 0)
+            self.assertEqual(out.read_text(), render('a' * 40, 'main', ['CI'],
+                                                    owner_only_pr_target=True, complete_wakeups=True))
+            self.assertEqual(yaml.load(render('a' * 40, 'main', ['CI']), Loader=yaml.BaseLoader)['on']['push'],
+                             {'branches': ['main']})
 
     def test_uv_caller_only_changes_the_reviewed_workflow_path(self):
         args = ('a' * 40, 'main', ['Quality', 'Pull request integration plan'])

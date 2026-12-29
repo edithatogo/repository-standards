@@ -1,11 +1,12 @@
 name: Merge conflict reconciliation
 
 on:
-  # Direct PR events do not execute here; completed CI wakes the trusted observer.
+  pull_request_target:  # Owner and same repository only. No PR code or secrets.
+    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft, labeled, unlabeled]
   push:
-    branches: [main]
+    branches: ["**"]
   workflow_run:  # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
-    workflows: ['Policy gate', 'Pull request integration plan']
+    workflows: ["Policy gate", "Pull request integration plan"]
     types: [completed]
   workflow_dispatch:
   schedule:
@@ -13,7 +14,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: read  # Reads current PR mergeability without changing the PR.
 
 concurrency:
   group: merge-conflict-reconciliation
@@ -23,10 +24,15 @@ jobs:
   reconcile:
     cache-mode: none
     if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.name != 'Merge conflict reconciliation' &&
-       github.event.workflow_run.name != 'Estate merge conflict reconciliation' &&
-       github.event.workflow_run.name != 'Reusable merge conflict reconciliation')
-    uses: ./.github/workflows/reusable-merge-conflict-reconcile.yml
+      (github.event_name != 'pull_request_target' ||
+       (github.actor == github.repository_owner &&
+        github.triggering_actor == github.repository_owner &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.event.pull_request.head.repo.id == github.event.repository.id)) &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.name != 'Merge conflict reconciliation' &&
+        github.event.workflow_run.name != 'Estate merge conflict reconciliation' &&
+        github.event.workflow_run.name != 'Reusable merge conflict reconciliation'))
+    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@3ddfb8371e3e6dfe02734a1394b43773142a3764
     with:
-      standards_revision: ${{ github.sha }}
+      standards_revision: 3ddfb8371e3e6dfe02734a1394b43773142a3764

@@ -24,8 +24,10 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from merge_conflict_controller import (ControllerError, SCHEMA, CONTINUATION_SCHEMA, canonical, digest, empty_state,
-    detection, disposition, normalize, operation_key, reconcile, require_repo, require_sha, rollout_priority, validate_state)
+from merge_conflict_controller import (ControllerError, SCHEMA, CONTINUATION_SCHEMA, FAIR_PREPARATION_SCHEMA,
+    MAX_SERVICE_TICKET,
+    canonical, digest, empty_state, detection, disposition, fair_preparation_plan, normalize, operation_key,
+    reconcile, record_preparation_service, require_repo, require_sha, rollout_priority, validate_state)
 
 
 MAX_RESPONSE = 4 * 1024 * 1024
@@ -824,6 +826,7 @@ class QueueStore:
         self.head, self.loaded_digest = None, None
         self.loaded_schema = SCHEMA
         self.loaded_continuation_digest = None
+        self.loaded_preparation_digest = None
         self._loaded_state, self._loaded_commit = None, None
 
     def load(self):
@@ -891,19 +894,31 @@ class QueueStore:
         self.head, self.loaded_digest = head, digest(state)
         self._loaded_state, self._loaded_commit = canonical(state), canonical(commit)
         self.loaded_schema = state['schema_version']
-        if self.loaded_schema == CONTINUATION_SCHEMA:
+        if 'continuation' in state:
             self.loaded_continuation_digest = digest(state['continuation'])
+        if self.loaded_schema == FAIR_PREPARATION_SCHEMA:
+            self.loaded_preparation_digest = digest(state['preparation_queue'])
         return state
 
-    def save(self, state):
+    def save(self, state, *, fair_preparation=False):
         validate_state(state)
-        # Reader-first rollout: preserve a loaded checkpoint semantically,
-        # but never promote, downgrade, create or replace continuation state.
-        if (state['schema_version'] != self.loaded_schema
-                or (self.loaded_schema == CONTINUATION_SCHEMA
-                    and digest(state['continuation']) != self.loaded_continuation_digest)):
+        # An explicit central caller may introduce the independent scheduling
+        # queue. Existing CI continuation is preserved exactly through that
+        # migration. Ordinary callers cannot promote/downgrade either schema.
+        migration = (fair_preparation is True and state['schema_version'] == FAIR_PREPARATION_SCHEMA
+                     and self.loaded_schema in (SCHEMA, CONTINUATION_SCHEMA))
+        if ((state['schema_version'] != self.loaded_schema and not migration)
+                or (digest(state['continuation']) if 'continuation' in state else None)
+                    != self.loaded_continuation_digest
+                or (state['schema_version'] == FAIR_PREPARATION_SCHEMA
+                    and fair_preparation is not True
+                    and digest(state['preparation_queue']) != self.loaded_preparation_digest)):
             raise ControllerError('queue_schema_migration_refused')
-        return self._publish_state(state, 'Reconcile public merge conflict proposal queue')
+        sha = self._publish_state(state, 'Reconcile public merge conflict proposal queue')
+        self.loaded_schema = state['schema_version']
+        if self.loaded_schema == FAIR_PREPARATION_SCHEMA:
+            self.loaded_preparation_digest = digest(state['preparation_queue'])
+        return sha
 
     def publish_continuation(self, observation, *, expected_head, reader_revision, enabled=False):
         """Explicit metadata-only publication, default denied.
@@ -913,7 +928,13 @@ class QueueStore:
         """
         if enabled is not True:
             raise ControllerError('continuation_publication_disabled')
-        if reader_revision != CONTINUATION_READER_REVISION:
+        reader_fields = {'required_reader_revision': CONTINUATION_READER_REVISION}
+        if self.loaded_schema == FAIR_PREPARATION_SCHEMA:
+            context = continuation_context(reader_schema=FAIR_PREPARATION_SCHEMA)
+            reader_fields = {key: context[key] for key in
+                             ('required_reader_revision', 'required_reader_schema',
+                              'required_reader_source_sha256')}
+        if reader_revision != reader_fields['required_reader_revision']:
             raise ControllerError('continuation_reader_floor_unqualified')
         if self.head is None or self._loaded_state is None:
             raise ControllerError('continuation_queue_load_required')
@@ -926,8 +947,12 @@ class QueueStore:
         # the existing collector, rather than introducing another intake path.
         from public_ci_failure_intake import publication_continuation
         proposal = publication_continuation(observation, loaded.get('continuation'))
-        candidate = validate_state({'schema_version': CONTINUATION_SCHEMA,
-                                    'items': loaded['items'], 'continuation': proposal})
+        candidate = {'schema_version': CONTINUATION_SCHEMA,
+                     'items': loaded['items'], 'continuation': proposal}
+        if loaded['schema_version'] == FAIR_PREPARATION_SCHEMA:
+            candidate.update(schema_version=FAIR_PREPARATION_SCHEMA,
+                             preparation_queue=loaded['preparation_queue'])
+        validate_state(candidate)
         if any(item['snapshot']['private'] for item in candidate['items'].values()):
             raise ControllerError('private_queue_publication_refused')
         if len(canonical(candidate)) > MAX_QUEUE_BYTES:
@@ -947,6 +972,11 @@ class QueueStore:
         changed = digest(candidate) != self.loaded_digest
         message = ('Publish bounded public CI continuation\n\n'
                    'Required schema-2 reader rollback floor: ' + reader_revision)
+        if self.loaded_schema == FAIR_PREPARATION_SCHEMA:
+            message = ('Publish bounded public CI continuation\n\n'
+                       'Required reader schema: 3\n'
+                       'Required reader revision: ' + reader_revision + '\n'
+                       'Required reader source SHA-256: ' + reader_fields['required_reader_source_sha256'])
         try:
             sha = self._publish_state(candidate, message, verify_commit=True) if changed else expected_head
             # Ref identity alone does not establish the contents or parent of
@@ -979,11 +1009,12 @@ class QueueStore:
         self.head, self.loaded_digest = received.head, received.loaded_digest
         self.loaded_schema = received.loaded_schema
         self.loaded_continuation_digest = received.loaded_continuation_digest
+        self.loaded_preparation_digest = received.loaded_preparation_digest
         self._loaded_state, self._loaded_commit = received._loaded_state, received._loaded_commit
         return {'queue_commit': sha, 'expected_queue_head': expected_head,
                 'parent_queue_commit': parent_sha,
                 'state_sha256': self.loaded_digest, 'continuation_sha256': digest(proposal),
-                'required_reader_revision': reader_revision, 'changed': changed,
+                **reader_fields, 'changed': changed,
                 'metadata_persistence_verified': True, 'repair_verified': False,
                 'consumer_write_authorized': False, 'rerun_authorized': False,
                 'merge_authorized': False}
@@ -1050,8 +1081,10 @@ def source_identity():
     return digest({name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in files})
 
 
-def continuation_context():
+def continuation_context(*, reader_schema=CONTINUATION_SCHEMA):
     """Admit only the received central manual workflow, never triggering code."""
+    if type(reader_schema) is not int or reader_schema not in (CONTINUATION_SCHEMA, FAIR_PREPARATION_SCHEMA):
+        raise ControllerError('continuation_reader_floor_unqualified')
     expected = {'GITHUB_REPOSITORY': CENTRAL, 'GITHUB_REPOSITORY_ID': '1318044577',
                 'GITHUB_REF': 'refs/heads/main', 'GITHUB_EVENT_NAME': 'workflow_dispatch',
                 'GITHUB_RUN_ATTEMPT': '1', 'GITHUB_WORKFLOW_REF': CENTRAL
@@ -1076,12 +1109,18 @@ def continuation_context():
         raise ControllerError('continuation_reader_floor_unqualified')
     paths = ('scripts/merge_conflict_github.py', 'scripts/merge_conflict_controller.py',
              'scripts/public_ci_failure_intake.py', 'scripts/maintenance_ci_recovery.py',
+             'scripts/merge_conflict_tree.py', 'scripts/merge_conflict_candidate.py',
+             'scripts/merge_conflict_repair.py', 'scripts/integration_baseline.py',
              'scripts/local_reconcile.py', '.github/workflows/estate-merge-conflicts.yml',
              '.github/workflows/conflict-controller-qualification.yml')
     if git('diff', '--quiet', '--no-ext-diff', 'HEAD', '--', *paths).returncode:
         raise ControllerError('continuation_source_unbound')
-    return {'source_revision': revision, 'run_id': int(run_id), 'run_attempt': 1,
-            'event': 'workflow_dispatch', 'required_reader_revision': CONTINUATION_READER_REVISION}
+    context = {'source_revision': revision, 'run_id': int(run_id), 'run_attempt': 1,
+               'event': 'workflow_dispatch', 'required_reader_revision': CONTINUATION_READER_REVISION}
+    if reader_schema == FAIR_PREPARATION_SCHEMA:
+        context.update(required_reader_revision=revision, required_reader_schema=FAIR_PREPARATION_SCHEMA,
+                       required_reader_source_sha256=source_identity())
+    return context
 
 
 def _continuation_source_ref(api, revision):
@@ -1094,7 +1133,8 @@ def _continuation_source_ref(api, revision):
 
 def verify_continuation_receipt(receipt, api):
     """Read-only fresh-process verification of this job's normalized receipt."""
-    context = continuation_context()
+    schema = receipt.get('required_reader_schema', CONTINUATION_SCHEMA) if type(receipt) is dict else CONTINUATION_SCHEMA
+    context = continuation_context(reader_schema=schema)
     if (type(receipt) is not dict or receipt.get('metadata_persistence_verified') is not True
             or any(receipt.get(key) != value for key, value in context.items())):
         raise ControllerError('continuation_receipt_unbound')
@@ -1105,7 +1145,10 @@ def verify_continuation_receipt(receipt, api):
     if (type(publication) is not dict or store.head != publication.get('queue_commit')
             or digest(state) != publication.get('state_sha256')
             or digest(state.get('continuation')) != publication.get('continuation_sha256')
-            or digest(state['items']) != receipt.get('items_sha256')):
+            or digest(state['items']) != receipt.get('items_sha256')
+            or state['schema_version'] != schema
+            or any(publication.get(key) != value for key, value in context.items()
+                   if key.startswith('required_reader_'))):
         raise ControllerError('continuation_readback_mismatch')
     commit = decode(store._loaded_commit)
     parents = commit.get('parents')
@@ -1139,6 +1182,7 @@ def _run_continuation(args):
     try:
         if (args.public_owner != 'edithatogo' or args.repository or not args.persist_public_queue
                 or args.prepare_limit != 0 or args.isolate_complete_targets
+                or args.fair_preparation
                 or any(value is not None for value in (args.run_number, args.wakeup, args.focus_pr))):
             raise ControllerError('invalid_continuation_scope')
         expected_head = require_sha(args.expected_queue_head)
@@ -1156,6 +1200,9 @@ def _run_continuation(args):
         state = store.load()
         if store.head is None or store.head != expected_head:
             raise ControllerError('queue_concurrent_update')
+        if state['schema_version'] == FAIR_PREPARATION_SCHEMA:
+            context = continuation_context(reader_schema=FAIR_PREPARATION_SCHEMA)
+            report.update(context)
         report.update(expected_queue_head=expected_head, items_sha256=digest(state['items']),
                       records=len(state['items']), input_continuation_sha256=digest(state.get('continuation')))
         report['stage'] = 'collector_import'
@@ -1220,7 +1267,7 @@ def _run_continuation(args):
         _continuation_source_ref(api, context['source_revision'])
         report['stage'] = 'publication'
         publication = store.publish_continuation(
-            observation, expected_head=expected_head, reader_revision=CONTINUATION_READER_REVISION,
+            observation, expected_head=expected_head, reader_revision=context['required_reader_revision'],
             enabled=True)
         report['publication'] = publication
         # A replay is only attempted after an unambiguous verified publication.
@@ -1228,7 +1275,7 @@ def _run_continuation(args):
         report['stage'] = 'idempotent_replay'
         replay = store.publish_continuation(
             observation, expected_head=publication['queue_commit'],
-            reader_revision=CONTINUATION_READER_REVISION, enabled=True)
+            reader_revision=context['required_reader_revision'], enabled=True)
         if replay['changed'] or replay['queue_commit'] != publication['queue_commit']:
             raise ControllerError('continuation_replay_mismatch')
         report.update(replay=replay, metadata_persistence_verified=True, stage='complete')
@@ -1256,6 +1303,8 @@ def main(argv=None):
     scope.add_argument('--public-owner')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--persist-public-queue', action='store_true')
+    parser.add_argument('--fair-preparation', action='store_true',
+                        help='explicit public queue schema-3 scheduling; central persistent scope only')
     parser.add_argument('--publish-central-ci-continuation', action='store_true',
                         help='explicit central-only hosted metadata qualification; no consumer writes')
     parser.add_argument('--expected-queue-head')
@@ -1344,6 +1393,9 @@ def _run(args):
             raise ControllerError('invalid_continuation_scope')
         if not 0 <= args.prepare_limit <= MAX_PREPARE or (args.persist_public_queue and args.repository):
             raise ControllerError('invalid_scope_or_budget')
+        if args.fair_preparation and (not args.public_owner or not args.persist_public_queue
+                                      or args.isolate_complete_targets):
+            raise ControllerError('invalid_fair_preparation_scope')
         if (args.isolate_complete_targets
                 and (not args.public_owner or args.persist_public_queue or args.prepare_limit != 0)):
             raise ControllerError('invalid_isolation_scope')
@@ -1415,6 +1467,19 @@ def _run(args):
                                   if key in active or item['attempts'] or item['fingerprints']
                                   or 'prepared_result' in item}
                 report['queue_pruned_items'] = previous_count - len(state['items'])
+            if args.fair_preparation:
+                preparation_queue, repositories = fair_preparation_plan(repositories, state, policy_digest)
+                slots = min(args.prepare_limit, len(preparation_queue['repositories']))
+                # Reserve both service tickets before reconciliation charges any
+                # attempts. A scheduling-budget refusal is not a preparer call.
+                if preparation_queue['next_ticket'] > MAX_SERVICE_TICKET - 2 * slots:
+                    raise ControllerError('preparation_ticket_budget')
+                state.update(schema_version=FAIR_PREPARATION_SCHEMA,
+                             preparation_queue=preparation_queue)
+                report['selection'] = {'mode': 'durable_fifo_preparation',
+                    'repositories_waiting': len(preparation_queue['repositories']),
+                    'subjects_waiting': sum(len(row['subjects']) for row in preparation_queue['repositories']),
+                    'durable_attempt_ledger': True, 'cursor_persistence_observed': False}
             remaining = args.prepare_limit
             # Central sweeps use at most one preparation per repository, even when
             # that leaves capacity unused. Repository callers retain their rotation.
@@ -1438,8 +1503,9 @@ def _run(args):
                         repo['observations'], run_number=args.run_number, wakeup=args.wakeup,
                         focus_pr=args.focus_pr, limit=args.prepare_limit)
                 else:
-                    observations = sorted(repo['observations'], key=lambda row: (
-                        row['mergeable'] != 'CONFLICTING', row['number']))
+                    observations = (repo['observations'] if args.fair_preparation else
+                                    sorted(repo['observations'], key=lambda row: (
+                                        row['mergeable'] != 'CONFLICTING', row['number'])))
                 for snapshot in observations:
                     def candidate(current):
                         nonlocal remaining
@@ -1448,6 +1514,8 @@ def _run(args):
                             # Either capacity limit leaves unprocessed work deferred
                             # without consuming an attempt or recording a hard hold.
                             raise ControllerError('sweep_preparation_budget')
+                        if args.fair_preparation:
+                            record_preparation_service(state['preparation_queue'], current)
                         remaining -= 1
                         report['preparations'] += 1
                         prepared_repositories.add(current['repository_id'])
@@ -1470,8 +1538,11 @@ def _run(args):
                         handoff_keys.add(handoff['operation_key'])
             if store:
                 report['queue_status'] = 'saving'
-                report['queue_commit'] = require_sha(store.save(state))
+                report['queue_commit'] = require_sha(store.save(state, fair_preparation=True)
+                    if args.fair_preparation else store.save(state))
                 report['queue_status'] = 'persisted'
+                if args.fair_preparation:
+                    report['selection']['cursor_persistence_observed'] = True
                 # A successful save observes metadata persistence. It does not
                 # authenticate residual evidence or reserve any executor call.
                 report['agent_handoffs'].update(queue_persistence_observed=True,

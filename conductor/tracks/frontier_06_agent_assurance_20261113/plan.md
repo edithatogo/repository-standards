@@ -9,11 +9,16 @@ Keep the existing model and consumer owners, with one implementation integrator.
 - [x] CF-B: require a canonical semantic hold, no candidate tree and no failed
   verification before emitting an exact-input handoff. Deduplicate identical
   inputs and invalidate a handoff when its head, live base or policy changes.
-- [~] CF-C: independently review and qualify the exact source before protected
-  reception; a queued handoff remains evidence of planning only.
-- [ ] CF-D: qualify the actual conflict adapter, retained input binding,
+- [x] CF-C: initial detector/handoff received through #759; later increments
+  retain independent exact-source review, native checks and protected reception.
+- [x] CF-D source: residual claims, bounded not-started recovery and actual native
+  proposal-tree assembly implemented in #776. No model ran.
+- [ ] CF-D: implement authenticated operational coding-admission reception
+  and claim-before-runtime composition with retained candidate bytes. The
+  existing role registry is synthetic and rejects non-null champions.
+- [ ] CF-D: qualify the composed conflict adapter, retained input binding,
   durable claim and task-specific runtime through the existing maintenance
-  plane before any model call.
+  plane before operational model calls.
 - [ ] CF-E/CF-F: retain independent consumer verification, commissioned writer
   and observed estate-service requirements under their existing owners.
 

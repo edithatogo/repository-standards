@@ -35,12 +35,15 @@ def require_workflow_names(workflow_names):
         raise ControllerError('invalid_upstream_workflows')
 
 
-def render(revision, default_branch, workflow_names, *, uv_runtime=False, owner_only_pr_target=False):
+def render(revision, default_branch, workflow_names, *, uv_runtime=False, owner_only_pr_target=False,
+           complete_wakeups=False):
     require_sha(revision)
     if type(uv_runtime) is not bool:
         raise ControllerError('invalid_uv_runtime')
     if type(owner_only_pr_target) is not bool:
         raise ControllerError('invalid_owner_only_pr_target')
+    if type(complete_wakeups) is not bool or (complete_wakeups and not owner_only_pr_target):
+        raise ControllerError('invalid_complete_wakeups')
     if (type(default_branch) is not str or not re.fullmatch(r'[A-Za-z0-9_./-]{1,200}', default_branch)
             or any(part in ('', '.', '..') for part in default_branch.split('/'))):
         raise ControllerError('invalid_default_branch')
@@ -49,6 +52,10 @@ def render(revision, default_branch, workflow_names, *, uv_runtime=False, owner_
     guard = RUN_GUARD
     if owner_only_pr_target:
         target = OWNER_TARGET
+        if complete_wakeups:
+            target = target.replace('[opened, reopened, synchronize]',
+                                    '[opened, reopened, synchronize, edited, ready_for_review, '
+                                    'converted_to_draft, labeled, unlabeled]')
         nested_run = RUN_GUARD.replace('\n', '\n ')
         guard = f'{OWNER_GUARD} &&\n      ({nested_run})'
     # The source pin is repeated deliberately: the reusable workflow and the
@@ -82,7 +89,8 @@ jobs:
     uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile$RUNTIME.yml@$REVISION
     with:
       standards_revision: $REVISION
-''').substitute(DEFAULT_BRANCH=json.dumps(default_branch), REVISION=revision, TARGET=target, GUARD=guard,
+''').substitute(DEFAULT_BRANCH=json.dumps('**' if complete_wakeups else default_branch),
+               REVISION=revision, TARGET=target, GUARD=guard,
                PR_NOTE='  # Reads current PR mergeability without changing the PR.' if owner_only_pr_target else '',
                RUNTIME='-uv' if uv_runtime else '', UPSTREAM_WORKFLOWS=json.dumps(list(workflow_names)))
 
@@ -97,10 +105,12 @@ def main(argv=None):
                         help='Use the reviewed uv variant for consumers whose action policy requires it')
     parser.add_argument('--owner-only-pr-target', action='store_true',
                         help='Add direct events only with a verified owner-only policy on this caller')
+    parser.add_argument('--complete-wakeups', action='store_true',
+                        help='With owner-only PR events, observe eligibility/target edits and pushes to all branches')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
     output = render(args.revision, args.default_branch, args.workflow_name, uv_runtime=args.uv_runtime,
-                    owner_only_pr_target=args.owner_only_pr_target)
+                    owner_only_pr_target=args.owner_only_pr_target, complete_wakeups=args.complete_wakeups)
     with args.output.open('x', encoding='utf-8') as stream:
         stream.write(output)
     return 0

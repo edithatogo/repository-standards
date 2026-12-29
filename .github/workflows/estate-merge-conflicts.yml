@@ -143,6 +143,7 @@ jobs:
           python scripts/merge_conflict_github.py \
             --public-owner edithatogo \
             --persist-public-queue \
+            --fair-preparation \
             --prepare-limit 4 \
             --output "$RUNNER_TEMP/estate-conflicts"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
