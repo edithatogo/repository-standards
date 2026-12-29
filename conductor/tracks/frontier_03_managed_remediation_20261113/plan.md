@@ -13,12 +13,17 @@ or a parallel implementation track.
   execution; F06 owns the shared eligibility and assurance boundary.
 - [x] CF-C: initial detector/handoff received through #759 with native checks;
   later source increments retain their own exact-candidate receiving evidence.
-- [~] CF-D source: existing private-journal residual claims and retained-input
-  native proposal adapter implemented; current candidate receiving is separate.
-- [~] CF-F source: bounded durable FIFO preparation, schema-3 reader compatibility
-  and declared owner/target wakeups implemented; verify actual receiving/service.
-- [ ] CF-D/CF-E: qualify the existing executor's conflict consumer, durable
-  claim, repository verification and commissioned publication.
+- [x] CF-D source: existing private-journal residual claims and retained-input
+  native proposal adapter implemented in #776; live execution remains separate.
+- [x] CF-F source: bounded durable FIFO preparation, schema-3 reader compatibility
+  and declared owner/target wakeups implemented in #776; qualify actual service.
+- [ ] CF-D: implement authenticated operational coding admission and compose
+  claim-before-runtime execution with durable candidate retention; synthetic
+  model consistency and a non-null registry field cannot grant admission.
+- [ ] CF-D/CF-E: qualify the composed conflict consumer, durable claim,
+  repository verification and commissioned publication; retain the current
+  transaction canary prerequisite until qualified directly or through a
+  reviewed and qualified redesign.
 - [ ] CF-F: verify installed event and catch-up coverage, private-scope gaps
   and sustained backlog service before claiming estate completion.
 

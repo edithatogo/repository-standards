@@ -13,19 +13,22 @@ F04 retains independent candidate and consumer verification.
 The initial detector and handoff are received through #759, and the latest
 evidence/metrics increment through [#775](https://github.com/edithatogo/repository-standards/pull/775)
 at `3ddfb8371e3e6dfe02734a1394b43773142a3764`. The service-completion
-candidate below extends that received source. Its independent source review,
-normal hosted checks and protected receiving remain distinct from live model
-and writer commissioning. Historical checkpoints below retain their original
-source identities and results.
+implementation and its native receiving checks are tracked in
+[#776](https://github.com/edithatogo/repository-standards/pull/776).
+Its policy prerequisite [#777](https://github.com/edithatogo/repository-standards/pull/777)
+was received at `94445d2a57309b687f87f47b3b8565c1ccc7cca9`; the consumer
+uses that immutable producer. Source review and protected receiving remain
+distinct from live model and writer commissioning. Historical checkpoints
+below retain their original source identities and results.
 
 | Capability | Current boundary |
 | --- | --- |
 | CF-A/B/C detection and semantic handoff | Received; confirmed clear pairs skip preparation, and only eligible semantic residuals enter the handoff. |
-| CF-D retained inputs and proposal tree | Candidate source now retains native objects through a bounded injected proposal, constructs a real local tree and rechecks inputs. Native fixtures are not model executions. |
-| CF-D durable residual attempt | Candidate source now uses the existing private maintenance journal, with cross-lane exclusion, one consumed attempt and bounded positively-not-started recovery. Live store authentication and admitted-runtime composition remain open. |
+| CF-D retained inputs and proposal tree | Implemented source retains native objects through a bounded injected proposal, constructs a real local tree and rechecks inputs. Native fixtures are not model executions. |
+| CF-D durable residual attempt | Implemented source uses the existing private maintenance journal, with cross-lane exclusion, one consumed attempt and bounded positively-not-started recovery. Operational admission and executor composition still require implementation; live authentication and runtime qualification remain open. |
 | CF-E publication | Held on the observed provider transaction failure, consumer checks and writer commissioning; #24 remains open. |
-| CF-F backlog service | Candidate adds explicit schema-3 FIFO preparation tickets to the existing public queue. Receiving and actual persisted-service observation remain required. |
-| CF-F wakeups | Candidate central caller uses received immutable source and owner-only direct events plus all-branch pushes. Existing consumer branches and private scope still need separate receiving evidence. |
+| CF-F backlog service | Explicit schema-3 FIFO preparation tickets use the existing public queue. Actual persisted-service observations and sustained-backlog qualification remain required. |
+| CF-F wakeups | Central caller uses received immutable source and owner-only direct events plus all-branch pushes. Existing consumer branches and private scope still need separate receiving evidence. |
 
 The mutable status above is authoritative for the current package. Completing
 source work does not set track-wide readiness or commission unattended writes.
@@ -136,7 +139,7 @@ its own bounded recovery and must not consume another semantic attempt.
 | CF-A: detection and reporting | F03 | Source implemented; focused regressions pass in this work package. Require observation on queue failure, clear no-op, held-conflict visibility, unknown deferral and complete-scope gating. |
 | CF-B: canonical residual handoff | F06 | Source implemented; focused regressions pass. Require canonical semantic-only routing, stable duplicate identity, changed-input invalidation and explicit non-execution status. |
 | CF-C: source reception | F03/F06 | Initial #759 reception complete. Each later source candidate retains independent review and native receiving; this does not admit an executor or writer. |
-| CF-D: executable conflict consumer | F03/F06 | Retained-input and claim source gaps addressed by the current candidate; live authenticated state, admitted coding runtime and claim-before-runtime composition remain unqualified. Do not connect observation directly to a privileged issue worker. |
+| CF-D: executable conflict consumer | F03/F06 | Retained-input and claim source gaps addressed by the current candidate. Operational coding-admission reception and claim-before-runtime composition remain implementation work, followed by authenticated state and actual runtime qualification. Do not connect observation directly to a privileged issue worker. |
 | CF-E: verified publication | F03/F04 | Pending repository-owned checks, fresh input comparison, commissioned writer and receiving evidence. Preserve [#24](https://github.com/edithatogo/repository-standards/issues/24)'s provider-transaction qualification and [#192](https://github.com/edithatogo/repository-standards/issues/192)'s readiness gates. |
 | CF-F: estate service qualification | F03/F07 | Pending reviewed consumer installation, authenticated private scope where authorized, observed event/catch-up coverage and sustained backlog evidence. Keep present cadence and budgets until measurements justify changes. |
 
@@ -809,9 +812,9 @@ private-scope qualification remain open. No rollout/qualification
 boolean, schedule, permission, live writer or model changed. Do not
 close CF-E or CF-F merely on source reception.
 
-## Service-completion source increment
+## Service-completion implementation
 
-This candidate addresses three concrete implementation gaps under the existing
+This implementation addresses three concrete gaps under the existing
 F03/F06/F07 owners: durable residual attempts, the lifetime of reacquired source
 during proposal generation, and fair bounded preparation. It also extends the
 existing central caller's declared event coverage. It creates no model runtime,
@@ -867,6 +870,27 @@ flowchart TD
 This diagram is the intended composition. The source components and native
 fixtures do not establish that its admitted-runtime or publication branches
 have executed.
+
+### Native validation and producer reception
+
+The source increment adds 51 regression methods. Hosted policy verification
+of consumer `9dbb941021046b2fd64bc9735adcb1179842079d` completed all 370
+modules: 4,799 tests, zero failures/errors, 140 capability skips
+([run 52512525007](https://github.com/edithatogo/repository-standards/actions/runs/52512525007)).
+This resolves the local socket-creation EPERM limitation for those exact
+hosted bytes. The initial local failure and corrected trigger/import checks
+remain recorded separately; they are not rewritten as local full-suite passes.
+
+The [policy prerequisite](conflict-service-policy-prerequisite-20261229.md)
+records six exact finding refreshes, four retired fixture observations already
+removed by #770, original scan bindings and actual enforced native pairing.
+Producer #777 passed 4,748 hosted tests with zero failures/errors and 140 skips
+([run 52513062618](https://github.com/edithatogo/repository-standards/actions/runs/52513062618));
+all 41 observed checks completed with 32 successes and nine expected skips.
+Its received tree `5b55c54292db4ac421f2ba222cc5322bab19951f` exactly matches
+the independently reviewed tree. This consumer adopts that received producer
+and the matching regression assertion. Final-byte receiving evidence belongs
+to #776; no scanner rule or required check is relaxed.
 
 ### Durable preparation fairness
 
@@ -942,3 +966,31 @@ That is a distinct contract requiring both source revisions, supersession rules,
 scoped writer commissioning and consumer canaries; it does not close #24. This
 candidate records the option and preserves the current provider hold. It does
 not silently change the publication architecture or ask for another maintainer.
+
+### Remaining executable-consumer boundary
+
+The current `model_role_admission.py` accepts only the synthetic registry and
+explicitly rejects any non-null champion. Its review result always retains
+`admission_authorized: false`. Therefore, filling a coding champion or enabling
+a variable cannot activate an operational conflict consumer. An authenticated
+operational admission receiver and the composition of claim, isolated runtime,
+durable candidate retention and independent consumer verification remain source
+work, followed by actual task-specific qualification.
+
+The separate Local agent maintenance workflow already contains a Qwen local
+runtime and a merge-conflict task route. It does not consume these handoff and
+claim interfaces. Its two observed natural schedules
+[52474928040](https://github.com/edithatogo/repository-standards/actions/runs/52474928040)
+and [52404089585](https://github.com/edithatogo/repository-standards/actions/runs/52404089585)
+completed deterministic prechecks but skipped model startup and the agent loop.
+Those successful run conclusions do not establish inference or conflict repair.
+The maintenance rollout remains disabled with no commissioned targets; the fourteen
+role champions are null and the four conflict-coding candidates are unadmitted.
+
+The existing `maintenance_hosted.Session.verify` also requires the successful
+exact-source transaction canary before private-state/agent admission, as well as
+writer admission. The observed #24 failure therefore blocks that entry point
+before a claim can be consumed. A future proposal-only consumer must either
+meet that existing prerequisite or qualify an explicitly reviewed separation of
+proposal/private-state admission from consumer publication. This increment does
+not remove the check or claim that the existing generic runtime is absent.

@@ -8,10 +8,11 @@ for MoSCoW requirements, workflow design, measured public scope and current stat
 - [x] Receive the offline metrics utility and independently verified eight-run
   public sample through #775; retain six full-workflow successes, missing pending
   age and the observed 15h 34m 39s maximum sample gap.
-- [~] Qualify durable FIFO opportunities under sustained arrivals, head churn,
-  restarts and schema-2 continuation; source candidate tests do not prove live service.
-- [~] Extend declared owner PR and target-branch wakeups while preserving fixed
-  trusted source, read-only permissions and scheduled catch-up.
+- [x] Implement and regression-check FIFO opportunities under sustained fixture
+  arrivals, head churn, restarts and schema-2 continuation in #776; source tests
+  do not prove live service.
+- [x] Extend declared owner PR and target-branch wakeups in #776 while preserving
+  fixed trusted source, read-only permissions and scheduled catch-up.
 - [ ] Verify actual persisted scheduling and per-consumer/per-target event
   receiving. Keep private-scope, model, publication and frontier readiness open.
 
