@@ -120,7 +120,14 @@ and `verify`) prove only structural, digest, and policy consistency:
   Grype release-SBOM rescan, and downstream consumer canary runs remain open
   external gates until observed on hosted runners.
 
-## SEC-21 same-run wheel transport (candidate)
+## SEC-21 same-run wheel transport (bounded increment received)
+
+PR [#758](https://github.com/edithatogo/repository-standards/pull/758) received
+this interface at `92aa80d788a9540748f2e43c31e58a4ec2008436`, with original
+policy and same-repository wheel canary results on an identical tested and
+received tree. See the [receiving evidence and review limitations](../conductor/tracks/frontier_05_release_supplychain_20261113/native-archive-intake-20261229.md#original-receiving-reconciliation--29-december-2026).
+This is bounded producer evidence; consumer adoption and other build profiles
+require their own qualification.
 
 The existing reusable workflow now has an explicit caller contract: build
 once, upload a single wheel named `f05-build-<run-id>-<attempt>-<wheel-basename>`,
@@ -142,3 +149,24 @@ An optional v1 contract must declare the same wheel name, digest and size;
 this is subject binding only, not cryptographic verification of the contract's
 claimed SBOM, audit or provenance. Existing pinned consumers must qualify
 before migrating. See [interface reference](interface-reference.md#supply-chain-evidence).
+
+## Native archive metadata intake
+
+PR [#774](https://github.com/edithatogo/repository-standards/pull/774) received
+the separate [metadata assessor](../scripts/native_archive_intake.py) and
+[intake schema](../schemas/native-archive-intake-v1.schema.json) at
+`861502242835c78fec6c8c0c702658ad7504b71a`. It preserves the six F05 kinds and
+wheel workflow. A declaration of every target and evidence reference remains
+held; it does not establish archive bytes, inventory completeness, provenance
+or release acceptance. The [native profile request #761](https://github.com/edithatogo/repository-standards/issues/761)
+remains open.
+
+`assess_intake(document, expected_context=...)` optionally compares a separately
+selected caller-owned `source`, `run` and `required_targets` object against the
+intake. These three fields use the existing intake shapes and must all be
+supplied together. Invalid or mismatched context is rejected; a matching target
+set still reports absent records. Omitting the argument preserves declaration-only
+assessment. Neither route authenticates the caller's policy or evidence, and
+both return the same held result with no write, attestation or publication
+authority. The [current increment receipt](../conductor/tracks/frontier_05_release_supplychain_20261113/native-archive-intake-20261229.md#optional-caller-context-comparison-candidate)
+separates local testing from pending review, hosted checks and receiving.
