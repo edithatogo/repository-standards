@@ -1,5 +1,21 @@
 # Reviewed nonsecret findings
 
+## models_lang native output checksums — 29 December 2026
+
+The [exact QS-04 source review](models-lang-qs04-token-review-20261229.md)
+reproduces 24 detections across an original commit and its test merge. Repeated
+values on one JSON line yield eight distinct original identities. Their four
+checksum inputs are already supplied tokenizer metadata and returned token
+arrays. Eight exact findings and eight separately verified whole-file merge
+bindings are appended; ordinary commits and unobserved squashes are not covered.
+
+The 437-entry findings registry occupies 301,395 bytes. A bounded 304 KiB
+(311,296-byte) capacity replaces 288 KiB, with exact-limit acceptance and
+one-byte-overflow rejection retained. All 429 earlier records retain their
+contents and order. The 13-entry merge-copy registry occupies 14,595 bytes
+under its unchanged 16 KiB cap. Detector rules and identity comparisons are
+unchanged. Consumer receiving remains a separate gate.
+
 ## Digital Equity Track 15 source-inventory digests — 28 December 2026
 
 Four exact full-history `generic-api-key` detections in
@@ -143,8 +159,10 @@ findings lacking a commit are never admitted. Duplicate complete identities or
 JSON keys, unknown fields, invalid types, missing files and malformed registries
 fail closed.
 
-The scanner reads at most 256 KiB plus one overflow byte for this registry.
-Larger input fails closed. The public fixture review on 26 December retained
+The scanner reads at most the current 304 KiB limit plus one overflow byte for
+this registry. Larger input fails closed. Historical capacity measurements
+above and below retain their original limits. The public fixture review on
+26 December retained
 all 349 preceding records and appended 17 exact identities. This changed
 the file from 245,749 to 253,401 bytes, exceeding the former 240 KiB bound.
 The separate merge-copy registry and its limits are unchanged.
