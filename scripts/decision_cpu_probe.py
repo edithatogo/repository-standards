@@ -7,6 +7,7 @@ import os
 import re
 import socket
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -216,7 +217,7 @@ def run(report):
     report['loader_list_passed'] = True
     report['loader_list_sha256'] = hashlib.sha256(loader.stdout).hexdigest()
     start = time.monotonic()
-    with Path('/tmp/server.log').open('wb') as log:
+    with tempfile.TemporaryFile(mode='w+b') as log:
         process = subprocess.Popen([str(SERVER), '-m', str(MODEL), '--alias', MODEL_ALIAS,
                                     '--host', '127.0.0.1', '--port', str(PORT),
                                     '-c', '8192', '-b', '8192', '-ub', '8192',

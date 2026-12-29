@@ -15,6 +15,7 @@ capability tracks retain their implementation and consumer acceptance records.
 - [Phase 1 admission correction and remaining reference prerequisite](phase1-followthrough-20261229.md)
 - [Phase 1 exact-review contract and immutable MIT reference](phase1-exact-review-20261229.md)
 - [Native immutable-reference qualification](../opengrep_sast_20261120/evidence/native-reference-qualification-20261229.json)
+- [Explicit Python policy admission and consumer enrollment](phase1-admitted-python-20261229.md)
 - [Static profile operator contract](../../../docs/security-static-standard.md)
 
 The Phase 1 producer and root CI integration are received through PR #734 at

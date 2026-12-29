@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "qualification": {
+    "engine": {
+      "name": "opengrep",
+      "version": "1.33.1",
+      "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808"
+    },
+    "rules": {
+      "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+      "effective_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8"
+    },
+    "producer_config_sha256": "6e3b8baee5759ff8645a4d0649383473a7c7a8b16e46a40aad1b9ed14a9bb542"
+  },
+  "consumers": []
+}

@@ -257,6 +257,14 @@ class OSPackageTests(unittest.TestCase):
         with self.assertRaises(MODULE.PreparationError):
             MODULE.read_catalog(self.source / MODULE.CATALOG)
 
+    def test_download_rejects_non_https_before_request(self):
+        destination = self.root / "unused"
+        with patch.object(MODULE.urllib.request, "urlopen") as request:
+            with self.assertRaises(MODULE.PreparationError):
+                MODULE.download({"url": "http://fixture.invalid/archive"}, destination)
+        request.assert_not_called()
+        self.assertFalse(destination.exists())
+
     def test_download_size_hash_and_https_redirect_fail_closed(self):
         package = self.catalog["packages"][0]
         good = self.payloads[package["name"]]

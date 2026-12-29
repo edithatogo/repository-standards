@@ -110,6 +110,7 @@ def load_catalog():
 
 
 def download(record, destination):
+    require(urllib.parse.urlsplit(record["url"]).scheme == "https", "archives")
     digest, count, start = hashlib.sha256(), 0, time.monotonic()
     with urllib.request.urlopen(record["url"], timeout=45) as response:
         parsed = urllib.parse.urlsplit(response.geturl())

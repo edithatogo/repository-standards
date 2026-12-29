@@ -210,6 +210,14 @@ class VendorPreparationTests(unittest.TestCase):
                         PREP.download(source, destination)
                 self.assertFalse(destination.exists())
 
+    def test_download_rejects_non_https_before_request(self):
+        destination = self.root / "unused"
+        with mock.patch.object(PREP.urllib.request, "urlopen") as request:
+            with self.assertRaises(PREP.PreparationError):
+                PREP.download({"url": "http://fixture.invalid/archive"}, destination)
+        request.assert_not_called()
+        self.assertFalse(destination.exists())
+
     def test_existing_download_destination_is_preserved(self):
         destination = self.root / "binary"
         destination.write_bytes(b"keep")

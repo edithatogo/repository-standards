@@ -63,11 +63,16 @@ class StaticWorkflowTests(unittest.TestCase):
         upload = next(step for step in steps if step.get("id") == "artifact")
         self.assertIn("security_tooling.py\" acquire", prepare["run"])
         self.assertNotIn("acquire", scan["run"])
+        self.assertEqual(action["inputs"]["enforce-admitted"]["default"], "false")
+        self.assertEqual(scan["env"]["CONSUMER_REPOSITORY"], "${{ github.repository }}")
+        self.assertEqual(scan["env"]["CONSUMER_REPOSITORY_ID"], "${{ github.repository_id }}")
+        self.assertNotIn("${{", scan["run"])
         self.assertIn("security_scanners.py", scan["run"])
         self.assertEqual([line.rsplit("/", 1)[-1] for line in upload["with"]["path"].splitlines()],
                          ["reports.json", "results.sarif", "metrics.json"])
         self.assertEqual(upload["with"]["if-no-files-found"], "error")
         self.assertIn("github.run_attempt", upload["with"]["name"])
+        self.assertIn("github.job", upload["with"]["name"])
         self.assertEqual(action["outputs"]["publication-artifact-id"]["value"],
                          "${{ steps.scan.outputs.reports-complete == 'true' && "
                          "steps.artifact.outcome == 'success' && steps.artifact.outputs.artifact-id || '' }}")
@@ -114,7 +119,7 @@ class StaticWorkflowTests(unittest.TestCase):
                     report_directory = root / name
                     report_directory.mkdir()
                     environment = dict(os.environ, PRODUCER=str(root), PROFILE="python-security",
-                                       PUBLIC_PATHS="false", TOOL_DIRECTORY=str(root),
+                                       PUBLIC_PATHS="false", ENFORCE_ADMITTED="false", TOOL_DIRECTORY=str(root),
                                        REPORT_DIRECTORY=str(report_directory), GITHUB_WORKSPACE=str(root),
                                        GITHUB_OUTPUT=str(output), INERT_EXIT=str(exit_code), INERT_PYTHON=sys.executable,
                                        INERT_REPORT=json.dumps([report]) if report is not None else "",
@@ -136,6 +141,45 @@ class StaticWorkflowTests(unittest.TestCase):
                                             env=dict(os.environ, SCAN_EXIT=value),
                                             capture_output=True, timeout=10)
                     self.assertEqual(result.returncode, expected)
+
+    def test_actual_composite_opt_in_passes_identity_and_rejects_wrong_profile(self):
+        action = yaml.safe_load((ROOT / ".github/actions/security-static/action.yml").read_text())
+        scan = next(step for step in action["runs"]["steps"] if step.get("id") == "scan")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scripts = root / "scripts"
+            scripts.mkdir()
+            shutil.copyfile(ROOT / "scripts/security_reports.py", scripts / "security_reports.py")
+            (scripts / "security_scanners.py").write_text(
+                "import json, os, sys\nfrom pathlib import Path\n"
+                "Path(os.environ['INERT_ARGUMENTS']).write_text(json.dumps(sys.argv[1:]))\n"
+            )
+            binaries = root / "bin"
+            binaries.mkdir()
+            (binaries / "python").write_text('#!/bin/sh\nexec "$INERT_PYTHON" "$@"\n')
+            (binaries / "python").chmod(0o755)
+            for profile, flag, expected in (("python-security", "true", 0),
+                                             ("workflow-security", "true", 2),
+                                             ("python-security", "invalid", 2)):
+                with self.subTest(profile=profile, flag=flag):
+                    arguments = root / f"{profile}-{flag}.json"
+                    output = root / f"{profile}-{flag}.outputs"
+                    environment = dict(os.environ, PRODUCER=str(root), PROFILE=profile,
+                                       PUBLIC_PATHS="false", ENFORCE_ADMITTED=flag,
+                                       CONSUMER_REPOSITORY="owner/repository", CONSUMER_REPOSITORY_ID="1234",
+                                       TOOL_DIRECTORY=str(root), REPORT_DIRECTORY=str(root),
+                                       GITHUB_WORKSPACE=str(root), GITHUB_OUTPUT=str(output),
+                                       INERT_ARGUMENTS=str(arguments), INERT_PYTHON=sys.executable,
+                                       PATH=str(binaries) + os.pathsep + os.environ["PATH"])
+                    result = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", scan["run"]],
+                                            env=environment, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, expected, result.stderr)
+                    if expected:
+                        self.assertFalse(arguments.exists())
+                    else:
+                        self.assertEqual(json.loads(arguments.read_text())[-5:],
+                                         ["--enforce-admitted", "--repository", "owner/repository",
+                                          "--repository-id", "1234"])
 
 
 if __name__ == "__main__":
