@@ -14,9 +14,9 @@
     ]
   },
   "open_external_gates": [
-    "Consumer integration and receiving verification",
-    "Receiving-consumer parser and target coverage qualification",
-    "Legacy registry coverage decision and independently admitted exact findings; immutable MIT pair qualified centrally, historical registry parity unavailable",
+    "Consumer integration and receiving verification beyond the received root and .github scoped MIT enrollments",
+    "Receiving-consumer parser and target coverage qualification for further adoptions",
+    "Legacy registry coverage/replacement decision; historical registry parity remains unavailable and separate from the received scoped MIT policy",
     "Required-check enforcement after observed consumer acceptance"
   ],
   "immutable_reference_concordance_record": "evidence/immutable-reference-concordance-20261229.json",
@@ -24,5 +24,15 @@
   "native_reference_qualification_record": "evidence/native-reference-qualification-20261229.json",
   "admitted_policy_contract": "docs/opengrep-admitted-policy.md",
   "admitted_policy_candidate": "https://github.com/edithatogo/repository-standards/pull/745",
-  "admitted_policy_producer_receiving_commit": "8fef4d7c22ef3e1b8232042e1bb0699f83a5e280"
+  "admitted_policy_producer_receiving_commit": "8fef4d7c22ef3e1b8232042e1bb0699f83a5e280",
+  "scoped_mit_enrollment_complete": true,
+  "scoped_mit_enrollment_repositories": [
+    "edithatogo/repository-standards",
+    "edithatogo/.github"
+  ],
+  "scoped_mit_enrollment_receiving_record": "../security_stack_alignment_20261228/phase1-admission-receiving-20261229.json",
+  "root_enrollment_pull_request": 748,
+  "root_enrollment_receiving_commit": "ecabd8845a35d7e42a0f9b131dbbd5e6f03758fb",
+  "pilot_enrollment_pull_request": 22,
+  "pilot_enrollment_receiving_commit": "638ccc42b6e217bec03231d4ce6c4e9b054c024b"
 }

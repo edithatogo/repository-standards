@@ -168,12 +168,26 @@ evidence. F02 integrates policy changes with the relevant tool owner.
   selection, exclusions, rule rights, tools/rules/configuration digests,
   acquisition/evaluation separation, report contract and resource budgets.
   Demonstrate coverage and missing-input behavior with inert fixtures.
-- [ ] **SEC-11 — align existing checks.** Pin the actual zizmor executable and
+- [x] **SEC-11 — align existing checks.** Pin the actual zizmor executable and
   disable online audits for the offline profile. Freeze and qualify OpenGrep
   rule bytes and wire a root caller only after coverage and finding disposition
   review. Keep Gitleaks/Presidio as the secret/PII owners. Wire bounded ast-grep
   rules; reconcile the Harden-Runner ban and existing exception before rollout.
   Treat pinact as maintenance assistance under existing pin validation.
+
+  **Completed for the selected scoped route on 29 December 2026.** Producer
+  [#745](https://github.com/edithatogo/repository-standards/pull/745), actual
+  [pilot #22](https://github.com/edithatogo/.github/pull/22), and protected root
+  [#748](https://github.com/edithatogo/repository-standards/pull/748) are received.
+  Root receiving commit `ecabd8845a35d7e42a0f9b131dbbd5e6f03758fb` preserves the
+  reviewed/tested tree. Its hosted full policy gate passed 4,357 tests with
+  125 skips and no failures or errors; the enrolled scan retained all 150
+  observations, with 97 exact reviewed WARNING/ERROR occurrences and zero
+  unresolved WARNING/ERROR findings. The [receiving receipt](phase1-admission-receiving-20261229.json)
+  binds both consumers, their immutable producer and their actual hosted
+  evidence. The earlier checkpoints below retain their historical prerequisites;
+  legacy registry replacement, optional alert publication and broader adoption
+  remain separate work.
 
   The deterministic baseline, root callers, ast-grep enforcement, optional
   pinact and preserved privacy ownership are received in PR #734. SEC-11

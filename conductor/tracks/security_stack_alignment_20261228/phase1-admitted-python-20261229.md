@@ -240,12 +240,60 @@ warning from its complete one-file scan, aggregate-only output and gate 0.
 Job logs bind both the tested consumer and the received producer. The pilot's
 main branch is unprotected; this is actual receiving, not protected receiving.
 
-## Acceptance still required
+## SEC-11 completion — 29 December 2026
 
-- Qualify and receive explicit root enrollment against the
-  immutable producer, preserving all existing consumer gates and ownership.
+Root [PR #748](https://github.com/edithatogo/repository-standards/pull/748) is
+received at `ecabd8845a35d7e42a0f9b131dbbd5e6f03758fb`. Reviewed head
+`2d357734d2ca83e6bf92b58ee55b117cbef11333`, tested merge
+`d275a678911dc87daee6802f40854d8b3af8d502` and the received commit share tree
+`7af141c8787e04840f4c66e00b32bf3cc95ef635`. Provider and native Git read-back
+confirmed the complete tree. All 23 applicable checks passed with seven
+intentional skips and no failed or pending checks before normal squash receiving.
+Existing strict protection, its three required check contexts, no bypass actors
+and zero mandatory human approvals were preserved.
 
-SEC-11 remains open for actual root enrollment. The independently reviewed
-producer, native admission qualification and actual pilot enrollment are
-received. Broader consumer activation, estate rollout and later-phase
-completion remain separate.
+The digest-verified [full hosted policy run](https://github.com/edithatogo/repository-standards/actions/runs/52443965159)
+ran 4,482 tests: 4,357 passed and 125 skipped, with zero failures, errors,
+crashes or timeouts. All six socket-contract and seven workflow-contract tests
+passed. Its checkout log binds the actual tested merge. The retained local
+AF_UNIX failures above remain separate observations.
+
+Both root Python jobs scanned all 668 files and retained the same 150 native
+occurrences: one ERROR, 96 WARNING and 53 INFO. The local candidate job remains
+advisory with zero admitted occurrences. The separate received-producer job
+enforces the reviewed catalogue, applies all 97 exact WARNING/ERROR decisions,
+has zero inactive entries and passes with zero unresolved WARNING/ERROR
+findings. Its aggregate-only report has no source coordinates and suppresses
+no SARIF result. Independent read-back verified both report projections,
+artifact digests and identical rule/severity occurrence counts. Workflow
+owners each covered all 148 targets; ast-grep reported zero blocking findings
+and zizmor retained 17 advisory observations.
+
+The enrolled scan took 16.135 seconds with maximum single-child RSS of
+282,588 KiB. Its whole GitHub job took 35 seconds, including preparation and
+artifact retention but excluding queue time. These are source-specific
+observations, not aggregate memory or peak-disk measurements. The earlier
+resource receipt preserves its sampling scope and cold-acquisition limitation.
+
+The [receiving receipt](phase1-admission-receiving-20261229.json) records both
+actual enrollments against immutable producer
+`8fef4d7c22ef3e1b8232042e1bb0699f83a5e280`. SEC-11 and the selected Phase 1
+baseline are complete for this root-plus-pilot scope. Source-policy CI
+enforcement is active; making the new check provider-required remains a
+separate F02 adoption decision. Historical registry parity and legacy gate
+replacement, optional SARIF publication, broader consumer rollout, and Phases
+2 and 3 retain their existing owners and acceptance gates. Overall security
+stack implementation and estate rollout remain in progress. Image vulnerability
+review and release qualification are unchanged.
+
+Subsequent default-branch push runs also passed the enrolled Python job in
+[root](https://github.com/edithatogo/repository-standards/actions/runs/52444597871)
+and the [pilot](https://github.com/edithatogo/.github/actions/runs/52443270845).
+Root's optional publisher remained skipped.
+
+The selected security-stack Conductor context and the 26-track metadata/view
+audit pass with zero registry drift. A separate direct context check of the
+older OpenGrep capability track fails because its historical `spec.md` and
+`plan.md` are absent; both were already absent at received root `ecabd884`.
+That failure is retained in the receiving record. SEC-11 uses the selected
+security-stack plan; the broader legacy capability track remains in progress.
