@@ -14,7 +14,7 @@ The Conductor owner is
 | --- | --- | --- |
 | `workflow-security`: zizmor 1.33.1 | Tracked root workflow YAML, composite manifests, starter workflows and ready-to-use managed workflow templates | Offline embedded audits; advisory findings, mandatory complete execution. Replaces the root floating analyzer invocation. |
 | `workflow-security`: ast-grep 0.51.4 | The same explicit YAML inventory | Enforces the existing `gha-step-security-banned` repository rule. This repository policy is distinct from zizmor security audits. |
-| `python-security`: OpenGrep 1.33.1 | Tracked `.py` and `.pyi`, including Python action helpers | Existing 68-rule MIT snapshot, advisory findings, mandatory complete execution. No workflow/composite YAML and no unqualified language coverage. |
+| `python-security`: OpenGrep 1.33.1 | Tracked `.py` and `.pyi`, including Python action helpers | Existing 68-rule MIT snapshot, advisory by default, mandatory complete execution. Explicitly enrolled consumers can enforce unresolved WARNING/ERROR findings through a received producer. No workflow/composite YAML or unqualified language coverage. |
 | `python-style-preview`: ast-grep | Tracked Python in an explicitly selected repository or subtree | Optional local migration preview for Python 3.14+. Ruff remains the automatic style owner. No CI upload or automatic rewrite. |
 | Gitleaks and Presidio | Existing secret and supported textual PII inventories | Existing privacy installer, wrappers, review records and blocking policy remain authoritative. No second secret/PII scanner is added. |
 | actionlint and existing SHA validators | Workflow syntax and immutable reference policy | Existing gates remain authoritative. Optional pinact 5.0.2 assists maintenance without another alert job. |
@@ -37,6 +37,14 @@ executable, effective rules and producer configuration. Matching the fixed
 WARNING/ERROR scope produces a count-only receipt; it preserves every finding,
 the common report's `reviewed_count`, and both existing gates. It does not infer
 independent approval from a review URL or promote the advisory profile.
+
+The separate [enrolled policy](opengrep-admitted-policy.md) is an explicit
+opt-in. Its producer-owned catalogue binds individual native observations to
+their source bytes and reviewed prerequisites. Every finding remains visible;
+only unchanged, independently admitted occurrences satisfy that gate. Root
+candidate qualification cannot grant itself authority over a separately pinned
+received producer. Existing defaults, registry callers and optional publisher
+settings retain their current boundaries.
 
 The inventory covers regular **tracked worktree bytes**. It is not a scan of
 staged Git blobs, untracked files, arbitrary languages or reachable history.

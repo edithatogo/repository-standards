@@ -80,7 +80,7 @@ def build_report(
     tool: dict, source: dict, coverage: dict, findings: list[dict], *,
     exit_code: int | None = 0, status: str = "completed", error_code: str | None = None,
     mode: str = "blocking", threshold: str = "warning", public_paths: bool = False,
-    reviewed_count: int = 0,
+    reviewed_count: int = 0, admission: dict | None = None,
 ) -> dict:
     """Normalize safe findings and derive policy; no input object is modified.
 
@@ -107,11 +107,24 @@ def build_report(
     _require(exit_code is None or (type(exit_code) is int and -255 <= exit_code <= 255))
     _require(error_code is None or (isinstance(error_code, str) and error_code in ERRORS))
     _count(reviewed_count)
+    admitted_mode = admission is not None
+    if admitted_mode:
+        admission = _object(admission, {"kind", "catalogue_sha256", "inactive_count"})
+        _require(admission["kind"] == "producer_catalogue"
+                 and isinstance(admission["catalogue_sha256"], str)
+                 and SHA256.fullmatch(admission["catalogue_sha256"]) is not None
+                 and tool["name"] == "opengrep" and mode == "blocking"
+                 and threshold == "warning" and reviewed_count == 0)
+        _require(_count(admission["inactive_count"]) <= MAX_FINDINGS)
     _require(type(findings) is list and len(findings) <= MAX_FINDINGS)
     aggregate: dict[tuple, int] = {}
+    admitted_aggregate: dict[tuple, int] = {}
     for finding in findings:
+        allowed = {"rule_id", "severity", "count", "path", "line"}
+        if admitted_mode:
+            allowed.add("reviewed_not_applicable_count")
         _require(type(finding) is dict and {"rule_id", "severity"} <= set(finding)
-                 and set(finding) <= {"rule_id", "severity", "count", "path", "line"})
+                 and set(finding) <= allowed)
         rule, level = finding["rule_id"], finding["severity"]
         _require(isinstance(rule, str) and RULE_ID.fullmatch(rule) is not None
                  and isinstance(level, str) and level in LEVELS)
@@ -121,6 +134,10 @@ def build_report(
         _require(line is None or (path is not None and type(line) is int and 1 <= line <= 2147483647))
         key = (rule, level, path if public_paths else None, line if public_paths else None)
         aggregate[key] = _count(aggregate.get(key, 0) + count, minimum=1)
+        if admitted_mode:
+            admitted = _count(finding.get("reviewed_not_applicable_count", 0))
+            _require(admitted <= count and (level != "note" or admitted == 0))
+            admitted_aggregate[key] = _count(admitted_aggregate.get(key, 0) + admitted)
     normalized = []
     for (rule, level, path, line), count in sorted(
         aggregate.items(), key=lambda entry: (entry[0][0], entry[0][1], entry[0][2] or "", entry[0][3] or 0)
@@ -132,7 +149,12 @@ def build_report(
                 row["line"] = line
         identity = {"tool": tool["name"], **{key: value for key, value in row.items() if key != "count"}}
         row["fingerprint"] = hashlib.sha256(_canonical(identity).encode("utf-8")).hexdigest()
+        if admitted_mode:
+            row["reviewed_not_applicable_count"] = admitted_aggregate[(rule, level, path, line)]
         normalized.append(row)
+    if admitted_mode:
+        reviewed_count = sum(item["reviewed_not_applicable_count"] for item in normalized)
+        _require(reviewed_count + admission["inactive_count"] <= MAX_FINDINGS)
     if status == "not_applicable":
         _require(not selected and not scanned and not skipped and not normalized
                  and not reviewed_count and exit_code is None and error_code is None)
@@ -147,23 +169,32 @@ def build_report(
             elif not selected or scanned != selected or skipped:
                 status, error_code = "error", "incomplete_coverage"
         verdict = "error" if status == "error" else (
-            "fail" if mode == "blocking" and any(LEVELS[item["severity"]] >= LEVELS[threshold] for item in normalized)
+            "fail" if mode == "blocking" and any(
+                LEVELS[item["severity"]] >= LEVELS[threshold]
+                and item["count"] > item.get("reviewed_not_applicable_count", 0)
+                for item in normalized)
             else "pass"
         )
+    _require(not admitted_mode or status == "completed" or not reviewed_count)
     report = {
-        "schema_version": 1, "tool": tool, "source": source, "coverage": coverage,
+        "schema_version": 2 if admitted_mode else 1, "tool": tool, "source": source, "coverage": coverage,
         "invocation": {"status": status, "exit_code": exit_code, "error_code": error_code},
         "policy": {"mode": mode, "threshold": threshold, "verdict": verdict},
         "public_paths": public_paths, "findings": normalized, "reviewed_count": reviewed_count,
     }
+    if admitted_mode:
+        report["admission"] = admission
     _canonical(report)
     return report
 
 
 def validate_report(report: object) -> dict:
     """Reject extra fields, forged verdicts/fingerprints and noncanonical rows."""
-    document = _object(report, REPORT_KEYS)
-    _require(type(document["schema_version"]) is int and document["schema_version"] == 1)
+    _require(type(report) is dict and type(report.get("schema_version")) is int
+             and report["schema_version"] in {1, 2})
+    admitted_mode = report["schema_version"] == 2
+    document = _object(report, REPORT_KEYS | ({"admission"} if admitted_mode else set()))
+    _count(document["reviewed_count"])
     invocation = _object(document["invocation"], {"status", "exit_code", "error_code"})
     policy = _object(document["policy"], {"mode", "threshold", "verdict"})
     _require(type(document["findings"]) is list and len(document["findings"]) <= MAX_FINDINGS)
@@ -174,7 +205,9 @@ def validate_report(report: object) -> dict:
     expected = build_report(
         document["tool"], document["source"], document["coverage"], findings,
         **invocation, mode=policy["mode"], threshold=policy["threshold"],
-        public_paths=document["public_paths"], reviewed_count=document["reviewed_count"],
+        public_paths=document["public_paths"],
+        reviewed_count=0 if admitted_mode else document["reviewed_count"],
+        admission=document.get("admission"),
     )
     _require(expected == document)
     return expected
@@ -211,6 +244,8 @@ def to_sarif(report_or_list: dict | list[dict]) -> dict:
                 "partialFingerprints": {"security-stack/v1": row["fingerprint"]},
                 "properties": {"occurrences": row["count"]},
             }
+            if report["schema_version"] == 2:
+                item["properties"]["reviewed_not_applicable_count"] = row["reviewed_not_applicable_count"]
             if "path" in row:
                 location = {"artifactLocation": {"uri": quote(row["path"], safe="/._-")}}
                 if "line" in row:
@@ -232,7 +267,8 @@ def to_sarif(report_or_list: dict | list[dict]) -> dict:
             "automationDetails": {"id": f"security-stack/{tool['name']}"},
             "invocations": [execution], "results": results,
             "properties": {key: report[key] for key in ("source", "coverage", "policy", "reviewed_count")}
-                          | {"tool_sha256": tool["sha256"], "rules_sha256": tool["rules_sha256"]},
+                          | {"tool_sha256": tool["sha256"], "rules_sha256": tool["rules_sha256"]}
+                          | ({"admission": report["admission"]} if report["schema_version"] == 2 else {}),
         })
     return {
         "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json",

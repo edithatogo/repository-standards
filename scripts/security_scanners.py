@@ -17,6 +17,7 @@ import time
 # -I deliberately excludes the current directory. Load only this producer's code.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import security_opengrep
+import security_opengrep_admissions as admissions
 import security_reports as reports
 import security_tooling as tooling
 
@@ -72,6 +73,17 @@ def load_policy() -> dict:
         for rule in profile.get("rules", {}).values():
             if digest(regular(ROOT, rule["path"]).read_bytes()) != rule["sha256"]:
                 raise ScanError("unavailable_input")
+    catalogue = policy.get("python_admissions")
+    if (type(catalogue) is not dict or set(catalogue) != {"path", "sha256"}
+            or catalogue["path"] != "profiles/opengrep-frozen-admissions.json"):
+        raise ScanError("unavailable_input")
+    catalogue_path = regular(ROOT, catalogue["path"])
+    if catalogue_path.stat().st_size > admissions.MAX_BYTES:
+        raise ScanError("unavailable_input")
+    with catalogue_path.open("rb") as stream:
+        catalogue_bytes = stream.read(admissions.MAX_BYTES + 1)
+    if len(catalogue_bytes) > admissions.MAX_BYTES or digest(catalogue_bytes) != catalogue["sha256"]:
+        raise ScanError("unavailable_input")
     return policy
 
 
@@ -184,12 +196,31 @@ def native_findings(name: str, data: object, targets: list[str], rule_id: str | 
     return findings, ignored
 
 
-def scan_profile(root: Path, profile_name: str, tool_dir: Path, *, source: str = ".", public_paths: bool = False) -> list[dict]:
+def scan_profile(root: Path, profile_name: str, tool_dir: Path, *, source: str = ".", public_paths: bool = False,
+                 enforce_admitted: bool = False, repository: str | None = None,
+                 repository_id: int | None = None) -> list[dict]:
     root = root.absolute()
     if root.resolve(strict=True) != root:
         raise ScanError("unavailable_input")
     policy, lock = load_policy(), tooling.load_lock()
     profile = policy["profiles"][profile_name]
+    if (type(enforce_admitted) is not bool
+            or (enforce_admitted and profile_name != "python-security")
+            or (not enforce_admitted and (repository is not None or repository_id is not None))):
+        raise ScanError("unavailable_input")
+    catalogue = policy["python_admissions"]
+    admitted_consumer = None
+    if enforce_admitted:
+        pin = lock["tools"]["opengrep"]
+        manifest = profile["rules"]["opengrep"]["sha256"]
+        expected = {"engine": {"name": "opengrep", "version": pin["version"],
+                               "sha256": pin["executable"]["sha256"]},
+                    "rules": {"manifest_sha256": manifest,
+                              "effective_sha256": security_opengrep.effective_rules_sha256(manifest)},
+                    "producer_config_sha256": security_opengrep.review_configuration_sha256()}
+        admitted_consumer = admissions.load_catalogue(
+            regular(ROOT, catalogue["path"]), catalogue["sha256"], expected=expected,
+            repository=repository, repository_id=repository_id, source=source)
     before = tracked_inventory(root, profile["inventory"], source)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True, timeout=30).strip()
     configuration = {
@@ -197,7 +228,8 @@ def scan_profile(root: Path, profile_name: str, tool_dir: Path, *, source: str =
             "profiles/security-scanners.json", "tooling/security-scanners.lock.json",
             "scripts/security_scanners.py", "scripts/security_tooling.py",
             "scripts/security_reports.py", "scripts/security_opengrep.py",
-            "scripts/security_opengrep_review.py", "opengrep/scan_qodana.py")
+            "scripts/security_opengrep_review.py", "scripts/security_opengrep_admissions.py",
+            "profiles/opengrep-frozen-admissions.json", "opengrep/scan_qodana.py")
     }
     source_identity = {"commit": commit, "inventory_sha256": before["sha256"],
                        "config_sha256": digest(json.dumps(configuration, sort_keys=True, separators=(",", ":")).encode())}
@@ -211,7 +243,15 @@ def scan_profile(root: Path, profile_name: str, tool_dir: Path, *, source: str =
             tool["rules_sha256"] = security_opengrep.effective_rules_sha256(rules["sha256"])
         selected = len(before["targets"])
         options = {"mode": profile["finding_policy"][name], "threshold": "warning", "public_paths": public_paths}
+        if enforce_admitted:
+            options.update(mode="blocking", admission={
+                "kind": "producer_catalogue", "catalogue_sha256": catalogue["sha256"],
+                "inactive_count": len(admitted_consumer["findings"])})
         if selected == 0:
+            if enforce_admitted:
+                context = admissions.ContextReader(root, security_opengrep.run_bounded, deadline)
+                context.check_targets(before["targets"], source)
+                context.recheck()
             results.append(reports.build_report(tool, source_identity, {"selected": 0, "scanned": 0, "skipped": 0},
                                                 [], status="not_applicable", exit_code=None, **options))
             continue
@@ -228,6 +268,16 @@ def scan_profile(root: Path, profile_name: str, tool_dir: Path, *, source: str =
                 findings = [{"rule_id": row["check_id"], "path": row["path"], "line": row["start"]["line"],
                              "severity": {"INFO": "note", "WARNING": "warning", "ERROR": "error"}[row["extra"]["severity"]]}
                             for row in data["results"]]
+                if enforce_admitted:
+                    counts, applied = admissions.match_admissions(
+                        root, admitted_consumer, data, targets=before["targets"],
+                        run_process=security_opengrep.run_bounded, deadline=deadline)
+                    for finding, count in zip(findings, counts, strict=True):
+                        finding["reviewed_not_applicable_count"] = count
+                    options["admission"]["inactive_count"] = applied["inactive_admissions"]
+                    if any(digest(regular(ROOT, path).read_bytes()) != identity
+                           for path, identity in configuration.items()):
+                        raise ScanError("unavailable_input")
                 code, ignored = 0, 0
             else:
                 if name == "zizmor":
@@ -250,10 +300,14 @@ def scan_profile(root: Path, profile_name: str, tool_dir: Path, *, source: str =
                         raise ScanError("incomplete_coverage")
             if tracked_inventory(root, profile["inventory"], source) != before:
                 raise ScanError("incomplete_coverage")
+            if time.monotonic() >= deadline:
+                raise ScanError("execution_failed")
             result = reports.build_report(tool, source_identity, {"selected": selected, "scanned": selected, "skipped": 0},
                                           findings, exit_code=code, reviewed_count=ignored, **options)
         except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError) as error:
             error_code = str(error) if isinstance(error, ScanError) and str(error) in reports.ERRORS else "execution_failed"
+            if enforce_admitted:
+                options["admission"]["inactive_count"] = len(admitted_consumer["findings"])
             result = reports.build_report(tool, source_identity, {"selected": selected, "scanned": 0, "skipped": selected},
                                           [], exit_code=2, status="error", error_code=error_code, **options)
         results.append(result)
@@ -268,6 +322,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tools", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--public-paths", action="store_true", help="Only for independently classified public source coordinates")
+    parser.add_argument("--enforce-admitted", action="store_true",
+                        help="Explicitly enrolled Python policy from the received producer")
+    parser.add_argument("--repository", help="Trusted consumer identity; never read from a declaration")
+    parser.add_argument("--repository-id", type=int, help="Trusted numeric GitHub repository identity")
     started = time.monotonic()
     try:
         args = parser.parse_args(argv)
@@ -277,7 +335,9 @@ def main(argv: list[str] | None = None) -> int:
                 or any((output / name).exists() for name in ("reports.json", "results.sarif", "metrics.json"))):
             raise ScanError("unavailable_input")
         output.mkdir(mode=0o700, parents=True, exist_ok=True)
-        result = scan_profile(args.root, args.profile, args.tools, source=args.source, public_paths=args.public_paths)
+        result = scan_profile(args.root, args.profile, args.tools, source=args.source, public_paths=args.public_paths,
+                              enforce_admitted=args.enforce_admitted, repository=args.repository,
+                              repository_id=args.repository_id)
         reports.write_json(result, output / "reports.json", source_root=args.root)
         reports.write_json(reports.to_sarif(result), output / "results.sarif", source_root=args.root)
         reports.write_json({"profile": args.profile, "elapsed_seconds": round(time.monotonic() - started, 3),

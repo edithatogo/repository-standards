@@ -44,6 +44,95 @@ class SecurityReportTests(unittest.TestCase):
         self.assertEqual(reports.gate_exit_code(advisory), 0)
         self.assertEqual(len(reports.to_sarif(advisory)["runs"][0]["results"]), 1)
 
+    def test_admitted_policy_preserves_occurrences_and_sarif_results(self):
+        finding = {"rule_id": "example.rule", "severity": "warning", "count": 2,
+                   "reviewed_not_applicable_count": 2}
+        admission = {"kind": "producer_catalogue", "catalogue_sha256": "f" * 64, "inactive_count": 1}
+        report = self.report([finding, {"rule_id": "info.rule", "severity": "note"}], admission=admission)
+        self.assertEqual(report["schema_version"], 2)
+        self.assertEqual(report["reviewed_count"], 2)
+        self.assertEqual(sum(row["count"] for row in report["findings"]), 3)
+        self.assertEqual(reports.gate_exit_code(report), 0)
+        self.assertEqual(reports.validate_report(report), report)
+        sarif = reports.to_sarif(report)
+        self.assertEqual(len(sarif["runs"][0]["results"]), 2)
+        self.assertNotIn("suppressions", json.dumps(sarif))
+        plain = self.report([{"rule_id": "example.rule", "severity": "warning", "count": 2}], mode="advisory")
+        self.assertEqual(report["findings"][0]["fingerprint"], plain["findings"][0]["fingerprint"])
+
+    def test_partial_admission_and_new_findings_remain_blocking(self):
+        admission = {"kind": "producer_catalogue", "catalogue_sha256": "f" * 64, "inactive_count": 0}
+        rows = [{"rule_id": "example.rule", "severity": "warning", "count": 3,
+                 "reviewed_not_applicable_count": 2}]
+        report = self.report(rows, admission=admission)
+        self.assertEqual(reports.gate_exit_code(report), 1)
+        self.assertEqual(report["findings"][0]["count"], 3)
+        rows[0]["reviewed_not_applicable_count"] = 3
+        rows.append({"rule_id": "new.rule", "severity": "error"})
+        self.assertEqual(reports.gate_exit_code(self.report(rows, admission=admission)), 1)
+
+    def test_admitted_aggregation_preserves_private_boundary_and_total_arithmetic(self):
+        admission = {"kind": "producer_catalogue", "catalogue_sha256": "f" * 64, "inactive_count": 0}
+        rows = [{"rule_id": "example.rule", "severity": "warning", "path": "private/one.py",
+                 "reviewed_not_applicable_count": 1},
+                {"rule_id": "example.rule", "severity": "warning", "path": "private/two.py"}]
+        report = self.report(rows, admission=admission)
+        self.assertEqual(len(report["findings"]), 1)
+        self.assertEqual(report["findings"][0]["count"], 2)
+        self.assertEqual(report["findings"][0]["reviewed_not_applicable_count"], 1)
+        self.assertEqual(report["reviewed_count"], 1)
+        self.assertNotIn("private/", json.dumps(reports.to_sarif(report)))
+        self.assertEqual(report, self.report(list(reversed(rows)), admission=admission))
+
+    def test_admission_counts_cannot_override_policy_or_apply_to_other_owners(self):
+        admission = {"kind": "producer_catalogue", "catalogue_sha256": "f" * 64, "inactive_count": 0}
+        row = {"rule_id": "example.rule", "severity": "warning", "reviewed_not_applicable_count": 1}
+        for value in (-1, 2, True):
+            with self.subTest(value=value), self.assertRaises(reports.ReportError):
+                self.report([dict(row, reviewed_not_applicable_count=value)], admission=admission)
+        with self.assertRaises(reports.ReportError):
+            self.report([dict(row, severity="note")], admission=admission)
+        for tool in ("gitleaks", "presidio", "zizmor", "ast-grep"):
+            with self.subTest(tool=tool), self.assertRaises(reports.ReportError):
+                reports.build_report(dict(self.tool, name=tool), self.source, self.coverage,
+                                     [row], admission=admission)
+        for changes in ({"mode": "advisory"}, {"threshold": "error"}, {"reviewed_count": 1}):
+            with self.subTest(changes=changes), self.assertRaises(reports.ReportError):
+                self.report([row], admission=admission, **changes)
+        report = self.report([row], admission=admission)
+        for field, value in (("reviewed_count", 0), ("reviewed_count", True),
+                             ("reviewed_count", 1.0), ("schema_version", 1)):
+            changed = copy.deepcopy(report)
+            changed[field] = value
+            with self.assertRaises(reports.ReportError):
+                reports.validate_report(changed)
+        changed = copy.deepcopy(report)
+        changed["findings"][0]["reviewed_not_applicable_count"] = 0
+        with self.assertRaises(reports.ReportError):
+            reports.validate_report(changed)
+
+    def test_v1_cannot_accept_admission_rows_and_reviewed_count_does_not_suppress(self):
+        finding = {"rule_id": "example.rule", "severity": "warning"}
+        before = self.report([finding], reviewed_count=1)
+        self.assertEqual(before["schema_version"], 1)
+        self.assertEqual(reports.gate_exit_code(before), 1)
+        self.assertNotIn("admission", before)
+        with self.assertRaises(reports.ReportError):
+            self.report([dict(finding, reviewed_not_applicable_count=1)])
+
+    def test_v2_schema_accepts_report_and_rejects_cross_version_fields(self):
+        schema = json.loads((reports.ROOT / "schemas/security-scan.schema.json").read_text())
+        validate = fastjsonschema.compile(schema)
+        admission = {"kind": "producer_catalogue", "catalogue_sha256": "f" * 64, "inactive_count": 0}
+        row = {"rule_id": "example.rule", "severity": "warning", "reviewed_not_applicable_count": 1}
+        report = self.report([row], admission=admission)
+        validate(report)
+        validate(self.report())
+        for version, changes in ((1, {}), (2, {"tool": dict(self.tool, name="gitleaks")})):
+            changed = dict(report, schema_version=version, **changes)
+            with self.assertRaises(fastjsonschema.JsonSchemaException):
+                validate(changed)
+
     def test_incomplete_coverage_and_execution_errors_never_pass(self):
         for coverage in (
             {"selected": 2, "scanned": 1, "skipped": 1},

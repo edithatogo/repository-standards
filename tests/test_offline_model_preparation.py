@@ -96,6 +96,14 @@ class ModelPreparationTests(unittest.TestCase):
                     preparation.download("https://huggingface.co/source",
                         dict(size=len(payload), sha256=digest), self.root / name)
 
+    def test_download_rejects_non_https_before_request(self):
+        destination = self.root / "unused"
+        with patch.object(preparation.urllib.request, "urlopen") as request:
+            with self.assertRaises(ValueError):
+                preparation.download("http://fixture.invalid/archive", {}, destination)
+        request.assert_not_called()
+        self.assertFalse(destination.exists())
+
     def test_download_rejects_non_https_redirect(self):
         class Response(io.BytesIO):
             def geturl(self):

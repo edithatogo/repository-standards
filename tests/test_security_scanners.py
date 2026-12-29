@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from contextlib import redirect_stderr, redirect_stdout
 import copy
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -124,6 +125,90 @@ class ScannerTests(unittest.TestCase):
         self.assertEqual(len(result[0]["findings"]), 1)
         self.assertEqual(reports.gate_exit_code(result), 0)
         self.assertNotIn("PRIVATE_", json.dumps(reports.to_sarif(result)))
+
+    def test_enrolled_python_policy_uses_producer_catalogue_and_retains_every_finding(self):
+        source = self.add("app.py", "value = 1\n")
+        warning = {"check_id": "inert.rule", "path": "app.py", "start": {"line": 1},
+                   "extra": {"severity": "WARNING", "message": "PRIVATE_NATIVE_MESSAGE"}}
+        note = {"check_id": "info.rule", "path": "app.py", "start": {"line": 1},
+                "extra": {"severity": "INFO", "message": "PRIVATE_INFO_MESSAGE"}}
+        consumer = {"source_path": ".", "findings": [{
+            "path": "app.py", "finding_sha256": scanner.admissions.review.native_finding_sha256(warning),
+            "rule_id": "inert.rule", "severity": "WARNING",
+            "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+            "prerequisites": [], "inventory_prerequisites": []}]}
+        self.add("profiles/opengrep-frozen-admissions.json", '{"approved":true}\n')
+        native = ({"results": [warning, note]},
+                  {"inventory_sha256": scanner.tracked_inventory(self.root, "python")["sha256"]})
+        with mock.patch.object(scanner.tooling, "verify_tool", return_value=Path("/inert/engine")), \
+                mock.patch.object(scanner.security_opengrep, "scan", return_value=native), \
+                mock.patch.object(scanner.admissions, "load_catalogue", return_value=consumer) as catalogue:
+            result = scanner.scan_profile(self.root, "python-security", self.root,
+                                          enforce_admitted=True, repository="example/fixture", repository_id=123)
+            self.assertTrue(catalogue.call_args.args[0].is_relative_to(scanner.ROOT))
+            self.assertEqual(catalogue.call_args.kwargs["repository_id"], 123)
+            self.assertEqual(result[0]["schema_version"], 2)
+            self.assertEqual(sum(row["count"] for row in result[0]["findings"]), 2)
+            self.assertEqual(result[0]["reviewed_count"], 1)
+            self.assertEqual(reports.gate_exit_code(result), 0)
+            self.assertNotIn("PRIVATE_", json.dumps(reports.to_sarif(result)))
+            catalogue.return_value = {"source_path": ".", "findings": []}
+            unresolved = scanner.scan_profile(self.root, "python-security", self.root,
+                                              enforce_admitted=True, repository="example/fixture", repository_id=123)
+            self.assertEqual(unresolved[0]["reviewed_count"], 0)
+            self.assertEqual(reports.gate_exit_code(unresolved), 1)
+
+    def test_default_python_profile_remains_advisory_without_reading_admissions(self):
+        self.add("app.py", "value = 1\n")
+        raw = {"results": [{"check_id": "inert.rule", "path": "app.py", "start": {"line": 1},
+                            "extra": {"severity": "WARNING"}}]}
+        receipt = {"inventory_sha256": scanner.tracked_inventory(self.root, "python")["sha256"]}
+        with mock.patch.object(scanner.tooling, "verify_tool", return_value=Path("/inert/engine")), \
+                mock.patch.object(scanner.security_opengrep, "scan", return_value=(raw, receipt)), \
+                mock.patch.object(scanner.admissions, "load_catalogue", side_effect=AssertionError("not enrolled")):
+            result = scanner.scan_profile(self.root, "python-security", self.root)
+        self.assertEqual(result[0]["schema_version"], 1)
+        self.assertEqual(result[0]["policy"]["mode"], "advisory")
+        self.assertEqual(reports.gate_exit_code(result), 0)
+
+    def test_post_scan_verification_cannot_exceed_the_profile_deadline(self):
+        self.add("app.py", "value = 1\n")
+        receipt = {"inventory_sha256": scanner.tracked_inventory(self.root, "python")["sha256"]}
+        with mock.patch.object(scanner.tooling, "verify_tool", return_value=Path("/inert/engine")), \
+                mock.patch.object(scanner.security_opengrep, "scan", return_value=({"results": []}, receipt)), \
+                mock.patch.object(scanner.admissions, "load_catalogue", return_value={"findings": []}), \
+                mock.patch.object(scanner.admissions, "match_admissions",
+                                  return_value=([], {"inactive_admissions": 0})), \
+                mock.patch.object(scanner.time, "monotonic", side_effect=[0, 0, 300]):
+            result = scanner.scan_profile(self.root, "python-security", self.root,
+                                          enforce_admitted=True, repository="example/fixture", repository_id=123)
+        self.assertEqual(reports.gate_exit_code(result), 2)
+        self.assertEqual(result[0]["invocation"]["error_code"], "execution_failed")
+        self.assertEqual(result[0]["reviewed_count"], 0)
+
+    def test_empty_claim_cannot_skip_enrolled_canonical_python_inventory(self):
+        self.add("app.py", "value = 1\n")
+        claimed = {"targets": [], "sha256": "1" * 64, "bytes": 0}
+        with mock.patch.object(scanner, "tracked_inventory", return_value=claimed), \
+                mock.patch.object(scanner.admissions, "load_catalogue", return_value={"findings": []}), \
+                mock.patch.object(scanner.security_opengrep, "scan") as native, \
+                self.assertRaises(ValueError):
+            scanner.scan_profile(self.root, "python-security", self.root,
+                                 enforce_admitted=True, repository="example/fixture", repository_id=123)
+        native.assert_not_called()
+
+    def test_unenrolled_or_inconsistent_identity_fails_before_native_execution(self):
+        self.add("app.py", "value = 1\n")
+        with mock.patch.object(scanner.security_opengrep, "scan") as native:
+            for profile, options in (
+                ("python-security", {"enforce_admitted": True, "repository": "not/enrolled", "repository_id": 123}),
+                ("python-security", {"enforce_admitted": True}),
+                ("workflow-security", {"enforce_admitted": True, "repository": "example/fixture", "repository_id": 123}),
+                ("python-security", {"repository": "example/fixture", "repository_id": 123}),
+            ):
+                with self.subTest(profile=profile, options=options), self.assertRaises(ValueError):
+                    scanner.scan_profile(self.root, profile, self.root, **options)
+            native.assert_not_called()
 
     def test_missing_coverage_and_operational_errors_never_pass_advisory_policy(self):
         self.workflow()

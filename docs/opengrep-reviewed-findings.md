@@ -7,10 +7,13 @@ original findings unchanged and adds a count-only `review_evidence` object to
 the direct CLI receipt. It does not suppress findings, change severity, grant
 approval, alter a gate, or replace the legacy registry workflow.
 
-This is a preparation step for SEC-11. The frozen profile remains advisory;
-the existing registry gate retains its own version-one disposition contract.
-The common JSON/SARIF reports, `reviewed_count`, three-file Actions artifacts,
-consumer pins and publisher settings are unchanged.
+This is a qualification step for SEC-11. Default scans remain advisory; the
+existing registry gate retains its own version-one disposition contract. This
+interface leaves common JSON/SARIF reports, `reviewed_count`, artifacts and
+publisher settings unchanged. The separate
+[enrolled policy](opengrep-admitted-policy.md) consumes independently reviewed
+decisions from an immutable producer and does not infer approval from this
+evidence checker.
 
 ## Inputs and source binding
 

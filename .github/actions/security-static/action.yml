@@ -7,6 +7,9 @@ inputs:
   public-paths:
     description: Include coordinates only for independently classified public source.
     default: 'false'
+  enforce-admitted:
+    description: Explicit enrolled Python policy; use only a received immutable producer pin.
+    default: 'false'
 outputs:
   artifact-id:
     description: Exact artifact containing normalized reports, SARIF and resource observations.
@@ -47,6 +50,9 @@ runs:
         PRODUCER: ${{ github.action_path }}/../../..
         PROFILE: ${{ inputs.profile }}
         PUBLIC_PATHS: ${{ inputs.public-paths }}
+        ENFORCE_ADMITTED: ${{ inputs.enforce-admitted }}
+        CONSUMER_REPOSITORY: ${{ github.repository }}
+        CONSUMER_REPOSITORY_ID: ${{ github.repository_id }}
         TOOL_DIRECTORY: ${{ steps.prepare.outputs.tools }}
         REPORT_DIRECTORY: ${{ steps.prepare.outputs.reports }}
       run: |
@@ -56,10 +62,21 @@ runs:
           false) ;;
           *) echo '::error::Invalid coordinate policy'; exit 2 ;;
         esac
+        enrollment=()
+        case "$ENFORCE_ADMITTED" in
+          false) ;;
+          true)
+            if [ "$PROFILE" != python-security ]; then
+              echo '::error::Admission policy requires the Python profile'; exit 2
+            fi
+            enrollment=(--enforce-admitted --repository "$CONSUMER_REPOSITORY" --repository-id "$CONSUMER_REPOSITORY_ID")
+            ;;
+          *) echo '::error::Invalid admission policy'; exit 2 ;;
+        esac
         set +e
         python -I "$PRODUCER/scripts/security_scanners.py" --profile "$PROFILE" \
           --root "$GITHUB_WORKSPACE" --tools "$TOOL_DIRECTORY" \
-          --output "$REPORT_DIRECTORY" "${coordinates[@]}"
+          --output "$REPORT_DIRECTORY" "${coordinates[@]}" "${enrollment[@]}"
         scan_exit=$?
         set -e
         printf 'exit-code=%s\n' "$scan_exit" >> "$GITHUB_OUTPUT"
@@ -74,7 +91,7 @@ runs:
       id: artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: security-${{ inputs.profile }}-${{ github.run_id }}-${{ github.run_attempt }}
+        name: security-${{ inputs.profile }}-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
         path: |
           ${{ steps.prepare.outputs.reports }}/reports.json
           ${{ steps.prepare.outputs.reports }}/results.sarif

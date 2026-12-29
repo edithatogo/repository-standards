@@ -14,6 +14,7 @@ import shutil
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -125,6 +126,8 @@ def load_catalog(path=CATALOG):
 
 def download(url, record, destination):
     """Stream exact public source bytes; no extraction or checkpoint execution."""
+    if urllib.parse.urlsplit(url).scheme != "https":
+        raise ValueError(FAILURE)
     digest, count, started = hashlib.sha256(), 0, time.monotonic()
     with urllib.request.urlopen(url, timeout=30) as response, Path(destination).open("xb") as output:
         if not response.geturl().startswith("https://"):

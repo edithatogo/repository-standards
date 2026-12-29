@@ -182,6 +182,8 @@ def check_base_upgrades(catalog):
 def download(package, path):
     if path.exists() or path.is_symlink():
         raise PreparationError("destination")
+    if urllib.parse.urlsplit(package["url"]).scheme != "https":
+        raise PreparationError("download-transport")
     created = False
     try:
         request = urllib.request.Request(
