@@ -5,6 +5,7 @@ Status: **In progress — central enforcement contracts, blocker/exception/rollb
 - [Specification](spec.md)
 - [Execution plan](plan.md)
 - [Shared maintenance workflow defaults and administrator access](workflow-defaults-20261229.md)
+- [Public PRs and receiving checks, 28 December](merge-reconciliation-20261228.md)
 - [Track metadata](metadata.json)
 - [Enforcement policy standard](../../../docs/enforcement-policy-standard.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)

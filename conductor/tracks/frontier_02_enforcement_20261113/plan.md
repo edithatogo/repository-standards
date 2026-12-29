@@ -8,6 +8,13 @@
   the requested default and unchanged pull request approval option. Resolve
   each unknown or changed target before closing this item.
 
+## 28 December 2026 — public enforcement and receiving checks
+
+The [maintenance record](merge-reconciliation-20261228.md) reconciles the
+earlier branch exceptions, PR outcomes and default-branch checks under
+Deliverables 3 and 4. The repository workflow defaults above still need
+their own administrator readback. Keep live canaries and rollout open.
+
 ## Incremental deliverables
 1. Define fail-closed enforcement contract per risk/archetype: required checks, ruleset semantics, approval_count=0, signed/tag protection where applicable, scoped recovery and immutable evidence.
 2. On representative canaries, test safe/unsafe PR merge outcomes, missing checks, fail/skipped/queued/not-started jobs, stale SHA, bypass attempts and deletion/force-push protection.

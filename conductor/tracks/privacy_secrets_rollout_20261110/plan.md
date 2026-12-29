@@ -1,5 +1,12 @@
 # Plan and evidence
 
+## 28 December 2026 — dependency file reviews
+
+The [receiving results](../frontier_02_enforcement_20261113/merge-reconciliation-20261228.md#selected-receiving-evidence)
+cover two file-specific reviews in CareOps #511 and 33 exact lockfile matches
+in Lifecourse #73. CareOps #512 added no reviews. Changed inputs require
+fresh review. The approvals do not transfer between repositories.
+
 ## models_lang QS-04 native output checksum review — 29 December 2026
 
 The QS-04 integrator owns branch

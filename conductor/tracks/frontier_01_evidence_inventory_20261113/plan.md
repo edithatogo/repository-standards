@@ -1,5 +1,11 @@
 # Execution plan — Fresh inventory and evidence-grade conformance
 
+## 28 December 2026 — public maintenance sample
+
+The [F02 receipt](../frontier_02_enforcement_20261113/merge-reconciliation-20261228.md)
+counts visible public default commits, including forks. Preserve the earlier
+inventory boundary and treat unobserved settings and runs as unknown.
+
 ## Public required results, 27 December 2026
 
 The public maintenance work package also owns the current CI observation in
