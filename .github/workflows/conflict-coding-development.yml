@@ -7,8 +7,11 @@ on:
       - '.github/workflows/conflict-coding-development.yml'
       - 'scripts/conflict_coding_native.py'
       - 'scripts/conflict_coding_development.py'
+      - 'scripts/conflict_coding_evaluation.py'
       - 'scripts/decision_conflict_cohort.py'
       - 'tests/test_conflict_coding_native.py'
+      - 'tests/test_conflict_coding_evaluation.py'
+      - 'tests/fixtures/conflict-coding-evaluation-v1.json'
       - 'scripts/conflict_coding_evidence.py'
       - 'tests/test_conflict_coding_evidence.py'
       - 'scripts/attested_evidence.py'
@@ -16,10 +19,16 @@ on:
   workflow_dispatch:
     inputs:
       execute_development:
-        description: Collect only the six frozen authored conflicts twice
+        description: Collect the selected frozen authored cohort twice; no task admission
         type: boolean
         required: true
         default: false
+      cohort:
+        description: Frozen cohort; evaluation requires owner/manual/main selection
+        type: choice
+        required: true
+        default: development-v1
+        options: [development-v1, evaluation-v1]
 
 permissions:
   contents: read
@@ -44,7 +53,7 @@ jobs:
         with:
           python-version: '3.15.1'
       - name: Verify the frozen development contract without loading a model
-        run: python -B -m unittest test_conflict_coding_development test_conflict_coding_native test_conflict_coding_evidence.ConflictCodingEvidenceTests -v
+        run: python -B -m unittest test_conflict_coding_development test_conflict_coding_evaluation test_conflict_coding_native test_conflict_coding_evidence.ConflictCodingEvidenceTests -v
 
   native-development:
     needs: offline-contract
@@ -56,7 +65,10 @@ jobs:
         github.event.pull_request.user.login == 'edithatogo' &&
         github.event.pull_request.head.repo.full_name == 'edithatogo/repository-standards') ||
        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
-        inputs.execute_development == true))
+        inputs.execute_development == true &&
+        (inputs.cohort == 'development-v1' ||
+         (inputs.cohort == 'evaluation-v1' && github.actor == 'edithatogo' &&
+          github.triggering_actor == 'edithatogo'))))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
@@ -65,6 +77,8 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONPATH: scripts
+      COHORT: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort || 'development-v1' }}
+      EXECUTE_DEVELOPMENT: ${{ inputs.execute_development }}
     steps:
       - name: Initialize the run-scoped evidence directory
         shell: bash
@@ -77,6 +91,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15.1'
+      - name: Verify the selected cohort before starting the model
+        timeout-minutes: 1
+        run: python -B -c 'import os; from conflict_coding_native import check_collection_context, plan; check_collection_context(os.environ["COHORT"]); plan(os.environ["COHORT"])'
       - name: Start the existing pinned accurate tier and its separate setup smoke
         id: local-llm
         timeout-minutes: 15
@@ -92,7 +109,7 @@ jobs:
           SERVER_PID: ${{ steps.local-llm.outputs.server_pid }}
         run: |
           python -B scripts/conflict_coding_native.py collect \
-            --output-directory "$EVIDENCE_DIR" --model-path "$MODEL_PATH" --server-pid "$SERVER_PID"
+            --cohort "$COHORT" --output-directory "$EVIDENCE_DIR" --model-path "$MODEL_PATH" --server-pid "$SERVER_PID"
       - name: Stop only the observed local server and retain cleanup and setup logs
         if: always()
         run: |
@@ -153,11 +170,12 @@ jobs:
           PY
       - name: Evaluate retained outputs and preserve the full planned denominator
         if: always()
+        timeout-minutes: 3
         env:
           SETUP_OUTCOME: ${{ steps.local-llm.outcome }}
         run: |
           python -B scripts/conflict_coding_native.py report \
-            --output-directory "$EVIDENCE_DIR" --setup-outcome "$SETUP_OUTCOME"
+            --cohort "$COHORT" --output-directory "$EVIDENCE_DIR" --setup-outcome "$SETUP_OUTCOME"
       - name: Retain original complete, partial and failed development evidence
         if: always()
         id: development-archive

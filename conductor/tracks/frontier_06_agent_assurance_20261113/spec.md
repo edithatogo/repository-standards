@@ -63,3 +63,24 @@ task assessment to the exact original archive that the hosted receiver verified;
 an archive-authentication receipt with payload_evaluated=false cannot supply
 task correctness. Repeated answers on the same cases increase observed runtime
 repetitions without increasing the number of independently adjudicated cases.
+
+An additional evaluation cohort must have immutable case, request-bundle and
+configuration identities. Reuse the existing native collector, model/runtime
+pins, signer and original-byte verifier. Preserve the legacy development cohort
+as the default. Evaluation-cohort execution requires an explicit owner dispatch
+on main, attempt one, opt-in execution and an exact checkout/event commit match
+before model startup. Ordinary PR runs must keep the development behavior.
+
+Score every planned case, distinguishing missing, unavailable, refused, invalid,
+appropriate abstention and incorrect output. A native identity or assembly
+failure is unavailable, not an omitted denominator or a successful proposal.
+Retain complete source/candidate Git bundles, ordered parents and all unrelated
+file changes. Use trusted frozen behavioral checks without executing candidate
+code. Compare intended numeric JSON values exactly without binary-float rounding;
+equivalent decimal spellings may pass, but boolean/number substitutions, actual
+precision changes and unrelated byte changes must still fail.
+
+Independent review of authored cases and plumbing does not make one authored
+source group an independent holdout. Keep threshold and sample-size decisions
+explicitly unqualified until a prespecified protocol is reviewed. Neither a
+complete collection nor authenticated bytes grants task or operational authority.

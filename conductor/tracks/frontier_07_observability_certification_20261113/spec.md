@@ -55,3 +55,11 @@ operation identity and a monotonic elapsed duration for each actual preparation,
 preserving unknown historical values and unchanged durable attempt semantics.
 Handle clock skew explicitly; never subtract monotonic clocks across runs.
 Report the scope of API counters and whole-step startup/runtime separately.
+
+Keep a dated estate census immutable when a later targeted caller is received.
+Record the new installation and original event witnesses separately until the
+full denominator is observed again. A native policy that prohibits a trigger
+remains an explicit partial-coverage constraint after other subscriptions are
+updated; a green partial caller cannot become a recognized complete subscription
+by changing its label. An ephemeral single-repository reconciliation is not a
+new durable estate scheduling sample.

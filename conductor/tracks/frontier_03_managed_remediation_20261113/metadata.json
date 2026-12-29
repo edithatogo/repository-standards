@@ -49,9 +49,9 @@
     ]
   },
   "conflict_source_receipt": {
-    "pull_request": 784,
-    "commit": "81ea2e3fbd8692ed684bc5a75aa20c36518d3a4c",
-    "tree": "7ea2914284d47a428ca47d95d1ad00d900fbeb31",
+    "pull_request": 792,
+    "commit": "53edc302560029ea40f9f39bf535f52abd7660fb",
+    "tree": "f44cb3c89c93d97bead888d72dec6a6d1cca5bb0",
     "scope": "received_source_components; live model, publication and estate qualification remain separate"
   }
 }

@@ -63,9 +63,19 @@ or a parallel implementation track.
 - [x] Implement the fixed authored pilot supervisor by composing existing
   proposal retention and independent receiving. Preserve its original final-seal
   accounting failure; all 25 new tests and 73 focused tests pass after repair.
-- [ ] Receive that supervisor, then witness retained correct and wrong candidates,
-  stale-input refusal and fresh owned-repair receiving through the unchanged
-  controller and repository protections. No model or writer admission follows.
+- [x] Receive the fixed supervisor through protected #792 at `53edc302`, tree
+  `f44cb3c8`, preserving the intervening received source. Independently verify
+  all 12 original PR/main archives: each native policy run passes 5,002 tests,
+  with 151 capability skips and no failure, error, crash or timeout. All 43
+  observed PR contexts complete with 34 successes and nine intentional skips.
+- [x] Reobserve the exact pilot source, live target and schema-3 queue after
+  receiving. Reverify original handoff archive 18164118372 and all 325 charges;
+  preserve all 324 preceding charges without another preparation or model call.
+- [ ] Witness retained correct and wrong candidates, stale-input refusal and
+  fresh owned-repair receiving through the unchanged controller and repository
+  protections. The first manual preparation has not run: dispatch access is
+  unavailable. Keep the same central commit/tree across preparation and stale
+  receiving; do not advance the pilot source before the first retained artifact.
 - [ ] CF-D: qualify authenticated operational coding admission; synthetic model
   consistency and a non-null registry field cannot grant admission. Preserve
   separate fixture-development and live proposal authority.
@@ -75,6 +85,13 @@ or a parallel implementation track.
   reviewed and qualified redesign.
 - [ ] CF-F: verify installed event and catch-up coverage, private-scope gaps
   and sustained backlog service before claiming estate completion.
+
+The provider issue remains open. GitHub marked #24 completed immediately after
+#792 was merged, whose original body contained a negative closing-keyword phrase.
+The timing supports that explanation without proving the provider's cause. The
+body was clarified and #24 reopened; its failed stale-base/head-advance evidence
+and the unqualified writer gate are unchanged. Ordinary protected receiving of
+#792 does not qualify either the failed dual-ref contract or a repair writer.
 
 ## Public candidate branches after #713, 28 December 2026
 

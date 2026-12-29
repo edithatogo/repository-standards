@@ -1,9 +1,11 @@
-"""Collect the six existing authored conflict fixtures on the pinned local accurate tier.
+"""Collect a fixed authored conflict cohort on the pinned local accurate tier.
 
 This development collector accepts no repository input or provider endpoint.
 The existing setup action owns acquisition/startup; its smoke is separate from
 the twelve planned task requests. Exact outputs and failures remain evidence,
-never task admission or permission to publish a repair.
+never task admission or permission to publish a repair. The original cohort is
+the default. The proposed evaluation cohort requires explicit owner/manual/main
+selection; a measurement does not admit its labels, split, runtime or model.
 """
 import argparse
 import base64
@@ -26,6 +28,8 @@ import conflict_coding_development as development
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_ALIAS = 'qwen3.5-9b-mtp'
 BUNDLE_SHA256 = '08e0fbf81bdaaf4249e8a3b82c5676c03c7c4e677b1a090c67599cf7ee7f25c7'
+EVALUATION_BUNDLE_SHA256 = '6a181fc9f9861c94c92ab0c6531ebba866e0d0c8e6588dd87921ae4f5702a424'
+COHORTS = ('development-v1', 'evaluation-v1')
 MAX_WIRE_BYTES = 64 * 1024
 REQUEST_SECONDS = 60
 RUN_SECONDS = 600
@@ -37,6 +41,11 @@ SOURCE_PATHS = ('scripts/conflict_coding_native.py', 'scripts/conflict_coding_de
                 'scripts/decision_conflict_cohort.py', 'scripts/merge_conflict_repair.py',
                 'scripts/bounded_process.py', 'managed-files/manifest.json',
                 '.github/actions/setup-local-llm/action.yml', '.github/workflows/conflict-coding-development.yml')
+EVALUATION_SOURCE_PATHS = SOURCE_PATHS + (
+    'scripts/conflict_coding_evaluation.py', 'tests/fixtures/conflict-coding-evaluation-v1.json',
+    'scripts/merge_conflict_candidate.py', 'scripts/merge_conflict_batch.py',
+    'scripts/merge_conflict_verify.py', 'scripts/integration_baseline.py',
+)
 
 
 class DevelopmentRunError(ValueError):
@@ -62,11 +71,61 @@ def _file_sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def plan():
-    bundle = development.export_requests()
-    _require(bundle['bundle_sha256'] == BUNDLE_SHA256 and len(bundle['requests']) == 6,
-             'frozen_development_bundle_changed')
+def _evaluator(cohort):
+    if cohort == 'development-v1':
+        return development
+    if cohort == 'evaluation-v1':
+        import conflict_coding_evaluation
+        return conflict_coding_evaluation
+    raise DevelopmentRunError('unsupported_cohort')
+
+
+def plan(cohort='development-v1'):
+    bundle = _evaluator(cohort).export_requests()
+    expected = BUNDLE_SHA256 if cohort == 'development-v1' else EVALUATION_BUNDLE_SHA256
+    _require(bundle['bundle_sha256'] == expected and len(bundle['requests']) == 6,
+             'frozen_development_bundle_changed' if cohort == 'development-v1' else 'frozen_evaluation_bundle_changed')
     return bundle
+
+
+def configuration(cohort):
+    """Freeze an explicit evaluation recipe, without scientific acceptance."""
+    _require(cohort == 'evaluation-v1', 'unsupported_cohort')
+    bundle = plan(cohort)
+    spec = json.loads((ROOT / 'managed-files/manifest.json').read_bytes())['local_agentic_maintenance']
+    return dict(schema_version=1, cohort_id=cohort, cohort_sha256=bundle['cohort_sha256'],
+                bundle_sha256=bundle['bundle_sha256'], preparation_status=bundle['preparation_status'],
+                model=spec['tiers']['accurate'], llama_cpp_release=spec['llama_cpp_release'],
+                sampling=SAMPLING, request_seconds=REQUEST_SECONDS, run_seconds=RUN_SECONDS, repeats=2,
+                hardware_backend_scope='per_run_observed_only',
+                source_sha256={path: _file_sha(ROOT / path) for path in EVALUATION_SOURCE_PATHS},
+                **dict.fromkeys(AUTHORITY, False))
+
+
+def check_collection_context(cohort):
+    """Refuse the new cohort outside its fixed hosted context; this is not authentication."""
+    _require(cohort in COHORTS, 'unsupported_cohort')
+    if cohort == 'development-v1':
+        return
+    expected = dict(GITHUB_REPOSITORY='edithatogo/repository-standards', GITHUB_REPOSITORY_ID='1318044577',
+                    GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REF='refs/heads/main',
+                    GITHUB_RUN_ATTEMPT='1', GITHUB_ACTOR='edithatogo', GITHUB_TRIGGERING_ACTOR='edithatogo',
+                    GITHUB_JOB='native-development', EXECUTE_DEVELOPMENT='true',
+                    GITHUB_WORKFLOW_REF=('edithatogo/repository-standards/.github/workflows/'
+                                         'conflict-coding-development.yml@refs/heads/main'))
+    _require(all(os.environ.get(key) == value for key, value in expected.items()), 'evaluation_context_refused')
+    revision = os.environ.get('GITHUB_SHA', '')
+    _require(len(revision) == 40 and set(revision) <= set('0123456789abcdef'), 'evaluation_context_refused')
+    environment = dict(PATH='/usr/bin:/bin', GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
+                       GIT_TERMINAL_PROMPT='0')
+    command = ['git', '-C', str(ROOT)]
+    try:
+        observed = run_bounded(command + ['rev-parse', 'HEAD'], env=environment, limit=128, timeout=10)
+        _require(observed == (revision + '\n').encode('ascii'), 'evaluation_context_refused')
+        run_bounded(command + ['diff', '--quiet', 'HEAD', '--', *EVALUATION_SOURCE_PATHS],
+                    env=environment, limit=128, timeout=10)
+    except ProcessError:
+        raise DevelopmentRunError('evaluation_context_refused') from None
 
 
 def payload(request):
@@ -136,9 +195,11 @@ def _response(status, raw, truncated):
         return dict(row, http_status=status)
 
 
-def collect(bundle, post, *, checkpoint=None):
-    _require(bundle == plan(), 'frozen_development_bundle_changed')
-    result = dict(schema_version=1, bundle_sha256=BUNDLE_SHA256, rows=[], stop_reason=None)
+def collect(bundle, post, *, checkpoint=None, cohort='development-v1'):
+    _require(bundle == plan(cohort), 'frozen_development_bundle_changed')
+    result = dict(schema_version=1, bundle_sha256=bundle['bundle_sha256'], rows=[], stop_reason=None)
+    if cohort == 'evaluation-v1':
+        result['cohort_id'] = cohort
     deadline = time.monotonic() + RUN_SECONDS
     cases = sorted(bundle['requests'])
     for repeat, order in enumerate((cases, list(reversed(cases)))):
@@ -170,11 +231,13 @@ def collect(bundle, post, *, checkpoint=None):
     return result
 
 
-def summarize(bundle, collection, *, setup_outcome, cleanup_verified):
-    _require(bundle == plan(), 'frozen_development_bundle_changed')
+def summarize(bundle, collection, *, setup_outcome, cleanup_verified, cohort='development-v1'):
+    _require(bundle == plan(cohort), 'frozen_development_bundle_changed')
     rows = [] if collection is None else collection['rows']
     _require(type(rows) is list and len(rows) <= 12
              and (collection is None or collection['bundle_sha256'] == bundle['bundle_sha256']),
+             'collection_binding')
+    _require(cohort == 'development-v1' or collection is None or collection.get('cohort_id') == cohort,
              'collection_binding')
     records, observations = [{}, {}], {}
     for row in rows:
@@ -203,15 +266,18 @@ def summarize(bundle, collection, *, setup_outcome, cleanup_verified):
             raise DevelopmentRunError('collection_response_binding') from None
         records[repeat][case] = {k: row[k] for k in ('request_sha256', 'status', 'response')}
         observations[repeat, case] = row
-    evaluations = [development.evaluate_saved(r, expected_bundle_sha256=bundle['bundle_sha256']) for r in records]
+    evaluator = _evaluator(cohort)
+    evaluations = [evaluator.evaluate_saved(r, expected_bundle_sha256=bundle['bundle_sha256']) for r in records]
     paired = [(observations.get((0, case)), observations.get((1, case))) for case in bundle['requests']]
     complete_pairs = [(a, b) for a, b in paired if a and b and a['status'] == b['status'] == 'response']
     responses = sum(r['status'] == 'response' for r in rows)
     complete = (len(rows) == responses == 12 and all(r['finish_reason'] == 'stop' for r in rows)
                 and all(e['collection_complete'] for e in evaluations)
                 and setup_outcome == 'success' and cleanup_verified is True)
-    return dict(schema_version=1, scope=development.SCOPE, qualification_status='development_only',
-                fixture_sha256=bundle['fixture_sha256'], bundle_sha256=bundle['bundle_sha256'],
+    report = dict(schema_version=1, scope=evaluator.SCOPE,
+                qualification_status='development_only' if cohort == 'development-v1' else 'evaluation_candidate_only',
+                fixture_sha256=bundle['fixture_sha256'] if cohort == 'development-v1' else bundle['cohort_sha256'],
+                bundle_sha256=bundle['bundle_sha256'],
                 planned_requests=12, attempted_requests=len(rows), actual_model_responses=responses,
                 collection_complete=complete, evaluations=evaluations,
                 reproducibility=dict(planned_pairs=6, completed_pairs=len(complete_pairs),
@@ -219,6 +285,11 @@ def summarize(bundle, collection, *, setup_outcome, cleanup_verified):
                 setup_smoke=dict(action_outcome=setup_outcome, raw_response_retained=False,
                                  included_in_task_counts=False), cleanup_verified=cleanup_verified,
                 **dict.fromkeys(AUTHORITY, False))
+    if cohort == 'evaluation-v1':
+        report.update(cohort_id=cohort, cohort_sha256=bundle['cohort_sha256'],
+                      preparation_status=bundle['preparation_status'],
+                      configuration_sha256=_sha(_wire(configuration(cohort))))
+    return report
 
 
 def _process_identity(pid):
@@ -244,7 +315,7 @@ def _resources(pid):
         return None
 
 
-def _runtime(model_path, pid):
+def _runtime(model_path, pid, *, cohort='development-v1'):
     spec = json.loads((ROOT / 'managed-files/manifest.json').read_bytes())['local_agentic_maintenance']
     model = spec['tiers']['accurate']
     path = Path(model_path).absolute()
@@ -270,7 +341,7 @@ def _runtime(model_path, pid):
                  'runtime_inventory')
         if resolved.is_file():
             runtime[str(item.relative_to(binary.parent))] = dict(sha256=_file_sha(resolved), bytes=resolved.stat().st_size)
-    return dict(model=model, model_bytes=path.stat().st_size, model_bytes_verified=True,
+    result = dict(model=model, model_bytes=path.stat().st_size, model_bytes_verified=True,
                 server_process=process,
                 llama_cpp_release=spec['llama_cpp_release'], runtime_files=runtime,
                 server_command=[value.decode('utf-8') for value in command],
@@ -278,11 +349,15 @@ def _runtime(model_path, pid):
                 sampling=SAMPLING, sampling_sha256=_sha(_wire(SAMPLING)),
                 source_commit=subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
                 source_tree=subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
-                source_sha256={p: _file_sha(ROOT / p) for p in SOURCE_PATHS},
+                source_sha256={p: _file_sha(ROOT / p) for p in
+                               (SOURCE_PATHS if cohort == 'development-v1' else EVALUATION_SOURCE_PATHS)},
                 runner=dict(python=sys.version, platform=sys.platform,
                             run_id=os.environ.get('GITHUB_RUN_ID'), run_attempt=os.environ.get('GITHUB_RUN_ATTEMPT')),
                 resources_before=_resources(pid), runtime_qualified=False,
                 network_namespace_isolation_verified=False, server_memory_limit_verified=False)
+    if cohort == 'evaluation-v1':
+        result.update(cohort_id=cohort, configuration_sha256=_sha(_wire(configuration(cohort))))
+    return result
 
 
 def _save(directory, name, value, *, replace=False):
@@ -303,6 +378,7 @@ def _save(directory, name, value, *, replace=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=('collect', 'report'))
+    parser.add_argument('--cohort', choices=COHORTS, default='development-v1')
     parser.add_argument('--output-directory', type=Path, required=True)
     parser.add_argument('--model-path', type=Path)
     parser.add_argument('--server-pid', type=int)
@@ -317,16 +393,19 @@ def main(argv=None):
                  and directory.stat().st_uid == os.getuid() and not directory.stat().st_mode & 0o077,
                  'unsafe_evidence_directory')
         directory_trusted = True
-        bundle = plan()
+        bundle = plan(args.cohort)
         if args.mode == 'collect':
             _require(not any(directory.iterdir()), 'evidence_already_exists')
             _save(directory, 'requests.json', bundle)
-            runtime = _runtime(args.model_path, args.server_pid)
+            if args.cohort == 'evaluation-v1':
+                _save(directory, 'configuration.json', configuration(args.cohort))
+            check_collection_context(args.cohort)
+            runtime = _runtime(args.model_path, args.server_pid, cohort=args.cohort)
             _save(directory, 'runtime.json', runtime)
             try:
                 _require(_process_identity(args.server_pid) == runtime['server_process'], 'server_process_changed')
                 collection = collect(bundle, post_local, checkpoint=lambda value:
-                                     _save(directory, 'collection.json', value, replace=True))
+                                     _save(directory, 'collection.json', value, replace=True), cohort=args.cohort)
                 _save(directory, 'collection.json', collection, replace=True)
             finally:
                 _save(directory, 'resources-after.json',
@@ -337,12 +416,20 @@ def main(argv=None):
             _require(json.loads(request_path.read_bytes()) == bundle, 'retained_request_binding')
         else:
             _save(directory, 'requests.json', bundle)
+        if args.cohort == 'evaluation-v1':
+            expected_configuration = configuration(args.cohort)
+            configuration_path = directory / 'configuration.json'
+            if configuration_path.exists():
+                _require(json.loads(configuration_path.read_bytes()) == expected_configuration,
+                         'retained_configuration_binding')
+            else:
+                _save(directory, 'configuration.json', expected_configuration)
         path = directory / 'collection.json'
         collection = json.loads(path.read_bytes()) if path.is_file() else None
         cleanup_path = directory / 'cleanup.json'
         cleanup = json.loads(cleanup_path.read_bytes()) if cleanup_path.is_file() else {}
         report = summarize(bundle, collection, setup_outcome=args.setup_outcome,
-                           cleanup_verified=cleanup.get('verified') is True)
+                           cleanup_verified=cleanup.get('verified') is True, cohort=args.cohort)
         report['runtime_receipt_retained'] = (directory / 'runtime.json').is_file()
         runtime = json.loads((directory / 'runtime.json').read_bytes()) if report['runtime_receipt_retained'] else {}
         after_path = directory / 'resources-after.json'
@@ -356,6 +443,13 @@ def main(argv=None):
                                           and report['server_process_continuity_verified']
                                           and report['cleanup_runtime_identity_bound']
                                           and not (directory / 'collect-failure.json').exists())
+        if args.cohort == 'evaluation-v1':
+            report['configuration_runtime_bound'] = (runtime.get('cohort_id') == args.cohort
+                and runtime.get('configuration_sha256') == report['configuration_sha256']
+                and runtime.get('model_bytes_verified') is True
+                and all(runtime.get(key) == expected_configuration[key] for key in
+                        ('model', 'llama_cpp_release', 'sampling', 'source_sha256')))
+            report['collection_complete'] &= report['configuration_runtime_bound']
         _save(directory, 'report.json', report)
         manifest = {p.name: dict(bytes=p.stat().st_size, sha256=_file_sha(p))
                     for p in sorted(directory.iterdir()) if p.is_file() and not p.is_symlink()}
@@ -368,6 +462,8 @@ def main(argv=None):
                        reason=str(error) if isinstance(error, DevelopmentRunError) else 'runtime_or_evidence_unavailable',
                        exception_type=type(error).__name__, bundle_sha256=None if bundle is None else bundle['bundle_sha256'],
                        **dict.fromkeys(AUTHORITY, False))
+        if args.cohort == 'evaluation-v1':
+            failure['cohort_id'] = args.cohort
         if directory_trusted:
             try:
                 _save(directory, args.mode + '-failure.json', failure)

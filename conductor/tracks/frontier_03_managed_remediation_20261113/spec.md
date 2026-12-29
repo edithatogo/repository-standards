@@ -55,3 +55,16 @@ have the correct passenger count while dropping an intended passenger edit;
 that candidate must fail the independent merge-intent check. Local native
 receiving, hosted consumer checks and hosted retained-bundle receiving remain
 distinct evidence levels.
+
+For the fixed isolated hosted lifecycle, independently authenticate the original
+handoff before preparation, retain both accepted and refused authored candidates,
+and bind preparation and stale receiving to the same central commit and tree.
+An unrelated central update between those steps requires a fresh preparation;
+it cannot be treated as the intended source-change experiment. Do not advance
+the controlled source until the original preparation artifact is retained and
+verified. A workflow skipped by its manual guard gives no lifecycle credit.
+
+Provider issue state and workflow summaries are not qualification evidence.
+An accidental issue closure must be reconciled without discarding the original
+failed transaction or inferring writer admission. Missing dispatch capability
+must remain an access prerequisite; do not weaken owner, event or main guards.
