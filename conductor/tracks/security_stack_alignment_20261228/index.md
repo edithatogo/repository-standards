@@ -20,6 +20,14 @@ capability tracks retain their implementation and consumer acceptance records.
 - [Admission producer and enrollment receiving](phase1-admission-receiving-20261229.json)
 - [Static profile operator contract](../../../docs/security-static-standard.md)
 - [Phase 2 dependency snapshot implementation](phase2-dependency-snapshots-20261229.md)
+- [SEC-20 protected receiving and hosted evidence](phase2-dependency-receiving-20261229.json)
+
+SEC-20's selected frozen Grype route is received through
+[#756](https://github.com/edithatogo/repository-standards/pull/756) at
+`a824946529fa8974674e766c24b847bfa9bcc821`. Native offline replay, compact
+evidence transport and the full policy gate passed on the received tree.
+SEC-21 is next; OSV activation, consumer rollout and release trust retain their
+own qualification boundaries.
 
 The Phase 1 producer and root CI integration are received through PR #734 at
 `367159d31d912fcb034ee1bd8387b00f7dee035a`. The actual `.github` consumer is received

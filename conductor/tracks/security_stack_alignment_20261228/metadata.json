@@ -6,7 +6,7 @@
   "created_at": "2026-12-28",
   "updated_at": "2026-12-29",
   "description": "Coordinate deterministic security coverage, reporting and phased adoption through existing capability owners",
-  "recorded_stage": "phase2_dependency_snapshot_hosted_qualified",
+  "recorded_stage": "phase2_dependency_snapshot_received",
   "audit_source_sha": "a5f4bb000798775117aa7d6b9354da4fbdaf5738",
   "integration_base_sha": "06cbb4d763719f0ef00ea22b519c9f496482b8de",
   "audit_observed_on": "2026-12-28",
@@ -83,7 +83,12 @@
   "phase1_admission_root_receiving_commit": "ecabd8845a35d7e42a0f9b131dbbd5e6f03758fb",
   "phase1_full_policy_gate_tested_commit": "d275a678911dc87daee6802f40854d8b3af8d502",
   "phase2_dependency_snapshot_record": "phase2-dependency-snapshots-20261229.md",
-  "phase2_dependency_snapshot_received": false,
+  "phase2_dependency_snapshot_received": true,
   "phase2_dependency_snapshot_hosted_verified": true,
-  "phase2_dependency_snapshot_hosted_source": "c58dfe505c6177f885f5061d6d8ba47b9a24883e"
+  "phase2_dependency_snapshot_hosted_source": "266a0d5090340cc4dfdc0b07a09c192fd4a7833f",
+  "phase2_dependency_snapshot_pull_request": 756,
+  "phase2_dependency_snapshot_receiving_commit": "a824946529fa8974674e766c24b847bfa9bcc821",
+  "phase2_dependency_snapshot_receiving_receipt": "phase2-dependency-receiving-20261229.json",
+  "phase2_dependency_snapshot_completion_scope": "Received central frozen Grype acquisition, offline original-bound replay and compact evidence transport; consumer and release acceptance remain separate",
+  "next_work_package": "SEC-21"
 }

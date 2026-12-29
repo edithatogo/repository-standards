@@ -1,0 +1,153 @@
+{
+  "artifacts": [
+    {
+      "archive_members": 22,
+      "expires_at": "2027-01-05T05:36:06Z",
+      "id": 18117858011,
+      "kind": "compact_native_evidence",
+      "locally_downloaded_and_rehashed": true,
+      "run_id": 52457336166,
+      "sha256": "dd8ab13abc7f9a5a62a11826f006928efb0c0fa29d339cc997bb6289151a046d",
+      "size_bytes": 42973
+    },
+    {
+      "expires_at": "2027-01-05T05:35:59Z",
+      "id": 18117902896,
+      "kind": "full_replay_inputs_and_results",
+      "locally_downloaded_and_rehashed": false,
+      "provider_reported_sha256": "e31e58c4d5e9d431d7bd09aeba976aa56d0f026389801b32b3f7c18a911236b1",
+      "run_id": 52457336166,
+      "size_bytes": 910169998
+    },
+    {
+      "expires_at": "2027-01-05T05:36:11Z",
+      "id": 18116864356,
+      "kind": "full_policy_result",
+      "locally_downloaded_and_rehashed": true,
+      "run_id": 52457336184,
+      "sha256": "62699db1cd521d050649feebc78dd99b7d9904c5af081f8af1a9ead431861036",
+      "size_bytes": 6638
+    }
+  ],
+  "native_qualification": {
+    "acquisition_seconds": 94.745,
+    "advisory_gate_exit": 0,
+    "blocking_matches": 2,
+    "complete_job_seconds": 165,
+    "completed_at": "2026-12-29T05:36:11Z",
+    "consumer_rollout_verified": false,
+    "database_archive_sha256": "665f6193d355fce3dfcd9c3c11777fa38a7726f38a8d6b9c2524a9df8ca9455e",
+    "database_built": "2026-12-28T06:27:11Z",
+    "database_sha256": "5641109fd7e43e5a8f932784e23f0d09ef2a39278cbb2b9227a20bc6ce381b21",
+    "elapsed_seconds_before_artifact_upload": 139.813,
+    "enforced_gate_exit": 1,
+    "evaluation_seconds": [
+      23.288,
+      19.533
+    ],
+    "fixture_sha256": "3d3c3bfc255f55d4c4a31eb430a54f465c26e4f0a5caec5c8589815099ed2c85",
+    "identified_packages": 1,
+    "job_id": 162277620134,
+    "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/52457336166/job/162277620134",
+    "matches": 8,
+    "native_findings_exit": 2,
+    "network_denied_evaluations": 2,
+    "normalized_repeat_equal": true,
+    "normalized_results_sha256": "f1ac6eb1614665b485ca1b4453218b05245f1276c075a500f07e5a1db4fe5a01",
+    "peak_child_rss_kib": 377028,
+    "peak_parent_rss_kib": 309596,
+    "release_authorized": false,
+    "replay_is_current_exposure": false,
+    "resource_scope": "Stage/native-loop file samples and wrapper/largest-child RSS; not total runner peaks.",
+    "run_id": 52457336166,
+    "sampled_peak_file_bytes": 5220481643,
+    "schema_version": 1,
+    "scope": "public_inert_sbom_fixture",
+    "snapshot_retained_bytes": 909940955,
+    "snapshot_sha256": "cb66c6241b404944a7060e244c5344e19bc61e50983ff715f2e8d67ee77e6b47",
+    "source_sha": "266a0d5090340cc4dfdc0b07a09c192fd4a7833f",
+    "started_at": "2026-12-29T05:33:26Z",
+    "tool": {
+      "name": "grype",
+      "version": "0.122.1"
+    }
+  },
+  "observed_on": "2026-12-29",
+  "policy_gate": {
+    "crashes": 0,
+    "errors": 0,
+    "failures": 0,
+    "job_id": 162277620874,
+    "modules_passed": 352,
+    "python_version": "3.15.1",
+    "run_id": 52457336184,
+    "skipped": 125,
+    "snapshot_tests_passed": 33,
+    "socket_tests_passed": 6,
+    "status": "pass",
+    "tested_source_sha": "266a0d5090340cc4dfdc0b07a09c192fd4a7833f",
+    "tests_passed": 4489,
+    "tests_run": 4614,
+    "timeouts": 0,
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/52457336184/job/162277620874"
+  },
+  "protected_receiving": {
+    "active_checks_passed": 34,
+    "bypass_used": false,
+    "failed_or_pending_checks": 0,
+    "merge_method": "squash",
+    "nonapplicable_checks_skipped": 10,
+    "required_check_app_id": 15368,
+    "required_checks": [
+      "policy-gate",
+      "Analyze (actions)",
+      "Analyze (python)"
+    ],
+    "ruleset_id": 29688322,
+    "verified": true
+  },
+  "remaining_boundaries": {
+    "artifact_binding_verified": false,
+    "consumer_rollout_verified": false,
+    "inventory_completeness": "unknown",
+    "next_work_package": "SEC-21",
+    "open_packages": [
+      "SEC-21",
+      "SEC-22",
+      "SEC-30",
+      "SEC-31",
+      "SEC-32"
+    ],
+    "osv_activation": "conditional_unique_coverage_and_immutable_inputs_required",
+    "private_storage_qualified": false,
+    "reachability": "unknown",
+    "release_authorized": false,
+    "sarif_upload": false,
+    "vex_suppression": false
+  },
+  "review": {
+    "documentation_and_conductor": "accepted",
+    "downloaded_native_and_policy_evidence": "accepted",
+    "final_scope_tree": "e83cc65b355331428221f917ca2915e576666667",
+    "method": "independent_read_only_agent_reviews",
+    "source": "accepted",
+    "workflow_integration": "accepted"
+  },
+  "schema_version": 1,
+  "scope": "central_frozen_grype_qualification",
+  "source": {
+    "head_sha": "525e569b574ff079d34ee8d80e5484d74386e57b",
+    "producer_sha256": "8e97ba17295f28eb697b0fd70ed497734cce50ff0f0f5af5b515b8bd5493527c",
+    "profile_sha256": "01c304467989b21acdcc84cceddafdc996fd427246baf632a5e7ffba2d89ab1b",
+    "pull_request": 756,
+    "received_at": "2026-12-29T05:41:17Z",
+    "received_tree_sha": "e83cc65b355331428221f917ca2915e576666667",
+    "receiving_commit": "a824946529fa8974674e766c24b847bfa9bcc821",
+    "repository": "edithatogo/repository-standards",
+    "repository_id": 1318044577,
+    "reviewed_tested_received_tree_equal": true,
+    "reviewed_tree_sha": "e83cc65b355331428221f917ca2915e576666667",
+    "tested_merge_sha": "266a0d5090340cc4dfdc0b07a09c192fd4a7833f"
+  },
+  "work_package": "SEC-20"
+}
