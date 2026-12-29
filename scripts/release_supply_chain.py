@@ -112,12 +112,33 @@ def load_strict_json(raw: bytes) -> dict:
     return data
 
 
-def _compile_schema():
+def _compile_schema(schema_profile: str = "release_supply_chain_v1"):
+    profiles = {
+        "release_supply_chain_v1": SCHEMA,
+        "native_binary_archive_v1": SCHEMA.with_name("native-binary-archive-v1.schema.json"),
+        "native_binary_archive_aggregate_v1": SCHEMA.with_name("native-binary-archive-aggregate-v1.schema.json"),
+    }
+    if not isinstance(schema_profile, str) or schema_profile not in profiles:
+        raise SupplyChainError("unknown_schema_profile")
     try:
-        schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-        if re.search(r'"\$ref"\s*:\s*"(?!#)', json.dumps(schema)):
-            raise SupplyChainError("remote_schema_reference")
-        return fastjsonschema.compile(schema, use_default=False)
+        schema = json.loads(profiles[schema_profile].read_text(encoding="utf-8"))
+        references = {}
+        if schema_profile != "release_supply_chain_v1":
+            # Native profiles reuse fixed local field contracts, never a caller's URI.
+            for filename in ("release-supply-chain-v1.schema.json", "native-archive-intake-v1.schema.json"):
+                uri = "https://github.com/edithatogo/repository-standards/schemas/" + filename
+                references[uri] = json.loads(SCHEMA.with_name(filename).read_text(encoding="utf-8"))
+        for document in (schema, *references.values()):
+            for ref in re.findall(r'"\$ref"\s*:\s*"([^\"]*)"', json.dumps(document)):
+                if not ref.startswith("#") and ref.split("#", 1)[0] not in references:
+                    raise SupplyChainError("remote_schema_reference")
+
+        def resolve_local(uri):
+            if uri not in references:
+                raise SupplyChainError("remote_schema_reference")
+            return references[uri]
+
+        return fastjsonschema.compile(schema, handlers={"https": resolve_local}, use_default=False)
     except SupplyChainError:
         raise
     except (OSError, ValueError, RecursionError, fastjsonschema.JsonSchemaException):
@@ -428,12 +449,18 @@ def verify_release_contract(
     not_before: dt.datetime,
     now: dt.datetime,
     hosted_attestation_verified: bool = False,
+    schema_profile: str = "release_supply_chain_v1",
 ) -> dict:
     """Validate an F05 release supply-chain contract against independently trusted context."""
+    if schema_profile not in ("release_supply_chain_v1", "native_binary_archive_v1"):
+        raise SupplyChainError("unknown_schema_profile")
     try:
         require_bool(hosted_attestation_verified, "hosted_attestation_verified")
     except PolicyValidationError:
         raise SupplyChainError("invalid_trusted_context") from None
+    if schema_profile == "native_binary_archive_v1":
+        # Native v1 is an offline contract profile even when a caller supplies True.
+        hosted_attestation_verified = False
     if (
         not matches(expected_digest, SHA256_PATTERN)
         or not matches(expected_repository, REPO_PATTERN)
@@ -460,7 +487,7 @@ def verify_release_contract(
         raise SupplyChainError("digest_mismatch")
 
     data = load_strict_json(raw)
-    validate = _compile_schema()
+    validate = _compile_schema(schema_profile)
     try:
         validate(data)
     except fastjsonschema.JsonSchemaException:
