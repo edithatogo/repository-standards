@@ -1,0 +1,209 @@
+"""Exact public source-identity reviews; unrelated findings remain blocking."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import secrets_scan as scanner
+from test_secrets_scan import GITLEAKS_BINARY, RepositoryCase
+
+SOURCE_BASE = "e51b1cbc32897c55e0cef298d4f29d6c1a28c152"
+SOURCE_HEAD = "3dd13872e0723b1464d26e496e47b661ee22cca2"
+TESTED_MERGE = "f48ce1becb80b4295230c92490e382fcf5222fc8"
+SOURCE_PATH = "conductor/readiness.json"
+SOURCE_BLOB = "66c03b292d154a30a8d678ad2cd566030b38ff10"
+SOURCE_DIGEST = "406fb435f9ce7882798668f4342e2e98a1697e72a364d46f801ae0e72b18e34c"
+RULE = "generic-api-key"
+VALUE_DIGESTS = {
+    903: "16cde04ae7487c03df5859156a2bbd7b9c22fcd5d3ff62a0b2a2f5faa723d438",
+    904: "e84d189e4dffb29a4449066330dcb88ac882daf19f32896a7f644eaa87a501d9",
+}
+IDENTITIES = {
+    (SOURCE_HEAD, SOURCE_PATH, RULE, line, digest)
+    for line, digest in VALUE_DIGESTS.items()
+}
+
+
+class GlkvmSourceRegistryTests(unittest.TestCase):
+    def test_only_two_original_occurrences_are_registered(self) -> None:
+        actual = {
+            identity
+            for identity in scanner.load_reviewed_findings()
+            if identity[0] in {SOURCE_HEAD, TESTED_MERGE}
+        }
+        self.assertEqual(actual, IDENTITIES)
+
+    def test_prior_448_entries_and_registry_cap_remain_unchanged(self) -> None:
+        raw = scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes()
+        entries = json.loads(raw)["findings"]
+        prior = json.dumps(
+            entries[:448], sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode()
+        self.assertEqual(
+            hashlib.sha256(prior).hexdigest(),
+            "b89bb2b9b972c7d305915a141daf68b5a3f74dfeabd4f2f1f73dcafa47a8642b",
+        )
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 304 * 1024)
+        self.assertLessEqual(len(raw), 304 * 1024)
+
+
+@unittest.skipUnless(GITLEAKS_BINARY, "Verified Gitleaks binary not available")
+class GlkvmSourceNativeTests(RepositoryCase):
+    def test_exact_partial_mismatch_staged_merge_and_neighbor_controls(self) -> None:
+        # Only invented values enter this disposable fixture, never source matches.
+        body = b"Invented source file for exact review regression.\n"
+        values = [
+            hashlib.sha1(b"blob " + str(len(body)).encode() + b"\0" + body).hexdigest(),
+            hashlib.sha256(body).hexdigest(),
+        ]
+        fields = ("credential_blob", "credential_sha256")
+        target = self.root / SOURCE_PATH
+        target.parent.mkdir(parents=True)
+        target.write_text(
+            "\n" * 901 + "{\n"
+            + f'"{fields[0]}": "{values[0]}",\n'
+            + f'"{fields[1]}": "{values[1]}"\n}}\n'
+        )
+        self.git("add", ".")
+        self.git("commit", "--quiet", "-m", "Invented source identity receipt")
+        commit = self.git("rev-parse", "HEAD")
+        branch = self.git("branch", "--show-current")
+        entries = [
+            {
+                "commit": commit, "path": SOURCE_PATH, "rule_id": RULE,
+                "line": line, "value_sha256": hashlib.sha256(value.encode()).hexdigest(),
+                "reason": "Invented source identity in a disposable regression fixture.",
+                "evidence_urls": ["https://github.com/example/project/commit/" + commit],
+            }
+            for line, value in zip((903, 904), values, strict=True)
+        ]
+        registry = self.directory / "glkvm-reviews.json"
+
+        def scan_with(reviews, *, staged=False):
+            registry.write_text(json.dumps({"schema_version": 1, "findings": reviews}))
+            with patch.object(scanner, "TRUSTED_REVIEWED_FINDINGS", registry):
+                code, summary = self.scan(
+                    binary=GITLEAKS_BINARY,
+                    **({"staged": True} if staged else {"base": self.base}),
+                )
+            for value in values:
+                self.assertNotIn(value, json.dumps(summary))
+            return (
+                code, summary["detected_finding_count"],
+                summary["reviewed_nonsecret_count"], summary["finding_count"],
+            )
+
+        self.assertEqual(scan_with([]), (1, 2, 0, 2))
+        self.assertEqual(scan_with(entries[:1]), (1, 2, 1, 1))
+        self.assertEqual(scan_with(entries), (0, 2, 2, 0))
+        for field, replacement in (
+            ("commit", "f" * 40), ("path", "other.json"), ("rule_id", "github-pat"),
+            ("line", 902), ("value_sha256", "0" * 64),
+        ):
+            with self.subTest(field=field):
+                self.assertEqual(
+                    scan_with([entries[0] | {field: replacement}, entries[1]]),
+                    (1, 2, 1, 1),
+                )
+        self.git("checkout", "--quiet", "-b", "unreviewed-merge", self.base)
+        self.git("merge", "--quiet", "--no-ff", "--no-edit", commit)
+        self.assertEqual(scan_with(entries), (1, 4, 2, 2))
+        self.git("checkout", "--quiet", branch)
+        self.git("branch", "-D", "unreviewed-merge")
+        self.git("reset", "--soft", self.base)
+        self.assertEqual(scan_with(entries, staged=True), (1, 2, 0, 2))
+        self.git("reset", "--hard", commit)
+
+        current = target.read_text()
+        for prefix, value in zip(("git-blob:", "sha256:"), values, strict=True):
+            current = current.replace('"' + value + '"', '"' + prefix + value + '"')
+        target.write_text(current)
+        self.git("add", ".")
+        self.assertEqual(scan_with(entries, staged=True), (0, 0, 0, 0))
+        self.git("commit", "--quiet", "-m", "Explicit content identity representation")
+        self.assertEqual(scan_with(entries), (0, 2, 2, 0))
+
+        neighbor = hashlib.sha256(b"invented unreviewed neighbor").hexdigest()
+        (self.root / "neighbor.env").write_text("API_KEY=" + neighbor + "\n")
+        self.git("add", ".")
+        self.git("commit", "--quiet", "-m", "Unreviewed neighboring credential pattern")
+        self.assertEqual(scan_with(entries), (1, 3, 2, 1))
+
+
+@unittest.skipUnless(
+    GITLEAKS_BINARY and os.environ.get("GLKVM_SOURCE_REVIEW_ROOT"),
+    "Pinned source replay not requested; set GLKVM_SOURCE_REVIEW_ROOT",
+)
+class GlkvmSourceCanaryTests(unittest.TestCase):
+    def test_public_source_derivation_and_original_merge_admission_boundaries(self) -> None:
+        root = Path(os.environ["GLKVM_SOURCE_REVIEW_ROOT"]).resolve(strict=True)
+        for args, expected in (
+            (("rev-parse", "HEAD"), SOURCE_HEAD),
+            (("rev-parse", "--is-shallow-repository"), "false"),
+            (("for-each-ref", "--format=%(refname)"), ""),
+            (("rev-parse", SOURCE_HEAD + ":" + SOURCE_PATH), SOURCE_BLOB),
+            (("rev-parse", TESTED_MERGE + ":" + SOURCE_PATH), SOURCE_BLOB),
+            (("show", "--no-patch", "--format=%P", TESTED_MERGE),
+             SOURCE_BASE + " " + SOURCE_HEAD),
+        ):
+            self.assertTrue(scanner.git_output(root, *args) == expected, "Pinned source changed")
+
+        source = scanner.git_bytes(root, "cat-file", "blob", SOURCE_HEAD + ":ipkvm/src/creds.rs")
+        self.assertEqual(len(source), 6311)
+        content_ids = [
+            hashlib.sha1(b"blob " + str(len(source)).encode() + b"\0" + source).hexdigest(),
+            hashlib.sha256(source).hexdigest(),
+        ]
+        readiness = scanner.git_bytes(root, "cat-file", "blob", SOURCE_HEAD + ":" + SOURCE_PATH)
+        self.assertEqual(hashlib.sha256(readiness).hexdigest(), SOURCE_DIGEST)
+        for line, field, content_id in zip(
+            (903, 904), ("credential_blob", "credential_sha256"), content_ids, strict=True
+        ):
+            value = json.loads("{" + readiness.decode().splitlines()[line - 1].strip().rstrip(",") + "}")
+            self.assertTrue(value[field] == content_id, "Public source identity does not recompute")
+            self.assertEqual(hashlib.sha256(content_id.encode()).hexdigest(), VALUE_DIGESTS[line])
+
+        reviewed = scanner.load_reviewed_findings()
+        original_matcher = scanner.is_reviewed_nonsecret
+
+        def scan_scope(*, head=SOURCE_HEAD, with_reviews=True, full_history=False):
+            observed = []
+
+            def observe(finding, entries, *, enabled):
+                identity = scanner.finding_identity(finding)
+                if identity and identity[0] in {SOURCE_HEAD, TESTED_MERGE}:
+                    self.assertTrue(identity[1] == SOURCE_PATH and identity[2] == RULE)
+                    self.assertTrue(VALUE_DIGESTS.get(identity[3]) == identity[4])
+                    observed.append(identity)
+                return original_matcher(finding, entries, enabled=enabled)
+
+            with (
+                patch.object(scanner, "is_reviewed_nonsecret", observe),
+                patch.object(scanner, "load_reviewed_findings", return_value=(
+                    reviewed if with_reviews else reviewed - IDENTITIES
+                )),
+            ):
+                code, summary = scanner.scan(
+                    root, binary=GITLEAKS_BINARY, head=head,
+                    **({"full_history": True} if full_history else {"base": SOURCE_BASE}),
+                )
+            expected = IDENTITIES if head == SOURCE_HEAD else IDENTITIES | {
+                (TESTED_MERGE, *identity[1:]) for identity in IDENTITIES
+            }
+            self.assertEqual(len(observed), len(expected))
+            self.assertEqual(set(observed), expected)
+            return (code, summary["detected_finding_count"],
+                    summary["reviewed_nonsecret_count"], summary["finding_count"])
+
+        self.assertEqual(scan_scope(with_reviews=False, full_history=True), (1, 3, 1, 2))
+        self.assertEqual(scan_scope(full_history=True), (0, 3, 3, 0))
+        self.assertEqual(scan_scope(head=TESTED_MERGE), (1, 4, 2, 2))
+
+
+if __name__ == "__main__":
+    unittest.main()

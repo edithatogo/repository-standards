@@ -855,3 +855,40 @@ Presidio's separate 11 advisories, zero blocking findings and 81/81 tracked-text
 coverage remain scoped to that observed job. No complete-history privacy,
 native fidelity or task qualification follows. All historical review files,
 consumer evidence and the failed native model result remain unchanged.
+
+## GL-KVM source-identity review — 29 December 2026
+
+Owning boundary: exact historical nonsecret review and consumer receiving;
+see the [source proof and native results](../../../privacy/glkvm-source-identity-review-20261229.md).
+Producer base is `53edc302560029ea40f9f39bf535f52abd7660fb`. Open PR #793
+owns disjoint conflict-evaluation paths. The root integrator owns publication,
+receiving and consumer changes; its assigned contributor owns this registry,
+review, focused test and bounded plan addition.
+
+- [x] Independently recompute both source identities from the 6,311 public
+  bytes and reproduce actual Gitleaks 8.30.1 findings at the original commit
+  and its temporary merge. Preserve the original failed hosted result.
+- [x] Add only the two original exact identities. Preserve all 448 prior
+  parsed entries and order, all scanner rules and the 304 KiB bound; document
+  the necessary whitespace-only compaction and 311,283-byte result.
+- [x] Retain the initial harness error and two corrected test-first failures.
+  Pass four focused source/native tests, then 52 existing/new scanner and
+  line-registry tests, with no failures or skips in those green runs.
+- [x] Run the documented changed-path preflight. Preserve the initial missing
+  Conductor-installation failure; after initializing its exact official pin,
+  all applicable checks pass. Keep native fixture results separately bound.
+- [ ] Complete independent actual-diff review, full current producer policy
+  and hosted qualification, and ordinary protected receiving.
+- [ ] Adopt the received producer pin and explicit current content identifiers
+  in the consumer, then verify fresh hosted and receiving evidence. Temporary
+  merge occurrences and the consumer's incomplete Presidio coverage remain
+  distinct from these two historical admissions.
+
+This does not mark the privacy rollout complete or qualify any device,
+scientific result, release artifact or production deployment.
+
+Current-base integration: PR #793 was received at
+`9668b9383fb2b6af8d76bbddc5c285ff2e686305` before this package was published.
+Its 16 disjoint paths are preserved. The current candidate uses that base;
+all scanner, registry and new-test bytes match the original review object.
+The historical local test/preflight observations above remain separately bound.

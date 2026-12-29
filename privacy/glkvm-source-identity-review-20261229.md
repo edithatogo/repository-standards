@@ -1,0 +1,190 @@
+# GL-KVM public source identities — 29 December 2026
+
+## Scope and source proof
+
+This bounded increment belongs to
+[the existing privacy rollout](../conductor/tracks/privacy_secrets_rollout_20261110/plan.md).
+Its initial producer base is `53edc302560029ea40f9f39bf535f52abd7660fb`. The contemporaneous
+open producer PR #793 changes conflict-evaluation paths, with no overlap in
+the findings registry, this review, its test or the privacy track.
+
+Consumer [PR #79](https://github.com/edithatogo/glkvm-8021x/pull/79) introduced
+two source-integrity fields at
+[`3dd13872e0723b1464d26e496e47b661ee22cca2`](https://github.com/edithatogo/glkvm-8021x/commit/3dd13872e0723b1464d26e496e47b661ee22cca2):
+`credential_blob` and `credential_sha256` in
+[`conductor/readiness.json`](https://github.com/edithatogo/glkvm-8021x/blob/3dd13872e0723b1464d26e496e47b661ee22cca2/conductor/readiness.json),
+lines 903 and 904. Recomputing the Git blob identity and SHA-256 from the exact
+6,311 public bytes of
+[`ipkvm/src/creds.rs`](https://github.com/edithatogo/glkvm-8021x/blob/3dd13872e0723b1464d26e496e47b661ee22cca2/ipkvm/src/creds.rs)
+reproduces those fields. They identify reviewed source bytes and have no
+authentication role. Public visibility alone is not the reason for admission.
+
+The complete readiness blob is `66c03b292d154a30a8d678ad2cd566030b38ff10`, with
+SHA-256 `406fb435f9ce7882798668f4342e2e98a1697e72a364d46f801ae0e72b18e34c`.
+The original candidate and actual temporary merge
+`f48ce1becb80b4295230c92490e382fcf5222fc8` contain that same blob. The merge's
+parents are received main `e51b1cbc32897c55e0cef298d4f29d6c1a28c152` and the
+candidate above. Independent source adjudication and a fresh native scan
+agree with the original failed hosted log, whose SHA-256 is
+`ee43bdb8e275775e1e75f154f9c0675d390f0f137ba485370735972398c06185`.
+
+Only these original exact identities are appended:
+
+| Commit | Path | Rule | Line | Matched-value SHA-256 |
+| --- | --- | --- | ---: | --- |
+| `3dd13872e0723b1464d26e496e47b661ee22cca2` | `conductor/readiness.json` | `generic-api-key` | 903 | `16cde04ae7487c03df5859156a2bbd7b9c22fcd5d3ff62a0b2a2f5faa723d438` |
+| `3dd13872e0723b1464d26e496e47b661ee22cca2` | `conductor/readiness.json` | `generic-api-key` | 904 | `e84d189e4dffb29a4449066330dcb88ac882daf19f32896a7f644eaa87a501d9` |
+
+Raw matched values and scanner reports are not copied into this review or
+its fixtures. The unchanged trusted scanner keeps its temporary report
+private and deletes it on exit. The observer records identities only after
+the private value agrees with the independently recomputed public source.
+
+## Actual native observations
+
+The current checksum-verifying installer supplied Gitleaks 8.30.1. Its Linux
+x64 archive digest remains
+`551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb`;
+the installed executable is 21,958,840 bytes with SHA-256
+`88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509`.
+The Python test runtime was 3.14.11. These are local native scanner results,
+not hosted qualification or consumer receiving evidence.
+
+| Scope | Registry | Detected | Reviewed | Blocking | Exit |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Complete locally reachable original-candidate history | Received producer | 3 | 1 | 2 | 1 |
+| Complete locally reachable actual test-merge history | Received producer | 5 | 1 | 4 | 1 |
+| Complete locally reachable original-candidate history | Candidate with the two new reviews withheld | 3 | 1 | 2 | 1 |
+| Complete locally reachable original-candidate history | Candidate | 3 | 3 | 0 | 0 |
+| Received consumer main through actual temporary merge | Candidate | 4 | 2 | 2 | 1 |
+
+The temporary merge remains unreviewed. A current consumer representation
+using explicit `git-blob:` and `sha256:` content identifiers can preserve the
+decoded identities without generating further ambiguous bare assignments.
+The native synthetic test verifies that representation while still detecting
+the original history. An explicit consumer change and fresh actual scan are
+required; this producer does not edit consumer evidence or erase a failure.
+
+## Registry preservation and capacity
+
+Received main has 448 entries and 311,175 bytes, leaving only 121 bytes under
+the existing 311,296-byte (304 KiB) cap. The two compact new entries require
+984 additional bytes including their separators. Removing only inter-entry
+whitespace would leave 311,697 bytes. Additional whitespace-only compaction
+inside entries 1–23 produces **450 entries and 311,283 bytes**, leaving 13
+bytes within the unchanged cap.
+
+All 448 earlier parsed objects and their order remain exact. The raw object
+text of entries 24–448 is also unchanged. A character-level check confirms
+that compaction removes whitespace only outside JSON strings. The unchanged
+448-entry canonical prefix is computed with
+`json.dumps(entries[:448], sort_keys=True, separators=(',', ':'), ensure_ascii=True)`
+and has SHA-256
+`b89bb2b9b972c7d305915a141daf68b5a3f74dfeabd4f2f1f73dcafa47a8642b`.
+The complete registry changes from
+`efdd8da073652ff5ed02889d38f81e3b58644d1353e77c9a8a0c322a0c4543ae`
+to `0e387f0840def992e9340fe92e5529352288d9580ad831ff839bcf409ba447dc`.
+No scanner source, detector configuration, installer, admission comparison,
+merge-copy registry or bound changes in this increment.
+
+## Tests and original failures
+
+[The focused test module](../tests/test_secrets_glkvm_source_review.py) binds
+the two original identities, unchanged ordered prefix and unchanged cap.
+An actual Gitleaks fixture uses invented source bytes and temporary Git
+commits. It checks no review, one review, both reviews, each mismatched
+identity coordinate, staged rejection, separate-merge rejection, explicit
+current content identifiers, and an additional unreviewed credential pattern.
+The optional pinned-source canary reads the original Git objects and checks
+the native original-history and actual-merge boundaries above.
+
+The first test invocation failed with one expected registry failure and one
+test-harness error: it called a nonexistent `git_command` helper. Reusing the
+existing `git_bytes` function corrected only the harness. Before changing
+the registry, the corrected harness had two expected failures and two passes
+(5.945 seconds). The original logs are retained; that error is not reported
+as a scanner failure or a passing qualification.
+
+After the exact registry update, all four focused tests passed in 6.735
+seconds without skips. A subsequent run of `test_secrets_scan`, the new
+module, and `test_privacy_line_exact` passed **52 tests** in 29.578 seconds
+with zero failures and skips. This includes retained controls for mismatched
+coordinates, staged input, unreviewed neighbors, complete commit coverage,
+consumer override resistance, private-report cleanup and oversized registries.
+The [sanitized record](glkvm-source-identity-review-20261229.json) binds these
+actual logs. Full producer policy and exact hosted checks remain required.
+
+The first documented changed-path preflight failed because the new worktree
+had not initialized its locked Conductor submodule. After fetching the official
+submodule at `7a5c560a4fdf5297be58594cc37527eb12790272`, the same preflight
+passed all applicable checks in 2.8374 seconds. The initial failure remains
+retained. Its isolated test phase does not inherit the optional native-source
+fixture variables; the separate 52-test run above supplies that evidence.
+
+A read-only smoke scan of the consumer's subsequent current readiness file
+copied its 86,120 bytes into a temporary repository and observed zero detected,
+reviewed or blocking findings. The source SHA-256 was
+`fbcad33090331b16274b9f0a7723d0e7e53f9b44aa915b41090f91a423be7f7a`, and the
+original file was unchanged during the scan. This qualifies only that byte
+copy. A fresh scan of the final consumer commit and its actual history remains
+required before receiving.
+
+For the focused source canary, provide the verified `GITLEAKS_BINARY` and
+`GLKVM_SOURCE_REVIEW_ROOT`: a complete isolated checkout, detached at the
+original candidate, with no branch refs and the actual temporary merge object
+available. Then run the existing test runner with `PYTHONPATH=scripts:tests`:
+
+```sh
+python -m unittest test_secrets_glkvm_source_review -v
+```
+
+Without that explicit source checkout, the canary reports a capability skip.
+The actual local qualification above supplied it and had no skips.
+
+## Consumer adoption from the current pin
+
+The consumer currently pins
+`17dd98be1b5e9851b19c79e0b6d622bd420e1992`. Compared with that pin, the received
+producer base already contains these relevant changes:
+
+- The composite action, its setup-action pins, scanner installer, trusted
+  Gitleaks configuration, guard orchestration and runtime helper are identical.
+- The Gitleaks wrapper's sole source difference is its previously received
+  registry bound, 256 KiB to 304 KiB. That bound is unchanged here. Received
+  exact entries increase from 368 to 448; the separate explicit merge-copy
+  registry increases from two to 15 entries. This candidate adds only the two
+  original consumer identities above and no merge-copy records.
+- `privacy/install.sh` sets `UV_NO_CONFIG=1` so the isolated guard uses its
+  own locks rather than a consumer's uv project configuration.
+- The received Presidio wrapper accepts an optional exact-line hash on a
+  trusted review. Such a review still binds path, entity, line, absolute span,
+  matched-value digest and the `repository` profile. It hashes the complete
+  line, excluding a terminal carriage return, rather than requiring the old
+  complete-file blob identity. It does not allow arbitrary value or path
+  matches, and it does not match the `sensitive` profile. The wrapper's file
+  mode changed from executable to regular; the action invokes it through
+  Python. Its registry increases from 273 to 279 entries. This candidate
+  changes neither that behavior nor those records.
+
+Adoption is therefore an explicit update to the protected producer revision,
+not an assertion that all producer files are byte-identical to the old pin.
+The consumer's separate Presidio observation remains incomplete: 18 advisory
+findings, zero blocking findings, and one unscanned submodule. This exact
+Gitleaks review does not resolve that coverage limitation.
+
+Independent review of this actual candidate, producer hosted qualification
+and protected receiving, an explicit consumer pin/representation update,
+fresh consumer qualification and verification of the received commit remain
+open gates. No scientific, hardware, release or production acceptance follows
+from this source-metadata adjudication.
+
+## Current-base integration before publication
+
+The final publication check observed concurrent PR #793 received at
+`9668b9383fb2b6af8d76bbddc5c285ff2e686305`. Its 16 paths are disjoint from
+this package. The integrator carried all five reviewed files forward byte for
+byte, then added this dated base reconciliation to the review and Conductor
+record. The scanner, registry and test bytes are unchanged from reviewed
+object `0bff77d5b83b3dc013860f26062d83222ed7922b`. Hosted qualification must
+use the new integration base; historical local observations retain their
+original source identities. No open producer PR remained at that check.

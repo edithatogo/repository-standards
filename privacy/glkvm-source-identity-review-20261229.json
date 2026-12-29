@@ -1,0 +1,415 @@
+{
+  "schema_version": 1,
+  "observed_utc": "2026-12-29T18:37:17.707354+00:00",
+  "status": "locally_tested_pending_independent_review_and_hosted_receiving",
+  "producer_base": "53edc302560029ea40f9f39bf535f52abd7660fb",
+  "owning_track": "privacy_secrets_rollout_20261110",
+  "concurrency": {
+    "open_pr": 793,
+    "head": "1f223004361a6b7b48b661998f438b2c4ca5da33",
+    "path_overlap": false,
+    "observation_scope": "current-main and open-PR check before implementation; refresh before publishing",
+    "rechecked_before_handoff": true
+  },
+  "consumer_pin": "17dd98be1b5e9851b19c79e0b6d622bd420e1992",
+  "consumer_source": "3dd13872e0723b1464d26e496e47b661ee22cca2",
+  "consumer_tested_merge": "f48ce1becb80b4295230c92490e382fcf5222fc8",
+  "readiness_blob": "66c03b292d154a30a8d678ad2cd566030b38ff10",
+  "readiness_sha256": "406fb435f9ce7882798668f4342e2e98a1697e72a364d46f801ae0e72b18e34c",
+  "derivation": {
+    "path": "ipkvm/src/creds.rs",
+    "bytes": 6311,
+    "roles": [
+      "Git blob object identity",
+      "SHA-256 source content digest"
+    ],
+    "recomputed_against_original_lines": [
+      903,
+      904
+    ],
+    "raw_values_published": false
+  },
+  "new_exact_reviews": [
+    {
+      "commit": "3dd13872e0723b1464d26e496e47b661ee22cca2",
+      "path": "conductor/readiness.json",
+      "rule_id": "generic-api-key",
+      "line": 903,
+      "value_sha256": "16cde04ae7487c03df5859156a2bbd7b9c22fcd5d3ff62a0b2a2f5faa723d438",
+      "reason": "Git blob identifier recomputed from the 6311 public bytes of ipkvm/src/creds.rs at this commit; source integrity metadata with no authentication role.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/glkvm-8021x/blob/3dd13872e0723b1464d26e496e47b661ee22cca2/ipkvm/src/creds.rs"
+      ]
+    },
+    {
+      "commit": "3dd13872e0723b1464d26e496e47b661ee22cca2",
+      "path": "conductor/readiness.json",
+      "rule_id": "generic-api-key",
+      "line": 904,
+      "value_sha256": "e84d189e4dffb29a4449066330dcb88ac882daf19f32896a7f644eaa87a501d9",
+      "reason": "SHA-256 recomputed from the 6311 public bytes of ipkvm/src/creds.rs at this commit; source integrity metadata with no authentication role.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/glkvm-8021x/blob/3dd13872e0723b1464d26e496e47b661ee22cca2/ipkvm/src/creds.rs"
+      ]
+    }
+  ],
+  "registry_preservation": {
+    "before_bytes": 311175,
+    "new_entries": 2,
+    "bytes_after_inter_entry_compaction_and_append": 311697,
+    "after_bytes": 311283,
+    "cap_bytes": 311296,
+    "remaining_bytes": 13,
+    "internally_compacted_prior_entry_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "unchanged_prior_entry_object_count": 425,
+    "prior_canonical_sha256": "b89bb2b9b972c7d305915a141daf68b5a3f74dfeabd4f2f1f73dcafa47a8642b",
+    "before_sha256": "efdd8da073652ff5ed02889d38f81e3b58644d1353e77c9a8a0c322a0c4543ae",
+    "after_sha256": "0e387f0840def992e9340fe92e5529352288d9580ad831ff839bcf409ba447dc"
+  },
+  "scanner": {
+    "version": "8.30.1",
+    "installer_sha256": "5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711",
+    "archive_sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb",
+    "binary_bytes": 21958840,
+    "binary_sha256": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+    "raw_reports_retained": false
+  },
+  "execution_runtime": {
+    "python": "3.14.11",
+    "system": "Linux",
+    "architecture": "x86_64",
+    "class": "local native Gitleaks with Python unittest"
+  },
+  "original_observations": [
+    {
+      "source_commit": "3dd13872e0723b1464d26e496e47b661ee22cca2",
+      "source_bytes": 6311,
+      "source_role_verified": true,
+      "readiness_git_blob": "66c03b292d154a30a8d678ad2cd566030b38ff10",
+      "readiness_sha256": "406fb435f9ce7882798668f4342e2e98a1697e72a364d46f801ae0e72b18e34c",
+      "source_bindings_match_lines": [
+        903,
+        904
+      ],
+      "scan_exit": 1,
+      "summary": {
+        "scanner": "gitleaks",
+        "status": "findings",
+        "finding_count": 2,
+        "counts_by_rule": {
+          "generic-api-key": 2
+        },
+        "findings": [
+          {
+            "rule_id": "generic-api-key",
+            "file": "conductor/readiness.json",
+            "line": 903
+          },
+          {
+            "rule_id": "generic-api-key",
+            "file": "conductor/readiness.json",
+            "line": 904
+          }
+        ],
+        "summary_truncated": false,
+        "detected_finding_count": 3,
+        "reviewed_nonsecret_count": 1,
+        "mode": "full_history"
+      },
+      "exact_identities": [
+        {
+          "commit": "3dd13872e0723b1464d26e496e47b661ee22cca2",
+          "path": "conductor/readiness.json",
+          "rule_id": "generic-api-key",
+          "line": 903,
+          "value_sha256": "16cde04ae7487c03df5859156a2bbd7b9c22fcd5d3ff62a0b2a2f5faa723d438"
+        },
+        {
+          "commit": "3dd13872e0723b1464d26e496e47b661ee22cca2",
+          "path": "conductor/readiness.json",
+          "rule_id": "generic-api-key",
+          "line": 904,
+          "value_sha256": "e84d189e4dffb29a4449066330dcb88ac882daf19f32896a7f644eaa87a501d9"
+        }
+      ]
+    },
+    {
+      "tested_merge": "f48ce1becb80b4295230c92490e382fcf5222fc8",
+      "parents": [
+        "e51b1cbc32897c55e0cef298d4f29d6c1a28c152",
+        "3dd13872e0723b1464d26e496e47b661ee22cca2"
+      ],
+      "readiness_git_blob": "66c03b292d154a30a8d678ad2cd566030b38ff10",
+      "scan_exit": 1,
+      "summary": {
+        "scanner": "gitleaks",
+        "status": "findings",
+        "finding_count": 4,
+        "counts_by_rule": {
+          "generic-api-key": 4
+        },
+        "findings": [
+          {
+            "rule_id": "generic-api-key",
+            "file": "conductor/readiness.json",
+            "line": 903
+          },
+          {
+            "rule_id": "generic-api-key",
+            "file": "conductor/readiness.json",
+            "line": 904
+          },
+          {
+            "rule_id": "generic-api-key",
+            "file": "conductor/readiness.json",
+            "line": 903
+          },
+          {
+            "rule_id": "generic-api-key",
+            "file": "conductor/readiness.json",
+            "line": 904
+          }
+        ],
+        "summary_truncated": false,
+        "detected_finding_count": 5,
+        "reviewed_nonsecret_count": 1,
+        "mode": "full_history"
+      },
+      "exact_identities": [
+        {
+          "commit": "3dd13872e0723b1464d26e496e47b661ee22cca2",
+          "path": "conductor/readiness.json",
+          "rule_id": "generic-api-key",
+          "line": 903,
+          "value_sha256": "16cde04ae7487c03df5859156a2bbd7b9c22fcd5d3ff62a0b2a2f5faa723d438"
+        },
+        {
+          "commit": "3dd13872e0723b1464d26e496e47b661ee22cca2",
+          "path": "conductor/readiness.json",
+          "rule_id": "generic-api-key",
+          "line": 904,
+          "value_sha256": "e84d189e4dffb29a4449066330dcb88ac882daf19f32896a7f644eaa87a501d9"
+        },
+        {
+          "commit": "f48ce1becb80b4295230c92490e382fcf5222fc8",
+          "path": "conductor/readiness.json",
+          "rule_id": "generic-api-key",
+          "line": 903,
+          "value_sha256": "16cde04ae7487c03df5859156a2bbd7b9c22fcd5d3ff62a0b2a2f5faa723d438"
+        },
+        {
+          "commit": "f48ce1becb80b4295230c92490e382fcf5222fc8",
+          "path": "conductor/readiness.json",
+          "rule_id": "generic-api-key",
+          "line": 904,
+          "value_sha256": "e84d189e4dffb29a4449066330dcb88ac882daf19f32896a7f644eaa87a501d9"
+        }
+      ]
+    }
+  ],
+  "source_boundaries": {
+    "original_full_history_without_new_reviews": {
+      "detected": 3,
+      "reviewed": 1,
+      "blocking": 2,
+      "exit_code": 1
+    },
+    "original_full_history_with_new_reviews": {
+      "detected": 3,
+      "reviewed": 3,
+      "blocking": 0,
+      "exit_code": 0
+    },
+    "actual_temporary_merge_range_with_new_reviews": {
+      "detected": 4,
+      "reviewed": 2,
+      "blocking": 2,
+      "exit_code": 1
+    }
+  },
+  "tests": [
+    {
+      "name": "focused-red.log",
+      "bytes": 2776,
+      "sha256": "279c2a1e2af97f31bd7ea089a55bc439c83ebec868a9f072069af3a61074e224",
+      "tests": 4,
+      "failures": 1,
+      "errors": 1,
+      "skips": 0,
+      "seconds": 5.633,
+      "exit_code": 1
+    },
+    {
+      "name": "focused-red-corrected-harness.log",
+      "bytes": 2704,
+      "sha256": "f83d25415c9db69e787c9c19d0186426b32c270597e5aeae945406f0266a2c77",
+      "tests": 4,
+      "failures": 2,
+      "errors": 0,
+      "skips": 0,
+      "seconds": 5.945,
+      "exit_code": 1
+    },
+    {
+      "name": "focused-green.log",
+      "bytes": 842,
+      "sha256": "bf9007da0eabc6d482019d237a54afaed86ee0052d947fb3f0df49b1fe6e8c08",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "seconds": 6.735,
+      "exit_code": 0
+    },
+    {
+      "name": "scanner-regressions.log",
+      "bytes": 8312,
+      "sha256": "b85c93b1cf9f2d017612afe4b3259767534ece8180993b2e25e23bc438ac9e13",
+      "tests": 52,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "seconds": 29.578,
+      "exit_code": 0
+    }
+  ],
+  "new_test_sha256": "4a5a409d582959ad73405b2b1c477d12860b740b258b8107a4225965a25e08c9",
+  "unchanged_controls": {
+    "scripts/secrets_scan.py": "e9b97dc3f6becbb65845d2aa93675ad96384327179b61e77ef9256bcd1609182",
+    "scripts/privacy_scan.py": "3c61fd23634b3bb123a4f65ecf8fca53d0bd6961360cbd49afbae1970f4406a2",
+    "scripts/privacy_guard.py": "e2ab2ecb706afc6052e79d1304262810840b11b64739cffae82d6ca7f80b8150",
+    "scripts/install_gitleaks.py": "5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711",
+    "privacy/gitleaks.toml": "5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330",
+    "privacy/reviewed-merge-copies.json": "32b87b3385908c9a3f7f620cc8ebc733100ccba069d6908d59c282e96f7967a1",
+    "privacy/reviewed-privacy-findings.json": "621c96f5d099ebb5110422f6422d76878638ffb0eda2f1580ab1ca3e2d352a16",
+    ".github/actions/privacy-secrets/action.yml": "e5b004e75c29426fedd39056eea942200665d9834342b689f5a1a6e34f0f5dd2"
+  },
+  "original_failed_hosted_log_sha256": "ee43bdb8e275775e1e75f154f9c0675d390f0f137ba485370735972398c06185",
+  "open_gates": [
+    "Independent actual-diff review",
+    "Full producer policy gate; changed-path preflight passed",
+    "Exact-candidate hosted qualification and protected producer receiving",
+    "Explicit consumer producer-pin/content-identity update",
+    "Fresh consumer hosted and receiving verification"
+  ],
+  "limits": [
+    "Temporary merge occurrences are unreviewed.",
+    "No scanner, matcher, merge-copy registry, threshold, exclusion or 304 KiB capacity change.",
+    "Original failed hosted scan remains failed.",
+    "Presidio remains incomplete because one submodule is not scanned.",
+    "No application, device, hardware, scientific, release or production qualification."
+  ],
+  "preflight_attempts": [
+    {
+      "name": "preflight.json",
+      "sha256": "f108dfe815b6401fe93a6ed5c9b6a931b145ecacafef2b1dd15608af3c163215",
+      "overall_status": "fail",
+      "seconds": 2.7645,
+      "python_version": "3.14.11",
+      "checks": [
+        {
+          "name": "clean_stdlib_tests",
+          "status": "pass"
+        },
+        {
+          "name": "blob_pin_integrity",
+          "status": "not_applicable"
+        },
+        {
+          "name": "workflow_hygiene",
+          "status": "not_applicable"
+        },
+        {
+          "name": "conductor_coherence",
+          "status": "fail"
+        },
+        {
+          "name": "compileall_and_diff",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "name": "preflight-after-init.json",
+      "sha256": "eda0dcec1a7735e79c979ccc45779912c2b4e63b4b301f72e09c3776ce4af57b",
+      "overall_status": "pass",
+      "seconds": 2.8374,
+      "python_version": "3.14.11",
+      "checks": [
+        {
+          "name": "clean_stdlib_tests",
+          "status": "pass"
+        },
+        {
+          "name": "blob_pin_integrity",
+          "status": "not_applicable"
+        },
+        {
+          "name": "workflow_hygiene",
+          "status": "not_applicable"
+        },
+        {
+          "name": "conductor_coherence",
+          "status": "pass"
+        },
+        {
+          "name": "compileall_and_diff",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "current_content_smoke": {
+    "scope": "single current working-file byte copy in an isolated temporary Git repository; excludes actual consumer history",
+    "source_path": "conductor/readiness.json",
+    "source_bytes": 86120,
+    "source_sha256": "fbcad33090331b16274b9f0a7723d0e7e53f9b44aa915b41090f91a423be7f7a",
+    "exit_code": 0,
+    "summary": {
+      "scanner": "gitleaks",
+      "status": "clean",
+      "finding_count": 0,
+      "counts_by_rule": {},
+      "findings": [],
+      "summary_truncated": false,
+      "detected_finding_count": 0,
+      "reviewed_nonsecret_count": 0,
+      "mode": "full_history"
+    },
+    "source_unchanged_during_scan": true
+  },
+  "integration": {
+    "current_base": "9668b9383fb2b6af8d76bbddc5c285ff2e686305",
+    "received_concurrent_pr": 793,
+    "received_paths": 16,
+    "owned_path_overlap": false,
+    "original_five_files_byte_equal_before_document_reconciliation": true,
+    "prior_review_object": "0bff77d5b83b3dc013860f26062d83222ed7922b",
+    "native_test_and_scanner_bytes_unchanged": true,
+    "current_open_prs_observed": 0
+  }
+}
