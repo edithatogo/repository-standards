@@ -3,9 +3,11 @@ import base64
 import json
 import os
 from pathlib import Path
+import select
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import textwrap
 import unittest
@@ -166,14 +168,23 @@ class NativeDevelopmentTests(unittest.TestCase):
                 output.mkdir(mode=0o700)
                 binary = root / 'local-llm-cache' / 'llama-server'
                 binary.parent.mkdir()
-                shutil.copyfile('/bin/sleep', binary)
+                shutil.copyfile(sys.executable, binary)
                 binary.chmod(0o700)
-                # Multicall coreutils selects sleep by argv[0], while /proc
-                # must still identify the exact copied fixture executable.
-                with subprocess.Popen(['sleep', '30'], executable=str(binary)) as process:
+                # Use the installed interpreter, since renamed multicall
+                # coreutils need not dispatch by the supplied argv[0].
+                environment = {'PYTHONHOME': sys.base_prefix,
+                               'LD_LIBRARY_PATH': sysconfig.get_config_var('LIBDIR')}
+                with subprocess.Popen([str(binary), '-P', '-S', '-B', '-c',
+                                       'import time; print("ready", flush=True); time.sleep(30)'],
+                                      env=environment, stdout=subprocess.PIPE,
+                                      stderr=subprocess.PIPE) as process:
                     try:
+                        self.assertTrue(select.select([process.stdout], [], [], 3)[0])
+                        self.assertEqual(process.stdout.readline(), b'ready\n')
                         (root / 'llama-server.pid').write_text(str(process.pid))
                         identity = native._process_identity(process.pid)
+                        self.assertIsNotNone(identity)
+                        self.assertEqual(identity['executable'], str(binary))
                         if state != 'setup_only':
                             if state == 'replaced_identity':
                                 identity['start_time_ticks'] += 1
