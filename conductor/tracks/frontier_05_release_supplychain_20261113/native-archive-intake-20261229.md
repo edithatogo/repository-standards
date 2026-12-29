@@ -1,8 +1,8 @@
 # Native archive evidence intake — issue #761
 
-Status: the original offline metadata-only increment was received in #774.
-The optional caller-context comparison below is a new candidate awaiting its
-own review, hosted checks and receiving. This is a deliberately narrower
+Status: the original offline metadata-only increment was received in #774;
+the optional caller-context comparison was independently reviewed,
+hosted-tested and received in #779. This is a deliberately narrower
 increment than admitting a native-binary F05 archetype. The existing six
 F05 kinds, verifier, SEC-21 transport and wheel workflow are unchanged.
 
@@ -115,9 +115,9 @@ authority/attestation flags false; the caller's context is not authenticated.
 Test-first execution on CPython 3.15.1 / fastjsonschema 2.22.3 ran 17 tests:
 the ten existing tests passed and the new cases produced 20 subcase errors
 because the keyword did not yet exist. After the correction, all 17 tests
-passed with zero failures, errors or skips. This is local focused evidence;
-hosted checks, fresh independent review and receiving of these changed bytes
-remain separate requirements. No schema, release workflow, consumer pin,
+passed with zero failures, errors or skips. This local focused evidence
+preceded the separate review, hosted checks and receiving recorded below.
+No schema, release workflow, consumer pin,
 signing permission, native support claim or publication path changes.
 
 Focused command: `PYTHONPATH=scripts python -m unittest discover -s tests -p test_native_archive_intake.py -v`.
@@ -135,8 +135,8 @@ the checkout's submodule was uninitialized. Restoring its existing locked
 commit `7a5c560a4fdf5297be58594cc37527eb12790272` from an available clean local
 checkout resolved that environment prerequisite without changing the gitlink,
 lock, validator or other source. Both failed and successful local receipts
-were retained for integration review. Full hosted policy evidence for this
-new increment remains pending.
+were retained for integration review. The subsequent original hosted policy
+result is recorded below, separately from local preflight.
 
 Fresh independent review of the implementation and test blobs listed above
 found no substantive defects. The reviewer independently reran all 17 tests
@@ -144,5 +144,26 @@ and corroborated the original receiving records. Integration review accepted
 the reuse of the existing schema, backwards-compatible optional argument and
 unchanged held result. This review covers current correctness, maintainability,
 privacy, supply-chain/evidence boundaries and Conductor compliance; it does
-not retrospectively establish missing historical review. Exact-candidate
-hosted checks and protected receiving remain required.
+not retrospectively establish missing historical review.
+
+## Caller-context comparison received — 29 December 2026
+
+[PR #779](https://github.com/edithatogo/repository-standards/pull/779) was
+received at `535380b9da2579ac0a49961c3d9e6cb6bccc5e0d` from independently
+reviewed head `4725342e03c9e7f1a201c151e2db3000a416aab3`. The original
+hosted PR checkout was `7aa4318ca99ec3a81ce8281d1194424c3368b124`.
+All three commits have tree `8a1e26ec3fb4bd4142c36aef2f58ba941b409e95`.
+
+The original [policy job](https://github.com/edithatogo/repository-standards/actions/runs/52524792478/job/162503017842)
+reported **4,806 tests across 370/370 modules, zero failures/errors/crashes/
+timeouts and 140 capability skips**. Exact-head check reconciliation found
+**29 completed checks: 23 successful, six skipped, zero failed or pending**.
+The PR state, commit trees, checks and original job log were re-read through
+the GitHub API for this snapshot; no rerun is represented as original evidence.
+
+Acceptance is limited to caller-context declaration comparison and the
+receiving-documentation correction. The assessor remains held-only; native
+F05 profile [#761](https://github.com/edithatogo/repository-standards/issues/761),
+actual transport/inventory/provenance, consumer qualification and release
+authorization remain open. This retrospective snapshot changes no acceptance
+scope or release authority.

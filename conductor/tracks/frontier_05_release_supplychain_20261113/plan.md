@@ -95,7 +95,10 @@ separate conflict-resolution work and is unchanged.
   the initial uninitialized-Conductor failure and its exact-pin restoration.
 - [x] Obtain independent correctness, defensive supply-chain and evidence review
   of the exact source/test blobs, plus integration architecture/coherence review.
-- [ ] Verify exact-candidate hosted checks and protected receiving.
+- [x] Verify exact-candidate hosted checks and protected receiving in
+  [PR #779](https://github.com/edithatogo/repository-standards/pull/779), received
+  at `535380b9da2579ac0a49961c3d9e6cb6bccc5e0d`. Reviewed, hosted-tested and
+  received trees match; see the [bounded receiving snapshot](native-archive-intake-20261229.md#caller-context-comparison-received--29-december-2026).
 
 This increment validates declarations only. Native profile admission,
 artifact transport, actual built inventory, provenance, consumer acceptance
