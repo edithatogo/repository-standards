@@ -33,8 +33,8 @@ jobs:
           s = p.read_text()
           def sub(pattern, repl, flags=0):
               global s
-              s, n = re.subn(pattern, repl, s, count=1, flags=flags)
-              assert n == 1, pattern
+              s, n = re.subn(pattern, repl, s, count=0, flags=flags)
+              assert n >= 1, pattern
           sub(r'MAX_PRIVACY_REVIEW_BYTES = 256 \* 1024', 'MAX_PRIVACY_REVIEW_BYTES = 8 * 1024 * 1024')
           sub(r'(digest,\n(\s+))profile,', r'\1"repository",')
           def dump(m):
