@@ -168,5 +168,22 @@ supplied together. Invalid or mismatched context is rejected; a matching target
 set still reports absent records. Omitting the argument preserves declaration-only
 assessment. Neither route authenticates the caller's policy or evidence, and
 both return the same held result with no write, attestation or publication
-authority. The [current increment receipt](../conductor/tracks/frontier_05_release_supplychain_20261113/native-archive-intake-20261229.md#optional-caller-context-comparison-candidate)
-separates local testing from pending review, hosted checks and receiving.
+authority. The [received caller-context increment](../conductor/tracks/frontier_05_release_supplychain_20261113/native-archive-intake-20261229.md#caller-context-comparison-received--29-december-2026)
+records actual review, hosted checks and protected receiving through #779 at
+`535380b9da2579ac0a49961c3d9e6cb6bccc5e0d`, preserving the earlier local and
+pending-state observations as history.
+
+## Additive native binary archive profile
+
+The [native binary archive profile](native-binary-release-profile.md) was
+received through [#783](https://github.com/edithatogo/repository-standards/pull/783)
+at `598ee311a32e246cb1b0c467cfc9e1a3276ba7a4`. Its closed named selector
+`native_binary_archive_v1` preserves the default six-kind F05 v1 contract and
+existing wheel transport. Per-target and exact-target aggregate verification
+bind supplied archive/member, inventory, licence and audit bytes to caller-owned
+source/run/target context. The result is unconditionally held for publication,
+provenance, inventory completeness and support. Consumers must pin the complete
+reviewed producer and qualify their own integration; actual native transport,
+built inventory, provenance, rebuild and release/support acceptance remain
+open under #761. The linked profile and owning plan supply the full contract
+and source-bound receiving evidence.
