@@ -4,7 +4,20 @@
   "priority": "P0",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-26",
+  "updated_at": "2026-12-29",
+  "maintenance_workflow_defaults": {
+    "record": "workflow-defaults-20261229.md",
+    "state": "blocked",
+    "requested_default": "write",
+    "settings_checked_at": "2026-12-29T14:01:55Z",
+    "selected_repositories": 173,
+    "active_workflows": 173,
+    "verified_write": 0,
+    "unknown": 173,
+    "blocker": "repository_administration_http_403",
+    "cloud_write_attempts": 0,
+    "pr_approval_changes_verified": null
+  },
   "dependencies": [
     "frontier_01_evidence_inventory_20261113",
     "privacy_secrets_rollout_20261110"

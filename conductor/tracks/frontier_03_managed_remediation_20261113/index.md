@@ -14,6 +14,7 @@ Status: **Autonomous commissioning authorized; central hosted continuation under
 - [Local reconciler reception and remaining execution gates (6 December)](local-reconciler-reception-20261206.md)
 - [Native CI recovery and receiving evidence (4 December)](native-ci-recovery-20261204.md)
 - [Track metadata](metadata.json)
+- [Shared maintenance inventory and Actions settings audit](../frontier_02_enforcement_20261113/workflow-defaults-20261229.md) — F02 owns the outstanding administrator readback.
 - [Offline additive plan contract](offline-additive-plan-contract.md)
 - [Persistent advisory reservation ledger](persistent-reservation-ledger.md)
 - [Merge conflict implementation increment (2 December 2026)](merge-conflict-workflow-20261202.md)
