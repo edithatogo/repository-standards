@@ -79,10 +79,27 @@ Keep the existing model and consumer owners, with one implementation integrator.
   and exact-source preflight pass. Preserve the original import-guard failure;
   remove the unnecessary test-only YAML dependency without relaxing the guard.
   Verify unchanged default development outputs across the retained scenarios.
-- [ ] Receive the corrected evaluator and explicit evaluation-cohort collector
-  selection after exact-source implementation, reliability and assurance review.
-  Keep the existing development cohort as the default, and require owner/manual/
-  main/first-attempt/exact-source guards before evaluation-cohort inference.
+- [x] Receive the corrected evaluator and explicit evaluation-cohort selector
+  through protected #793 at `9668b938`, tree `739baba89`, after implementation,
+  reliability and assurance review. Original PR and received-main policy each
+  complete 5,032 tests with 151 skips and no failures/errors. Preserve the
+  development default and all
+  owner/manual/main/first-attempt/exact-source evaluation guards.
+- [x] Verify actual PR-source development run 52586333076 and original artifact
+  18173570245. It adds twelve 9B responses: 5/6 correct in both passes, with the
+  same region error and six identical pairs. The total is twelve collections
+  and 144 responses on the same six cases. Signing/authentication jobs skip;
+  preserve unsigned PR provenance and grant no evaluation-cohort credit.
+- [x] Replay all twelve retained 9B answers through native candidate assembly
+  and trusted behavioral receiving on exact old fixture histories. Independently
+  verify 295 retained files, all 27 source modules and complete Git objects:
+  ten snapshots verify and two repeated region cases retain behavioral refusals.
+  Retrospective local fixtures did not govern original inference; no new
+  inference, live claim, hosted lifecycle or writer is qualified.
+- [x] Independently review the telemetry policy prerequisite and receive #795
+  at `e95df800`, tree `9c709be3`. Preserve the actual native 91-matched/four-
+  inactive failure and subsequent 95-matched pairing. No matching predicate,
+  source-context rule, runtime, task or publication authority changes.
 - [ ] Collect and authenticate actual native evaluation-cohort responses. Its
   six authored cases form one source group; they are not an independently
   sampled holdout, and authored oracle responses provide no model-performance

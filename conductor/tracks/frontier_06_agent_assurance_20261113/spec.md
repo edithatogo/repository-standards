@@ -84,3 +84,10 @@ Independent review of authored cases and plumbing does not make one authored
 source group an independent holdout. Keep threshold and sample-size decisions
 explicitly unqualified until a prespecified protocol is reviewed. Neither a
 complete collection nor authenticated bytes grants task or operational authority.
+
+Replaying retained native answers through candidate assembly and independent
+behavioral verification can qualify those component results. Bind every replay
+to the original inference archive, source histories and exact answer bytes;
+retain failed cases and both repetitions. Retrospective fixture queue/provider
+snapshots are not claims that governed original inference. Measure replay time
+separately from original model latency and grant no new-inference credit.

@@ -49,12 +49,19 @@ the original later artifact; an earlier cancelled zero-job run gives no direct
 event-execution credit and does not establish why the provider cancelled it.
 
 The current schema-3 FIFO tickets encode order without clock observations.
-Report missing backlog age and per-preparation duration explicitly. Future
-telemetry must retain a bounded first/last observation time for the declared
-operation identity and a monotonic elapsed duration for each actual preparation,
-preserving unknown historical values and unchanged durable attempt semantics.
-Handle clock skew explicitly; never subtract monotonic clocks across runs.
-Report the scope of API counters and whole-step startup/runtime separately.
+Report missing historical backlog age and per-preparation duration explicitly.
+Bounded timing belongs in the existing run summary, not durable queue records,
+preparer results or provider snapshots. Record observation intervals and actual
+preparation durations with monotonic clocks; preserve unknown or regressing
+clock values without changing selection, attempts, callbacks or error handling.
+Never subtract monotonic clocks across runs. Report API counter scope and whole
+workflow startup/runtime separately from controller preparation time.
+
+Saved-report aggregation keeps schedule-only behavior as its default. An
+explicit observed-run selection may include push/manual samples with separate
+event denominators. First-to-last observed spans are not actual PR backlog age,
+continuous observation or sustained fairness. Historical reports without timing
+remain valid with unknown durations; no new timestamp is inferred for them.
 
 Keep a dated estate census immutable when a later targeted caller is received.
 Record the new installation and original event witnesses separately until the

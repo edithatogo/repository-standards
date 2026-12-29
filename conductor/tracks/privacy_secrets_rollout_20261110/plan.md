@@ -856,6 +856,44 @@ coverage remain scoped to that observed job. No complete-history privacy,
 native fidelity or task qualification follows. All historical review files,
 consumer evidence and the failed native model result remain unchanged.
 
+## GL-KVM producer source identity prerequisite — 29 December 2026
+
+The external privacy gate for held PR #794 still uses the received
+`git-commit:c8ca38b069c7388303863fdc2d80080303dca2f9` registry. Its executed
+failure on the original producer source-hash occurrence remains a hold, even
+though #794's candidate-local canary accepts the independently reviewed exact
+identity. The [bounded prerequisite](../../../privacy/glkvm-producer-source-prerequisite-20261229.md)
+therefore transfers that one producer identity from #794 into a distinct,
+normally received package before #794 may adopt its immutable tooling pin.
+
+The assigned integrator owns isolated branch
+`fix/glkvm-producer-review-prerequisite-20261229` from current main
+`git-commit:e95df800eaa89dfe6962b955f3e6448e056d9493`. The source contributor owns
+only the findings registry, new prerequisite regression, linked review and this
+plan. Received #795 and concurrent #796 conflict-service paths are preserved.
+The two GL consumer entries, their existing tests and review stay with held
+#794. The F01 historical finding and runtime-document reconciliation remain
+separate work packages.
+
+- [x] Bind the single original producer identity to immutable public scanner
+  bytes and preserve its earlier independent reviews and failed hosted gates.
+- [x] Preserve the 448-entry prefix and every existing object text. Append one
+  review using 416 bytes of inter-entry whitespace compaction within the same
+  304 KiB bound; scanner logic, workflow pin and merge-copy policy are unchanged.
+- [x] Retain the expected test-first failures and initial 51-test native pass.
+  Keep the regression append-compatible for later received-prefix integration.
+- [ ] Freeze and independently review the exact current-base candidate with
+  fresh native results, pinned-old-guard submitted-range smoke, current-content
+  smoke and documented preflight. Preserve complete-ancestry limitations.
+- [ ] Complete normal applicable hosted gates and protected receiving, then
+  verify the receiving commit. Only afterward may #794 preserve this received
+  449-entry prefix, add its two GL reviews and adopt the received action pin.
+
+The original 450-entry and 451-entry #794 candidate measurements remain
+historical observations; subsequent integration must record its own bytes and
+ordering. Local Gitleaks replay is not complete hosted Presidio/action or
+production qualification. No self-pinning or admission shortcut is authorized.
+
 ## GL-KVM source-identity review — 29 December 2026
 
 Owning boundary: exact historical nonsecret review and consumer receiving;
@@ -924,3 +962,43 @@ those failures and continue this same candidate and ownership boundary; see
   independent review and hosted qualification before ordinary protected
   receiving and consumer adoption. Adjudication of the unrelated historic
   finding remains a separate dependency.
+
+
+## Received prerequisite integration — 30 December 2026
+
+This section reconciles the earlier dated #797 pending boxes and #794 candidate
+measurements without rewriting their history. The root integrator owns the
+existing #794 branch and remote receiving; one contributor owns this bounded
+registry/pin/runtime-documentation integration. The
+[source review](../../../privacy/glkvm-source-identity-review-20261229.md#received-prerequisite-and-coherent-adoption--30-december-2026)
+and [qualification record](../../evidence/privacy-review-qualification-20261230.json)
+bind the source identities, original hosted jobs and precise remaining gates.
+
+- [x] Independently verify received #797 at a4e9 against final head 3a4626,
+  actual tested merge c2b651 and tree 102f710; preserve all four originally
+  reviewed byte identities and concurrent #795/#796 source. Preserve the
+  automatic-receiving chronology before two later successful image checks,
+  the PR-target startup failures and separate receiving-main catalogue failure.
+- [x] Preserve the cca and c442 external privacy failures. The latter remained
+  1/0/1 under c8ca even though its candidate-local canary passed 1/1/0.
+  Freshly recover original provider logs; do not fabricate lost local logs.
+- [x] Preserve the received ordered 449-entry semantic/string-token prefix,
+  then append only the two original GL entries. Keep 304 KiB unchanged; remove
+  only 984 necessary whitespace bytes (51 separator and 933 internal bytes).
+  Record the failed separator-only capacity preflight and distinguish current
+  397 raw-object preservation from #797's historical raw-object preservation.
+- [x] Adopt received a4e9 coherently in workflow/template/manifest/assurance
+  controls. Correct current runtime documentation to 3.15.1 while preserving
+  dated 3.15.2 history, rollout counts and the old qualification file. Keep
+  this new external action execution pending in a separate qualification file.
+- [x] Preserve two expected test-first failures; execute 20 focused and 57
+  native checks on Python 3.15.1 with no failures, errors or skips. Preserve
+  scanner, matcher, cap, installer, locks and security-admission implementation.
+- [ ] Complete frozen-source review, exact-base preflight and fresh exact
+  candidate hosted qualification. Retain current/range/complete-history native
+  receipts and the separate unadmitted F01 historical finding.
+- [ ] Receive #794 through ordinary protections, verify actual received source,
+  then qualify the separate consumer adoption and its complete coverage.
+
+No estate rollout, full-history cleanliness, hardware, scientific, release,
+production-support or autonomous device-control acceptance is inferred.

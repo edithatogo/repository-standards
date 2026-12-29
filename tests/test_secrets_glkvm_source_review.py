@@ -56,8 +56,19 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
             hashlib.sha256(prior).hexdigest(),
             "b89bb2b9b972c7d305915a141daf68b5a3f74dfeabd4f2f1f73dcafa47a8642b",
         )
+        received_prefix = json.dumps(
+            entries[:449], sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode()
+        self.assertEqual(
+            hashlib.sha256(received_prefix).hexdigest(),
+            "a913b84c0dada7aa03afeddb2230b599d3be1dc4ce996bf0940c1271ec6ce490",
+        )
+        # The old candidate placed the two GL records before the producer
+        # prerequisite. Preserve that historical identity without reordering
+        # the independently received 449-entry prefix.
         prior_candidate = json.dumps(
-            entries[:450], sort_keys=True, separators=(",", ":"), ensure_ascii=True
+            entries[:448] + entries[449:451],
+            sort_keys=True, separators=(",", ":"), ensure_ascii=True,
         ).encode()
         self.assertEqual(
             hashlib.sha256(prior_candidate).hexdigest(),

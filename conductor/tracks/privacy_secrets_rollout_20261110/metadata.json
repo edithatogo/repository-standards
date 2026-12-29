@@ -3,7 +3,7 @@
   "type": "security",
   "status": "in_progress",
   "created_at": "2026-11-10",
-  "updated_at": "2026-12-26",
+  "updated_at": "2026-12-30",
   "inventory_complete": true,
   "inventory_counts": {
     "total": 303,
@@ -16,8 +16,8 @@
   "consumer_rollout": "all_active_changes_prepared_deployment_in_progress",
   "consumer_execution_verified": false,
   "archived_repositories": "preserved_unchanged",
-  "tooling_python": "3.15.2",
-  "runtime_exception": "Isolated scanner tooling uses source-verified Python 3.15.2 with rebuilt Presidio 2.2.366 wheels (metadata updated for Python 3.15.2, NumPy 2.5.4, and preshed 3.0.15; upstream MIT notice preserved; originally Python 3.12 on 2026-11-10). Consumer product interpreters and locks are unchanged.",
+  "tooling_python": "3.15.1",
+  "runtime_exception": "Isolated scanner implementation selects Python 3.15.1 with source-verified compatibility wheels for Presidio 2.2.366. Received PR606 selected this implementation runtime; the later PR797 canary executed it. The historical external c8ca guard used Python 3.15.2. Current PR794 self-scan pin adoption requires its own hosted observation; consumer product interpreters and locks are unchanged.",
   "public_evidence_policy": "Aggregate counts only. Keep private repository identities, paths, PR URLs and source content in private evidence.",
   "source_implementation_commit": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
   "source_consumer_commit": "5fd6efc1953ad18ff01a29e3da7597387253f114",
@@ -61,5 +61,20 @@
     "reviewed_secret_findings_count": 290,
     "reviewed_privacy_findings_count": 225,
     "historical_baseline_preserved": "inventory_counts (303 total as of 2026-11-10) and rollout_checkpoint (as_of 2026-11-10T08:09:07+00:00) are preserved verbatim as historical baseline inputs read by scripts/estate_evidence.py::baselines; estate-wide consumer deployment and execution remain open and unverified."
+  },
+  "runtime_documentation_history": [
+    {
+      "observed_before": "2026-12-30",
+      "tooling_python": "3.15.2",
+      "runtime_exception": "Isolated scanner tooling uses source-verified Python 3.15.2 with rebuilt Presidio 2.2.366 wheels (metadata updated for Python 3.15.2, NumPy 2.5.4, and preshed 3.0.15; upstream MIT notice preserved; originally Python 3.12 on 2026-11-10). Consumer product interpreters and locks are unchanged.",
+      "interpretation": "Previous top-level documentation; dated source and execution observations retain their original scope."
+    }
+  ],
+  "current_implementation_runtime": {
+    "received_selection_commit": "3723466f0686592669a08f1d5f0df8f0b5e0cfa0",
+    "received_action_pin": "a4e9b02632aab16a77fdea5474c763414588099a",
+    "qualification_evidence": "../../evidence/privacy-review-qualification-20261230.json",
+    "self_scan_adoption": "implemented_pending_exact_candidate_hosted_and_receiving",
+    "estate_rollout_counts_refreshed": false
   }
 }

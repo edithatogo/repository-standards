@@ -797,5 +797,293 @@
         "dependencies_installed": false
       }
     }
+  },
+  "received_prerequisite_integration_20261230": {
+    "observed_utc": "2026-12-29T22:47:02.079588+00:00",
+    "status": "locally_tested_pending_frozen_diff_review_exact_hosted_and_receiving",
+    "current_received_base": "a4e9b02632aab16a77fdea5474c763414588099a",
+    "historical_candidate_parent": "c4425bf5cebf65abf546a12e7030696044e5b590",
+    "concurrency_lease": {
+      "open_prs": [
+        794
+      ],
+      "current_794_head": "c4425bf5cebf65abf546a12e7030696044e5b590",
+      "source": "Original provider main/open-PR/PR794 JSON recovered on 2026-12-30 Australia/Brisbane",
+      "publication_requires_fresh_lease": true
+    },
+    "received_prerequisite": {
+      "pull_request": 797,
+      "original_reviewed_head": "ee8984b86fdeda6808254585df6888cbd1ff9e1c",
+      "final_head": "3a4626e1b586ea1f158ab23621fb222a26673715",
+      "tested_merge": "c2b6516589de4345654635907ed4d0acb3b7c4d8",
+      "received_commit": "a4e9b02632aab16a77fdea5474c763414588099a",
+      "final_tested_received_tree": "102f71085a89789b07362d70ca6d7a3895945ae9",
+      "independently_verified_original_four_file_bytes_preserved": true,
+      "concurrent_received_changes_preserved": [
+        795,
+        796,
+        797
+      ],
+      "qualification_record": "conductor/evidence/privacy-review-qualification-20261230.json",
+      "chronology": "Provider automatic receiving at 2026-12-29T21:17:19Z preceded successful policy-coverage job 162817099411 completion at 21:17:27Z and successful image-control job completions at 21:21:11Z (162814789108) and 21:22:59Z (162814789542). Their control steps completed at 21:18:42Z and 21:20:06Z respectively, each passing eight controls; step completion is distinct from whole-job completion. The provider login does not establish human versus automation identity."
+    },
+    "historical_794_external_guard_failure": {
+      "source_head": "c4425bf5cebf65abf546a12e7030696044e5b590",
+      "tested_merge": "23e945b71e02fd18ecc3533d8ee02db716f2ae34",
+      "tree": "fc652dbcffd8f4078abce052e7ee3f42268bc190",
+      "external_action_pin": "c8ca38b069c7388303863fdc2d80080303dca2f9",
+      "external_registry_entries": 287,
+      "external_job": 162743727016,
+      "external_result": {
+        "detected": 1,
+        "reviewed": 0,
+        "blocking": 1,
+        "conclusion": "failure"
+      },
+      "external_original_decoded_log": {
+        "name": "c442-external-privacy.log",
+        "bytes": 49636,
+        "sha256": "sha256:2347ed0e6231bbaa125ace323515214e8a216cdd2207a44af4423b880a3b6c56"
+      },
+      "candidate_local_job": 162743727963,
+      "candidate_local_result": {
+        "detected": 1,
+        "reviewed": 1,
+        "blocking": 0,
+        "conclusion": "success"
+      },
+      "candidate_local_original_decoded_log": {
+        "name": "c442-local-canary.log",
+        "bytes": 51201,
+        "sha256": "sha256:831d7b3b99aa3b249e4fd5a058c9e99a52f7a04d3fb71504d770ffe74e6d37dc"
+      },
+      "adjudication": "The original cca failure and corrected c442 external failure remain failures. Candidate-local acceptance did not discharge the external guard. PR797 separately received the exact producer review before this pin adoption."
+    },
+    "registry_integration": {
+      "received_entries": 449,
+      "received_bytes": 311296,
+      "received_raw_sha256": "sha256:09f72f2690386a082dc6a089aa0cc59bca79acfaf0fbc197736cfc7b712e88ee",
+      "received_prefix_canonical_sha256": "sha256:a913b84c0dada7aa03afeddb2230b599d3be1dc4ce996bf0940c1271ec6ce490",
+      "new_entries": 2,
+      "new_entry_zero_based_indices": [
+        449,
+        450
+      ],
+      "candidate_entries": 451,
+      "candidate_bytes": 311296,
+      "candidate_raw_sha256": "sha256:d389ac993ad61f86fce6ec48b081044410752257df054d8c4e2dff87f22f8d69",
+      "unchanged_cap_bytes": 311296,
+      "uncompacted_bytes": 312280,
+      "separator_whitespace_bytes_removed": 51,
+      "separator_spans_changed": 47,
+      "internal_unquoted_whitespace_bytes_removed": 933,
+      "internally_compacted_received_entry_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ],
+      "first_51_object_whitespace_removals_each": 18,
+      "entry_52_object_whitespace_removed": 15,
+      "unchanged_received_raw_object_texts": 397,
+      "all_449_parsed_values_order_and_quoted_string_tokens_preserved": true,
+      "quoted_string_token_sha256": "sha256:50d7583e9f3c4d85aa571db8a439ec5a069a4ccfe006f58d9d0f14b6c96f1083",
+      "two_gl_raw_object_texts_unchanged_from_historical_candidate": true,
+      "historical_450_test_reconstruction": "entries[:448] + entries[449:451]",
+      "historical_450_canonical_sha256": "sha256:602aa77e3707eac2f5b9809b32054a3e2ab3b914ade15bdbba19a2543c34aeeb",
+      "failed_capacity_preflight": {
+        "result": "Expected capacity assertion failure before production-source mutation",
+        "separators_only_minimum_bytes": 312229,
+        "cap_excess_bytes": 933,
+        "original_output": "Observed tool output only; retained adjudication is not a reconstructed execution log"
+      },
+      "representation_history": "PR797 preserved all prior raw object texts. This integration preserves all 449 semantic objects/order and quoted tokens, but changes whitespace inside 52 of those objects. Exact received bytes remain immutable at a4e9. No global formatting or rationale rewrite is used."
+    },
+    "coherent_action_adoption": {
+      "pin": "a4e9b02632aab16a77fdea5474c763414588099a",
+      "active_contracts": [
+        ".github/workflows/privacy-secrets.yml",
+        "managed-files/templates/privacy-secrets.yml",
+        "managed-files/manifest.json",
+        "registry/assurance-controls.json"
+      ],
+      "current_implementation_python": "3.15.1",
+      "historical_external_python": "3.15.2",
+      "generic_registry_integrity_test_unchanged": true,
+      "historical_qualification_file_unchanged": "conductor/evidence/privacy-review-qualification-20261216.json",
+      "dated_runtime_history_and_estate_counts_preserved": true,
+      "current_794_external_execution": "pending_exact_future_candidate"
+    },
+    "fresh_local_validation": {
+      "test_first": {
+        "runtime": "3.12.16",
+        "tests": 2,
+        "expected_failures": 2,
+        "errors": 0,
+        "skipped": 0,
+        "log": {
+          "name": "integration-red.log",
+          "bytes": 3420,
+          "sha256": "sha256:cd304a0ecb1c9cda1088e856871e2528d1b5e16d9ef75edb20e55e03a0827f7b"
+        }
+      },
+      "focused": {
+        "runtime": "3.15.1",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": {
+          "name": "integration-focused.log",
+          "bytes": 3589,
+          "sha256": "sha256:0006b03840022cd0242e5ac0e00ade362b8c8e1e1c863995ba9a8e17819c9591"
+        }
+      },
+      "native": {
+        "runtime": "3.15.1",
+        "gitleaks": "8.30.1",
+        "tests": 57,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": {
+          "name": "integration-native.log",
+          "bytes": 9224,
+          "sha256": "sha256:ba126f5cbce36436e36c701c04c7f03a8693340066b6c301016c66793d8341d6"
+        }
+      },
+      "source_bindings": [
+        {
+          "path": ".github/workflows/privacy-secrets.yml",
+          "name": "privacy-secrets.yml",
+          "bytes": 1457,
+          "sha256": "sha256:084941e5bab20581ee25fc935bf15942fef19996c0781e308677ba526679b51a"
+        },
+        {
+          "path": ".github/actions/privacy-secrets/action.yml",
+          "name": "action.yml",
+          "bytes": 1465,
+          "sha256": "sha256:e5b004e75c29426fedd39056eea942200665d9834342b689f5a1a6e34f0f5dd2"
+        },
+        {
+          "path": "privacy/reviewed-findings.json",
+          "name": "reviewed-findings.json",
+          "bytes": 311296,
+          "sha256": "sha256:d389ac993ad61f86fce6ec48b081044410752257df054d8c4e2dff87f22f8d69"
+        },
+        {
+          "path": "privacy/gitleaks.toml",
+          "name": "gitleaks.toml",
+          "bytes": 72,
+          "sha256": "sha256:5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330"
+        },
+        {
+          "path": "privacy/reviewed-merge-copies.json",
+          "name": "reviewed-merge-copies.json",
+          "bytes": 16275,
+          "sha256": "sha256:32b87b3385908c9a3f7f620cc8ebc733100ccba069d6908d59c282e96f7967a1"
+        },
+        {
+          "path": "scripts/secrets_scan.py",
+          "name": "secrets_scan.py",
+          "bytes": 25770,
+          "sha256": "sha256:e9b97dc3f6becbb65845d2aa93675ad96384327179b61e77ef9256bcd1609182"
+        },
+        {
+          "path": "scripts/install_gitleaks.py",
+          "name": "install_gitleaks.py",
+          "bytes": 3863,
+          "sha256": "sha256:5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711"
+        },
+        {
+          "path": "scripts/build_privacy_guard_wheels.py",
+          "name": "build_privacy_guard_wheels.py",
+          "bytes": 6175,
+          "sha256": "sha256:79cbe78689391f3b6569dd973d5816a0d907b102d8505dc2dd8a40f1a74c025e"
+        },
+        {
+          "path": "tests/test_secrets_glkvm_source_review.py",
+          "name": "test_secrets_glkvm_source_review.py",
+          "bytes": 12233,
+          "sha256": "sha256:78384234fa635fbb2487ccc5771488875d90cc03d3271ba138c8f5563923167c"
+        },
+        {
+          "path": "tests/test_secrets_glkvm_producer_prerequisite.py",
+          "name": "test_secrets_glkvm_producer_prerequisite.py",
+          "bytes": 4516,
+          "sha256": "sha256:c19efd20e958d2ab07358184f785a6936bde93af8ef888cd7a904c5692ea46f6"
+        },
+        {
+          "path": "tests/test_privacy_runtime.py",
+          "name": "test_privacy_runtime.py",
+          "bytes": 5748,
+          "sha256": "sha256:3ba9047a17d5d5ee586e5edc232e6a2bd9a66ebe5c22e814111cbd3c31395600"
+        },
+        {
+          "path": "tests/test_registry_integrity.py",
+          "name": "test_registry_integrity.py",
+          "bytes": 10058,
+          "sha256": "sha256:31388bfff4ab97c8d95825692ae64ae7cd3a14d31a7d94a5b9af48d12615d989"
+        }
+      ],
+      "scope": "Actual isolated local tests; complete Presidio/composite-action and full policy qualification remain hosted gates. Frozen-tree smoke and exact-base preflight receipts are held in the external review packet without self-referential source hashes."
+    },
+    "evidence_recovery": "Pre-interruption unpublished scratch logs are unavailable. Earlier committed observations retain their original qualification limits. The two c442 provider logs and PR797 original provider files were freshly recovered and hash-verified; new local results above are actual executions.",
+    "remaining_gates": [
+      "Independent review of the frozen exact current-base diff and native/preflight/smoke evidence",
+      "Fresh exact-candidate external a4e9 action, local canary, full policy and enrolled security gates",
+      "Ordinary protected receiving and independent verification of received source",
+      "Separate consumer adoption, full execution coverage and receiving verification",
+      "Separate owner-bound adjudication of unadmitted F01 historical finding; no complete-history clean claim"
+    ],
+    "unchanged_boundaries": "No scanner, installer, detector, runtime implementation, lock, matcher, cap, merge-copy policy, security admission or operational/device behavior changes. No physical, scientific, artifact-release or production qualification follows."
   }
 }

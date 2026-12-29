@@ -16,7 +16,7 @@ managed workflow template. Consumers own application dependencies, existing
 scanner policy, optional stronger privacy profiles and branch protection.
 
 No scanner runtime enters a consumer's production package. The isolated guard
-uses Python 3.15.2 and source-verified compatibility wheels because upstream
+uses Python 3.15.1 and source-verified compatibility wheels because upstream
 Presidio 2.2.366 does not declare Python 3.15 support. Preserve consumer
 interpreter pins and environments. Consumer workflows use an immutable
 shared-action commit and minimal read-only permissions.

@@ -284,3 +284,94 @@ Fresh independent actual-diff review, all applicable hosted gates and ordinary
 protected receiving remain required. The unrelated historical finding requires
 its own source adjudication. No prior failed gate is reclassified as successful,
 and no consumer, device or release qualification follows from this correction.
+
+
+## Received prerequisite and coherent adoption — 30 December 2026
+
+This dated section supersedes the earlier candidate/base/pending statements
+for the current integration. Their measurements, failures and limitations
+remain historical evidence. Fresh provider reads found current main
+`a4e9b02632aab16a77fdea5474c763414588099a` and only this open PR #794, still
+held at `c4425bf5cebf65abf546a12e7030696044e5b590`. Received #795, #796 and
+#797 changes are preserved. Publication requires a fresh concurrency check.
+
+The corrected c442 external privacy job still failed: its old externally
+pinned c8ca guard detected one finding, reviewed none and blocked one. The
+candidate-local canary's 1/1/0 result did not resolve that failure. Both original
+decoded provider logs were recovered and their hashes verified; the structured
+record binds them. Earlier local scratch logs lost during workspace reset
+are not reconstructed or presented as newly verified execution receipts.
+
+PR #797 separately received the original producer occurrence. Independent
+verification bound final head `3a4626e1b586ea1f158ab23621fb222a26673715`, tested
+merge `c2b6516589de4345654635907ed4d0acb3b7c4d8` and received a4e9 to tree
+`102f71085a89789b07362d70ca6d7a3895945ae9`; all four originally reviewed file
+byte identities matched. Its policy job executed 5,054 tests across 383 modules
+with 152 skips and no failures, errors, crashes or timeouts. Its complete
+candidate-local action used Python 3.15.1; its external c8ca action used
+3.15.2. Each observed Gitleaks 0/0/0 and Presidio four selected/scanned files,
+one advisory, zero blocking findings and zero skips. These executions belong
+to #797, not this future candidate. The
+[source-bound qualification record](../conductor/evidence/privacy-review-qualification-20261230.json)
+links the original jobs and keeps this new external adoption pending.
+
+Provider automatic receiving at 21:17:19 UTC on 29 December preceded successful
+policy-coverage job `162817099411` completion at 21:17:27 and successful
+image-control job completions at 21:21:11 (`162814789108`) and 21:22:59
+(`162814789542`). Their control steps completed at 21:18:42 and 21:20:06,
+respectively, each passing eight controls; those step times are distinct from
+whole-job completion. This is not evidence that all additional checks finished
+before receiving. The recorded account login does not distinguish human from
+automation identity. PR-target startup failures and the subsequent independent
+Starter catalogue failure on main remain scoped to their original runs.
+
+### Received registry and bounded representation change
+
+The new registry preserves the **449 received objects and their order**,
+then appends the two unchanged GL consumer entries at zero-based indices
+449 and 450. It has **451 entries and 311,296 bytes**, exactly the unchanged
+304 KiB limit. The received 449-entry canonical prefix is
+`sha256:a913b84c0dada7aa03afeddb2230b599d3be1dc4ce996bf0940c1271ec6ce490`.
+The historical 450-entry candidate is still tested by reconstructing its
+448-entry prefix plus `entries[449:451]`, retaining its earlier digest.
+
+The first separator-only capacity attempt failed its assertion before any
+production-source change: it would require 312,229 bytes, 933 over the limit.
+Its observed tool output is retained as a documented failure, not a fabricated
+standalone log. The final representation removes 51 unquoted whitespace bytes
+from 47 old separator spans and 933 from old objects: 18 each in entries 1–51
+and 15 in entry 52. All 449 parsed values, ordering, quoted string tokens and
+escape bytes remain exact; 397 received object texts are byte-identical. The
+two appended object texts match c442 exactly. The current raw digest is
+`sha256:d389ac993ad61f86fce6ec48b081044410752257df054d8c4e2dff87f22f8d69`.
+
+This differs from #797's historical preservation of every prior raw object
+text. The exact 449-entry received bytes remain available at immutable a4e9.
+Only the minimum necessary unquoted whitespace is removed; no rationale,
+identity, rule, admission coordinate, threshold or registry limit is changed.
+
+### Active contracts, local execution and remaining receiving gates
+
+The workflow, identical managed template, manifest and assurance-control
+registry now coherently reference received a4e9. Current runtime comments,
+the privacy specification and top-level metadata describe the actual 3.15.1
+implementation. Dated 3.15.2 history, old rollout counts and the complete
+16 December qualification file remain intact. The new qualification record
+separates the received source's canary from this still-pending external action
+execution; it does not refresh estate-wide execution claims.
+
+Test-first checks produced two expected failures before integration. With the
+new prefix and coherent pin, **20 focused tests** passed. A separate native
+suite passed **57 tests**, including the original GL and producer-source
+canaries and all scanner/admission boundaries. Both green runs used an isolated
+Python 3.15.1 environment, hash-verified approved policy dependencies and
+Gitleaks 8.30.1; neither had failures, errors or skips. These are local results.
+The unchanged generic registry-integrity test verifies the active contracts.
+
+The external frozen review packet binds exact-base preflight and current-content,
+submitted-range and complete-ancestry scans to their actual tree. The pre-existing
+F01 historical finding remains unadmitted and separately owned; no complete-history
+cleanliness is claimed. Independent actual-diff review, fresh hosted external
+action/canary/policy/security checks, normal protected receiving and verified
+consumer adoption remain required. Scanner, installer, runtime implementation,
+locks, security admissions and operational device behavior are unchanged.

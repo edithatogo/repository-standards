@@ -1,0 +1,92 @@
+{
+  "observed_on": "2026-12-30",
+  "timezone": "Australia/Brisbane",
+  "scanner_action": "a4e9b02632aab16a77fdea5474c763414588099a",
+  "status": "received_source_and_candidate_canary_verified_self_scan_adoption_pending",
+  "source_receiving": {
+    "pull_request": 797,
+    "head": "3a4626e1b586ea1f158ab23621fb222a26673715",
+    "tested_checkout": "c2b6516589de4345654635907ed4d0acb3b7c4d8",
+    "received_commit": "a4e9b02632aab16a77fdea5474c763414588099a",
+    "identical_tree": "102f71085a89789b07362d70ca6d7a3895945ae9",
+    "four_prerequisite_file_hashes_match_original_reviewed_source": true,
+    "received_at_utc": "2026-12-29T21:17:19Z",
+    "receiving_chronology": "Automatic receiving at 21:17:19Z preceded policy-coverage job 162817099411 completion at 21:17:27Z and image-control job completions at 21:21:11Z (162814789108) and 21:22:59Z (162814789542). The image-control steps completed at 21:18:42Z and 21:20:06Z respectively, each passing eight controls; these are step times, not whole-job completion times. All three jobs concluded success after receiving. Do not infer all additional checks had finished before receiving.",
+    "provider_actor_login": "edithatogo",
+    "human_or_automation_identity": "not_established"
+  },
+  "source_bound_candidate_canary": {
+    "workflow_run": 52615037192,
+    "job": 162814789620,
+    "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/52615037192/job/162814789620",
+    "implementation": "candidate-local complete composite action",
+    "python": "3.15.1",
+    "conclusion": "success",
+    "gitleaks": {
+      "detected": 0,
+      "reviewed": 0,
+      "blocking": 0
+    },
+    "presidio": {
+      "selected_files": 4,
+      "scanned_files": 4,
+      "advisories": 1,
+      "blocking": 0,
+      "skipped": 0
+    },
+    "decoded_log": {
+      "bytes": 51193,
+      "sha256": "sha256:ec595dd00aa551bd50527161c9cc42806769bc017b4b1bc8faa8e72ebfca321a"
+    }
+  },
+  "historical_external_guard": {
+    "scanner_action": "c8ca38b069c7388303863fdc2d80080303dca2f9",
+    "python": "3.15.2",
+    "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/52615037167/job/162814790340",
+    "conclusion": "success",
+    "decoded_log": {
+      "bytes": 49793,
+      "sha256": "sha256:a291bbbda9eb8ad193a4527514a8b86602ba68c32223cdaf7d030a951e3acf78"
+    },
+    "interpretation": "This job executed the old externally pinned guard, not the new candidate-local implementation."
+  },
+  "source_bound_policy": {
+    "workflow_run": 52615037111,
+    "job": 162814790008,
+    "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/52615037111/job/162814790008",
+    "python": "3.15.1",
+    "modules": 383,
+    "tests": 5054,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 152,
+    "crashes": 0,
+    "timeouts": 0,
+    "decoded_log": {
+      "bytes": 54663,
+      "sha256": "sha256:a2a7a87309d86d1ccf93cc32a9d7b3e1f9c777e63c33a3abbf7207c9697bf205"
+    }
+  },
+  "historical_qualification": {
+    "evidence": "conductor/evidence/privacy-review-qualification-20261216.json",
+    "scanner_action": "c8ca38b069c7388303863fdc2d80080303dca2f9",
+    "source_pull_request": 437,
+    "interpretation": "The complete earlier qualification file is preserved byte-for-byte. Its pending/executed states remain scoped to that dated pin."
+  },
+  "current_head_execution": {
+    "status": "pending",
+    "job_url": null,
+    "scope": "PR794 external action adoption on its exact future candidate"
+  },
+  "receiving_main_execution": {
+    "status": "pending",
+    "job_url": null
+  },
+  "receiving_main_verified": false,
+  "preserved_failures": [
+    "PR794 original and corrected external-privacy failures",
+    "PR797 initial two and final one PR-target startup failures with zero jobs",
+    "Receiving-main Starter catalogue validation failure remains with the existing template owner"
+  ],
+  "scope_limit": "This record qualifies the received source and its original candidate-local action execution only. It does not claim execution of the new PR794 self-scan, complete-history cleanliness, current estate rollout, a full clean receiving main, or application, physical, release or support acceptance."
+}
