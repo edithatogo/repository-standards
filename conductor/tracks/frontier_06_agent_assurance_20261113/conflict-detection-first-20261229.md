@@ -125,8 +125,8 @@ The source increment adds 20 regression methods: five controller contracts and
 | Detection, provider orchestration and metadata diagnostics | 101 tests passed. |
 | Required full unittest discovery | 4,634 tests in 264.647 seconds: 4,505 passed, 125 skipped, three failures and one error. Original failures are retained, not reclassified as passes. |
 | Preflight smoke recheck | Passed after replacing the checkout's stale `origin/main` with independently observed main `2507ec6`. The original failure identified unavailable ancestor `aad7b397f8d818305917c0655f37400a0b8b79ac`; it was a checkout baseline failure. |
-| Remaining local full-suite failures | Three existing DLP socket cases hit `PermissionError: [Errno 1] Operation not permitted` at ordinary Unix-socket creation. An independent standard-library check reproduced the executor limitation. No socket permission, unrelated source or assertion was changed. Hosted socket-capable validation remains required. |
-| Changed-file agent preflight | Passed: two isolated changed test modules, 17 blob/integrity checks, four Conductor checks and four compileall/diff checks. Workflow hygiene is not applicable because no workflow/action files changed. |
+| Remaining local full-suite failures | Three existing DLP socket cases hit `PermissionError: [Errno 1] Operation not permitted` at ordinary Unix-socket creation. An independent standard-library check reproduced the executor limitation. No socket permission, unrelated source or assertion was changed. Subsequent hosted validation is recorded below. |
+| Initial changed-file agent preflight | Passed: two isolated changed test modules, 17 blob/integrity checks, four Conductor checks and four compileall/diff checks. Workflow hygiene is not applicable because no workflow/action files changed. |
 | Independent agent review | No blocking source findings. The central-trigger documentation correction was applied. Review grants no model, writer or estate authority. |
 
 Initial failing regression runs, the full-suite log, smoke recheck and socket
@@ -152,6 +152,71 @@ approval were Off. No settings were changed or paid review requested. The
 active default-branch ruleset still requires normal PR reception, strict
 `policy-gate`, `Analyze (actions)` and `Analyze (python)` checks, resolved review
 threads and squash merging; required human approval count remains zero.
+
+### Initial hosted candidate and policy prerequisite
+
+The initial candidate for [PR #759](https://github.com/edithatogo/repository-standards/pull/759) was
+`8f8bc1e7c9cb1dd8cfcd340cce041a4e3881ede1`, with tree
+`fff844b6f3681e319841d6f2e5ac0d97b169bacc`, identical to the local
+qualification commit `ee800a4bab461ab065afe27ffd504ea410f5b496`.
+Its hosted
+[native policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52465691456/job/162305005683)
+ran 4,634 tests: 4,509 passed and 125 skipped, with zero failures,
+errors, crashes or timeouts, in 94.93 seconds total. The earlier local failures
+and their environment diagnosis above remain preserved as separate evidence.
+
+At this readback all candidate checks were green except
+[Enrolled Python security](https://github.com/edithatogo/repository-standards/actions/runs/52465691378/job/162305006082).
+The changed `scripts/merge_conflict_github.py` invalidated the exact-source
+bindings of four reviewed Git SHA-1 object-identity findings. Independent
+review confirmed the complete `NoRedirect`, `API` and `QueueStore`
+implementations and those expressions remain byte-identical to the
+implementation base. Changed containing-file bytes still require fresh native
+finding hashes and catalogue admission; the failed check is retained.
+
+A fresh native scan covered 680 of 680 selected Python files and retained 150
+observations: 97 WARN/ERROR and 53 INFO, with no analysis errors or skipped
+files. The old matcher admitted 93 blocking observations and reported four
+inactive catalogue entries. The four fresh finding bindings were independently
+checked. A separate main-based producer candidate replaces those four entries
+and the root consumer's `review_source`, retaining the other 93 root entries,
+the `.github` record and the existing engine, rules and enforcement controls.
+Its catalogue SHA-256 is
+`43c6e7bd33b952545a1f595cd1dcc03997c93f38d4488c4be053596fa869fb69`.
+
+The actual native CLI using that producer against this exact consumer tree
+passed with exit code zero, 97 admitted observations and zero inactive entries;
+all 150 observations were retained. It took 22.063 seconds and measured
+283,520 KiB peak child RSS, defined as the maximum single child rather than
+aggregate job memory. The integrator retains the native scan/receipt in
+`.venv/pr759-native-opengrep.json` and
+`.venv/pr759-native-opengrep-receipt.json`, and the pairing's reports and
+metrics in `conflict-policy-native/new-producer-current-consumer` in the parent
+workspace.
+
+### Received producer and consumer adoption
+
+The [policy prerequisite](conflict-policy-prerequisite-20261229.md) was received
+through [PR #760](https://github.com/edithatogo/repository-standards/pull/760) at
+`a69fba58c4088503ffa9ce589dd0efba393b804b`. Its received tree
+`97b3dacbe052ac9557dad7df508dc4e271b115e6` equals the reviewed and tested
+producer tree. All 41 reported candidate checks completed: 32 succeeded and
+nine were skipped. Its
+[hosted policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52467712992/job/162311646125)
+ran 4,614 tests: 4,489 passed, 125 skipped, zero failures, errors, crashes or
+timeouts, in 162.49 seconds total. The earlier local socket failures remain
+recorded in the prerequisite; no protection setting was changed.
+
+This increment adopts that exact received producer in
+`.github/workflows/security-python.yml` and the corresponding immutable-pin
+assertion in `tests/test_security_static_workflows.py`. The received catalogue
+remains independent of the consumer candidate. Final consumer qualification
+and normal protected receiving remain pending at this adoption checkpoint;
+their completed results and transaction are recorded on
+[PR #759](https://github.com/edithatogo/repository-standards/pull/759), separately
+from the initial candidate and native pairing above. The original failed
+security result remains part of that history. Receiving this source increment
+does not admit a conflict executor, writer or estate service.
 
 F03/F06 `implementation_complete`, `hosted_canary_verified`,
 `estate_rollout_verified` and `frontier_certified` remain false. This increment
