@@ -223,3 +223,67 @@ covering the actual consumer squash. The repaired historical canary also
 requires its own hosted result. Scanner logic, rules, limits, repository
 settings and original receipt bytes remain unchanged. Privacy review does not
 establish model load, inference, fidelity or task qualification.
+
+## Full-history receiving follow-up
+
+Producer [PR #764](https://github.com/edithatogo/repository-standards/pull/764)
+received at `30e8c925627599704f5cf5e1d6d84baceb12ee4c`; its required policy,
+Actions/Python CodeQL, privacy and six exact-source canaries passed, including
+the repaired historical canary. The subsequent consumer
+[full-history scan](https://github.com/edithatogo/models_lang/actions/runs/52476581220/job/162340692390)
+used that producer at models_lang main
+`6e12697f63e663822db5fb1ed1d46d2974b7966b` and failed with six Gitleaks
+findings: three reviewed and three blocking. This failure is retained.
+
+The remaining identities occur at lines 183, 265 and 347 of
+`conductor/tracks/local-model-qualification_20261108/evidence/lfm3-gguf-preflight-20261224/observed-reader-library-metadata.json`
+in commit `04cbc7b54fa040915b73a12a01d933a3662caf95`. The complete 26,365-byte
+file has Git blob `066a47c9efb86303395ceb48d951b0a344c3e130` and SHA-256
+`06d5e08d85a0dbaf214a95e88d32b947b3cb491ccbcf52e5adfbf9af595cb473`.
+That commit is outside main's ancestry, on retained ref
+`origin/conductor/lfm3-reader-evidence-receiving-20261224`; the file is absent
+from both the consumer squash and the scanned main tree. Its original
+[reader-evidence job](https://github.com/edithatogo/models_lang/actions/runs/51467162600/job/159046902104)
+succeeded for head candidate `211ae3e`, with actual tested merge checkout
+`20d07272c6b0f7f3712ba35e26e4ebeaad44d63a`. Independent log review matched
+all three complete archived metadata objects. That historical result is
+separate from privacy receiving of these source identities.
+
+Independent source review reproduced the same canonical tokenizer manifests:
+11 fields / 1,420 bytes for the target and 12 fields / 1,551 bytes for each
+drafter. The SHA-256 of the matched target value is
+`bbdc3022fb0b3d735ef4172d45c0f0c1932be32df30b5f30b1570da64a84e1bc`;
+the matched drafter-value digest is
+`6e5d7ef4991814b2d2226effca58cd3daf02599de95f4bf2e859f0e0a201b570`.
+These noncredential metadata values need their own exact historical reviews.
+
+The bounded follow-up on received producer
+`beefcd15985eb3ccc8ab3dfd0c28abf2b198109c` appends three records, preserving
+all 426 earlier objects with canonical prefix SHA-256
+`407d82f72922b77de8d8254a2a8c6b14e22eaa0305ba23a615c326a6e9b079fe`.
+The 429-record registry is 294,497 bytes, leaving 415 bytes under the unchanged
+294,912-byte cap; its exact-file SHA-256 is
+`33124ee13be88943f9585c2a9526cbf49bb106f71206aba5ef78fd01fd56ca09`.
+Independent candidate review is complete. All 12 focused source/native tests
+passed without skips: the author run took 6.193 seconds and the independent
+run 5.764 seconds. The nine existing test methods are AST-identical; three
+new tests cover these historical identities. The native full-history
+regression fixes refs to main `6e12697f` and historical commit `04cbc7b5`:
+without the three new reviews it fails with six detected, three reviewed and
+three blocking findings; with them it succeeds with six detected, six reviewed
+and zero blocking. All 426 previous registry objects remain unchanged.
+
+Complete local discovery on `beefcd15985eb3ccc8ab3dfd0c28abf2b198109c` plus this candidate ran 4,675 tests in 268.445 seconds with 134 explicit skips, two failures and one error. All three are the unchanged `test_offline_dlp_socket_contract` cases: this executor denies AF_UNIX socket creation with `PermissionError`/`EPERM`. The log is retained; this is not a clean local full-suite pass. The subsequent `fd705eb9b89b365de20c2f19dcb9dddc2f65face` base adds three disjoint conflict-handoff paths, preserved in the integrated candidate. The integrated 12 review tests and 10 new-base handoff tests passed together: 22 tests in 5.863 seconds. Hosted receiving of
+[PR #767](https://github.com/edithatogo/repository-standards/pull/767), opened
+at `103bea25a0dcc05d6b7737046030a7e05982b365`, remains pending, followed by
+a received consumer pin and a fresh hosted full-history scan. The local
+fixed-ref regression does not replace that consumer result. Original evidence,
+scanner logic, rules, limits and the merge-copy registry remain unchanged.
+
+Presidio reported 193 advisories and zero blocking findings, with coverage of
+386/390 inputs. The four skipped paths share prefix
+`training/fine-tuning/lfm2.5-1.2b-intel-lora-smoke/`: `adapter_smoke.pt`,
+`model.onnx` and `openvino-int8/model_int8.bin` were classified as `binary`;
+`openvino-ir/model.bin` as `non_utf8_or_binary`. Their exclusion remains a
+coverage limitation. This result establishes neither an exhaustive privacy
+pass nor model qualification.
