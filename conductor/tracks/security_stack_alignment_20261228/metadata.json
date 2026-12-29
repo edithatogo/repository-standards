@@ -6,7 +6,7 @@
   "created_at": "2026-12-28",
   "updated_at": "2026-12-29",
   "description": "Coordinate deterministic security coverage, reporting and phased adoption through existing capability owners",
-  "recorded_stage": "phase1_delivery_received_legacy_alignment_open",
+  "recorded_stage": "phase1_admission_producer_and_pilot_received_root_enrollment_pending",
   "audit_source_sha": "a5f4bb000798775117aa7d6b9354da4fbdaf5738",
   "integration_base_sha": "06cbb4d763719f0ef00ea22b519c9f496482b8de",
   "audit_observed_on": "2026-12-28",
@@ -32,7 +32,8 @@
     "community_bootstrap_20261115"
   ],
   "remaining_gates": [
-    "Legacy OpenGrep coverage decision, independently admitted exact finding dispositions and receiving-consumer qualification before legacy gate replacement or frozen-profile promotion",
+    "Qualify and receive explicit root Python enrollment; .github pilot enrollment is received",
+    "Historical registry parity and legacy gate replacement remain held with the OpenGrep owner",
     "Reconcile alert categories and rule ownership before optional SARIF upload",
     "Phase 2 frozen dependency inputs, artifact identity and release trust qualification",
     "Phase 3 applicability and resource qualification for specialized profiles"
@@ -70,5 +71,11 @@
   "phase1_native_reference_qualification": "../opengrep_sast_20261120/evidence/native-reference-qualification-20261229.json",
   "phase1_exact_review_receiving_commit": "be560f40014cc32f41c1f798d3c9074213bddea0",
   "phase1_admitted_python_record": "phase1-admitted-python-20261229.md",
-  "phase1_admission_native_qualification": "phase1-admission-native-qualification-20261229.json"
+  "phase1_admission_native_qualification": "phase1-admission-native-qualification-20261229.json",
+  "phase1_admission_receiving_record": "phase1-admission-receiving-20261229.json",
+  "phase1_admission_producer_pull_request": 745,
+  "phase1_admission_producer_receiving_commit": "8fef4d7c22ef3e1b8232042e1bb0699f83a5e280",
+  "phase1_admission_consumer_receiving_verified": true,
+  "phase1_admission_consumer_pull_request": 22,
+  "phase1_admission_consumer_receiving_commit": "638ccc42b6e217bec03231d4ce6c4e9b054c024b"
 }

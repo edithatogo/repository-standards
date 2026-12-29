@@ -1,0 +1,548 @@
+{
+  "schema_version": 1,
+  "kind": "phase1-admission-receiving",
+  "observed_on": "2026-12-29",
+  "producer": {
+    "repository": "edithatogo/repository-standards",
+    "repository_id": 1318044577,
+    "pull_request": 745,
+    "head_sha": "42c219889c66bf87149c8fc838fabb3706b7d593",
+    "tested_merge": "9a2545f6cbcda890e440a6a5e449fbab1c90267c",
+    "received_commit": "8fef4d7c22ef3e1b8232042e1bb0699f83a5e280",
+    "tree_sha": "ab8b49ccbf9bb8773cbef09075b57371c4ca56cb",
+    "reviewed_tested_received_trees_equal": true,
+    "protected_receiving": true,
+    "checks": {
+      "success": 36,
+      "skipped": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    "required_checks": [
+      "policy-gate",
+      "Analyze (actions)",
+      "Analyze (python)"
+    ],
+    "required_human_approvals": 0,
+    "protection_changed": false,
+    "upstream_documentation_preserved": "cb3a333361bd529695b698a6d26b7f294f59e799",
+    "catalogue_sha256": "122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f",
+    "hosted": {
+      "python": {
+        "artifact_id": 18110309516,
+        "run_id": 52440786122,
+        "artifact_sha256": "a4347474faf05f292b21428dfbdcf67c161dd185d59dc27e88f395eb1f16653e",
+        "head_sha": "42c219889c66bf87149c8fc838fabb3706b7d593",
+        "tested_commit": "9a2545f6cbcda890e440a6a5e449fbab1c90267c",
+        "tools": [
+          {
+            "tool": {
+              "name": "opengrep",
+              "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+              "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+              "version": "1.33.1"
+            },
+            "source": {
+              "commit": "9a2545f6cbcda890e440a6a5e449fbab1c90267c",
+              "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+              "inventory_sha256": "37905c013d2ac4163aa76b1e7eb675bb9396796e2e16537b13ccf03fb0410e17"
+            },
+            "coverage": {
+              "scanned": 668,
+              "selected": 668,
+              "skipped": 0
+            },
+            "policy": {
+              "mode": "advisory",
+              "threshold": "warning",
+              "verdict": "pass"
+            },
+            "reviewed_count": 0,
+            "native_count": 150,
+            "severity_counts": {
+              "error": 1,
+              "warning": 96,
+              "note": 53
+            },
+            "invocation": {
+              "status": "completed",
+              "exit_code": 0,
+              "error_code": null
+            }
+          }
+        ],
+        "gate_exit_code": 0,
+        "metrics": {
+          "elapsed_seconds": 14.063,
+          "peak_child_rss_kib": 286700,
+          "profile": "python-security",
+          "rss_scope": "maximum single child; not aggregate job memory"
+        }
+      },
+      "workflow": {
+        "artifact_id": 18111391983,
+        "run_id": 52440786162,
+        "artifact_sha256": "31591ad5d01a7dd7b3bdc3b7ef5de46659948eb1fdaa4a5768db7bf1cff6d9f6",
+        "head_sha": "42c219889c66bf87149c8fc838fabb3706b7d593",
+        "tested_commit": "9a2545f6cbcda890e440a6a5e449fbab1c90267c",
+        "tools": [
+          {
+            "tool": {
+              "name": "ast-grep",
+              "rules_sha256": "cc973b6d526f18eae02acc4002e0f9067a082410060be0917cf0068f3a4f4b22",
+              "sha256": "5ceda19837666c23f196d802402e17d13ce5b1bc9af3a9fb0d6e5cb8f96568b4",
+              "version": "0.51.4"
+            },
+            "source": {
+              "commit": "9a2545f6cbcda890e440a6a5e449fbab1c90267c",
+              "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+              "inventory_sha256": "674e3251508123084f20b17a65e095d8b77b30157836d0d87bed6afbe64fd6a0"
+            },
+            "coverage": {
+              "scanned": 148,
+              "selected": 148,
+              "skipped": 0
+            },
+            "policy": {
+              "mode": "blocking",
+              "threshold": "warning",
+              "verdict": "pass"
+            },
+            "reviewed_count": 0,
+            "native_count": 0,
+            "severity_counts": {
+              "error": 0,
+              "warning": 0,
+              "note": 0
+            },
+            "invocation": {
+              "status": "completed",
+              "exit_code": 0,
+              "error_code": null
+            }
+          },
+          {
+            "tool": {
+              "name": "zizmor",
+              "rules_sha256": "14970ef52920b926a53cd858ca98dced1c85c5b06415cc8a9298a641a41cb772",
+              "sha256": "14970ef52920b926a53cd858ca98dced1c85c5b06415cc8a9298a641a41cb772",
+              "version": "1.33.1"
+            },
+            "source": {
+              "commit": "9a2545f6cbcda890e440a6a5e449fbab1c90267c",
+              "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+              "inventory_sha256": "674e3251508123084f20b17a65e095d8b77b30157836d0d87bed6afbe64fd6a0"
+            },
+            "coverage": {
+              "scanned": 148,
+              "selected": 148,
+              "skipped": 0
+            },
+            "policy": {
+              "mode": "advisory",
+              "threshold": "warning",
+              "verdict": "pass"
+            },
+            "reviewed_count": 0,
+            "native_count": 17,
+            "severity_counts": {
+              "error": 4,
+              "warning": 0,
+              "note": 13
+            },
+            "invocation": {
+              "status": "completed",
+              "exit_code": 0,
+              "error_code": null
+            }
+          }
+        ],
+        "gate_exit_code": 0,
+        "metrics": {
+          "elapsed_seconds": 0.503,
+          "peak_child_rss_kib": 83300,
+          "profile": "workflow-security",
+          "rss_scope": "maximum single child; not aggregate job memory"
+        }
+      },
+      "policy": {
+        "repository": "edithatogo/repository-standards",
+        "pull_request": 745,
+        "head_sha": "42c219889c66bf87149c8fc838fabb3706b7d593",
+        "tested_commit": "9a2545f6cbcda890e440a6a5e449fbab1c90267c",
+        "run_id": 52440786057,
+        "job_id": 162223035825,
+        "artifact_id": 18111660858,
+        "artifact_sha256": "6026124fb8b3b31938b022c1b816fb1a040590bae24657c7cc22d16f12cfceed",
+        "status": "pass",
+        "python_version": "3.15.1",
+        "test_summary": {
+          "cpu_sum_duration_s": 515.0696,
+          "crashes": 0,
+          "errors": 0,
+          "failures": 0,
+          "modules_failed": 0,
+          "modules_passed": 347,
+          "modules_total": 347,
+          "skipped": 125,
+          "tests_run": 4481,
+          "timeouts": 0,
+          "wall_duration_s": 129.4849
+        },
+        "passed": 4356,
+        "socket_contract": {
+          "duration_s": 0.1457,
+          "errors": 0,
+          "failures": 0,
+          "module": "test_offline_dlp_socket_contract.py",
+          "returncode": 0,
+          "skipped": 0,
+          "status": "pass",
+          "tests_run": 6
+        },
+        "workers": 4,
+        "total_duration_s": 131.8938
+      },
+      "image": {
+        "run_id": 52440786058,
+        "job_id": 162223036177,
+        "artifact_id": 18111037939,
+        "artifact_sha256": "d6f6d96cca5e3c39927d35faeb250acf95dda6856f66e5d3c168a5a35c5f8350",
+        "policy_commit": "42c219889c66bf87149c8fc838fabb3706b7d593",
+        "status": "success",
+        "controls": [
+          {
+            "name": "runtime",
+            "status": "passed"
+          },
+          {
+            "name": "network-preflight",
+            "status": "passed"
+          },
+          {
+            "name": "manifest-binding",
+            "status": "passed"
+          },
+          {
+            "name": "asset-preflight",
+            "status": "passed"
+          },
+          {
+            "name": "gitleaks-fixtures",
+            "status": "passed"
+          },
+          {
+            "name": "sast-fixtures",
+            "status": "passed"
+          },
+          {
+            "name": "dlp-model",
+            "status": "passed"
+          },
+          {
+            "name": "promptfoo-mock",
+            "status": "passed"
+          }
+        ],
+        "scanner_network_access": false,
+        "preparation_network_access": true,
+        "qualification_sha256": "76cfbd8994cea10735e57511a7f41fb0e197b1c1d889bd8d88746a10bad79bf6",
+        "hosted_execution_sha256": "319a2006a16af21533d6be01c34cf3f54b7715da6bb77190ec00eef9745eba84",
+        "release_qualified": false,
+        "application_adapters_qualified": false,
+        "runner_registration_qualified": false,
+        "sbom_status": "collected",
+        "vulnerability_collection_status": "review_pending",
+        "vulnerability_review_qualified": false,
+        "vulnerability_review_pending": true
+      },
+      "dapane": {
+        "run_id": 52440786058,
+        "job_id": 162223036496,
+        "artifact_id": 18111780978,
+        "artifact_sha256": "566691fff78bd5d642f7783111d740c16b5b042617e1726d1a68c773cec06c20",
+        "policy_commit": "601961f6233182253a1e9b66308064a04c2c23a5",
+        "status": "success",
+        "controls": [
+          {
+            "name": "runtime",
+            "status": "passed"
+          },
+          {
+            "name": "network-preflight",
+            "status": "passed"
+          },
+          {
+            "name": "manifest-binding",
+            "status": "passed"
+          },
+          {
+            "name": "asset-preflight",
+            "status": "passed"
+          },
+          {
+            "name": "gitleaks-fixtures",
+            "status": "passed"
+          },
+          {
+            "name": "sast-fixtures",
+            "status": "passed"
+          },
+          {
+            "name": "dlp-model",
+            "status": "passed"
+          },
+          {
+            "name": "promptfoo-mock",
+            "status": "passed"
+          }
+        ],
+        "scanner_network_access": false,
+        "preparation_network_access": true,
+        "qualification_sha256": "92ff02785544ac3bdccda622b245988851ba2e1d86a20912c7f0a8d49d23fd10",
+        "hosted_execution_sha256": "a460ec4b458588db33995acf739c3f5918def0a4a897b296ff463e48c6aec43d",
+        "release_qualified": false,
+        "application_adapters_qualified": false,
+        "runner_registration_qualified": false,
+        "vulnerability_collection_status": "review_pending",
+        "vulnerability_review_pending": true,
+        "vulnerability_review_qualified": false
+      }
+    }
+  },
+  "enrollments": {
+    "pilot": {
+      "repository": "edithatogo/.github",
+      "repository_id": 1292286862,
+      "pull_request": 22,
+      "head_sha": "4f3e5eece3d9df51cc2ed0713ba52d9412d7e6c6",
+      "tested_merge": "e1f068ad23e9073af356748765c0ef042ceae99d",
+      "received_commit": "638ccc42b6e217bec03231d4ce6c4e9b054c024b",
+      "received_at": "2026-12-29T03:44:16Z",
+      "tree_sha": "0011c2f52cea31c7536b2fb593e45eb3c00f3118",
+      "reviewed_tested_received_trees_equal": true,
+      "producer_commit": "8fef4d7c22ef3e1b8232042e1bb0699f83a5e280",
+      "checks": {
+        "success": 5,
+        "skipped": 0,
+        "failed": 0,
+        "pending": 0
+      },
+      "protected_receiving": false,
+      "protection_changed": false,
+      "source_policy_ci_gate_active": true,
+      "python_check_branch_required": false,
+      "job_log_checkout_and_producer_binding_verified": true,
+      "hosted": {
+        "python": {
+          "repository": "edithatogo/.github",
+          "repository_id": 1292286862,
+          "pull_request": 22,
+          "head_sha": "4f3e5eece3d9df51cc2ed0713ba52d9412d7e6c6",
+          "tested_commit": "e1f068ad23e9073af356748765c0ef042ceae99d",
+          "run_id": 52443061827,
+          "job_id": 162230619717,
+          "artifact_id": 18112930278,
+          "artifact_sha256": "41e6f1b6f2018ca03bec995419eb125b6d98415d6aaeb53723e97f3173be3637",
+          "artifact_size": 1921,
+          "tools": [
+            {
+              "tool": {
+                "name": "opengrep",
+                "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+                "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+                "version": "1.33.1"
+              },
+              "source": {
+                "commit": "e1f068ad23e9073af356748765c0ef042ceae99d",
+                "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+                "inventory_sha256": "3ccb8dde12ed3d375fc784fe6b1d49509af0e4d4b33db5a0f12449e24e72f9b5"
+              },
+              "coverage": {
+                "scanned": 1,
+                "selected": 1,
+                "skipped": 0
+              },
+              "policy": {
+                "mode": "blocking",
+                "threshold": "warning",
+                "verdict": "pass"
+              },
+              "reviewed_count": 1,
+              "invocation": {
+                "status": "completed",
+                "exit_code": 0,
+                "error_code": null
+              },
+              "public_paths": false,
+              "native_count": 1,
+              "severity_counts": {
+                "error": 0,
+                "warning": 1,
+                "note": 0
+              },
+              "unresolved_in_scope": 0,
+              "admission": {
+                "catalogue_sha256": "122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f",
+                "inactive_count": 0,
+                "kind": "producer_catalogue"
+              }
+            }
+          ],
+          "gate_exit_code": 0,
+          "metrics": {
+            "elapsed_seconds": 4.926,
+            "peak_child_rss_kib": 274120,
+            "profile": "python-security",
+            "rss_scope": "maximum single child; not aggregate job memory"
+          },
+          "canonical_report_and_sarif_verified": true,
+          "sarif_suppressions": false
+        }
+      }
+    }
+  },
+  "phase1_complete": false,
+  "estate_rollout_verified": false,
+  "optional_sarif_publication_enabled": false,
+  "legacy_registry_replaced": false,
+  "release_qualified": false,
+  "local_enrollment_qualification": {
+    "root": {
+      "schema_version": 1,
+      "case": "root",
+      "repository": "edithatogo/repository-standards",
+      "repository_id": 1318044577,
+      "producer_commit": "8fef4d7c22ef3e1b8232042e1bb0699f83a5e280",
+      "source": {
+        "commit": "4ab095cfbfe1d712eea3aa609d320e8b8a71e714",
+        "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+        "inventory_sha256": "d31efb76b8eb88047e70e885f3ebe2a974c092a33848d77b6f361152daeabd4c"
+      },
+      "coverage": {
+        "scanned": 668,
+        "selected": 668,
+        "skipped": 0
+      },
+      "tool": {
+        "name": "opengrep",
+        "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      },
+      "policy": {
+        "mode": "blocking",
+        "threshold": "warning",
+        "verdict": "pass"
+      },
+      "gate_exit_code": 0,
+      "native_findings": 150,
+      "reviewed_count": 97,
+      "unresolved_in_scope": 0,
+      "severity_counts": {
+        "error": 1,
+        "warning": 96,
+        "note": 53
+      },
+      "admission": {
+        "catalogue_sha256": "122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f",
+        "inactive_count": 0,
+        "kind": "producer_catalogue"
+      },
+      "metrics": {
+        "elapsed_seconds": 20.031,
+        "peak_child_rss_kib": 287164,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "public_paths": false,
+      "sarif_suppressions": false,
+      "strict_report_and_sarif_validation": true,
+      "network_boundary": {
+        "command": "unshare --user --map-root-user --net",
+        "interfaces": [
+          "lo"
+        ],
+        "ipv4_routes": 0
+      },
+      "reports_sha256": "a74d9e9b818c881e44cff5b01a143489c11f61e7e5f5ee2328fa36c92f6cb44e",
+      "sarif_sha256": "d980bae0d3199624cecccbf36263148d146ec35d1e0fb81f52cc32c5f62ff712"
+    },
+    "pilot": {
+      "schema_version": 1,
+      "case": "pilot",
+      "repository": "edithatogo/.github",
+      "repository_id": 1292286862,
+      "producer_commit": "8fef4d7c22ef3e1b8232042e1bb0699f83a5e280",
+      "source": {
+        "commit": "9bac6cea5f8d1e8ac443a83bc86834801b4a2181",
+        "config_sha256": "dc60bab99846ad1d84bce496de90264ea9d6842050119fb05f4b7362233bdf26",
+        "inventory_sha256": "3ccb8dde12ed3d375fc784fe6b1d49509af0e4d4b33db5a0f12449e24e72f9b5"
+      },
+      "coverage": {
+        "scanned": 1,
+        "selected": 1,
+        "skipped": 0
+      },
+      "tool": {
+        "name": "opengrep",
+        "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      },
+      "policy": {
+        "mode": "blocking",
+        "threshold": "warning",
+        "verdict": "pass"
+      },
+      "gate_exit_code": 0,
+      "native_findings": 1,
+      "reviewed_count": 1,
+      "unresolved_in_scope": 0,
+      "severity_counts": {
+        "error": 0,
+        "warning": 1,
+        "note": 0
+      },
+      "admission": {
+        "catalogue_sha256": "122b4277cd2de6bd2e9ac834d985c612cafaeae2aca51d9af740c6bbf5e0da0f",
+        "inactive_count": 0,
+        "kind": "producer_catalogue"
+      },
+      "metrics": {
+        "elapsed_seconds": 7.761,
+        "peak_child_rss_kib": 272320,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      },
+      "public_paths": false,
+      "sarif_suppressions": false,
+      "strict_report_and_sarif_validation": true,
+      "network_boundary": {
+        "command": "unshare --user --map-root-user --net",
+        "interfaces": [
+          "lo"
+        ],
+        "ipv4_routes": 0
+      },
+      "reports_sha256": "2ff30f2f1f70f520f5c79721a2f474046bff16889f76188b737f16e589492846",
+      "sarif_sha256": "658b7db4db1bafe061c3e060d9d92f32d3b48b2be273f2937747632959c6883b"
+    }
+  },
+  "local_enrollment_policy_tests": {
+    "source_at_start": "8c03b3b8d98b1e60481549c7836ff5969c84a5c2",
+    "implementation_and_test_inputs_unchanged_during_run": true,
+    "receipt_only_update_during_run": "4ab095cfbfe1d712eea3aa609d320e8b8a71e714",
+    "status": "failed",
+    "tests": 4482,
+    "passed": 4354,
+    "skipped": 125,
+    "failures": 2,
+    "errors": 1,
+    "elapsed_seconds": 242.358,
+    "affected_module": "test_offline_dlp_socket_contract",
+    "observed_limitation": "AF_UNIX socket creation denied by local execution environment",
+    "tests_weakened_or_skipped_to_pass": false,
+    "hosted_current_source_acceptance_required": true
+  }
+}

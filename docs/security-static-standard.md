@@ -158,7 +158,8 @@ enforces its returned exit code after artifact retention. Acquisition failures
 and missing report artifacts also fail. Root integration uses:
 
 - `.github/workflows/zizmor.yml`: workflow and repository structural policy.
-- `.github/workflows/security-python.yml`: frozen Python supplement.
+- `.github/workflows/security-python.yml`: local advisory candidate qualification
+  and a separate enrolled policy job using a received immutable producer.
 - `.github/workflows/codeql.yml`: merge-group trigger and scope correction.
 
 Scanning has only `contents: read`; checkout does not persist credentials.
@@ -169,6 +170,14 @@ error. It never checks out or executes submitted repository code. Fork/PR runs
 retain artifacts and enforce the local gate without uploading to code scanning.
 
 The composite's ordinary `artifact-id` remains available for investigation.
+The root's `Enrolled Python security` job has only read permission and emits
+aggregate-only artifacts. It cannot adopt candidate catalogue edits from its
+source checkout: its action and catalogue come from the received producer pin.
+The existing local candidate job retains its public-source presentation input,
+and the optional Python publisher consumes only that candidate job's artifact.
+Job-level failure and branch-required status are distinct; the Conductor
+receiving record reports the observed protection settings.
+
 Its additive `publication-artifact-id` is exposed only after the scanner exits
 `0` or `1`, every normalized report passes the completion check, and artifact
 retention succeeds. Root publishers consume only this qualified output.
@@ -190,9 +199,12 @@ requirement. No new user secret, OIDC permission or cloud LLM API is needed.
 
 The producer is received through
 [PR #734](https://github.com/edithatogo/repository-standards/pull/734) at
-`367159d31d912fcb034ee1bd8387b00f7dee035a`. Downstream callers use that full
-revision; a new producer must complete the same receiving and consumer
-qualification before repinning. The
+`367159d31d912fcb034ee1bd8387b00f7dee035a`. Managed and starter baseline callers
+retain that revision. Explicitly enrolled root and pilot callers use the
+subsequent received admission producer recorded in the
+[admission continuation](../conductor/tracks/security_stack_alignment_20261228/phase1-admitted-python-20261229.md).
+Each new producer must complete receiving and consumer qualification before
+repinning. The
 [current Conductor record](../conductor/tracks/security_stack_alignment_20261228/phase1-receiving-20261228.md)
 binds the actual consumer and starter evidence and distinguishes component
 qualification from reception.

@@ -108,6 +108,15 @@ its opt-in caller. Record source inventories, all observed/admitted/unresolved
 counts, error/skip counts, resource observations and the received revisions.
 Keep existing gates and required-check identities intact.
 
+The selected enrollment is limited to `edithatogo/repository-standards` and
+`edithatogo/.github`. Root retains its local advisory candidate job and adds an
+independent `Enrolled Python security` job using the received action. The pilot
+opts its existing `Offline Python security` job into that same received action.
+Both enrolled paths use aggregate-only artifacts and retain a strict exit-code
+gate. Neither activates SARIF publication or changes other consumers' defaults.
+Provider protection readback is required before calling either check
+branch-required; workflow configuration alone does not establish that status.
+
 When source, rules, engine or a prerequisite changes, retain the unresolved
 result. Review the changed finding and its context before proposing an exact
 catalogue update. Revert through the normal protected change path or restore
