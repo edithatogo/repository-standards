@@ -97,10 +97,18 @@ The isolated follow-up on received main
 `beefcd15985eb3ccc8ab3dfd0c28abf2b198109c` appends only those three exact
 historical records and adds focused tests. All 426 prior objects are preserved;
 the 429-record registry is 294,497 bytes under the unchanged 294,912-byte cap.
-Independent source classification is complete. Native tests and hosted receiving
-remain pending, followed by an immutable consumer pin and fresh full-history
-scan. Preserve the failed run and raw receipt; scanner logic, rules, limits
-and merge-copy records remain unchanged.
+Independent candidate review is complete. All 12 focused source/native tests
+passed without skips (author 6.193 seconds; independent 5.764 seconds). The
+nine existing test methods remain AST-identical; three new tests include a
+full-history regression over the fixed current-main and historical refs. It
+preserves the six detected / three reviewed / three blocking failure before
+the append and verifies six detected / six reviewed / zero blocking after it.
+Complete local discovery on `beefcd15985eb3ccc8ab3dfd0c28abf2b198109c` plus this candidate ran 4,675 tests in 268.445 seconds with 134 explicit skips, two failures and one error. All three are the unchanged `test_offline_dlp_socket_contract` cases: this executor denies AF_UNIX socket creation with `PermissionError`/`EPERM`. The log is retained; this is not a clean local full-suite pass. The subsequent `fd705eb9b89b365de20c2f19dcb9dddc2f65face` base adds three disjoint conflict-handoff paths, preserved in the integrated candidate. The integrated 12 review tests and 10 new-base handoff tests passed together: 22 tests in 5.863 seconds. Hosted receiving of
+[PR #767](https://github.com/edithatogo/repository-standards/pull/767), opened
+at `103bea25a0dcc05d6b7737046030a7e05982b365`, remains pending, followed by
+an immutable consumer pin and a fresh hosted full-history scan. Preserve the
+failed run and raw receipt; scanner logic, rules, limits and merge-copy records
+remain unchanged.
 
 Presidio reported 193 advisories and zero blocking findings with coverage of
 386/390 inputs. The four excluded inputs are binary model artifacts, identified
