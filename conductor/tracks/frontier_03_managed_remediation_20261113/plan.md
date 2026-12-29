@@ -38,9 +38,34 @@ or a parallel implementation track.
   strict protections: 4,952 tests, 145 skips and zero failures/errors; all
   37 contexts complete with 28 success and nine intentional skips. Preserve
   original artifacts and distinguish post-merge service execution.
-- [ ] Receive the main-only native-evidence signing prerequisite, then verify
-  one original signed development archive through the existing read-only
-  authenticator. A signature grants no operational coding or writer admission.
+- [x] Receive the main-only native-evidence prerequisite through protected #784
+  at `81ea2e3f`, tree `7ea29142`; independently verify 4,969 native policy tests,
+  145 capability skips and zero failures/errors on both the PR and received main.
+- [x] Witness explicit main run 52560727414: isolate signing from inference and
+  authenticate original artifact 18159994207 through the unchanged read-only
+  verifier. Retain original bytes, run/attempt/source/digest and failed task
+  outcomes; signature verification grants no operational or writer admission.
+- [x] Receive genuine pilot #9's ordinary route consumer at `5d899d5d`, tree
+  `4a75f6b6`, after all 28 native PR tests and the unchanged strict fictional
+  gate. Freeze the received three-file checker closure; the merge-intent oracle
+  and retained repair lifecycle remain separate acceptance requirements.
+- [x] Preserve actual source-input failures; receive the narrow integration-test
+  correction through pilot #12 at `ff7f887b`, with all 28 tests and three actual
+  outputs on receiving main. Incorporate it into both controlled branches through
+  normal updates, without changing their intended route conflict.
+- [x] Independently review the frozen v2 intent oracle and receive target #11
+  at `24789d2d`, tree `691292ba`. Verify 28 received-main tests and three outputs;
+  retain open source #10 and its actual single ordinary route-data conflict.
+- [x] Verify actual public run 52569454190 and original artifact 18164118372:
+  pilot #10 receives one semantic handoff after the preceding run deferred it
+  without charging an attempt. Preserve all 324 prior charged records and the
+  actual source/base/ancestor identities. This handoff grants no execution claim.
+- [x] Implement the fixed authored pilot supervisor by composing existing
+  proposal retention and independent receiving. Preserve its original final-seal
+  accounting failure; all 25 new tests and 73 focused tests pass after repair.
+- [ ] Receive that supervisor, then witness retained correct and wrong candidates,
+  stale-input refusal and fresh owned-repair receiving through the unchanged
+  controller and repository protections. No model or writer admission follows.
 - [ ] CF-D: qualify authenticated operational coding admission; synthetic model
   consistency and a non-null registry field cannot grant admission. Preserve
   separate fixture-development and live proposal authority.

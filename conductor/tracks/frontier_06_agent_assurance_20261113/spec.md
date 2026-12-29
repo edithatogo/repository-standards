@@ -57,3 +57,9 @@ holdout. A selected CPU backend difference is an observation rather than a
 causal explanation; cross-run latency and process high-water results need their
 actual hardware and measurement scope. Prespecify task acceptance and an
 independent holdout before selecting an admitted conflict generator.
+
+Retain authenticated development failures as failures. Bind the independent
+task assessment to the exact original archive that the hosted receiver verified;
+an archive-authentication receipt with payload_evaluated=false cannot supply
+task correctness. Repeated answers on the same cases increase observed runtime
+repetitions without increasing the number of independently adjudicated cases.

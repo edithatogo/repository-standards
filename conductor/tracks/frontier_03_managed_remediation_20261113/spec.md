@@ -46,3 +46,12 @@ candidate identities, current input observations and received tree. Passing a
 checker-prerequisite PR is not evidence that a retained repair candidate was
 published or that a writer has been commissioned. Source and native evidence
 prerequisites may be received independently while that lifecycle remains held.
+
+The ordinary consumer must expose actual behavior from its declared input.
+Freeze its complete trusted source closure independently from the candidate.
+For an authored merge witness, bind the expected combined changes and unrelated
+source preservation separately from generic consumer validity. A candidate can
+have the correct passenger count while dropping an intended passenger edit;
+that candidate must fail the independent merge-intent check. Local native
+receiving, hosted consumer checks and hosted retained-bundle receiving remain
+distinct evidence levels.

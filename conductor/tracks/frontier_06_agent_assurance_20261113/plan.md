@@ -43,12 +43,21 @@ Keep the existing model and consumer owners, with one implementation integrator.
 - [x] Reconcile existing models_lang 0.6.0 source and 15 unqualified records
   against this consumer's still-pinned 0.2.0 dependency. Reuse the upstream
   task/runtime/hardware contract without an unreceived dependency upgrade.
+- [x] Observe subsequent upstream 0.7.0 at `35af8227`, retaining its exact
+  source inventory and existing D03 intake scope. No record establishes this
+  conflict task's admission; retain the consumer pin and previous assessment.
 - [x] Implement and independently review the separate main-only archive signer
   and read-only original-byte receiver, reusing the unchanged attestation
   verifier. Preserve RED evidence and pass 17 new receiver tests.
-- [ ] Receive this prerequisite and witness one explicit main fixture run's
-  actual archive signature and independent original-byte verification.
-  Authenticate failed results without granting task or runtime admission.
+- [x] Receive this prerequisite through protected #784 at `81ea2e3f`, exact tree
+  `7ea29142`, and verify the original PR and received-main policy/static results.
+- [x] Witness explicit main fixture run 52560727414, isolated archive attestation
+  88456158 and independent original-byte authentication. Retain the signed
+  native archive and nested identical receiver copy with authority flags false.
+- [x] Retain eleven actual collections and 132 task responses on the same six
+  development cases. The three 9B collections score 5/6 in each pass and have
+  identical response bytes; their regional-intersection error persists. Keep
+  the seven-collection checkpoint and subsequent source-bound receipts distinct.
 - [x] Receive retained-candidate, claim-composition and independent-verification
   source through protected #778 at `a592f084`; no live admission is granted.
 - [ ] CF-D: qualify an independent task holdout and
