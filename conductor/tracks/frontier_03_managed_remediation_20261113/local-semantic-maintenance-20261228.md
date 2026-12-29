@@ -344,3 +344,52 @@ reranker benefit, routine inference and F03 write authority remain open. SM03,
 SM08 and the remaining operational units are not completed by this source
 integration. The twice-daily schedule is unchanged and still requires actual
 observations of both slots.
+
+### 29 December — native saved-response benchmark candidate
+
+The existing F03/F06 SM03/SM08 work package extends the
+[D03 grouped issue benchmark](../frontier_06_agent_assurance_20261113/systemone-issue-benchmark-20261206.md)
+through `requests_for_native(identity)` and
+`evaluate_native(records, rerank_records, identity=...)`. It reuses the received
+native adapter, decision-to-reranker bridge and paired maintenance evaluator.
+The frozen 14 authored cases, ten residuals, four deterministic controls,
+fixture digest and legacy comparison remain unchanged. This is a separate
+offline benchmark workload; it does not alter, execute or consume the
+producer's frozen eight-request/100-answer functional canary condition.
+
+Native saved envelopes retain exact identity, score semantics, original values,
+usage and advisory decisions. Missing records remain missing; explicit invalid,
+unavailable and refused observations remain distinct. Reranker eligibility is
+recomputed from duplicate-review decisions. Nonduplicate cases need no second
+model; missing reranker observations do not become completed cascade results.
+Explicit reranker failures retain the original advisory disposition in the
+paired diagnostic, with their failure counts reported separately. Optional
+native token counters retain unknown totals and observed/eligible coverage.
+Ranking diagnostics and eligible-case denominators remain separate from
+advisory-disposition comparisons.
+
+The cohort has one duplicate case with one candidate, so a valid rank remains
+`single_candidate_unqualified`. Equal dispositions reflect the existing policy,
+not measured reranker benefit or absence of benefit. Focused tests use authored
+saved bytes only. Independent labels, calibration and grouped holdout, actual
+runtime/asset/tokenizer qualification, native observations, reranker benefit,
+receiving checks and operational admission remain open. No model, workflow,
+asset, provider, cadence or F03 writer authority changes in this candidate.
+
+Candidate verification used Python 3.15.1 and the exact installed native 0.2.0
+contract from `195c374eb6cdc585dcfae538a4bd41f3bc308fe8`, with canonical package
+SHA-256 `e330ed4b9a75084535cdc317c3ce2389402475df15eb2f65376fd563f206bcea`.
+Focused integration passed 74 tests; independent review separately passed all
+14 benchmark tests. Changed-path preflight passed its isolated tests, integrity, Conductor
+and compile/diff checks. The reviewed benchmark source SHA-256 is
+`69bde1ab1f31c53dbc3137f5925a890da5887dbfff7b8158a6268b03720ec13a`; test SHA-256
+is `5b961c566be51b6cdd675724dd21f6434ce09a791fda77a18d85068e38d96c03`.
+
+Full offline discovery ran 4,434 tests in 224.401 seconds: two failures, one
+error and 125 explicit capability skips. All three unsuccessful cases are in
+the unchanged DLP Unix-socket contract: this local host rejects socket creation
+with `EPERM`, also preventing the intended bind/chmod failure checks. Both the
+test and broker blobs match receiving base `78471f88bd2aeba105cda200ef7a388800dadc28`.
+No socket permission, test or source gate was weakened. Hosted CI must establish
+a green full suite before receiving; this local limitation is not a waiver or
+an accepted runtime/quality result.

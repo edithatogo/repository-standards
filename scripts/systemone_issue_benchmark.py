@@ -74,6 +74,25 @@ def requests_for(model):
             if (plan := prepare(case['snapshot'], model=model))['disposition'] == 'fixture_residual'}
 
 
+def requests_for_native(identity):
+    """Prepare the same ten residuals with the existing native saved-envelope binding.
+
+    These are a separate D03 workload, not the producer's eight-request canary.
+    Identity is a caller declaration; preparation does not authenticate or run it.
+    """
+    from issue_triage_native import prepare as prepare_native
+
+    cases = build_cohort()['cases']
+    requests = {}
+    for key in requests_for(PREFERRED_MODEL):
+        state = cases[key]['snapshot']
+        prepared = prepare_native(state, identity=identity)
+        if prepared['disposition'] != 'fixture_residual':
+            raise CohortError('invalid_native_preparation')
+        requests[key] = prepared
+    return requests
+
+
 def _observation(decision):
     return {'decision': decision, **dict.fromkeys(MEASURES)}
 
@@ -174,3 +193,139 @@ def evaluate_versions(records):
             'arms': arms, 'preferred_comparisons': comparisons, 'model_executed': False,
             'independent_labels_verified': False, 'input_provenance_verified': False,
             'promotion_authorized': False, 'write_authorized': False}
+
+
+def _saved_record(records, key, request_sha256):
+    """Keep absent records distinct from explicit failures and bound saved bytes."""
+    if key not in records:
+        return 'missing', None
+    record = records[key]
+    if type(record) is not dict or record.get('request_sha256') != request_sha256:
+        return 'invalid', None
+    status = record.get('status')
+    if status == 'response' and set(record) == {'status', 'request_sha256', 'response'}:
+        return status, record['response']
+    if status in ('invalid', 'unavailable', 'refused') and set(record) == {'status', 'request_sha256'}:
+        return status, None
+    return 'invalid', None
+
+
+def _native_evaluation_arm(cases, baseline, observations, residual):
+    truth = {key: {'task': 'issue', 'truth': case['truth']} for key, case in cases.items()}
+    controls = {key: value for key, value in baseline.items() if key not in residual}
+    return {
+        'residual': evaluate(residual, {key: baseline[key] for key in residual}, observations),
+        'all_cases': evaluate(truth, baseline, {**controls, **observations}),
+        'by_split': {
+            split: evaluate(subset, {key: baseline[key] for key in subset},
+                            {key: observations[key] for key in subset if key in observations})
+            for split in ('development', 'diagnostic')
+            if (subset := {key: value for key, value in residual.items() if cases[key]['split'] == split})
+        },
+    }
+
+
+def evaluate_native(records, rerank_records, *, identity):
+    """Replay paired native and reranker records on the unchanged authored cohort.
+
+    Each record has the existing status/request_sha256 fields; response records
+    additionally carry saved envelope bytes in response. Reranker records may
+    cover only recomputed duplicate-review cases. Missing second-stage evidence
+    leaves the cascade observation missing; explicit failures retain the known
+    native decision and are counted separately. Valid nonduplicate
+    outcomes need no reranker. Valid rankings retain the original disposition,
+    so equal disposition scores cannot establish ranking benefit. The frozen
+    cohort has only one duplicate case, with one candidate and no independent
+    relevance labels. No resource measurements or model observations are made.
+    """
+    from issue_triage_native import recommend as recommend_native
+    from issue_triage_rerank import evaluate_native as evaluate_rerank
+    from issue_triage_rerank import prepare_native as prepare_rerank
+
+    cohort = build_cohort()
+    cases, requests = cohort['cases'], requests_for_native(identity)
+    if type(records) is not dict or not records.keys() <= requests.keys():
+        raise CohortError('invalid_native_arm_inventory')
+    if type(rerank_records) is not dict:
+        raise CohortError('invalid_rerank_arm_inventory')
+    residual = {key: {'task': 'issue', 'truth': cases[key]['truth']} for key in requests}
+    baseline = {key: _observation('abstain' if key in residual else 'reject') for key in cases}
+    counts = Counter(dict.fromkeys(STATUSES, 0))
+    decisions, normalized, results, eligible = {}, {}, {}, {}
+    for key, prepared in requests.items():
+        status, raw = _saved_record(records, key, prepared['request_sha256'])
+        outcome = None
+        if status == 'response':
+            state = cases[key]['snapshot']
+            outcome = recommend_native(state, state, raw, identity=identity)
+            # A valid response may still produce a policy hold or abstention.
+            status = 'valid' if 'native_answers' in outcome else 'invalid'
+        counts[status] += 1
+        results[key] = {'decision_status': status, 'decision': outcome,
+                        'rerank_status': 'decision_unobserved', 'rerank': None}
+        if status == 'valid':
+            normalized[key] = {'answers': outcome['native_answers']}
+            decisions[key] = _observation(_disposition(outcome))
+            if outcome['disposition'] == 'duplicate_review':
+                eligible[key] = raw
+            else:
+                results[key]['rerank_status'] = 'not_applicable'
+        elif status != 'missing':
+            decisions[key] = _observation('abstain')
+    if not rerank_records.keys() <= eligible.keys():
+        raise CohortError('invalid_rerank_arm_inventory')
+
+    cascade = dict(decisions)
+    rerank_counts = Counter(dict.fromkeys((*STATUSES, 'blocked'), 0))
+    rank_diagnostics = Counter()
+    for key, raw in eligible.items():
+        cascade.pop(key)
+        state = cases[key]['snapshot']
+        prepared = prepare_rerank(state, state, raw, identity=identity)
+        result = None
+        if prepared['disposition'] != 'prepared':
+            status, result = 'blocked', prepared
+        else:
+            status, response = _saved_record(rerank_records, key, prepared['request_sha256'])
+            if status == 'response':
+                result = evaluate_rerank(state, state, raw, response, identity=identity)
+                if result.get('decision') != results[key]['decision']:
+                    raise CohortError('native_decision_changed')
+                status = 'valid' if result['disposition'] == 'diagnostic' else 'invalid'
+        rerank_counts[status] += 1
+        results[key].update(rerank_status=status, rerank=result)
+        if status != 'missing':
+            # Reranker failure does not change the existing advisory policy.
+            cascade[key] = decisions[key]
+        if status == 'valid':
+            rank_diagnostics[result['rank_diagnostic']] += 1
+
+    labels = {key: cases[key]['labels'] for key in residual}
+    input_tokens = [results[key]['decision']['native_usage']['input_tokens']
+                    for key in normalized if 'input_tokens' in results[key]['decision']['native_usage']]
+    return {
+        'schema_version': 1, 'scope': 'synthetic', 'fixture_sha256': cohort['fixture_sha256'],
+        'label_origin': cohort['label_origin'], 'native_identity': dict(identity),
+        'cases': len(cases), 'residual_cases': len(residual), 'native_cases': len(cases) - len(residual),
+        'arms': {
+            'decision_only': {
+                **_native_evaluation_arm(cases, baseline, decisions, residual), 'counts': dict(counts),
+                'question_brier': _brier(labels, normalized),
+                'valid_response_input_tokens': sum(input_tokens)
+                if input_tokens and len(input_tokens) == len(normalized) else None,
+                'input_token_coverage': {'eligible': len(normalized), 'observed': len(input_tokens),
+                                         'observed_total': sum(input_tokens) if input_tokens else None},
+            },
+            'decision_plus_reranker': {
+                **_native_evaluation_arm(cases, baseline, cascade, residual),
+                'reranker': {'eligible_cases': len(eligible), 'counts': dict(rerank_counts),
+                            'not_applicable_cases': len(normalized) - len(eligible),
+                            'decision_unobserved_cases': len(residual) - len(normalized),
+                            'rank_diagnostics': dict(rank_diagnostics)},
+            },
+        },
+        'paired_comparison': evaluate(residual, decisions, cascade), 'case_results': results,
+        'model_executed': False, 'independent_labels_verified': False,
+        'input_provenance_verified': False, 'held_out_evaluation': False,
+        'reranker_benefit_evaluated': False, 'promotion_authorized': False, 'write_authorized': False,
+    }
