@@ -37,7 +37,6 @@ jobs:
               assert n == 1, pattern
           sub(r'MAX_PRIVACY_REVIEW_BYTES = 256 \* 1024', 'MAX_PRIVACY_REVIEW_BYTES = 8 * 1024 * 1024')
           sub(r'(digest,\n(\s+))profile,', r'\1"repository",')
-          sub(r'(blob\.path,\n(\s+))profile,\n\s+blob_oid=', r'\1recognizers,\n\2profile,\n\2blob_oid=')
           def dump(m):
               i = m.group(1)
               lines = [
