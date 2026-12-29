@@ -52,16 +52,54 @@ remains a separate experiment, not a change in updater or release authority.
 ## Blockers and recovery
 API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment or SLSA certification when only local contract checks pass.
 
-## SEC-21 transport integration candidate (29 December)
+## SEC-21 bounded wheel transport received (29 December)
 
-- [ ] Receive and qualify the new same-run wheel artifact interface in
-  the existing reusable workflow, including actual caller invocation and
-  archive/metadata identity parity; retain the earlier offline contract gate.
+- [x] Receive the same-run wheel artifact interface in PR #758 at
+  `92aa80d788a9540748f2e43c31e58a4ec2008436`, with the original hosted
+  SEC-21 canary and policy tests passing on the identical tested/received
+  tree. See the [source-bound receiving reconciliation](native-archive-intake-20261229.md#original-receiving-reconciliation--29-december-2026).
 - [ ] Qualify other build profiles, signing and the legacy SLSA migration
   before changing existing consumer pins. No release authority is inferred.
 
 ## Native archive metadata intake (issue #761)
 
-- [x] Prepare [held intake schema and assessor](native-archive-intake-20261229.md); eight isolated fixtures passed. Preserve existing F05 and SEC-21 contracts.
-- [ ] Full policy checks, independent review and receiving of this increment.
+- [x] Receive the [held intake schema and assessor](native-archive-intake-20261229.md)
+  in PR #774 at `861502242835c78fec6c8c0c702658ad7504b71a`, with ten
+  corrected focused tests and 4,737 hosted policy tests (140 capability
+  skips), zero failures or errors. Preserve the initial import failure.
 - [ ] Separately establish native F05 artifact profile, verified inventory and provenance; no native-release authority is granted by metadata intake.
+
+Original independent agent-panel acceptance for #758/#774 was not located in
+the fetched PR reviews, comments or track receipts. Receiving and passing
+checks do not prove that acceptance. Fresh review of the current bounded
+increment must state its own source and scope; it cannot fill that history.
+
+## Caller-context reconciliation increment — 29 December 2026
+
+Base: `47d11100b2be3174c9f00d2031e532e3171eb304`. The assigned upstream
+evidence writer owns `scripts/native_archive_intake.py`,
+`tests/test_native_archive_intake.py`, this plan, the linked native-intake
+receipt and `docs/release-supply-chain-standard.md` on
+`maintenance/native-intake-context-20261229`. The session integrator owns
+receiving; independent reviewers remain read-only. Open PR #778 owns the
+separate conflict-resolution work and is unchanged.
+
+- [x] Add optional caller-owned source, run/attempt and required-target
+  comparison to the existing assessor, preserving its original call and
+  unconditional held/no-authentication result.
+- [x] Demonstrate test-first rejection of incomplete, invalid or mismatched
+  expected context and retain missing-target reporting for matching context.
+- [x] Reconcile #758/#774 receiving and hosted results, preserving historical
+  failures and the absence of an independently located original review receipt.
+- [x] Run 17 focused tests and the documented changed-path preflight; preserve
+  the initial uninitialized-Conductor failure and its exact-pin restoration.
+- [x] Obtain independent correctness, defensive supply-chain and evidence review
+  of the exact source/test blobs, plus integration architecture/coherence review.
+- [x] Verify exact-candidate hosted checks and protected receiving in
+  [PR #779](https://github.com/edithatogo/repository-standards/pull/779), received
+  at `535380b9da2579ac0a49961c3d9e6cb6bccc5e0d`. Reviewed, hosted-tested and
+  received trees match; see the [bounded receiving snapshot](native-archive-intake-20261229.md#caller-context-comparison-received--29-december-2026).
+
+This increment validates declarations only. Native profile admission,
+artifact transport, actual built inventory, provenance, consumer acceptance
+and release authorization retain their existing gates under issue #761.

@@ -8,20 +8,38 @@ import fastjsonschema
 SCHEMA = Path(__file__).resolve().parents[1] / 'schemas/native-archive-intake-v1.schema.json'
 
 
-def assess_intake(document):
-    """Return missing references and a held verdict for metadata only."""
+def assess_intake(document, *, expected_context=None):
+    """Assess metadata, optionally comparing caller-owned source/run/target declarations.
+
+    Expected context must contain exactly source, run and required_targets.
+    A match is declaration consistency only, never authenticated evidence.
+    """
     schema = json.loads(SCHEMA.read_text(encoding='utf-8'))
+    validate = fastjsonschema.compile(schema, use_default=False)
     try:
-        fastjsonschema.compile(schema, use_default=False)(document)
+        validate(document)
+        if expected_context is not None:
+            if not isinstance(expected_context, dict) or set(expected_context) != {'source', 'run', 'required_targets'}:
+                raise ValueError('expected context requires source, run and required_targets')
+            # Reuse the existing field contracts without changing either input.
+            validate({**document, **expected_context})
     except fastjsonschema.JsonSchemaException:
         raise ValueError('invalid native archive intake metadata') from None
     # JSON Schema accepts integral floats; provider IDs and byte counts must be integers.
     integers = [document['schema_version'], document['run']['id'], document['run']['attempt']]
     integers.extend(row[key] for row in document['targets'] for key in ('artifact_id', 'archive_size_bytes'))
+    if expected_context is not None:
+        integers.extend(expected_context['run'][key] for key in ('id', 'attempt'))
     flags = ('publish_authorized', 'write_authorized', 'hosted_attestation_verified')
     if any(type(value) is not int for value in integers) or any(document[key] is not False for key in flags):
         raise ValueError('invalid native archive intake metadata types')
     required = set(document['required_targets'])
+    if expected_context is not None and (
+        document['source'] != expected_context['source']
+        or document['run'] != expected_context['run']
+        or required != set(expected_context['required_targets'])
+    ):
+        raise ValueError('native archive intake context mismatch')
     records = document['targets']
     targets = {row['target'] for row in records}
     artifacts = {row['artifact_id'] for row in records}
