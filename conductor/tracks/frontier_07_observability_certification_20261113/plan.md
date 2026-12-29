@@ -84,9 +84,11 @@ for MoSCoW requirements, workflow design, measured public scope and current stat
   Publish #402 at `9614c400`, tree `bb845079`, following advisory source review.
   It updates both immutable pins and all-branch pushes. Native policy still
   prohibits CI-completion and PR-target triggers, so full coverage remains held.
-- [ ] Verify RareBurden's exact hosted required checks, protected receiving and
-  resulting default-branch execution. Local tests and PR publication alone do
-  not establish installation, event execution or sustained service coverage.
+- [x] Verify RareBurden #402's original native gates and ordinary protected
+  receiving at `1e7cd019`, exact tree `bb845079`. Its default-push run
+  52586591833 observes zero PRs with two API requests and no preparation,
+  handoff, model or writer. This sixth targeted caller update remains partial:
+  native policy still prohibits CI-completion and PR-target subscriptions.
 - [x] Verify #792's received-main reconciliation artifact from run 52576405121:
   two controller API calls, no PRs, no handoff and ephemeral state. This caller
   execution uses received immutable controller `47d11100`; it is not a sixth
@@ -103,9 +105,20 @@ for MoSCoW requirements, workflow design, measured public scope and current stat
   all 324 prior charged records remain unchanged and pilot #1 is deduplicated.
   Across these five samples, nine new preparations use 170 controller requests.
   Their 448-second queue-commit interval is not a per-subject backlog-age metric.
-- [ ] Add bounded clock observations to the existing service telemetry before
-  claiming backlog age or preparation latency. Existing FIFO/item records have
-  no timestamps; ticket order and workflow duration cannot supply those metrics.
+- [x] Implement bounded report-only discovery/refresh windows and actual
+  preparation timers, with 151 focused native tests including 19 new cases.
+  Preserve original RED evidence, all 325 existing charged rows and old-reader
+  support. Saved-report aggregation separates scheduled, push and manual
+  samples; old durations and actual backlog age remain unknown.
+- [x] Receive independently reviewed policy #795 at `e95df800`, tree
+  `9c709be3`, before adopting its immutable producer in this telemetry
+  candidate. The original native 91-matched/four-inactive result is retained;
+  actual proposed enforcement scans all 728 files and matches all 95 reviewed
+  findings. Original hosted producer policy passes 5,032 tests with 151 skips
+  and no failures/errors. Combined consumer and service evidence stay separate.
+- [ ] Verify the received telemetry on original public-estate artifacts,
+  including its fresh policy identity, preserved charges and current handoffs.
+  Source tests and authored clocks do not provide live latency or service credit.
 - [x] Historical completion source candidate: independently verify original
   receiving and report later proven source changes without clearing current
   holds or updating checkboxes. Unknown current bytes remain unavailable.

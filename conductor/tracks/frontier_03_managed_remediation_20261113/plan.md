@@ -71,6 +71,19 @@ or a parallel implementation track.
 - [x] Reobserve the exact pilot source, live target and schema-3 queue after
   receiving. Reverify original handoff archive 18164118372 and all 325 charges;
   preserve all 324 preceding charges without another preparation or model call.
+- [x] Receive the independently reviewed evaluation source through protected
+  #793 at `9668b938`, tree `739baba89`, with unchanged strict checks and no
+  bypass. Original PR and received-main policy each complete 5,032 tests,
+  with 151 skips and no failures/errors. Evaluation-cohort inference and live
+  admission remain open.
+- [x] Receive the independently reviewed four-binding policy prerequisite
+  through protected #795 at `e95df800`, tree `9c709be3`, after original
+  hosted policy passes 5,032 tests with 151 skips and no failures/errors.
+  Adopt its immutable producer in this telemetry candidate; qualify the
+  combined consumer and actual service separately. Preserve the old negative.
+- [ ] Reconcile a changed controller policy identity before the next pilot
+  preparation. Preserve the old handoff and all historical charges; obtain an
+  original handoff for the current policy instead of reusing superseded input.
 - [ ] Witness retained correct and wrong candidates, stale-input refusal and
   fresh owned-repair receiving through the unchanged controller and repository
   protections. The first manual preparation has not run: dispatch access is

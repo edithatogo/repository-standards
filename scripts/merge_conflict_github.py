@@ -1372,6 +1372,68 @@ def _agent_handoff(snapshot, outcome, state, policy_digest):
             'write_authorized': False, 'merge_authorized': False}
 
 
+def _service_clock():
+    """Best-effort local clocks; their availability cannot select or stop work."""
+    stamp, nanoseconds = None, None
+    try:
+        stamp = datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+    except Exception:
+        pass
+    try:
+        value = time.monotonic_ns()
+        if type(value) is int:
+            nanoseconds = value
+    except Exception:
+        pass
+    return stamp, nanoseconds
+
+
+def _measure_service_call(record, callback):
+    """Retain this callback's window without altering its value or exception.
+
+    UTC bounds describe the local observation window, not provider event time
+    or continuous backlog age. Monotonic values never cross a run boundary.
+    """
+    started, before = _service_clock()
+    record.update(started_at=started, callback_status='raised')
+    try:
+        value = callback()
+        record['callback_status'] = 'returned'
+        return value
+    finally:
+        finished, after = _service_clock()
+        status, elapsed = 'clock_unavailable', None
+        if started is not None and finished is not None and before is not None and after is not None:
+            if finished < started or after < before:
+                status = 'clock_regressed'
+            else:
+                status, elapsed = 'measured', after - before
+        record.update(finished_at=finished, elapsed_ns=elapsed, timing_status=status)
+
+
+def _service_record(measurements, kind, snapshot, policy_digest):
+    # These arrays are report-only. Reaching their bound must not skip a call,
+    # consume a ticket, or change the durable queue's schema or exact bytes.
+    record = {'operation_key': _service_key(snapshot, policy_digest)}
+    limit = MAX_PREPARE if kind == 'preparations' else MAX_REQUESTS
+    if kind == 'observations':
+        record['observed_key'] = None
+    if len(measurements[kind]) < limit:
+        measurements[kind].append(record)
+    else:
+        measurements['dropped_' + kind] += 1
+    return record
+
+
+def _service_key(snapshot, policy_digest):
+    try:
+        return operation_key(snapshot, policy_digest)
+    except Exception:
+        # A malformed callback result still follows the controller's original
+        # validation/error path. Telemetry must not replace that outcome.
+        return None
+
+
 def _run(args):
     created_output = False
     api = None
@@ -1387,7 +1449,11 @@ def _run(args):
               'unavailable_target_count': None, 'isolated_targets': [],
               'isolated_execution_authorized': False,
               'write_authorized': False, 'merge_authorized': False, 'model_execution': False,
-              'results': [], 'rollout': [], 'queue_commit': None}
+              'results': [], 'rollout': [], 'queue_commit': None,
+              'service_measurements': {'schema_version': 1, 'discovery': None,
+                  'observations': [], 'preparations': [],
+                  'dropped_observations': 0, 'dropped_preparations': 0}}
+    measurements = report['service_measurements']
     try:
         if args.expected_queue_head is not None:
             raise ControllerError('invalid_continuation_scope')
@@ -1411,8 +1477,9 @@ def _run(args):
         api = API(os.environ.get('GH_TOKEN', ''))
         policy_digest = source_identity()
         report['policy_sha256'] = policy_digest
-        repositories = discover(api, repository=args.repository, owner=args.public_owner,
-                                account_unavailable=True)
+        measurements['discovery'] = {}
+        repositories = _measure_service_call(measurements['discovery'], lambda: discover(
+            api, repository=args.repository, owner=args.public_owner, account_unavailable=True))
         if args.public_owner and any(repo['isPrivate'] is not False for repo in repositories):
             raise ControllerError('private_public_report_refused')
         unavailable = [row for repo in repositories for row in repo.get('unavailable_targets', [])]
@@ -1489,7 +1556,10 @@ def _run(args):
                 # Retain room for the queue's bounded write/readback transaction.
                 if api.calls >= MAX_REQUESTS - 8:
                     raise ControllerError('sweep_refresh_budget')
-                return observe(api, current)
+                record = _service_record(measurements, 'observations', current, policy_digest)
+                fresh = _measure_service_call(record, lambda: observe(api, current))
+                record['observed_key'] = _service_key(fresh, policy_digest)
+                return fresh
             for repo in repositories:
                 if args.public_owner and repo['isPrivate']:
                     raise ControllerError('private_public_report_refused')
@@ -1519,7 +1589,8 @@ def _run(args):
                         remaining -= 1
                         report['preparations'] += 1
                         prepared_repositories.add(current['repository_id'])
-                        return prepare(api, current, args.output)
+                        record = _service_record(measurements, 'preparations', current, policy_digest)
+                        return _measure_service_call(record, lambda: prepare(api, current, args.output))
                     try:
                         outcome = reconcile(snapshot, observe=refresh,
                                             prepare=candidate, state=state, policy_digest=policy_digest)
