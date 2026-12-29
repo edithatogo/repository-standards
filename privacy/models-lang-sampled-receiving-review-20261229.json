@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "exact_public_nonsecret_source_and_receiving_review",
+  "date": "2026-12-29",
+  "repository": "edithatogo/models_lang",
+  "producer_base": "7ae751e0cd3aee6c4cffb98e089e8485be518129",
+  "coordinating_issue": "https://github.com/edithatogo/repository-standards/issues/780",
+  "status": "source_verified_candidate_pending_independent_review_and_receiving",
+  "author": "/root/consumer_d03",
+  "independent_candidate_approval_recorded": false,
+  "scanner": {
+    "name": "gitleaks",
+    "version": "8.30.1",
+    "binary_sha256": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+    "wrapper_sha256": "e9b97dc3f6becbb65845d2aa93675ad96384327179b61e77ef9256bcd1609182",
+    "configuration_sha256": "5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330",
+    "wrapper_and_configuration_unchanged_from": "8df686d5d608f2345173b0b3fd90e0db842f7f6b"
+  },
+  "native_run": {
+    "id": 52515117129,
+    "attempt": 1,
+    "source_commit": "a519efb1c4577c150fe97a4e292cdf81faae2f89",
+    "url": "https://github.com/edithatogo/models_lang/actions/runs/52515117129",
+    "observed_conclusion": "failure",
+    "native_status_preserved": "failed",
+    "native_failure_preserved": "ValueError: native resource observation unavailable",
+    "admission_preserved": "none"
+  },
+  "historical_privacy": {
+    "original_run": 52522056460,
+    "original_job": 162493692220,
+    "reported_blocking_count": 140,
+    "scope": "historical submitted range, not independently assigned all identities by this review",
+    "status": "failure_preserved"
+  },
+  "current_received_main_privacy": {
+    "run_id": 52535228163,
+    "job_id": 162542201638,
+    "head_sha": "f07555443d26459ffb6412c210e59b44034e4f63",
+    "status": "failure_preserved"
+  },
+  "source_occurrences": [
+    {
+      "commit": "25ebac672b4c5d819e8a4b0453def8e7834f47c7",
+      "base": "8d3661f98bd821644538a2691ce97b222ee51e01",
+      "tree": "30bb7cba9b88ebfd0f2cab6f29edefdf50ec6052",
+      "parent_count": 1,
+      "detected_occurrences": 70,
+      "unique_complete_identities": 1,
+      "candidate_scan": {
+        "exit_code": 0,
+        "detected": 70,
+        "reviewed": 70,
+        "blocking": 0
+      },
+      "with_exact_identity_withheld": {
+        "exit_code": 1,
+        "detected": 70,
+        "reviewed": 0,
+        "blocking": 70
+      }
+    },
+    {
+      "commit": "c4225a078815e13e730fc2e433786dc5a529d874",
+      "base": "13bf4bf3c01f5048d6af091e31e5ce62c699196a",
+      "tree": "7969e590beaf30e11eb7fd33f50dfc787b78829c",
+      "parent_count": 1,
+      "detected_occurrences": 70,
+      "unique_complete_identities": 1,
+      "candidate_scan": {
+        "exit_code": 0,
+        "detected": 70,
+        "reviewed": 70,
+        "blocking": 0
+      },
+      "with_exact_identity_withheld": {
+        "exit_code": 1,
+        "detected": 70,
+        "reviewed": 0,
+        "blocking": 70
+      }
+    }
+  ],
+  "complete_file": {
+    "path": "conductor/tracks/qualification-system_20261229/evidence/native-sampled-20261229/run-52515117129/receipt.json",
+    "mode": "100644",
+    "git_blob": "fba51b872250d6e944d374e54749797fb69f6b7c",
+    "bytes": 235222,
+    "sha256": "6986af38ddba2281c8cac8f2b84d3f415000fe8157b5bc2e08421691d911ffa0",
+    "original_archive_equals_original_commit": true,
+    "original_commit_equals_received_commit": true
+  },
+  "supplied_derivation": {
+    "archive_sha256": "31679ca0ce6cc467df8a8381fe17773af7a620f114812c12743ab9d5459a6396",
+    "archive_supplied_locally": true,
+    "original_run_artifact_list_current_count": 0,
+    "input_member": "metadata-target.json",
+    "input_bytes": 2827,
+    "input_sha256": "af8825a2686e52b4b4be61b0ee57ebbd186eaa5934a9ca1b67db82f908dd0256",
+    "input_pointer": "/tokenizer_witness/fields",
+    "rows": 11,
+    "canonical_input_bytes": 1420,
+    "canonicalization": "sort object keys; preserve list order; compact separators; UTF-8; ensure_ascii=false",
+    "operation": "SHA-256 of the supplied tokenizer field-manifest bytes equals the existing tokenizer checksum; SHA-256 of that checksum UTF-8 text equals the matched-value fingerprint",
+    "matched_value_sha256": "bbdc3022fb0b3d735ef4172d45c0f0c1932be32df30b5f30b1570da64a84e1bc",
+    "occurrence_pointer_template": "/verifier_witnesses/{index}/saved_transaction_witness/tokenizer_sha256",
+    "index_range_inclusive": [
+      0,
+      69
+    ],
+    "all_70_values_equal_recomputed_checksum": true,
+    "public_manifest": {
+      "commit": "8ffde4a5804272590d04ef2583d061f25ed71a6a",
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-load-20261229/run-52465040043/metadata-target.json",
+      "git_blob": "611384743e6e03608476fade66f6b1c39b97dfca",
+      "bytes": 2252,
+      "sha256": "98e5a0aad13ddf011e20512c53b4fe72d8ce6fd18706ed7410ba55fc2acc311b",
+      "fields_equal_supplied_archive_manifest": true
+    },
+    "generator": {
+      "commit": "a519efb1c4577c150fe97a4e292cdf81faae2f89",
+      "path": "training/decision_models/paired_decoder_llama_adapter.py",
+      "git_blob": "9d220f8b194b23178fdbff50ff2ae71d37dc579f",
+      "sha256": "d4c0ac7a057499082397e163dce7d93ebf79e3fa0f7f9d1650cf5f03d9a5b76a",
+      "bytes": 15900
+    }
+  },
+  "finding_proofs": [
+    {
+      "commit": "25ebac672b4c5d819e8a4b0453def8e7834f47c7",
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-sampled-20261229/run-52515117129/receipt.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "bbdc3022fb0b3d735ef4172d45c0f0c1932be32df30b5f30b1570da64a84e1bc",
+      "reason": "Independently recomputed from the supplied eleven-field tokenizer manifest. All 70 occurrences are one public content-integrity checksum, with no authentication role. Exact observed original identity only.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/models_lang/blob/25ebac672b4c5d819e8a4b0453def8e7834f47c7/conductor/tracks/qualification-system_20261229/evidence/native-sampled-20261229/run-52515117129/receipt.json#L1",
+        "https://github.com/edithatogo/models_lang/blob/8ffde4a5804272590d04ef2583d061f25ed71a6a/conductor/tracks/qualification-system_20261229/evidence/native-load-20261229/run-52465040043/metadata-target.json",
+        "https://github.com/edithatogo/models_lang/blob/a519efb1c4577c150fe97a4e292cdf81faae2f89/training/decision_models/paired_decoder_llama_adapter.py"
+      ]
+    },
+    {
+      "commit": "c4225a078815e13e730fc2e433786dc5a529d874",
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-sampled-20261229/run-52515117129/receipt.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "bbdc3022fb0b3d735ef4172d45c0f0c1932be32df30b5f30b1570da64a84e1bc",
+      "reason": "Independently recomputed from the supplied eleven-field tokenizer manifest. All 70 occurrences are one public content-integrity checksum, with no authentication role. Exact observed sole-parent receiving squash identity only.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/models_lang/blob/c4225a078815e13e730fc2e433786dc5a529d874/conductor/tracks/qualification-system_20261229/evidence/native-sampled-20261229/run-52515117129/receipt.json#L1",
+        "https://github.com/edithatogo/models_lang/blob/8ffde4a5804272590d04ef2583d061f25ed71a6a/conductor/tracks/qualification-system_20261229/evidence/native-load-20261229/run-52465040043/metadata-target.json",
+        "https://github.com/edithatogo/models_lang/blob/a519efb1c4577c150fe97a4e292cdf81faae2f89/training/decision_models/paired_decoder_llama_adapter.py"
+      ]
+    }
+  ],
+  "whole_file_merge_binding": {
+    "binding": {
+      "origin": {
+        "commit": "c4225a078815e13e730fc2e433786dc5a529d874",
+        "path": "conductor/tracks/qualification-system_20261229/evidence/native-sampled-20261229/run-52515117129/receipt.json",
+        "rule_id": "generic-api-key",
+        "line": 1,
+        "value_sha256": "bbdc3022fb0b3d735ef4172d45c0f0c1932be32df30b5f30b1570da64a84e1bc"
+      },
+      "source_commit": "c4225a078815e13e730fc2e433786dc5a529d874",
+      "source_blob": "fba51b872250d6e944d374e54749797fb69f6b7c",
+      "source_sha256": "6986af38ddba2281c8cac8f2b84d3f415000fe8157b5bc2e08421691d911ffa0",
+      "source_line": 1,
+      "reason": "Explicit complete-file copy of the independently verified tokenizer checksum receipt after its actual receiving squash. Only identical regular-file bytes in a proven descendant two-parent merge qualify; ordinary commits, staged input and changed files remain unreviewed.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/models_lang/blob/c4225a078815e13e730fc2e433786dc5a529d874/conductor/tracks/qualification-system_20261229/evidence/native-sampled-20261229/run-52515117129/receipt.json#L1",
+        "https://api.github.com/repos/edithatogo/models_lang/git/blobs/fba51b872250d6e944d374e54749797fb69f6b7c"
+      ]
+    },
+    "scope": "only proven descendant two-parent merges with identical complete regular-file bytes; not the historical PR87 test merge or another ordinary commit",
+    "necessity": "the two observed sole-parent ranges need exact entries; this separate binding covers actual merge reobservations",
+    "private_actual_git_merge_test": {
+      "with_binding_withheld": {
+        "exit_code": 1,
+        "detected": 140,
+        "reviewed": 70,
+        "blocking": 70
+      },
+      "with_binding": {
+        "exit_code": 0,
+        "detected": 140,
+        "reviewed": 140,
+        "blocking": 0
+      },
+      "synthetic_merge_identity_not_registered": true
+    }
+  },
+  "registry_candidate": {
+    "findings": {
+      "prior_count": 445,
+      "prior_canonical_utf8_sha256": "7e871fb5693474c13e891d908e30d62572867bd182f56fb315e7ae540cb25267",
+      "count": 447,
+      "bytes": 310473,
+      "cap_bytes": 311296,
+      "remaining_bytes": 823,
+      "sha256": "854dcd73a872c06fb666f1aa2cee6509dd16c1af47c34a2f98cf9e9ba7692182"
+    },
+    "copies": {
+      "prior_count": 13,
+      "prior_canonical_utf8_sha256": "358b9afc47d29994806b6f17e18e66ec07f17cf327637f6b96ef93963092d3e2",
+      "count": 14,
+      "bytes": 15720,
+      "cap_bytes": 16384,
+      "remaining_bytes": 664,
+      "sha256": "27438092d026422fce424fd3215c5111608503415f7f41e37dca281c5da53333"
+    },
+    "all_prior_objects_and_textual_prefixes_preserved": true,
+    "limits_unchanged": true
+  },
+  "verification": {
+    "python": "3.12.16",
+    "new_test_path": "tests/test_secrets_models_lang_sampled_review.py",
+    "new_test_sha256": "c229edd592be6ffd7551d22c5b6811b87b5f250735cf2699f547eebd9b4fbef0",
+    "new_tests": 7,
+    "new_tests_skipped": 0,
+    "new_tests_seconds": 10.86,
+    "companion_tests_discovered": 81,
+    "companion_tests_passed": 67,
+    "companion_tests_skipped": 14,
+    "companion_tests_seconds": 28.725,
+    "skip_scope": "separate optional historical-source inputs not requested",
+    "ruff_version": "0.14.10",
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "full_repository_suite": "pending hosted Python3.15.1",
+    "native_model_execution": false,
+    "actual_gitleaks_execution": true
+  },
+  "raw_matched_values_included": false,
+  "raw_scanner_reports_retained": false,
+  "scanner_rules_changed": false,
+  "consumer_receipts_changed": false,
+  "remaining_gates": [
+    "Independent candidate review",
+    "Hosted Python3.15.1 full policy and privacy guard workflows",
+    "Protected producer receiving with exact revision verification",
+    "Separate consumer immutable shared-action pin adoption",
+    "Fresh consumer candidate and received-source privacy checks"
+  ],
+  "scientific_authority": {
+    "native_execution_authorized_by_review": false,
+    "functional_qualification_admitted": false,
+    "task_qualification_admitted": false,
+    "release_authorized": false,
+    "deployment_authorized": false
+  }
+}
