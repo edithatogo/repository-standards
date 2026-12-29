@@ -61,14 +61,16 @@ def main() -> None:
             "stdout": result.stdout, "stderr": result.stderr,
         })
         save()
-        assert result.returncode == expected, (argv, result.returncode, result.stderr)
+        if result.returncode != expected:
+            raise AssertionError((argv, result.returncode, result.stderr))
         return result
 
     def cli(*argv: str, cwd: Path, expected: int = 0) -> subprocess.CompletedProcess[str]:
         return run([str(node), str(npm), *argv], cwd, expected)
 
     def check(name: str, condition: bool = True) -> None:
-        assert condition, name
+        if not condition:
+            raise AssertionError(name)
         report["checks"].append(name)
         save()
 

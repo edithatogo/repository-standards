@@ -27,11 +27,15 @@ def score_result(r: dict) -> float:
 
 
 def self_test():
-    assert capability_tier("mistralai/mistral-large-4-1t-a52b") == 100
-    assert score_result({"model": "nvidia/nemotron-3-ultra-550b-a55b", "tool_ok": True,
-                         "elapsed_s": 2.0}) > 0
-    assert score_result({"model": "nvidia/nemotron-3-ultra-550b-a55b", "tool_ok": False,
-                         "elapsed_s": 1.0}) < 0
+    checks = (
+        capability_tier("mistralai/mistral-large-4-1t-a52b") == 100,
+        score_result({"model": "nvidia/nemotron-3-ultra-550b-a55b", "tool_ok": True,
+                      "elapsed_s": 2.0}) > 0,
+        score_result({"model": "nvidia/nemotron-3-ultra-550b-a55b", "tool_ok": False,
+                      "elapsed_s": 1.0}) < 0,
+    )
+    if not all(checks):
+        raise RuntimeError("MODEL_SELF_TEST_FAILED")
     print("SELF_TEST_OK")
     return 0
 

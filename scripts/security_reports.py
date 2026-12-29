@@ -384,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
             raise ReportError("invalid_arguments")
 
     parser = SafeParser(description=__doc__)
-    parser.add_argument("action", choices=("validate", "gate", "sarif"))
+    parser.add_argument("action", choices=("validate", "gate", "completed", "sarif"))
     parser.add_argument("reports", nargs="+", type=Path,
                         help="JSON files containing one report or a flat report array")
     parser.add_argument("--output", type=Path, help="New SARIF file outside the source checkout")
@@ -397,6 +397,10 @@ def main(argv: list[str] | None = None) -> int:
             # Validate each file before flattening once; nested arrays are invalid.
             values.extend(_reports(load_json(path)))
         values = _reports(values)
+        if args.action == "completed":
+            complete = all(item["invocation"]["status"] == "completed" for item in values)
+            print(_canonical({"status": "valid", "reports": len(values), "completed": complete}))
+            return 0 if complete else 1
         if args.action == "sarif":
             result = to_sarif(values)
             if args.output:

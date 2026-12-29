@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      artifact-id: ${{ steps.static.outputs.artifact-id }}
+      publication-artifact-id: ${{ steps.static.outputs.publication-artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,7 +59,7 @@ jobs:
     # Explicit adoption prevents duplicate alert categories during migration.
     # Artifacts and the local gate work without code-scanning entitlement.
     if: >-
-      ${{ !cancelled() && needs.zizmor.outputs.artifact-id != '' &&
+      ${{ !cancelled() && needs.zizmor.outputs.publication-artifact-id != '' &&
           vars.SECURITY_STATIC_SARIF == 'true' && github.event.repository.private == false &&
           (github.event_name == 'push' || github.event_name == 'schedule') }}
     runs-on: ubuntu-24.04
@@ -71,7 +71,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          artifact-ids: ${{ needs.zizmor.outputs.artifact-id }}
+          artifact-ids: ${{ needs.zizmor.outputs.publication-artifact-id }}
           path: ${{ runner.temp }}/static-security
           digest-mismatch: error
       - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

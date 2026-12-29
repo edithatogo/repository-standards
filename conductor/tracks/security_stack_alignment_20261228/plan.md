@@ -180,6 +180,16 @@ evidence. F02 integrates policy changes with the relevant tool owner.
   remains open for the legacy `p/python` coverage comparison and finding
   disposition needed before its replacement or the frozen supplement's
   promotion. Advisory qualification does not disposition individual findings.
+
+  The [29 December follow-through](phase1-followthrough-20261229.md) supplies
+  a source-bound prospective comparison and specific triage. Both rule sets
+  completed the same 663-file inventory offline, but the 151-rule current
+  registry capture and 68-rule MIT supplement are not equivalent. The new
+  capture is restricted-licence comparison input, not an admitted open-source
+  replacement. Retained artifacts did not recover historical registry bytes.
+  Nine optimization-sensitive verification checks are corrected; exact
+  dispositions, an admissible replacement and consumer qualification remain
+  required. Preserve this open marker and the incumbent blocking gate.
 - [x] **SEC-12 — common reporting and pilot reception.** Extend existing
   evidence helpers with the smallest shared report/SARIF adapter needed.
   Distinguish findings from execution/coverage failures, redact secret/PII

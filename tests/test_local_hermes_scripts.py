@@ -26,6 +26,14 @@ PROFILE = {
 
 
 class HygieneAuditTests(unittest.TestCase):
+    def test_self_test_checks_fail_explicitly(self):
+        for attribute, value in (("score_repo", 0), ("alert_observation", (0, "observed"))):
+            with self.subTest(attribute=attribute), patch.object(audit, attribute, return_value=value):
+                with contextlib.redirect_stdout(io.StringIO()) as output:
+                    with self.assertRaisesRegex(RuntimeError, "HYGIENE_SELF_TEST_FAILED"):
+                        audit.self_test()
+                self.assertNotIn("SELF_TEST_OK", output.getvalue())
+
     def observe(self, profile=PROFILE, dependabot=None, scanning=None):
         with patch.object(audit, "gh_json", side_effect=[profile, dependabot, scanning]):
             return audit.audit_repo("fixture")
@@ -105,6 +113,14 @@ class HygieneAuditTests(unittest.TestCase):
 
 
 class ModelDiscoveryTests(unittest.TestCase):
+    def test_self_test_checks_fail_explicitly(self):
+        for attribute in ("capability_tier", "score_result"):
+            with self.subTest(attribute=attribute), patch.object(model, attribute, return_value=0):
+                with contextlib.redirect_stdout(io.StringIO()) as output:
+                    with self.assertRaisesRegex(RuntimeError, "MODEL_SELF_TEST_FAILED"):
+                        model.self_test()
+                self.assertNotIn("SELF_TEST_OK", output.getvalue())
+
     def test_original_rank_is_advisory_only(self):
         self.assertEqual(model.capability_tier("mistralai/mistral-large-4-1t-a52b"), 100)
         self.assertGreater(model.score_result({"model": "nvidia/nemotron-3-ultra-550b-a55b",

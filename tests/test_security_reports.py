@@ -73,6 +73,30 @@ class SecurityReportTests(unittest.TestCase):
         with self.assertRaises(reports.ReportError):
             self.report(status="not_applicable", exit_code=None)
 
+    def test_completed_admits_findings_but_rejects_errors_and_empty_scope(self):
+        complete = self.report()
+        blocking = self.report([{"rule_id": "example.rule", "severity": "warning"}], exit_code=1)
+        incomplete = reports.build_report(
+            self.tool, self.source, {"selected": 2, "scanned": 1, "skipped": 1}, [], mode="advisory"
+        )
+        not_applicable = reports.build_report(
+            dict(self.tool, name="zizmor"), self.source,
+            {"selected": 0, "scanned": 0, "skipped": 0}, [],
+            status="not_applicable", exit_code=None,
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "reports.json"
+            for value, expected_exit in (
+                (complete, 0), (blocking, 0), (incomplete, 1),
+                (not_applicable, 1), ([complete, not_applicable], 1),
+            ):
+                with self.subTest(expected_exit=expected_exit, value=value):
+                    path.write_text(json.dumps(value))
+                    output = io.StringIO()
+                    with redirect_stdout(output):
+                        self.assertEqual(reports.main(["completed", str(path)]), expected_exit)
+                    self.assertEqual(json.loads(output.getvalue())["completed"], expected_exit == 0)
+
     def test_all_input_identities_and_typed_counts_are_required(self):
         for missing in self.tool:
             tool = dict(self.tool)
@@ -305,14 +329,14 @@ class SecurityReportTests(unittest.TestCase):
             duplicate.write_text(json.dumps(report))
             for payload in ([[report]], [report, [report]], [], [report, report]):
                 artifact.write_text(json.dumps(payload))
-                for action in ("validate", "gate", "sarif"):
+                for action in ("validate", "gate", "completed", "sarif"):
                     with self.subTest(action=action, payload=payload):
                         output = io.StringIO()
                         with redirect_stdout(output):
                             self.assertEqual(reports.main([action, str(artifact)]), 2)
                         self.assertEqual(json.loads(output.getvalue())["status"], "error")
             artifact.write_text(json.dumps([report]))
-            for action in ("validate", "gate", "sarif"):
+            for action in ("validate", "gate", "completed", "sarif"):
                 with self.subTest(action=action, cross_file_duplicate=True):
                     output = io.StringIO()
                     with redirect_stdout(output):

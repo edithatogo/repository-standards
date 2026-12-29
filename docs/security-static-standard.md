@@ -112,6 +112,13 @@ owners, and does not independently attest that an external caller supplied all
 required profiles or the expected source revision. Do not use a partial report
 collection as an admission substitute for the runner.
 
+`security_reports.py completed REPORT...` checks whether every supplied,
+validated report records complete execution. It returns `0` for complete
+scans, including blocking findings; `1` for valid error or `not_applicable`
+receipts; and `2` for invalid or missing input. This is separate from the
+finding gate. It does not establish the expected source or full profile-owner
+set; the trusted scanner driver establishes those before this check.
+
 `reports.json` is the policy receipt. `results.sarif` projects it into distinct
 tool runs with stable identities; `metrics.json` contains nondeterministic
 resource observations and is deliberately outside the normalized comparison.
@@ -145,11 +152,23 @@ It downloads the exact same-run artifact ID and treats digest mismatch as an
 error. It never checks out or executes submitted repository code. Fork/PR runs
 retain artifacts and enforce the local gate without uploading to code scanning.
 
+The composite's ordinary `artifact-id` remains available for investigation.
+Its additive `publication-artifact-id` is exposed only after the scanner exits
+`0` or `1`, every normalized report passes the completion check, and artifact
+retention succeeds. Root publishers consume only this qualified output.
+Execution errors, malformed or missing reports, and N/A receipts cannot reach
+the upload job. Completed scans with blocking findings remain publishable while
+the independent core gate still fails. Existing artifact-only consumers need
+no new secret, permission, input or producer repin for this correction.
+
 SARIF upload requires the explicit repository variable
 `SECURITY_STATIC_SARIF=true`, a public repository, and a default-branch push
 (or the workflow profile's schedule). This switch is left unset by this change.
 Before enabling it, reconcile the old zizmor category and review OpenGrep/CodeQL
-rule ownership. No second automatic category is activated during migration.
+rule ownership. Also qualify source-aware publication fingerprints, configured
+rule catalogs on clean runs, and native analysis readback. The completion output
+does not establish those separate adoption requirements. No second automatic
+category is activated during migration.
 Private repositories retain the artifact/local route without a paid code-scanning
 requirement. No new user secret, OIDC permission or cloud LLM API is needed.
 

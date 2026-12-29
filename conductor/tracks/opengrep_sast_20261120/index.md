@@ -1,5 +1,33 @@
 # OpenGrep SAST: shared qualified Python pilot
 
+## 29 December 2026 — prospective comparison and reference admission
+
+The [comparison receipt](evidence/prospective-comparison-20261229.json) binds
+central source `aad7b397f8d818305917c0655f37400a0b8b79ac`, the pinned OpenGrep
+1.33.1 binary, and the same 663-file tracked Python inventory. The privately
+captured current registry pack loaded all 151 rules with no parser errors or
+skips. Two network-denied runs produced the same 90 finding coordinates
+(69 WARNING, 21 ERROR). The received MIT supplement loaded 68 rules and produced
+163 findings (100 WARNING, one ERROR, 62 INFO), also with complete coverage.
+These are different rule sets, not evidence of historical or general semantic
+parity. The comparison uses explicit targets rather than reproducing the
+registry gate's default ignore selection.
+
+All 151 captured rules declare Semgrep Rules License v1.0. The private capture
+is diagnostic evidence only; its rule bodies are not admitted for public
+redistribution or as the requested open-source deployment baseline. Three
+historical/consumer run artifact lists were empty, and the surviving diagnostic
+archive contained Qodana metadata, not resolved registry rule bytes. Historical
+registry parity therefore remains unavailable. No finding is suppressed and no
+consumer pin or blocking gate is replaced.
+
+The concrete prerequisite is an admissible immutable reference/candidate pair,
+with rights appropriate to each use, complete rule/parser/target coverage review,
+exact native-finding dispositions, and receiving-consumer qualification. The
+security-stack integrator also corrected nine optimization-sensitive verifier
+checks identified during the frozen-profile triage. Those ordinary fixes do not
+disposition the remaining findings or satisfy the replacement prerequisite.
+
 ## 19 December 2026 — receive the outstanding canary receipt fix
 
 Reconcile `fix/opengrep-canary-receipt-20261202` with current central main

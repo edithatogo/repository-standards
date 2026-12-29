@@ -11,6 +11,9 @@ outputs:
   artifact-id:
     description: Exact artifact containing normalized reports, SARIF and resource observations.
     value: ${{ steps.artifact.outputs.artifact-id }}
+  publication-artifact-id:
+    description: Retained artifact only when every scan completed; findings may still block policy.
+    value: ${{ steps.scan.outputs.reports-complete == 'true' && steps.artifact.outcome == 'success' && steps.artifact.outputs.artifact-id || '' }}
   exit-code:
     description: Independent scan gate; the caller must enforce this after artifact retention.
     value: ${{ steps.scan.outputs.exit-code }}
@@ -60,6 +63,13 @@ runs:
         scan_exit=$?
         set -e
         printf 'exit-code=%s\n' "$scan_exit" >> "$GITHUB_OUTPUT"
+        case "$scan_exit" in
+          0|1)
+            if python -I "$PRODUCER/scripts/security_reports.py" completed "$REPORT_DIRECTORY/reports.json"; then
+              printf 'reports-complete=true\n' >> "$GITHUB_OUTPUT"
+            fi
+            ;;
+        esac
     - name: Retain sanitized reports
       id: artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
