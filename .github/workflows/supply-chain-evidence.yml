@@ -168,7 +168,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: edithatogo/repository-standards
-          ref: ${{ steps.guard.outputs.standards_sha }}
+          ref: ${{ job.workflow_sha }}
           persist-credentials: false
           submodules: false
           path: standards
@@ -387,6 +387,7 @@ jobs:
   evidence:
     name: Verify received build and generate canonical SBOM evidence
     needs: verify-contract
+    if: github.event_name != 'pull_request_target'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -397,7 +398,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: edithatogo/repository-standards
-          ref: ${{ needs.verify-contract.outputs.standards-sha }}
+          ref: ${{ job.workflow_sha }}
           persist-credentials: false
           submodules: false
           path: standards

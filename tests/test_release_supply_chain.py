@@ -1208,6 +1208,18 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
         self.assertIn("timeout-minutes", evidence_job)
         self.assertNotIn("continue-on-error", evidence_job)
 
+        self.assertEqual(evidence_job["if"], "github.event_name != 'pull_request_target'")
+        central_checkouts = [
+            step["with"]
+            for job in (verify_job, evidence_job)
+            for step in job["steps"]
+            if step.get("with", {}).get("repository") == "edithatogo/repository-standards"
+        ]
+        self.assertEqual(len(central_checkouts), 2)
+        for checkout in central_checkouts:
+            self.assertEqual(checkout["ref"], "${{ job.workflow_sha }}")
+            self.assertEqual(checkout["persist-credentials"], "false")
+
         for job_name, job in doc["jobs"].items():
             for step in job["steps"]:
                 if "uses" in step:
