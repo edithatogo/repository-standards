@@ -855,3 +855,41 @@ Presidio's separate 11 advisories, zero blocking findings and 81/81 tracked-text
 coverage remain scoped to that observed job. No complete-history privacy,
 native fidelity or task qualification follows. All historical review files,
 consumer evidence and the failed native model result remain unchanged.
+
+## GL-KVM producer source identity prerequisite — 29 December 2026
+
+The external privacy gate for held PR #794 still uses the received
+`git-commit:c8ca38b069c7388303863fdc2d80080303dca2f9` registry. Its executed
+failure on the original producer source-hash occurrence remains a hold, even
+though #794's candidate-local canary accepts the independently reviewed exact
+identity. The [bounded prerequisite](../../../privacy/glkvm-producer-source-prerequisite-20261229.md)
+therefore transfers that one producer identity from #794 into a distinct,
+normally received package before #794 may adopt its immutable tooling pin.
+
+The assigned integrator owns isolated branch
+`fix/glkvm-producer-review-prerequisite-20261229` from current main
+`git-commit:e95df800eaa89dfe6962b955f3e6448e056d9493`. The source contributor owns
+only the findings registry, new prerequisite regression, linked review and this
+plan. Received #795 and concurrent #796 conflict-service paths are preserved.
+The two GL consumer entries, their existing tests and review stay with held
+#794. The F01 historical finding and runtime-document reconciliation remain
+separate work packages.
+
+- [x] Bind the single original producer identity to immutable public scanner
+  bytes and preserve its earlier independent reviews and failed hosted gates.
+- [x] Preserve the 448-entry prefix and every existing object text. Append one
+  review using 416 bytes of inter-entry whitespace compaction within the same
+  304 KiB bound; scanner logic, workflow pin and merge-copy policy are unchanged.
+- [x] Retain the expected test-first failures and initial 51-test native pass.
+  Keep the regression append-compatible for later received-prefix integration.
+- [ ] Freeze and independently review the exact current-base candidate with
+  fresh native results, pinned-old-guard submitted-range smoke, current-content
+  smoke and documented preflight. Preserve complete-ancestry limitations.
+- [ ] Complete normal applicable hosted gates and protected receiving, then
+  verify the receiving commit. Only afterward may #794 preserve this received
+  449-entry prefix, add its two GL reviews and adopt the received action pin.
+
+The original 450-entry and 451-entry #794 candidate measurements remain
+historical observations; subsequent integration must record its own bytes and
+ordering. Local Gitleaks replay is not complete hosted Presidio/action or
+production qualification. No self-pinning or admission shortcut is authorized.
