@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from merge_conflict_controller import (ControllerError, SCHEMA, CONTINUATION_SCHEMA, canonical, digest, empty_state,
-    disposition, normalize, operation_key, reconcile, require_repo, require_sha, rollout_priority, validate_state)
+    detection, disposition, normalize, operation_key, reconcile, require_repo, require_sha, rollout_priority, validate_state)
 
 
 MAX_RESPONSE = 4 * 1024 * 1024
@@ -1276,11 +1276,64 @@ def main(argv=None):
         os.umask(previous_umask)
 
 
+def _result_next_action(outcome):
+    """Describe the next held stage without authorizing it."""
+    status = outcome['status']
+    if status == 'deferred':
+        return ('refresh_metadata' if outcome.get('reason') in
+                ('mergeability_unknown', 'provider_state_inconsistent', 'freshness_unverified')
+                else 'retry_reconciliation')
+    return {'clear': 'none', 'held': 'hold',
+            'candidate_ready': 'independent_verification',
+            'agent_required': 'agent_admission'}.get(status, 'hold')
+
+
+def _agent_handoffs():
+    """A metadata envelope, never an executor reservation or admission receipt."""
+    return {'schema_version': 1, 'status': 'pending_admission',
+            'queue_persistence_observed': False, 'queue_commit': None, 'state_sha256': None,
+            'execution_claimed': False, 'inference_authorized': False,
+            'write_authorized': False, 'merge_authorized': False, 'items': []}
+
+
+def _agent_handoff(snapshot, outcome, state, policy_digest):
+    """Bind a final eligible semantic request to its matching current queue item.
+
+    Schema 1 retains the completed status, not the entire assembler receipt.
+    The future admitted receiver must reacquire exact inputs and verify that
+    evidence independently before obtaining a durable execution claim.
+    """
+    if (outcome['status'] != 'agent_required'
+            or outcome.get('reason') != 'qualified_agent_required'
+            or disposition(snapshot)[0] != 'prepare'):
+        return None
+    key = operation_key(snapshot, policy_digest)
+    item = state['items'].get(key)
+    if (outcome.get('key') != key or item is None
+            or item['status'] != 'agent_required' or item['reason'] != 'qualified_agent_required'
+            or item['policy_sha256'] != policy_digest
+            or operation_key(item['snapshot'], policy_digest) != key):
+        return None
+    return {'operation_key': key, 'policy_sha256': policy_digest, 'snapshot': dict(snapshot),
+            'status': 'pending_admission', 'reason': 'qualified_agent_required',
+            'next_action': 'agent_admission', 'evidence_reacquisition_required': True,
+            'admission_holds': ['conflict_consumer_unqualified', 'model_admission_required',
+                                'isolated_runtime_required', 'durable_execution_claim_required'],
+            'execution_claimed': False, 'inference_authorized': False,
+            'write_authorized': False, 'merge_authorized': False}
+
+
 def _run(args):
     created_output = False
     api = None
     report = {'schema_version': 1, 'scope': 'repository' if args.repository else 'public_owner',
               'coverage_complete': False, 'enumeration_complete': False,
+              'detection_complete': False, 'detections': [],
+              'detection_counts': {name: 0 for name in
+                                   ('conflict', 'clear', 'unknown', 'current_base_check_required')},
+              'preparations': 0,
+              'queue_status': 'pending_detection' if args.persist_public_queue else 'not_requested',
+              'agent_handoffs': _agent_handoffs(),
               'private_estate_coverage': False, 'unavailable_targets': [],
               'unavailable_target_count': None, 'isolated_targets': [],
               'isolated_execution_authorized': False,
@@ -1304,9 +1357,8 @@ def _run(args):
                     for value in (args.run_number, args.wakeup, args.focus_pr)))):
             raise ControllerError('invalid_scheduling_context')
         api = API(os.environ.get('GH_TOKEN', ''))
-        store = QueueStore(api, CENTRAL) if args.persist_public_queue else None
-        state = store.load() if store else empty_state()
         policy_digest = source_identity()
+        report['policy_sha256'] = policy_digest
         repositories = discover(api, repository=args.repository, owner=args.public_owner,
                                 account_unavailable=True)
         if args.public_owner and any(repo['isPrivate'] is not False for repo in repositories):
@@ -1320,6 +1372,13 @@ def _run(args):
                       repair_snapshots_observed=snapshots,
                       unavailable_targets=unavailable,
                       unavailable_target_count=len(unavailable))
+        # Detection is independent of both repair eligibility and the durable
+        # ledger. A later queue failure cannot erase the completed observation.
+        report['detections'] = [detection(snapshot, policy_digest) for repo in repositories
+                                for snapshot in repo['observations']]
+        for row in report['detections']:
+            report['detection_counts'][row['classification']] += 1
+        report['detection_complete'] = not unavailable
         if args.isolate_complete_targets:
             targets, attempted = isolated_repository_plan(
                 api, repositories, owner=args.public_owner, policy_digest=policy_digest)
@@ -1336,6 +1395,15 @@ def _run(args):
                    for row in report['isolated_targets']):
                 raise ControllerError('isolated_recheck_incomplete')
         else:
+            store = None
+            if args.persist_public_queue:
+                report['queue_status'] = 'loading'
+                store = QueueStore(api, CENTRAL)
+                state = store.load()
+                report['queue_status'] = 'loaded'
+            else:
+                state = empty_state()
+                report['queue_status'] = 'ephemeral'
             if store:
                 # Regenerate only obsolete, unattempted observations. Charged attempts
                 # and results survive head/policy rollbacks and PR reopenings. Full
@@ -1351,6 +1419,7 @@ def _run(args):
             # Central sweeps use at most one preparation per repository, even when
             # that leaves capacity unused. Repository callers retain their rotation.
             prepared_repositories = set()
+            handoff_keys = set()
             def refresh(current):
                 # Retain room for the queue's bounded write/readback transaction.
                 if api.calls >= MAX_REQUESTS - 8:
@@ -1380,6 +1449,7 @@ def _run(args):
                             # without consuming an attempt or recording a hard hold.
                             raise ControllerError('sweep_preparation_budget')
                         remaining -= 1
+                        report['preparations'] += 1
                         prepared_repositories.add(current['repository_id'])
                         return prepare(api, current, args.output)
                     try:
@@ -1392,14 +1462,26 @@ def _run(args):
                                               'head_sha': final['head_sha'], 'base_sha': final['base_sha'],
                                               'pr_base_sha': final['pr_base_sha'],
                                               'initial_head_sha': snapshot['head_sha'],
-                                              'initial_base_sha': snapshot['base_sha'], **outcome})
-            report['preparations'] = args.prepare_limit - remaining
-            report['policy_sha256'] = policy_digest
+                                              'initial_base_sha': snapshot['base_sha'], **outcome,
+                                              'next_action': _result_next_action(outcome)})
+                    handoff = _agent_handoff(final, outcome, state, policy_digest)
+                    if handoff is not None and handoff['operation_key'] not in handoff_keys:
+                        report['agent_handoffs']['items'].append(handoff)
+                        handoff_keys.add(handoff['operation_key'])
             if store:
-                report['queue_commit'] = store.save(state)
+                report['queue_status'] = 'saving'
+                report['queue_commit'] = require_sha(store.save(state))
+                report['queue_status'] = 'persisted'
+                # A successful save observes metadata persistence. It does not
+                # authenticate residual evidence or reserve any executor call.
+                report['agent_handoffs'].update(queue_persistence_observed=True,
+                    queue_commit=report['queue_commit'], state_sha256=digest(state))
         report['api_requests'] = api.calls
     except (ControllerError, KeyError, TypeError, OSError) as error:
         report['coverage_complete'] = False
+        report['queue_status'] = {'pending_detection': 'blocked', 'loading': 'load_failed',
+                                  'saving': 'save_failed', 'loaded': 'reconciliation_failed'}.get(
+                                      report['queue_status'], report['queue_status'])
         report['error'] = str(error) if isinstance(error, ControllerError) else 'controller_unavailable'
         if isinstance(error, TransportError):
             report['http_status'] = error.status
@@ -1408,17 +1490,22 @@ def _run(args):
     if api is not None and hasattr(api, 'discovery_progress'):
         report['discovery_progress'] = api.discovery_progress
     if created_output:
-        target = args.output / 'summary.json'
-        with target.open('x', encoding='utf-8') as stream:
-            json.dump(report, stream, sort_keys=True, indent=2)
-            stream.write('\n')
-        target.chmod(0o600)
+        for name, value in (('summary.json', report), ('agent-handoffs.json', report['agent_handoffs'])):
+            target = args.output / name
+            with target.open('x', encoding='utf-8') as stream:
+                json.dump(value, stream, sort_keys=True, indent=2)
+                stream.write('\n')
+            target.chmod(0o600)
     # Source-free summary only. Detailed results remain at the caller's visibility.
     counts = {}
     for item in report['results']:
         counts[item['status']] = counts.get(item['status'], 0) + 1
     print(json.dumps({'coverage_complete': report['coverage_complete'],
                       'enumeration_complete': report['enumeration_complete'],
+                      'detection_complete': report['detection_complete'],
+                      'detection_counts': report['detection_counts'],
+                      'queue_status': report['queue_status'],
+                      'agent_handoff_count': len(report['agent_handoffs']['items']),
                       'unavailable_target_count': report['unavailable_target_count'],
                       'counts': counts,
                       'error': report.get('error'), 'http_status': report.get('http_status'),

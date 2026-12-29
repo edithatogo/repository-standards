@@ -1,7 +1,8 @@
 # Agent harness, context and change safety
 
-Status: **Containment, shared reasoning boundaries and bounded runtime qualification; model admission held** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-15
+Status: **Containment, shared reasoning boundaries and bounded runtime qualification; model admission held** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-29
 
+- [Conflict detection and bounded residual handoff (29 December)](conflict-detection-first-20261229.md) — shared F03/F06 requirements, MoSCoW priorities, intended Mermaid workflow and receiving gates; queued work does not establish agent execution.
 - [Native targets, research replay and remaining boundary qualification (15 December)](reasoning-qualification-20261215.md)
 - [Requested decision model trial candidates (16 December)](decision-candidates-20261216.md)
 - [Qwen reranker authored CPU functional canary (29 December)](../../../docs/qwen-reranker-cpu-canary.md) — shared F03/F06 SM03/SM08 work; exact native scores and resource receipts, with independent task-quality admission remaining separate.
