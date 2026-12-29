@@ -1,0 +1,167 @@
+name: SEC-21 artifact transport canary
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/sec21-artifact-transport-canary.yml'
+      - 'scripts/sec21_artifact_transport.py'
+      - 'tests/test_sec21_artifact_transport.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      archive-digest: ${{ steps.upload.outputs.artifact-digest }}
+      payload-digest: ${{ steps.build.outputs.payload-digest }}
+    steps:
+      - name: Produce inert wheel bytes exactly once
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 -I -B - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          import zipfile
+
+          artifact = Path(os.environ["RUNNER_TEMP"]) / "sec21_canary-0.1.0-py3-none-any.whl"
+          prefix = "sec21_canary-0.1.0.dist-info/"
+          metadata = {
+              prefix + "METADATA": "Metadata-Version: 2.1\nName: sec21-canary\nVersion: 0.1.0\n",
+              prefix + "WHEEL": "Wheel-Version: 1.0\nGenerator: sec21-fixture\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
+          }
+          metadata[prefix + "RECORD"] = "".join(name + ",,\n" for name in (*metadata, prefix + "RECORD"))
+          with zipfile.ZipFile(artifact, "x") as archive:
+              for name, value in sorted(metadata.items()):
+                  archive.writestr(zipfile.ZipInfo(name), value)
+          digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+              stream.write(f"payload-digest={digest}\n")
+          PY
+      - name: Upload the immutable build artifact
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sec21-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/sec21_canary-0.1.0-py3-none-any.whl
+          if-no-files-found: error
+          retention-days: 7
+
+  verify-inventory:
+    needs: build-fixture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.1"
+      - name: Run bounded transport contract tests
+        shell: bash
+        run: python -W error -m unittest discover -s tests -p test_sec21_artifact_transport.py
+      - name: Retrieve exact provider archive by artifact ID
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build-fixture.outputs.artifact-id }}
+          ARCHIVE_DIGEST: ${{ needs.build-fixture.outputs.archive-digest }}
+          PAYLOAD_DIGEST: ${{ needs.build-fixture.outputs.payload-digest }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          EXPECTED_REPOSITORY_ID: ${{ github.repository_id }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]{0,18}$ ]] || exit 2
+          [[ "$ARCHIVE_DIGEST" =~ ^(sha256:)?[0-9a-f]{64}$ ]] || exit 2
+          [[ "$PAYLOAD_DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 2
+          work="$RUNNER_TEMP/sec21-received"
+          mkdir -m 700 "$work"
+          gh api --hostname github.com "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" > "$work/metadata.json"
+          gh api --hostname github.com "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$work/archive.zip"
+          python -I -B scripts/sec21_artifact_transport.py \
+            --archive "$work/archive.zip" --metadata "$work/metadata.json" \
+            --artifact-id "$ARTIFACT_ID" --run-id "$GITHUB_RUN_ID" \
+            --repository-id "$EXPECTED_REPOSITORY_ID" --head-sha "$EXPECTED_HEAD" \
+            --archive-digest "$ARCHIVE_DIGEST" --payload-digest "$PAYLOAD_DIGEST" \
+            --output "$work/verified"
+
+      - name: Acquire digest-pinned Syft and generate a single canonical inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$RUNNER_TEMP/sec21-received"
+          mkdir -m 700 "$work/tool" "$work/evidence"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --max-time 120 --output "$work/tool/syft.tar.gz" \
+            https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz
+          printf '%s  %s\n' '8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8' "$work/tool/syft.tar.gz" | sha256sum --check --strict
+          tar -xzf "$work/tool/syft.tar.gz" -C "$work/tool" syft
+          export SYFT_CHECK_FOR_APP_UPDATE=false
+          "$work/tool/syft" version > "$work/evidence/syft-version.txt"
+          sha256sum "$work/tool/syft" > "$work/evidence/syft-binary.sha256"
+          artifact="$work/verified/sec21_canary-0.1.0-py3-none-any.whl"
+          "$work/tool/syft" scan "file:$artifact" -o "syft-json=$work/evidence/canonical.syft.json"
+          "$work/tool/syft" convert "$work/evidence/canonical.syft.json" \
+            -o "spdx-json=$work/evidence/sbom.spdx.json" \
+            -o "cyclonedx-json=$work/evidence/sbom.cyclonedx.json"
+      - name: Validate fixture inventory parity and retained build digest
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python -W error - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          from grype_scan import inventory_summary
+
+          work = Path(os.environ["RUNNER_TEMP"]) / "sec21-received"
+          evidence = work / "evidence"
+          receipt = json.loads((work / "verified/transport-receipt.json").read_text(encoding="utf-8"))
+          payload = work / "verified" / receipt["payload_filename"]
+          if hashlib.sha256(payload.read_bytes()).hexdigest() != receipt["payload_sha256"]:
+              raise SystemExit("received artifact changed")
+          names = ("canonical.syft.json", "sbom.spdx.json", "sbom.cyclonedx.json")
+          docs = [json.loads((evidence / name).read_text(encoding="utf-8")) for name in names]
+          counts = [inventory_summary(doc)["identified_packages"] for doc in docs]
+          expected = {"pkg:pypi/sec21-canary@0.1.0"}
+          purls = [
+              {item["purl"] for item in docs[0]["artifacts"] if item.get("purl")},
+              {ref["referenceLocator"] for item in docs[1]["packages"]
+               for ref in item.get("externalRefs", []) if ref.get("referenceType") == "purl"},
+              {item["purl"] for item in docs[2]["components"] if item.get("purl")},
+          ]
+          if counts != [1, 1, 1] or any(value != expected for value in purls):
+              raise SystemExit("fixture inventory parity failed")
+          receipt.update({
+              "source_checkout_sha": os.environ["GITHUB_SHA"],
+              "run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "inventory": {name: {"sha256": hashlib.sha256((evidence / name).read_bytes()).hexdigest(),
+                                   "identified_packages": count} for name, count in zip(names, counts, strict=True)},
+              "syft_archive_sha256": "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8",
+              "qualification_scope": "public inert wheel; transport and format parity only",
+          })
+          (evidence / "transport-receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+      - name: Upload a single compact inventory evidence artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sec21-inventory-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/sec21-received/evidence/
+          if-no-files-found: error
+          retention-days: 30
