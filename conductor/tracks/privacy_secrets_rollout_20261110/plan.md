@@ -813,3 +813,38 @@ The privacy rollout integrator owns these two review records, the existing
 Rare Venomics qualification workflow, its bounded tests and documentation.
 The originating dataset proposal stays with its writer. This increment does
 not qualify the proposal or its current source for publication.
+
+## models_lang QS-04 actual receiving identity — 29 December 2026
+
+Continue the same work package after producer #770 receiving at
+`e4d77d7a74b97d436025d1cc63810e46efb19f50`: 40 successful receiving jobs
+and seven conditional skips. models_lang #80 is the actual sole-parent squash
+`6ac688654892db42626e9d4326c457c02ff1794a`, preserving concurrent received
+source. Its [privacy receiving job](https://github.com/edithatogo/models_lang/actions/runs/52494629761/job/162401115337)
+failed with 12 detected, zero reviewed and 12 blocking findings. Prior reviews
+correctly did not admit this new commit identity.
+
+The integrator owns isolated branch
+`codex/models-lang-qs04-receiving-review-20261229` on the received producer.
+The conductor contributor owns the findings registry and linked review/plan
+files; the CI contributor owns the new focused test module. The
+[receiving review](../../../privacy/models-lang-qs04-receiving-review-20261229.md)
+and [sanitized record](../../../privacy/models-lang-qs04-receiving-review-20261229.json)
+bind three unchanged complete blobs, 12 occurrences, eight exact identities
+and four supplied checksum derivations.
+
+- [x] Verify the actual receiving commit, sole parent, tree, original bytes
+  and supplied metadata/token derivations without model execution.
+- [x] Append only eight exact identities, preserving all 437 earlier object
+  bytes and order. The 445-record registry uses 308,293 bytes under the same
+  304 KiB cap; merge-copy data and scanner behavior remain unchanged.
+- [x] Independently run the three focused receiving tests without skips
+  (1.829 seconds): withholding new reviews gives 12/0/12, candidate 12/12/0.
+- [ ] Complete independent review of the full candidate and normal current-
+  source producer checks/receiving, then an explicit consumer pin update and
+  fresh receiving privacy scan. Preserve the original failed scan.
+
+Presidio's separate 11 advisories, zero blocking findings and 81/81 tracked-text
+coverage remain scoped to that observed job. No complete-history privacy,
+native fidelity or task qualification follows. All historical review files,
+consumer evidence and the failed native model result remain unchanged.
