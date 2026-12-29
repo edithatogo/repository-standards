@@ -4,6 +4,11 @@ Follow the [rollout tasks](index.md#executable-tracks) and retain each
 receiving result with its revision. The Workbench review contributes to
 tasks 03 and 08.
 
+The [28 December sample](../frontier_02_enforcement_20261113/merge-reconciliation-20261228.md)
+records 21 public draft integrations and nine cancelled offline workflows.
+These measure different things. Keep runner qualification and consumer
+execution open until each has its own evidence.
+
 - [x] Reconcile the Workbench terminal, loopback and local model flows
   against the 18 reported locations. Correct the ActivityWatch retention
   description using the collector and its synthetic privacy check.
