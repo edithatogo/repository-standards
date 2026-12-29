@@ -193,3 +193,28 @@ existing candidate incorporates the two received F03 documentation files
 unchanged, retains every native code/schema/test blob, and requires fresh
 checks on the resulting current-base candidate. No workflow was manually
 cancelled, rerun or weakened for this reconciliation.
+
+
+The superseded `3a1c9d14043fd291d455b43abc47e94b5f376c7f` ultimately
+reported 34 checks: 11 success, six skips and 17 cancellations. Its 13 workflow
+runs comprised five successes, seven cancellations and the already-recorded
+startup failure. Policy run `52539095705`, job `162551919930`, was cancelled;
+this attempt supplies no successful policy qualification.
+
+The subsequent head `c418024ffab933d0fe40abfc633259bd5412b601` completed
+33 checks: 24 success, nine skips and no failed, cancelled or pending checks.
+Its policy run [52540455055](https://github.com/edithatogo/repository-standards/actions/runs/52540455055),
+job `162556788920`, passed 4,829 tests across 371 modules, with 140 skips and
+no failures, errors, crashes or timeouts. Actual checkout
+`0471ad00b5509d7d23db506e571ddba2dbc8e5d7` matched candidate tree
+`a6f652c5315dc88d7f2a14c17ba85f1e517c2784`. Normalized coverage remained
+44,125 of 52,160 lines; provider artifact `18151559412` has digest
+`dcd5e31d97bde5a83303a99a040fe6ff8ec2b95a23a4b266957c753974201e16`.
+This successful receipt is retained separately from subsequent receiving.
+
+Before its merge, documentation-only #787 advanced main to
+`cdc457cca03fef0f0bbfa84187e89c116fa040eb`. The ten Conductor records do not
+overlap F05; they are preserved byte for byte, and all reviewed native code,
+schemas, tests and profile documentation remain unchanged. The existing PR
+incorporates this third actual base update and requires new protected checks.
+Its inherited F02 records grant this lane no settings or policy authority.
