@@ -1,0 +1,16 @@
+CF-F isolated event fixture; do not merge.
+Purpose: observe the existing read-only reconciliation callers.
+This file carries no workflow, model, publication, or protection change.
+
+Target marker: baseline
+
+Unchanged separator one.
+Unchanged separator two.
+Unchanged separator three.
+Unchanged separator four.
+Unchanged separator five.
+Unchanged separator six.
+
+Head marker: baseline
+
+The fixture PR and both branches are never candidates for main.
