@@ -170,23 +170,25 @@ def _run_proposal(request, *, identity, config, config_path, model_sha256,
                 endpoint=identity['endpoint'], model_alias=identity['model_alias'],
                 max_steps=identity['max_steps'], repo_name='isolated-json-conflict',
                 cwd=root, task=TASK, submission_check=submission_check)
-            _require(type(result) is dict and result.get('status') == 'Submitted'
-                     and result.get('completed_cleanly') is True
+            _require(type(result) is dict
                      and result.get('model_alias') == identity['model_alias']
                      and result.get('endpoint') == identity['endpoint']
-                     and result.get('max_steps') == identity['max_steps']
-                     and type(result.get('steps_used')) is int
-                     and 0 < result['steps_used'] <= identity['max_steps']
+                     and result.get('max_steps') == identity['max_steps'],
+                     'executor_not_completed_cleanly')
+            steps, rejections = result.get('steps_used'), result.get('submission_rejection_count')
+            bounded_counts = (type(steps) is int and 0 <= steps <= identity['max_steps']
+                              and type(rejections) is int and 0 <= rejections <= steps)
+            if bounded_counts:
+                report.update(steps_used=steps, submission_rejection_count=rejections)
+            _require(result.get('status') == 'Submitted'
+                     and result.get('completed_cleanly') is True
+                     and bounded_counts and steps > 0
                      and type(result.get('guardrail_block_count')) is int
                      and result['guardrail_block_count'] == 0
                      and result.get('guardrail_blocks') == []
                      and result.get('submission_check_enabled') is True
-                     and result.get('submission_check_passed') is True
-                     and type(result.get('submission_rejection_count')) is int
-                     and 0 <= result['submission_rejection_count'] <= result['steps_used'],
+                     and result.get('submission_check_passed') is True,
                      'executor_not_completed_cleanly')
-            report['steps_used'] = result['steps_used']
-            report['submission_rejection_count'] = result['submission_rejection_count']
             response = _response(root, inputs)
             _require(executor_identity(config_path) == identity, 'executor_identity_changed')
             content = response['content']
