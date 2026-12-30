@@ -71,11 +71,6 @@ on:
     - cron: '43 0,12 * * *'
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
-      - 'scripts/local_agent_maintenance*'
-      - 'config/mini_swe_agent*'
-      - 'tests/test_local_agent_maintenance.py'
-      - '.github/workflows/local-agent-maintenance.yml'
   issue_comment:
     types: [created]
   workflow_dispatch:
