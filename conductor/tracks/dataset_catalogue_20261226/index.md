@@ -7,9 +7,16 @@
 - [F01 inventory](../frontier_01_evidence_inventory_20261113/index.md)
 - [F04 verification](../frontier_04_verification_harness_20261113/index.md)
 
+The [30 December refresh](plan.md#phase-5-physiology-archive-registry-refresh--30-december-2026)
+added the public physiology archive through
+[Hub PR #3](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/3).
+The registry now matches **109 public listings**, including three gated datasets.
+[Current batch evidence](metadata.json) records the accepted revision and local
+Unity Catalog replay. The earlier pilot receipts below retain their original counts.
+
 [Hub PR #2](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/2)
 merged on 27 December 2026. The [accepted registry](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/blob/15be17e7d05ef184cc0b2078bfae29dbdca3f8f6/catalog.json)
-covers all 108 public listings, including three gated datasets. The
+covered all 108 public listings then observed, including three gated datasets. The
 [Atlas AC-05 audit](https://github.com/edithatogo/global-medicines-atlas/pull/1531)
 matched every ID and access label. The [hosted catalogue refresh](https://github.com/edithatogo/repository-standards/actions/runs/52065502242)
 found zero missing and zero held records. All 31 pilot tables passed.

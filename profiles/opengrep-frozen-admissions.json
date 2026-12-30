@@ -535,7 +535,7 @@
             },
             {
               "path": "scripts/merge_conflict_candidate.py",
-              "sha256": "33072cb539e8d4289227965c1483ab4e1c09c374f229b8efee19978d36e52844"
+              "sha256": "ef8424bc047656b421704a2e057de40f9dfff40e843ddc6602fb0584cdeaf0e8"
             },
             {
               "path": "scripts/merge_conflict_install.py",
@@ -555,8 +555,8 @@
             }
           ],
           "inventory_prerequisites": [],
-          "reason": "_load is the deliberately explicit loader for the fixed PAYLOAD_PATHS installation. In the reviewed main path, raw comes from verify_installation after the external manifest digest, exact inventory, private regular-file ownership, byte limits, SHA-256 and Git-object identities have been checked. compile/exec uses those already-read bytes without resolving imports from the consumer checkout. The installer binds the same literal payload set to its selected revision. This is loading explicitly trusted installation code, not interpreting consumer data as Python; the launcher itself states that integrity cannot authenticate its bootstrap or publisher.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+          "reason": "_load is the deliberately explicit loader for the fixed PAYLOAD_PATHS installation. In the reviewed main path, raw comes from verify_installation after the external manifest digest, exact inventory, private regular-file ownership, byte limits, SHA-256 and Git-object identities have been checked. compile/exec uses those already-read bytes without resolving imports from the consumer checkout. The installer binds the same literal payload set to its selected revision. This is loading explicitly trusted installation code, not interpreting consumer data as Python; the launcher itself states that integrity cannot authenticate its bootstrap or publisher. The #813 compatibility change replaces only the candidate layout predicates with lstat and exact stat mode tests; independent re-review confirms that the fixed payload inventory, already-verified-byte loading path and exclusive-owner preconditions remain unchanged.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/813#top"
         },
         {
           "path": "scripts/merge_conflict_npm_canary.py",

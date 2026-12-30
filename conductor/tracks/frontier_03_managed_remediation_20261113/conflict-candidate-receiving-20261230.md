@@ -360,3 +360,52 @@ The separate coverage-publication job was queued and Enrolled Python security
 had failed at that observation. This is bounded source evidence, not an
 all-workflows-green claim or proof of external coverage ingestion, and does not
 substitute for the final documentation candidate's hosted checks.
+
+
+## Protected snapshot publication: explicit contract and remaining qualification
+
+This is the existing owner-directed repair-PR route, not a substitute for
+the atomic two-reference update predicate in #24. The provider's documented
+atomic-push contract does not separately specify a verification-only
+unchanged-reference command. The observed mixed command status remains an
+indeterminate transaction result. No second attempt is authorized here.
+
+The fixed pilot qualifies publication of a **verified snapshot** under the
+observed consumer configuration, not continuous equality of an unrelated
+source branch at the instant of merge. A later source-branch movement must
+not be represented as already included in the repair. The source is preserved
+for audit and any subsequent reconciliation; the target's native protected
+receiving checks govern the repair PR. A fresh observation or expected PR
+head does not establish atomic equality of the unrelated source branch.
+
+| Acceptance boundary | Disposition and evidence |
+| --- | --- |
+| Intended snapshot and independent behavior | Witnessed by the initial and advanced preparation archives above. |
+| Wrong-intent rejection | Witnessed in the initial preparation; generic validity alone is insufficient. |
+| Source advance before verification | Witnessed by stale-mode refusal before behavioral execution; original source and retained artifacts preserved. |
+| Exact reviewed repair and protected target receiving | Witnessed by pilot PR #13, received tree and received-main behavior above; owner-directed, not unattended. |
+| Source movement between final observation and target receiving | Not separately witnessed as an atomic guarantee. Snapshot semantics explicitly do not promise continuous source equality. |
+| Live automatic proposal/publication, durable claim, restart and lost acknowledgement | Not qualified by the authored pilot. Retain existing admission, private-state, task/runtime and operational gates; no activation. |
+| Independent target-advance, failure, duplicate and cleanup qualification for an unattended publisher | Not established by this pilot. Require separately admitted, bounded tests and source-bound evidence before commissioning. |
+| Atomic stale-base refusal for the original writer | Externally held at #24; no replay, relaxation or retroactive credit. |
+
+The existing repair-PR route therefore need not assert the original dual-ref
+transaction guarantee to be useful for owner-directed snapshot publication.
+Any operational change to this contract requires the existing F03/F04/F06
+owners to receive reviewed implementation and actual native qualification.
+Do not use this document to remove any admission dependency, enable a writer
+or infer an independent holdout result.
+
+### Current-base reconciliation after #816 and #825
+
+The received shared record from #816 already records the authored CF-E pilot
+outcome. This candidate retains that row, adds a link to this evidence and
+places its superseded dispatch prerequisite in historical context. Preserve
+all other current-main bytes and the original evidence above. Current
+central base is `6e36c6625f44ea7da4313156b36c53cbe7f5ea97` (#825). The existing source-policy
+and privacy packages #822, #826 and the receipt/consumer adoption #821 remain
+their own receiving boundaries. No check is waived or treated as green
+because a previous source passed. This documentation candidate needs
+independent exact-tree review and fresh applicable hosted checks before
+ordinary protected receiving. No native validation or provider answer is
+asserted by this reconciliation itself.
