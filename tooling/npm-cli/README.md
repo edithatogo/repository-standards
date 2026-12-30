@@ -7,7 +7,9 @@ The lock retains the original indirect versions except the reviewed replacements
 Both npm and its reconstruction toolchain now resolve glob 15.0.20.
 The earlier verification records describe the original builds. Changes to
 the local locks require reproducing both archives and checking the installed
-CLI and generated starters again.
+CLI and generated starters again. The rebuild accepts only the designated
+Debian and npm HTTPS package locations, refuses redirects, limits each source
+archive to 32 MiB and verifies its SHA-256 before extraction.
 
 ## Runtime dependency maintenance — 30 December 2026
 
