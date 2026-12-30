@@ -6,15 +6,16 @@ Source, native task qualification and natural advisory delivery remain separate.
 
 ## 30 December — queue receiving continuation
 
-Use the shared conflict record's continuation on received #841 at
-`aab55d632a2eabe9bb2f4235b5ba31151261b28f`, tree `2f9b2a9d`.
+Use the shared conflict record's checkpoint on protected-received #843 at
+`b4ac5efd4f020608a5c317049abbfea87a9dfc9b`, tree `f8cf14e5`, preserving #841.
 Preserve #836's received #818 detail, prompt qualification and executor/transport
 source, plus #837's received pin reconciliation. Queue correction #816 and
 six-binding producer #822 retain their independently verified source and hosted
 receipts. Earlier privacy failures remain negative evidence. Consolidation
 closed #818/#821/#823/#824/#826 unmerged; their selected source subsequently
 arrived through #836. The two R2 historical occurrence bindings and regression
-test were omitted, so corrective receiving remains open. The independently
+test were omitted there; #843 restores them with the bounded control
+transition and exact native checks. The independently
 verified public jobs execute the queue correction without model or publication
 authority; later queue-full refusals are lost event wake-ups. One subsequent
 manual estate catch-up is independently verified, with automatic recovery and
@@ -50,14 +51,13 @@ claim remains terminally failed. Preserve both outcomes and their distinct input
   and 335 → 338 → 339 charges. The repeat serves retained ticket 56, deduplicates
   two prior results and refuses stale-main completion publication before any
   request. Public job success does not make that whole workflow successful.
-- [ ] Receive the single coordinated CF follow-through on current main:
-  restore the exact independently reviewed R2 occurrences and regression test,
-  preserve received pin/history and #840's historical hosted verification. Reuse
-  the received six-file #841 execution continuation for terminal failed-attempt
-  accounting, preserving its existing writer and separate native-trial ownership. Require
-  actual current-source native and hosted checks plus any
-  changed immutable producer adoption. Published #826 head `273201c8` was closed
-  unmerged; #836's receiving does not credit omitted R2 bytes.
+- [x] Receive the coordinated correction through protected #843 at `b4ac5efd`,
+  tree `f8cf14e5`: original post-merge policy passes 5,369 tests/404 modules,
+  with 172 capability skips, zero failures/errors and 11 static checks;
+  256 source bindings match. Security/privacy/original-range checks also pass.
+  Preserve #841 and all historical failures. The separate fixed-601 image and
+  post-merge Starter catalogue failures remain held; this is source receiving,
+  not image/runtime, task, private-state or unattended publication admission.
 - [x] Verify original manual catch-up 52798793523 after the 16:27 UTC losses:
   discovery at 17:12:11–17:12:34 UTC, 110 public repositories/50 PRs, three
   preparations/35 API requests and all 343 prior charges preserved at 346.

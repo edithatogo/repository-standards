@@ -66,8 +66,10 @@
 - [x] Independently authenticate protected source receiving of the bounded
   correction through #816 and the complementary six-binding producer through
   #822. Preserve the separate executed privacy assurance hold and old-pin
-  failure. Received #838 selects the #836 producer, while corrective privacy
-  receiving and any later producer adoption remain independent dependencies.
+  failure. #843 at `b4ac5efd`, tree `f8cf14e5`, subsequently receives the
+  exact privacy correction and verifies existing #838 consumer adoption with
+  original core checks passing. Separate fixed-601 image and Starter catalogue
+  failures remain held.
 - [x] Witness the actual received correction in public-estate run 52774945254:
   110 public repositories, 101 active identities, 51 PRs, three preparations
   across three repositories and 35 controller requests. Queue `bd2d5445`
@@ -107,6 +109,23 @@
   publication returns `no_eligible_receipt` without a request. Exact nondefault
   #839 is observed clear; preserve its independent fixture ownership.
   Receipt SHA-256: `a848ef40fc36d1b0df96e5616acab44f70e5f47661213cda614981ee0274d0cb`.
+- [x] Authenticate #839's original base/head pushes 52795872903/52795876161
+  and opened 52796033924: actual 18:01–18:03 UTC steps use received `97f1709`;
+  opened caller `ef77d78a` differs from API head `072c3372`. Each observes the
+  exact nondefault pair clear and repeats one PR810 preparation with three API
+  requests in ephemeral state. The base push predates PR creation; no later
+  owner target-marker/eligibility transition or #839 preparation is witnessed.
+- [x] Verify post-merge repository observer 52811628016: caller `b4ac5efd`,
+  producer `97f1709`, six PRs/three requests/one preparation, ephemeral state,
+  no queue commit/model/handoff/write. Do not credit this as a durable estate run.
+- [x] Prepare and independently review the two-file pilot enrollment `8e949955`,
+  tree `12cf190c`, preserving 17 existing leaves with 101 passing focused tests.
+- [ ] Resolve its real maintenance-receiving route, unknown pilot-specific
+  no-paid-review facts and high companion-trigger source review before publication.
+  Qualify actual hosted events subsequently on the reviewed published candidate.
+  Do not invent a fictional manifest title for its required
+  gate or enable the separate disabled observer pilot. Preserve physiology's
+  existing caller/research ownership and outstanding software/companion gates.
 - [ ] Witness automatic recovery and the remaining individual event subtypes;
   this single manual catch-up does not establish either or sustained fairness.
 - [ ] Complete event-policy, private execution and sustained fairness evidence;

@@ -6,13 +6,15 @@ preserving historical evidence and the existing scientific admission gates.
 
 ## 30 December — reconcile received source and queue receiving
 
-The shared record is composed on received #841 at
-`aab55d632a2eabe9bb2f4235b5ba31151261b28f`, tree `2f9b2a9d`, preserving
+The shared record now records protected-received #843 at
+`b4ac5efd4f020608a5c317049abbfea87a9dfc9b`, tree `f8cf14e5`, preserving
+received #841's execution source,
 #836's consolidated source, #837's pin reconciliation received through #838,
 and #840's exact historical hosted verification below.
 Queue correction #816 and complementary producer #822 retain their independently
 verified original hosted and strict-check evidence. Preserve every older
-immutable-pin failure and the still-open exact privacy-occurrence repair.
+immutable-pin failure; #843 receives the exact privacy-occurrence repair
+and bounded control transition without generalizing their admissions.
 The hosted supervisor and local coding wrapper own separate claims and must not
 be nested. Source receiving and repeated queue execution grant no model,
 runtime, private-state or unattended publication admission.
@@ -74,13 +76,23 @@ runtime, private-state or unattended publication admission.
   passed 401 of 401 modules with 5,339 tests, 170 skips and zero failures or errors.
   [Node and Docs](https://github.com/edithatogo/repository-standards/actions/runs/52796842846)
   failed separately on that push. Recheck the pin when reviewed inputs change.
-- [ ] Receive the bounded CF follow-through restoring exact R2 occurrence
-  bindings and the regression test omitted by consolidation. #826 head `273201c8`
-  was published then closed unmerged; prior local/native review is retained,
-  with no receiving credit for omitted bytes. Keep the received six-file CF-D
-  execution continuation in #841 separate; its writer owns terminal accounting,
-  collector-abort propagation and the subsequent native executor trial. The
-  overlapping local counter proposal remains retained as superseded evidence.
+- [x] Receive the bounded R2 restoration and control transition through #843 at
+  `b4ac5efd`, tree `f8cf14e5`, and verify the existing immutable consumer adoption
+  received through #838.
+  Original post-merge policy passes 5,369 tests with 172 capability skips and no
+  failures/errors; 256 coverage bindings and 11 static checks match. Native
+  security scans 762/762 files with 95 reviewed/zero inactive records; privacy
+  has zero blocking findings, and both original-range tests execute without
+  skips. Preserve #826's closed-unmerged history and all six received #841 files.
+- [x] Authenticate native trial 52804456895: twelve development responses remain
+  5/6 per pass; two actual executor calls end in unnecessary abstention without
+  recorded input reads. Submitted counters are two steps/zero rejections, the authored
+  claim is terminally failed, its duplicate is refused, and no candidate or
+  receiving callback occurs. Native failure and successful authentication remain
+  separate; the non-Submitted failed-counter branch is not yet witnessed natively.
+- [ ] Resolve the separate fixed-601 image and Starter catalogue holds while
+  preserving their failures; source receiving does not qualify images, runtime,
+  private state or live agents.
 - [x] Authenticate native schema-condition run 52796354251 on received `ef77d78a`:
   twelve actual responses, each pass three correct/two incorrect/one appropriate
   abstention, zero invalid envelopes and six matching response pairs. Ten native
