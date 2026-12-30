@@ -207,6 +207,8 @@ class AutomationTests(unittest.TestCase):
         # The pinned job also denies cache access for existing consumers whose
         # older linter predates caller-side cache-mode. Never weaken the renderer.
         expected['jobs']['reconcile']['cache-mode'] = 'none'
+        expected['concurrency']['group'] = expected['concurrency']['group'].replace(
+            standard.removesuffix('.yml'), alternate.removesuffix('.yml'), 1)
         steps = expected['jobs']['reconcile']['steps']
         steps[0]['run'] = steps[0]['run'].replace(standard, alternate)
         steps[2] = {'uses': './standards/.github/actions/observer-uv-runtime'}
