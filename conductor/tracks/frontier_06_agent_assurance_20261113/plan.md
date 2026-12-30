@@ -100,10 +100,21 @@ Keep the existing model and consumer owners, with one implementation integrator.
   at `e95df800`, tree `9c709be3`. Preserve the actual native 91-matched/four-
   inactive failure and subsequent 95-matched pairing. No matching predicate,
   source-context rule, runtime, task or publication authority changes.
-- [ ] Collect and authenticate actual native evaluation-cohort responses. Its
-  six authored cases form one source group; they are not an independently
-  sampled holdout, and authored oracle responses provide no model-performance
-  credit. Prespecify the admission protocol and adequate independent sample.
+- [x] Independently verify existing owner/manual evaluation run 52735526844
+  at `6874349b`, its original native archive and identical authenticated copy.
+  Replaying the exact original evaluator reproduces both passes: three correct,
+  two incorrect and one invalid response per six cases, with no valid required
+  abstentions. Preserve the failed result and all twelve original responses.
+- [x] Connect the exact residual handoff, consumed private-journal attempt and
+  retained candidate receiver to `local_agent_maintenance.run_agent` through
+  `merge_conflict_coding_executor.execute_handoff`. Qualify source behavior and
+  independently review the complete candidate before protected receiving.
+- [ ] Witness the actual coding executor through the explicit owner/manual/main
+  integration fixture and authenticate its original claim/runtime/candidate
+  evidence. Offline substitutions are not native model execution.
+- [ ] Prespecify task admission and an adequate independently sampled holdout.
+  The six evaluation cases still form one authored source group; actual model
+  responses do not make it an independently sampled cohort.
 - [ ] CF-D: qualify an independent task holdout and
   authenticated operational admission after task-quality requirements pass.
   The existing synthetic role registry still rejects non-null champions.

@@ -175,6 +175,7 @@ registry-directed consumer acceptance under the
 | `scripts/merge_conflict_verify.py` | Recomputes the native merge, assembles a complete bound tree, and optionally runs an explicitly supplied trusted Python callable through its API. The CLI assembles only. | Structural assembly or named declared-check results; no consumer command/module loading, sandbox qualification, full-suite acceptance or remote authority. |
 | `scripts/merge_conflict_install.py` and `merge_conflict_launch.py` | Install a fixed local source closure in a new private directory, then verify and dispatch candidate, batch and assembly commands. | Source and executable byte identity only; no authenticated provenance, enrollment, hook or remote authority. |
 | `scripts/merge_conflict_models.py` | Plans role-specific local model candidates using immutable revisions, explicit resources and evidence bindings. | No download, inference or model promotion. |
+| `scripts/merge_conflict_coding_executor.py` | Connects an exact semantic handoff to the existing local coding executor after sealed claim consumption, then independently receives the retained native candidate. | Callable composition for a commissioned supervisor; supplied runtime consistency does not authenticate admission or grant publication. |
 | `merge-conflict-qualification.yml` | Exercises real Git conflicts, deterministic repair, independent oracles, local compare-and-swap and compensating rollback on invented inputs. A separate fixed external check exercises the installed assembly through a constrained container. | Source-bound synthetic receipts; actual container observations require the hosted run. Consumer-suite, authenticated-evidence and remote-writer authority remain separate. |
 | `local-integration-model-benchmark.yml` | Runs validation-only checks while the experimental inference job remains under a literal unconditional hold. | Historical NLI results do not admit a repair model or authorize new inference. |
 
@@ -205,6 +206,61 @@ public-repository `pull_request_target` policy begins enforcement for affected
 repositories on 2 December 2026. This implementation does not require changing
 that policy. Sources: [event behaviour](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
 and [target-event policy](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target).
+
+## Coding executor integration
+
+`merge_conflict_coding_executor.execute_handoff` composes the existing CF-D
+interfaces. The supervisor supplies the exact queue, policy, operation and
+repository identities, independently expected replay digest, current snapshot,
+model/runtime evidence, private journal, retention/evidence directories and
+trusted behavioral verifier. The function reacquires the public inputs,
+checks their binding and consumes the sealed attempt before calling
+`local_agent_maintenance.run_agent`. It never substitutes the generic issue
+worker for the residual handoff.
+
+This increment supports bounded conflicts in ordinary JSON object files. The
+existing accurate model tier receives only copied ancestor/head/base content
+and a fixed task contract
+in a temporary directory. It must finish cleanly and produce one bounded
+`result.json` containing a replacement or an explicit abstention. Modified
+inputs, unexpected files, incomplete runs, guardrail blocks and malformed
+responses are refused. The model does not receive the provider client or native
+Git store. Private `coding-N.json` receipts bind input, output, model and executor
+identities without retaining raw commands.
+
+The existing proposal component assembles and retains the complete candidate
+bundle. A separate trusted verifier checks the reconstructed tree, behavioral
+requirements, unrelated changes and fresh provider state. A duplicate or
+ambiguously consumed attempt never invokes the coding executor again. A failed
+candidate remains negative evidence; model submission is not verification.
+
+The caller must authenticate admission, the runtime receipt, verifier and
+private journal through the existing maintenance plane. It also owns process
+isolation, deadlines, resource limits, credential exclusion, egress and cleanup.
+A temporary directory is not a process sandbox. This callable does not bypass
+`maintenance_hosted.Session.verify`, its transaction-canary requirement, the
+synthetic role registry or the disabled rollout. All authority flags stay false.
+
+### Native integration fixture
+
+After protected source receiving, the existing **Conflict coding native
+development** workflow offers `execute_executor` alongside
+`execute_development`. The additional executor fixture requires an owner manual
+dispatch on `main`, both inputs true, the first run attempt and exact checked-out
+source. It uses the existing pinned accurate model and a hash-locked Python
+3.12.16 mini-swe-agent environment, with a 300-second process deadline. The
+ordinary policy and contract tests continue to use Python 3.15.1.
+
+`conflict_executor_qualification.py` exercises the real coding executor against
+an explicitly authored residual and fixture provider/journal. It retains the
+native runtime, request, response, claim, candidate and independent receiving
+evidence under the existing archive's `executor/` directory. The always-run
+evidence sealing step also inventories output interrupted by the process
+deadline; an existing manifest is verified rather than replaced. The original-byte
+signer and receiver authenticate that archive separately. The fixture does not
+prove an operational private-state claim, independent task holdout, qualified
+process isolation or permission to publish. Preserve a failed fixture or model
+evaluation without changing its oracle or counting replay as new inference.
 
 ## Offline candidate preparation
 
