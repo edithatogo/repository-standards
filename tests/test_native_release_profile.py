@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 import native_release_profile as native
 import release_supply_chain as f05
+from pip_dependency_update import parse_lock
 from sec21_artifact_transport import verify_transport
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -252,6 +253,17 @@ def verify_aggregate(document, inputs, **options):
 
 
 class NativeTargetTests(unittest.TestCase):
+    def test_native_consumer_lock_declares_profile_import_dependencies(self):
+        # A developer's broader policy environment must not hide an incomplete
+        # lock installed on its own by native-profile consumers.
+        lines = (ROOT / "tooling/release-evidence-requirements.txt").read_bytes().splitlines()
+        includes = [line for line in lines if line.startswith(b"-r ")]
+        self.assertEqual(includes, [b"-r estate-evidence-requirements.txt"])
+        native_lock = parse_lock(b"\n".join(line for line in lines if line not in includes))
+        estate_lock = parse_lock((ROOT / "tooling/estate-evidence-requirements.txt").read_bytes())
+        self.assertEqual(set(native_lock), {"pyyaml"})
+        self.assertIn("fastjsonschema", estate_lock)
+
     def test_tar_and_zip_bind_real_inert_bytes_and_keep_every_authority_held(self):
         for archive_format in ("tar.gz", "zip"):
             document, files = target_fixture(archive_format=archive_format)

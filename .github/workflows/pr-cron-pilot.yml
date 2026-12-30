@@ -2,7 +2,7 @@ name: Read-only PR cron pilot
 
 on:
   schedule:
-    - cron: '13 * * * *'
+    - cron: '13 */4 * * *'
   workflow_dispatch:
   pull_request:
     paths:

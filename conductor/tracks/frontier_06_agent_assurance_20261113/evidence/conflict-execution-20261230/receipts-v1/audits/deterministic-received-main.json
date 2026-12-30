@@ -1,0 +1,102 @@
+{
+  "derived_projection": true,
+  "deterministic_git": {
+    "assembled_tree_sha": "2c55d2f8d6a5fb4d89795f1ffd501a14eeae26b0",
+    "candidate_commit_sha": "7309cc48d19a38b1fbb45f1bd23865eeb121a0e5",
+    "candidate_sha256": "d9833d5c84b4d5a0d80f6b270fca805691d78b4cfadbbdcfc9bd32321d5d2b6b",
+    "checks": {
+      "batch_assembly_tree_bound": true,
+      "batch_both_intents_preserved": true,
+      "batch_full_tree_verified": true,
+      "batch_grants_no_authority": true,
+      "batch_mixed_hold_accounted": true,
+      "batch_refs_unchanged": true,
+      "batch_repeat_output_refused": true,
+      "batch_two_candidates": true,
+      "batch_two_trees_assembled": true,
+      "batch_verification_grants_no_authority": true,
+      "both_intents_preserved": true,
+      "candidate_input_binding": true,
+      "candidate_parents_bound": true,
+      "candidate_uses_verified_tree": true,
+      "main_unchanged": true,
+      "native_conflict_observed": true,
+      "preview_did_not_mutate_refs": true,
+      "proposal_grants_no_authority": true,
+      "repeat_apply_refused": true,
+      "rollback_restored_tree": true,
+      "stale_base_refused": true,
+      "stale_compensation_refused": true,
+      "transaction_applied": true,
+      "transaction_preserves_nonconflicting_files": true
+    },
+    "fixture_sha256": "753b4a6664e88e4e20306168034b9e28f202a75da22c4a26ffda93ee32400836",
+    "installation_released": true,
+    "installed_form_verified": true,
+    "passed_check_count": 24,
+    "scope": "synthetic_disposable_local_git"
+  },
+  "external_and_lockfile_checks": {
+    "external_checker": {
+      "containers_removed": true,
+      "correct_candidate_acceptances": 2,
+      "deadline_cutoff_observed": true,
+      "incorrect_candidate_state_intents": false,
+      "scope": "fixed_synthetic_external_check"
+    },
+    "npm": {
+      "passed_check_count": 10,
+      "scope": "fixed_synthetic_npm_lockfile"
+    },
+    "uv": {
+      "passed_check_count": 9,
+      "scope": "fixed_synthetic_uv_lockfile"
+    }
+  },
+  "limitations": {
+    "consumer_suite_verified": false,
+    "interpretation": [
+      "The fixture is authored, but native Git, deterministic repair, complete-tree verification, local transaction and rollback really executed in the original hosted job.",
+      "The original receipt reports the candidate commit/tree but does not retain all input and compensation object IDs. Missing IDs were not reconstructed as observations.",
+      "This packet rechecks saved provider observations and original artifact bytes against committed source. It does not establish a fresh live provider observation or verify a native attestation.",
+      "These receipts establish the original source revision only. They do not prove execution at a later main revision, a live consumer publication, model performance or an unattended writer."
+    ],
+    "merge_authorized": false,
+    "missing_original_object_ids": [
+      "ancestor",
+      "head",
+      "base",
+      "rollback_compensation"
+    ],
+    "model_inference_executed": false,
+    "native_attestation_verified": false,
+    "remote_publication_proven": false,
+    "sandbox_qualified": false,
+    "write_authorized": false
+  },
+  "original_audit_sha256": "9abf2bc3fa6474e9212071ab61a3409785d00c114663312a099a327607535115",
+  "original_index_sha256": "8b6857904eb807edac546d2d8981f8e41e6591dda15385b907af0e0f3e7b1bae",
+  "reviewer": "receipt_audit",
+  "run": {
+    "attempt": 1,
+    "branch": "main",
+    "conclusion": "success",
+    "created_at_utc": "2026-12-30T11:42:03Z",
+    "event": "push",
+    "id": 52742654613,
+    "job_id": 163239493349,
+    "job_name": "synthetic-repair",
+    "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/52742654613/job/163239493349",
+    "source_revision": "7f761945fca4401f03e264dc352e58d8cafe0cb4",
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/52742654613",
+    "workflow_path": ".github/workflows/merge-conflict-qualification.yml"
+  },
+  "schema_version": 1,
+  "scope": "selected_fields_of_independent_original_receipt_audit",
+  "verification": {
+    "all_zip_sizes_digests_crc_and_members_verified": true,
+    "distinct_source_paths_verified": 27,
+    "original_report_sha256": "9abf2bc3fa6474e9212071ab61a3409785d00c114663312a099a327607535115",
+    "source_hash_declarations_verified": 81
+  }
+}

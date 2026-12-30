@@ -3,7 +3,7 @@ name: Auto-Update PR Branches
 on:
   schedule:
     # Keep the public sweep paced independently of receiving CI.
-    - cron: '7,37 * * * *'
+    - cron: '7 */2 * * *'
   workflow_dispatch:
     inputs:
       repository:

@@ -227,7 +227,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r standards/tooling/estate-evidence-requirements.txt
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r standards/tooling/release-evidence-requirements.txt
 
       - name: Verify F05 release supply-chain contract (offline fail-closed)
         id: verify

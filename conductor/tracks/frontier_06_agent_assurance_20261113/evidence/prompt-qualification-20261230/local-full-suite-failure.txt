@@ -1,0 +1,49 @@
+ERROR: test_normal_local_round_trip_and_cleanup (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_normal_local_round_trip_and_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/68392748755f/repository-standards/tests/test_offline_dlp_socket_contract.py", line 83, in test_normal_local_round_trip_and_cleanup
+    with BROKER.OfflineDLPServer(path) as server:
+         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/workspace/scratch/68392748755f/repository-standards/security/offline-ai/security/dlp_socket.py", line 64, in __init__
+    super().__init__(str(path), DLPRequestHandler, bind_and_activate=False)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agent/.local/share/uv/python/cpython-3.15.1-linux-x86_64-gnu/lib/python3.15/socketserver.py", line 450, in __init__
+    self.socket = socket.socket(self.address_family,
+                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+                                self.socket_type)
+                                ^^^^^^^^^^^^^^^^^
+  File "/home/agent/.local/share/uv/python/cpython-3.15.1-linux-x86_64-gnu/lib/python3.15/socket.py", line 237, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+FAIL: test_bind_failure_preserves_original_error (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_bind_failure_preserves_original_error)
+----------------------------------------------------------------------
+PermissionError: [Errno 1] Operation not permitted
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/68392748755f/repository-standards/tests/test_offline_dlp_socket_contract.py", line 68, in test_bind_failure_preserves_original_error
+    with self.assertRaisesRegex(OSError, "ordinary bind failure"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "ordinary bind failure" does not match "[Errno 1] Operation not permitted"
+
+======================================================================
+FAIL: test_permission_failure_cleans_up_owned_socket (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_permission_failure_cleans_up_owned_socket)
+----------------------------------------------------------------------
+PermissionError: [Errno 1] Operation not permitted
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/68392748755f/repository-standards/tests/test_offline_dlp_socket_contract.py", line 76, in test_permission_failure_cleans_up_owned_socket
+    with self.assertRaisesRegex(OSError, "ordinary chmod failure"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "ordinary chmod failure" does not match "[Errno 1] Operation not permitted"
+
+----------------------------------------------------------------------
+Ran 5122 tests in 317.911s
+
+FAILED (failures=2, errors=1, skipped=155)

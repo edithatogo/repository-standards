@@ -1,5 +1,9 @@
 # Execution plan — Agent harness, context and change safety
 
+Current D03 prompt work follows the
+[shared F03/F06/QS-03 qualification increment](prompt-qualification-20261230.md),
+preserving historical evidence and the existing scientific admission gates.
+
 ## 30 December — reconcile received source and queue receiving
 
 Current received main is `cfa1392c7939bc201b591684a1ce7d2a63f7f770`, tree
