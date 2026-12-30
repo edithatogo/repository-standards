@@ -83,9 +83,60 @@ Aggregate context additionally contains `required_targets`. The received intake
 requires a full 40-character commit and a `v`-prefixed tag. Fixed validation
 reason codes use `SupplyChainError`.
 
-Provider artifact IDs and transport digests remain declarations. This helper
-does not fetch/authenticate GitHub artifacts. The wheel-specific SEC-21
-transport verifier is unchanged; native immutable transport remains unqualified.
+Provider artifact IDs and transport digests remain declarations in this helper;
+it does not fetch/authenticate GitHub artifacts. The explicit SEC-21 native
+transport prerequisite below is separate from profile/aggregate verification.
+The profile's immutable-transport gate remains open for actual native releases.
+
+## Explicit native transport prerequisite
+
+Status on 30 December 2026: locally implemented and tested; independent review,
+hosted inert-canary qualification and protected receiving remain pending. The
+[dated F05 record](../conductor/tracks/frontier_05_release_supplychain_20261113/native-artifact-transport-20261230.md)
+binds the source baseline, tests, preserved red result and remaining acceptance.
+
+The existing [reusable producer](../.github/workflows/supply-chain-evidence.yml)
+keeps `artifact-kind: python_wheel` as its default, with the received wheel
+inventory behavior and receipt shape. Its closed optional selection
+`artifact-kind: native_binary_archive` accepts a single flat `.tar.gz` or `.zip`
+basename. The caller builds/uploads once, passes the numeric artifact ID and
+upload archive digest, and independently computes the original payload digest
+and byte count before upload. `artifact-size` is required for native transport;
+it is not derived from the downloaded archive or provider metadata.
+
+The native selection uses the same SEC-21 bounded provider-ZIP download and
+verification: exact artifact, repository, head repository, run, source head,
+attempt-specific name, expiry, provider byte length/digest, actual downloaded
+digest, exact single regular member, and independently expected payload
+digest/size. Both outer provider ZIP and inner opaque payload retain the 64-MiB
+bound. Transport compares bytes; it does not open, extract or execute the
+inner native archive. The command-line selector is
+`--artifact-kind native_binary_archive`, with mandatory `--run-attempt` and
+`--expected-size`; it writes verified opaque bytes as `payload.native` and a
+held transport receipt.
+
+| Identity | Transport receipt | Native profile/intake relationship |
+| --- | --- | --- |
+| Numeric provider artifact | `artifact_id` | Corresponds to the expected intake row's `artifact_id`. |
+| Downloaded provider ZIP | `archive_sha256`, `archive_bytes` | Its digest corresponds to intake `transport_sha256`. |
+| Original native archive inside that ZIP | `payload_filename`, `payload_sha256`, `payload_bytes` | Digest and size correspond to native `archive_sha256` and `archive_size_bytes`; these are distinct from the provider ZIP. |
+| Caller-owned source/run context | `provider_head_sha`, `run_id`, `run_attempt`, `repository_id` | Must be reconciled with the separately expected profile context by a future consumer. |
+
+The offline API compares supplied metadata and expected values. Actual provider
+retrieval is performed only by the reusable workflow, using the existing
+read-only Actions/contents permissions. Native transport rejects wheel contract
+inputs and inventory-retention requests; the wheel Syft/inventory steps do not
+run on that route. The one evidence upload retains the held transport receipt,
+without the payload or an asserted native SBOM. No signing or publication job
+is introduced.
+
+The same-run canary adds one tiny tar.gz containing only `inert.txt` and retains
+the existing wheel canary jobs. Local tests cover tar.gz and ZIP payload names;
+the proposed hosted native canary covers tar.gz only. A hosted inert result
+will qualify that narrow transport path, not native execution, member/profile
+verification, complete target inventories, authenticated build provenance,
+independent rebuilds, consumer integration, support or release authorization.
+No actual release build is converted by this increment.
 
 ## Unconditional holds and qualification
 
