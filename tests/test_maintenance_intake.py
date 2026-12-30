@@ -122,6 +122,8 @@ class IntakeTests(unittest.TestCase):
                          {"route": "conductor"})
         for changes in (dict(user={"id": 2}), dict(body="https://example.org/conductor/tracks/x/"),
                         dict(body="https://example.org/?p=conductor/tracks/x/plan.md"),
+                        dict(body="[doc](https://example.org/(conductor/tracks/x/plan.md))"),
+                        dict(body="x/(conductor/tracks/x)/../../other"),
                         dict(body="conductor/tracks/x/../../other"),
                         dict(body="conductor/tracks/../bad"), dict(body="conductor/tracks/")):
             self.assertEqual(intake.route(REPO, {**track, **changes}), {"route": "residual"})

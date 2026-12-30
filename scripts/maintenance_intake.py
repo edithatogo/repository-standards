@@ -16,6 +16,12 @@ from maintenance_capabilities import load
 
 READ_ERRORS = inventory.READ_ERRORS + (HTTPException,)
 POLICY = lifecycle.validate_policy(load(lifecycle.POLICY_PATH))
+# Accept whole local references, not a substring of a URL or traversal.
+TRACK = (r"(?:\./)?conductor/tracks/[A-Za-z0-9][A-Za-z0-9_-]{0,119}"
+         r"(?:/(?:[A-Za-z0-9_-]{1,120}\.(?:md|json))?)?")
+TRACK_REFERENCE = re.compile(
+    rf"(?<!\S)(?:{TRACK}|`{TRACK}`|(?:\[[^\[\]\n]{{1,120}}\])?\({TRACK}\))[.,;:]?(?!\S)"
+)
 # Exact checklist text, not substring matching or commands selected by issue authors.
 RECIPES = {
     "Keep solo operation: no approval/CODEOWNERS/team gate; retain owner recovery.": "ruleset",
@@ -92,9 +98,7 @@ def route(repo, issue):
         if children:
             result["children"] = children
         return result
-    if author == inventory.OWNER_ID and re.search(
-            r"(?:^|[\s`(])(?:\./)?conductor/tracks/[A-Za-z0-9][A-Za-z0-9_-]{0,119}"
-            r"(?:/(?:[A-Za-z0-9_-]{1,120}\.(?:md|json))?)?(?=[\s`)]|$)", body):
+    if author == inventory.OWNER_ID and TRACK_REFERENCE.search(body):
         return {"route": "conductor"}
     return {"route": "residual"}
 
