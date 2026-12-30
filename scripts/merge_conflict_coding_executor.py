@@ -16,7 +16,6 @@ at all three input revisions; other source formats never enter the executor.
 from copy import deepcopy
 import hashlib
 import importlib
-import json
 import os
 from pathlib import Path
 import tempfile

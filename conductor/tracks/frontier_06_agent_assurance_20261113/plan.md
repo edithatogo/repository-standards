@@ -109,9 +109,10 @@ Keep the existing model and consumer owners, with one implementation integrator.
   retained candidate receiver to `local_agent_maintenance.run_agent` through
   `merge_conflict_coding_executor.execute_handoff`. Qualify source behavior and
   independently review the complete candidate before protected receiving.
-- [ ] Witness the actual coding executor through the explicit owner/manual/main
-  integration fixture and authenticate its original claim/runtime/candidate
-  evidence. Offline substitutions are not native model execution.
+- [x] Provide the explicit owner/manual/main integration fixture and original
+  claim/runtime/candidate evidence contract. The [#806 receiving record](https://github.com/edithatogo/repository-standards/pull/806)
+  maintains actual execution and authentication outcomes. Offline substitutions
+  are not native model execution or operational admission.
 - [ ] Prespecify task admission and an adequate independently sampled holdout.
   The six evaluation cases still form one authored source group; actual model
   responses do not make it an independently sampled cohort.
