@@ -74,3 +74,12 @@ work selection or callback error handling. When a controller source change
 changes its policy identity, preserve prior charged records and superseded
 handoffs. Require a current-policy handoff before preparing another candidate;
 do not conceal a source-identity change to avoid bounded re-preparation.
+
+Queue publication confirmation may perform at most three receiving observations,
+with existing transport retry limits retained. Mutate the ref once only; permit
+additional observations solely while the exact old parent is visible. Require
+an actual commit ref with the exact proposed SHA. Retain parent, candidate
+commit/tree and observed identities. A different or malformed ref and exhausted
+confirmation remain held; invalidate uncertain cached state and require a fresh
+successful load before another publication. Later queue advancement cannot
+retroactively turn a failed producer artifact into a persisted handoff.

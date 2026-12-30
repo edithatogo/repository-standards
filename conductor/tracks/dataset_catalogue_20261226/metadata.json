@@ -1,7 +1,7 @@
 {
   "track_id": "dataset_catalogue_20261226",
   "type": "feature",
-  "status": "in_progress",
+  "status": "completed",
   "created_at": "2026-12-26",
   "updated_at": "2026-12-30",
   "description": "Reconcile dataset discovery and qualify pinned public tables with Unity Catalog",
@@ -17,7 +17,7 @@
   "qualified_source_head": "8b61fde4c1480fb054bc99b46599f5a890fae9cb",
   "delivery_pull_request": "https://github.com/edithatogo/repository-standards/pull/668",
   "reader_receiving_commit": "1606cd548383870c803228aadee008b1b71f9d00",
-  "recorded_stage": "pilot_received_registry_refresh_in_progress",
+  "recorded_stage": "pilot_and_registry_received",
   "receiving_commit": "0008eb5ba34ce7da9fb7aa7516228151b2acfd75",
   "reception_observed_at_main": "03f68385b2d90602031dd3290a3bf1dd34f4668e",
   "hosted_pilot_verified": true,
@@ -73,7 +73,7 @@
     "atlas_sensitive_scan_status_at_observation": "unresolved"
   },
   "current_registry_batch": {
-    "status": "implemented",
+    "status": "received",
     "source_base": "7f761945fca4401f03e264dc352e58d8cafe0cb4",
     "branch": "work/physiology-registry-20261230",
     "parent": "15be17e7d05ef184cc0b2078bfae29dbdca3f8f6",
@@ -84,11 +84,11 @@
     "previous_batch_records_verified": 31,
     "observed_public_including_gated": 109,
     "previous_public_registered": 108,
-    "independently_reviewed": false,
-    "receiving_ci_passed": false,
-    "received_on_github_main": false,
-    "hub_proposal": null,
-    "received_on_hub_main": false,
+    "independently_reviewed": true,
+    "receiving_ci_passed": true,
+    "received_on_github_main": true,
+    "hub_proposal": "https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/3",
+    "received_on_hub_main": true,
     "scientific_admission_granted": false,
     "evidence": "plan.md#phase-5-physiology-archive-registry-refresh--30-december-2026",
     "local_validation": {
@@ -110,7 +110,7 @@
       },
       "changed_path_preflight": "passed",
       "complete_policy_suite": "incomplete_exit_120_without_terminal_summary",
-      "full_policy_receiving_gate": "pending"
+      "full_policy_receiving_gate": "passed"
     },
     "source_sha256": {
       "scripts/huggingface_registry.py": "18680ab9abf1bf2d88290fba11a772c85a8af951a68f3dc8a5e22a31e911c751",
@@ -119,6 +119,39 @@
       "tests/test_huggingface_registry.py": "cfa53aa5f40a5ec55af8e4cf8de18c857b6b4835eeffb1330edda4f25f9102b6",
       "tests/test_sync_conductor_views.py": "a838546494b19ad415986f20a11607df70111f2fc8b61c1fdcb5d47b8fe254f3"
     },
-    "initial_source_base": "6874349bd7089e488f40b107d9d3417fb01d1788"
+    "initial_source_base": "6874349bd7089e488f40b107d9d3417fb01d1788",
+    "github_pull_request": "https://github.com/edithatogo/repository-standards/pull/811",
+    "github_commit": "527fa9a17e1fcc6a8b6616e815ba49d4d57b78a3",
+    "hub_proposal_commit": "35245675b18bb0916fa480ddb345469044491a40",
+    "hub_proposal_submitted_by": "registry_owner",
+    "registry_receiving_commit": "2bf1c047ecaa60c7ad9aa39f871678c2067cceac",
+    "registry_merged_at": "2026-12-30T14:41:02Z",
+    "registry_verified_sha256": {
+      "catalog.json": "0cbc97833051f9fea09e0294cffab2afe1d83a9e6896318aee9a372e815ee73a",
+      "reconciliation-report.md": "7287d0f21bdf25fd73c62a0e357fc24e42108b884af76038fec58f42e079b850",
+      "validate_registry.py": "4d4c188ad1e41c96e6b728647963f1d729d3794c67c739b596868c7514c78fc0"
+    },
+    "publisher_readback": "https://github.com/edithatogo/repository-standards/actions/runs/52768105267",
+    "coverage": {
+      "observed_at": "2026-12-30T14:41:04+00:00",
+      "live": 109,
+      "registered": 109,
+      "open": 106,
+      "gated": 3,
+      "missing": 0,
+      "unmatched": 0,
+      "held": 0,
+      "prior_records_preserved": 110
+    },
+    "local_catalogue": {
+      "plan_digest": "02f6fb250a5badeea398ddceeddc598ba38feb4f5db270b2d8578ee452ade9d3",
+      "compared": 31,
+      "replay_created": 0
+    },
+    "ci_scope": "required_checks",
+    "additional_check_failures": [
+      "Enrolled Python security",
+      "Native starter (docs)"
+    ]
   }
 }
