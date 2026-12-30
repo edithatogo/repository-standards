@@ -150,6 +150,7 @@ class TestSyncConductorViews(unittest.TestCase):
             self.assertEqual(payload1["authority"]["live_gate_evaluated"], False)
             self.assertEqual(payload1["summary"]["total_tracks"], 4)
             self.assertEqual(payload1["summary"]["frontier_tracks"], 2)
+            self.assertEqual(payload1["summary"]["status_completed"], 1)
             self.assertEqual(payload1["summary"]["total_findings"], 0)
 
             # Frontier tracks sorted first by F-number
@@ -448,8 +449,19 @@ class TestSyncConductorViews(unittest.TestCase):
         payload = json.loads(out.getvalue())
         self.assertEqual(payload["authority"], scv.AUTHORITY_READONLY)
         self.assertEqual(payload["summary"]["frontier_tracks"], 7)
-        self.assertGreaterEqual(payload["summary"]["status_completed"], 1)
+        self.assertEqual(payload["summary"]["total_tracks"], len(payload["tracks"]))
+        self.assertEqual(payload["summary"]["status_unknown"], 0)
+        for status in scv.VALID_STATUSES:
+            self.assertEqual(
+                payload["summary"][f"status_{status}"],
+                sum(track["status"] == status for track in payload["tracks"]),
+            )
         for track in payload["tracks"]:
+            self.assertIn(track["status"], scv.VALID_STATUSES)
+            metadata_path = conductor_dir / track["directory"] / "metadata.json"
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            self.assertEqual(track["track_id"], metadata["track_id"])
+            self.assertEqual(track["status"], metadata["status"])
             if track["status"] == "completed":
                 self.assertEqual(track["open_gates_count"], 0, track["track_id"])
                 self.assertIn(track["plan_tasks_open"], (0, None), track["track_id"])
