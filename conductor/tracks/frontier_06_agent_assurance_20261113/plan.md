@@ -2,9 +2,10 @@
 
 ## 30 December — reconcile received source and queue receiving
 
-Current received main is `ed43062e03f87d1dfbbdd1e438d08a4a352d4350`, tree
-`4e57cac574a6d39884226ce2d14375b550fd3de7`, after #807, disjoint #804,
-#806, disjoint #812 and #813. Preserve the received interpreter-compatible Git
+Current received main is `ab8a368bbb03b17ff3709d27b2df08cfa6553f63`, tree
+`6a99210b717765e59b73d8358684a614ffdd51d1`, after #807, disjoint #804,
+#806, disjoint #812, #813 and the separate reusable-concurrency repair #809.
+Preserve all 33 received #809 paths exactly and the interpreter-compatible Git
 guard, exact evaluation source rebinding and workflow/test changes alongside
 the three reviewed queue helper/test files and all unrelated received source.
 The shared record retains both lanes' historical evidence. The hosted supervisor
@@ -21,6 +22,10 @@ runtime, private-state or publication admission follows.
 - [x] Retain the original queue candidate's full local 5,154-test result: 154
   capability skips, two failures and one error, all at Unix-socket creation
   denied by this environment. No new skip or changed acceptance condition follows.
+- [x] Authenticate original #816 hosted policy run 52755426925 on its earlier
+  synthetic merge `0ce8291f`: all 5,154 tests and 11 static checks pass, with 154
+  skips and no failures/errors. This does not validate the later combined tree;
+  the original enforced scanner still refuses the six stale queue bindings.
 - [ ] Receive the six reviewed source bindings through the existing producer-first
   policy boundary, then adopt its received immutable pin in the queue consumer.
   Actual current-source hosted policy and the complete check rollup remain required.

@@ -28,6 +28,18 @@
 - [x] Retain measured discovery and all four preparation durations. The same
   ticket persists across a 2,066-second queue-commit interval; this is a bounded
   observed backlog interval, without a sustained fairness or latency claim.
+- [x] Verify subsequent received-main push 52756632511 on `ed43062e`: original
+  public and completion jobs succeed, with 110 public repositories, 47 PRs,
+  four new preparations across four repositories and 36 controller requests.
+  Queue `bb13e806` preserves all 331 preceding charges and records 335 total.
+  No new deterministic candidate or model runs; prior ticket 45 gets a turn.
+  The measured backlog is now four repositories and 11 subjects. This still
+  executes the received helper, not the unreceived queue correction.
+- [x] Retain that run's original three `held_source_changed` outcomes. Historical
+  receiving now reads verified-superseded / candidate-changed / verified-superseded;
+  no criterion is current, no patch is produced and publication is skipped.
+  Preserve the differing earlier historical observations without inferring which
+  unretained provider field changed.
 - [ ] Reconcile the existing #815 pending-wakeup/coverage package when received;
   do not duplicate its caller contract or infer new private/event execution from
   its declared configuration. The dated immutable-source census remains separate.

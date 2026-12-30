@@ -3,8 +3,9 @@
 ## 30 December — queue receiving continuation
 
 Use the shared conflict record's current continuation acceptance and dependencies.
-Current received main is `ed43062e`, tree `4e57cac5`, after #807, disjoint
-#804, #806, disjoint #812 and the existing interpreter repair #813. Preserve
+Current received main is `ab8a368b`, tree `6a99210b`, after #807, disjoint
+#804, #806, disjoint #812, the existing interpreter repair #813 and the separate
+reusable-concurrency repair #809. Preserve
 the received runtime repair and evaluation source rebinding exactly, alongside
 the three reviewed queue helper/test leaves and all unrelated received source.
 The hosted supervisor and local coding wrapper own
@@ -31,12 +32,13 @@ twelve-response evaluation do not commission a model, runtime or writer.
   52751069809 on the same central source `720d04ed`. Retain the correct candidate,
   the wrong-merge-intent counterexample and exact source-superseded refusal after
   head `36996fb3` advanced to `611ef252`, with target `24789d2d` unchanged.
-- [ ] Reconcile the advanced source's separate preparation and owned-repair
-  receiving evidence. The initial candidate is superseded; later source and
-  target changes require their own exact receipts. Preserve the failed attempt-1
-  and positive attempt-2 recovery evidence and unchanged producer predicate.
-- [ ] Complete ordinary owned-repair receiving separately from provider #24's
-  unqualified atomic transaction and any unattended writer commission.
+- [x] Independently reconcile advanced preparation 52753980725 and owner-completed
+  protected pilot #13: received `44239cd8`, exact retained candidate tree `55ccc739`,
+  28 native tests and three behavioral outputs before and after receiving.
+  Source PR #10 is closed unmerged; preserve the initial superseded candidate.
+- [ ] Qualify any operational publication separately from this authored
+  owned-repair witness, provider #24's unqualified atomic transaction and any
+  unattended writer commission. No model or durable claim ran in the pilot.
 
 ## 29 December — detection on every conflict-controller run
 
@@ -127,9 +129,9 @@ or a parallel implementation track.
   original runs 52748452767 and 52751069809. Both use central `720d04ed`; independent
   native Git, unrelated-leaf and received behavioral verification reproduces
   the expected snapshot and wrong-intent refusal. No model, claim or writer ran.
-- [ ] Independently reconcile the advanced source's original preparation and
-  protected owned-repair receiving. Preserve the initial superseded candidate's
-  exact archive, bytes, source identities and negative receiving result.
+- [x] Independently verify the advanced source's original preparation and protected
+  owned-repair receiving through pilot #13. Preserve the initial superseded
+  candidate's exact archive, bytes, source identities and negative receiving result.
 - [ ] CF-D: qualify authenticated operational coding admission; synthetic model
   consistency and a non-null registry field cannot grant admission. Preserve
   separate fixture-development and live proposal authority.

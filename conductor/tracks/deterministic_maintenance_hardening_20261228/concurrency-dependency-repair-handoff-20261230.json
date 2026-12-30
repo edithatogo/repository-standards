@@ -1,0 +1,1093 @@
+{
+  "schema_version": 1,
+  "handoff_id": "upstream-receiving-repair-handoff-v1",
+  "version": 1,
+  "date": "2026-12-30",
+  "client_timezone": "Australia/Brisbane",
+  "author": "/root/review_governance",
+  "status": "actionable_read_only_handoff; receiving_hold_preserved",
+  "repository": "edithatogo/repository-standards",
+  "purpose": "Supply exact missing dependency-provenance and offline-catalogue bindings to existing owners; preserve applicable failed checks and operational holds.",
+  "scope": {
+    "source_edits": false,
+    "dependency_branch_edits": false,
+    "github_writes": false,
+    "new_track_or_engine": false,
+    "dependency_installs_performed": false,
+    "broad_tests_performed": false,
+    "vulnerability_reproductions_or_attack_tests": false,
+    "advisory_dispositions_granted": false,
+    "check_waivers": false
+  },
+  "revision_context": {
+    "main_observed": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+    "renovate_pr": 802,
+    "renovate_branch": "renovate/npm-minimatch-vulnerability",
+    "historical_failure_head": "0410978acbfea77c31073100b22608c9a124bec0",
+    "current_observed_head": "835cc07c01001bd4dfbcd916d344942baca5604d",
+    "proposed_four_file_bytes_identical_across_heads": true,
+    "blocked_receiving_pr": 809,
+    "reviewed_809_head": "f14c833617086707ad373495822147efb4bf5a15",
+    "reviewed_809_tree": "3900e99eaf3887dc05d586aab0f0a2f9a0ec5015",
+    "refresh_requirement": "Re-read live main, PR #802 and overlapping open PRs before the owning writer acts. These are immutable observations; branch heads can move."
+  },
+  "ownership": {
+    "dependency_proposal": {
+      "owner": "Existing Renovate PR #802",
+      "paths": [
+        "tooling/npm-cli/package.json",
+        "tooling/npm-cli/package-lock.json",
+        "security/offline-ai/provision/promptfoo/package.json",
+        "security/offline-ai/provision/promptfoo/package-lock.json"
+      ],
+      "instruction": "Leave dependency-manager branches to Renovate. Existing integrators coordinate companion provenance/review changes with one writer per overlapping path; this handoff creates no competing branch."
+    },
+    "npm_distribution": {
+      "owner": "Existing locked npm distribution integrator/reconstruction owner",
+      "plan": {
+        "path": "conductor/tracks/template_consolidation_20261212/plan.md",
+        "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+        "git_blob": "e1027a2b6979e066855b226073e309b9f8f3c9cf",
+        "bytes": 13410,
+        "sha256": "4c13145ea797113a9361ef757be3b4d46385eb2b792237f14c9b97ebde6bb2fb",
+        "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/conductor/tracks/template_consolidation_20261212/plan.md"
+      },
+      "additional_paths": [
+        "tooling/npm-cli/backport-manifest.json",
+        "tooling/npm-cli/README.md",
+        "tooling/npm-cli/vendor/"
+      ],
+      "existing_acceptance": "The plan preserves a failed benign tar8 compatibility experiment and requires a maintained compatible graph or separately reviewed correction; do not propose a blind tar8 override."
+    },
+    "offline_dependency_review": {
+      "owner": "Existing offline image policy/candidate receiving integrator",
+      "plan": {
+        "path": "conductor/tracks/offline_ai_security_rollout_20261111/plan.md",
+        "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+        "git_blob": "4660ea298a2a495ab45f85620098ee0aaa7d79ac",
+        "bytes": 18672,
+        "sha256": "4fdc09b1fa15defb41b011077fe879c58da22b44be6949fa5994a4709559759b",
+        "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/conductor/tracks/offline_ai_security_rollout_20261111/plan.md"
+      },
+      "additional_paths": [
+        "security/offline-ai/provision/dependency-review.json",
+        "security/offline-ai/provision/sources.json"
+      ],
+      "instruction": "Reuse the reviewed-candidate boundary; preserve Python constraints and historical runtime evidence. Hash reconciliation grants no image/model/runner qualification."
+    },
+    "central_privacy": {
+      "owner": "PR #805 sole central privacy writer",
+      "current_observed_head": "15c2c1fee15c66cac73c5aab825b5b53503042b3",
+      "separate_handoff": {
+        "path": "qualification/privacy-epistemic-handoff-v1.json",
+        "bytes": 18840,
+        "sha256": "2cb376d90f7048cd92234a22501ed2ef1cff0da464a43162cfd5a5069fb020de"
+      },
+      "independent_review": {
+        "path": "qualification/privacy-epistemic-independent-review-v2.json",
+        "bytes": 6573,
+        "sha256": "053477b5e893bbc15712653d1d03bd54a9f489616cac36261bdf635fdeb1d69e"
+      },
+      "instruction": "No registry or scanner edit authority is granted by this dependency handoff."
+    },
+    "shared_registers": "Conductor/register changes return through the existing single receiving integrator."
+  },
+  "proposed_files": [
+    {
+      "path": "tooling/npm-cli/package.json",
+      "before": {
+        "path": "tooling/npm-cli/package.json",
+        "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+        "git_blob": "b276b9964634cbe4bbe344be27b1eb1b9bddcbf0",
+        "bytes": 515,
+        "sha256": "bde95e25150cabd09ce0416bfd65ed1e49b801fce78c1539e0e395a91e4f7cfc",
+        "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/tooling/npm-cli/package.json"
+      },
+      "proposed": {
+        "path": "tooling/npm-cli/package.json",
+        "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+        "git_blob": "d197899476fa1d3c9e9feaeeabe80c33879cd1cf",
+        "bytes": 515,
+        "sha256": "ea6fd0466eac2724da3fd8817843c49ce456973894353156926b83abfc523d86",
+        "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/tooling/npm-cli/package.json"
+      },
+      "historical_failure_head": "0410978acbfea77c31073100b22608c9a124bec0",
+      "historical_and_current_proposed_bytes_identical": true
+    },
+    {
+      "path": "tooling/npm-cli/package-lock.json",
+      "before": {
+        "path": "tooling/npm-cli/package-lock.json",
+        "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+        "git_blob": "dcc86d91b91f5dbf6a354b98777cf07fef53d0c2",
+        "bytes": 68824,
+        "sha256": "2cd3573ea19d130661870def92f8950312aca68f21f9c52ba305e90714abf079",
+        "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/tooling/npm-cli/package-lock.json"
+      },
+      "proposed": {
+        "path": "tooling/npm-cli/package-lock.json",
+        "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+        "git_blob": "23e2a95dc1201bf760ac6297f61afd7c9dffb279",
+        "bytes": 68824,
+        "sha256": "f80240a22e533e60889a95a27eabd1521228ab2f805ff4b7120ae1ff8b73d063",
+        "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/tooling/npm-cli/package-lock.json"
+      },
+      "historical_failure_head": "0410978acbfea77c31073100b22608c9a124bec0",
+      "historical_and_current_proposed_bytes_identical": true
+    },
+    {
+      "path": "security/offline-ai/provision/promptfoo/package.json",
+      "before": {
+        "path": "security/offline-ai/provision/promptfoo/package.json",
+        "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+        "git_blob": "d4bfd65f0ab17d93de2313faa1895dc8d49c2877",
+        "bytes": 398,
+        "sha256": "5d03f65f5e52a47228b30ac70c9a3064027b4da99cdc4a515db7a9e4d04b47de",
+        "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/security/offline-ai/provision/promptfoo/package.json"
+      },
+      "proposed": {
+        "path": "security/offline-ai/provision/promptfoo/package.json",
+        "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+        "git_blob": "861e41ff5bb5cf4015e8aec20c1004bad6b56a0b",
+        "bytes": 398,
+        "sha256": "ffc1fdb73517638ef7009b266da8d8980b2f156952f2cdda86f49dafd69da83a",
+        "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/security/offline-ai/provision/promptfoo/package.json"
+      },
+      "historical_failure_head": "0410978acbfea77c31073100b22608c9a124bec0",
+      "historical_and_current_proposed_bytes_identical": true
+    },
+    {
+      "path": "security/offline-ai/provision/promptfoo/package-lock.json",
+      "before": {
+        "path": "security/offline-ai/provision/promptfoo/package-lock.json",
+        "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+        "git_blob": "67f1fd59a158b05e615fc564a404dd8c312812de",
+        "bytes": 321202,
+        "sha256": "352a4ea39c07a7175af98702786d24770f4349077d79f315f8c3d8410e42ec69",
+        "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/security/offline-ai/provision/promptfoo/package-lock.json"
+      },
+      "proposed": {
+        "path": "security/offline-ai/provision/promptfoo/package-lock.json",
+        "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+        "git_blob": "b15d49cddcfb572e42cae3007372d67b2fded201",
+        "bytes": 321202,
+        "sha256": "3c5abd830ee71c973fd163d324b07564f5bc92e65bf314202a5a39e483dd8f49",
+        "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/security/offline-ai/provision/promptfoo/package-lock.json"
+      },
+      "historical_failure_head": "0410978acbfea77c31073100b22608c9a124bec0",
+      "historical_and_current_proposed_bytes_identical": true
+    }
+  ],
+  "exact_lock_deltas": [
+    {
+      "lock": "tooling/npm-cli/package-lock.json",
+      "changed_package_records": [
+        {
+          "package_key": "node_modules/@isaacs/nonrecursive-glob-match",
+          "before": {
+            "version": "1.1.0",
+            "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
+            "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==",
+            "license": "BlueOak-1.0.0"
+          },
+          "proposed": {
+            "version": "1.1.14",
+            "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.14.tgz",
+            "integrity": "sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==",
+            "license": "BlueOak-1.0.0"
+          }
+        },
+        {
+          "package_key": "node_modules/brace-expansion",
+          "before": {
+            "version": "5.0.12",
+            "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.12.tgz",
+            "integrity": "sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==",
+            "license": "MIT",
+            "dependencies": {
+              "balanced-match": "^4.0.2"
+            },
+            "engines": {
+              "node": "20 || >=22"
+            }
+          },
+          "proposed": {
+            "version": "5.1.6",
+            "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
+            "integrity": "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==",
+            "license": "MIT",
+            "dependencies": {
+              "balanced-match": "^4.0.2"
+            },
+            "engines": {
+              "node": "20 || >=22"
+            }
+          }
+        },
+        {
+          "package_key": "node_modules/minimatch",
+          "before": {
+            "version": "11.0.13",
+            "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.13.tgz",
+            "integrity": "sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==",
+            "license": "BlueOak-1.0.0",
+            "dependencies": {
+              "@isaacs/nonrecursive-glob-match": "^1.1.0",
+              "brace-expansion": "^5.0.12"
+            },
+            "engines": {
+              "node": "20 || >=22"
+            },
+            "funding": {
+              "url": "https://github.com/sponsors/isaacs"
+            }
+          },
+          "proposed": {
+            "version": "11.0.25",
+            "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.25.tgz",
+            "integrity": "sha512-Oru0C4Ixg+f5WOkcNlaA3a3ZSsLFuCcAlQ0WLA38XtPK55REJF5HwH2nU/c2uCwdDf4vpzrXsYQ/Bx4oigVlVA==",
+            "license": "BlueOak-1.0.0",
+            "dependencies": {
+              "@isaacs/nonrecursive-glob-match": "^1.1.13",
+              "brace-expansion": "^5.1.6"
+            },
+            "engines": {
+              "node": "20 || >=22"
+            },
+            "funding": {
+              "url": "https://github.com/sponsors/isaacs"
+            }
+          }
+        }
+      ],
+      "new_release_metadata_independently_queried_by_this_reviewer": false
+    },
+    {
+      "lock": "security/offline-ai/provision/promptfoo/package-lock.json",
+      "changed_package_records": [
+        {
+          "package_key": "node_modules/@isaacs/nonrecursive-glob-match",
+          "before": {
+            "version": "1.1.0",
+            "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
+            "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==",
+            "license": "BlueOak-1.0.0"
+          },
+          "proposed": {
+            "version": "1.1.14",
+            "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.14.tgz",
+            "integrity": "sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==",
+            "license": "BlueOak-1.0.0"
+          }
+        },
+        {
+          "package_key": "node_modules/brace-expansion",
+          "before": {
+            "version": "5.0.13",
+            "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.13.tgz",
+            "integrity": "sha512-Vh3dmFbc4wZeox7M9I/0L9GfFd83Su4+yCck/OF9Gi/P/dAHn0RT7X4K9R7gMNMhDck3DvhR6QXsnQdjjgwNvQ==",
+            "license": "MIT",
+            "dependencies": {
+              "balanced-match": "^4.0.2"
+            },
+            "engines": {
+              "node": "20 || >=22"
+            }
+          },
+          "proposed": {
+            "version": "5.1.6",
+            "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
+            "integrity": "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==",
+            "license": "MIT",
+            "dependencies": {
+              "balanced-match": "^4.0.2"
+            },
+            "engines": {
+              "node": "20 || >=22"
+            }
+          }
+        },
+        {
+          "package_key": "node_modules/minimatch",
+          "before": {
+            "version": "11.0.10",
+            "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+            "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
+            "license": "BlueOak-1.0.0",
+            "dependencies": {
+              "@isaacs/nonrecursive-glob-match": "^1.1.0",
+              "brace-expansion": "^5.0.12"
+            },
+            "engines": {
+              "node": "20 || >=22"
+            },
+            "funding": {
+              "url": "https://github.com/sponsors/isaacs"
+            }
+          },
+          "proposed": {
+            "version": "11.0.25",
+            "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.25.tgz",
+            "integrity": "sha512-Oru0C4Ixg+f5WOkcNlaA3a3ZSsLFuCcAlQ0WLA38XtPK55REJF5HwH2nU/c2uCwdDf4vpzrXsYQ/Bx4oigVlVA==",
+            "license": "BlueOak-1.0.0",
+            "dependencies": {
+              "@isaacs/nonrecursive-glob-match": "^1.1.13",
+              "brace-expansion": "^5.1.6"
+            },
+            "engines": {
+              "node": "20 || >=22"
+            },
+            "funding": {
+              "url": "https://github.com/sponsors/isaacs"
+            }
+          }
+        }
+      ],
+      "new_release_metadata_independently_queried_by_this_reviewer": false
+    }
+  ],
+  "npm_distribution_repair": {
+    "current_binding_file": {
+      "path": "tooling/npm-cli/backport-manifest.json",
+      "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+      "git_blob": "cff45a0a5185106944b839af2233da1ffe5651db",
+      "bytes": 16095,
+      "sha256": "77f18a2b961cae9079ff98b6615eb2a33fbc28e49c30848d93aa5de0eedcb713",
+      "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/tooling/npm-cli/backport-manifest.json"
+    },
+    "required_binding_changes": [
+      {
+        "owning_path": "tooling/npm-cli/backport-manifest.json",
+        "field": [
+          "evidence_files",
+          "package.json"
+        ],
+        "old_value": "bde95e25150cabd09ce0416bfd65ed1e49b801fce78c1539e0e395a91e4f7cfc",
+        "proposed_value_after_review": "ea6fd0466eac2724da3fd8817843c49ce456973894353156926b83abfc523d86",
+        "bound_file": "tooling/npm-cli/package.json"
+      },
+      {
+        "owning_path": "tooling/npm-cli/backport-manifest.json",
+        "field": [
+          "evidence_files",
+          "package-lock.json"
+        ],
+        "old_value": "2cd3573ea19d130661870def92f8950312aca68f21f9c52ba305e90714abf079",
+        "proposed_value_after_review": "f80240a22e533e60889a95a27eabd1521228ab2f805ff4b7120ae1ff8b73d063",
+        "bound_file": "tooling/npm-cli/package-lock.json"
+      }
+    ],
+    "current_readme": {
+      "path": "tooling/npm-cli/README.md",
+      "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+      "git_blob": "5c8f9eca640cd5ef830e5448c798ca268feb52a1",
+      "bytes": 7689,
+      "sha256": "dbadb81c25271f26b0a95292332e17e78f89405c4d9e3a8b766553774f793fea",
+      "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/tooling/npm-cli/README.md"
+    },
+    "fresh_evidence_required": [
+      "Fresh frozen installation and actual resolved graph identity bound to exact source/runtime.",
+      "Fresh ordinary CLI/stream checks, graph/build-tool audits, original-identity monitoring and deterministic reconstruction through existing tools.",
+      "Update current README graph description and current qualification references only to reflect actual tested bytes. Rehash any changed README/evidence files. Keep old receipts historical and add dated evidence; a hash-only update is not qualification."
+    ],
+    "unchanged_archives": [
+      {
+        "path": "tooling/npm-cli/vendor/npm-12.2.3-unbundled.tgz",
+        "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+        "git_blob": "b9bb755fb2e581d0ea6e4930e47dc759e0711017",
+        "bytes": 738054,
+        "sha256": "d4e9a95a376e71988dfec178f388c2e9f93f135a0227bf9eaccd2fbd70ccecac",
+        "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/tooling/npm-cli/vendor/npm-12.2.3-unbundled.tgz",
+        "identity": {
+          "name": "npm",
+          "version": "12.2.3"
+        },
+        "unchanged_across_reviewed_revisions": true
+      },
+      {
+        "path": "tooling/npm-cli/vendor/repository-standards-tar7-backport-7.5.24-debian.2.1.tgz",
+        "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+        "git_blob": "e377ac933f08e6bdfa5aa5560d0a047909e165bd",
+        "bytes": 518905,
+        "sha256": "8433e5ffe76cdfccd54cb76b3f56574b7121ac97c79277da5ca52d3563b7a264",
+        "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/tooling/npm-cli/vendor/repository-standards-tar7-backport-7.5.24-debian.2.1.tgz",
+        "identity": {
+          "name": "@repository-standards/tar7-backport",
+          "version": "7.5.24-debian.2.1"
+        },
+        "unchanged_across_reviewed_revisions": true
+      }
+    ],
+    "archive_provenance_boundary": {
+      "npm_package_manifest": {
+        "path": "tooling/npm-cli/vendor/npm-distribution-package.json",
+        "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+        "git_blob": "b48ba965dcc26b92ce72deb7a7bab571460f15e9",
+        "bytes": 5916,
+        "sha256": "60e6d839d861aeacf257361e88f677e67aa907e34889c5ea520161a2969a2a86",
+        "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/tooling/npm-cli/vendor/npm-distribution-package.json"
+      },
+      "npm_unbundled_provenance": {
+        "path": "tooling/npm-cli/vendor/npm-unbundled-provenance.json",
+        "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+        "git_blob": "98c1d1de221a47a361922086a98510e6c5741a94",
+        "bytes": 50635,
+        "sha256": "da50e3869572ffbac40325ac0245a0d63a4b6af1db7d01cfdccfeae6ea3c4723",
+        "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/tooling/npm-cli/vendor/npm-unbundled-provenance.json"
+      },
+      "embedded_minimatch": "11.0.13",
+      "retained_upstream_source_files": 416,
+      "interpretation": "The root override proposes installed minimatch 11.0.25, while the unchanged archive still declares 11.0.13. Preserve both distinct identities. Do not rewrite locked_direct_dependencies to 11.0.25 while the embedded archive remains unchanged.",
+      "conditional_rebuild": "If an owner changes the embedded manifest/archive, use the existing reconstruction owner, bind new archive hashes/integrities in affected locks/manifests and repeat applicable qualification. This four-file override proposal does not itself require inventing a new archive."
+    },
+    "status": "Exact missing bindings identified; no updated graph is approved here."
+  },
+  "offline_policy_input_repair": {
+    "current_review": {
+      "path": "security/offline-ai/provision/dependency-review.json",
+      "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+      "git_blob": "2b9a62a16fbe11e79408eb8213aa8c27c15a2149",
+      "bytes": 10742,
+      "sha256": "99f705f74f467c0829122acfcf1a63106a4b73ab3e98907ca94caabff6a4937d",
+      "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/security/offline-ai/provision/dependency-review.json"
+    },
+    "current_catalogue": {
+      "path": "security/offline-ai/provision/sources.json",
+      "revision": "835cc07c01001bd4dfbcd916d344942baca5604d",
+      "git_blob": "b24eb4d9106a2a2bf51deb1a70b78eb7626705f6",
+      "bytes": 3857,
+      "sha256": "e11399a3c80b1c068bfa0beca35e886b0b2e82aa9f5cc5995eaac9e765a2de2d",
+      "url": "https://github.com/edithatogo/repository-standards/blob/835cc07c01001bd4dfbcd916d344942baca5604d/security/offline-ai/provision/sources.json"
+    },
+    "required_binding_changes": [
+      {
+        "owning_path": "security/offline-ai/provision/dependency-review.json",
+        "field": [
+          "locked_inputs",
+          "security/offline-ai/provision/promptfoo/package.json"
+        ],
+        "old_value": {
+          "bytes": 398,
+          "sha256": "5d03f65f5e52a47228b30ac70c9a3064027b4da99cdc4a515db7a9e4d04b47de",
+          "git_blob_sha": "d4bfd65f0ab17d93de2313faa1895dc8d49c2877"
+        },
+        "proposed_value_after_review": {
+          "bytes": 398,
+          "sha256": "ffc1fdb73517638ef7009b266da8d8980b2f156952f2cdda86f49dafd69da83a",
+          "git_blob_sha": "861e41ff5bb5cf4015e8aec20c1004bad6b56a0b"
+        }
+      },
+      {
+        "owning_path": "security/offline-ai/provision/sources.json",
+        "field": [
+          "policy_inputs",
+          "security/offline-ai/provision/promptfoo/package.json"
+        ],
+        "old_value": "5d03f65f5e52a47228b30ac70c9a3064027b4da99cdc4a515db7a9e4d04b47de",
+        "proposed_value_after_review": "ffc1fdb73517638ef7009b266da8d8980b2f156952f2cdda86f49dafd69da83a"
+      },
+      {
+        "owning_path": "security/offline-ai/provision/dependency-review.json",
+        "field": [
+          "locked_inputs",
+          "security/offline-ai/provision/promptfoo/package-lock.json"
+        ],
+        "old_value": {
+          "bytes": 321202,
+          "sha256": "352a4ea39c07a7175af98702786d24770f4349077d79f315f8c3d8410e42ec69",
+          "git_blob_sha": "67f1fd59a158b05e615fc564a404dd8c312812de"
+        },
+        "proposed_value_after_review": {
+          "bytes": 321202,
+          "sha256": "3c5abd830ee71c973fd163d324b07564f5bc92e65bf314202a5a39e483dd8f49",
+          "git_blob_sha": "b15d49cddcfb572e42cae3007372d67b2fded201"
+        }
+      },
+      {
+        "owning_path": "security/offline-ai/provision/sources.json",
+        "field": [
+          "policy_inputs",
+          "security/offline-ai/provision/promptfoo/package-lock.json"
+        ],
+        "old_value": "352a4ea39c07a7175af98702786d24770f4349077d79f315f8c3d8410e42ec69",
+        "proposed_value_after_review": "3c5abd830ee71c973fd163d324b07564f5bc92e65bf314202a5a39e483dd8f49"
+      },
+      {
+        "owning_path": "security/offline-ai/provision/sources.json",
+        "field": [
+          "policy_inputs",
+          "security/offline-ai/provision/dependency-review.json"
+        ],
+        "old_value": "99f705f74f467c0829122acfcf1a63106a4b73ab3e98907ca94caabff6a4937d",
+        "proposed_value_after_review": null,
+        "requirement": "Compute SHA-256 only after the review contains actual new evidence; a digest cannot supply missing review or qualification."
+      }
+    ],
+    "fresh_review_requirements": [
+      "Update reviewed_at/method/review_scope only from actual observations.",
+      "Review all three new releases: minimatch 11.0.25, @isaacs/nonrecursive-glob-match 1.1.14, brace-expansion 5.1.6. Bind registry origin, integrity, license, runtime constraints, dependencies and lifecycle metadata; preserve all unchanged identities.",
+      "Add fresh exact-source dry-run/audit/runtime and output evidence through the existing review fields. No new resolver is required."
+    ],
+    "preserve_historical": {
+      "candidate_evidence": {
+        "run_id": 47708129437,
+        "job_id": 146267272203,
+        "run_attempt": 1,
+        "artifact_id": 16011527672,
+        "source_revision": "47d54b92b52c83f56b8f4998d0ee48943fe6f18e",
+        "candidate_revision": "e0861d68b4e9ea5ace57dcb1621cad41d27cb4d7",
+        "reviewed_revision": "37f86d58e02eeaab43f991f985aa01fa1a94b6e9",
+        "observed_at_utc": "2026-12-06T22:07:52.624957+00:00",
+        "archive_sha256": "1c673a16c1e695fe6bbd8250fa110f89ec152154b36f80f2376ce6a87427aa32",
+        "archive_bytes": 169094,
+        "archive_hash_independently_verified": true,
+        "zip_crc_verified": true,
+        "receipt_sha256": "b4d56aaf378e1a8d8c1fd2a2ab63846bf129aefca1fa05e1a98ac8dc1c861aa7",
+        "delta_review_sha256": "e92a9ba0e6f697626dba39ac34e9782e756397cf596534ee6d67674267f91521",
+        "helper_blob": "89feedc820316d9409bd239bea0a49f75443ad74",
+        "test_blob": "3709688b58f71b47abc988ead2f4d5a428c77d02",
+        "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/47708129437",
+        "scope": "Exact public npm metadata delta, script-disabled dry-run and npm audit only; no native installation, image, vulnerability disposition, model, runner or release approval."
+      },
+      "target_runtime_evidence": {
+        "run_id": 47708129437,
+        "job_id": 146267272203,
+        "run_attempt": 1,
+        "artifact_id": 16011527672,
+        "source_revision": "47d54b92b52c83f56b8f4998d0ee48943fe6f18e",
+        "candidate_revision": "e0861d68b4e9ea5ace57dcb1621cad41d27cb4d7",
+        "reviewed_revision": "37f86d58e02eeaab43f991f985aa01fa1a94b6e9",
+        "observed_at_utc": "2026-12-06T22:07:52.624957+00:00",
+        "archive_sha256": "1c673a16c1e695fe6bbd8250fa110f89ec152154b36f80f2376ce6a87427aa32",
+        "archive_bytes": 169094,
+        "archive_hash_independently_verified": true,
+        "zip_crc_verified": true,
+        "receipt_sha256": "b4d56aaf378e1a8d8c1fd2a2ab63846bf129aefca1fa05e1a98ac8dc1c861aa7",
+        "delta_review_sha256": "e92a9ba0e6f697626dba39ac34e9782e756397cf596534ee6d67674267f91521",
+        "helper_blob": "89feedc820316d9409bd239bea0a49f75443ad74",
+        "test_blob": "3709688b58f71b47abc988ead2f4d5a428c77d02",
+        "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/47708129437",
+        "scope": "Exact public npm metadata delta, script-disabled dry-run and npm audit only; no native installation, image, vulnerability disposition, model, runner or release approval.",
+        "manifest_sha256": "5d03f65f5e52a47228b30ac70c9a3064027b4da99cdc4a515db7a9e4d04b47de",
+        "lock_sha256": "fadd38079c1a3fabe8af9aa7f975c70e2ccee531e7fa017756947e6a96dacf6f"
+      },
+      "instruction": "Run 47708129437 and its old manifest/lock digests remain dated observations. Do not substitute the current lock hash into old execution receipts. Preserve previous_review, Python review and unchanged requirements.extra.lock."
+    },
+    "readiness_boundary": "Unreviewed updates use the existing candidate_required state, which refuses preparation. Only a separate reviewed commit restores reviewed status after exact bindings and actual review exist.",
+    "runtime_context": {
+      "candidate": {
+        "python": "3.15.2",
+        "node": "24.22.1",
+        "uv": "0.13.8",
+        "workflow": {
+          "path": ".github/workflows/offline-upstream-lock-candidate.yml",
+          "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+          "git_blob": "ad5ca31f7e88f825d78520afad4bf1b869365834",
+          "bytes": 3189,
+          "sha256": "95832bbc4cf6ec1aca7a820529f139d2b65f6ed2e07707d4c0dbaffb9552e701",
+          "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/.github/workflows/offline-upstream-lock-candidate.yml"
+        }
+      },
+      "image_controls": {
+        "python": "3.15.2",
+        "node": "24.22.3",
+        "uv": "0.13.8",
+        "workflow": {
+          "path": ".github/workflows/offline-image-qualification.yml",
+          "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+          "git_blob": "adc07967cd67ea4d03aa307abf3f75009e07a92d",
+          "bytes": 7748,
+          "sha256": "af76ab7ae8013b1847238ba9393d50591fa830388c7e2448e8fdf3bbbf2b13a5",
+          "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/.github/workflows/offline-image-qualification.yml"
+        }
+      },
+      "separate_dapane": {
+        "producer": "601961f6233182253a1e9b66308064a04c2c23a5",
+        "python": "3.15.3",
+        "node": "24.24.0"
+      },
+      "documentation_note": "Provision README describes local Node 24.22.1; current hosted image-controls pins 24.22.3. Record the actual lane runtime and keep source-selection guards. This handoff changes neither."
+    },
+    "remaining_acceptance": "Existing hosted lanes must provide actual immutable-policy selection, preparation and runtime evidence. Candidate metadata cannot qualify image/model/runner/consumer/release. Preserve post-squash pin-only, ancestor and byte-identity receiving guards."
+  },
+  "separate_tar_advisory_hold": {
+    "status": "HOLD; eleven original-identity records remain unreviewed in this dated run",
+    "run_id": 52747790966,
+    "source_revision": "f14c833617086707ad373495822147efb4bf5a15",
+    "upstream_identity": {
+      "name": "tar",
+      "version": "7.5.24"
+    },
+    "unreviewed_urls": [
+      "https://github.com/advisories/GHSA-2h56-6pjq-xv8m",
+      "https://github.com/advisories/GHSA-5mp5-f8vr-fwgg",
+      "https://github.com/advisories/GHSA-5vw7-xqq4-x9hg",
+      "https://github.com/advisories/GHSA-8282-h5g3-523j",
+      "https://github.com/advisories/GHSA-844h-fxvq-x544",
+      "https://github.com/advisories/GHSA-9pfw-68pj-348w",
+      "https://github.com/advisories/GHSA-fv35-hr65-fh5c",
+      "https://github.com/advisories/GHSA-hjrx-998g-jwmr",
+      "https://github.com/advisories/GHSA-p4w4-63wp-74wq",
+      "https://github.com/advisories/GHSA-q375-c72j-q2hj",
+      "https://github.com/advisories/GHSA-qm2x-gh7j-rqqf"
+    ],
+    "no_longer_returned": [],
+    "original_response_artifacts": [
+      {
+        "job_id": 163256829785,
+        "artifact_id": 18240860923,
+        "name": "starter-node-upstream-advisories-52747790966-1",
+        "zip_bytes": 2865,
+        "reported_zip_sha256": "03b86eba49c4c063f1620b095ea9619af6f6aaf5364b365d52a36ee605cb7805",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/artifacts/18240860923"
+      },
+      {
+        "job_id": 163256829513,
+        "artifact_id": 18240551233,
+        "name": "starter-docs-upstream-advisories-52747790966-1",
+        "zip_bytes": 2865,
+        "reported_zip_sha256": "b4ebbd1cedfb9a08da1f570773a7165e228af52791118134421ed9cff0ed7599",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/artifacts/18240551233"
+      }
+    ],
+    "evidence_limit": "Original logs and artifact identities inspected. These two response archives were not downloaded here; no complete-record canonical comparison or source-applicability disposition is claimed.",
+    "owner_actions": [
+      "Retrieve and validate original artifacts against exact run/job/head/size/digest; preserve earlier two/four/six/nine-record checkpoints.",
+      "Existing distribution owner reviews complete records and source applicability. Any required compatible correction follows its existing reconstruction/qualification boundary; preserve the failed benign tar8 experiment.",
+      "Never append reviewed/fixed records just to pass. Successful native audit or private package renaming does not resolve original-identity advisories.",
+      "Repeat unchanged ordinary compatibility, source/integrity, audit and monitor gates on the final supported graph. Keep unknown/new/changed records and network failures fail-closed."
+    ],
+    "owning_paths": [
+      "tooling/npm-cli/backport-manifest.json",
+      "tooling/npm-cli/vendor/upstream-advisories.json",
+      "tooling/npm-cli/vendor/advisory-coverage.json",
+      "tooling/npm-cli/vendor/advisory-record-review-20261222.json",
+      "tooling/npm-cli/vendor/tar-distribution-provenance.json",
+      "tooling/npm-cli/vendor/patches/",
+      "conductor/tracks/template_consolidation_20261212/plan.md"
+    ],
+    "count_scope": "Eleven is the count in the retained original response, not a permanently current total."
+  },
+  "separate_pr_target_platform_hold": {
+    "status": "HOLD; platform-policy startup refusal, zero jobs",
+    "run_id": 52747787005,
+    "run_attempt": 1,
+    "event": "pull_request_target",
+    "source_revision": "f14c833617086707ad373495822147efb4bf5a15",
+    "conclusion": "startup_failure",
+    "job_count": 0,
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747787005",
+    "original_annotation": {
+      "path": "producer-evidence/hosted-809/pr-target-policy-annotation.json",
+      "bytes": 1095,
+      "sha256": "85854d9ed6d60a1f7a94d3c4aa2a7204d916dfbedee10131e0b4b01476883059"
+    },
+    "observed_reason": "GitHub public-repository Actions policy restricts pull_request_target by default; original annotation retained.",
+    "existing_caller": {
+      "path": ".github/workflows/merge-conflict-pr-target.yml",
+      "revision": "f14c833617086707ad373495822147efb4bf5a15",
+      "git_blob": "4501ad82fad4021a7f041554c08727f4d07875ee",
+      "bytes": 1021,
+      "sha256": "0f7a409ea5eede37119758ab693a007542b79a5b00d157659293f2d415a526ac",
+      "url": "https://github.com/edithatogo/repository-standards/blob/f14c833617086707ad373495822147efb4bf5a15/.github/workflows/merge-conflict-pr-target.yml"
+    },
+    "callee_at_failure": "47d11100b2be3174c9f00d2031e532e3171eb304",
+    "owner": "Existing merge-conflict automation/Actions-policy integrator",
+    "next_step": "Reconcile the observed platform setting with the existing read-only observer/owner guard and applicable owner authority. Any platform-policy decision is separate; this handoff does not enable the event or change permissions.",
+    "acceptance_limit": "Zero jobs establish no callee execution. Node/docs failures independently sustain ordinary receiving hold; the startup refusal remains relevant to the documented automated receiving guard."
+  },
+  "existing_commands_for_owning_writers": [
+    {
+      "id": "distribution-source-bindings",
+      "cwd": "repository root",
+      "command": "PYTHONPATH=scripts python -c 'from create_project import ROOT, collect_npm_tooling; files = collect_npm_tooling(ROOT); print(f\"Verified {len(files)} npm distribution inputs\")'",
+      "source": ".github/workflows/npm-tooling-security.yml:44-48",
+      "acceptance": "Every bound input passes before install; do not self-hash the manifest."
+    },
+    {
+      "id": "distribution-frozen-install",
+      "cwd": "repository root",
+      "command": "npm ci --prefix tooling/npm-cli --ignore-scripts --no-audit --no-fund",
+      "source": ".github/workflows/npm-tooling-security.yml:49-54",
+      "acceptance": "Lock remains unchanged and installed minimatch 11.0.25/helper 1.1.14/brace-expansion 5.1.6 match the reviewed graph; retain archive identities and no-init policy."
+    },
+    {
+      "id": "ordinary-npm-qualification",
+      "cwd": "repository root",
+      "command": "python tooling/npm-cli/verify_npm_cli.py --npm tooling/npm-cli/node_modules/npm/bin/npm-cli.js --label ci --report \"$RUNNER_TEMP/npm-cli-verification.json\"",
+      "source": ".github/workflows/npm-tooling-security.yml:58-69",
+      "acceptance": "Actual ordinary CLI results with fresh source/runtime bindings; preserve failed attempts."
+    },
+    {
+      "id": "ordinary-streams",
+      "cwd": "repository root",
+      "command": "node tooling/npm-cli/ordinary_stream_matrix.mjs tooling/npm-cli/node_modules/tar",
+      "source": ".github/workflows/npm-tooling-security.yml:72-74",
+      "acceptance": "Existing benign stream contract passes."
+    },
+    {
+      "id": "installed-graph-audit",
+      "cwd": "repository root",
+      "command": "node tooling/npm-cli/node_modules/npm/bin/npm-cli.js audit --prefix tooling/npm-cli",
+      "source": ".github/workflows/npm-tooling-security.yml:75-77",
+      "acceptance": "Retain actual outcome; graph audit success does not clear the tar monitor."
+    },
+    {
+      "id": "reconstruction-toolchain-audit",
+      "cwd": "repository root",
+      "command": "node tooling/npm-cli/node_modules/npm/bin/npm-cli.js audit --prefix tooling/npm-cli/build-tools --package-lock-only --audit-level=low",
+      "source": ".github/workflows/npm-tooling-security.yml:78-82",
+      "acceptance": "Separate frozen reconstruction-tool graph remains qualified."
+    },
+    {
+      "id": "upstream-monitor-guards",
+      "cwd": "repository root",
+      "command": "python -m unittest discover -s tooling/npm-cli -p test_backport_monitor.py -v",
+      "source": ".github/workflows/npm-tooling-security.yml:55-57",
+      "acceptance": "Existing metadata/integrity guard tests keep new/changed advisories and changed/missing bytes fail-closed."
+    },
+    {
+      "id": "original-identity-monitor",
+      "cwd": "repository root",
+      "command": "python tooling/npm-cli/audit_upstream_backport.py tooling/npm-cli/backport-manifest.json --installed tooling/npm-cli/node_modules/tar --response-evidence \"$RUNNER_TEMP/npm-upstream-advisories.json\"",
+      "source": "tooling/npm-cli/audit_upstream_backport.py:163 and .github/workflows/npm-tooling-security.yml:83-87",
+      "acceptance": "Actual original tar identity and complete advisory records must pass only after owning review/correction; preserve the current 11-record refusal."
+    },
+    {
+      "id": "deterministic-reconstruction",
+      "cwd": "repository root",
+      "command": "python tooling/npm-cli/rebuild_distributions.py --npm-cli tooling/npm-cli/node_modules/npm/bin/npm-cli.js --output-dir \"$RUNNER_TEMP/npm-reconstruction\"",
+      "source": "tooling/npm-cli/README.md:65-69 and tooling/npm-cli/rebuild_distributions.py",
+      "acceptance": "Verifier checks evidence, pinned sources, frozen build inputs and exact output archive SHA-256; it does not rewrite committed artifacts or automatically create new provenance."
+    },
+    {
+      "id": "offline-optional-candidate-resolver",
+      "cwd": "repository root",
+      "command": "python security/offline-ai/provision/resolve_candidate.py --destination /absolute/new/candidate-directory",
+      "source": ".github/workflows/offline-upstream-lock-candidate.yml:27-46",
+      "acceptance": "Only if further resolution is needed. Output remains unreviewed. PR #802 already supplies proposed npm inputs; do not re-resolve unrelated Python inputs merely to create a new artifact."
+    },
+    {
+      "id": "promptfoo-script-disabled-dry-run",
+      "cwd": "security/offline-ai/provision/promptfoo at the exact proposed revision",
+      "command": "npm ci --dry-run --ignore-scripts --omit=dev",
+      "source": "security/offline-ai/provision/README.md:179-185",
+      "acceptance": "Fresh result on proposed bytes; verify no node_modules and unchanged inputs; retain runtime/output identities."
+    },
+    {
+      "id": "promptfoo-graph-audit",
+      "cwd": "security/offline-ai/provision/promptfoo at the exact proposed revision",
+      "command": "npm audit --omit=dev",
+      "source": "security/offline-ai/provision/README.md:181",
+      "acceptance": "Retain actual result and new evidence identity; do not relabel historical run 47708129437 or use npm audit fix as an unreviewed update shortcut."
+    },
+    {
+      "id": "focused-policy-modules",
+      "cwd": "repository root",
+      "command": "PYTHONPATH=scripts:tests .venv/bin/python -m unittest test_create_project test_offline_vendor_preparation -v",
+      "source": "AGENTS.md:64-94 and the existing named test modules",
+      "acceptance": "Observed bound-input failures repaired; unchanged refusal cases retained."
+    },
+    {
+      "id": "full-policy-profile",
+      "cwd": "repository root",
+      "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+      "source": "AGENTS.md:64-94",
+      "acceptance": "Complete actual summary and all failures/skips bound to final source."
+    },
+    {
+      "id": "changed-and-full-preflight",
+      "cwd": "repository root",
+      "commands": [
+        ".venv/bin/python scripts/agent_preflight.py --changed-only --json /absolute/new/changed-preflight.json",
+        ".venv/bin/python scripts/agent_preflight.py --full --json /absolute/new/full-preflight.json"
+      ],
+      "source": "AGENTS.md:79-94",
+      "acceptance": "Preserve exact pin, workflow SHA, Conductor and diff guards; actual final-head receipts required."
+    }
+  ],
+  "command_runtime_requirements": {
+    "npm_tooling": {
+      "node": "26.15.0",
+      "npm": "12.2.3",
+      "workflow_python": "3.15.3",
+      "source": {
+        "path": ".github/workflows/npm-tooling-security.yml",
+        "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+        "git_blob": "0bcf585f0bbb38a93868dbd08cabb32050c9cbc1",
+        "bytes": 3918,
+        "sha256": "bb7db3a84389af247d87b78ef175959a2a91e59b6e8a0e22727369c26d9ee691",
+        "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/.github/workflows/npm-tooling-security.yml"
+      }
+    },
+    "root_policy": {
+      "python": "3.15.1",
+      "installation": "Use existing hash-verified policy tooling from README and AGENTS."
+    },
+    "offline": "Use separate candidate and actual image runtimes recorded above; no environment outcome is inferred."
+  },
+  "selected_hosted_and_receiving_requirements": [
+    {
+      "lane": "npm-tooling-security.yml",
+      "basis": "PR #802 changes tooling/npm-cli/**; source validation precedes actual frozen install, ordinary checks and audits/monitor.",
+      "source": {
+        "path": ".github/workflows/npm-tooling-security.yml",
+        "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+        "git_blob": "0bcf585f0bbb38a93868dbd08cabb32050c9cbc1",
+        "bytes": 3918,
+        "sha256": "bb7db3a84389af247d87b78ef175959a2a91e59b6e8a0e22727369c26d9ee691",
+        "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/.github/workflows/npm-tooling-security.yml"
+      }
+    },
+    {
+      "lane": "template-catalog.yml / Native starter(node), Native starter(docs)",
+      "basis": "The graph is copied into generated projects. PR #809 also selects this workflow via seven changed *-ci.yml paths. Use existing generator and make verify profiles with actual hosted outcomes; defect age does not waive applicability.",
+      "source": {
+        "path": ".github/workflows/template-catalog.yml",
+        "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+        "git_blob": "47e040a8077643515570755692ec9615e92730b5",
+        "bytes": 10576,
+        "sha256": "c96b72441e19975efcde47d460933a3ace56bb9b212617cca9987a07fa23c6f8",
+        "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/.github/workflows/template-catalog.yml"
+      }
+    },
+    {
+      "lane": "offline-upstream-lock-candidate.yml and offline-image-qualification.yml",
+      "basis": "PR #802 changes security/offline-ai/provision/**. Source selection, actual runtime outcomes and failed/unexecuted stages remain distinct.",
+      "source": {
+        "path": ".github/workflows/offline-image-qualification.yml",
+        "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+        "git_blob": "adc07967cd67ea4d03aa307abf3f75009e07a92d",
+        "bytes": 7748,
+        "sha256": "af76ab7ae8013b1847238ba9393d50591fa830388c7e2448e8fdf3bbbf2b13a5",
+        "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/.github/workflows/offline-image-qualification.yml"
+      }
+    },
+    {
+      "lane": "policy-gate, Analyze(actions), Analyze(python), plus all applicable hosted checks",
+      "basis": "The three enforced contexts do not waive the written applicable-check receiving requirement. Reconcile final head/base and panel identities; receive through ordinary protection only after applicable checks pass.",
+      "source": {
+        "path": "docs/agentic-development.md",
+        "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+        "git_blob": "e2670b59bb2f76bab392280db5e2151faf4182e4",
+        "bytes": 9248,
+        "sha256": "d56af415e3e3ead4c1eecf414d2b31cbcb043897481e07734be159cdb4f637f8",
+        "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/docs/agentic-development.md"
+      }
+    }
+  ],
+  "policy_and_implementation_citations": [
+    {
+      "path": "AGENTS.md",
+      "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "git_blob": "737985e68876dce4110fd5eebf5d183f8dc738c9",
+      "bytes": 6577,
+      "sha256": "f16b35230185b9bdd77f3b108101f9901fce6a2627aab50c045ed687087b18dc",
+      "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/AGENTS.md",
+      "lines": [
+        7,
+        27
+      ],
+      "meaning": "One writer per overlapping path; read-only reviewers and evidence limitations."
+    },
+    {
+      "path": "AGENTS.md",
+      "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "git_blob": "737985e68876dce4110fd5eebf5d183f8dc738c9",
+      "bytes": 6577,
+      "sha256": "f16b35230185b9bdd77f3b108101f9901fce6a2627aab50c045ed687087b18dc",
+      "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/AGENTS.md",
+      "lines": [
+        29,
+        40
+      ],
+      "meaning": "Documented validation, failure retention and existing protection rules."
+    },
+    {
+      "path": "AGENTS.md",
+      "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "git_blob": "737985e68876dce4110fd5eebf5d183f8dc738c9",
+      "bytes": 6577,
+      "sha256": "f16b35230185b9bdd77f3b108101f9901fce6a2627aab50c045ed687087b18dc",
+      "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/AGENTS.md",
+      "lines": [
+        92,
+        108
+      ],
+      "meaning": "Changed bytes require fresh applicable qualification; preserve Renovate and outstanding offline gates."
+    },
+    {
+      "path": "docs/agentic-development.md",
+      "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "git_blob": "e2670b59bb2f76bab392280db5e2151faf4182e4",
+      "bytes": 9248,
+      "sha256": "d56af415e3e3ead4c1eecf414d2b31cbcb043897481e07734be159cdb4f637f8",
+      "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/docs/agentic-development.md",
+      "lines": [
+        28,
+        39
+      ],
+      "meaning": "Receiving requires reviewed head and applicable hosted passes; model recommendations cannot override failure."
+    },
+    {
+      "path": "docs/agentic-development.md",
+      "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "git_blob": "e2670b59bb2f76bab392280db5e2151faf4182e4",
+      "bytes": 9248,
+      "sha256": "d56af415e3e3ead4c1eecf414d2b31cbcb043897481e07734be159cdb4f637f8",
+      "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/docs/agentic-development.md",
+      "lines": [
+        57,
+        57
+      ],
+      "meaning": "Dependency-manager branches remain with Renovate."
+    },
+    {
+      "path": "scripts/create_project.py",
+      "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "git_blob": "30f611a7eae2aeeeb490e72f3a51bfb9ff0b2674",
+      "bytes": 17881,
+      "sha256": "86c9c32ae5bfff9b81338f4884833c7ebe3cee9c63126ddb825f17926d49823f",
+      "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/scripts/create_project.py",
+      "lines": [
+        112,
+        157
+      ],
+      "meaning": "Collector rejects unmatched npm evidence/archive identities."
+    },
+    {
+      "path": "tooling/npm-cli/README.md",
+      "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "git_blob": "5c8f9eca640cd5ef830e5448c798ca268feb52a1",
+      "bytes": 7689,
+      "sha256": "dbadb81c25271f26b0a95292332e17e78f89405c4d9e3a8b766553774f793fea",
+      "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/tooling/npm-cli/README.md",
+      "lines": [
+        29,
+        69
+      ],
+      "meaning": "Original tar monitoring, ordinary qualification and exact reconstruction remain in force."
+    },
+    {
+      "path": "security/offline-ai/provision/prepare_vendor.py",
+      "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "git_blob": "4e6817d4fd3545a20b83f58f21039b8b88be0892",
+      "bytes": 21026,
+      "sha256": "9d0cea9c717594e8589e20c979c64f949dd01ee6305ef37997412e220fd1528d",
+      "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/security/offline-ai/provision/prepare_vendor.py",
+      "lines": [
+        162,
+        196
+      ],
+      "meaning": "Exact catalogue/review policy bytes and status are prerequisites."
+    },
+    {
+      "path": "security/offline-ai/provision/README.md",
+      "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "git_blob": "8cdd8d4e65cab0422aafbc624947e940360db0f1",
+      "bytes": 21516,
+      "sha256": "8569bfa70320e99e86699da4e714fae2527bb301ce2afbe0819072027e014bdd",
+      "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/security/offline-ai/provision/README.md",
+      "lines": [
+        179,
+        187
+      ],
+      "meaning": "Existing unreviewed candidate -> actual review -> catalogue binding boundary."
+    },
+    {
+      "path": "security/offline-ai/provision/README.md",
+      "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "git_blob": "8cdd8d4e65cab0422aafbc624947e940360db0f1",
+      "bytes": 21516,
+      "sha256": "8569bfa70320e99e86699da4e714fae2527bb301ce2afbe0819072027e014bdd",
+      "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/security/offline-ai/provision/README.md",
+      "lines": [
+        79,
+        100
+      ],
+      "meaning": "Immutable runtime source and post-squash pin-only receiving boundary."
+    },
+    {
+      "path": "conductor/tracks/template_consolidation_20261212/plan.md",
+      "revision": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "git_blob": "e1027a2b6979e066855b226073e309b9f8f3c9cf",
+      "bytes": 13410,
+      "sha256": "4c13145ea797113a9361ef757be3b4d46385eb2b792237f14c9b97ebde6bb2fb",
+      "url": "https://github.com/edithatogo/repository-standards/blob/5f2baa65d7381ad7fcd704a4079bbf461850bfd1/conductor/tracks/template_consolidation_20261212/plan.md",
+      "lines": [
+        89,
+        121
+      ],
+      "meaning": "Existing maintenance owner, failed benign tar8 experiment and supported-correction hold."
+    }
+  ],
+  "original_failure_evidence": [
+    {
+      "path": "producer-evidence/hosted-809/original-job-163257297709.log",
+      "bytes": 23175,
+      "sha256": "556d600eb29a0f2de9397f26f7d42f32a38e4fd2a15061515ef1a4c6dab32cc9",
+      "run_id": 52747935755,
+      "job_id": 163257297709,
+      "run_attempt": 1,
+      "source_revision": "0410978acbfea77c31073100b22608c9a124bec0",
+      "conclusion": "failure",
+      "diagnosis": "Pre-install validation refuses the changed npm lock because the evidence manifest retains its old SHA-256.",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747935755/job/163257297709"
+    },
+    {
+      "path": "producer-evidence/hosted-809/original-job-163257297570.log",
+      "bytes": 54358,
+      "sha256": "a8e833404e7d908ec24574c5e91e4b2338cda1e83f757165a2cd7b7025dd3d7e",
+      "run_id": 52747935871,
+      "job_id": 163257297570,
+      "run_attempt": 1,
+      "source_revision": "0410978acbfea77c31073100b22608c9a124bec0",
+      "conclusion": "failure",
+      "diagnosis": "Full discovery: 5148 tests, 1 failure, 2 errors, 154 skips. Docs starter collection fails npm lock binding; two offline catalogue/review tests fail policy-input binding.",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747935871/job/163257297570"
+    },
+    {
+      "path": "producer-evidence/hosted-809/original-job-163256829785.log",
+      "bytes": 54421,
+      "sha256": "ee5c69abadf511b1e938785b3b5d2ea64609a83090e2d9cab19d1b2bd4500503",
+      "run_id": 52747790966,
+      "job_id": 163256829785,
+      "run_attempt": 1,
+      "source_revision": "f14c833617086707ad373495822147efb4bf5a15",
+      "conclusion": "failure",
+      "diagnosis": "Native Node: minimatch 11.0.13 advisory GHSA-p9q2-3w37-w9wr and separate refusal of 11 unreviewed tar advisory records.",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256829785"
+    },
+    {
+      "path": "producer-evidence/hosted-809/original-job-163256829513.log",
+      "bytes": 53587,
+      "sha256": "001b2d4d0993fe0d2276d2cc789533a19232d7bf6812a5a57d879189f3564efa",
+      "run_id": 52747790966,
+      "job_id": 163256829513,
+      "run_attempt": 1,
+      "source_revision": "f14c833617086707ad373495822147efb4bf5a15",
+      "conclusion": "failure",
+      "diagnosis": "Native docs: same minimatch advisory and separate refusal of the same 11 unreviewed tar advisory records.",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256829513"
+    }
+  ],
+  "related_local_evidence": [
+    {
+      "path": "qualification/upstream-receiving-repair-observation-v1.json",
+      "bytes": 261169,
+      "sha256": "ac7aa1bd16545473908d05a7aa4ddab87b358c46aee974bb47c4fe78ea5f988f"
+    },
+    {
+      "path": "reviews/rs-809-receiving-policy.json",
+      "bytes": 12129,
+      "sha256": "f6202051056b8f8975c9c4a1224ac8413f57b29120d8854248555e182f717703"
+    }
+  ],
+  "closeout_contract": {
+    "software": "This handoff identifies repair requirements. Exact final source, full/focused/preflight qualification still required.",
+    "hosted": "Actual selected hosted outcomes and original artifacts must be bound to final head/base; prior successes on different bytes are insufficient.",
+    "receiving": "Hold remains until owners complete applicable review/check policies and protected receipt. No bypass or dependency-branch rewrite is authorised.",
+    "consumer": "After qualified producer receipt, Digital Equity adopts through the existing generated caller/adoption interface and gets fresh actual workflow evidence.",
+    "other_gates": "No original scheduled acceptance, controlled maintenance publication, controller commissioning, privacy admission, scientific/data qualification or publication/governance decision is granted."
+  }
+}

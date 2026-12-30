@@ -123,17 +123,21 @@ no formatting gate was weakened. No native development push run occurred.
 | CF-D native development evaluation | The twelve development collections and 144 responses remain unchanged. New owner/main run 52735526844 executes twelve responses on the separate six-case evaluation cohort: each repetition has three correct, two incorrect and one invalid answer, with zero appropriate abstentions. The native job fails; isolated attestation and original-byte authentication pass. Independent deterministic replay reproduces all recomputed evaluation fields; separate receipts verify runtime and cleanup. This authored source group is not an independent holdout and grants no task, runtime or operational admission. |
 | CF-D hosted residual supervisor | Source received through #807 at `7f761945`, tree `7e31bd5d`, connects residual selection to the existing agent entry point and isolated replacement protocol, with private claim consumption before inference and independent retained-candidate receiving. All 76 focused/adjacent tests and exact-source preflight pass; two independent reviews find no remaining source blocker. The original full 5,114-test local suite preserves three existing socket-capability failures. The combined queue candidate still requires current source-policy and full native/hosted validation. Commissioned worker/checker images, task/runtime/retention qualification and the private-state prerequisite remain open. The current rollout stays disabled. |
 | CF-D local coding executor integration | Source received through [#806](https://github.com/edithatogo/repository-standards/pull/806) connects replay, consumed claims and retained receiving to existing `local_agent_maintenance.run_agent`. Received [#813](https://github.com/edithatogo/repository-standards/pull/813) at `ed43062e` repairs the shared Git guard for the pinned Python 3.12 executor, preserving missing-layout/symlink refusal and all evaluation requests. Independent 55-test compatibility runs pass on both supported test interpreters. Actual fixture/model/claim evidence, independent task holdout, runtime/private-state qualification and operational admission remain separate. The authored fixture and hosted image supervisor own separate claim transitions and must not be nested. |
-| CF-E publication | Independent receiving checks retained bytes, source/tree identity, behavior and freshness without granting publication authority. The received fixed pilot now has original first-attempt preparation 52748452767: the correct retained candidate passes all three received checks, while the wrong candidate fails merge intent. Original stale run 52751069809 preserves the exact prior bytes and returns source_superseded after the source head advances. No model, durable claim or publication runs in these two phases. The advanced source's later preparation and owned-repair receiving require their own original verification, which is being reconciled separately. #24's failed atomic transaction and unattended-writer qualification remain open. |
-| CF-F backlog service | Preserve the five earlier jobs, nine preparations/170 controller requests, failed scheduled attempt 1 and successful unchanged-main attempt-2 recovery with zero new preparations/32 requests. Original first-attempt public jobs 52746879216 and 52751217711 add four preparations/charges and 70 controller requests, preserving all 327 preceding charges through 329 to 331. They create no new deterministic candidate and execute no model. Both separate completion jobs fail stale_main. A retained ticket spans 2,066 seconds between queue commits; this bounded observation does not establish sustained fairness, automatic recovery or execution of the unreceived queue correction. |
+| CF-E publication | The authored owned-branch repair lifecycle is witnessed: original first-attempt preparation 52748452767 retains correct and wrong candidates; stale run 52751069809 refuses the superseded source; advanced preparation 52753980725 is independently verified and owner-completed protected pilot #13 receives its exact tree at `44239cd8`. All three received behavioral checks and 28 consumer tests pass before and after receiving. Source #10 is closed unmerged. This demonstrates the authored maintainer-reviewed route; no model, durable execution claim or unattended writer ran. Provider #24 atomic stale-base refusal and operational admission remain unqualified. |
+| CF-F backlog service | Preserve earlier samples and the original scheduled queue failure/authorized retry. Two later first-attempt public jobs add four preparations and 70 controller requests while their completion jobs refuse stale main. Received-main push 52756632511 adds four preparations across four repositories and 36 requests, preserving all 331 prior charges at 335; its completion observes three current source-change holds and produces no patch. No new deterministic candidate or model runs. Retained ticket 45 gets a preparation, but the bounded observations do not establish sustained fairness, automatic recovery or execution of the unreceived queue correction. |
 | CF-F wakeups | Received source separates owner-only PR-target events from all-branch push, CI, catch-up and manual callers. The fresh immutable-source census covers 110 public repositories and 84 nonarchived private repositories: 91 recognized, two partial and eight missing public subscriptions among 101 nonarchived sources; one recognized and 83 partial private subscriptions. Complete generated configuration exists only in central Repository Standards and no audited private repository. Earlier bounded public event witnesses remain valid for their exact sources; configuration recognition does not qualify every event, private execution or sustained service. |
 
 The mutable status above is authoritative for the current package. Completing
 source work does not set track-wide readiness or commission unattended writes.
 
-### Current source reconciliation through #813
+### Current source reconciliation through #809
 
-The latest received source is main `ed43062e03f87d1dfbbdd1e438d08a4a352d4350`,
-tree `4e57cac574a6d39884226ce2d14375b550fd3de7`, from #813. Preserve its five
+The latest received source is main `ab8a368bbb03b17ff3709d27b2df08cfa6553f63`,
+tree `6a99210b717765e59b73d8358684a614ffdd51d1`, from #809. Its 33 paths are
+disjoint from the queue package: 24 reusable concurrency prefixes, two existing
+test modules and seven separate-lane Conductor records. Preserve them exactly.
+The preceding #813 source is `ed43062e03f87d1dfbbdd1e438d08a4a352d4350`, tree
+`4e57cac574a6d39884226ce2d14375b550fd3de7`. Preserve its five
 workflow, executable and test blobs exactly, merge its existing compatibility
 record and retain disjoint #812's operator-document change. The reviewed queue
 helper, helper test and continuation fixture retain their exact identities below.
@@ -153,6 +157,21 @@ This is not a complete policy pass. The six source-bound reviews remain visible
 until the independently reviewed catalogue producer is protected-received and
 the consumer adopts its received immutable pin. No scanner, rollup, runtime or
 publication guard is relaxed; exact combined-source hosted checks remain required.
+
+The original hosted policy for the earlier draft is independently authenticated:
+[run 52755426925](https://github.com/edithatogo/repository-standards/actions/runs/52755426925)
+actually checks out synthetic merge `0ce8291f48c4a9924dd59a75a890cd15a5eba1ad`,
+tree `83604b762d5582d82f05b238abca8955bd52aef2`. Artifact 18243489754 has ZIP
+SHA-256 `53f3e6b63ed39c1b0d033084861013def92763b9c059a35c259a718b872486ac`;
+all 5,154 tests across 389 modules and all 11 static checks pass on Python
+3.15.1, with 154 skips and zero failures, errors, crashes or timeouts. This
+resolves the old tree's local socket-capability uncertainty, without erasing
+the local negative or validating later integration. The contemporaneous enforced
+scanner genuinely scans all 738 selected files and refuses six unresolved
+source bindings; its original failed gate is retained. The subsequently retained
+`e7a2153a` integration passes 210 focused native tests and all three Conductor
+context checks, with no model execution; full current-source hosted checks remain
+required after the independent producer and consumer receiving steps.
 
 #### Preserved source integration history
 
@@ -345,7 +364,8 @@ correct, two incorrect and one invalid result per pass, with zero valid
 abstentions. Authentication preserves the failure. Both dated observations
 remain evidence; neither grants task/runtime admission.
 
-All three latest completion outcomes remain `held_source_changed`. The first
+All three outcomes at the earlier continuation checkpoint remain recorded as
+`held_source_changed`. The first
 two historical results are `verified_superseded_source`; native-recovery-source
 is now `held_candidate_changed`. Fresh head/received identities still match its
 criterion, but the original differing provider fields were not retained. Keep
@@ -411,6 +431,37 @@ member SHA-256 is `a42411d14a59cb2218f2992adf744f1686755f2d44b634a40775e4fe75245
 The independent estate receipt SHA-256 is
 `6852ff458561dd9a8e9a6e9a286267890799df11e23b23dbbf747217e6bc21e3`.
 
+Subsequent received-main push
+[52756632511](https://github.com/edithatogo/repository-standards/actions/runs/52756632511)
+executes on `ed43062e`, attempt 1. Original artifact 18243067690 has ZIP SHA-256
+`05b2aa28a9dc35d347d303e0ea2260b1074c15ac713d4e13ba3d50eeff429c0c`.
+The actual public job observes the same 110 public repositories and 47 PRs,
+prepares four subjects across four repositories and uses 36 controller requests.
+Queue `bb13e806a4288e4e88ee40de619696f51a0125e8`, tree
+`d5a170116ab141b3887c0c55b68c40cec96ad231`, is a direct child of `fee979b8`.
+All 331 charged rows remain byte-equivalent; four new exact-input charges raise
+the total to 335. Only 42 uncharged rows are pruned. The received validator repair
+changes policy identity to `eb5c2d492c289882fb7155de50aad262d5aa066690a12fa0fdb586ac96c6ca9d`;
+the new semantic handoff is bound to that policy. No same-input duplicate charge,
+new deterministic candidate, model call or queue-correction execution is claimed.
+
+Discovery takes 22.696848661 seconds. Four preparation durations are
+1.471064440, 0.441278842, 4.044659825 and 1.048834237 seconds, with no dropped
+measurement. The previous retained ticket 45 receives a turn; the resulting
+backlog contains four repositories and 11 subjects. This is a further observed
+FIFO opportunity, without a sustained fairness or latency guarantee.
+
+The same run's completion job successfully observes all three current
+`held_source_changed` criteria. Its historical outcomes are now
+`verified_superseded_source`, `held_candidate_changed` and
+`verified_superseded_source`, respectively. Preserve the earlier different
+historical outcome without guessing which unretained provider field changed.
+Original completion artifact 18243721859 has ZIP SHA-256
+`007f8907b31d12dc40612429b934c9c3792c386994542f9234f3e5577cb2594c`;
+no current criterion verifies, the proposed patch is empty and publication is
+skipped. Independent run/queue/charged-history receipt SHA-256:
+`9250b2f8271e347cbafe87097f96eccf8f9331a3e51fbca7251e0f5af01db9ee`.
+
 Original fixed-pilot [preparation 52748452767](https://github.com/edithatogo/repository-standards/actions/runs/52748452767)
 uses the first artifact above. Its artifact 18241810042 has ZIP SHA-256
 `83c7ad0f2fbceeb20307d98b6527ae3edfb92555d93ad295735baffd9b03d606`.
@@ -432,8 +483,37 @@ Both phases use central `720d04ed`, original Python 3.15.2 and independently
 replayed received checks under Python 3.15.1. They create no model call, durable
 execution claim or publication authority. Independent receipt SHA-256:
 `bf12797dd98c829f3945ac912ea0263f6644b2401824b12ba4c51ad7cb137dee`.
-The advanced source's subsequent preparation and owned-repair receiving are a
-separate receipt boundary; the initial candidate remains superseded.
+The advanced source's preparation and owned-repair receiving have now been
+independently verified as their own receipt boundary. Original
+[run 52753980725](https://github.com/edithatogo/repository-standards/actions/runs/52753980725)
+uses central `5f2baa65`, with ZIP SHA-256
+`9e6854c4691028b21c6d62d18a9258c967c7047a8bb93f81065d50d71096d497`.
+Candidate `a9935bda0df5768e066e02c8298cb60376862198`, tree
+`55ccc7395a2d9e19c903abc54360e64a42af6eaf`, passes all three received checks;
+the retained wrong-base-edit counterexample fails merge intent. Both native
+bundles, ordered parents and all 16 unrelated leaves verify independently.
+
+The owner completes ordinary protected [pilot #13](https://github.com/edithatogo/branch-protection-pilot-20261228/pull/13),
+received at `44239cd828d3f7b880b05730b5755b3c9fb04fcd` with the exact candidate
+tree and sole parent `24789d2d`. Original PR run 52756841533/artifact 18244085430
+and received-main run 52758051983/artifact 18243922006 each pass 28 tests and
+retain three passing behavior outputs. Their ZIP SHA-256 values are
+`9a192e4feeb29762b93c817b6950e9c70c94111c1f80546bff46245ba2708e57`
+and `174e6f928dbde2a7fc33a5370d1bd59372bf7477f3c7b68cfc88b8be5a888598`.
+The existing required fictional gate and ruleset remain enabled, with no bypass
+actors. Source #10 is closed unmerged. This independent verification is
+retrospective: earlier review digests quoted in owner prose are not substituted
+for unseen review files. Its original receipt SHA-256 is
+`615e942acb43b76ece42b26e2b5fa98ca856cf5ebd46929259a968ba05e1f89f`.
+The authored owned-branch route is witnessed; model execution, durable claim
+qualification, atomic provider refusal and unattended writer admission are not.
+
+The later read of pilot #1 retains unchanged Renovate head `a02aff4b` but observes
+target `44239cd8`, with provider state mergeable/behind. Its old base-bound
+`consumer_verification_required` candidate is historical, not a freshly verified
+current semantic conflict. Fresh candidates retain independent receiving
+requirements and Renovate ownership. No source branch is modified. Receipt
+SHA-256: `43644c9f73c5c60fe23cb140631275a42d50316d09227338906a6b2f3035965d`.
 
 #### Fresh immutable caller census
 
@@ -463,8 +543,13 @@ and source receipts remain restricted; only aggregate evidence enters this recor
 
 Public audit summary SHA-256:
 `576a974874317b8dab4c48ddca6729d201335604b0d9c67e28dd7dae634cdf1a`.
-Private aggregate SHA-256:
+Original private aggregate SHA-256:
 `c48a64acb555b7799b2bd2bb7b75049cb11a79f9f279e809675cd8df8aae33fa`.
+The clarified same-count aggregate is
+`9eea4f17a786a96cfb6747b727df131ba780edfe30078d3cf12e8cf35f391be9`.
+Both public and private audits reuse the same unchanged pure subscription
+classifier; exact generated-profile comparisons are a separate measure. The
+original aggregate remains historical evidence, without changed coverage counts.
 The public audit used 432 connector reads; transport requests/retries are unknown.
 Neither census grants nondefault-target installation, provider-policy acceptance,
 upstream-CI reach, event execution or sustained-service credit. Historical census
