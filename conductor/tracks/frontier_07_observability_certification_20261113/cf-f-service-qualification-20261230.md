@@ -7,7 +7,7 @@ It does not replace mutable Conductor plans or mark CF-F complete. The audited
 source is `720d04ed5258714d9c1e2dbcf206f346a33157ab`. All observations are
 bounded by their recorded times and connection visibility.
 
-## Independently receivable change
+## Received source and migration correction
 
 A genuine manual dispatch of the central observer,
 [52747898483](https://github.com/edithatogo/repository-standards/actions/runs/52747898483),
@@ -17,24 +17,56 @@ priority waiting request in `merge-conflict-reconciliation`.
 preserve older pending invocations. GitHub documents bounded pending retention
 through [`queue: max`](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
 
-The candidate adds that setting to both central split callers and an explicit
-`--retain-pending` enrollment option. Legacy renderer output stays identical
-without the option. The verifier recognizes both variants and requires the
-split callers to use the same concurrency policy for direct-route recognition.
+Protected [PR #815](https://github.com/edithatogo/repository-standards/pull/815)
+received that setting and the explicit `--retain-pending` enrollment option
+at `60c061682c3155c6fc175b082e0eadd0658b3467`. All three required checks passed;
+the native policy suite reported 5,157 tests with 154 skips and no failures or
+errors. The received tree matched the independently reviewed candidate.
+The separate security admission failure belongs to the producer renewal in
+[PR #817](https://github.com/edithatogo/repository-standards/pull/817) and its
+subsequent immutable consumer-pin adoption. These facts do not imply all
+Actions passed or operational qualification.
 
-The existing shared group admits one running invocation and spans the called
-workflow. Permissions, owner guards, immutable pins, schedules, budgets and
-durable queue schema are unchanged. Consumers remain opt-in. Old branch
-copies retain their previous pending behavior until updated. The provider
-limit is 100 pending entries, ordered by entry into pending status rather
-than dispatch time. Overflow, actual retention and latency need native evidence.
+The first received-source push
+[52763002883](https://github.com/edithatogo/repository-standards/actions/runs/52763002883)
+and manual dispatch
+[52763633937](https://github.com/edithatogo/repository-standards/actions/runs/52763633937)
+were both cancelled with zero jobs and artifacts. Each annotation identified
+a higher-priority waiting request in the shared group. An inspected legacy
+branch still used that group without pending retention. This establishes
+mixed configuration and contention, not the identity of the cancelling request.
+
+The follow-up isolates retained callers in the fixed group
+`merge-conflict-reconciliation-pending-v1`. Both split callers share that group;
+default/false renderer bytes remain identical. The verifier accepts the exact
+legacy, first-retained and isolated-retained contracts. Different concurrency
+maps across the split pair still leave the direct route unverified. The
+[migration receipt](evidence/cf-f-20261230/pending-isolation.json) preserves
+the original cancellations and the correction's bounded scope.
+
+Each group admits one running invocation spanning the called workflow. Legacy
+and retained callers can therefore overlap while old branch copies remain.
+Old copies can continue to emit indefinitely until updated or retired. These
+are read-only, ephemeral observers, each limited to two preparations and 160
+controller API requests, with a 12-minute job timeout. Two concurrent invocations
+can consume up to four preparations and 320 controller requests; checkout,
+Git and artifact traffic are outside that counter. The unchanged reusable
+source has its own title/ref concurrency group. Its behavior and provider
+capacity remain separate from the outer-group correction.
+
+Permissions, owner guards, immutable pins, schedules, per-run budgets and durable
+queue schema are unchanged. Consumers remain opt-in. The provider limit is 100
+pending entries, ordered by entry into pending status rather than dispatch time.
+Overflow, successful manual execution, actual retention and latency still need
+native evidence; the two cancelled received-source runs are not replaced.
 
 Owned paths are the two central callers, enrollment and wakeup-verification
 scripts, and focused tests. The separate queue-receiving candidate at
 `70be769f034964a8ae28462981269af37ca874cb` owns persistence repair and shared
 plan updates. This package does not duplicate that work or the reusable
 concurrency change in [PR #809](https://github.com/edithatogo/repository-standards/pull/809).
-Rollback removes the queue opt-in from both central callers together.
+Rollback restores both central concurrency maps together; do not create a
+mixed split pair. Earlier accepted contracts remain recognizable.
 
 ## Trigger coverage
 
@@ -66,9 +98,25 @@ was created and read back as active: workflow path
 event `pull_request_target`. The [activation receipt](evidence/cf-f-20261230/policy-activation.json)
 records its exact scope. See GitHub's
 [execution policy documentation](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution).
-The original trigger receipt remains unchanged. Configuration activation is
-separate from native execution; direct PR activity subtypes and nondefault
-targets still require successful native witnesses.
+The original trigger receipt remains unchanged. Subsequent native owner
+PR-target run
+[52758058355](https://github.com/edithatogo/repository-standards/actions/runs/52758058355)
+completed its reconciliation step and retained a report of ten PRs. The actual
+caller log binds `refs/heads/main` at `ed43062e03f87d1dfbbdd1e438d08a4a352d4350`,
+before pending retention; the API feature-head field is not that caller SHA.
+It used immutable reusable source `47d11100` and ephemeral state. This verifies
+one direct PR event after policy activation, not every activity subtype or
+the new concurrency behavior.
+
+The original artifact for historical CI-completion run
+[52543624508](https://github.com/edithatogo/repository-standards/actions/runs/52543624508)
+was also independently recovered. It records PR #784 against changed nondefault
+target `automation/conflict-operational-qualification-20261229`, preserving
+`hold_attributes`. Actual caller `refs/heads/main` and documented `workflow_run`
+semantics support the nondefault-target classification; no contemporaneous
+`repository.default_branch` field was retained. This is one historical catch-up
+witness at reusable source `3ddfb837`, not current-pin target-push or durable
+estate coverage. The migration receipt links both original artifact identities.
 
 ## Consumer installations and private coverage
 
@@ -125,6 +173,11 @@ the other failures. Private identities and provider account diagnostics stay
 in restricted evidence. The original connector-only census retains its
 earlier unverified-cause observation.
 
+The owner subsequently confirmed that private hosted execution has no current
+resource allocation. Detailed confirmation remains in restricted evidence.
+No further private execution or spending change is requested. Installation
+verification remains usable; private native execution remains unqualified.
+
 ## Sustained backlog processing
 
 The [independent service assessment](evidence/cf-f-20261230/service-assessment.json)
@@ -172,10 +225,11 @@ This protocol is prospective and cannot turn the historical sample into a
 pass. Use existing scheduled service and immutable artifact retention; the
 receiving integrator owns aggregation and readiness updates.
 
-1. Receive the reviewed pending-retention candidate through existing protected
-   checks. Preserve the cancelled manual run and obtain a fresh native manual
+1. Receive the reviewed group-isolation correction through existing protected
+   checks. Preserve all earlier cancellations and obtain a fresh native manual
    observer witness at received source. Verify actual queued invocations;
-   parser acceptance alone cannot establish provider retention.
+   parser acceptance and the already received PR #815 cannot establish provider
+   retention.
 2. Retain the approved execution policy readback and verify genuine
    PR events using native job, step, source and artifact identities. Record
    activity subtypes separately. Verify an applicable nondefault PR target.
@@ -183,9 +237,10 @@ receiving integrator owns aggregation and readiness updates.
    Require exact source, active registration and native execution for every
    claimed consumer. Keep excluded, unsupported and blocked repositories in
    the denominator with their disposition.
-4. Resolve private provider prerequisites and receive successful private
-   execution evidence in restricted storage. Public observations cannot
-   satisfy that requirement.
+4. Keep private runtime qualification open under the owner's resource policy.
+   Successful private evidence requires an authorized execution path and must
+   remain in restricted storage. Public observations cannot satisfy it; this
+   gate grants no funding change or additional private execution.
 5. Once the persistence correction and applicable installations are received,
    freeze a seven-day, 28-slot interval aligned to the existing six-hour
    cadence. This is a proposed receiving protocol, not a contractual SLA.
