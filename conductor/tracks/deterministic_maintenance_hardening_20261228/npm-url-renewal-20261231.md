@@ -1,4 +1,41 @@
-# Current maintained-source prerequisite review — 31 December 2026
+# Exact privacy findings and receiving continuation — 31 December 2026
+
+The original privacy producer PR #826 is closed. Inspection of the remaining
+open candidates found no active writer for `privacy/reviewed-findings.json`.
+The work-package integrator therefore owns this narrow follow-up under the
+existing instruction to resolve the observed failures. This producer now
+incorporates received commit `aab55d632a2eabe9bb2f4235b5ba31151261b28f`.
+Later catalogue work received at `9e0dd5fb4b2784dcd2038389c679059342f1e63c`
+is outside this candidate's tested source; receiving still requires a fresh
+comparison and successful applicable checks against the eventual merge.
+
+Two exact reviewed records are appended for the existing public Git identifier
+in `pending-isolation.json:79`. Native Gitleaks runs over the complete historical
+consumer and producer comparison ranges identify finding commits
+`61a8ddcb6804f1cbf0a3d5f6b37d7b379092f2c9` and
+`16751f504e433526d169b42bc059c35ac88ada58`, respectively. Each native run
+detects one finding and, with the received registry, leaves that finding
+unreviewed. Those failed observations are preserved separately. The exact field
+is `later_trigger_witness.api_feature_head`; its value was independently
+retrieved as a public repository commit. It has no authentication role in the
+inspected source. Both occurrences have identical complete source bytes, the
+same exact matched-value digest, rule and line. The records do not match any
+other commit, path, rule, line or value digest.
+
+All 1,006 existing records and their raw byte prefix remain unchanged. The
+candidate has 1,008 records and 749,061 bytes, with 4,603 bytes remaining below
+the unchanged 736 KiB registry limit. Its SHA-256 is
+`964cf48c685397858db414a8279b1e8f7a1c136249e77735303269009662df28`.
+The unchanged strict registry loader accepts the candidate. No scanner rule,
+matching implementation, bound, producer pin, enrollment or gate is changed.
+The retained native coordinate receipts are
+`6a827051c0441ff5cb05e1ffecc613caf5282cacb531a037056109d2fd6b36ac`
+and `f31283ac866c4a309174ec72ccc33e13f9c6784dae561e54e42bb1463e2ec430`.
+Independent review and unchanged-wrapper candidate qualification accompany
+the work-package evidence. This source proposal alone is not hosted adoption
+or successful receiving; consumers retain their received immutable producer.
+
+## Current maintained-source prerequisite review — 31 December 2026
 
 The final tar7 production repair changes the exact npm manifest and recipe
 prerequisites again. This update extends the existing PR #828 and preserves
