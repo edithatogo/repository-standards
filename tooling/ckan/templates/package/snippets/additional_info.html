@@ -1,0 +1,9 @@
+<section class="additional-info">
+  <h2>Source details</h2>
+  <dl class="catalogue-identity">
+    {% for field in pkg_dict.extras if field.key != 'managed_by' %}
+      <dt>{{ field.key }}</dt><dd>{{ field.value }}</dd>
+    {% endfor %}
+    <dt>Revision</dt><dd><code>{{ pkg_dict.version }}</code></dd>
+  </dl>
+</section>

@@ -1,0 +1,24 @@
+{% extends "page.html" %}
+{% block subtitle %}About{% endblock %}
+{% block content %}
+<main class="container catalogue-guide" id="content">
+  <p class="catalogue-label">About this catalogue</p>
+  <h1>From a listing to its source</h1>
+  <p>Use the <a href="/dataset/">dataset search</a> to find a collection, archive or worked example.
+    Each entry links to a particular source revision. Some entries describe metadata only.
+    A project link provides context and may point to newer work.</p>
+  <h2>What gets listed</h2>
+  <p>CKAN displays reviewed public metadata from Unity Catalog. Each refresh checks the
+    registration, the approved fields and public visibility at the source. Private and gated
+    datasets stay outside this portal. If a listing loses approval, the next successful
+    refresh withdraws it.</p>
+  <h2>Using the data</h2>
+  <p>Check the conditions and limitations at the source before using a release.
+    Being listed here grants no licence or scientific endorsement. The files remain with
+    their publishers.</p>
+  <h2>Read the metadata</h2>
+  <p>The local read-only API supports <a href="/api/3/action/package_search?rows=5">package search</a>
+    and <a href="/api/3/action/package_list">listing identifiers</a>. Pass an identifier as
+    <code>id</code> to <code>/api/3/action/package_show</code> to retrieve a single record.</p>
+</main>
+{% endblock %}
