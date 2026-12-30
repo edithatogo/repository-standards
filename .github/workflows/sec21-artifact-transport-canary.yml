@@ -10,6 +10,7 @@ on:
       - 'tests/test_f05_wheel_inventory.py'
       - '.github/workflows/supply-chain-evidence.yml'
       - 'tests/test_sec21_artifact_transport.py'
+      - 'tests/test_native_artifact_transport.py'
   workflow_dispatch:
 
 permissions:
@@ -78,3 +79,61 @@ jobs:
       artifact-archive-sha256: ${{ needs.build-fixture.outputs.archive-digest }}
       artifact-sha256: ${{ needs.build-fixture.outputs.payload-digest }}
       retain-inventory: true
+
+  build-native-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      archive-digest: ${{ steps.upload.outputs.artifact-digest }}
+      payload-digest: ${{ steps.build.outputs.payload-digest }}
+      payload-size: ${{ steps.build.outputs.payload-size }}
+    steps:
+      - name: Produce small inert native archive bytes exactly once
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 -I -B - <<'PY'
+          import gzip, hashlib, io, os, tarfile
+          from pathlib import Path
+          container = io.BytesIO()
+          contents = b"Inert native transport fixture; not executable code.\n"
+          with tarfile.open(fileobj=container, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+              member = tarfile.TarInfo("inert.txt")
+              member.size = len(contents)
+              member.mode = 0o644
+              archive.addfile(member, io.BytesIO(contents))
+          payload = gzip.compress(container.getvalue(), mtime=0)
+          artifact = Path(os.environ["RUNNER_TEMP"]) / "sec21_native_fixture.tar.gz"
+          with artifact.open("xb") as stream:
+              stream.write(payload)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+              stream.write(f"payload-digest={hashlib.sha256(payload).hexdigest()}\n")
+              stream.write(f"payload-size={len(payload)}\n")
+          PY
+      - name: Upload the immutable inert native archive
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: f05-build-${{ github.run_id }}-${{ github.run_attempt }}-sec21_native_fixture.tar.gz
+          path: ${{ runner.temp }}/sec21_native_fixture.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  verify-native-transport:
+    needs: build-native-fixture
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/supply-chain-evidence.yml
+    with:
+      artifact-kind: native_binary_archive
+      artifact-path: sec21_native_fixture.tar.gz
+      artifact-id: ${{ needs.build-native-fixture.outputs.artifact-id }}
+      artifact-archive-sha256: ${{ needs.build-native-fixture.outputs.archive-digest }}
+      artifact-sha256: ${{ needs.build-native-fixture.outputs.payload-digest }}
+      artifact-size: ${{ needs.build-native-fixture.outputs.payload-size }}

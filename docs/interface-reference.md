@@ -694,8 +694,9 @@ separate upload job are described in the [CI security contract](reusable-ci-secu
 
 #### supply-chain-evidence
 
-[Supply-chain evidence](../.github/workflows/supply-chain-evidence.yml). SEC-21
-introduces a versioned caller migration: the caller must pass the single
+[Supply-chain evidence](../.github/workflows/supply-chain-evidence.yml). The
+default `python_wheel` selection retains SEC-21's versioned caller migration:
+the caller must pass the single
 already-built wheel's immutable same-run artifact ID, upload archive digest,
 and independently computed wheel digest. The build must upload exactly one
 file under the artifact name
@@ -704,7 +705,7 @@ cross-run artifacts, expired archives and unknown artifact formats fail closed.
 Rerun the build and evidence jobs together; a previous attempt is not the
 current build. No release or attestation is minted by this revision.
 
-The read-only receiving job checks archive and payload identity, extracts
+For that default wheel selection, the read-only receiving job checks archive and payload identity, extracts
 only the three expected wheel metadata members without installation, inventories
 once using digest-pinned Syft 1.58.0 and derives SPDX and CycloneDX from that
 canonical inventory. It verifies package identity parity and rehashes the
@@ -715,14 +716,27 @@ the receipt and tool identity; raw reports require explicit opt-in.
 The optional F05 contract check remains separate and held, and its declared
 single wheel digest, name and size must agree with the transported artifact.
 
+The explicit `native_binary_archive` selection is a separate held transport
+prerequisite. It uses the same read-only numeric-ID/provider-ZIP verifier for a
+single flat tar.gz/ZIP payload and additionally requires an independent original
+payload byte count. Its name is
+`f05-build-<run-id>-<run-attempt>-<native-archive-basename>`. It copies verified
+opaque bytes without opening or executing the inner archive, skips wheel
+inventory, rejects contract/inventory-retention inputs, and retains only a held
+transport receipt in the evidence artifact. See the
+[native qualification boundary](native-binary-release-profile.md#explicit-native-transport-prerequisite)
+for pending hosted/receiving evidence and remaining native release requirements.
+
 | Input | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
-| `artifact-path` | string | Required | Single portable wheel basename, not a checkout path |
+| `artifact-path` | string | Required | Single portable payload basename; wheel by default, tar.gz/ZIP only with the native selection |
+| `artifact-kind` | string | Optional; `python_wheel` | Closed choice: `python_wheel` inventory or held `native_binary_archive` transport |
+| `artifact-size` | string | Optional; empty | Independent positive original payload byte count, required only for native transport; maximum 64 MiB |
 | `artifact-id` | string | Required | Immutable numeric upload-artifact ID |
 | `artifact-archive-sha256` | string | Required | Upload artifact archive digest |
-| `artifact-sha256` | string | Required | Independent original wheel SHA-256 |
-| `retain-inventory` | boolean | Optional; false | Approve raw SBOM retention in the caller repository |
-| `contract-path` | string | Optional; empty | Repository-relative assembled F05 v1 contract |
+| `artifact-sha256` | string | Required | Independent original payload SHA-256 |
+| `retain-inventory` | boolean | Optional; false | Approve raw wheel SBOM retention in the caller repository; must remain false for native transport |
+| `contract-path` | string | Optional; empty | Repository-relative assembled F05 v1 wheel contract; native transport requires empty contract inputs |
 | `contract-sha256` | string | Optional; empty | Expected contract digest, required with contract-path |
 | `trusted-builder-id` | string | Optional | Expected HTTPS builder identity for offline contract verification; legacy default retained |
 | `not-before` | string | Optional; empty | Contract freshness floor (default 24 hours) |

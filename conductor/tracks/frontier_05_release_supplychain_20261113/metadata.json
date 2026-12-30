@@ -4,7 +4,7 @@
   "priority": "P1",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-27",
+  "updated_at": "2026-12-30",
   "dependencies": [
     "frontier_03_managed_remediation_20261113",
     "frontier_04_verification_harness_20261113"
@@ -114,5 +114,30 @@
     "pr_policy_gate_run_id": 49767474487,
     "pr_estate_conformance_run_id": 49767474737,
     "push_note": "Separate push Merge conflict reconciliation run 49769938186 failed (49768627913 and 49768157438 cancelled); live release tag, Sigstore attestation, Grype release-SBOM rescan, and consumer canary remain open."
+  },
+  "native_transport_prerequisite": {
+    "record": "native-artifact-transport-20261230.md",
+    "base_commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+    "status": "locally_tested_pending_independent_hosted_and_receiving",
+    "selection": "native_binary_archive",
+    "default_wheel_contract_preserved": true,
+    "local_focused_tests": 124,
+    "local_failures": 0,
+    "local_errors": 0,
+    "local_skips": 0,
+    "independent_review_complete": false,
+    "hosted_transport_qualified": false,
+    "protected_receiving_verified": false,
+    "native_release_profile_consumption_qualified": false,
+    "inventory_completeness_verified": false,
+    "publish_authorized": false,
+    "claim_boundary": "Opaque same-run artifact transport prerequisite only; native members, profile/aggregate, built inventory, authenticated provenance, support and publication remain held.",
+    "initial_base_commit": "a4e9b02632aab16a77fdea5474c763414588099a",
+    "received_prerequisite": {
+      "pull_request": 798,
+      "commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+      "tree": "3449d1d28e139176eb2463fe14ebc7f10bcbadc6",
+      "preserved_paths": 12
+    }
   }
 }

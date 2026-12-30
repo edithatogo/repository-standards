@@ -4,9 +4,19 @@ on:
   workflow_call:
     inputs:
       artifact-path:
-        description: Exact basename of the single uploaded wheel; source directories are not supported
+        description: Exact basename of the single uploaded payload; wheel by default, explicitly selected native tar.gz/ZIP transport only
         required: true
         type: string
+      artifact-kind:
+        description: Closed selection; python_wheel preserves inventory production, native_binary_archive verifies transport only and remains held
+        required: false
+        type: string
+        default: python_wheel
+      artifact-size:
+        description: Independent original payload byte count, required only for native_binary_archive transport
+        required: false
+        type: string
+        default: ""
       artifact-id:
         description: Numeric immutable build artifact ID from the same run and attempt
         required: true
@@ -16,7 +26,7 @@ on:
         required: true
         type: string
       artifact-sha256:
-        description: Independently computed SHA-256 of the original wheel bytes
+        description: Independently computed SHA-256 of the original payload bytes
         required: true
         type: string
       retain-inventory:
@@ -75,6 +85,9 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           ARTIFACT_PATH: ${{ inputs.artifact-path }}
+          ARTIFACT_KIND: ${{ inputs.artifact-kind }}
+          ARTIFACT_SIZE: ${{ inputs.artifact-size }}
+          RETAIN_INVENTORY: ${{ inputs.retain-inventory }}
           ARTIFACT_ID: ${{ inputs.artifact-id }}
           ARCHIVE_DIGEST: ${{ inputs.artifact-archive-sha256 }}
           PAYLOAD_DIGEST: ${{ inputs.artifact-sha256 }}
@@ -98,10 +111,23 @@ jobs:
             exit 2
           fi
 
-          if [[ ! "$ARTIFACT_PATH" =~ ^[A-Za-z0-9][A-Za-z0-9_.+!-]*\.whl$ || ${#ARTIFACT_PATH} -gt 240 ]]; then
-            echo "Unsupported single wheel basename" >&2
-            exit 2
-          fi
+          artifact_kind=${ARTIFACT_KIND-python_wheel}
+          case "$artifact_kind" in
+            python_wheel)
+              if [[ ! "$ARTIFACT_PATH" =~ ^[A-Za-z0-9][A-Za-z0-9_.+!-]*\.whl$ || ${#ARTIFACT_PATH} -gt 240 ]]; then
+                echo "Unsupported single wheel basename" >&2
+                exit 2
+              fi
+              [[ -z "${ARTIFACT_SIZE-}" ]] || exit 2
+              ;;
+            native_binary_archive)
+              [[ "$ARTIFACT_PATH" =~ ^[A-Za-z0-9][A-Za-z0-9_.+-]*\.(tar\.gz|zip)$ && ${#ARTIFACT_PATH} -le 240 ]] || exit 2
+              [[ "${ARTIFACT_SIZE-}" =~ ^[1-9][0-9]{0,7}$ && "$ARTIFACT_SIZE" -le 67108864 ]] || exit 2
+              # Native inventory and profile/aggregate consumption are separate prerequisites.
+              [[ -z "$CONTRACT_PATH" && -z "$CONTRACT_SHA256" && "${RETAIN_INVENTORY-false}" = false ]] || exit 2
+              ;;
+            *) echo "Unsupported artifact kind" >&2; exit 2 ;;
+          esac
           [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]{0,18}$ ]] || exit 2
           [[ "$ARCHIVE_DIGEST" =~ ^(sha256:)?[0-9a-f]{64}$ ]] || exit 2
           [[ "$PAYLOAD_DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 2
@@ -385,7 +411,7 @@ jobs:
 
 
   evidence:
-    name: Verify received build and generate canonical SBOM evidence
+    name: ${{ inputs.artifact-kind == 'native_binary_archive' && 'Verify held native archive transport' || 'Verify received build and generate canonical SBOM evidence' }}
     needs: verify-contract
     if: github.event_name != 'pull_request_target'
     runs-on: ubuntu-24.04
@@ -426,6 +452,8 @@ jobs:
           ARCHIVE_DIGEST: ${{ inputs.artifact-archive-sha256 }}
           PAYLOAD_DIGEST: ${{ inputs.artifact-sha256 }}
           ARTIFACT_PATH: ${{ inputs.artifact-path }}
+          ARTIFACT_KIND: ${{ inputs.artifact-kind }}
+          ARTIFACT_SIZE: ${{ inputs.artifact-size }}
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
           EXPECTED_REPOSITORY_ID: ${{ github.repository_id }}
           CONTRACT_ARTIFACT_SIZE: ${{ needs.verify-contract.outputs.contract-artifact-size }}
@@ -439,7 +467,15 @@ jobs:
           (ulimit -f 1024; gh api --hostname github.com "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" > "$work/metadata.json")
           (ulimit -f 65536; gh api --hostname github.com "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$work/archive.zip")
           size_args=()
-          if [[ -n "$CONTRACT_ARTIFACT_SIZE" ]]; then
+          kind_args=()
+          if [[ "$ARTIFACT_KIND" = native_binary_archive ]]; then
+            [[ -z "$CONTRACT_ARTIFACT_SIZE" ]] || exit 2
+            [[ "$ARTIFACT_SIZE" =~ ^[1-9][0-9]{0,7}$ && "$ARTIFACT_SIZE" -le 67108864 ]] || exit 2
+            kind_args=(--artifact-kind native_binary_archive)
+            size_args=(--expected-size "$ARTIFACT_SIZE")
+          elif [[ "$ARTIFACT_KIND" != python_wheel ]]; then
+            exit 2
+          elif [[ -n "$CONTRACT_ARTIFACT_SIZE" ]]; then
             [[ "$CONTRACT_ARTIFACT_SIZE" =~ ^[1-9][0-9]{0,7}$ ]] || exit 2
             size_args=(--expected-size "$CONTRACT_ARTIFACT_SIZE")
           fi
@@ -449,9 +485,34 @@ jobs:
             --repository-id "$EXPECTED_REPOSITORY_ID" --head-sha "$EXPECTED_HEAD" \
             --archive-digest "$ARCHIVE_DIGEST" --payload-digest "$PAYLOAD_DIGEST" \
             --filename "$ARTIFACT_PATH" --run-attempt "$GITHUB_RUN_ATTEMPT" \
-            --output "$work/verified" "${size_args[@]}"
+            --output "$work/verified" "${size_args[@]}" "${kind_args[@]}"
+
+      - name: Retain a held native transport receipt without inventory or execution
+        if: inputs.artifact-kind == 'native_binary_archive'
+        shell: bash
+        env:
+          STANDARDS_SHA: ${{ needs.verify-contract.outputs.standards-sha }}
+          PAYLOAD_DIGEST: ${{ inputs.artifact-sha256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$RUNNER_TEMP/f05-build-received"
+          test "$(sha256sum "$work/verified/payload.native" | cut -d ' ' -f 1)" = "$PAYLOAD_DIGEST"
+          mkdir -m 700 "$work/evidence"
+          python -I -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "f05-build-received"
+          receipt = json.loads((root / "verified/transport-receipt.json").read_bytes())
+          receipt["standards_sha"] = os.environ["STANDARDS_SHA"]
+          receipt["execution_class"] = "github_hosted_transport_only"
+          receipt["claim_boundary"] = "Artifact transport only; native members, profile/aggregate, inventory, provenance and publication remain unqualified."
+          (root / "evidence/transport-receipt.json").write_text(
+              json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+          PY
 
       - name: Derive bounded wheel metadata from verified bytes
+        if: inputs.artifact-kind == 'python_wheel'
         shell: bash
         working-directory: standards
         run: |
@@ -461,6 +522,7 @@ jobs:
             --verified "$work/verified" --scan-input "$work/inventory-input"
 
       - name: Acquire Syft and inventory once without networking
+        if: inputs.artifact-kind == 'python_wheel'
         shell: bash
         run: |
           set -euo pipefail
@@ -486,6 +548,7 @@ jobs:
             -o "cyclonedx-json=$work/evidence/sbom.cyclonedx.json"
 
       - name: Require package parity and unchanged build bytes
+        if: inputs.artifact-kind == 'python_wheel'
         shell: bash
         working-directory: standards
         env:

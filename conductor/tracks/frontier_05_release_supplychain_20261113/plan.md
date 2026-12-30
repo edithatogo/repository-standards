@@ -289,3 +289,44 @@ provenance verification, independent rebuild, minimum-runtime/package lifecycle,
 consumer/support acceptance and publication authorization. Issue #761 and the
 F05 track remain open. This snapshot records the received implementation without
 creating a further receiving task for the snapshot itself.
+
+
+## Native immutable artifact transport prerequisite — 30 December 2026
+
+The [dated record](native-artifact-transport-20261230.md) owns this bounded
+transport-only increment at main `a4e9b02632aab16a77fdea5474c763414588099a`.
+It preserves the prior received wheel, intake and offline-profile evidence
+above. PR #794 privacy and PR #798 Renovate maintenance are disjoint concurrent
+work. Before freeze, the candidate adopted received #798 at
+`28ce70a9c7a89667e36181a13911ef3fac4e0dfc`, preserving all twelve received paths.
+Further current-base integration remains the single integrator's responsibility.
+
+- [x] Inspect current main, existing PRs/branches, F05/SEC-21 requirements and
+  the received wheel/native contracts; reserve one isolated writer and nine paths,
+  including the subsequently approved central interface-reference correction.
+- [x] Preserve the test-first red: 31 test methods reported two failures and
+  46 subcase/module errors before native API/CLI/workflow support existed.
+  The thirteen existing wheel tests passed; no threshold or old test changed.
+- [x] Reuse the bounded SEC-21 provider ZIP/identity verifier with an explicit
+  closed native mode, independent original payload size/digest and held receipt.
+- [x] Extend the existing read-only reusable producer and inert canary without
+  changing the wheel inventory commands, native profile/intake or schemas.
+- [x] Pass 124 focused tests on Python 3.15.1 with zero failures/errors/skips,
+  including the actual small inert fixture-producing step and both native suffixes.
+- [x] Complete exact-base changed-path preflight, retaining its initial isolated
+  test-import failure and the minimal import correction. All five groups pass;
+  the corrected focused suite again passes 124 tests without failures/errors/skips.
+- [x] Preserve original evidence and source/control bindings for the independent
+  panel, including the inspection-helper failure and correction. After received
+  #798 integration, rerun all 124 focused tests successfully on the actual base.
+- [ ] Obtain independent actual-source/evidence review and resolve findings.
+- [ ] Qualify required hosted checks and same-run inert transport; independently
+  verify original provider ZIP/payload identities and held receipt.
+- [ ] Receive through existing branch protection and reconcile the exact
+  reviewed/tested/received identities against then-current main.
+- [ ] Qualify actual native release consumers and all remaining real-release
+  inventory, provenance, rebuild, runtime, support and publication requirements.
+
+A successful inert transport result cannot complete the native profile's nine
+real-release gates or SEC-21's broader release trust. Issue #761 and F05 stay
+open; no native binary/member executes and no actual release build is converted.

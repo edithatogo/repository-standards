@@ -18,6 +18,7 @@ FILENAME = "sec21_canary-0.1.0-py3-none-any.whl"
 MAX_BYTES = 1024 * 1024
 F05_MAX_BYTES = 64 * 1024 * 1024
 PAYLOAD_FILE = "payload.whl"
+NATIVE_PAYLOAD_FILE = "payload.native"
 
 
 def wheel_filename(value):
@@ -36,10 +37,28 @@ def sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def native_archive_filename(value):
+    """Accept a bounded flat name; this does not inspect the native archive."""
+    if not isinstance(value, str) or len(value) > 240 or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9_.+-]*\.(?:tar\.gz|zip)", value):
+        raise ValueError("unsupported_native_archive_filename")
+    return value
+
+
 def verify_transport(raw, metadata, *, artifact_id, run_id, repository_id,
-                     head_sha, archive_digest, payload_digest, filename=FILENAME, run_attempt=None):
+                     head_sha, archive_digest, payload_digest, filename=FILENAME, run_attempt=None,
+                     artifact_kind="python_wheel", expected_size=None):
     """Return the verified artifact bytes and a non-authorizing receipt."""
-    filename = wheel_filename(filename)
+    if artifact_kind == "python_wheel":
+        filename = wheel_filename(filename)
+    elif artifact_kind == "native_binary_archive":
+        filename = native_archive_filename(filename)
+        if run_attempt is None:
+            raise ValueError("run_attempt_required")
+        if type(expected_size) is not int or not 0 < expected_size <= F05_MAX_BYTES:
+            raise ValueError("invalid_expected_native_size")
+    else:
+        raise ValueError("unsupported_artifact_kind")
     limit = MAX_BYTES if run_attempt is None else F05_MAX_BYTES
     if run_attempt is None and filename != FILENAME:
         raise ValueError("run_attempt_required")
@@ -79,13 +98,15 @@ def verify_transport(raw, metadata, *, artifact_id, run_id, repository_id,
             mode = stat.S_IFMT(entry.external_attr >> 16)
             if mode not in (0, stat.S_IFREG) or entry.flag_bits & 1 or not 0 < entry.file_size <= limit:
                 raise ValueError("invalid_archive_member")
+            if artifact_kind == "native_binary_archive" and entry.file_size != expected_size:
+                raise ValueError("contract_artifact_size_mismatch")
             with archive.open(entry) as stream:
                 payload = stream.read(limit + 1)
             if len(payload) != entry.file_size or sha256(payload) != payload_digest:
                 raise ValueError("payload_digest_mismatch")
     except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError):
         raise ValueError("archive_unreadable") from None
-    return payload, {
+    receipt = {
         "schema_version": 1,
         "status": "transport_verified",
         "artifact_id": artifact_id,
@@ -103,6 +124,15 @@ def verify_transport(raw, metadata, *, artifact_id, run_id, repository_id,
         "write_authorized": False,
         "slsa_level_claim": "none",
     }
+    if artifact_kind == "native_binary_archive":
+        receipt.update({
+            "artifact_kind": "native_binary_archive",
+            "disposition": "held",
+            "native_members_verified": False,
+            "inventory_completeness_verified": False,
+            "production_support_approved": False,
+        })
+    return payload, receipt
 
 
 def read_bounded(path, limit=MAX_BYTES):
@@ -127,6 +157,8 @@ def main():
     parser.add_argument("--filename", default=FILENAME)
     parser.add_argument("--run-attempt", type=int)
     parser.add_argument("--expected-size", type=int)
+    parser.add_argument("--artifact-kind", choices=("python_wheel", "native_binary_archive"),
+                        default="python_wheel")
     args = parser.parse_args()
     try:
         raw = read_bounded(args.archive, F05_MAX_BYTES if args.run_attempt is not None else MAX_BYTES)
@@ -136,11 +168,15 @@ def main():
             repository_id=args.repository_id, head_sha=args.head_sha,
             archive_digest=args.archive_digest.removeprefix("sha256:"),
             payload_digest=args.payload_digest, filename=args.filename, run_attempt=args.run_attempt,
+            artifact_kind=args.artifact_kind, expected_size=args.expected_size,
         )
         if args.expected_size is not None and args.expected_size != len(payload):
             raise ValueError("contract_artifact_size_mismatch")
         args.output.mkdir(mode=0o700)
-        with (args.output / (FILENAME if args.run_attempt is None else PAYLOAD_FILE)).open("xb") as stream:
+        output_name = FILENAME if args.run_attempt is None else PAYLOAD_FILE
+        if args.artifact_kind == "native_binary_archive":
+            output_name = NATIVE_PAYLOAD_FILE
+        with (args.output / output_name).open("xb") as stream:
             stream.write(payload)
         with (args.output / "transport-receipt.json").open("x", encoding="utf-8") as stream:
             stream.write(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
