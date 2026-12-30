@@ -239,6 +239,24 @@ def _extract_scope_python(workflow: dict[str, object]) -> str:
 
 
 class CodeQLWorkflowTests(unittest.TestCase):
+    def test_full_scan_events_need_no_git_history(self) -> None:
+        workflow = _load_workflow()
+        checkout = workflow['jobs']['detect-changes']['steps'][0]
+        self.assertEqual(checkout['with']['fetch-depth'],
+                         "${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 1 || 0 }}")
+        script = _extract_scope_python(workflow)
+        with tempfile.TemporaryDirectory() as directory:
+            for event in ('schedule', 'workflow_dispatch'):
+                output = Path(directory) / event
+                result = subprocess.run([sys.executable, '-c', script], cwd=directory,
+                                        env={**os.environ, 'PATH': directory,
+                                             'EVENT_NAME': event, 'GITHUB_OUTPUT': str(output)},
+                                        text=True, capture_output=True, check=False)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(dict(line.split('=') for line in output.read_text().splitlines()),
+                                 {language: 'true' for language in
+                                  ('actions', 'python', 'javascript_typescript', 'rust')})
+
     def test_stdlib_parser_matches_pyyaml_when_available(self) -> None:
         raw = CODEQL_WORKFLOW.read_text(encoding="utf-8")
         stdlib_doc = _parse_yaml_stdlib(raw)

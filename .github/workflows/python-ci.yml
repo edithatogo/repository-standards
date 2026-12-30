@@ -39,21 +39,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - id: setup
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ inputs.python-version }}
           cache: pip
       - name: Run trusted caller installation
+        id: install
         shell: bash
         env:
           CI_COMMAND: ${{ inputs.install-command }}
         run: bash --noprofile --norc -eo pipefail -c "$CI_COMMAND"
       - name: Run trusted caller tests
+        id: tests
         shell: bash
         env:
           CI_COMMAND: ${{ inputs.test-command }}
         run: bash --noprofile --norc -eo pipefail -c "$CI_COMMAND"
       - name: Stage declared coverage report
+        id: stage
         shell: bash
         env:
           CI_COVERAGE_FILE: ${{ inputs.coverage-file }}
@@ -68,6 +72,45 @@ jobs:
           path: ${{ runner.temp }}/coverage.xml
           if-no-files-found: error
           retention-days: 1
+
+      - name: Summarize checks and retain observations
+        if: ${{ always() }}
+        uses: edithatogo/repository-standards/.github/actions/job-summary@77d314db4b489f0416680890aebcc72514046a18 # reviewed CI summary producer
+        with:
+          name: ${{ inputs.coverage-artifact-name }}-test
+          outcome: ${{ job.status }}
+          checks: |
+            [
+              {
+                "name": "Runtime and dependency cache",
+                "outcome": "${{ steps.setup.outcome || 'not_run' }}",
+                "skip_reason": "Checkout must succeed."
+              },
+              {
+                "name": "Install dependencies",
+                "outcome": "${{ steps.install.outcome || 'not_run' }}",
+                "skip_reason": "Runtime setup must succeed."
+              },
+              {
+                "name": "Run caller tests",
+                "outcome": "${{ steps.tests.outcome || 'not_run' }}",
+                "skip_reason": "Dependency installation must succeed."
+              },
+              {
+                "name": "Validate declared coverage report",
+                "outcome": "${{ steps.stage.outcome || 'not_run' }}",
+                "skip_reason": "Caller tests must succeed."
+              },
+              {
+                "name": "Retain coverage data",
+                "outcome": "${{ steps.coverage-report.outcome || 'not_run' }}",
+                "skip_reason": "Declared coverage report must exist and be staged."
+              }
+            ]
+          caches: |
+            [{"name": "actions/setup-python", "outcome": "${{ steps.setup.outcome || 'not_run' }}", "hit": "${{ steps.setup.outputs.cache-hit }}"}]
+          receipts: >-
+            ${{ steps.coverage-report.outputs.artifact-url && format('[{{"name":"Coverage data","url":"{0}"}}]', steps.coverage-report.outputs.artifact-url) || '[]' }}
 
   coverage:
     needs: test
@@ -90,6 +133,8 @@ jobs:
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
+          # Keep the verified CLI outside any caller-owned codecov/ directory.
+          cleanup: true
           files: ${{ runner.temp }}/ci-coverage/coverage.xml
           disable_search: true
           disable_file_fixes: true

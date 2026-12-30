@@ -11,7 +11,7 @@ import time
 import urllib.error
 from urllib.parse import quote
 from urllib.request import urlopen
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import UTC, date, datetime
 from pathlib import Path
 from threading import Lock, local
@@ -19,17 +19,26 @@ from typing import Any
 
 try:
     import _github_api as _gh
+    import audit_community_bootstrap as _bootstrap
 except ImportError:  # pragma: no cover - package import fallback
     from scripts import _github_api as _gh
+    from scripts import audit_community_bootstrap as _bootstrap
 
 
 API = _gh.DEFAULT_API_BASE
 START = "<!-- estate-conformance:start -->"
 END = "<!-- estate-conformance:end -->"
-ACTION_REF = re.compile(r"(?m)^\s*uses:\s*([^#\s]+)")
 FULL_SHA = re.compile(r"@[0-9a-f]{40}$", re.I)
 SCHEDULE = re.compile(r"(?m)^\s*schedule\s*:")
 WORKFLOW_PATH = re.compile(r"^\.github/workflows/[^/]+\.ya?ml$", re.I)
+REUSABLE_REF = re.compile(
+    r"(?P<repository>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/"
+    r"(?P<path>\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml)@(?P<ref>[0-9a-f]{40})"
+)
+WORKFLOW_CONTROLS = ("explicit_permissions", "concurrency_cancellation", "job_timeouts")
+MAX_REUSABLE_WORKFLOWS = 64
+MAX_WORKFLOW_NESTING = 10
+MAX_WORKFLOW_JOB_VISITS = 4096
 TREE_MODES = {
     "blob": {"100644", "100755", "120000"},
     "tree": {"040000"},
@@ -50,6 +59,8 @@ class GitHub:
         self._tls = local()
         self._action_resolution: dict[str, bool] = {}
         self._action_resolution_lock = Lock()
+        self._workflow_sources: dict[str, Future] = {}
+        self._workflow_sources_lock = Lock()
         self._metrics_lock = Lock()
         self.metrics = {"requests": 0, "retries": 0, "tolerated_errors": 0}
         self._api = _gh.GitHubAPIClient(
@@ -229,6 +240,290 @@ class GitHub:
         with self._action_resolution_lock:
             self._action_resolution[key] = resolved
         return resolved
+
+
+    def workflow_source(self, repository: str, path: str, ref: str) -> dict[str, Any]:
+        """Read a bounded immutable callee through the existing authenticated client.
+
+        Cache both observations and unknowns for this audit invocation. Concurrent
+        consumers of one pin share a read; no branch lookup, clone or execution is
+        performed. The cache budget bounds estate-wide extra provider requests.
+        """
+        key = f"{repository}/{path}@{ref}"
+        match = REUSABLE_REF.fullmatch(key)
+        if not match or any(part in {".", ".."} for part in repository.split("/")) or ref == "0" * 40:
+            return {"status": "unknown", "reason": "immutable_callee_required"}
+        with self._workflow_sources_lock:
+            pending = self._workflow_sources.get(key)
+            if pending is None:
+                if len(self._workflow_sources) >= MAX_REUSABLE_WORKFLOWS:
+                    return {"status": "unknown", "reason": "reusable_source_budget"}
+                pending = Future()
+                self._workflow_sources[key] = pending
+                fetch = True
+            else:
+                fetch = False
+        if not fetch:
+            return pending.result()
+        result = {"status": "unknown", "reason": "source_unavailable"}
+        try:
+            texts = self.texts(repository, [path], ref)
+            if (isinstance(texts, list) and len(texts) == 1
+                    and isinstance(texts[0], str) and texts[0].strip()
+                    and len(texts[0].encode("utf-8")) <= _bootstrap.MAX_BYTES):
+                result = {"status": "pass", "content": texts[0]}
+        except Exception:
+            # Provider errors can contain private source names or response data.
+            # An unavailable callee is incomplete coverage, never a positive bound.
+            pass
+        finally:
+            pending.set_result(result)
+        return result
+
+
+def _workflow_result(status: str, reason: str, **details: Any) -> dict[str, Any]:
+    return {"status": status, "reason": reason, **details}
+
+
+def _expression(value: Any) -> bool:
+    return (isinstance(value, str) and value.strip().startswith("${{")
+            and value.strip().endswith("}}") and bool(value.strip()[3:-2].strip()))
+
+
+def _workflow_action_references(document: dict[str, Any]) -> dict[str, Any]:
+    """Inspect direct job/step uses fields, not arbitrary strings or nested inputs.
+
+    Local actions and Docker references retain their existing separate scope.
+    Invalid job/step structures cannot establish complete reference coverage;
+    this is not a substitute for GitHub's complete workflow schema validation.
+    """
+    refs: list[str] = []
+    complete = True
+
+    def reference(value):
+        nonlocal complete
+        if not isinstance(value, str) or not value or re.search(r"\s", value):
+            complete = False
+        elif not value.startswith(("./", "docker://")):
+            refs.append(value)
+
+    jobs = document.get("jobs")
+    if not isinstance(jobs, dict) or not jobs or any(not isinstance(name, str) for name in jobs):
+        return _workflow_result("fail", "jobs_mapping_required", refs=refs)
+    for job in jobs.values():
+        if not isinstance(job, dict):
+            complete = False
+        elif "uses" in job:
+            reference(job["uses"])
+            if any(name in job for name in ("runs-on", "steps", "timeout-minutes")):
+                complete = False
+        elif "runs-on" not in job or not isinstance(job.get("steps"), list) or not job["steps"]:
+            complete = False
+        else:
+            for step in job["steps"]:
+                if not isinstance(step, dict):
+                    complete = False
+                elif "uses" in step:
+                    reference(step["uses"])
+                    if "run" in step:
+                        complete = False
+                elif not isinstance(step.get("run"), str) or not step["run"].strip():
+                    complete = False
+    return _workflow_result("pass" if complete else "fail",
+                            "job_and_step_uses_inspected" if complete else "action_configuration_invalid",
+                            refs=refs)
+
+
+def workflow_configuration(
+    client: GitHub, repository: str, ref: str, paths: list[str], texts: list[str],
+    modes: dict[str, str | None],
+) -> dict[str, Any]:
+    """Inspect each workflow and runner bound, without evaluating caller code.
+
+    Reuse the bounded community YAML parser. A same-repository local call uses
+    the observed source set; nested local calls in a remote callee retain that
+    callee's immutable revision. Expressions are not assumed to be positive
+    bounds, and unsupported/missing evidence remains explicitly unknown.
+    """
+    if len(paths) != len(texts):
+        raise RuntimeError("Workflow source inventory unavailable")
+    documents: dict[tuple[str, str, str], dict[str, Any]] = {}
+    records: dict[tuple[str, str, str], dict[str, Any]] = {}
+    root_keys = [(repository, ref, path) for path in paths]
+    remote_keys: list[tuple[str, str, str]] = []
+    evaluated: set[tuple[str, str, str]] = set()
+    call_depths: dict[tuple[str, str, str], int] = {}
+    job_visits = 0
+
+    def read_record(key, text, *, reason="source_unavailable"):
+        record = {
+            "repository": key[0], "ref": key[1], "path": key[2],
+            "parse": _workflow_result("unknown", reason),
+            "controls": {name: _workflow_result("unknown", reason) for name in WORKFLOW_CONTROLS},
+            "action_references": _workflow_result("unknown", reason, refs=[]),
+            "jobs": {},
+        }
+        records[key] = record
+        if not isinstance(text, str) or not text.strip():
+            return record
+        try:
+            if len(text.encode("utf-8")) > _bootstrap.MAX_BYTES:
+                record["parse"] = _workflow_result("unknown", "workflow_size_budget")
+                record["action_references"] = dict(record["parse"], refs=[])
+                return record
+            document = _bootstrap.yaml_value(text, allow_aliases=True)
+        except (_bootstrap.EvidenceError, UnicodeError):
+            record["parse"] = _workflow_result("unknown", "workflow_yaml_unvalidated")
+            record["action_references"] = dict(record["parse"], refs=[])
+            return record
+        if not isinstance(document, dict):
+            record["parse"] = _workflow_result("fail", "workflow_mapping_required")
+            record["action_references"] = dict(record["parse"], refs=[])
+            return record
+        documents[key] = document
+        record["parse"] = _workflow_result("pass", "parsed_configuration_only")
+        record["action_references"] = _workflow_action_references(document)
+        permissions = document.get("permissions")
+        explicit = permissions in ("read-all", "write-all") if isinstance(permissions, str) else (
+            isinstance(permissions, dict) and all(
+                isinstance(scope, str) and bool(scope.strip()) and value in ("read", "write", "none")
+                for scope, value in permissions.items()
+            )
+        )
+        record["controls"]["explicit_permissions"] = _workflow_result(
+            "pass" if explicit else "fail",
+            "explicit_permission_policy" if explicit else "permissions_missing_or_invalid",
+        )
+        concurrency = document.get("concurrency")
+        bounded = isinstance(concurrency, dict) and (
+            isinstance(concurrency.get("group"), str) and bool(concurrency["group"].strip())
+            and (type(concurrency.get("cancel-in-progress")) is bool
+                 or _expression(concurrency.get("cancel-in-progress")))
+        )
+        record["controls"]["concurrency_cancellation"] = _workflow_result(
+            "pass" if bounded else "fail",
+            "explicit_concurrency_policy" if bounded else "concurrency_missing_or_invalid",
+        )
+        return record
+
+    for key, text in zip(root_keys, texts):
+        regular = modes.get(key[2]) in {"100644", "100755"}
+        read_record(key, text if regular else None,
+                    reason="source_unavailable" if regular else "non_regular_workflow")
+
+    def callee(current, uses):
+        if not isinstance(uses, str):
+            return None, _workflow_result("unknown", "immutable_callee_required")
+        if uses.startswith("./"):
+            path = uses[2:]
+            if not re.fullmatch(r"\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml", path):
+                return None, _workflow_result("unknown", "callee_path_invalid")
+            key = (current[0], current[1], path)
+        else:
+            match = REUSABLE_REF.fullmatch(uses)
+            if not match or any(part in {".", ".."} for part in match["repository"].split("/")):
+                return None, _workflow_result("unknown", "immutable_callee_required")
+            key = (match["repository"], match["ref"], match["path"])
+        if key not in records:
+            if key[:2] == (repository, ref):
+                return None, _workflow_result("unknown", "local_callee_not_observed")
+            if len(remote_keys) >= MAX_REUSABLE_WORKFLOWS:
+                return None, _workflow_result("unknown", "reusable_source_budget")
+            remote_keys.append(key)
+            source = client.workflow_source(key[0], key[2], key[1])
+            if not isinstance(source, dict) or source.get("status") != "pass":
+                reason = source.get("reason") if isinstance(source, dict) else None
+                read_record(key, None, reason=reason if reason in {
+                    "immutable_callee_required", "reusable_source_budget",
+                } else "source_unavailable")
+            else:
+                read_record(key, source.get("content"))
+        if records[key]["parse"]["status"] != "pass":
+            return key, _workflow_result("unknown", records[key]["parse"]["reason"])
+        triggers = documents[key].get("on")
+        reusable = (triggers == "workflow_call" if isinstance(triggers, str)
+                    else isinstance(triggers, (dict, list)) and "workflow_call" in triggers)
+        if not reusable:
+            return key, _workflow_result("fail", "callee_not_reusable")
+        return key, None
+
+    def bounds(key, trail=()):
+        nonlocal job_visits
+        if key in trail:
+            return _workflow_result("unknown", "reusable_cycle")
+        if len(trail) >= MAX_WORKFLOW_NESTING:
+            return _workflow_result("unknown", "reusable_nesting_budget")
+        record = records[key]
+        if record["parse"]["status"] != "pass":
+            return _workflow_result("unknown", record["parse"]["reason"])
+        if key in evaluated:
+            if len(trail) + call_depths.get(key, 1) > MAX_WORKFLOW_NESTING:
+                return _workflow_result("unknown", "reusable_nesting_budget")
+            return dict(record["controls"]["job_timeouts"])
+        jobs = documents[key].get("jobs")
+        if not isinstance(jobs, dict) or not jobs or any(not isinstance(job_id, str) for job_id in jobs):
+            result = _workflow_result("fail", "jobs_mapping_required")
+            record["controls"]["job_timeouts"] = result
+            evaluated.add(key)
+            return result
+        call_depth = 1
+        for job_id, job in sorted(jobs.items()):
+            job_visits += 1
+            item = {"kind": "unknown"}
+            if job_visits > MAX_WORKFLOW_JOB_VISITS:
+                result = _workflow_result("unknown", "workflow_job_budget")
+            elif not isinstance(job, dict):
+                result = _workflow_result("fail", "job_mapping_required")
+            elif "uses" in job:
+                item["kind"] = "reusable"
+                if isinstance(job["uses"], str):
+                    item["callee"] = job["uses"]
+                if any(name in job for name in ("runs-on", "steps", "timeout-minutes")):
+                    result = _workflow_result("fail", "reusable_caller_configuration_invalid")
+                else:
+                    target, result = callee(key, job["uses"])
+                    if result is None:
+                        result = bounds(target, (*trail, key))
+                        if result["status"] == "pass":
+                            call_depth = max(call_depth, 1 + call_depths[target])
+                            result = _workflow_result("pass", "callee_jobs_bounded")
+            elif "runs-on" not in job or not isinstance(job.get("steps"), list) or not job["steps"]:
+                result = _workflow_result("fail", "runner_job_required")
+            else:
+                item["kind"] = "runner"
+                value = job.get("timeout-minutes")
+                if type(value) is int and value > 0:
+                    result = _workflow_result("pass", "positive_integer_timeout", minutes=value)
+                elif _expression(value):
+                    result = _workflow_result("unknown", "timeout_expression_unresolved")
+                else:
+                    result = _workflow_result("fail", "timeout_missing" if "timeout-minutes" not in job
+                                              else "timeout_invalid")
+            item["timeout"] = result
+            record["jobs"][job_id] = item
+        statuses = {item["timeout"]["status"] for item in record["jobs"].values()}
+        status = "fail" if "fail" in statuses else "unknown" if "unknown" in statuses else "pass"
+        result = _workflow_result(status, "all_jobs_bounded" if status == "pass"
+                                  else "job_bounds_incomplete" if status == "unknown" else "job_bound_missing_or_invalid")
+        record["controls"]["job_timeouts"] = result
+        if status == "pass":
+            call_depths[key] = call_depth
+        evaluated.add(key)
+        return result
+
+    for key in root_keys:
+        bounds(key)
+    return {
+        "assurance": "parsed_configuration_not_execution_or_merge_enforcement",
+        "controls": {
+            name: bool(root_keys) and all(records[key]["controls"][name]["status"] == "pass" for key in root_keys)
+            for name in WORKFLOW_CONTROLS
+        },
+        "workflows": {key[2]: records[key] for key in root_keys},
+        "reusable_workflows": {f"{key[0]}/{key[2]}@{key[1]}": records[key] for key in sorted(remote_keys)},
+        "limits": {"reusable_sources": MAX_REUSABLE_WORKFLOWS, "nesting": MAX_WORKFLOW_NESTING,
+                   "job_visits": MAX_WORKFLOW_JOB_VISITS, "bytes_per_workflow": _bootstrap.MAX_BYTES},
+    }
 
 
 def inherited_profile(name: str, profiles: dict[str, Any]) -> dict[str, Any]:
@@ -471,11 +766,15 @@ def audit_one(
     workflow_paths = sorted(path for path in paths if WORKFLOW_PATH.match(path))
     workflow_texts = client.texts(repository, workflow_paths, branch)
     workflow = "\n".join(workflow_texts)
-    action_refs = [
-        match.group(1)
-        for match in ACTION_REF.finditer(workflow)
-        if not match.group(1).startswith(("./", "docker://"))
-    ]
+    configuration = workflow_configuration(
+        client, repository, branch, workflow_paths, workflow_texts,
+        {item["path"]: item.get("mode") for item in tree},
+    )
+    action_inspections = [record["action_references"] for record in configuration["workflows"].values()]
+    action_refs = [ref for inspection in action_inspections for ref in inspection["refs"]]
+    action_sources_complete = bool(action_inspections) and all(
+        inspection["status"] == "pass" for inspection in action_inspections
+    )
     unpinned = [ref for ref in action_refs if not FULL_SHA.search(ref)]
 
     pinned_refs = [ref for ref in action_refs if FULL_SHA.search(ref)]
@@ -571,14 +870,9 @@ def audit_one(
     }
     controls = {
         "workflow_present": bool(workflow_paths),
-        "explicit_permissions": bool(re.search(r"(?m)^permissions\s*:", workflow)),
-        "concurrency_cancellation": bool(
-            re.search(r"(?m)^concurrency\s*:", workflow)
-            and "cancel-in-progress" in workflow
-        ),
-        "job_timeouts": "timeout-minutes:" in workflow,
-        "immutable_action_pins": bool(action_refs) and not unpinned,
-        "resolvable_action_pins": bool(action_refs) and not unpinned and not invalid_pins,
+        **configuration["controls"],
+        "immutable_action_pins": action_sources_complete and bool(action_refs) and not unpinned,
+        "resolvable_action_pins": action_sources_complete and bool(action_refs) and not unpinned and not invalid_pins,
         "ruleset": ruleset_state == "present",
         **execution_controls(paths, workflow),
         "agents": "AGENTS.md" in paths,
@@ -687,6 +981,7 @@ def audit_one(
         "execution_applicability": applicability,
         "workflow_count": len(workflow_paths),
         "workflow_paths": workflow_paths,
+        "workflow_configuration": configuration,
         "unpinned_actions": unpinned,
         "invalid_action_pins": invalid_pins,
         "ruleset": ruleset_state,
