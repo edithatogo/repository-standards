@@ -21,9 +21,8 @@ from pathlib import Path
 import sys
 import threading
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'scripts'))
-sys.path.insert(0, str(ROOT / 'tests'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tests'))
 
 from bounded_process import run_bounded
 import maintenance_state as state
@@ -35,6 +34,7 @@ from merge_conflict_controller import canonical
 from test_maintenance_state import Git, GATES, NOW
 
 
+ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = '.github/workflows/conflict-controller-qualification.yml'
 CASES = ('completed', 'abrupt_after_consumption', 'lost_acknowledgement',
          'unsealed_consumption', 'wrong_behavior', 'stale_input')
