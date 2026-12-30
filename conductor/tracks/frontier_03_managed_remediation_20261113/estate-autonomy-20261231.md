@@ -86,6 +86,21 @@ ranked the match first in 6 of 12 families; title plus body ranked it first in
 are not holdout evidence. Do not use the draft reference in a prompt, infer
 duplicate truth from rank, or claim retrieval performance on a fixed pool.
 
+Two separate source-only assistant reviews agreed on 63 of 64 development
+relations and on all 12 same-scope matches. They both read 17 draft
+broader/narrower relations as related but distinct. They disagreed on whether
+one broad release-history audit commits to the narrower correction; retain
+that as indeterminate for containment analysis. This is a development review,
+not expert adjudication, accuracy evidence or an independent holdout.
+
+For the next matched reranker comparison, keep R03 frozen and test one change:
+“Prefer candidates whose completion would satisfy the requested deliverable at
+the same scope. Shared topic, a broader review or a partial fix is not enough.”
+Compare against the same title-and-body lexical control. Measure rank separately
+from a no-match decision; any no-match threshold needs separate calibration.
+Keep the intent question isolated to the current issue. Do not change the
+registered prompts, runtime route or thresholds from this review.
+
 ## Routing contract
 
 Use repository defaults, shared Renovate presets, pinned reusable workflows,
