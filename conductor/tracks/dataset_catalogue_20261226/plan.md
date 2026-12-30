@@ -91,6 +91,9 @@ as listed, with source-specific review required. All 31 pilot tables matched
 on both passes, with zero new objects on replay. This verifies local discovery
 and leaves the physiological payload outside the analytical pilot.
 
+- [x] Verify the [hosted refresh on the merged scanner](qualification.md#hosted-physiology-refresh)
+  and reproduce the receipt from its recorded inputs.
+
 ## Phase 1. Discovery
 - [x] Reconcile paged public metadata and inventory repository manifests.
 - [x] Repair the AC-05 reader in its owning project and verify live coverage.
