@@ -3,7 +3,7 @@ on:
   workflow_call:
 permissions: {}
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: maintenance-hosted-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

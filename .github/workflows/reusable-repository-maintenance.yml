@@ -20,7 +20,7 @@ permissions:
   statuses: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: reusable-repository-maintenance-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
