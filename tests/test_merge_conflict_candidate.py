@@ -178,6 +178,27 @@ class CandidateCliTests(unittest.TestCase):
                                          for folder in ('objects', 'refs') for path in (self.repo / folder).rglob('*')
                                          if path.is_file()})
 
+    def test_layout_entries_must_be_owned_regular_file_and_directories(self):
+        for name in ('HEAD', 'objects', 'refs'):
+            with self.subTest(name=name):
+                entry = self.repo / name
+                saved = self.root / ('saved-' + name)
+                entry.rename(saved)
+                try:
+                    for linked in (False, True):
+                        with self.subTest(linked=linked):
+                            if linked:
+                                entry.symlink_to(saved, target_is_directory=name != 'HEAD')
+                            with self.assertRaisesRegex(CandidateError, '^repository_layout_required$'):
+                                candidate._store(self.repo)
+                            if linked:
+                                entry.unlink()
+                finally:
+                    if entry.is_symlink():
+                        entry.unlink()
+                    saved.rename(entry)
+        self.assertEqual(candidate._store(self.repo), self.repo)
+
     def test_merge_driver_cannot_run(self):
         _, head, base = self.branches()
         marker = self.root / 'must-not-exist'
