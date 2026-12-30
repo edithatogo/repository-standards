@@ -175,6 +175,10 @@ def main(argv=None):
         if role == "writer":
             from maintenance_delivery import scheduled
         elif role == "agent":
+            from merge_conflict_hosted import scheduled_residual
+            if scheduled_residual(session):
+                print("F03 residual reconciled; no implied receiving or publication success.")
+                return 0
             from issue_lifecycle_workflow import scheduled_repair as scheduled
         else:
             from issue_lifecycle_coordinator import scheduled_closure as scheduled

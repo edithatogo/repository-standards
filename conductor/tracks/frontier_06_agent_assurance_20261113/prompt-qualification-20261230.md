@@ -53,9 +53,9 @@ retrieval recall or an operational cascade benefit.
 | Separate task, wording and policy | Task/category/criterion definitions, wordings, native/generative/ranker renderers, state, calibration and unchanged policy references |
 | Preserve native score meaning | Liquid distributions/ordinal median, generative discrete/null and Qwen logit margins remain distinct; unavailable adapters cannot fall back silently |
 | Isolate calibration and missingness | [Advisory calibration implementation](../../../docs/issue-prompt-calibration.md); calibration-only fits, family support, input bindings and explicit missing/held outcomes |
-| Group and adjudicate the new benchmark | Existing Models Lang dataset contract; fresh corpus and blinded label records still require review and freeze |
+| Group and adjudicate the new benchmark | Existing Models Lang dataset contract; 36-family pilot, preserved authored snapshot and separate blind AI-adjudicated v1.1 version; agreement receipt pending Actions |
 | Bind empirical claims to execution | Actual new panels, benchmark responses and calibration fits require reviewed Actions conditions and original resource receipts |
-| Receive and integrate independently | Final source review, prescribed validation, applicable hosted checks and received-tree verification remain open |
+| Receive and integrate independently | Independent source findings resolved; candidate policy validation passed 5,130 tests with 155 skips; remaining hosted/receiving gates stay open |
 
 The registry is a prompt-definition manifest within the existing programme;
 qualification evidence and admission remain in Models Lang's existing registry.
@@ -124,14 +124,36 @@ queue. No model is task-qualified for the new corpus.
 ## New benchmark, cadence and remaining acceptance
 
 The new Models Lang candidate at
-`catalog/datasets/maintenance-prompt-qualification-20261230/` is being authored
-for 72 classification families with two presentations each, plus 20 ranking
-rows. Its references and proposed partitions must be independently reviewed;
-this record does not claim completed adjudication. Variants, duplicates and
-related templates remain grouped. The 144 presentations do not create 144
-independent classification families. Calibration support and error precision
-must be checked against actual family/class counts; no fitting method is
-admitted merely because source code exists.
+`catalog/datasets/maintenance-prompt-qualification-20261230/` contains **36
+declared source families**, 72 issue presentations, 16 ranking sets and 64
+candidate slots, represented by 88 manifest rows. Its deterministic label-blind
+split assigns 18/9/9 families to development/calibration/holdout. Every
+presentation and candidate stays with its source family; extra presentations
+do not increase independent n. The split is not category-stratified.
+
+Two fresh blind AI rater contexts and a separate adjudicator supplied complete
+references without author labels or model outputs. Their original files and
+external blind freeze are preserved. A new v1.1 manifest binds each full case,
+definition and reference while retaining the authored manifest unchanged.
+This is independent AI annotation, with no human task-owner validity claim.
+Agreement is measured by the new Actions reporter, not locally.
+
+The pilot's applicability and completeness labels are auxiliary and differ
+from new P02 and historical/P03 respectively; direct scoring across those
+contracts is held. All candidate titles are identical, so the next ranking
+experiment needs a frozen full-text lexical baseline. Nine calibration
+families fall below the 20/40/100 family minimums, which themselves are not
+power guarantees. Error tolerances, resource budgets, the exact experiment
+condition and the unmet holdout precision target remain blockers. No native
+response or fitted calibrator exists for this new cohort.
+
+[Hosted policy validation 52741679981](https://github.com/edithatogo/repository-standards/actions/runs/52741679981)
+passed at candidate `4c1b88264e91f63aa5bbf00896c5f1abe79ee483`: 5,130
+tests, 155 skips, zero failures/errors across 387 modules. The
+[original artifact and receipt](evidence/prompt-qualification-20261230/hosted-validation-52741679981.json)
+are retained. This does not claim all PR checks or protected receiving.
+The earlier local Unix-socket capability failures are preserved separately;
+the hosted run exercises those tests without altering them.
 
 The [natural cadence receipt](evidence/prompt-qualification-20261230/cadence-observation.json)
 retains four successful RS `schedule` runs: 52404089585, 52474928040,
@@ -145,7 +167,7 @@ caller is manual-only. Experiments remain separate from routine workloads.
 | Remaining gate | Owner | Concrete next action |
 | --- | --- | --- |
 | Reviewed source and protected receiving | F06 integrator; QS-03 for producer | Resolve review findings, run prescribed native/hosted checks, receive exact heads and verify resulting trees |
-| Independent labels and grouped split freeze | QS-03 dataset owner with scientific panel | Preserve original rater records, disagreements, agreement statistics and provenance; distinguish agent review from human reference labels |
+| Annotation agreement and reference validity | QS-03 dataset owner with scientific panel | Execute and retain agreement statistics for the preserved raters; review AI-reference limitations and expand support before model selection |
 | New bounded native condition | QS-03 runtime owner | Bind selected prompts, model/checkpoint/runtime, exact inputs, token limits, resource budgets and original receipts; execute in Actions |
 | Calibration and selection evidence | F06 statistics owner | Use calibration data only, explicit error costs and disjoint holdout; retain sample-support holds and uncertainty |
 | Conditional/parallel ranking benefit | F03 policy and F06 | Compare truly competing independently labelled candidates; preserve zero-eligible outcomes and existing holds |

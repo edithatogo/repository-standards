@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "kind": "hosted_software_validation",
+  "repository": "edithatogo/repository-standards",
+  "run_id": 52741679981,
+  "run_attempt": 1,
+  "event": "workflow_dispatch",
+  "source_sha": "4c1b88264e91f63aa5bbf00896c5f1abe79ee483",
+  "source_tree": "1561c0ca62181a2491e3da05ac49d0496972bb4d",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/edithatogo/repository-standards/actions/runs/52741679981",
+  "artifact": {
+    "id": 18237507318,
+    "path": "prompt-policy-52741679981.zip",
+    "size_bytes": 7147,
+    "sha256": "452110baa063402be199f66fe3463fcdefc972b5f4ef110d809727a1c4b42040"
+  },
+  "tests": {
+    "run": 5130,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 155,
+    "modules_passed": 387,
+    "modules_total": 387,
+    "python": "3.15.1"
+  },
+  "native_model_execution": false,
+  "task_qualification": false,
+  "received_on_main": false,
+  "all_required_pr_checks_verified": false
+}
