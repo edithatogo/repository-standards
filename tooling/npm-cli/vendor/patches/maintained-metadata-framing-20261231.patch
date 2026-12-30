@@ -1,0 +1,1082 @@
+--- a/src/header.ts
++++ b/src/header.ts
+@@ -35,6 +35,7 @@
+   dev?: number
+   ino?: number
+   nlink?: number
++  sparse?: boolean
+ }
+ 
+ export class Header implements HeaderData {
+@@ -61,6 +62,7 @@
+ 
+   charset?: string
+   comment?: string
++  sparse?: boolean
+ 
+   constructor(
+     data?: Buffer | HeaderData,
+@@ -93,9 +95,9 @@
+     // header desynchronizes the stream relative to other tar implementations
+     // and enables tar interpretation-conflict / file-smuggling attacks.
+     const t = decString(buf, off + 156, 1)
+-    const isNormalFS = types.normalFsTypes.has(t as EntryTypeCode)
+-    const exForFields = isNormalFS ? ex : undefined
+-    const gexForFields = isNormalFS ? gex : undefined
++    const isMeta = /^[xgXLK]$/.test(t)
++    const exForFields = isMeta ? undefined : ex
++    const gexForFields = isMeta ? undefined : gex
+ 
+     this.path = exForFields?.path ?? decString(buf, off, 100)
+     this.mode =
+@@ -108,9 +110,7 @@
+       exForFields?.gid ?? gexForFields?.gid ?? decNumber(buf, off + 116, 8)
+ 
+     this.size = notNegative(
+-      exForFields?.size ??
+-        gexForFields?.size ??
+-        decNumber(buf, off + 124, 12),
++      exForFields?.size ?? decSize(buf, off + 124),
+     )
+     this.mtime =
+       exForFields?.mtime ??
+@@ -128,9 +128,6 @@
+     // old tar versions marked dirs as a file with a trailing /
+     if (types.isCode(t)) {
+       this.#type = t || '0'
+-    }
+-    if (this.#type === '0' && this.path.slice(-1) === '/') {
+-      this.#type = '5'
+     }
+ 
+     // tar implementations sometimes incorrectly put the stat(dir).size
+@@ -142,9 +139,14 @@
+       this.size = 0
+     }
+ 
++    // Preserve the stored size for the parser before identifying old directories.
++    if (this.#type === '0' && this.path.slice(-1) === '/') {
++      this.#type = '5'
++    }
++
+     this.linkpath = decString(buf, off + 157, 100)
+     if (
+-      buf.subarray(off + 257, off + 265).toString() === 'ustar\u000000'
++      buf.subarray(off + 257, off + 263).toString() === 'ustar\u0000'
+     ) {
+       /* c8 ignore start */
+       this.uname =
+@@ -208,7 +210,7 @@
+           return !(
+             v === null ||
+             v === undefined ||
+-            (k === 'size' && Number(v) < 0) ||
++            (k === 'size' && (Number(v) < 0 || gex)) ||
+             (k === 'path' && gex) ||
+             (k === 'linkpath' && gex) ||
+             k === 'global'
+@@ -363,8 +365,32 @@
+ 
+ const decNumber = (buf: Buffer, off: number, size: number) =>
+   Number(buf[off]) & 0x80 ?
+-    large.parse(buf.subarray(off, off + size))
++    decLarge(buf.subarray(off, off + size))
+   : decSmallNumber(buf, off, size)
++
++// A base-256 field that is not valid has no value.
++const decLarge = (buf: Buffer) => {
++  try {
++    return large.parse(buf)
++  } catch {
++    return undefined
++  }
++}
++
++// The size sets where the next header is. Other tar programs read a
++// field that is not only octal digits in different ways, so such a
++// field has no value. A field with no digits is 0.
++const decSize = (buf: Buffer, off: number) => {
++  if (Number(buf[off]) & 0x80) return decNumber(buf, off, 12)
++  const s = decString(buf, off, 12)
++  // No byte after the first NUL has a value.
++  return (
++      /^ *[0-7]* *$/.test(s) &&
++        buf.subarray(off + s.length, off + 12).every(b => b === 0)
++    ) ?
++      parseInt(s, 8) || 0
++    : undefined
++}
+ 
+ // The checksum field is 8 bytes: spaces, octal digits, then the end
+ // of the field, a NUL, or a space. No byte after that has a value.
+--- a/src/pack.ts
++++ b/src/pack.ts
+@@ -240,6 +240,11 @@
+     // in this case, we don't have to wait for the stat
+     if (!this.filter(p.path, p)) {
+       p.resume()
++    } else if (p.type === 'SparseFile') {
++      this.warn('TAR_ENTRY_UNSUPPORTED', 'cannot repack a sparse entry', {
++        entry: p,
++      })
++      p.resume()
+     } else {
+       const job = new PackJob(p.path, absolute)
+       job.entry = new WriteEntryTar(p, this[ENTRYOPT](job))
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -24,12 +24,53 @@
+ import type { TarOptions } from './options.js'
+ import { Pax } from './pax.js'
+ import { ReadEntry } from './read-entry.js'
++import type { EntryTypeName } from './types.js'
+ import { warnMethod, type WarnData, type Warner } from './warn-method.js'
+ 
+ const maxMetaEntrySize = 1024 * 1024
+ const gzipHeader = Buffer.from([0x1f, 0x8b])
+ const zstdHeader = Buffer.from([0x28, 0xb5, 0x2f, 0xfd])
+ const ZIP_HEADER_LEN = Math.max(gzipHeader.length, zstdHeader.length)
++
++const metaTypes = new Set<EntryTypeName>([
++  'ExtendedHeader',
++  'OldExtendedHeader',
++  'GlobalExtendedHeader',
++  'NextFileHasLongPath',
++  'NextFileHasLongLinkpath',
++])
++
++// An entry of these types has no body. If its size is not 0, some
++// tar programs skip a body of that size, and others read the next
++// block as a header.
++const noBodyTypes = new Set<EntryTypeName>([
++  'Link',
++  'SymbolicLink',
++  'CharacterDevice',
++  'BlockDevice',
++  'FIFO',
++  'TapeVolumeHeader',
++])
++
++// True if each of the `count` extents at `off` has an offset and a
++// length. An extent is two fields of 12 bytes.
++const extentsUsed = (buf: Buffer, off: number, count: number) => {
++  for (let i = 0; i < count; i++) {
++    if (!buf[off + i * 24] || !buf[off + i * 24 + 12]) return false
++  }
++  return true
++}
++
++// The text up to the first NUL.
++// The most characters of a `uname` or `gname` in a global PAX header.
++// A command that writes the entries again writes the name for each
++// entry, so a long name makes the output much larger than the input.
++const MAX_GLOBAL_NAME = 256
++
++const cstring = (buf: Buffer) => {
++  const nul = buf.indexOf(0)
++  return buf.toString('utf8', 0, nul === -1 ? buf.length : nul)
++}
+ 
+ const STATE = Symbol('state')
+ const WRITEENTRY = Symbol('writeEntry')
+@@ -39,6 +80,14 @@
+ const EX = Symbol('extendedHeader')
+ const GEX = Symbol('globalExtendedHeader')
+ const META = Symbol('meta')
++const METAOFFSET = Symbol('metaOffset')
++const LONGPATH = Symbol('longPath')
++const LONGLINKPATH = Symbol('longLinkpath')
++const SPARSE = Symbol('sparse')
++const REFUSEDBLOCKREMAIN = Symbol('refusedBlockRemain')
++const REFUSEHEADER = Symbol('refuseHeader')
++const ABORTHEADER = Symbol('abortHeader')
++const STARTENTRY = Symbol('startEntry')
+ const EMITMETA = Symbol('emitMeta')
+ const BUFFER = Symbol('buffer')
+ const QUEUE = Symbol('queue')
+@@ -58,7 +107,6 @@
+ const ABORTED = Symbol('aborted')
+ const DONE = Symbol('onDone')
+ const SAW_VALID_ENTRY = Symbol('sawValidEntry')
+-const SAW_NULL_BLOCK = Symbol('sawNullBlock')
+ const SAW_EOF = Symbol('sawEOF')
+ const CLOSESTREAM = Symbol('closeStream')
+ const MAX_DECOMPRESSION_RATIO = 1000
+@@ -102,6 +150,10 @@
+   brotli?: TarOptions['brotli']
+   zstd?: TarOptions['zstd']
+   maxDecompressionRatio: number
++  // Parsed bytes and the end of the last complete non-metadata entry.
++  // These allow append/update to use the same metadata framing as extraction.
++  offset: number = 0
++  position: number = 0
+ 
+   writable: true = true
+   readable: false = false;
+@@ -111,14 +163,18 @@
+   [READENTRY]?: ReadEntry;
+   [WRITEENTRY]?: ReadEntry;
+   [STATE]: State = 'begin';
+-  [META]: string = '';
++  [META]: Buffer = Buffer.alloc(0);
++  [METAOFFSET]: number = 0;
++  [LONGPATH]?: string;
++  [LONGLINKPATH]?: string;
++  [SPARSE]?: { header: Header; ex?: Pax };
++  [REFUSEDBLOCKREMAIN]: number = 0;
+   [EX]?: Pax;
+   [GEX]?: Pax;
+   [ENDED]: boolean = false;
+   [UNZIP]?: false | Unzip | BrotliDecompress | ZstdDecompress;
+   [ABORTED]: boolean = false;
+   [SAW_VALID_ENTRY]?: boolean;
+-  [SAW_NULL_BLOCK]: boolean = false;
+   [SAW_EOF]: boolean = false;
+   [WRITING]: boolean = false;
+   [CONSUMING]: boolean = false;
+@@ -202,116 +258,217 @@
+   }
+ 
+   [CONSUMEHEADER](chunk: Buffer, position: number) {
+-    if (this[SAW_VALID_ENTRY] === undefined) {
+-      this[SAW_VALID_ENTRY] = false
+-    }
+-    let header
++    this.offset += 512
++    if (this[SAW_VALID_ENTRY] === undefined) this[SAW_VALID_ENTRY] = false
++    const sparse = this[SPARSE]
++    if (sparse) {
++      if (!chunk[position + 504]) {
++        this[SPARSE] = undefined
++        return this[STARTENTRY](sparse.header, sparse.ex)
++      }
++      if (!extentsUsed(chunk, position, 21)) {
++        return this[ABORTHEADER](
++          'GNU sparse extension block with an unused extent',
++          sparse.header,
++        )
++      }
++      return
++    }
++
++    let ex = this[EX]
++    const longPath = this[LONGPATH]
++    const longLinkpath = this[LONGLINKPATH]
++    if (longPath !== undefined || longLinkpath !== undefined) {
++      ex = Object.assign(Object.create(null) as Pax, ex)
++      ex.path ??= longPath
++      ex.linkpath ??= longLinkpath
++    }
++    let header: Header
+     try {
+-      header = new Header(chunk, position, this[EX], this[GEX])
++      header = new Header(chunk, position, ex, this[GEX])
+     } catch (er) {
+-      return this.warn('TAR_ENTRY_INVALID', er as Error)
+-    }
+-
++      return this[ABORTHEADER]((er as Error).message)
++    }
++
++    // The first null block ends interpretation, as in the maintained parser.
++    // Retain tar7's public notifications in their ordinary canonical order.
+     if (header.nullBlock) {
+-      if (this[SAW_NULL_BLOCK]) {
+-        this[SAW_EOF] = true
+-        // ending an archive with no entries.  pointless, but legal.
+-        if (this[STATE] === 'begin') {
+-          this[STATE] = 'header'
++      this[SAW_EOF] = true
++      this[STATE] = 'header'
++      this[BUFFER] = undefined
++      this[EMIT]('nullBlock')
++      this[EMIT]('eof')
++      return
++    }
++    if (!header.cksumValid) {
++      return this[REFUSEHEADER](header, 'checksum failure', false)
++    }
++
++    const type = header.type
++    const meta = metaTypes.has(type)
++    const magic = chunk.toString('utf8', position + 257, position + 265)
++    if (
++      chunk[position + 345] &&
++      magic.startsWith('ustar') &&
++      magic[5] !== '\0' &&
++      magic !== 'ustar  \0'
++    ) {
++      return this[ABORTHEADER]('prefix with an unknown ustar magic', header)
++    }
++    const size = header.size
++    if (size === undefined) return this[ABORTHEADER]('invalid size', header)
++    if (
++      (size && noBodyTypes.has(type)) ||
++      (type === 'Directory' && ex?.size)
++    ) {
++      return this[ABORTHEADER](`${type} entry with a body`, header)
++    }
++    if (
++      size &&
++      !meta &&
++      type !== 'GNUDumpDir' &&
++      header.path?.endsWith('/')
++    ) {
++      return this[ABORTHEADER]('entry with a body and a directory name', header)
++    }
++
++    let extended = false
++    if (chunk[position + 482]) {
++      const gnu = magic === 'ustar  \0'
++      if (type === 'SparseFile') {
++        if (!gnu || !extentsUsed(chunk, position + 386, 4)) {
++          return this[ABORTHEADER](
++            'GNU sparse extension without the GNU magic and 4 extents',
++            header,
++          )
+         }
+-        this[EMIT]('eof')
++        extended = true
++      } else if (gnu && chunk[position + 386]) {
++        return this[ABORTHEADER](`GNU sparse extension in a ${type} header`, header)
++      }
++    }
++    if (!header.path && !meta) {
++      if (extended) return this[ABORTHEADER]('path is required', header)
++      return this[REFUSEHEADER](header, 'path is required', true)
++    }
++    if (
++      (type === 'Link' || type === 'SymbolicLink') &&
++      !(ex?.linkpath ?? header.linkpath)
++    ) {
++      return this[REFUSEHEADER](header, 'linkpath required', true)
++    }
++
++    if (meta) {
++      if (size > this.maxMetaEntrySize) {
++        return this[ABORTHEADER](`${type} entry larger than maxMetaEntrySize`, header)
++      }
++      if (
++        type === 'NextFileHasLongPath' ? longPath !== undefined
++        : type === 'NextFileHasLongLinkpath' ? longLinkpath !== undefined
++        : type !== 'GlobalExtendedHeader' && this[EX]
++      ) {
++        return this[ABORTHEADER](`two ${type} entries for one entry`, header)
++      }
++      if (this[EX] && type.startsWith('NextFile')) {
++        return this[ABORTHEADER](`${type} entry after a PAX header`, header)
++      }
++    }
++    if (extended) {
++      this[SPARSE] = { header, ex }
++      this[STATE] = 'header'
++      return
++    }
++    return this[STARTENTRY](header, ex)
++  }
++
++  [STARTENTRY](header: Header, ex?: Pax) {
++    const entry = (this[WRITEENTRY] = new ReadEntry(header, ex, this[GEX]))
++    if (!this[SAW_VALID_ENTRY]) {
++      if (entry.remain) {
++        entry.on('end', () => {
++          if (!entry.invalid) this[SAW_VALID_ENTRY] = true
++        })
+       } else {
+-        this[SAW_NULL_BLOCK] = true
+-        this[EMIT]('nullBlock')
+-      }
++        this[SAW_VALID_ENTRY] = true
++      }
++    }
++    if (entry.meta) {
++      if (entry.size > 0) {
++        this[META] = Buffer.alloc(entry.size)
++        this[METAOFFSET] = 0
++        entry.on('data', (data: Buffer) => {
++          data.copy(this[META], this[METAOFFSET])
++          this[METAOFFSET] += data.length
++        })
++        this[STATE] = 'meta'
++      } else {
++        this[STATE] = 'header'
++        this[WRITEENTRY] = undefined
++        entry.end()
++      }
++      return
++    }
++
++    this[EX] = this[LONGPATH] = this[LONGLINKPATH] = undefined
++    entry.ignore = entry.ignore || !this.filter(entry.path, entry)
++    if (entry.ignore) {
++      this[EMIT]('ignoredEntry', entry)
++      this[STATE] = entry.remain ? 'ignore' : 'header'
++      entry.resume()
+     } else {
+-      if (this[SAW_NULL_BLOCK] && header.cksumValid) {
+-        // Other tar programs stop reading at a lone null block.
+-        this.warn('TAR_BAD_ARCHIVE', 'entry after a lone null block', {
+-          header,
+-        })
+-      }
+-      this[SAW_NULL_BLOCK] = false
+-      if (!header.cksumValid) {
+-        this.warn('TAR_ENTRY_INVALID', 'checksum failure', { header })
+-      } else if (!header.path) {
+-        this.warn('TAR_ENTRY_INVALID', 'path is required', { header })
+-      } else {
+-        const type = header.type
+-        if (/^(Symbolic)?Link$/.test(type) && !header.linkpath) {
+-          this.warn('TAR_ENTRY_INVALID', 'linkpath required', {
+-            header,
+-          })
+-        } else if (
+-          !/^(Symbolic)?Link$/.test(type) &&
+-          !/^(Global)?ExtendedHeader$/.test(type) &&
+-          header.linkpath
+-        ) {
+-          this.warn('TAR_ENTRY_INVALID', 'linkpath forbidden', {
+-            header,
+-          })
+-        } else {
+-          const entry = (this[WRITEENTRY] = new ReadEntry(
+-            header,
+-            this[EX],
+-            this[GEX],
+-          ))
+-
+-          // we do this for meta & ignored entries as well, because they
+-          // are still valid tar, or else we wouldn't know to ignore them
+-          if (!this[SAW_VALID_ENTRY]) {
+-            if (entry.remain) {
+-              // this might be the one!
+-              const onend = () => {
+-                if (!entry.invalid) {
+-                  this[SAW_VALID_ENTRY] = true
+-                }
+-              }
+-              entry.on('end', onend)
+-            } else {
+-              this[SAW_VALID_ENTRY] = true
+-            }
+-          }
+-
+-          if (entry.meta) {
+-            if (entry.size > this.maxMetaEntrySize) {
+-              entry.ignore = true
+-              this[EMIT]('ignoredEntry', entry)
+-              this[STATE] = 'ignore'
+-              entry.resume()
+-            } else if (entry.size > 0) {
+-              this[META] = ''
+-              entry.on('data', c => (this[META] += c))
+-              this[STATE] = 'meta'
+-            }
+-          } else {
+-            this[EX] = undefined
+-            entry.ignore = entry.ignore || !this.filter(entry.path, entry)
+-
+-            if (entry.ignore) {
+-              // probably valid, just not something we care about
+-              this[EMIT]('ignoredEntry', entry)
+-              this[STATE] = entry.remain ? 'ignore' : 'header'
+-              entry.resume()
+-            } else {
+-              if (entry.remain) {
+-                this[STATE] = 'body'
+-              } else {
+-                this[STATE] = 'header'
+-                entry.end()
+-              }
+-
+-              if (!this[READENTRY]) {
+-                this[QUEUE].push(entry)
+-                this[NEXTENTRY]()
+-              } else {
+-                this[QUEUE].push(entry)
+-              }
+-            }
+-          }
+-        }
+-      }
+-    }
++      this[STATE] = entry.remain ? 'body' : 'header'
++      this[QUEUE].push(entry)
++      if (!this[READENTRY]) this[NEXTENTRY]()
++    }
++    if (!entry.remain) {
++      this.position = this.offset
++      this[WRITEENTRY] = undefined
++      entry.end()
++    }
++  }
++
++  [REFUSEHEADER](header: Header, message: string, sized: boolean) {
++    this[EX] = this[LONGPATH] = this[LONGLINKPATH] = undefined
++    const size = sized ? (header.size as number) : 0
++    if (size) {
++      this[REFUSEDBLOCKREMAIN] = 512 * Math.ceil(size / 512)
++      this[WRITEENTRY] = undefined
++      this[STATE] = 'ignore'
++    }
++    this.warn('TAR_ENTRY_INVALID', message, { header })
++  }
++
++  [ABORTHEADER](message: string, header?: Header) {
++    this[EX] = this[LONGPATH] = this[LONGLINKPATH] = undefined
++    this[SPARSE] = undefined
++    this[META] = Buffer.alloc(0)
++    this[BUFFER] = undefined
++    this[QUEUE].length = 0
++    this[STATE] = 'header'
++    const error = Object.assign(new Error(message), { header })
++    this.abort(error)
++  }
++
++  /** Unbuffered bytes of an ignored, uncompressed entry body. */
++  get bodyRemain(): number {
++    const entry = this[WRITEENTRY]
++    return this[STATE] === 'ignore' && entry?.ignore && !entry.meta &&
++      !this[BUFFER] && !this[CONSUMING] && !this[UNZIP] && !this[ABORTED] ?
++        entry.blockRemain
++      : 0
++  }
++
++  /** Advance an ignored raw body while scanning a seekable archive. */
++  skipBody(): void {
++    const remain = this.bodyRemain
++    const entry = this[WRITEENTRY]
++    if (!remain || !entry) return
++    this.offset += remain
++    entry.remain = entry.blockRemain = 0
++    this.position = this.offset
++    this[WRITEENTRY] = undefined
++    this[STATE] = 'header'
++    entry.end()
+   }
+ 
+   [CLOSESTREAM]() {
+@@ -504,6 +661,13 @@
+   }
+ 
+   [CONSUMEBODY](chunk: Buffer, position: number) {
++    if (this[REFUSEDBLOCKREMAIN]) {
++      const length = Math.min(this[REFUSEDBLOCKREMAIN], chunk.length - position)
++      this[REFUSEDBLOCKREMAIN] -= length
++      this.offset += length
++      if (!this[REFUSEDBLOCKREMAIN]) this[STATE] = 'header'
++      return length
++    }
+     // write up to but no  more than writeEntry.blockRemain
+     const entry = this[WRITEENTRY]
+     /* c8 ignore start */
+@@ -517,11 +681,13 @@
+         chunk
+       : chunk.subarray(position, position + br)
+ 
++    this.offset += c.length
+     entry.write(c)
+ 
+     if (!entry.blockRemain) {
+       this[STATE] = 'header'
+       this[WRITEENTRY] = undefined
++      if (!entry.meta) this.position = this.offset
+       entry.end()
+     }
+ 
+@@ -549,37 +715,48 @@
+   }
+ 
+   [EMITMETA](entry: ReadEntry) {
+-    this[EMIT]('meta', this[META])
+-    switch (entry.type) {
+-      case 'ExtendedHeader':
+-      case 'OldExtendedHeader':
+-        this[EX] = Pax.parse(this[META], this[EX], false)
+-        break
+-
+-      case 'GlobalExtendedHeader':
+-        this[GEX] = Pax.parse(this[META], this[GEX], true)
+-        break
+-
+-      case 'NextFileHasLongPath':
+-      case 'OldGnuLongPath': {
+-        const ex: Pax = this[EX] ?? Object.create(null)
+-        this[EX] = ex
+-        ex.path ??= this[META].replace(/\0.*/s, '')
+-        break
+-      }
+-
+-      case 'NextFileHasLongLinkpath': {
+-        const ex: Pax = this[EX] || Object.create(null)
+-        this[EX] = ex
+-        ex.linkpath ??= this[META].replace(/\0.*/s, '')
+-        break
+-      }
+-
+-      /* c8 ignore start */
+-      default:
+-        throw new Error('unknown meta: ' + entry.type)
+-      /* c8 ignore stop */
+-    }
++    const meta = this[META]
++    this[META] = Buffer.alloc(0)
++    this[EMIT]('meta', meta.toString('utf8'))
++    if (entry.type === 'NextFileHasLongPath') {
++      this[LONGPATH] = cstring(meta)
++      return
++    }
++    if (entry.type === 'NextFileHasLongLinkpath') {
++      this[LONGLINKPATH] = cstring(meta)
++      return
++    }
++    const global = entry.type === 'GlobalExtendedHeader'
++    let pax: Pax
++    try {
++      pax = Pax.parseBytes(meta, global ? this[GEX] : undefined, global)
++    } catch (er) {
++      return this[ABORTHEADER]((er as Error).message, entry.header)
++    }
++    if (!global) {
++      if (
++        (pax.path !== undefined && this[LONGPATH] !== undefined) ||
++        (pax.linkpath !== undefined && this[LONGLINKPATH] !== undefined)
++      ) {
++        return this[ABORTHEADER]('PAX name after a GNU long name', entry.header)
++      }
++      this[EX] = pax
++      return
++    }
++    if (
++      pax.size !== undefined ||
++      pax.path !== undefined ||
++      pax.linkpath !== undefined
++    ) {
++      return this[ABORTHEADER]('size or path in a global PAX header', entry.header)
++    }
++    if (
++      (pax.uname?.length ?? 0) > MAX_GLOBAL_NAME ||
++      (pax.gname?.length ?? 0) > MAX_GLOBAL_NAME
++    ) {
++      return this[ABORTHEADER]('long uname or gname in a global PAX header', entry.header)
++    }
++    this[GEX] = pax
+   }
+ 
+   abort(error: Error) {
+@@ -810,6 +987,18 @@
+       !this[CONSUMING]
+     ) {
+       this[EMITTEDEND] = true
++      if (this[SPARSE]) {
++        const { header } = this[SPARSE]
++        this[SPARSE] = undefined
++        this.warn('TAR_BAD_ARCHIVE',
++          'Truncated input (in the extension blocks of a GNU sparse header)',
++          { header })
++      }
++      if (this[REFUSEDBLOCKREMAIN]) {
++        this.warn('TAR_BAD_ARCHIVE',
++          `Truncated input (needed ${this[REFUSEDBLOCKREMAIN]} more bytes)`)
++        this[REFUSEDBLOCKREMAIN] = 0
++      }
+       const entry = this[WRITEENTRY]
+       if (entry?.blockRemain) {
+         // truncated, likely a damaged file
+@@ -896,7 +1085,7 @@
+       }
+     }
+ 
+-    if (position < length) {
++    if (position < length && !this[SAW_EOF] && !this[ABORTED]) {
+       this[BUFFER] =
+         this[BUFFER] ?
+           Buffer.concat([chunk.subarray(position), this[BUFFER]])
+--- a/src/pax.ts
++++ b/src/pax.ts
+@@ -24,6 +24,7 @@
+   path?: string
+   size?: number
+   mode?: number
++  sparse?: boolean
+ 
+   global: boolean
+ 
+@@ -42,6 +43,7 @@
+     this.nlink = obj.nlink
+     this.path = obj.path
+     this.size = obj.size
++    this.sparse = obj.sparse
+     this.uid = obj.uid
+     this.uname = obj.uname
+   }
+@@ -143,7 +145,12 @@
+   }
+ 
+   static parse(str: string, ex?: HeaderData, g: boolean = false) {
+-    return new Pax(merge(parseKV(str), ex), g)
++    return Pax.parseBytes(Buffer.from(str), ex, g)
++  }
++
++  /** Parse PAX bytes without decoding each incoming stream chunk separately. */
++  static parseBytes(buf: Buffer, ex?: HeaderData, g: boolean = false) {
++    return new Pax(merge(parseKV(buf), ex), g)
+   }
+ }
+ 
+@@ -152,12 +159,17 @@
+ 
+ // Each record is "<len> <key>=<value>\n". <len> is the byte length of
+ // the whole record. A value can contain a newline, so use the length
+-// to find the end of the record. Stop at the first malformed record.
+-const parseKV = (str: string) => {
+-  const set: Record<string, string | number | Date> = Object.create(null)
+-  const buf = Buffer.from(str)
++// to find the end of the record. A NUL where a record starts is the
++// end of the records, as it is for GNU tar and Python. A record that
++// is not valid is an error, because the records after it can set the
++// size or the name of the entry. A space or a tab before the key is
++// not valid: GNU tar skips it, and Python and bsdtar keep it in the
++// key.
++const parseKV = (buf: Buffer) => {
++  const set: Record<string, string | number | Date | boolean> =
++    Object.create(null)
+   let pos = 0
+-  while (pos < buf.length) {
++  while (pos < buf.length && buf[pos] !== 0) {
+     let sp = pos
+     while (
+       sp < buf.length &&
+@@ -166,10 +178,18 @@
+     ) {
+       sp++
+     }
+-    if (sp === pos || buf[sp] !== 0x20) break
+-    const n = Number(buf.toString('ascii', pos, sp))
+-    const end = pos + n
+-    if (end <= sp + 1 || end > buf.length || buf[end - 1] !== 0x0a) break
++    const end = pos + Number(buf.toString('utf8', pos, sp))
++    if (
++      sp === pos ||
++      buf[sp] !== 0x20 ||
++      buf[sp + 1] === 0x20 ||
++      buf[sp + 1] === 0x09 ||
++      end <= sp + 1 ||
++      end > buf.length ||
++      buf[end - 1] !== 0x0a
++    ) {
++      throw new Error('invalid PAX record')
++    }
+     parseKVLine(set, buf.toString('utf8', sp + 1, end - 1))
+     pos = end
+   }
+@@ -177,10 +197,11 @@
+ }
+ 
+ const parseKVLine = (
+-  set: Record<string, string | number | Date>,
++  set: Record<string, string | number | Date | boolean>,
+   line: string,
+ ) => {
+   const kv = line.split('=')
++  if (kv.length === 1) throw new Error('invalid PAX record')
+   const r = kv.shift()
+ 
+   if (!r) {
+@@ -189,7 +210,14 @@
+ 
+   const k = r.replace(/^SCHILY\.(dev|ino|nlink)/, '$1')
+ 
+-  const v = kv.join('=').replace(/\0.*/s, '')
++  // Each version of the GNU sparse format in PAX headers has a field
++  // with this prefix.
++  if (k.startsWith('GNU.sparse.')) set.sparse = true
++
++  // The value ends at the first NUL.
++  const joined = kv.join('=')
++  const nul = joined.indexOf('\0')
++  const v = nul === -1 ? joined : joined.slice(0, nul)
+   switch (k) {
+     case 'path':
+     case 'linkpath':
+@@ -207,6 +235,14 @@
+       if (!isNaN(d.getTime())) set[k] = d
+       break
+     case 'size':
++      // The size sets where the next header is. Other tar programs
++      // read a value that is not only decimal digits in different
++      // ways, so it is an error.
++      if (!SIMPLE_NUMBER.test(joined) || !Number.isSafeInteger(+joined)) {
++        throw new Error('invalid PAX size')
++      }
++      set[k] = +joined
++      break
+     case 'gid':
+     case 'uid':
+     case 'dev':
+--- a/src/read-entry.ts
++++ b/src/read-entry.ts
+@@ -47,7 +47,10 @@
+     /* c8 ignore stop */
+     this.startBlockSize = 512 * Math.ceil(this.remain / 512)
+     this.blockRemain = this.startBlockSize
+-    this.type = header.type
++    this.type =
++      header.sparse && /^(File|OldFile|ContiguousFile)$/.test(header.type) ?
++        'SparseFile'
++      : header.type
+     switch (this.type) {
+       case 'File':
+       case 'OldFile':
+@@ -63,7 +66,6 @@
+ 
+       case 'NextFileHasLongLinkpath':
+       case 'NextFileHasLongPath':
+-      case 'OldGnuLongPath':
+       case 'GlobalExtendedHeader':
+       case 'ExtendedHeader':
+       case 'OldExtendedHeader':
+@@ -77,12 +79,12 @@
+     }
+ 
+     /* c8 ignore start */
+-    if (!header.path) {
++    if (!header.path && !this.meta) {
+       throw new Error('no path provided for tar.ReadEntry')
+     }
+     /* c8 ignore stop */
+ 
+-    this.path = normalizeWindowsPath(header.path) as string
++    this.path = normalizeWindowsPath(header.path || '') as string
+     this.mode = header.mode
+     if (this.mode) {
+       this.mode = this.mode & 0o7777
+@@ -97,7 +99,9 @@
+     this.ctime = header.ctime
+     /* c8 ignore start */
+     this.linkpath =
+-      header.linkpath ? normalizeWindowsPath(header.linkpath) : undefined
++      (this.type === 'Link' || this.type === 'SymbolicLink') && header.linkpath ?
++        normalizeWindowsPath(header.linkpath)
++      : undefined
+     /* c8 ignore stop */
+     this.uname = header.uname
+     this.gname = header.gname
+@@ -153,7 +157,7 @@
+             k === 'size' ||
+             k === 'global' ||
+             (k === 'path' && gex) ||
+-            (k === 'linkpath' && gex)
++            (k === 'linkpath' && (gex || !/^(Link|SymbolicLink)$/.test(this.type)))
+           )
+         }),
+       ),
+--- a/src/replace.ts
++++ b/src/replace.ts
+@@ -3,18 +3,82 @@
+ import type { Minipass } from 'minipass'
+ import fs from 'node:fs'
+ import path from 'node:path'
+-import { Header } from './header.js'
++import { Parser } from './parse.js'
++import type { ReadEntry } from './read-entry.js'
+ import { list } from './list.js'
+ import { makeCommand } from './make-command.js'
+ import type { TarOptionsFile, TarOptionsSyncFile } from './options.js'
+ import { isFile } from './options.js'
+ import { Pack, PackSync } from './pack.js'
+ 
+-// starting at the head of the file, read a Header
+-// If the checksum is invalid, that's our position to start writing
+-// If it is, jump forward by the specified size (round up to 512)
+-// and try again.
+-// Write the new Pack stream starting there.
++// Use the same metadata framing as list/extract when locating the append point.
++// Ordinary entry bodies can be skipped; PAX and GNU metadata bodies are parsed.
++const SCAN_CHUNK = 64 * 1024
++const SCAN_STOP = {}
++
++class AppendScan {
++  buf: Buffer = Buffer.alloc(SCAN_CHUNK)
++  pos: number = 0
++  #size: number
++  #parser: Parser
++  #bodyEnd: number = 0
++  #prefix: Buffer = Buffer.alloc(0)
++  #detected: boolean = false
++
++  constructor(size: number, mtimes?: Map<string, Date>) {
++    this.#size = size
++    const parser = (this.#parser = new Parser({
++      filter: () => false,
++      onwarn: () => { throw SCAN_STOP },
++    }))
++    parser.on('nullBlock', () => { throw SCAN_STOP })
++    parser.on('error', er => { throw er })
++    parser.on('ignoredEntry', (entry: ReadEntry) => {
++      this.#bodyEnd = parser.offset + 512 * Math.ceil(entry.size / 512)
++      if (this.#bodyEnd > this.#size) throw SCAN_STOP
++      if (entry.mtime) mtimes?.set(entry.path, entry.mtime)
++    })
++  }
++
++  get position(): number { return this.#parser.position }
++  get want(): number { return Math.min(SCAN_CHUNK, this.#size - this.pos) }
++
++  push(length: number): boolean {
++    if (!length) return false
++    let chunk: Buffer = this.buf.subarray(0, length)
++    this.pos += length
++    // Accumulate a short first read before allowing the stream parser to
++    // auto-detect compression. Append positions always refer to raw bytes.
++    if (!this.#detected) {
++      chunk = Buffer.concat([this.#prefix, chunk])
++      if (chunk.length < 4 && this.pos < this.#size) {
++        this.#prefix = chunk
++        return true
++      }
++      this.#prefix = Buffer.alloc(0)
++      this.#detected = true
++      if (
++        (chunk[0] === 0x1f && chunk[1] === 0x8b) ||
++        (chunk[0] === 0x28 && chunk[1] === 0xb5 &&
++          chunk[2] === 0x2f && chunk[3] === 0xfd)
++      ) {
++        throw new Error('cannot append to compressed archives')
++      }
++    }
++    const parser = this.#parser
++    try {
++      parser.write(chunk)
++      if (parser.bodyRemain && this.pos < this.#bodyEnd) {
++        parser.skipBody()
++        this.pos = this.#bodyEnd
++      }
++    } catch (er) {
++      if (er !== SCAN_STOP) throw er
++      return false
++    }
++    return this.pos < this.#size
++  }
++}
+ 
+ const replaceSync = (opt: TarOptionsSyncFile, files: string[]) => {
+   const p = new PackSync(opt)
+@@ -35,42 +99,9 @@
+     }
+ 
+     const st = fs.fstatSync(fd)
+-    const headBuf = Buffer.alloc(512)
+-
+-    POSITION: for (position = 0; position < st.size; position += 512) {
+-      for (let bufPos = 0, bytes = 0; bufPos < 512; bufPos += bytes) {
+-        bytes = fs.readSync(
+-          fd,
+-          headBuf,
+-          bufPos,
+-          headBuf.length - bufPos,
+-          position + bufPos,
+-        )
+-
+-        if (position === 0 && headBuf[0] === 0x1f && headBuf[1] === 0x8b) {
+-          throw new Error('cannot append to compressed archives')
+-        }
+-
+-        if (!bytes) {
+-          break POSITION
+-        }
+-      }
+-
+-      const h = new Header(headBuf)
+-      if (!h.cksumValid) {
+-        break
+-      }
+-      const entryBlockSize = 512 * Math.ceil((h.size || 0) / 512)
+-      if (position + entryBlockSize + 512 > st.size) {
+-        break
+-      }
+-      // the 512 for the header we just parsed will be added as well
+-      // also jump ahead all the blocks for the body
+-      position += entryBlockSize
+-      if (opt.mtimeCache && h.mtime) {
+-        opt.mtimeCache.set(String(h.path), h.mtime)
+-      }
+-    }
++    const scan = new AppendScan(st.size, opt.mtimeCache)
++    while (scan.push(fs.readSync(fd, scan.buf, 0, scan.want, scan.pos))) {}
++    position = scan.position
+     threw = false
+ 
+     streamSync(opt, p, position, fd, files)
+@@ -118,61 +149,17 @@
+       }
+     }
+ 
+-    let position = 0
+-    if (size === 0) {
+-      return cb(null, 0)
+-    }
+-
+-    let bufPos = 0
+-    const headBuf = Buffer.alloc(512)
++    const scan = new AppendScan(size, opt.mtimeCache)
+     const onread = (er?: null | Error, bytes?: number): void => {
+-      if (er || bytes === undefined) {
+-        return cb(er)
+-      }
+-      bufPos += bytes
+-      if (bufPos < 512 && bytes) {
+-        return fs.read(
+-          fd,
+-          headBuf,
+-          bufPos,
+-          headBuf.length - bufPos,
+-          position + bufPos,
+-          onread,
+-        )
+-      }
+-
+-      if (position === 0 && headBuf[0] === 0x1f && headBuf[1] === 0x8b) {
+-        return cb(new Error('cannot append to compressed archives'))
+-      }
+-
+-      // truncated header
+-      if (bufPos < 512) {
+-        return cb(null, position)
+-      }
+-
+-      const h = new Header(headBuf)
+-      if (!h.cksumValid) {
+-        return cb(null, position)
+-      }
+-
+-      /* c8 ignore next */
+-      const entryBlockSize = 512 * Math.ceil((h.size ?? 0) / 512)
+-      if (position + entryBlockSize + 512 > size) {
+-        return cb(null, position)
+-      }
+-
+-      position += entryBlockSize + 512
+-      if (position >= size) {
+-        return cb(null, position)
+-      }
+-
+-      if (opt.mtimeCache && h.mtime) {
+-        opt.mtimeCache.set(String(h.path), h.mtime)
+-      }
+-      bufPos = 0
+-      fs.read(fd, headBuf, 0, 512, position, onread)
+-    }
+-    fs.read(fd, headBuf, 0, 512, position, onread)
++      if (er || bytes === undefined) return cb(er)
++      try {
++        if (!scan.push(bytes)) return cb(null, scan.position)
++      } catch (error) {
++        return cb(error as Error)
++      }
++      fs.read(fd, scan.buf, 0, scan.want, scan.pos, onread)
++    }
++    fs.read(fd, scan.buf, 0, scan.want, scan.pos, onread)
+   }
+ 
+   const promise = new Promise<void>((resolve, reject) => {

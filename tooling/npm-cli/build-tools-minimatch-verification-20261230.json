@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "status": "partial_reconstruction_and_ordinary_verification",
+  "qualification_claimed": false,
+  "observed_at_utc": "2026-12-30T14:59:22.359284+00:00",
+  "source_pull_request": "https://github.com/edithatogo/repository-standards/pull/810",
+  "source_commit": "2f3c4a6f01c5415ee8173df57f0680f3cbd45772",
+  "accepted_runtime_patch_sha256": "b17c77f834289b26a53c440c03abfa0e31aa5b235ce452a0cce175a9ea656bd6",
+  "node": "v26.15.0",
+  "npm": "12.2.3",
+  "input_sha256": {
+    "build-tools/package-lock.json": "288f4315f7592652e3267fd16c59d701a0c8479693a0e042f8eb3aa3c46e1d0c",
+    "rebuild_distributions.py": "8b3d0b46671f4b33bf49fed1710118c6ae915a8edbf7e8d226fee1f4e37297ab",
+    "vendor/reconstruction.json": "e550095b37caec4997c94cb5ee0547be38773f8562e0cb32324b3b0f1c11bcf9",
+    "package.json": "a4f19a0e416c0f2621e85cb7c8c4f07a991504d9438da567b42542f9182cadbb",
+    "package-lock.json": "724fe43c88f55e15858cfab7e6bdbb9616e7f0e9405ee6f4e069c89939a36eb8",
+    "vendor/tar-build-tools-20261230-provenance.json": "a6945b887c60d999c9325142db59d32ece790cded2e6bbf3ded3863b37caca13"
+  },
+  "reconstruction": {
+    "reproducible": true,
+    "artifacts": [
+      {
+        "archive": "vendor/repository-standards-tar7-backport-7.5.24-debian.2.1-buildtools-20261230.tgz",
+        "sha256": "bca0bc4214b54d7b01010b9189632dd34f3f9bd8ba29006ba347ec70f6c812ed"
+      },
+      {
+        "archive": "vendor/npm-12.2.3-unbundled.tgz",
+        "sha256": "d4e9a95a376e71988dfec178f388c2e9f93f135a0227bf9eaccd2fbd70ccecac"
+      }
+    ]
+  },
+  "archive_comparison": {
+    "historical_archive_sha256": "8433e5ffe76cdfccd54cb76b3f56574b7121ac97c79277da5ca52d3563b7a264",
+    "rebuilt_archive_sha256": "bca0bc4214b54d7b01010b9189632dd34f3f9bd8ba29006ba347ec70f6c812ed",
+    "historical_member_count": 256,
+    "rebuilt_member_count": 256,
+    "compiled_members_compared": 246,
+    "compiled_members_byte_and_metadata_identical": true,
+    "changed_members": [
+      "package/security-backport/provenance.json"
+    ]
+  },
+  "historical_evidence": {
+    "provenance_sha256": "277e0d858a50e30b79d621e0cd26295b76adcfcf674ef8fdfcd56c746cde8ffc",
+    "runtime_receipt_sha256": "8f053c7dbfe8fa6a5a7f8aad3098f86476f2d19d96ec8b22bd7583bc76150711",
+    "reconstruction_result_sha256": "5fabba66f625e1e4c7f11f4d9ee97e7a738b12dd917a691c55de9aa5ab05612f",
+    "qualification_object_unchanged": true,
+    "advisories_unchanged": true
+  },
+  "npm_source_files_verified": 416,
+  "npm_source_mismatches": [],
+  "native_lock_update": {
+    "command": [
+      "/tmp/repository-standards-npm-runtime-cbdbf4351251/node-v26.15.0-linux-x64/bin/node",
+      "/workspace/scratch/cbdbf4351251/repository-standards-npm/tooling/npm-cli/node_modules/npm/bin/npm-cli.js",
+      "install",
+      "--package-lock-only",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--prefix",
+      "tooling/npm-cli"
+    ],
+    "started_at_utc": "2026-12-30T14:50:00.501209+00:00",
+    "duration_seconds": 0.6671500299999025,
+    "exit_code": 0,
+    "changed_package_entries": [
+      "",
+      "node_modules/tar"
+    ],
+    "new_tar_lock_entry": {
+      "name": "@repository-standards/tar7-backport",
+      "version": "7.5.24-debian.2.1",
+      "resolved": "file:vendor/repository-standards-tar7-backport-7.5.24-debian.2.1-buildtools-20261230.tgz",
+      "integrity": "sha512-eSL6gPw8RpZqKpHwoyXbtQqmb/ALPg/Bns347I0UrVPvCApd+7679gAh3iDZvcVQah2mla7pucH2jl1iZJtRrw==",
+      "license": "BlueOak-1.0.0",
+      "dependencies": {
+        "@isaacs/fs-minipass": "^4.0.0",
+        "chownr": "^3.0.0",
+        "minipass": "^7.1.2",
+        "minizlib": "^3.1.0",
+        "yallist": "^5.0.0"
+      },
+      "engines": {
+        "node": ">=18"
+      }
+    },
+    "new_lock_sha256": "724fe43c88f55e15858cfab7e6bdbb9616e7f0e9405ee6f4e069c89939a36eb8"
+  },
+  "frozen_install": {
+    "command": [
+      "/tmp/repository-standards-npm-runtime-cbdbf4351251/node-v26.15.0-linux-x64/bin/node",
+      "/tmp/repository-standards-npm-runtime-cbdbf4351251/node-v26.15.0-linux-x64/lib/node_modules/npm/bin/npm-cli.js",
+      "ci",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--prefix",
+      "tooling/npm-cli"
+    ],
+    "started_at_utc": "2026-12-30T14:52:18.176551+00:00",
+    "duration_seconds": 1.8661104989987507,
+    "exit_code": 0,
+    "lock_sha256": "724fe43c88f55e15858cfab7e6bdbb9616e7f0e9405ee6f4e069c89939a36eb8",
+    "lock_unchanged": true
+  },
+  "native_runtime_audit": {
+    "exit_code": 0,
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "stdout_sha256": "db434f3982b569ba7e5fe5027e7ad6e7ab1a37d8d433036e8acf1663d29ea178"
+  },
+  "native_build_tools_audit": {
+    "command": [
+      "/tmp/repository-standards-npm-runtime-cbdbf4351251/node-v26.15.0-linux-x64/bin/node",
+      "/workspace/scratch/cbdbf4351251/repository-standards-npm/tooling/npm-cli/node_modules/npm/bin/npm-cli.js",
+      "audit",
+      "--include=dev",
+      "--json",
+      "--prefix",
+      "tooling/npm-cli/build-tools"
+    ],
+    "started_at_utc": "2026-12-30T14:43:13.123164+00:00",
+    "duration_seconds": 4.342563987000176,
+    "exit_code": 0,
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "lock_sha256": "288f4315f7592652e3267fd16c59d701a0c8479693a0e042f8eb3aa3c46e1d0c",
+    "stdout_sha256": "a4c75c4fa42e56edbd107201879ed8d973fe8e4600730348fe8fa6ad1f540b25"
+  },
+  "ordinary_npm": {
+    "passed": true,
+    "checks_passed": 16,
+    "checks": [
+      "version command preserves npm 12.2.3",
+      "package initialization fails explicitly before writing a manifest",
+      "CLI resolves the reviewed adapter without promzard",
+      "pack preserves executable mode for version 0",
+      "pack preserves executable mode for version 1",
+      "diff extracts both source and executable files",
+      "install extracts a local package",
+      "exec resolves installed executable",
+      "ci recreates package without changing lock",
+      "registry install and offline ci reuse validated cache",
+      "ci rejects incorrect tarball integrity",
+      "failed integrity preserves project inputs",
+      "failed integrity creates no successful installation lock",
+      "ci maintains workspace package links",
+      "pack selects workspace",
+      "global install creates runnable executable"
+    ],
+    "receipt_sha256": "fc4de1b475f101e886bedfa1f2199e6a733be0938dc39dc41e71ada894e09769"
+  },
+  "ordinary_streams": {
+    "rebuilt-ordinary-stream-commonjs": {
+      "passed": true,
+      "cases_passed": 18,
+      "receipt_sha256": "4611b09a28da700b7c2cd3353dbbd62dc11999ec141fcd32749814d2139537e1"
+    },
+    "rebuilt-ordinary-stream-esm": {
+      "passed": true,
+      "cases_passed": 18,
+      "receipt_sha256": "b7a6aa6bc0da491587d4f53c3b62b91af0b6463455c2c85db62871f302651791"
+    }
+  },
+  "original_tar_monitor": {
+    "exit_code": 1,
+    "gate_passed": false,
+    "upstream": {
+      "name": "tar",
+      "version": "7.5.24"
+    },
+    "records_received": 33,
+    "reviewed_records": 22,
+    "unreviewed": [
+      "https://github.com/advisories/GHSA-2h56-6pjq-xv8m",
+      "https://github.com/advisories/GHSA-5mp5-f8vr-fwgg",
+      "https://github.com/advisories/GHSA-5vw7-xqq4-x9hg",
+      "https://github.com/advisories/GHSA-8282-h5g3-523j",
+      "https://github.com/advisories/GHSA-844h-fxvq-x544",
+      "https://github.com/advisories/GHSA-9pfw-68pj-348w",
+      "https://github.com/advisories/GHSA-fv35-hr65-fh5c",
+      "https://github.com/advisories/GHSA-hjrx-998g-jwmr",
+      "https://github.com/advisories/GHSA-p4w4-63wp-74wq",
+      "https://github.com/advisories/GHSA-q375-c72j-q2hj",
+      "https://github.com/advisories/GHSA-qm2x-gh7j-rqqf"
+    ],
+    "changed_reviewed_records": [],
+    "response_sha256": "442790bd978c02e02ff20b3b1defa6b6abe0ebcc7685207415836063d611fc2f",
+    "admissions_changed": false
+  },
+  "command_receipts": [
+    {
+      "name": "verified-reconstruction",
+      "command": [
+        "/workspace/scratch/cbdbf4351251/repository-standards-work/.venv/bin/python",
+        "-B",
+        "-W",
+        "error",
+        "tooling/npm-cli/rebuild_distributions.py",
+        "--output-dir",
+        "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/npm-reconstruction/verified-archives"
+      ],
+      "started_at_utc": "2026-12-30T14:55:25.308707+00:00",
+      "duration_seconds": 16.97944915900007,
+      "exit_code": 0,
+      "gate_passed": true,
+      "stdout_sha256": "30ce0f05ecfee260ef1c4e09484487a59ad6558801d5b4c2c4d5461c9c39ceed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "rebuilt-native-runtime-audit",
+      "command": [
+        "/tmp/repository-standards-npm-runtime-cbdbf4351251/node-v26.15.0-linux-x64/bin/node",
+        "/workspace/scratch/cbdbf4351251/repository-standards-npm/tooling/npm-cli/node_modules/npm/bin/npm-cli.js",
+        "audit",
+        "--json",
+        "--prefix",
+        "tooling/npm-cli"
+      ],
+      "started_at_utc": "2026-12-30T14:55:25.309110+00:00",
+      "duration_seconds": 5.5286164860008284,
+      "exit_code": 0,
+      "gate_passed": true,
+      "stdout_sha256": "db434f3982b569ba7e5fe5027e7ad6e7ab1a37d8d433036e8acf1663d29ea178",
+      "stderr_sha256": "df428b50f1c1ea0cbafa74e7dc6eb10ffaf12ca60b57699e49d070863b941165"
+    },
+    {
+      "name": "rebuilt-original-tar-monitor",
+      "command": [
+        "/workspace/scratch/cbdbf4351251/repository-standards-work/.venv/bin/python",
+        "-B",
+        "-W",
+        "error",
+        "tooling/npm-cli/audit_upstream_backport.py",
+        "tooling/npm-cli/backport-manifest.json",
+        "--installed",
+        "/workspace/scratch/cbdbf4351251/repository-standards-npm/tooling/npm-cli/node_modules/tar",
+        "--response-evidence",
+        "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/npm-reconstruction/original-tar-advisories-after-reconstruction.json"
+      ],
+      "started_at_utc": "2026-12-30T14:55:25.311080+00:00",
+      "duration_seconds": 5.6302575480003725,
+      "exit_code": 1,
+      "gate_passed": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3d18501770cf342dfd31e9a79aedd6919dfaf65eebe7b80c6b316965880239e"
+    },
+    {
+      "name": "rebuilt-ordinary-stream-commonjs",
+      "command": [
+        "/tmp/repository-standards-npm-runtime-cbdbf4351251/node-v26.15.0-linux-x64/bin/node",
+        "tooling/npm-cli/ordinary_stream_matrix.mjs",
+        "/workspace/scratch/cbdbf4351251/repository-standards-npm/tooling/npm-cli/node_modules/tar"
+      ],
+      "started_at_utc": "2026-12-30T14:55:25.312129+00:00",
+      "duration_seconds": 0.5745073229991249,
+      "exit_code": 0,
+      "gate_passed": true,
+      "stdout_sha256": "4611b09a28da700b7c2cd3353dbbd62dc11999ec141fcd32749814d2139537e1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "rebuilt-ordinary-stream-esm",
+      "command": [
+        "/tmp/repository-standards-npm-runtime-cbdbf4351251/node-v26.15.0-linux-x64/bin/node",
+        "tooling/npm-cli/ordinary_stream_matrix.mjs",
+        "/workspace/scratch/cbdbf4351251/repository-standards-npm/tooling/npm-cli/node_modules/tar",
+        "--esm"
+      ],
+      "started_at_utc": "2026-12-30T14:55:25.312558+00:00",
+      "duration_seconds": 0.618598020000718,
+      "exit_code": 0,
+      "gate_passed": true,
+      "stdout_sha256": "b7a6aa6bc0da491587d4f53c3b62b91af0b6463455c2c85db62871f302651791",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "rebuilt-ordinary-cli",
+      "command": [
+        "/workspace/scratch/cbdbf4351251/repository-standards-work/.venv/bin/python",
+        "-B",
+        "-W",
+        "error",
+        "tooling/npm-cli/verify_npm_cli.py",
+        "--npm",
+        "/workspace/scratch/cbdbf4351251/repository-standards-npm/tooling/npm-cli/node_modules/npm/bin/npm-cli.js",
+        "--node",
+        "/tmp/repository-standards-npm-runtime-cbdbf4351251/node-v26.15.0-linux-x64/bin/node",
+        "--label",
+        "rebuilt-minimatch-pr810",
+        "--report",
+        "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/npm-reconstruction/rebuilt-ordinary-cli-receipt.json"
+      ],
+      "started_at_utc": "2026-12-30T14:55:25.313915+00:00",
+      "duration_seconds": 11.947461937999833,
+      "exit_code": 0,
+      "gate_passed": true,
+      "stdout_sha256": "60709862be8503af637ad3037876ed6700bafa1b719b446a9a0a0c5d095915bf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "limitations": [
+    "The original tar identity monitor remains failed; complete distribution qualification is not claimed.",
+    "Historical qualification and security regression receipts were retained, not reexecuted or relabelled as current results.",
+    "Hosted Starter verification was not executed by this local maintenance work."
+  ]
+}

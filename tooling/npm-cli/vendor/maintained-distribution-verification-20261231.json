@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "stage": "post_review_native_packaging_complete",
+  "observed_at_utc": "2026-12-30T16:38:49.546137+00:00",
+  "handoff": {
+    "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/inputs/packaging-handoff-r02.json",
+    "sha256": "9d0ea5e0d5a09689a13a3446073c94bd0a2606a0d7a9ecaee909a4ba12790d50",
+    "bytes": 5468
+  },
+  "distribution": {
+    "name": "@repository-standards/tar7-backport",
+    "version": "7.5.24-debian.2.2",
+    "private": true
+  },
+  "original_identity": {
+    "name": "tar",
+    "version": "7.5.24"
+  },
+  "frozen_overlay_inputs_sha256": {
+    "vendor/maintained-native-source-20261231.json": "3cadb15c583b821fd99e9320672a282c6c9988a9c67ae9d1450eb7df6ecf89f1",
+    "vendor/maintained-source-bindings-20261231.json": "8224f883cc60a6ec793e620a0efbcc03da0eecfd54fb428ada6dfc097a6d9fa6",
+    "vendor/maintained-source-review-20261231.json": "dc557a014d16bf8ab69a66c9dbd2cd73ef3bd4a8fbbdb1fcff01c84ec7eec189",
+    "vendor/patches/maintained-header-helpers-20261231.patch": "e8cf7b87bc1926026635c38b89c1a7de5773e8efc9c80a8a60ff1c878585af9a",
+    "vendor/patches/maintained-metadata-framing-20261231.patch": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+    "vendor/patches/maintained-path-helpers-20261231.patch": "0c2d4e22f5ee0a29fe35485afc0138ac2c26d03dc15f9e440ba64e3f44a9f2d6",
+    "vendor/reconstruction.json": "96ca2707f7027eef9378f1cafd7f83d522022954a0cac977a34fd7626a7de8a3",
+    "vendor/tar-distribution-README.md": "95116db284ce6688a0aa2189f131a1e6cbc5e2caa79ff8b7900aa6b5053f2246",
+    "vendor/tar-distribution-package.json": "82b746b5b2a5c3469fc16ba995632767353ec532e06511b863749b6c73de1672",
+    "vendor/tar-maintained-20261231-provenance.json": "99ab1915dac58fddb2efd7aa7097e26c14d3c0a61dcb2ac52ef8e81cfa5f8729"
+  },
+  "expected_source_sha256": {
+    "src/parse.ts": "fb49690fcffcde1ca7a6171e96e0673c4d71468437b890d14e5ae861af040730",
+    "src/strip-absolute-path.ts": "48353e306ae296309e8e70ef87552fde72442a151949fca23da2b7eb0f685129",
+    "src/symlink-error.ts": "fe628320781d6ab9707c0fdb4bf9e0fd2b0f057eec6b0b38dd93304a929247d2",
+    "src/replace.ts": "88efd3632a403be0a7ccb663df375dabcc50645360c0e2b3a2b8ac80d7d1aa13",
+    "src/pax.ts": "0300f8c3f3f1146fa71755ef12380ecdd865afd0ed01aaf00ee4136750f020ad",
+    "src/pack.ts": "253cb04f76589846fdcc6e72be60fcd86e50e9f9fe4d175030a611852bae0fbb",
+    "src/get-write-flag.ts": "29411560049bdb88da1d2c06bd82e75fcda92a2f404a6f7cd5042ec1a4aa95a7",
+    "src/options.ts": "c0c73d986a935a962b5ab468b6e3f0f91e3ce805bd182844d8adae22cff79b83",
+    "src/normalize-windows-path.ts": "ef8f0e3af769287d787580b1b78025ab011735f8e3d5b835fa73ac4744164268",
+    "src/types.ts": "3f577e3dbbae16875e001baae21009c1ed3c2abde3709fff975ff59eb31ef7e9",
+    "src/unpack.ts": "51c7cdf390655c10c3879ef1a8e5be2186c60c8ba62d5da9129bc87f9ac45dac",
+    "src/normalize-unicode.ts": "e483826c18b11c8b5a6f1a857adde37ab64ad0c170a95ea561e9df8acc8604a3",
+    "src/mkdir.ts": "12f0d5f200f752b4633970ce3241209c5cdf8a8f75f53e7d94bdbd3894d27f01",
+    "src/create.ts": "6da01c30736219d2d5ec864c36c8425e8922457bd1d98a10a6d6521ea8ca81f9",
+    "src/large-numbers.ts": "28ca25898c4a328c3d49d29597d8bfcb9e70318a0e12c9f484d203c046f7676a",
+    "src/cwd-error.ts": "7979c4f76ea92ff452f82020bb1a2f1eaaf99cdfca24e173baab80f38941859f",
+    "src/make-command.ts": "c97abe40c626574660b11439ff3abfff5a5c1ecd220ae23a677443e0a639031d",
+    "src/strip-trailing-slashes.ts": "30250fec2344b960eb6881e6c9fe3fec9c3ae557f58cfbdbeab25572744e71be",
+    "src/update.ts": "7b5a881bcb4b78ea80edabf32bb6ab7cbac5f7a7c282a2a9577ee32ac07d533e",
+    "src/index.ts": "41fff125dc859edcd1597bf47af36a5955e99688394aca8b7f032f43f558206f",
+    "src/extract.ts": "7f7a0564bf244edbfefab007e7c032818a7054eeea5e85b31c3ef20f0147f887",
+    "src/mode-fix.ts": "e285fd98fc5b3fca8f17fce02a2b91db07b23b82d0eb9bee7ba9a25ab7eb26e3",
+    "src/write-entry.ts": "ac4e32810adb3dd516594114f0687606e4e8cf6ab05bfa2c94a6dc4e96310eb6",
+    "src/path-reservations.ts": "ac24b38190e8ef1aa6b05e5f455f1e8ed929992d74eca9dfc2db6b77c17b9f83",
+    "src/read-entry.ts": "ba164ac13dd5b018242eafd1531660a16233684744ab9de24ffd0d488599d105",
+    "src/warn-method.ts": "bde685ec5043d043bbd6e54757b0407d6b56d70eab95f17b9b5391b70bbf50d4",
+    "src/winchars.ts": "8d3c0bc49ccb276fbf36151f10ed0c6400062fc6dd02900598b81244773e62c8",
+    "src/list.ts": "1e77d6033fe6c05e55db26bda047a30447af6c1b4f7063492e265db2f0f5a3a8",
+    "src/process-umask.ts": "9932c000ecde3db06fa9f80b8425d569151479fdcbe5eb2013c2b450344ee9e9",
+    "src/header.ts": "674b3a9e6534322b34abdbddb198f685b020e4204d018bcd9740ac1b4250846a"
+  },
+  "build_tools_lock_sha256": "288f4315f7592652e3267fd16c59d701a0c8479693a0e042f8eb3aa3c46e1d0c",
+  "node_version": "v26.15.0",
+  "npm_version": "12.2.3",
+  "archive": {
+    "file": "/tmp/repository-standards-tar7-native-cbdbf4351251/package-r02/vendor/repository-standards-tar7-backport-7.5.24-debian.2.2-maintained-20261231.tgz",
+    "sha256": "781c0ca63f87e8aa5c0a9d03a8eed6fa78f70694f9cdb13c41505015039bad07",
+    "bytes": 566522,
+    "integrity": "sha512-VMraVlo3PPgjo1sdRvYH9pzxM49k6YCEWewvEnVikmM3nPfNIWaVF5/gTWx8Q4tqpJpwUHkpXFkXiguFRA4ocQ==",
+    "members": 256,
+    "member_inventory": {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/archive-members.json",
+      "sha256": "b16125956af97cd8b5a222973d0c74b82403aec25727ab908a2c4f49f4a4fd09",
+      "bytes": 43380
+    }
+  },
+  "independent_reconstruction": {
+    "production_source_files": 30,
+    "matched_compiled_files": 246,
+    "deterministic_archive_bytes": true,
+    "embedded_production_patches": [
+      "security-backport/patches/maintained-header-helpers-20261231.patch",
+      "security-backport/patches/maintained-metadata-framing-20261231.patch",
+      "security-backport/patches/maintained-path-helpers-20261231.patch"
+    ]
+  },
+  "native_wrapper_lock": {
+    "changed_entries": [
+      "",
+      "node_modules/tar"
+    ],
+    "unchanged_other_entries": 144,
+    "non_tar_differences": []
+  },
+  "installed_bytes": {
+    "matched_archive_files": 256,
+    "package": {
+      "name": "@repository-standards/tar7-backport",
+      "version": "7.5.24-debian.2.2",
+      "private": true
+    },
+    "original_identity": {
+      "name": "tar",
+      "version": "7.5.24",
+      "debian_source": "7.5.24+~4.0.1-2",
+      "provenance": "security-backport/provenance.json"
+    },
+    "resolved_tar_entrypoint": "/tmp/repository-standards-tar7-native-cbdbf4351251/package-r02/runtime-frozen/node_modules/tar/dist/commonjs/index.min.js",
+    "unchanged_upstream_npm_files": 416,
+    "unchanged_non_tar_graph_entries": 2690,
+    "graph_comparison": {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/non-tar-installed-comparison.json",
+      "sha256": "8c7980575240abbda34650e69e7f3a929cad7a3512006cceea0d715d3fdfdec5",
+      "bytes": 277
+    }
+  },
+  "ordinary_checks": {
+    "metadata_commonjs": {
+      "passed": true,
+      "cases": 14,
+      "stdout": {
+        "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/installed-metadata-commonjs.stdout.log",
+        "sha256": "1081a8c25543a3392a34d6e8c37e79affb5e3b42a5b72d11ea6b63f820a04441",
+        "bytes": 3924
+      }
+    },
+    "metadata_esm": {
+      "passed": true,
+      "cases": 14,
+      "stdout": {
+        "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/installed-metadata-esm.stdout.log",
+        "sha256": "10c87f8011ee0b1ddcf953161bc06d5e469c8dfa15da521bccad05c1099d101c",
+        "bytes": 3919
+      }
+    },
+    "stream_commonjs": {
+      "passed": true,
+      "cases": 18,
+      "stdout": {
+        "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/installed-stream-commonjs.stdout.log",
+        "sha256": "29d59cdbbc261209f3e811a2b7492af7ce5a33c4fca7666ccf313459b508975f",
+        "bytes": 4460
+      }
+    },
+    "stream_esm": {
+      "passed": true,
+      "cases": 18,
+      "stdout": {
+        "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/installed-stream-esm.stdout.log",
+        "sha256": "6f13c20452511aaf813183a010d0a79ac6912ecd736043e0b4bd2e19d05a7d61",
+        "bytes": 4455
+      }
+    },
+    "npm": {
+      "passed": true,
+      "checks": 16,
+      "report": {
+        "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/installed-npm-results.json",
+        "sha256": "b511669e2f4672f2e505eb23ed71c93b2ecefbedf84978c7fce960aca28def8e",
+        "bytes": 23622
+      }
+    }
+  },
+  "ordinary_case_executions": 80,
+  "audits": {
+    "build_tools": {
+      "exit_code": 0,
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "stdout": {
+        "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/build-tools-audit.stdout.log",
+        "sha256": "a4c75c4fa42e56edbd107201879ed8d973fe8e4600730348fe8fa6ad1f540b25",
+        "bytes": 361
+      }
+    },
+    "runtime": {
+      "exit_code": 0,
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "stdout": {
+        "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/runtime-audit.stdout.log",
+        "sha256": "db434f3982b569ba7e5fe5027e7ad6e7ab1a37d8d433036e8acf1663d29ea178",
+        "bytes": 362
+      },
+      "scope": "Installed wrapper graph; the original tar identity monitor remains authoritative and separate."
+    }
+  },
+  "post_check_integrity": {
+    "manifest_unchanged": true,
+    "frozen_lock_unchanged": true,
+    "installed_archive_files_unchanged": true,
+    "non_tar_graph_unchanged": true,
+    "root_protected_inputs_unchanged": true
+  },
+  "prior_source_evidence": {
+    "index": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/evidence-index-r02.json",
+    "index_sha256": "db595f3624f4a4066ac7cd757311217a2d8695bb354ec6c2134347b1cc128107",
+    "unchanged_files": 102,
+    "mismatches": []
+  },
+  "receipts": [
+    {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/reconstruction-and-pack.json",
+      "sha256": "888460520b8bef232a9ca3764b5024391bc1b5e3fedda57bb0aac99743ffdb56",
+      "bytes": 21254
+    },
+    {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/pack-completion.json",
+      "sha256": "13391baca8f9078c2becbb0e3db3b448f46414943a97cb2b910fbbd2cb684a88",
+      "bytes": 3710
+    },
+    {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/installed-verification.json",
+      "sha256": "d7723942b958242b6f402eda19d696ee3272e7f1b6e57fc3d14e50c1ce413196",
+      "bytes": 15658
+    },
+    {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/installed-npm-results.json",
+      "sha256": "b511669e2f4672f2e505eb23ed71c93b2ecefbedf84978c7fce960aca28def8e",
+      "bytes": 23622
+    },
+    {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/archive-members.json",
+      "sha256": "b16125956af97cd8b5a222973d0c74b82403aec25727ab908a2c4f49f4a4fd09",
+      "bytes": 43380
+    },
+    {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/non-tar-installed-comparison.json",
+      "sha256": "8c7980575240abbda34650e69e7f3a929cad7a3512006cceea0d715d3fdfdec5",
+      "bytes": 277
+    }
+  ],
+  "returned_outputs": [
+    {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/outputs/package.json",
+      "sha256": "4c42c1874fee3f7db690219f1ab05ac75640368526b70be8c61a1a75bffa6dcc",
+      "bytes": 554
+    },
+    {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/outputs/package-lock.json",
+      "sha256": "693c232fea70e85631c7987a0b058afb584019bbe9e99993b48258e81f8103a7",
+      "bytes": 68951
+    },
+    {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/outputs/repository-standards-tar7-backport-7.5.24-debian.2.2-maintained-20261231.tgz",
+      "sha256": "781c0ca63f87e8aa5c0a9d03a8eed6fa78f70694f9cdb13c41505015039bad07",
+      "bytes": 566522
+    }
+  ],
+  "preserved_initial_receipt_failure": {
+    "receipt": {
+      "file": "/workspace/scratch/cbdbf4351251/ci-optimisation-evidence/tar7-native/package-r02/reconstruction-and-pack.json",
+      "sha256": "888460520b8bef232a9ca3764b5024391bc1b5e3fedda57bb0aac99743ffdb56",
+      "bytes": 21254
+    },
+    "scope": "All native child commands, independent compilation and first package creation succeeded. The receipt parser then expected an array where npm12 returned a keyed JSON object. A separate continuation consumed the retained original output, packed the fresh build and completed exact archive comparison; original failure/log/script retained."
+  },
+  "scope_and_limits": [
+    "Production-only reconstruction; upstream security-target fixtures and original patch test hunks were neither materialized nor executed.",
+    "The 80 ordinary case executions are Linux x64/Node26.15.0 compatibility evidence, not adversarial or broad-platform security evidence.",
+    "Registry audits cover the installed private wrapper graph and frozen build-tools graph. Original tar@7.5.24 advisory review and exact-byte admissions remain separate root-owned gates.",
+    "No repository package manifest, package lock, backport manifest, recipe, advisory monitor, admission or remote branch was modified by this packaging task. Root supplied the frozen overlays and recipe before packaging."
+  ]
+}
