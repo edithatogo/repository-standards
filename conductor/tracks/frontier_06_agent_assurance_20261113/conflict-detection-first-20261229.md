@@ -123,7 +123,7 @@ no formatting gate was weakened. No native development push run occurred.
 | CF-D native development evaluation | The twelve development collections and 144 responses remain unchanged. New owner/main run 52735526844 executes twelve responses on the separate six-case evaluation cohort: each repetition has three correct, two incorrect and one invalid answer, with zero appropriate abstentions. The native job fails; isolated attestation and original-byte authentication pass. Independent deterministic replay reproduces all recomputed evaluation fields; separate receipts verify runtime and cleanup. This authored source group is not an independent holdout and grants no task, runtime or operational admission. |
 | CF-D hosted residual supervisor | Received through [#807](https://github.com/edithatogo/repository-standards/pull/807) at `7f761945fca4401f03e264dc352e58d8cafe0cb4`. The existing maintenance agent selects a commissioned residual and uses the isolated worker protocol, consumed private claim and independent retained-candidate receiver. Worker/checker images, task/runtime/private-retention qualification and the transaction prerequisite remain open; rollout stays disabled. |
 | CF-D local coding executor integration | [#806](https://github.com/edithatogo/repository-standards/pull/806) connects the same replay, claim and receiving contracts to the existing `local_agent_maintenance.run_agent`. Its actual owner/manual/main fixture is separate from the hosted image protocol. The linked receiving record maintains the exact protected source and original native-run disposition. Task holdout and operational admission remain open. |
-| CF-E publication | Independent receiving checks retained bytes, source/tree identity, behavior and freshness without granting publication authority. Genuine pilot #8/#9 receive the fixture and route consumer; #12 corrects one integration-test assumption. The target side is protected-received through #11, with 28 tests and three actual outputs witnessed. The fixed supervisor is received through #792. Source #10 and its handoff are reverified, but the first manual preparation has not run because dispatch access is unavailable. The frozen intent oracle is independently reviewed; the retained repair lifecycle and unattended writer remain unqualified. #24's failed atomic transaction is preserved. |
+| CF-E publication | [The 30 December native evidence](../frontier_03_managed_remediation_20261113/conflict-candidate-receiving-20261230.md) qualifies the authored pilot's independent candidate verification and owner-directed protected snapshot receiving. Original-byte and native Git review reproduces intended-candidate acceptance, wrong-intent refusal and stale-source supersession. Pilot repair #13 receives normally at `44239cd8` with the exact verified tree; both original PR and actual received-main executions pass all 28 consumer tests and three behavioral outputs. Source #10 is closed as superseded, its branch is preserved, and the finished repair branch is pruned. The unattended writer and #24's failed atomic transaction remain held. The owner-approved provider follow-up was submitted and verified; it is not a provider resolution. |
 | CF-F backlog service | Five actual public-estate jobs preserve schema-3 state and all 316 historical charged records. The latest two runs witness one bounded deferral followed by actual preparation and a semantic handoff for pilot #10, preserving all 324 prior charges. Nine new preparations use 170 controller requests across the five samples. Historical completion preserves current holds; sustained age, latency and fairness qualification stays open. |
 | CF-F wakeups | Received source separates owner-only PR-target events from all-branch push, CI, catch-up and manual callers. Five public consumers have original post-receiving push/CI witnesses; a sixth, RareBurden #402, has protected receiving and an original default-push witness but remains partial under its native trigger policy. Later targeted updates do not alter the dated census of 91 recognized public and one private subscription. One central CI-completion execution observed a changed nondefault PR target after unstarted push cancellations. This bounded recovery sample does not qualify every event, private execution or sustained service. |
 
@@ -354,9 +354,9 @@ depends on provider semantics and consumer protections. F07 depends on original
 execution artifacts and complete observed denominators; a green workflow with a
 skipped model/writer step is insufficient.
 
-### Received supervisor and current execution prerequisites
+### Historical readiness before native preparation
 
-The latest read-only pilot readiness receipt is
+The earlier read-only pilot readiness receipt is
 `66d2f37fe8103480ea0ea12a021b5eb0f3426d5bd761962528168458518d6e37`.
 It rehashes the original public handoff ZIP
 `b23c1d08d71f1ad98c56e471cddb134a9e7462d532c83bb72957efefaf9c06df`
@@ -367,11 +367,12 @@ records with all 324 preceding charges unchanged. Pilot source remains
 `24789d2d449c5ea54a24ae73355fc52c817e6b2c`. The PR's reported common ancestor
 `ff7f887b608fcc15cd84dd0054e61474612a72e3` is not the live target observation.
 
-The first `qualify_pilot=true`, `pilot_mode=prepare` manual workflow execution
-has not occurred. The connector has no dispatch operation, `gh` has no signed-in
-account, and the available browser services failed startup. Restoring one
-authorized dispatch route is an access prerequisite, not a new request for
-ordinary implementation approval. Preserve the owner/manual/main guards and
+At that observation, the first `qualify_pilot=true`, `pilot_mode=prepare`
+manual execution had not occurred: the connector had no dispatch operation,
+`gh` had no signed-in account, and browser services failed startup. The
+[30 December evidence](../frontier_03_managed_remediation_20261113/conflict-candidate-receiving-20261230.md)
+records the later original native preparation and independent receiving.
+Preserve the owner/manual/main guards and
 the same central commit/tree between actual preparation and stale receiving.
 The source must remain unchanged until the original prepare artifact is retained
 and independently verified. No claim, model call or writer is commissioned.
