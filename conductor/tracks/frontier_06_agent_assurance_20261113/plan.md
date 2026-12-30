@@ -15,6 +15,11 @@ from received #844; do not duplicate #841's submitted/failure accounting repair.
   guards, abstention, consumed claims and installed executor behavior.
 - [ ] Receive the reviewed source and collect a separately identified original
   native comparison through the existing owner/manual/main workflow.
+- [x] Independently review the existing pinned 1.5B candidate's explicit plain
+  collection condition, preserving the accurate default and all admission holds.
+- [ ] Receive that source in the same package and retain one separate authored
+  evaluation/envelope-schema trial without executor execution; a process-memory
+  screen does not establish containment or independent task qualification.
 - [ ] Keep independent conflict holdout, task/resource/containment qualification,
   authenticated private storage and live execution admission open.
 

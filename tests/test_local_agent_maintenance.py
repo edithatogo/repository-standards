@@ -106,6 +106,63 @@ def _on_block(workflow: dict) -> dict:
 class SetupLocalLlmActionTests(unittest.TestCase):
     @unittest.skipUnless(platform.machine() in {"x86_64", "aarch64", "arm64"}
                          and shutil.which("jq") and shutil.which("bash"), "requires supported action runner tools")
+    def test_plain_condition_is_explicit_and_rejects_wrong_model_before_acquisition(self) -> None:
+        action = _load_yaml(ACTION_PATH)
+        step = next(s for s in action["runs"]["steps"] if s.get("id") == "resolve")
+        candidate = next(r for r in json.loads((ROOT / "profiles/merge-conflict-models.json").read_text())["candidates"]
+                         if r["id"] == "qwen_coder_15b")
+        artifact = candidate["artifact"]
+        with tempfile.TemporaryDirectory() as td:
+            output = Path(td, "output")
+            env = dict(os.environ, GITHUB_ACTION_PATH=str(ACTION_PATH.parent), GITHUB_OUTPUT=str(output),
+                RUNNER_TEMP_DIR=td, LLAMA_RELEASE="b11960", LLAMA_SHA256="",
+                MODEL_REPO=artifact["model_id"], MODEL_FILE=artifact["filename"],
+                MODEL_REV=artifact["revision"], MODEL_SHA256=artifact["sha256"],
+                MODEL_ALIAS="qwen2.5-coder-1.5b-plain", RUNTIME_CONDITION="qwen-coder-15b-plain-v1")
+            valid = subprocess.run(["bash", "-c", step["run"]], env=env, capture_output=True, check=False)
+            self.assertEqual(valid.returncode, 0, valid.stderr.decode())
+            for change in ({"RUNTIME_CONDITION": "unknown"}, {"RUNTIME_CONDITION": ""},
+                           {"MODEL_SHA256": "0" * 64}, {"MODEL_ALIAS": "qwen3.5-9b-mtp"}):
+                with self.subTest(change=change):
+                    result = subprocess.run(["bash", "-c", step["run"]], env=env | change,
+                                            capture_output=True, check=False)
+                    self.assertNotEqual(result.returncode, 0)
+
+    @unittest.skipUnless(shutil.which("bash"), "requires bash")
+    def test_selected_server_argv_preserves_default_and_freezes_plain_decoder(self) -> None:
+        action = _load_yaml(ACTION_PATH)
+        step = next(s for s in action["runs"]["steps"] if s.get("id") == "start-server")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            binary = root / "llama-bin/llama-server"
+            binary.parent.mkdir()
+            binary.write_text('#!/usr/bin/env bash\nprintf \'%s\\0\' "$@" > "$ARG_CAPTURE"\n')
+            binary.chmod(0o700)
+            for condition, context, decoder in (("accurate-mtp-v1", "16384", "draft-mtp"),
+                                                ("qwen-coder-15b-plain-v1", "8192", "none")):
+                with self.subTest(condition=condition):
+                    env = dict(os.environ, CACHE_DIR=td, MODEL_PATH=str(root / "fixture.gguf"),
+                        MODEL_ALIAS="fixture", LOG_FILE=str(root / "server.log"), PID_FILE=str(root / "pid"),
+                        GITHUB_OUTPUT=str(root / "output"), ARG_CAPTURE=str(root / "argv"),
+                        RUNTIME_CONDITION=condition)
+                    subprocess.run(["bash", "-c", step["run"] + '\nwait "$SERVER_PID"\n'],
+                                   env=env, check=True, capture_output=True)
+                    argv = root.joinpath("argv").read_bytes().decode().split('\0')[:-1]
+                    self.assertEqual(argv[argv.index("--ctx-size") + 1], context)
+                    self.assertEqual(argv[argv.index("--spec-type") + 1], decoder)
+                    self.assertEqual(argv.count("--spec-type"), 1)
+                    self.assertEqual(argv[argv.index("--parallel") + 1], "1")
+                    if condition == "accurate-mtp-v1":
+                        self.assertIn("--spec-draft-n-max", argv)
+                        self.assertNotIn("--n-predict", argv)
+                    else:
+                        self.assertNotIn("--spec-draft-n-max", argv)
+                        self.assertNotIn("--spec-draft-p-min", argv)
+                        self.assertEqual(argv[argv.index("--n-predict") + 1], "2048")
+                        self.assertIn("--no-context-shift", argv)
+
+    @unittest.skipUnless(platform.machine() in {"x86_64", "aarch64", "arm64"}
+                         and shutil.which("jq") and shutil.which("bash"), "requires supported action runner tools")
     def test_resolve_pinned_weights_without_network_or_cache_writes(self) -> None:
         action = _load_yaml(ACTION_PATH)
         step = next(s for s in action["runs"]["steps"] if s.get("id") == "resolve")

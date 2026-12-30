@@ -18,8 +18,10 @@ coding executor and its adapter/installed-framework tests. The CF-E writer owns
 the native journal qualification command, its tests and the existing controller
 qualification workflow. The CF-F reviewer verifies original service/event
 evidence and a separate, explicitly non-merging benign event fixture. The
-integrator alone owns these shared Conductor records. Existing #827/#828,
-external fixture #839 and consumer rollout lanes retain their owners.
+integrator alone owns these shared Conductor records. The separate #827/#828
+workstream was subsequently received through #846 at `e9b341b8`, followed by
+#849's enrolled-caller pin at `44802870`. Their 39 nonoverlapping paths are
+preserved. External fixture #839 and consumer rollout lanes retain their owners.
 
 | Priority | Acceptance in this continuation |
 | --- | --- |
@@ -27,6 +29,7 @@ external fixture #839 and consumer rollout lanes retain their owners.
 | Must | Exercise existing private-journal transitions against an actual on-disk Git store across separate processes; preserve consumed attempts, ambiguous acknowledgements, terminal results and independently received candidate bytes. |
 | Must | Verify original hosted outputs for the exact reviewed source; keep fixture persistence separate from authenticated operational private storage, model admission and publication. |
 | Should | Authenticate the later scheduled catch-up and remaining owner PR/eligibility/nondefault-target event witnesses, preserving exact sources, timing and coverage denominators. |
+| Should | Measure the existing pinned 1.5B coding candidate under an explicit plain-decoder condition using the current collector; retain the accurate-MTP default and separate native experiments. |
 | Won't | Remove the #24 transaction prerequisite, substitute a supplied admission flag, expand the 4 GiB runtime, activate an unattended writer, spend private Actions funds or alter another writer's fixture. |
 
 The latest received generic coding and authored benchmark evidence still grants
@@ -84,6 +87,47 @@ remains failed and `Session.verify` is unchanged. The received owned-repair pilo
 qualifies a protected verified snapshot without unattended writer credit. #192,
 the 4 GiB operational runtime and independent conflict holdout remain open.
 
+### Protected receiving and bounded smaller-model condition
+
+The coherent candidate is [#848](https://github.com/edithatogo/repository-standards/pull/848).
+Its initial original full-policy run `52858668358` tests merge `d92d0d66`, tree
+`077dffdc`, with 5,388 tests/405 modules, 173 capability skips, no failures/errors
+and 11 static checks. Native journal artifact `18285431203` retains 194 files
+and 76 source bindings. Independent replay reopens/fscks all six stores and
+reconstructs all four candidate outcomes; receipt SHA-256
+`34680522ff36e55e04d9b27558d93d8bfb5659b602f6d9785bb955a07c639c36`.
+These originals qualify their initial source, not subsequent combined bytes.
+
+The initial hosted Ruff failure is preserved. Moving the journal's ROOT
+assignment below imports fixes its isolated bootstrap without changing rules;
+25 existing focused tests and pinned Ruff pass. Independent follow-up review
+`856121d091d733e62c9844620236b8dae88032b6ae84f5fadccb9b920ca8d212`
+verifies the correction and #846 integration. The inherited enrolled-security
+failure is addressed by adopting received #849; the existing #851 workstream
+owns the remaining Renovate audit and reconstruction-binding correction.
+
+The separately reviewed five-path source `3e87165e`, tree `04703fe2`, extends
+the existing setup action, collector and workflow with
+`qwen-coder-15b-plain-v1`. It reuses registry candidate `qwen_coder_15b`, exact
+first-party Q4_K_M bytes/SHA, llama.cpp `b11960`, an 8,192-token context and
+2,048-token output bound. It requires owner/manual/main, attempt one and
+`execute_executor=false`; ordinary PRs retain the accurate-MTP condition.
+The default 24 wire bodies and launch arguments are byte-identical. All 104
+focused tests pass; independent reviews repeat 14 and 11 contract checks.
+Source receipt: `353bed7ac638709d670ed1303adbc75bc30968c308342817acaae76b484b7fde`;
+reliability: `1bbcc9c093c618ec559e59dcbdafe089ae39206b479a2b7f7090e8fbe15de292`;
+integration: `bb8cc5241a36f9dcf03c57b56794d6a224addeb053ea2254a8ae1cf089b4916c`.
+
+This source is integrated into the same receiving package. Native execution
+still awaits protected receiving. Prespecify two separate main dispatches:
+accurate-MTP/development/legacy plus the existing executor; then
+plain/evaluation/envelope-schema without the executor. A measured process
+high-water result below 4 GiB is only a resource screen: no enforced memory,
+network containment or operational runtime admission follows. Different output
+budgets define distinct frozen conditions, not an identical-sampling comparison.
+No new model registry, scheduler, framework, inference receipt or qualified
+holdout is introduced by these source tests.
+
 ### New service and event witnesses
 
 Original scheduled [52828025221](https://github.com/edithatogo/repository-standards/actions/runs/52828025221)
@@ -97,6 +141,20 @@ The 9,750-second checkpoint interval is not absolute backlog age. No candidate,
 handoff or model runs. All three completion criteria remain `held_source_changed`
 with historical `verified_superseded_source`; scheduled publication is skipped.
 Independent review: `c47acb9a76ccc32c3a9ca132933b80284688dd2532cd90cd7c722c0b0c829643`.
+
+The later original manual [52856956479](https://github.com/edithatogo/repository-standards/actions/runs/52856956479)
+on the same source observes 110 public/101 active repositories and 55 PRs,
+33 API requests and one native preparation. Queue `9185f6cd`, tree
+`92a3ee4d178ea7c4969e455face6636388af15c0`, directly follows `e0007727`.
+All 348 prior charged rows are unchanged; one retained careops537 ticket is
+charged once, producing 349, and preparation refuses `git_output_budget`.
+Five earlier operation results deduplicate. The ticket's 20,488-second
+checkpoint-to-service interval is not absolute backlog age. Discovery takes
+23.920 seconds and preparation 3.733 seconds. No candidate, handoff, model or
+publication request results. Original verification SHA-256:
+`acdd63b1945eff816961f60c7be90220453a6924a7b869f7b8c5e89203ddebbd`;
+independent assurance:
+`5019ddc37310d3302c603f9c6ac0625029f20917617993cb21e9b2e9a11a4a13`.
 
 Separate inert [fixture #845](https://github.com/edithatogo/repository-standards/pull/845)
 never targets main. Initial head/target `49dcb1a1`/`0af72e60` advance to
@@ -123,6 +181,9 @@ Discovery totals 12.659 seconds, preparation 10.804 seconds; run-created to
 job-start ranges 2–27 seconds under serialized low load. Aggregate receipt:
 `2dbbc34563689cc01bcc27606c170018a31e8874007a35ceddbc18836befe4bc`.
 The `edited` subtype and primary per-repository schedule remain newly unwitnessed.
+Fixture #845 is closed unmerged and its two exact refs are pruned. Native bundle
+`751a8e395f69d1f6f0d8a91fe01d4ceb19e868b0aa47743ed6780e3b1ba9025c`
+retains all four fixture commits and requires the received `9bc1e36e` base.
 
 Original [CI completion 52818459027](https://github.com/edithatogo/repository-standards/actions/runs/52818459027)
 witnesses `workflow_run/completed`, six PRs, three requests and one ephemeral
