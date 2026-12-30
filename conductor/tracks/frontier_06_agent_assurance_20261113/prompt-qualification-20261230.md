@@ -55,7 +55,7 @@ retrieval recall or an operational cascade benefit.
 | Separate task, wording and policy | Task/category/criterion definitions, wordings, native/generative/ranker renderers, state, calibration and unchanged policy references |
 | Preserve native score meaning | Liquid distributions/ordinal median, generative discrete/null and Qwen logit margins remain distinct; unavailable adapters cannot fall back silently |
 | Isolate calibration and missingness | [Advisory calibration implementation](../../../docs/issue-prompt-calibration.md); calibration-only fits, family support, input bindings and explicit missing/held outcomes |
-| Group and adjudicate the new benchmark | Existing Models Lang dataset contract; 36-family pilot, preserved authored snapshot and separate blind AI-adjudicated v1.1 version; agreement receipt pending Actions |
+| Group and adjudicate the new benchmark | Existing Models Lang dataset contract; 36-family pilot, preserved authored snapshot and separate blind AI-adjudicated v1.1 version; agreement measured in Actions run 52748033238 with original report retained |
 | Bind empirical claims to execution | Actual new panels, benchmark responses and calibration fits require reviewed Actions conditions and original resource receipts |
 | Receive and integrate independently | Independent source findings resolved; candidate policy validation passed 5,130 tests with 155 skips; remaining hosted/receiving gates stay open |
 
