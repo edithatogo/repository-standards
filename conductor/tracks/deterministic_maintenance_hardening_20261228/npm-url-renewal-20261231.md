@@ -1,4 +1,23 @@
-## Integration record — 31 December 2026
+## Current receiving baseline — 31 December 2026
+
+PR #822 was received at `a7ae05f69be87f20512536073cd023bfe6f8671f`.
+This producer now incorporates that received main through an ordinary merge.
+The catalogue and scanner configuration retain the exact reviewed bytes from
+`a508fb1f4676762fdadcdb0448568486a7763aaa`; the sole merge conflict was the
+enclosing catalogue digest, resolved to the verified candidate catalogue.
+Incoming catalogue compatibility and Conductor files remain unchanged.
+
+The complete candidate Python profile was also rerun against consumer head
+`e5590e9296d1076c84ec8f501899952a8d4b0b35`: all 743 selected files scanned,
+zero skipped, 95 reviewed occurrences, zero inactive admissions, blocking
+verdict pass and process exit 0. The source inventory is
+`e68088218b838f2616214adf61b939359449ceb50518041401820dfb8a029df1`.
+Elapsed time was 24.710 seconds; maximum single-child RSS was 291,528 KiB.
+This remains a local candidate result. The producer and its consumer adoption
+still require their applicable receiving checks. Earlier observations below
+retain their original source identities and status at observation.
+
+## Historical integration record — 31 December 2026
 
 This draft producer is stacked on PR #822 at `7b6e3fea753de357351eead4d05140af281307a0`. Its two producer files are byte-identical to the review base `c38be867a116758b70cd5c4e6f0f6b9408fa469c` before the incremental patch. The six queue renewals remain owned by PR #822.
 
