@@ -213,6 +213,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      issues: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -221,6 +222,7 @@ jobs:
         with:
           python-version: '3.15.1'
       - name: Install hash-verified preview dependencies
+        id: preview_setup
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
           PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
@@ -239,6 +241,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -B scripts/maintenance_adoption.py plan --target configured > "$RUNNER_TEMP/maintenance-configured.json" 2>> "$GITHUB_STEP_SUMMARY"
+      - name: Check configured observer drift against this received revision
+        if: ${{ !cancelled() && steps.preview_setup.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B scripts/maintenance_adoption.py plan --component pr-observer --target configured > "$RUNNER_TEMP/maintenance-observers.json" 2>> "$GITHUB_STEP_SUMMARY"
+      - name: Route public issue leads from this inventory (no execution)
+        if: ${{ !cancelled() && steps.preview_setup.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=0
+          python -B scripts/maintenance_intake.py < "$RUNNER_TEMP/maintenance-inventory.json" \
+            > "$RUNNER_TEMP/intake.tmp" 2>> "$GITHUB_STEP_SUMMARY" || status=$?
+          if [ -s "$RUNNER_TEMP/intake.tmp" ]; then
+            mv "$RUNNER_TEMP/intake.tmp" "$RUNNER_TEMP/maintenance-intake.json"
+          fi
+          exit "$status"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -247,5 +267,7 @@ jobs:
             ${{ runner.temp }}/maintenance-inventory.json
             ${{ runner.temp }}/maintenance-preview.json
             ${{ runner.temp }}/maintenance-configured.json
+            ${{ runner.temp }}/maintenance-observers.json
+            ${{ runner.temp }}/maintenance-intake.json
           retention-days: 30
           if-no-files-found: error
