@@ -1031,3 +1031,70 @@ skips and contradictory shell-job provider state remain in the qualification rec
 The [qualification record](../../evidence/privacy-review-qualification-20261230.json)
 binds the original jobs and immutable prerequisite identities. No publication,
 production-support, physical or complete-history acceptance is inferred.
+
+
+## Actual PR #794 receiving — 30 December 2026
+
+The [source-bound receiving record](glkvm-source-receiving-20261230.md)
+reconciles the earlier dated pending boxes without replacing their original
+failures or candidate measurements. PR #794 received at
+`dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0`; its tree
+`f37759c54c883b6fbb63ec7bf971d1c3796b0bc8` equals reviewed head `0e727397`
+and actual tested merge `55722abb`. The merge event was `00:09:55Z`, distinct
+from the commit's `00:09:54Z` timestamp; branch deletion at `00:09:58Z` and
+the subsequent missing-ref response are retained. All times are 30 December UTC.
+
+- [x] Complete independent actual-diff review, exact-base preflight and the
+  fresh candidate gates: 43 checks, 34 successful and nine explicitly skipped.
+  Preserve the two draft zero-job startup failures and two additional
+  post-ready/body-edit failures; only the first two have inspected cause evidence.
+- [x] Verify the normally received source and original main execution packet:
+  22 workflows (20 success, one skipped, one failed), and 47 jobs/checks
+  (38 success, seven skipped, two failed). Both failures belong to the separate
+  Node/docs Starter monitor. This is not an all-main-green claim.
+- [x] Observe both complete privacy actions on Python 3.15.1: draft Gitleaks
+  1 detected / 1 reviewed / 0 blocking, receiving 0 / 0 / 0. Each Presidio
+  execution selected and scanned 13 files, with one advisory, zero blockers
+  and zero skips. These commit-range observations do not clear the unrelated
+  F01 complete-history finding or broaden the scanner's content coverage.
+- [x] Verify full policy on candidate and receiving: each selected 5,060 tests
+  across 384 modules, including 154 explicit skips, with zero failures/errors.
+  Preserve their overlapping scope rather than adding the counts. Both
+  Conductor executions pass the 27 native Renovate contracts and unchanged
+  low-threshold audit; 247 receiving coverage source bindings verify, while
+  external coverage-service processing remains unobserved.
+- [ ] Qualify and receive the separate GL-KVM consumer adoption at its own
+  exact source. No PR79, maintained-client, native-transport, hardware,
+  runtime, production-support, scientific or release gate is closed here.
+
+The original 249-file candidate and 217-file receiving packets remain distinct.
+The current metadata points to the received self-scan observation; the original
+implementation qualification record, rollout counts, two/four-ID Starter
+snapshots, old failed audits, skips and cancellation history remain unchanged.
+This new documentation package still requires its own review and receiving.
+
+## Subsequent GL PR #79 privacy adoption — 30 December 2026
+
+The [separate consumer observation](glkvm-source-receiving-20261230.md#subsequent-gl-consumer-privacy-adoption--30-december-2026)
+supplies the later disposition of the preceding consumer-pending checkpoint.
+Its original false state remains historical evidence, rather than being
+rewritten as an earlier success.
+
+- [x] Verify ordinary GL PR #79 receiving at
+  `375078f73b76c0c49707aec463b60b5c8948c7b7`, shared reviewed/tested/received
+  tree `5c7a36c5ae683926df6aeb56995c63b186897aea`, actual merge time
+  `00:32:48Z` and branch deletion `00:32:50Z` on 30 December UTC.
+- [x] Verify the original exact-`dc1e` consumer privacy job `162921616338`
+  in run `52646692737`, Python 3.15.1: full-history Gitleaks 1/1/0;
+  Presidio 387/388 selected files, 18 advisories, zero blockers and one
+  submodule skip. Incomplete coverage remains explicit.
+- [x] Rehash the original 94-file receiving packet and 19 external bindings.
+  Its 12 workflows succeeded; jobs/checks each show 32 successes and two
+  conditional skips, with no receiving failure or cancellation observed.
+- [ ] Qualify and receive the separate maintained-client/native-transport
+  consumer increment. It is not completed by the received privacy adoption.
+
+Estate-wide execution, the dated inventory/rollout counts, unresolved audit
+exceptions, physical/scientific/runtime/lifecycle acceptance, release and
+production-support gates remain unchanged. This documentation candidate still
+requires independent review, exact-candidate hosted checks and receiving.

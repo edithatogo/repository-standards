@@ -116,18 +116,18 @@
     "push_note": "Separate push Merge conflict reconciliation run 49769938186 failed (49768627913 and 49768157438 cancelled); live release tag, Sigstore attestation, Grype release-SBOM rescan, and consumer canary remain open."
   },
   "native_transport_prerequisite": {
-    "record": "native-artifact-transport-20261230.md",
-    "base_commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
-    "status": "locally_tested_pending_independent_hosted_and_receiving",
+    "record": "native-transport-receiving-20261230.md",
+    "base_commit": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+    "status": "received_held_transport_prerequisite",
     "selection": "native_binary_archive",
     "default_wheel_contract_preserved": true,
     "local_focused_tests": 124,
     "local_failures": 0,
     "local_errors": 0,
     "local_skips": 0,
-    "independent_review_complete": false,
-    "hosted_transport_qualified": false,
-    "protected_receiving_verified": false,
+    "independent_review_complete": true,
+    "hosted_transport_qualified": true,
+    "protected_receiving_verified": true,
     "native_release_profile_consumption_qualified": false,
     "inventory_completeness_verified": false,
     "publish_authorized": false,
@@ -138,6 +138,49 @@
       "commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
       "tree": "3449d1d28e139176eb2463fe14ebc7f10bcbadc6",
       "preserved_paths": 12
+    },
+    "structured_record": "native-transport-receiving-20261230.json",
+    "qualified_head": "1cf3148fc142b97d4b97fbf65c3049c8d10936a2",
+    "actual_hosted_tested_merge": "beb95477d234c3515508e2b48ba6f34d24b22e8f",
+    "received_commit": "4350153a8f0fb264da1c17a428c4b3610b6d1ec4",
+    "received_tree": "cf7655a70ef93f408036f5be770a57da5d2a7506",
+    "hosted_run": 52644509772,
+    "hosted_run_attempt": 1,
+    "hosted_native_archive_formats": [
+      "tar.gz"
+    ],
+    "hosted_native_zip_qualified": false,
+    "receiving_push_canary_executed": false,
+    "original_local_record": "native-artifact-transport-20261230.md",
+    "local_focused_evidence_base_commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+    "local_focused_tests_replayed_during_receiving": false,
+    "new_documentation_candidate_received": false
+  },
+  "native_transport_prerequisite_history": [
+    {
+      "record": "native-artifact-transport-20261230.md",
+      "base_commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+      "status": "locally_tested_pending_independent_hosted_and_receiving",
+      "selection": "native_binary_archive",
+      "default_wheel_contract_preserved": true,
+      "local_focused_tests": 124,
+      "local_failures": 0,
+      "local_errors": 0,
+      "local_skips": 0,
+      "independent_review_complete": false,
+      "hosted_transport_qualified": false,
+      "protected_receiving_verified": false,
+      "native_release_profile_consumption_qualified": false,
+      "inventory_completeness_verified": false,
+      "publish_authorized": false,
+      "claim_boundary": "Opaque same-run artifact transport prerequisite only; native members, profile/aggregate, built inventory, authenticated provenance, support and publication remain held.",
+      "initial_base_commit": "a4e9b02632aab16a77fdea5474c763414588099a",
+      "received_prerequisite": {
+        "pull_request": 798,
+        "commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+        "tree": "3449d1d28e139176eb2463fe14ebc7f10bcbadc6",
+        "preserved_paths": 12
+      }
     }
-  }
+  ]
 }

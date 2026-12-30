@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-30",
+  "time_zone": "Australia/Brisbane",
+  "observed_at_utc": "2026-12-30T00:17:50.416138+00:00",
+  "owning_track": "template_consolidation_20261212",
+  "status": "six_unreviewed_upstream_records_remain_blocked",
+  "scope": "Additional PR794 receiving observation on unchanged Starter source; preserves the original two-ID and four-ID records and rejected tar8 assessment.",
+  "source_commit": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+  "source_tree": "f37759c54c883b6fbb63ec7bf971d1c3796b0bc8",
+  "historical_observations": [
+    {
+      "record": "tar8-compatibility-20261230.json",
+      "sha256": "sha256:8f5030c62f9381b60ef039905224b254292a5ab7aba80c3032ac1842b546975e"
+    },
+    {
+      "record": "tar8-compatibility-20261230.md",
+      "sha256": "sha256:6ef0e3c1962781d102bb56c30406475e5bbffed23ce125fbc97671b1a22e3079"
+    },
+    {
+      "record": "starter-advisory-receiving-20261230.json",
+      "sha256": "sha256:8025f255ad44f9de3a34e9faab003c96560d408d5f9fa56f04d5889f952a56b9"
+    },
+    {
+      "record": "starter-advisory-receiving-20261230.md",
+      "sha256": "sha256:37868f39b9640a107474fb784949dee6f093f75c55e29fb29893d2870290faa9"
+    }
+  ],
+  "receiving_run": {
+    "id": 52643224866,
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/52643224866",
+    "outcomes": {
+      "success": 6,
+      "failure": 2
+    },
+    "failed_jobs": [
+      {
+        "id": 162909939763,
+        "name": "Native starter (node)",
+        "conclusion": "failure",
+        "started_at": "2026-12-30T00:10:00Z",
+        "completed_at": "2026-12-30T00:10:23Z",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52643224866/job/162909939763"
+      },
+      {
+        "id": 162909939977,
+        "name": "Native starter (docs)",
+        "conclusion": "failure",
+        "started_at": "2026-12-30T00:10:01Z",
+        "completed_at": "2026-12-30T00:10:35Z",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52643224866/job/162909939977"
+      }
+    ],
+    "ordinary_npm_audits": "Both original logs report zero vulnerabilities before the unchanged separate upstream advisory-set monitor fails.",
+    "monitor_fixed": false
+  },
+  "advisory_observation": {
+    "response_records": 28,
+    "prior_four_id_records": 26,
+    "retained_prior_records_unchanged": 26,
+    "removed_records": 0,
+    "all_22_reviewed_canonical_hashes_match": true,
+    "added_since_four_id_observation": [
+      {
+        "id": 1255070,
+        "url": "https://github.com/advisories/GHSA-5mp5-f8vr-fwgg",
+        "severity": "moderate",
+        "vulnerable_versions": "<=8.0.3"
+      },
+      {
+        "id": 1255071,
+        "url": "https://github.com/advisories/GHSA-qm2x-gh7j-rqqf",
+        "severity": "moderate",
+        "vulnerable_versions": "<=8.0.2"
+      }
+    ],
+    "all_six_unreviewed": [
+      "https://github.com/advisories/GHSA-2h56-6pjq-xv8m",
+      "https://github.com/advisories/GHSA-5mp5-f8vr-fwgg",
+      "https://github.com/advisories/GHSA-5vw7-xqq4-x9hg",
+      "https://github.com/advisories/GHSA-9pfw-68pj-348w",
+      "https://github.com/advisories/GHSA-hjrx-998g-jwmr",
+      "https://github.com/advisories/GHSA-qm2x-gh7j-rqqf"
+    ],
+    "no_longer_returned": [],
+    "new_admissions": 0,
+    "node_docs_response_bytes_identical": true,
+    "response_member": "npm-upstream-advisories.json",
+    "response_bytes": 8899,
+    "response_sha256": "sha256:277f7be1195ca97e1bd957cf637cdb4e239ed9afc538669efab272cae29c85cb",
+    "prior_response_sha256": "sha256:b11e3d443f097ee113cb15d0ab6b26bcfbe24d0632f680ba202e7585cd7a237a",
+    "comparison_method": "Small original ZIP members read in memory without extraction or execution; exact JSON records and canonical SHA-256 values compared using the existing sort_keys/separators contract."
+  },
+  "original_archive_bindings": [
+    {
+      "artifact_id": 18195407753,
+      "name": "starter-node-upstream-advisories-52643224866-1",
+      "provider_url": "https://api.github.com/repos/edithatogo/repository-standards/actions/artifacts/18195407753",
+      "run_id": 52643224866,
+      "provider_head_sha": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+      "bytes": 2461,
+      "sha256": "sha256:8e61c9c5038471f4ee9d4f6dbda0c6d451324ef3297769bd8199b909c2d99279",
+      "provider_size_and_digest_verified": true
+    },
+    {
+      "artifact_id": 18196083102,
+      "name": "starter-docs-upstream-advisories-52643224866-1",
+      "provider_url": "https://api.github.com/repos/edithatogo/repository-standards/actions/artifacts/18196083102",
+      "run_id": 52643224866,
+      "provider_head_sha": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+      "bytes": 2461,
+      "sha256": "sha256:abf98655a456c00e64be0bdb21497396ecc1c371fa7dc17ca484577764117271",
+      "provider_size_and_digest_verified": true
+    }
+  ],
+  "unchanged_source": {
+    "npm_cli_subtree": "c210109ce129657b15fb68923fd65ea5ac3d004b",
+    "audit_helper_sha256": "sha256:9715ff08414db8e1cb1e52d6b6bd50bbce13a2cc1d2974b4007842dba7828cab",
+    "backport_manifest_sha256": "sha256:77f18a2b961cae9079ff98b6615eb2a33fbc28e49c30848d93aa5de0eedcb713",
+    "previous_source_record": "starter-advisory-receiving-20261230.json",
+    "declared_original_upstream": {
+      "name": "tar",
+      "version": "7.5.24"
+    },
+    "private_distribution": {
+      "name": "@repository-standards/tar7-backport",
+      "version": "7.5.24-debian.2.1"
+    },
+    "no_init_boundary_preserved": true,
+    "native_source_lock_preserved": true
+  },
+  "receipt_bindings": [
+    {
+      "path": "evidence/rs-pr794-receiving-20261230/manifest.json",
+      "bytes": 49058,
+      "sha256": "sha256:c6edde6db2334b6556bef6f6db355357fb47eb3e6c59b6f1b662241257049db7"
+    },
+    {
+      "path": "evidence/rs-pr794-receiving-20261230/receiving-assessment.json",
+      "bytes": 76370,
+      "sha256": "sha256:8dac52d41221ca2c3f6d0380f07382d800328accb943f2c9d7dfe92ec7c9e98f"
+    },
+    {
+      "path": "evidence/rs-pr794-receiving-20261230/artifacts-final-52643224866.json",
+      "bytes": 6293,
+      "sha256": "sha256:52c7928e5b4f0d89449d5713ce50b76d3594748d911dd9ee3e5f8cd6c486a818"
+    },
+    {
+      "path": "evidence/rs-pr794-receiving-20261230/jobs-final-52643224866.json",
+      "bytes": 45413,
+      "sha256": "sha256:dda82cbb6765fbd382db1519d2dd2ae810d1aee4fc08a1fb3e690c62cbd6d9cc"
+    },
+    {
+      "path": "evidence/rs-pr794-receiving-20261230/job-162909939763.log",
+      "bytes": 52703,
+      "sha256": "sha256:46304a570d52c601deba98ead409eff92ce7723d09af67d45c73be973acb58a3"
+    },
+    {
+      "path": "evidence/rs-pr794-receiving-20261230/job-162909939977.log",
+      "bytes": 51941,
+      "sha256": "sha256:a3f63fa110322594ba7183cf6ad1078bdc09d364c3ac72f50e810fb2bdb6f671"
+    },
+    {
+      "path": "evidence/rs-pr794-receiving-20261230/artifact-18195407753.zip",
+      "bytes": 2461,
+      "sha256": "sha256:8e61c9c5038471f4ee9d4f6dbda0c6d451324ef3297769bd8199b909c2d99279"
+    },
+    {
+      "path": "evidence/rs-pr794-receiving-20261230/artifact-18196083102.zip",
+      "bytes": 2461,
+      "sha256": "sha256:abf98655a456c00e64be0bdb21497396ecc1c371fa7dc17ca484577764117271"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/artifact-18193184153-upstream-advisories.json",
+      "bytes": 8258,
+      "sha256": "sha256:b11e3d443f097ee113cb15d0ab6b26bcfbe24d0632f680ba202e7585cd7a237a"
+    }
+  ],
+  "remaining_gates": [
+    "Existing distribution owner must adjudicate source applicability and a supported correction for all six unreviewed records; neither ordinary audit zero nor an unchanged reviewed-record hash proves coverage of new records.",
+    "Qualify a maintained npm/pacote graph with compatible tar APIs, or a separately reviewed compatible correction through the existing source-reconstruction process; retain the failed tar8 compatibility experiment.",
+    "After a real correction, complete unchanged source/licence, graph audit, original-identity monitor, ordinary CLI/stream/generated-Starter, independent review, exact hosted and protected-receiving gates.",
+    "No-init retirement, private donor, owner-operated retirement and offline deployment dependencies remain open."
+  ],
+  "boundaries": {
+    "new_package_or_audit_execution": false,
+    "new_dependency_or_advisory_admission": false,
+    "workflow_or_guard_change": false,
+    "new_upstream_submission": false,
+    "vulnerability_reproduction": false,
+    "starter_fixed": false,
+    "new_documentation_candidate_received": false
+  }
+}

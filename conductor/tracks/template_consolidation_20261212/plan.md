@@ -85,3 +85,87 @@ unavailable native build checks are not converted into passes by that decision.
 - Closed central issues: [#5](https://github.com/edithatogo/repository-standards/issues/5) (`completed`, `2026-12-22T12:00:36Z`) and [#663](https://github.com/edithatogo/repository-standards/issues/663) (`completed`, `2026-12-26T09:53:54Z`).
 - Open issues retained: [unimelb-thesis-template-typst#15](https://github.com/edithatogo/unimelb-thesis-template-typst/issues/15) (`open`, reopened) and central [#7](https://github.com/edithatogo/repository-standards/issues/7), [#8](https://github.com/edithatogo/repository-standards/issues/8), [#18](https://github.com/edithatogo/repository-standards/issues/18), [#22](https://github.com/edithatogo/repository-standards/issues/22), [#23](https://github.com/edithatogo/repository-standards/issues/23), [#65](https://github.com/edithatogo/repository-standards/issues/65), and [#115](https://github.com/edithatogo/repository-standards/issues/115).
 - All `[!]` private code donor billing holds, Mac-only eligible donor retirement, and `offline_deployment_accepted: false` remain explicitly open.
+
+## Locked npm maintenance assessment, 30 December 2026
+
+The existing distribution integrator owns this bounded follow-up to the received
+Node/docs Starter monitor failure. A single contributor reserved an isolated
+local worktree from `a4e9b02632aab16a77fdea5474c763414588099a`, after fresh
+main/open-PR/branch/dashboard inspection. Open privacy PR #794 and its owned
+paths remain separate. See the
+[source-bound compatibility assessment](tar8-compatibility-20261230.md).
+
+- [x] Verify the original 48-file ownership/failure packet. Retain receiving
+  run 52615738107's two failed original-identity monitor jobs and both new
+  unreviewed upstream records; ordinary npm audit success does not resolve them.
+- [x] Verify official tar 8.2.3 archive integrity, immutable source 25e6983,
+  all 382 archive file identities and 44 source/document/licence byte bindings.
+  Use the required official checksum-verified Node 26.15.0 runtime.
+- [x] Install the existing frozen npm 12.2.3 graph with scripts disabled;
+  verify its unchanged lock and 416 upstream npm source-file hashes. Preserve
+  the existing source reconstruction and no-init boundary.
+- [x] Reject a blind tar8 major override through actual benign contracts:
+  both received 18-case stream matrices pass, while both tar8 entry points fail
+  before codec cases. The same ordinary offline npm pack succeeds with received
+  tar and fails with tar8 (`source.once is not a function`). Keep these failures.
+- [ ] Qualify a maintained npm/pacote graph supporting tar8, or a separately
+  reviewed compatible correction through the existing reconstruction owner.
+  No dependency, archive, monitor, admission or test weakening is implemented.
+- [ ] After an actual supported correction, complete the unchanged graph audit,
+  original-identity monitoring, ordinary CLI/stream/generated Starter checks,
+  independent review, exact hosted qualification and protected receiving.
+
+Generated Starter qualification with tar8 was not attempted after the failed
+dependency gate. No vulnerability reproductions, security-target fixtures,
+upstream defect submissions or package publication were performed. Both new
+advisory records and the separate no-init retirement prerequisite remain open.
+
+## Additional receiving observation, 30 December 2026
+
+The [separate PR #798 receiving observation](starter-advisory-receiving-20261230.md)
+preserves the earlier two-ID assessment above and records the later 26-record
+response: all 24 previous records are unchanged, two additional records appear,
+and four remain unreviewed. Both ordinary npm audits still report zero before
+the separate monitor fails. All 22 reviewed record hashes and the entire npm CLI
+source subtree remain unchanged. The supported-correction and qualification
+tasks above stay open; no dependency, monitor, admission, workflow or test changes
+are part of this Conductor-only reconciliation. Independent review accepted the
+original four-file compatibility assessment; this combined documentation
+candidate retains its own review, hosted-check and protected-receiving gates.
+
+
+## PR #794 receiving observation — 30 December 2026
+
+The [later six-ID receiving observation](starter-advisory-pr794-receiving-20261230.md)
+binds both original archives from run `52643224866` at received `dc1e1c1a`.
+Both contain the same 28-record response: all 26 records from the four-ID
+checkpoint remain unchanged, two records are added, and six remain unreviewed.
+All 22 reviewed canonical hashes still match. The npm CLI subtree, source lock,
+private distribution, monitor, no-init boundary and all original two/four-ID
+records are preserved. Ordinary npm audit zero still does not clear this monitor.
+
+- [x] Verify provider artifact IDs, sizes, digests, run/source bindings and both
+  original failed logs; read the small JSON members without extraction or
+  execution. No package or audit campaign was repeated for this observation.
+- [ ] Complete the existing supported-correction and exact qualification gates
+  above for all six unreviewed records. The failed tar8 compatibility experiment,
+  disabled init path, private donor and owner-operated retirement requirements
+  remain open; no new admission or dependency fix is claimed.
+
+
+## PR #799 receiving observation — 30 December 2026
+
+The [separate nine-ID observation](starter-advisory-pr799-receiving-20261230.md)
+binds original receiving run `52645980771` at source
+`4350153a8f0fb264da1c17a428c4b3610b6d1ec4`. Both Node/docs jobs failed the
+same unchanged monitor on a 31-record response. All 28 previous records remain
+unchanged, three are added, and nine are unreviewed at that collection time.
+Both 2,661-byte provider archives and their identical 9,802-byte JSON member
+are independently bound to the original run/source/digests; all 22 reviewed
+canonical hashes still match. The original two/four/six-ID files are unchanged.
+
+The current metadata points to this later dated observation and keeps the
+monitor unresolved. The existing source/correction and ordinary qualification
+gates remain open for all observed records; no permanently current advisory
+total, private-backport fix, new admission, new package execution or F05
+transport-receiving conclusion follows from this documentation observation.

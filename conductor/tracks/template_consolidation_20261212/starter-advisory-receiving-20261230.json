@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-30",
+  "time_zone": "Australia/Brisbane",
+  "observed_at_utc": "2026-12-29T23:42:51Z",
+  "owning_track": "template_consolidation_20261212",
+  "status": "four_unreviewed_upstream_records_remain_blocked",
+  "scope": "A separate receiving observation on unchanged Starter source. This does not replace the historical two-ID failure or the rejected tar8 compatibility assessment.",
+  "source_commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+  "source_tree": "3449d1d28e139176eb2463fe14ebc7f10bcbadc6",
+  "historical_assessment": {
+    "record": "tar8-compatibility-20261230.json",
+    "record_sha256": "sha256:8f5030c62f9381b60ef039905224b254292a5ab7aba80c3032ac1842b546975e",
+    "narrative_sha256": "sha256:6ef0e3c1962781d102bb56c30406475e5bbffed23ce125fbc97671b1a22e3079",
+    "frozen_manifest": {
+      "path": "evidence/rs-starter-tar8-qualification-20261230/frozen-manifest.json",
+      "bytes": 10303,
+      "sha256": "sha256:21707efef9921d2dda823cd0d7b1f83d93231c7730424184535049b026ea0bc2"
+    },
+    "independent_review": {
+      "path": "evidence/rs-starter-tar8-independent-review-20261230/review.json",
+      "bytes": 8957,
+      "sha256": "sha256:ab1c241eb992e1998f3312a28275fa3a9aa7e2539bc272fcbb984ecc3f93c223"
+    },
+    "root_review": {
+      "path": "evidence/rs-starter-tar8-root-review-20261230.json",
+      "bytes": 881,
+      "sha256": "sha256:ec7b93b864baced143ea4c2afaadde8d93f40ddd310f4e9b6ca2f7305de680a8"
+    },
+    "preserved": "Original 24-record/two-ID monitor failure, both tar8 stream failures, ordinary npm pack failure, corrected prototype identity check, no-init hold and nonexecuted generated-Starter gates remain unchanged."
+  },
+  "receiving_run": {
+    "id": 52638452286,
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/52638452286",
+    "outcomes": {
+      "success": 6,
+      "failure": 2
+    },
+    "failed_jobs": [
+      {
+        "id": 162893944798,
+        "name": "Native starter (docs)",
+        "status": "completed",
+        "conclusion": "failure",
+        "completed_at": "2026-12-29T23:38:54Z",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52638452286/job/162893944798"
+      },
+      {
+        "id": 162893944875,
+        "name": "Native starter (node)",
+        "status": "completed",
+        "conclusion": "failure",
+        "completed_at": "2026-12-29T23:38:48Z",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52638452286/job/162893944875"
+      }
+    ],
+    "ordinary_npm_audits": "Both job logs report zero vulnerabilities before the separate upstream advisory-set monitor fails.",
+    "monitor": "Failed closed on the unreviewed advisory set; ordinary audit zero does not establish private backport coverage."
+  },
+  "advisory_observation": {
+    "response_records": 26,
+    "prior_observation_records": 24,
+    "prior_manifest_reviewed_records": 22,
+    "retained_prior_records": 24,
+    "retained_prior_records_changed": 0,
+    "removed_records": 0,
+    "all_22_reviewed_canonical_hashes_match": true,
+    "added_since_two_id_observation": [
+      {
+        "id": 1255028,
+        "url": "https://github.com/advisories/GHSA-2h56-6pjq-xv8m",
+        "title": "node-tar: A header with a checksum of 8 digits fails, so the parser reads the body of the entry as headers and shows entries that other tar programs do not show",
+        "severity": "low",
+        "vulnerable_versions": "<=8.1.5",
+        "cwe": [
+          "CWE-436"
+        ],
+        "cvss": {
+          "score": 0,
+          "vectorString": null
+        }
+      },
+      {
+        "id": 1255029,
+        "url": "https://github.com/advisories/GHSA-5vw7-xqq4-x9hg",
+        "title": "node-tar: Quadratic splitPrefix() on header re-encode (delete / create @archive) enables O(N^2) CPU-amplification DoS from untrusted archive bytes",
+        "severity": "moderate",
+        "vulnerable_versions": ">=7.0.0 <8.1.4",
+        "cwe": [
+          "CWE-407"
+        ],
+        "cvss": {
+          "score": 0,
+          "vectorString": null
+        }
+      }
+    ],
+    "all_four_unreviewed": [
+      "https://github.com/advisories/GHSA-2h56-6pjq-xv8m",
+      "https://github.com/advisories/GHSA-5vw7-xqq4-x9hg",
+      "https://github.com/advisories/GHSA-9pfw-68pj-348w",
+      "https://github.com/advisories/GHSA-hjrx-998g-jwmr"
+    ],
+    "no_longer_returned": [],
+    "node_docs_response_bytes_identical": true,
+    "response_bytes": 8258,
+    "response_sha256": "sha256:b11e3d443f097ee113cb15d0ab6b26bcfbe24d0632f680ba202e7585cd7a237a",
+    "previous_response_sha256": "sha256:cefddbff54e2fb86a275c7139236ea8f0850e1ebfeac6d93557cb9df4483cb7a",
+    "new_admissions": 0
+  },
+  "unchanged_source": {
+    "npm_cli_subtree": "c210109ce129657b15fb68923fd65ea5ac3d004b",
+    "unchanged_from_base": true,
+    "audit_helper_sha256": "sha256:9715ff08414db8e1cb1e52d6b6bd50bbce13a2cc1d2974b4007842dba7828cab",
+    "upstream": {
+      "name": "tar",
+      "version": "7.5.24"
+    },
+    "distribution": {
+      "name": "@repository-standards/tar7-backport",
+      "version": "7.5.24-debian.2.1",
+      "archive": "vendor/repository-standards-tar7-backport-7.5.24-debian.2.1.tgz",
+      "sha256": "sha256:8433e5ffe76cdfccd54cb76b3f56574b7121ac97c79277da5ca52d3563b7a264"
+    },
+    "npm_distribution": {
+      "name": "npm",
+      "version": "12.2.3",
+      "archive": "vendor/npm-12.2.3-unbundled.tgz",
+      "sha256": "sha256:d4e9a95a376e71988dfec178f388c2e9f93f135a0227bf9eaccd2fbd70ccecac"
+    }
+  },
+  "receipt_bindings": [
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/manifest.json",
+      "bytes": 13484,
+      "sha256": "sha256:4e3246b03b51e3bff872bc4b2402da1dc58ac319e65d075a4eb795f86c1c2104"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/qualification-assessment.json",
+      "bytes": 21047,
+      "sha256": "sha256:70c3c16b5ad4af2c7e35719c9073a3402c0b10534f695963292570ed10842077"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/starter-four-id-receiving-observation.json",
+      "bytes": 5307,
+      "sha256": "sha256:6c5e8ed7b81d3165ebee17743fcf4bb80f70d908e1416bb7ce26e6289a5bab4c"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/receiving-source-control-verification.json",
+      "bytes": 14723,
+      "sha256": "sha256:6e59553fa0c352269c0160f4c6a78f3adcf495cd9f253a5c3629680220748630"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/jobs-52638452286.json",
+      "bytes": 31965,
+      "sha256": "sha256:2197b5fff4cae0d9eaa803c784f5fc74cea9209458b5c18ac88b8631e09bf443"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/job-162893944875.log",
+      "bytes": 52602,
+      "sha256": "sha256:e6959b3b811ef3d14773a3219e25b36889fd34afba4f2a6dbd5ed2ae436e102b"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/job-162893944798.log",
+      "bytes": 51835,
+      "sha256": "sha256:ee10cb756c25d5ffff0f1a4f2fcec13e696f879cb7d2fff3ee2317c702c08e26"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/artifact-18193184153.zip",
+      "bytes": 2324,
+      "sha256": "sha256:dba899338d9fa1ff3e18f2acb207ad33a0c4f59787b3dd81d8e7225fd18ea784"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/artifact-18194413001.zip",
+      "bytes": 2324,
+      "sha256": "sha256:1ae6dfd8fea3022488087ff963c00894042176ef9956acb5e2bc7351e3409809"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/artifact-18193184153-upstream-advisories.json",
+      "bytes": 8258,
+      "sha256": "sha256:b11e3d443f097ee113cb15d0ab6b26bcfbe24d0632f680ba202e7585cd7a237a"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/artifact-18194413001-upstream-advisories.json",
+      "bytes": 8258,
+      "sha256": "sha256:b11e3d443f097ee113cb15d0ab6b26bcfbe24d0632f680ba202e7585cd7a237a"
+    }
+  ],
+  "remaining_gates": [
+    "The four records require source-backed applicability and correction adjudication by the existing distribution owner; no current private-backport fix is inferred.",
+    "A maintained npm/pacote graph supporting its declared tar API, or a separately reviewed compatible correction through the existing source reconstruction process.",
+    "A corrected frozen graph with source/licence provenance, unchanged ordinary CLI/stream/Starter checks, current audits and original-identity monitor, independent review, exact hosted qualification and protected receiving.",
+    "The separate no-init retirement, private donor, owner-operated retirement and offline-deployment requirements remain open."
+  ],
+  "boundaries": {
+    "new_package_execution": false,
+    "new_audit_or_monitor_execution": false,
+    "new_dependency_or_advisory_admission": false,
+    "workflow_or_guard_change": false,
+    "new_upstream_submission": false,
+    "vulnerability_reproduction": false,
+    "starter_fixed": false,
+    "new_documentation_candidate_received": false
+  },
+  "digest_encoding": "SHA-256 identities use explicit sha256: notation; original recovered packets retain their original saved bytes."
+}

@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-30",
+  "time_zone": "Australia/Brisbane",
+  "observed_at_utc": "2026-12-30T00:35:17.757043+00:00",
+  "owning_track": "template_consolidation_20261212",
+  "status": "monitor_failed_at_dated_nine_id_observation",
+  "scope": "Separate PR799 receiving Starter observation on unchanged npm source. This records a dated upstream response, not a permanently current advisory count or F05 transport qualification.",
+  "source_commit": "4350153a8f0fb264da1c17a428c4b3610b6d1ec4",
+  "source_tree": "cf7655a70ef93f408036f5be770a57da5d2a7506",
+  "historical_observations": [
+    {
+      "record": "tar8-compatibility-20261230.json",
+      "bytes": 9987,
+      "sha256": "sha256:8f5030c62f9381b60ef039905224b254292a5ab7aba80c3032ac1842b546975e"
+    },
+    {
+      "record": "tar8-compatibility-20261230.md",
+      "bytes": 6568,
+      "sha256": "sha256:6ef0e3c1962781d102bb56c30406475e5bbffed23ce125fbc97671b1a22e3079"
+    },
+    {
+      "record": "starter-advisory-receiving-20261230.json",
+      "bytes": 9093,
+      "sha256": "sha256:8025f255ad44f9de3a34e9faab003c96560d408d5f9fa56f04d5889f952a56b9"
+    },
+    {
+      "record": "starter-advisory-receiving-20261230.md",
+      "bytes": 3603,
+      "sha256": "sha256:37868f39b9640a107474fb784949dee6f093f75c55e29fb29893d2870290faa9"
+    },
+    {
+      "record": "starter-advisory-pr794-receiving-20261230.json",
+      "bytes": 8559,
+      "sha256": "sha256:3591d57557df5b3540ab6265bb48a0393c7a4d97e522e183c24837d805ce5ded"
+    },
+    {
+      "record": "starter-advisory-pr794-receiving-20261230.md",
+      "bytes": 3835,
+      "sha256": "sha256:d535ceaa2a03b3bb088da95f58502448feada980e96b90cbe9d067d14d1f8370"
+    }
+  ],
+  "receiving_run": {
+    "id": 52645980771,
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/52645980771",
+    "outcomes": {
+      "success": 6,
+      "failure": 2
+    },
+    "failed_jobs": [
+      {
+        "id": 162919259982,
+        "name": "Native starter (node)",
+        "conclusion": "failure",
+        "started_at": "2026-12-30T00:28:14Z",
+        "completed_at": "2026-12-30T00:28:48Z",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52645980771/job/162919259982"
+      },
+      {
+        "id": 162919260071,
+        "name": "Native starter (docs)",
+        "conclusion": "failure",
+        "started_at": "2026-12-30T00:28:14Z",
+        "completed_at": "2026-12-30T00:28:48Z",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52645980771/job/162919260071"
+      }
+    ],
+    "ordinary_npm_audits": "Both original logs report zero vulnerabilities before the unchanged upstream advisory-set monitor fails.",
+    "monitor_fixed": false
+  },
+  "advisory_observation": {
+    "response_records": 31,
+    "prior_six_id_records": 28,
+    "retained_prior_records_unchanged": 28,
+    "prior_records_changed": [],
+    "removed_records": [],
+    "all_22_reviewed_canonical_hashes_match": true,
+    "added_since_six_id_observation": [
+      {
+        "id": 1255082,
+        "url": "https://github.com/advisories/GHSA-8282-h5g3-523j",
+        "severity": "moderate",
+        "vulnerable_versions": "<=8.0.4"
+      },
+      {
+        "id": 1255083,
+        "url": "https://github.com/advisories/GHSA-844h-fxvq-x544",
+        "severity": "moderate",
+        "vulnerable_versions": "<=8.0.4"
+      },
+      {
+        "id": 1255085,
+        "url": "https://github.com/advisories/GHSA-p4w4-63wp-74wq",
+        "severity": "moderate",
+        "vulnerable_versions": "<=8.0.4"
+      }
+    ],
+    "all_nine_unreviewed": [
+      "https://github.com/advisories/GHSA-2h56-6pjq-xv8m",
+      "https://github.com/advisories/GHSA-5mp5-f8vr-fwgg",
+      "https://github.com/advisories/GHSA-5vw7-xqq4-x9hg",
+      "https://github.com/advisories/GHSA-8282-h5g3-523j",
+      "https://github.com/advisories/GHSA-844h-fxvq-x544",
+      "https://github.com/advisories/GHSA-9pfw-68pj-348w",
+      "https://github.com/advisories/GHSA-hjrx-998g-jwmr",
+      "https://github.com/advisories/GHSA-p4w4-63wp-74wq",
+      "https://github.com/advisories/GHSA-qm2x-gh7j-rqqf"
+    ],
+    "no_longer_returned": [],
+    "new_admissions": 0,
+    "node_docs_archives_and_response_bytes_identical": true,
+    "response_member": "npm-upstream-advisories.json",
+    "response_bytes": 9802,
+    "response_sha256": "sha256:50df4a6ae52c3fd8657f44bd903fef28417975dfac72b91303c393ee5c39cc1c",
+    "comparison_method": "Original provider size/digest/run/source bindings, two small ZIP JSON reads without extraction/execution, exact comparison of all 28 prior records and the existing canonical sort_keys/separators SHA-256 contract for 22 reviewed records."
+  },
+  "original_archive_bindings": [
+    {
+      "artifact_id": 18198085149,
+      "name": "starter-docs-upstream-advisories-52645980771-1",
+      "provider_url": "https://api.github.com/repos/edithatogo/repository-standards/actions/artifacts/18198085149",
+      "run_id": 52645980771,
+      "provider_head_sha": "4350153a8f0fb264da1c17a428c4b3610b6d1ec4",
+      "bytes": 2661,
+      "sha256": "sha256:2d4e55c6f30806bc2dda46c9cea1489170ceaf2ccfce4157754061b3c4fc6a88",
+      "provider_size_and_digest_verified": true
+    },
+    {
+      "artifact_id": 18197176785,
+      "name": "starter-node-upstream-advisories-52645980771-1",
+      "provider_url": "https://api.github.com/repos/edithatogo/repository-standards/actions/artifacts/18197176785",
+      "run_id": 52645980771,
+      "provider_head_sha": "4350153a8f0fb264da1c17a428c4b3610b6d1ec4",
+      "bytes": 2661,
+      "sha256": "sha256:2d4e55c6f30806bc2dda46c9cea1489170ceaf2ccfce4157754061b3c4fc6a88",
+      "provider_size_and_digest_verified": true
+    }
+  ],
+  "unchanged_source": {
+    "npm_cli_subtree": "c210109ce129657b15fb68923fd65ea5ac3d004b",
+    "prior_source_record": "starter-advisory-pr794-receiving-20261230.json",
+    "no_init_boundary_preserved": true,
+    "native_source_lock_preserved": true
+  },
+  "receipt_bindings": [
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/manifest.json",
+      "bytes": 41590,
+      "sha256": "sha256:5694fe9bc68e7710e711338c42b84bdff48e39e462264b142b3e5c8cf6c105c1"
+    },
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/receiving-assessment.json",
+      "bytes": 68957,
+      "sha256": "sha256:f560e70ddb4bf1ca8435d9c3004fbdea8bdd15cb725c6f9ed8f26a23de1f64b2"
+    },
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/starter-advisory-bindings.json",
+      "bytes": 991,
+      "sha256": "sha256:2010a29ed305b584ce1c5d7ec7fb969af0aa4b2359fcf219eae684d9883ed29e"
+    },
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/starter-monitor-observation.json",
+      "bytes": 3475,
+      "sha256": "sha256:6c1a655dda9d533292107f73a47a6fee3e6ae919bc18a11fb1bb1488a061bfd0"
+    },
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/artifacts-final-52645980771.json",
+      "bytes": 6293,
+      "sha256": "sha256:4920bc0322fc895ab88b9270eeb0cfa21d2bc0b466e62cec3a3ec392d74e684c"
+    },
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/jobs-final-52645980771.json",
+      "bytes": 45413,
+      "sha256": "sha256:1b449e0cc578dcffdde4aa3f8b3a66a7a86f45f77def9ac1a5952ea5b88dfcd7"
+    },
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/job-162919259982.log",
+      "bytes": 52936,
+      "sha256": "sha256:f8fe2c519f1f7107f2784bc0bac28d768fffde814d39084315f6a8b3cc695615"
+    },
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/job-162919260071.log",
+      "bytes": 52070,
+      "sha256": "sha256:ad5b5fc2c6076c54f994df5ec684f61ff53f9408911be87fffc76d50802b0029"
+    },
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/artifact-18197176785.zip",
+      "bytes": 2661,
+      "sha256": "sha256:2d4e55c6f30806bc2dda46c9cea1489170ceaf2ccfce4157754061b3c4fc6a88"
+    },
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/artifact-18198085149.zip",
+      "bytes": 2661,
+      "sha256": "sha256:2d4e55c6f30806bc2dda46c9cea1489170ceaf2ccfce4157754061b3c4fc6a88"
+    }
+  ],
+  "remaining_gates": [
+    "The existing distribution owner must adjudicate source applicability and a supported correction for the nine records in this dated observation; future responses must be inspected rather than assumed unchanged.",
+    "The earlier rejected tar8 override, ordinary CLI/stream/generated-Starter qualification, source/licence provenance, audit, original-identity monitor, independent review and protected-receiving requirements remain binding.",
+    "No-init retirement, private donor, owner-operated retirement and offline-deployment dependencies remain open."
+  ],
+  "boundaries": {
+    "new_package_or_audit_execution": false,
+    "archive_extraction_or_execution": false,
+    "new_dependency_or_advisory_admission": false,
+    "workflow_or_guard_change": false,
+    "new_upstream_submission": false,
+    "vulnerability_reproduction": false,
+    "starter_fixed": false,
+    "f05_receiving_reconciliation_in_scope": false,
+    "new_documentation_candidate_received": false
+  }
+}

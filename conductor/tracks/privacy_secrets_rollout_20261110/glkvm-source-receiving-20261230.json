@@ -1,0 +1,602 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-30",
+  "time_zone": "Australia/Brisbane",
+  "observed_at_utc": "2026-12-30T00:41:16Z",
+  "owning_track": "privacy_secrets_rollout_20261110",
+  "status": "producer_and_glkvm_privacy_adoption_received",
+  "scope": "Exact PR794 producer receiving plus separately observed GL PR79 privacy-action adoption. The earlier producer-only checkpoint and its false consumer status remain dated history; maintained-client and native-transport consumer acceptance stay separate.",
+  "pull_request": "https://github.com/edithatogo/repository-standards/pull/794",
+  "source": {
+    "received": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+    "reviewed_head": "0e72739767d6140168ce806aa7737d7999f7a5ae",
+    "tested_merge": "55722abbcffa05ee3b05a2bec2a703a22c4affd6",
+    "shared_tree": "f37759c54c883b6fbb63ec7bf971d1c3796b0bc8",
+    "received_parent": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+    "received_changed_blobs_verified": 13,
+    "draft_packet_sha256": "sha256:d96bf240aaeb594d97dc74a4d97c70b2f3544148d764009a78bf175da166cd70",
+    "draft_packet_files_verified_unchanged": 249,
+    "ready_for_review": "2026-12-30T00:09:11Z",
+    "commit_committer_date": "2026-12-30T00:09:54Z",
+    "provider_pr_merged_at": "2026-12-30T00:09:55Z",
+    "timeline_merged_at": "2026-12-30T00:09:55Z",
+    "branch_deleted_at": "2026-12-30T00:09:58Z",
+    "branch_delete_actor": "edithatogo",
+    "branch_ref_404_confirmed": true
+  },
+  "received_action_pin": "a4e9b02632aab16a77fdea5474c763414588099a",
+  "source_verification": {
+    "method": "Local received Git tree/blobs equal the exact frozen candidate tree/source bindings; original provider source-proof and PR/receiving commit snapshots bind published head/tested merge. Published candidate commits were not queried locally because their objects are unavailable.",
+    "received_changed_paths": 13,
+    "reviewed_draft_files_preserved": 249,
+    "received_record_files_verified": 217,
+    "historical_qualification_record": "../../evidence/privacy-review-qualification-20261230.json",
+    "historical_qualification_sha256": "sha256:29e78abc2f5d19528db6598336fa3fb8df1bb6831cb1c9de0d21b7dbc66b72a5"
+  },
+  "draft_checkpoint": {
+    "observed_at_utc": "2026-12-30T00:08:26.731873+00:00",
+    "workflows": {
+      "count": 21,
+      "outcomes": {
+        "startup_failure": 2,
+        "success": 19
+      }
+    },
+    "jobs": {
+      "count": 42,
+      "outcomes": {
+        "success": 33,
+        "skipped": 9
+      }
+    },
+    "checks": {
+      "count": 43,
+      "outcomes": {
+        "skipped": 9,
+        "success": 34
+      }
+    },
+    "privacy": [
+      {
+        "run_id": 52640647849,
+        "job_id": 162901310247,
+        "conclusion": "success",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52640647849/job/162901310247",
+        "implementation": "external_received_a4e9",
+        "python": "3.15.1",
+        "gitleaks": {
+          "scope": "commit_range",
+          "detected": 1,
+          "reviewed": 1,
+          "blocking": 0
+        },
+        "presidio": {
+          "scope": "changed",
+          "files_selected": 13,
+          "files_scanned": 13,
+          "advisory_findings": 1,
+          "blocking_findings": 0,
+          "skipped_count": 0,
+          "coverage_complete": true
+        }
+      },
+      {
+        "run_id": 52640647766,
+        "job_id": 162901312834,
+        "conclusion": "success",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52640647766/job/162901312834",
+        "implementation": "candidate_local_full_action",
+        "python": "3.15.1",
+        "gitleaks": {
+          "scope": "commit_range",
+          "detected": 1,
+          "reviewed": 1,
+          "blocking": 0
+        },
+        "presidio": {
+          "scope": "changed",
+          "files_selected": 13,
+          "files_scanned": 13,
+          "advisory_findings": 1,
+          "blocking_findings": 0,
+          "skipped_count": 0,
+          "coverage_complete": true
+        }
+      }
+    ],
+    "policy": {
+      "python": "3.15.1",
+      "summary": {
+        "cpu_sum_duration_s": 437.7771,
+        "crashes": 0,
+        "errors": 0,
+        "failures": 0,
+        "modules_failed": 0,
+        "modules_passed": 384,
+        "modules_total": 384,
+        "skipped": 154,
+        "tests_run": 5060,
+        "timeouts": 0,
+        "wall_duration_s": 109.9695
+      },
+      "selected_includes_skips": true,
+      "executed_non_skipped": 4906
+    },
+    "behavioral_fixture_batches": [
+      {
+        "selected": 109,
+        "seconds": 19.798
+      },
+      {
+        "selected": 139,
+        "seconds": 53.804
+      }
+    ],
+    "behavioral_fixture_skip_totals": [
+      7,
+      25
+    ],
+    "behavioral_fixture_scope": "Existing hosted behavioral fixture suites; explicitly skipped source mirrors are not newly replayed.",
+    "conductor": {
+      "coherence_job_id": 162901310771,
+      "skill_updates_job_id": 162901310391,
+      "renovate": {
+        "counts": {
+          "tests": 27,
+          "pass": 27,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0
+        },
+        "node": "24.24.0",
+        "audit": "npm audit --prefix tooling/renovate-validation --audit-level=low",
+        "reported_vulnerabilities": 0,
+        "successful_strict_config_validation": true,
+        "install_ignores_lifecycle_scripts": true
+      },
+      "apm_checks": 15,
+      "apm_regression_tests": 5,
+      "coherence_test_batches": [
+        {
+          "selected": 16,
+          "seconds": 0.987
+        },
+        {
+          "selected": 12,
+          "seconds": 0.198
+        }
+      ],
+      "historical_failed_audit": "Preserved separately in rs-pr794-hosted-20261230 for head 663c0f6b9af25f4ba0d064638f049c85c6eadee8; this passing result does not erase it."
+    },
+    "original_logs": 33,
+    "original_archives": 10,
+    "provider_inconsistencies_preserved": [
+      {
+        "kind": "provider_skipped_job_end_precedes_start",
+        "job_id": 162901532316,
+        "name": "publish-aggregate",
+        "started_at": "2026-12-29T23:53:27Z",
+        "completed_at": "2026-12-29T23:53:26Z",
+        "normalization": false
+      },
+      {
+        "kind": "provider_skipped_job_end_precedes_start",
+        "job_id": 162901507293,
+        "name": "Publish qualified static report",
+        "started_at": "2026-12-29T23:53:24Z",
+        "completed_at": "2026-12-29T23:53:23Z",
+        "normalization": false
+      },
+      {
+        "kind": "provider_skipped_job_end_precedes_start",
+        "job_id": 162901559126,
+        "name": "Publish qualified Python report",
+        "started_at": "2026-12-29T23:53:30Z",
+        "completed_at": "2026-12-29T23:53:29Z",
+        "normalization": false
+      },
+      {
+        "kind": "provider_skipped_job_end_precedes_start",
+        "job_id": 162902679851,
+        "name": "Create maintenance pull request",
+        "started_at": "2026-12-29T23:55:43Z",
+        "completed_at": "2026-12-29T23:55:42Z",
+        "normalization": false
+      },
+      {
+        "kind": "provider_skipped_job_end_precedes_start",
+        "job_id": 162902681200,
+        "name": "Publish validated maintenance branch",
+        "started_at": "2026-12-29T23:55:43Z",
+        "completed_at": "2026-12-29T23:55:42Z",
+        "normalization": false
+      },
+      {
+        "kind": "legacy_combined_status_pending_with_zero_contexts",
+        "provider_state": "pending",
+        "context_count": 0,
+        "check_run_results_are_separate": true,
+        "normalization": false
+      }
+    ]
+  },
+  "post_ready_checkpoint": {
+    "workflow_count": 23,
+    "outcomes": {
+      "startup_failure": 4,
+      "success": 19
+    },
+    "draft_packet_remains_249_files": true,
+    "two_original_causes": {
+      "investigated_run_ids": [
+        52640644366,
+        52640692192
+      ],
+      "cause": "GitHub default public-repository policy blocks the pull_request_target event before any job starts.",
+      "method": "Independent agent's original live GitHub browser-annotation observation, explicitly not REST annotation data.",
+      "source_packet_manifest": {
+        "path": "evidence/rs-pr-target-startup-observation-20261230/manifest.json",
+        "bytes": 4865,
+        "sha256": "sha256:b0b992c40f41cea8350df29c257fcb782c828be56c3a2d30dc703ca9f1d7dbaf"
+      },
+      "files_verified": 26
+    },
+    "two_later_failures": {
+      "run_ids": [
+        52643108104,
+        52643148139
+      ],
+      "jobs": 0,
+      "artifacts": 0,
+      "cause": "Not independently inspected in the original two-run investigation; no cause copied by analogy."
+    }
+  },
+  "receiving_checkpoint": {
+    "workflows": {
+      "count": 22,
+      "outcomes": {
+        "success": 20,
+        "skipped": 1,
+        "failure": 1
+      }
+    },
+    "jobs": {
+      "count": 47,
+      "outcomes": {
+        "success": 38,
+        "skipped": 7,
+        "failure": 2
+      }
+    },
+    "checks": {
+      "count": 47,
+      "outcomes": {
+        "success": 38,
+        "skipped": 7,
+        "failure": 2
+      }
+    },
+    "privacy": [
+      {
+        "run_id": 52643224811,
+        "job_id": 162909939388,
+        "conclusion": "success",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52643224811/job/162909939388",
+        "implementation": "external_received_a4e9",
+        "python": "3.15.1",
+        "gitleaks": {
+          "scope": "commit_range",
+          "detected": 0,
+          "reviewed": 0,
+          "blocking": 0
+        },
+        "presidio": {
+          "scope": "changed",
+          "files_selected": 13,
+          "files_scanned": 13,
+          "advisory_findings": 1,
+          "blocking_findings": 0,
+          "skipped_count": 0,
+          "coverage_complete": true
+        }
+      },
+      {
+        "run_id": 52643224754,
+        "job_id": 162909938847,
+        "conclusion": "success",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52643224754/job/162909938847",
+        "implementation": "candidate_local_full_action",
+        "python": "3.15.1",
+        "gitleaks": {
+          "scope": "commit_range",
+          "detected": 0,
+          "reviewed": 0,
+          "blocking": 0
+        },
+        "presidio": {
+          "scope": "changed",
+          "files_selected": 13,
+          "files_scanned": 13,
+          "advisory_findings": 1,
+          "blocking_findings": 0,
+          "skipped_count": 0,
+          "coverage_complete": true
+        }
+      }
+    ],
+    "policy": {
+      "python": "3.15.1",
+      "summary": {
+        "cpu_sum_duration_s": 730.5637,
+        "crashes": 0,
+        "errors": 0,
+        "failures": 0,
+        "modules_failed": 0,
+        "modules_passed": 384,
+        "modules_total": 384,
+        "skipped": 154,
+        "tests_run": 5060,
+        "timeouts": 0,
+        "wall_duration_s": 183.5316
+      },
+      "selected_includes_skips": true,
+      "executed_non_skipped": 4906
+    },
+    "conductor": {
+      "renovate_tests": 27,
+      "renovate_failures": 0,
+      "unchanged_low_threshold_audit_reported_vulnerabilities": 0,
+      "runtime_tests": 16,
+      "view_tests": 12,
+      "apm_checks": 15,
+      "apm_tests": 5
+    },
+    "coverage": {
+      "branches_covered": 15864,
+      "branches_valid": 20224,
+      "coverage_bytes": 2838630,
+      "coverage_sha256": "sha256:a184dde656a139d56a91805a801342fd469a9ba097751b520e0f45be612f6e49",
+      "file_count": 247,
+      "lines_covered": 46058,
+      "lines_valid": 54170,
+      "provider_ingestion_verified": false,
+      "raw_report_sha256": "sha256:a6dcf21245999493f5b79fa2f90741a6cfadb6695b651a5efa552d5f4c50e946",
+      "schema_version": 1,
+      "scope": "Python policy source under scripts/ only",
+      "source_sha": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+      "status": "validated",
+      "tested_commit_tree_verified": true,
+      "source_bindings_verified": 247,
+      "provider_processing_verified": false
+    },
+    "original_logs": 40,
+    "original_archives": 19,
+    "starter_workflow": {
+      "run_id": 52643224866,
+      "conclusion": "failure",
+      "failed_jobs": [
+        162909939763,
+        162909939977
+      ],
+      "record": "../template_consolidation_20261212/starter-advisory-pr794-receiving-20261230.json"
+    },
+    "provider_timestamp_anomalies_preserved": [
+      {
+        "job_id": 162909941854,
+        "started_at": "2026-12-30T00:09:59Z",
+        "completed_at": "2026-12-30T00:09:58Z",
+        "provider_values_preserved": true
+      }
+    ],
+    "all_main_workflows_successful": false
+  },
+  "protected_receiving": {
+    "ruleset_id": 29688322,
+    "enforcement": "active",
+    "strict_current_base": true,
+    "bypass_actors": [],
+    "current_user_can_bypass": "never",
+    "required_receiving_contexts": [
+      {
+        "id": 162909939327,
+        "name": "policy-gate",
+        "head_sha": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+        "conclusion": "success",
+        "completed_at": "2026-12-30T00:13:50Z"
+      },
+      {
+        "id": 162909940491,
+        "name": "Analyze (actions)",
+        "head_sha": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+        "conclusion": "success",
+        "completed_at": "2026-12-30T00:10:39Z"
+      },
+      {
+        "id": 162909940427,
+        "name": "Analyze (python)",
+        "head_sha": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+        "conclusion": "success",
+        "completed_at": "2026-12-30T00:13:34Z"
+      }
+    ],
+    "required_human_approvals": 0,
+    "published_head_tree_equals_received_tree": true,
+    "merge_event_utc": "2026-12-30T00:09:55Z",
+    "commit_committer_date_utc": "2026-12-30T00:09:54Z",
+    "branch_pruned": true
+  },
+  "history_preserved": [
+    "Original cca and c442 external privacy failures, candidate-local passes, and the distinct unadmitted F01 historical finding remain in the original source-review and qualification records.",
+    "The 663c candidate privacy passes and full policy pass did not clear its failed unchanged Renovate audit; PR798 independently received the maintained prerequisite before this new PR794 qualification.",
+    "All original failures, cancellations, source-capability skips, lost-local-receipt limitations, provider anomalies, and PR797 merge-before-later-check chronology remain historical evidence, not rewritten passes.",
+    "The two original draft PR-target startup failures have live provider policy annotations. The two later zero-job failures retain an uninvestigated cause; no cause is inferred by analogy.",
+    "Draft Gitleaks 1/1/0 and receiving Gitleaks 0/0/0 are different actual commit-range observations; neither declares the entire reachable history clean."
+  ],
+  "remaining_gates": [
+    "The separate maintained official-client and native-transport consumer increment remains subject to its own exact-source review, hosted qualification and receiving; GL PR79 privacy adoption does not close those gates.",
+    "Estate-wide rollout and consumer execution remain open; original 303/277/26 inventory and dated rollout counts are not refreshed by this one producer receiving record.",
+    "The unrelated F01 historical finding, the dated Starter monitor observations and F03/F06 provider event-policy prerequisites retain their separate owners and holds.",
+    "Coverage bytes and 247 source bindings are verified; eventual external coverage-service ingestion or processing is not independently observed.",
+    "Physical, runtime, scientific, release, distribution and production-support acceptance remains unchanged."
+  ],
+  "receipt_bindings": [
+    {
+      "path": "evidence/rs-pr794-maintained-hosted-20261230/manifest.json",
+      "bytes": 57921,
+      "sha256": "sha256:d96bf240aaeb594d97dc74a4d97c70b2f3544148d764009a78bf175da166cd70"
+    },
+    {
+      "path": "evidence/rs-pr794-maintained-hosted-20261230/qualification-assessment.json",
+      "bytes": 105234,
+      "sha256": "sha256:93f0c70761a604b819fcacf63b2070ce533c22ee5c779564a9dd301d87a8a894"
+    },
+    {
+      "path": "evidence/rs-pr794-maintained-hosted-20261230/provider-reviewed-source-verification.json",
+      "bytes": 3563,
+      "sha256": "sha256:2c02cdc9005156cc25fe84b93ca8d78d3b9bf357ec3a80a69475e66a2ebd0588"
+    },
+    {
+      "path": "evidence/rs-pr794-maintenance-independent-review-20261230/review.json",
+      "bytes": 9799,
+      "sha256": "sha256:819f93f5a8c2c3058b4c2d0d2f45c5263bbb4d2d870866ceae4675551d6adf9b"
+    },
+    {
+      "path": "evidence/rs-pr794-receiving-20261230/manifest.json",
+      "bytes": 49058,
+      "sha256": "sha256:c6edde6db2334b6556bef6f6db355357fb47eb3e6c59b6f1b662241257049db7"
+    },
+    {
+      "path": "evidence/rs-pr794-receiving-20261230/receiving-assessment.json",
+      "bytes": 76370,
+      "sha256": "sha256:8dac52d41221ca2c3f6d0380f07382d800328accb943f2c9d7dfe92ec7c9e98f"
+    },
+    {
+      "path": "evidence/rs-pr794-immediate-receiving-20261230.json",
+      "bytes": 13732,
+      "sha256": "sha256:57b77490e0ce2a485f7dbcc484dc85613700475fcd5e9113f6ae2c73cf963d62"
+    },
+    {
+      "path": "evidence/rs-pr794-pr-receiving-identity-20261230.json",
+      "bytes": 30302,
+      "sha256": "sha256:10e0e1d9a2c488339954c9f6fd4d8b4359ad7235b7c2a67a8b74fc5c542b0c64"
+    },
+    {
+      "path": "evidence/rs-pr-target-startup-observation-20261230/manifest.json",
+      "bytes": 4865,
+      "sha256": "sha256:b0b992c40f41cea8350df29c257fcb782c828be56c3a2d30dc703ca9f1d7dbaf"
+    },
+    {
+      "path": "evidence/rs-pr-target-startup-observation-20261230/finding.json",
+      "bytes": 6023,
+      "sha256": "sha256:9188aa1251bb61d54204defc5893ca62a280f2e5586652427e398f90ab84ad53"
+    },
+    {
+      "path": "evidence/gl-pr79-receiving-20261230/manifest.json",
+      "bytes": 19654,
+      "sha256": "sha256:8ef2d6dc2e58a1bbdd9a044da33cda3fdb2eed106e244034eda2e665eece9d65"
+    },
+    {
+      "path": "evidence/gl-pr79-receiving-20261230/qualification-assessment.json",
+      "bytes": 4177,
+      "sha256": "sha256:583ff111f6f8bd03fa478b6a0ab77f8befcc34a6edf8b6d49d32fab284e24ab6"
+    },
+    {
+      "path": "evidence/gl-pr79-receiving-20261230/jobs-final-52646692737.json",
+      "bytes": 1955,
+      "sha256": "sha256:4bf3af8cb94f013f89faf456a984ce4ab5f8e8474a1ff3701c78ae87cdbd319f"
+    },
+    {
+      "path": "evidence/gl-pr79-receiving-20261230/job-162921616338.log",
+      "bytes": 47198,
+      "sha256": "sha256:62bf1aa7e2f604ed34575f33bd7f6d7becac23c094698b16c004d65f1bd45889"
+    }
+  ],
+  "boundaries": {
+    "new_scanner_or_package_execution": false,
+    "new_workflow_rerun_or_dispatch": false,
+    "consumer_adoption_verified": true,
+    "estate_rollout_verified": false,
+    "new_documentation_candidate_received": false,
+    "new_implementation_or_registry_change": false,
+    "consumer_adoption_scope": "GL PR79 privacy action at exact dc1e pin only; estate, maintained-client and native-transport acceptance are separate.",
+    "maintained_client_adoption_verified": false,
+    "native_transport_consumer_adoption_verified": false
+  },
+  "digest_encoding": "sha256: prefixes type public evidence identities; the original packets retain their original bytes.",
+  "producer_only_checkpoint_history": {
+    "observed_at_utc": "2026-12-30T00:17:50.416138+00:00",
+    "status": "producer_received_consumer_adoption_remains_separate",
+    "scope": "Exact PR794 producer receiving and current self-scan adoption; historical qualification files retain their original dated candidate states.",
+    "remaining_gates": [
+      "The separate GL-KVM PR79 must adopt the received producer identity and pass its exact-source native, CLI/MCP, privacy, full-policy, independent-review and protected-receiving requirements.",
+      "Estate-wide rollout and consumer execution remain open; original 303/277/26 inventory and dated rollout counts are not refreshed by this one producer receiving record.",
+      "The unrelated F01 historical finding, Starter six-ID monitor and F03/F06 provider event-policy prerequisites retain their separate owners and holds.",
+      "Coverage bytes and 247 source bindings are verified; eventual external coverage-service ingestion or processing is not independently observed.",
+      "Physical, runtime, scientific, release, distribution and production-support acceptance remains unchanged."
+    ],
+    "boundaries": {
+      "new_scanner_or_package_execution": false,
+      "new_workflow_rerun_or_dispatch": false,
+      "consumer_adoption_verified": false,
+      "estate_rollout_verified": false,
+      "new_documentation_candidate_received": false,
+      "new_implementation_or_registry_change": false
+    }
+  },
+  "glkvm_consumer_adoption_observation": {
+    "date_brisbane": "2026-12-30",
+    "packet_cutoff_utc": "2026-12-30 00:41:16 UTC",
+    "repository": "edithatogo/glkvm-8021x",
+    "pull_request": 79,
+    "received_commit": "375078f73b76c0c49707aec463b60b5c8948c7b7",
+    "received_tree": "5c7a36c5ae683926df6aeb56995c63b186897aea",
+    "reviewed_head": "13002ff5e3795afb9ba986696a1a3baf85ea5d80",
+    "actual_tested_merge": "e07a5de288ec80196b902a45d72a1025512555bb",
+    "received_parent": "e51b1cbc32897c55e0cef298d4f29d6c1a28c152",
+    "source_tree_identical": true,
+    "chronology": {
+      "last_candidate_check_completed_at": "2026-12-30T00:25:11Z",
+      "ready_for_review": "2026-12-30T00:32:34Z",
+      "git_committer_date": "2026-12-30T00:32:47Z",
+      "pr_merged_at": "2026-12-30T00:32:48Z",
+      "head_ref_deleted": "2026-12-30T00:32:50Z"
+    },
+    "privacy_action_pin": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+    "privacy_run": 52646692737,
+    "privacy_job": 162921616338,
+    "privacy_python": "3.15.1",
+    "privacy": {
+      "gitleaks_mode": "full_history",
+      "detected": 1,
+      "reviewed_nonsecret": 1,
+      "blocking": 0,
+      "presidio_scanned": 387,
+      "presidio_selected": 388,
+      "presidio_advisories": 18,
+      "presidio_blocking": 0,
+      "presidio_coverage_complete": false,
+      "submodule_skips": 1
+    },
+    "workflow_count": 12,
+    "workflow_outcomes": {
+      "success": 12
+    },
+    "job_count": 34,
+    "job_outcomes": {
+      "success": 32,
+      "skipped": 2
+    },
+    "check_count": 34,
+    "check_outcomes": {
+      "success": 32,
+      "skipped": 2
+    },
+    "receiving_failures_cancellations_startup_failures": 0,
+    "packet_files_verified": 94,
+    "external_bindings_verified": 19,
+    "scope": "Received execution of the exact dc1e privacy action on GL PR79. Full-history Gitleaks and incomplete Presidio file coverage are retained as observed. This does not qualify the subsequent maintained-client/native-transport consumer candidate or estate-wide rollout.",
+    "native_receiving_archive_downloads": 0,
+    "new_native_binary_repeatability_claim": false,
+    "inherited_security_exception_resolved": false
+  }
+}

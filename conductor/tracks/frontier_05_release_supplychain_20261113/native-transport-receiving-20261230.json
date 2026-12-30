@@ -1,0 +1,502 @@
+{
+  "schema_version": 1,
+  "date_brisbane": "2026-12-30",
+  "repository": "edithatogo/repository-standards",
+  "owning_track": "frontier_05_release_supplychain_20261113",
+  "issue": 761,
+  "pull_request": 799,
+  "scope": "Received central immutable transport prerequisite using a known inert tar.gz fixture; preserved wheel metadata contract. Actual native release profile and publication remain held.",
+  "identity": {
+    "qualified_head": "1cf3148fc142b97d4b97fbf65c3049c8d10936a2",
+    "actual_hosted_tested_merge": "beb95477d234c3515508e2b48ba6f34d24b22e8f",
+    "qualified_base": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+    "received_commit": "4350153a8f0fb264da1c17a428c4b3610b6d1ec4",
+    "received_parent": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+    "identical_reviewed_tested_received_tree": "cf7655a70ef93f408036f5be770a57da5d2a7506",
+    "verified_received_source_paths": 9
+  },
+  "receiving_chronology": {
+    "ready_for_review": "2026-12-30T00:27:48Z",
+    "commit_committer_date": "2026-12-30T00:28:07Z",
+    "provider_pr_merged_at": "2026-12-30T00:28:08Z",
+    "branch_deleted_at": "2026-12-30T00:28:11Z",
+    "branch_delete_actor": "edithatogo",
+    "branch_ref_404": true
+  },
+  "independent_review": {
+    "original_source_panel": [
+      "root architecture/security and focused tests",
+      "independent actual-source/evidence review"
+    ],
+    "current_base_integration_reviewer": "/root/consumer_correction",
+    "original_canary_archive_and_receipt_verifier": "/root",
+    "collector_authored_transport_implementation": true,
+    "collector_byte_verification_is_independent_code_review": false,
+    "review_artifact_bindings": [
+      {
+        "path": "evidence/rs-native-transport-independent-review-20261230/review.json",
+        "bytes": 6837,
+        "sha256": "sha256:8d5206ca3916b9a7b76cfeebe79e57a6170a9fc346127fde6928d76f9a5ce55c"
+      },
+      {
+        "path": "evidence/rs-native-transport-root-review-20261230/review.json",
+        "bytes": 3067,
+        "sha256": "sha256:b4d77a8b39ad3d8acb6067a40fab9031fff2818ef2be455ff3717eeb2af3ce3f"
+      },
+      {
+        "path": "evidence/rs-native-transport-integration-independent-review-20261230/review.json",
+        "bytes": 7594,
+        "sha256": "sha256:22d5058d86de2d7922d9ed84ab40f386fd0715101717e67110f6c1fd06c678c1"
+      },
+      {
+        "path": "evidence/rs-pr799-root-receiving-review-20261230.json",
+        "bytes": 1389,
+        "sha256": "sha256:ee113792f29d894529f13d1c7d4ee74a5760690e1278b1ff99aba6e8589b8afe"
+      },
+      {
+        "path": "evidence/rs-pr799-root-original-receipt-verification-20261230.json",
+        "bytes": 643,
+        "sha256": "sha256:1b4746a973b9d4aeda31633cf3560faac0ae16023eaafa108c080c0ea26ebddf"
+      }
+    ]
+  },
+  "hosted_checkpoint": {
+    "collected_at_utc": "2026-12-30T00:25:14.504236+00:00",
+    "workflows": {
+      "count": 13,
+      "outcomes": {
+        "startup_failure": 1,
+        "success": 12
+      }
+    },
+    "jobs": {
+      "count": 36,
+      "outcomes": {
+        "success": 29,
+        "skipped": 7
+      }
+    },
+    "checks": {
+      "count": 37,
+      "outcomes": {
+        "skipped": 7,
+        "success": 30
+      }
+    },
+    "zero_job_startup_runs": [
+      52644509623
+    ],
+    "original_logs": 29,
+    "original_zip_archives": 13,
+    "policy_run": 52644509696,
+    "policy_job": 162914273911,
+    "python": "3.15.1",
+    "policy_summary": {
+      "tests_run": 5079,
+      "modules_total": 385,
+      "modules_passed": 385,
+      "skipped": 154,
+      "failures": 0,
+      "errors": 0,
+      "crashes": 0,
+      "timeouts": 0
+    },
+    "native_transport_module": {
+      "duration_s": 0.6323,
+      "errors": 0,
+      "failures": 0,
+      "module": "test_native_artifact_transport.py",
+      "returncode": 0,
+      "skipped": 0,
+      "status": "pass",
+      "tests_run": 19
+    },
+    "required_contexts_before_receiving": [
+      {
+        "id": 162914273911,
+        "name": "policy-gate",
+        "head_sha": "1cf3148fc142b97d4b97fbf65c3049c8d10936a2",
+        "status": "completed",
+        "conclusion": "success",
+        "completed_at": "2026-12-30T00:21:08Z"
+      },
+      {
+        "id": 162914261043,
+        "name": "Analyze (actions)",
+        "head_sha": "1cf3148fc142b97d4b97fbf65c3049c8d10936a2",
+        "status": "completed",
+        "conclusion": "success",
+        "completed_at": "2026-12-30T00:19:08Z"
+      },
+      {
+        "id": 162914261501,
+        "name": "Analyze (python)",
+        "head_sha": "1cf3148fc142b97d4b97fbf65c3049c8d10936a2",
+        "status": "completed",
+        "conclusion": "success",
+        "completed_at": "2026-12-30T00:19:13Z"
+      }
+    ]
+  },
+  "same_run_transport": {
+    "run_id": 52644509772,
+    "run_attempt": 1,
+    "repository_id": 1318044577,
+    "provider_head": "1cf3148fc142b97d4b97fbf65c3049c8d10936a2",
+    "actual_standards_sha": "beb95477d234c3515508e2b48ba6f34d24b22e8f",
+    "all_six_jobs_succeeded": true,
+    "job_ids": [
+      162914269235,
+      162914269685,
+      162914327402,
+      162914406285,
+      162914414828,
+      162914685789
+    ],
+    "original_archives": [
+      {
+        "kind": "native_binary_archive",
+        "build_artifact_id": 18196438610,
+        "provider_zip_bytes": 310,
+        "provider_zip_sha256": "47da97819b9cffcafbddae7165d184b576ad9f1ba847a3b41fb93e2219e5a4cc",
+        "payload_filename": "sec21_native_fixture.tar.gz",
+        "payload_bytes": 146,
+        "payload_sha256": "13b9b193cc3be7314fbd451183819f013e1e232bf31e58a91dd9175f0e05103c",
+        "evidence_artifact_id": 18196448497,
+        "evidence_zip_bytes": 725,
+        "evidence_zip_sha256": "0aae516dfb82098cf207ff80bfafbe9a2ea5831332b793baa46bd6e27e0d8c30",
+        "original_receipt": {
+          "archive_bytes": 310,
+          "archive_sha256": "47da97819b9cffcafbddae7165d184b576ad9f1ba847a3b41fb93e2219e5a4cc",
+          "artifact_id": 18196438610,
+          "artifact_kind": "native_binary_archive",
+          "claim_boundary": "Artifact transport only; native members, profile/aggregate, inventory, provenance and publication remain unqualified.",
+          "disposition": "held",
+          "execution_class": "github_hosted_transport_only",
+          "hosted_attestation_verified": false,
+          "inventory_completeness_verified": false,
+          "native_members_verified": false,
+          "payload_bytes": 146,
+          "payload_filename": "sec21_native_fixture.tar.gz",
+          "payload_sha256": "13b9b193cc3be7314fbd451183819f013e1e232bf31e58a91dd9175f0e05103c",
+          "production_support_approved": false,
+          "provider_head_sha": "1cf3148fc142b97d4b97fbf65c3049c8d10936a2",
+          "publish_authorized": false,
+          "repository_id": 1318044577,
+          "run_attempt": 1,
+          "run_id": 52644509772,
+          "schema_version": 1,
+          "slsa_level_claim": "none",
+          "standards_sha": "beb95477d234c3515508e2b48ba6f34d24b22e8f",
+          "status": "transport_verified",
+          "write_authorized": false
+        },
+        "payload_execution": false
+      },
+      {
+        "kind": "wheel",
+        "build_artifact_id": 18197770045,
+        "provider_zip_bytes": 469,
+        "provider_zip_sha256": "dc18cef03385270b4c3500c8b672273c55ef06b1d24e0623fb00f90764d152d6",
+        "payload_filename": "sec21_canary-0.1.0-py3-none-any.whl",
+        "payload_bytes": 717,
+        "payload_sha256": "e23c1cfbd1e18781f9fc4e3e45e20ea692fba60749b7c5a535a8a991e31af713",
+        "evidence_artifact_id": 18195364679,
+        "evidence_zip_bytes": 6503,
+        "evidence_zip_sha256": "23e9dbb98e0b0103d1cc786e34b956b815c62e11f94383768dfd788f4a3ae510",
+        "original_receipt": {
+          "archive_bytes": 469,
+          "archive_sha256": "dc18cef03385270b4c3500c8b672273c55ef06b1d24e0623fb00f90764d152d6",
+          "artifact_id": 18197770045,
+          "hosted_attestation_verified": false,
+          "inventory": {
+            "canonical.syft.json": {
+              "identified_packages": 1,
+              "sha256": "4b5a21402b980e3a0797242f7dccbd6cc366bb87c6c9ccbf6850acb4a6a7906a"
+            },
+            "sbom.cyclonedx.json": {
+              "identified_packages": 1,
+              "sha256": "4e8ea02da13c7846c52780f223841d068ade24628fba3ea3fc49f30c53e37116"
+            },
+            "sbom.spdx.json": {
+              "identified_packages": 1,
+              "sha256": "1d7bd35ef17c7b497d08f06aa8413123417cc32ada795d0aa22e86a840d9a9a6"
+            }
+          },
+          "inventory_member_directory": "package.dist-info",
+          "inventory_scope": "verified wheel metadata only; not dependency or runtime completeness",
+          "inventory_status": "format_parity_verified",
+          "network_isolation": "linux-network-namespace",
+          "package_purl": "pkg:pypi/sec21-canary@0.1.0",
+          "payload_bytes": 717,
+          "payload_filename": "sec21_canary-0.1.0-py3-none-any.whl",
+          "payload_sha256": "e23c1cfbd1e18781f9fc4e3e45e20ea692fba60749b7c5a535a8a991e31af713",
+          "provider_head_sha": "1cf3148fc142b97d4b97fbf65c3049c8d10936a2",
+          "publish_authorized": false,
+          "raw_inventory_retained": true,
+          "repository_id": 1318044577,
+          "run_attempt": 1,
+          "run_id": 52644509772,
+          "schema_version": 1,
+          "slsa_level_claim": "none",
+          "source_checkout_sha": "beb95477d234c3515508e2b48ba6f34d24b22e8f",
+          "standards_sha": "beb95477d234c3515508e2b48ba6f34d24b22e8f",
+          "status": "transport_verified",
+          "syft_archive_sha256": "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8",
+          "syft_version": "1.58.0",
+          "wheel_members": {
+            "sec21_canary-0.1.0.dist-info/METADATA": "634108067f04557d0e8fb675fe2a7a27aa089d42621072b0fc961649243b406a",
+            "sec21_canary-0.1.0.dist-info/RECORD": "c5d259f9d09f5e03dc65d65fd6941d3f2eeb05fae88c340f594edc828621c73d",
+            "sec21_canary-0.1.0.dist-info/WHEEL": "3ff127e0315c97dd144ea8b58c9470bdaca881c1be1c04c2232fbaf85037f0e4"
+          },
+          "write_authorized": false
+        },
+        "payload_execution": false
+      }
+    ],
+    "native_format_hosted_qualified": "tar.gz",
+    "native_zip_format_hosted_qualified": false,
+    "native_zip_format_evidence": "Original local focused tests only; no hosted ZIP observation inferred.",
+    "native_member_observation": "The known 53-byte inert.txt fixture was inspected in memory, without extraction to an executable location or execution. This is not general native member/profile qualification.",
+    "wheel_inventory_scope": "verified wheel metadata only; not dependency or runtime completeness",
+    "wheel_inventory_formats": [
+      "canonical.syft.json",
+      "sbom.cyclonedx.json",
+      "sbom.spdx.json"
+    ],
+    "wheel_identified_fixture_packages": 1,
+    "cross_environment_reproducibility_claimed": false,
+    "local_fixture_note": "Earlier local compressed fixture was 151 bytes; actual hosted fixture is 146 bytes. These original observations are distinct."
+  },
+  "receiving_checkpoint": {
+    "collected_at_utc": "2026-12-30T00:35:17.757043+00:00",
+    "workflows": {
+      "count": 15,
+      "outcomes": {
+        "success": 13,
+        "skipped": 1,
+        "failure": 1
+      }
+    },
+    "jobs": {
+      "count": 39,
+      "outcomes": {
+        "success": 30,
+        "skipped": 7,
+        "failure": 2
+      }
+    },
+    "checks": {
+      "count": 39,
+      "outcomes": {
+        "success": 30,
+        "skipped": 7,
+        "failure": 2
+      }
+    },
+    "original_logs": 32,
+    "original_zip_archives": 19,
+    "policy_run": 52645980762,
+    "policy_job": 162919259820,
+    "python": "3.15.1",
+    "policy_summary": {
+      "tests_run": 5079,
+      "modules_total": 385,
+      "modules_passed": 385,
+      "skipped": 154,
+      "failures": 0,
+      "errors": 0,
+      "crashes": 0,
+      "timeouts": 0
+    },
+    "native_transport_module": {
+      "duration_s": 1.1545,
+      "errors": 0,
+      "failures": 0,
+      "module": "test_native_artifact_transport.py",
+      "returncode": 0,
+      "skipped": 0,
+      "status": "pass",
+      "tests_run": 19
+    },
+    "conductor": {
+      "renovate_tests": 27,
+      "renovate_failures": 0,
+      "unchanged_low_threshold_audit_reported_vulnerabilities": 0,
+      "runtime_tests": 16,
+      "view_tests": 12,
+      "apm_checks": 15,
+      "apm_tests": 5
+    },
+    "privacy": {
+      "gitleaks_detected_reviewed_blocking": [
+        0,
+        0,
+        0
+      ],
+      "presidio_selected_scanned": [
+        9,
+        9
+      ],
+      "presidio_advisory_blocking_skipped": [
+        0,
+        0,
+        0
+      ]
+    },
+    "coverage": {
+      "branches_covered": 15886,
+      "branches_valid": 20240,
+      "coverage_bytes": 2839936,
+      "coverage_sha256": "c9f438f157d431fa9c52308a7435a3543cca33e892489202a479ed3ad6cb51bd",
+      "file_count": 247,
+      "lines_covered": 46114,
+      "lines_valid": 54192,
+      "provider_ingestion_verified": false,
+      "raw_report_sha256": "21aa764605f9b2b61b2e641439f91a06a2a3565f8c662378c1e4e1d4d536bcc7",
+      "schema_version": 1,
+      "scope": "Python policy source under scripts/ only",
+      "source_sha": "4350153a8f0fb264da1c17a428c4b3610b6d1ec4",
+      "status": "validated",
+      "tested_commit_tree_verified": true
+    },
+    "coverage_processing_verified": false,
+    "required_contexts": [
+      {
+        "id": 162919259820,
+        "name": "policy-gate",
+        "head_sha": "4350153a8f0fb264da1c17a428c4b3610b6d1ec4",
+        "conclusion": "success",
+        "completed_at": "2026-12-30T00:32:18Z"
+      },
+      {
+        "id": 162919260918,
+        "name": "Analyze (actions)",
+        "head_sha": "4350153a8f0fb264da1c17a428c4b3610b6d1ec4",
+        "conclusion": "success",
+        "completed_at": "2026-12-30T00:28:57Z"
+      },
+      {
+        "id": 162919261361,
+        "name": "Analyze (python)",
+        "head_sha": "4350153a8f0fb264da1c17a428c4b3610b6d1ec4",
+        "conclusion": "success",
+        "completed_at": "2026-12-30T00:30:20Z"
+      }
+    ],
+    "transport_canary_triggers": [
+      "pull_request",
+      "workflow_dispatch"
+    ],
+    "receiving_push_canary_executed": false,
+    "canary_applicability": "Original successful PR source and received source have the same immutable Git tree and unchanged workflow/dependency bytes. No new receiving-push transport execution is inferred or dispatched.",
+    "starter_monitor_run": 52645980771,
+    "starter_failed_jobs": [
+      162919259982,
+      162919260071
+    ],
+    "starter_observation_record": "../template_consolidation_20261212/starter-advisory-pr799-receiving-20261230.json",
+    "starter_monitor_resolved": false
+  },
+  "post_ready_candidate_checkpoint": {
+    "workflow_count": 15,
+    "outcomes": {
+      "startup_failure": 3,
+      "success": 12
+    },
+    "new_zero_job_runs": [
+      52645931862,
+      52645926337
+    ],
+    "cause": "Not independently inspected; no cause inferred from earlier runs."
+  },
+  "failures_and_limits": [
+    "The original test-first failures, import failure, inspection-helper and local Conductor-origin preparation failures remain in their dated packets; no result is replaced.",
+    "All three PR799 zero-job startup failures remain failed. Their annotations were not inspected; the confirmed cause for two older PR794 events is not transferred to these runs.",
+    "Receiving main has two failed Starter jobs and seven skipped jobs. The separate two/four/six/nine-ID advisory observations remain unchanged; ordinary npm audit zero does not clear the monitor.",
+    "Policy skips, source-quality advisories, retained security findings, inconsistent provider timestamps and legacy empty pending status remain in the original packets.",
+    "The canary is a small inert transport observation, not a compiled native binary, platform qualification, performance sample, reproducibility proof or complete SBOM."
+  ],
+  "protection": {
+    "ruleset_id": 29688322,
+    "strict_current_base": true,
+    "bypass_actors": [],
+    "ordinary_protected_receiving": true,
+    "changed_requirements_or_permissions": false
+  },
+  "acceptance": {
+    "bounded_transport_implemented": true,
+    "bounded_transport_locally_tested": true,
+    "bounded_transport_independently_reviewed": true,
+    "bounded_transport_hosted_tested": true,
+    "bounded_transport_received": true,
+    "original_provider_bytes_verified": true,
+    "native_members_qualified": false,
+    "native_profile_or_aggregate_consumption_qualified": false,
+    "complete_built_inventory_or_sbom_verified": false,
+    "licence_inventory_accepted": false,
+    "authenticated_provenance_verified": false,
+    "independent_rebuild_verified": false,
+    "minimum_runtime_or_package_lifecycle_qualified": false,
+    "production_support_approved": false,
+    "publish_authorized": false,
+    "write_authorized_by_transport_receipt": false,
+    "slsa_level_claim": "none",
+    "issue_761_complete": false,
+    "f05_track_complete": false,
+    "new_documentation_candidate_hosted_tested": false,
+    "new_documentation_candidate_received": false
+  },
+  "receipt_bindings": [
+    {
+      "path": "evidence/rs-pr799-hosted-20261230/manifest.json",
+      "bytes": 35235,
+      "sha256": "sha256:b9095bf0c839ea28921b0109c0b99e2f2db66f29e6386e31642071b618778a51"
+    },
+    {
+      "path": "evidence/rs-pr799-hosted-20261230/qualification-assessment.json",
+      "bytes": 65599,
+      "sha256": "sha256:91b88c6a8c82362d7f86e1f6ed61ffd79aa0caa55fa5f018fe97540fcfbc4675"
+    },
+    {
+      "path": "evidence/rs-pr799-hosted-20261230/verified-transport-evidence.json",
+      "bytes": 7680,
+      "sha256": "sha256:a1bcd31ddd90007f1e4b4f648288083a34f3d84c9b8e8573d46bcaad92792f33"
+    },
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/manifest.json",
+      "bytes": 41590,
+      "sha256": "sha256:5694fe9bc68e7710e711338c42b84bdff48e39e462264b142b3e5c8cf6c105c1"
+    },
+    {
+      "path": "evidence/rs-pr799-receiving-20261230/receiving-assessment.json",
+      "bytes": 68957,
+      "sha256": "sha256:f560e70ddb4bf1ca8435d9c3004fbdea8bdd15cb725c6f9ed8f26a23de1f64b2"
+    },
+    {
+      "path": "evidence/rs-native-transport-independent-review-20261230/review.json",
+      "bytes": 6837,
+      "sha256": "sha256:8d5206ca3916b9a7b76cfeebe79e57a6170a9fc346127fde6928d76f9a5ce55c"
+    },
+    {
+      "path": "evidence/rs-native-transport-root-review-20261230/review.json",
+      "bytes": 3067,
+      "sha256": "sha256:b4d77a8b39ad3d8acb6067a40fab9031fff2818ef2be455ff3717eeb2af3ce3f"
+    },
+    {
+      "path": "evidence/rs-native-transport-integration-independent-review-20261230/review.json",
+      "bytes": 7594,
+      "sha256": "sha256:22d5058d86de2d7922d9ed84ab40f386fd0715101717e67110f6c1fd06c678c1"
+    },
+    {
+      "path": "evidence/rs-pr799-root-receiving-review-20261230.json",
+      "bytes": 1389,
+      "sha256": "sha256:ee113792f29d894529f13d1c7d4ee74a5760690e1278b1ff99aba6e8589b8afe"
+    },
+    {
+      "path": "evidence/rs-pr799-root-original-receipt-verification-20261230.json",
+      "bytes": 643,
+      "sha256": "sha256:1b4746a973b9d4aeda31633cf3560faac0ae16023eaafa108c080c0ea26ebddf"
+    }
+  ]
+}

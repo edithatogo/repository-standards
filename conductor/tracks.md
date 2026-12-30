@@ -269,7 +269,7 @@ and outstanding receiving outcomes; it does not replace other track statuses.
 
 ## Template consolidation
 
-- [~] **Agentic template and publication consolidation** — [Track](tracks/template_consolidation_20261212/index.md). Source PR reception precedes import; obsolete donor security drafts transfer their open requirements under the owner’s explicit authorization.
+- [~] **Agentic templates and publication consolidation** — [Track](tracks/template_consolidation_20261212/index.md). Source PR reception precedes import; obsolete donor security drafts transfer their open requirements under the owner’s explicit authorization.
 
 - [~] **Consolidated starter maintenance** — [Track](tracks/template_maintenance_20261213/index.md). Inherited measured local-test acceleration and supported dependency follow-ups remain open after source migration.
 
