@@ -10,6 +10,7 @@ Status: **Containment, shared reasoning boundaries and bounded runtime qualifica
 - [D03 native collection and saved-byte replay (29 December)](d03-native-collection-20261229.md) — ten frozen requests, 111 questions, exact artifact imports and eligible-only reranker preparation; actual D03 execution and task qualification are tracked in the subsequent prompt-panel evidence record.
 - [Source-aware evidence and explainable reasoning received (15 December)](reasoning-capabilities-20261215.md)
 - [Six scoped consumers received; bounded provenance rejection (14 December)](neurosymbolic-standardisation-20261214.md)
+- [Estate automation and issue routing (31 December)](../frontier_03_managed_remediation_20261113/estate-autonomy-20261231.md) — shared implementation checklist.
 - [Specification](spec.md)
 - [Bounded Conductor execution increment (16 December)](../conductor_cycle_20261216/index.md)
 - [Execution plan](plan.md)
