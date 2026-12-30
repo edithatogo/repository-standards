@@ -47,3 +47,22 @@ Protected source receiving, exact source-policy re-review and a new original
 native archive are required before declaring this correction qualified. The
 linked integration receiving record tracks these outcomes and retains the
 earlier Python-compatibility failure and the two native outcomes above.
+
+## Installed-package fixture correction
+
+The first [installed contract job](https://github.com/edithatogo/repository-standards/actions/runs/52771420742/job/163336876160)
+installed the locked packages successfully, but both tests failed before the
+executor returned a receipt. No native inference occurred. Its original log
+is preserved with SHA-256
+`36f3e86f820dd24507728178e9565dc017c3c4a143755a6e884d63ff269bd85e`.
+
+The stdlib fixture's minimal empty model configuration omitted the deployed
+context window. In pinned mini-swe-agent 3.1.0, the default context manager
+reads that window before invoking the scripted model query. An unregistered
+local alias without an explicit window raises an exception. Installed checks
+therefore use the tracked deployment YAML, including its 16,384-token window,
+and renew their fixture runtime/model binding. A separate no-inference case
+checks the missing-metadata refusal. The two original behavioral expectations
+remain unchanged, and underlying installed-loop exceptions are now retained
+in test diagnostics. This fixture correction changes no production executor,
+model settings, step limit, admission or receiving oracle.

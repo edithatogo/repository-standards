@@ -7,6 +7,7 @@ from copy import deepcopy
 import importlib.metadata
 import json
 import os
+from pathlib import Path
 import shlex
 import sys
 import unittest
@@ -27,11 +28,18 @@ class InstalledExecutorContractTests(unittest.TestCase):
         self.fixture = fixtures.CodingExecutorTests()
         self.fixture.setUp()
         self.addCleanup(self.fixture.doCleanups)
+        self.minimal_config = self.fixture.config.read_bytes()
+        deployed_config = Path(__file__).resolve().parents[1] / 'config/mini_swe_agent.yaml'
+        self.fixture.config.write_bytes(deployed_config.read_bytes())
+        self.fixture.runtime['executor'] = executor.executor_identity(self.fixture.config)
+        self.fixture.model['runtime_receipt_sha256'] = executor.digest(self.fixture.runtime)
+        self.fixture.args.update(config_path=self.fixture.config,
+                                 runtime_receipt=self.fixture.runtime, model=self.fixture.model)
 
     def execute_script(self, commands):
         from minisweagent.models.litellm_textbased_model import LitellmTextbasedModel
 
-        messages, receipts = [], []
+        messages, receipts, failures = [], [], []
         commands = iter(commands)
         original = maintenance.run_agent
 
@@ -43,7 +51,14 @@ class InstalledExecutorContractTests(unittest.TestCase):
                     'extra': {'actions': [{'command': command}], 'cost': 0.0}}
 
         def observed(**kwargs):
-            receipt = original(**kwargs)
+            try:
+                receipt = original(**kwargs)
+            except Exception as error:
+                # Only authored fixture inputs are used here. Preserve the
+                # underlying installed-loop diagnostic before the production
+                # boundary converts it to a fixed refusal reason.
+                failures.append(type(error).__name__ + ': ' + str(error))
+                raise
             receipts.append(deepcopy(receipt))
             return receipt
 
@@ -58,12 +73,31 @@ class InstalledExecutorContractTests(unittest.TestCase):
             self.assertEqual(duplicate['reason'], 'existing_claim')
             self.assertEqual(run.call_count, 1)
             native.assert_not_called()
+        self.assertEqual(failures, [], 'installed executor exception: ' + repr(failures))
         self.assertEqual(len(receipts), 1)
         self.assertEqual(len(self.fixture.journal.store().read().events), 3)
         self.assertEqual(self.fixture.database().reservation()[0]['state'], 'conflict_finished')
         for flag in executor.execution.AUTHORITY_FLAGS:
             self.assertIs(result[flag], False)
         return result, receipts[0], messages
+
+    def test_minimal_offline_config_requires_explicit_local_model_context(self):
+        from minisweagent.models.litellm_textbased_model import LitellmTextbasedModel
+
+        self.fixture.config.write_bytes(self.minimal_config)
+        _, effective = executor._configuration(self.fixture.config)
+        self.fixture.config.write_bytes(effective)
+        with patch.object(LitellmTextbasedModel, 'query', side_effect=AssertionError('unexpected query')) as query, \
+                patch('litellm.get_model_info', side_effect=KeyError('authored absent local-model metadata')), \
+                patch('litellm.completion', side_effect=AssertionError('unexpected native inference')) as native:
+            with self.assertRaisesRegex(ValueError, 'Please set `model.context_window`'):
+                maintenance.run_agent(config_path=self.fixture.config,
+                    endpoint=maintenance.DEFAULT_LOOPBACK_ENDPOINT,
+                    model_alias=maintenance.MODEL_TIERS['accurate'].model_alias,
+                    max_steps=6, repo_name='fixture-only', cwd=self.fixture.config.parent,
+                    task='Validate the authored configuration contract.')
+            query.assert_not_called()
+            native.assert_not_called()
 
     def test_read_then_premature_submission_then_valid_result_uses_same_agent(self):
         payload = shlex.quote(json.dumps(self.fixture.response))
