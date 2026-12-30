@@ -126,8 +126,9 @@ class SplitCallers(unittest.TestCase):
         revision = '47d11100b2be3174c9f00d2031e532e3171eb304'
         self.assertEqual((REPOSITORY / CALLER).read_text(), enroll.render(revision, 'main',
             ['Policy gate', 'Pull request integration plan'], owner_only_pr_target=True,
-            complete_wakeups=True, separate_pr_target=True))
-        self.assertEqual((REPOSITORY / PR_CALLER).read_text(), enroll.render_pr_target(revision))
+            complete_wakeups=True, separate_pr_target=True, retain_pending=True))
+        self.assertEqual((REPOSITORY / PR_CALLER).read_text(),
+                         enroll.render_pr_target(revision, retain_pending=True))
 
     def test_separate_caller_changes_trigger_existing_controller_qualification(self):
         document = evidence.workflow_document((REPOSITORY /

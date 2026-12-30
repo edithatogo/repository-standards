@@ -3,14 +3,19 @@
 ## 30 December — queue receiving continuation
 
 Use the shared conflict record's current continuation acceptance and dependencies.
-Current received main is `ab8a368b`, tree `6a99210b`, after #807, disjoint
+Current received main is `60c06168`, tree `91094a56`, after #807, disjoint
 #804, #806, disjoint #812, the existing interpreter repair #813 and the separate
-reusable-concurrency repair #809. Preserve
+reusable-concurrency repair #809, followed by #815's bounded pending-wakeup
+source and CF-F evidence record. Preserve
 the received runtime repair and evaluation source rebinding exactly, alongside
 the three reviewed queue helper/test leaves and all unrelated received source.
 The hosted supervisor and local coding wrapper own
 separate claims and must not be nested. Received source and the failed
 twelve-response evaluation do not commission a model, runtime or writer.
+The separately authenticated run 52757120472 executes two real model calls
+through the existing executor on an authored fixture and retains an independently
+correct candidate. Its in-memory claim/provider demonstration does not qualify
+durable live claims, task quality, containment or publication.
 
 - [x] Preserve the latest original scheduled failure and independently verify
   subsequent queue lineage and all 327 preceding charged records.

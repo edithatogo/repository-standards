@@ -40,9 +40,12 @@
   no criterion is current, no patch is produced and publication is skipped.
   Preserve the differing earlier historical observations without inferring which
   unretained provider field changed.
-- [ ] Reconcile the existing #815 pending-wakeup/coverage package when received;
-  do not duplicate its caller contract or infer new private/event execution from
-  its declared configuration. The dated immutable-source census remains separate.
+- [x] Reuse received #815 at `60c06168`, tree `91094a56`, preserving all 14
+  source/evidence paths and its [versioned CF-F record](cf-f-service-qualification-20261230.md).
+  Central callers now declare bounded pending retention; the renderer's option
+  preserves legacy defaults and the audit checks matching split queue policies.
+  Source receiving adds no private/event or pending-run execution witness.
+  The dated immutable-source census remains separate from the newer contract.
 - [x] Recheck all three held_source_changed criteria. Preserve the additional
   native-recovery historical held_candidate_changed result without inferring
   an unrecorded head change or rewriting the historical receipts.

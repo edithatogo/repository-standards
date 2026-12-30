@@ -2,10 +2,11 @@
 
 ## 30 December — reconcile received source and queue receiving
 
-Current received main is `ab8a368bbb03b17ff3709d27b2df08cfa6553f63`, tree
-`6a99210b717765e59b73d8358684a614ffdd51d1`, after #807, disjoint #804,
-#806, disjoint #812, #813 and the separate reusable-concurrency repair #809.
-Preserve all 33 received #809 paths exactly and the interpreter-compatible Git
+Current received main is `60c061682c3155c6fc175b082e0eadd0658b3467`, tree
+`91094a56f20bbe40ebbad19c69a14da04692cede`, after #807, disjoint #804,
+#806, disjoint #812, #813, the reusable-concurrency repair #809 and the bounded
+pending-wakeup/CF-F record #815. Preserve all 14 received #815 paths, the remaining
+received #809 paths and the interpreter-compatible Git
 guard, exact evaluation source rebinding and workflow/test changes alongside
 the three reviewed queue helper/test files and all unrelated received source.
 The shared record retains both lanes' historical evidence. The hosted supervisor
@@ -26,9 +27,17 @@ runtime, private-state or publication admission follows.
   synthetic merge `0ce8291f`: all 5,154 tests and 11 static checks pass, with 154
   skips and no failures/errors. This does not validate the later combined tree;
   the original enforced scanner still refuses the six stale queue bindings.
-- [ ] Receive the six reviewed source bindings through the existing producer-first
-  policy boundary, then adopt its received immutable pin in the queue consumer.
-  Actual current-source hosted policy and the complete check rollup remain required.
+- [x] Authenticate run 52757120472: one existing executor invocation makes two
+  actual native model calls and retains an independently correct candidate.
+  Preserve its authored in-memory provider/claim scope and all false admission
+  flags. This run's twelve development responses again score 5/6 per pass;
+  the separate failed evaluation cohort remains negative evidence.
+- [ ] Receive the existing #817 launcher producer, then the complementary six
+  reviewed queue source bindings through the producer-first policy boundary.
+  Preserve the active producer lane and its legitimate reviews. Adopt a received
+  immutable producer in both consumer workflow and its pinned contract test.
+  Actual current-source hosted policy, required strict checks and the enforced
+  consumer scanner remain required; preserve every older immutable-pin failure.
 
 ## 30 December — execute the commissioned residual worker
 

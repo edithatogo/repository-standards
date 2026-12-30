@@ -1,0 +1,336 @@
+{
+  "disposition": "partially_evidenced_not_qualified",
+  "estate_service_qualified": false,
+  "first_attempt_failure": {
+    "archive_sha256": "578ba46596a58a14f8f63c52869f95a85e3e6a721333f7ba44cd071235d65a53",
+    "artifact_id": 18219863993,
+    "attempt": 1,
+    "cause_not_established": true,
+    "coverage_complete": false,
+    "failed_run_mutation_identity_not_retained": true,
+    "job_id": 163102256385,
+    "preparations": 0,
+    "queue_persistence_observed": false,
+    "reason": "queue_receiving_identity_mismatch",
+    "rerun_archive_sha256": "e66c41cfbe19fd7eb190aacfc36d7c56e9e8006fb33654fa63e1a9f7e5e8c73d",
+    "rerun_artifact_id": 18236161304,
+    "rerun_attempt": 2,
+    "rerun_preparations": 0,
+    "rerun_replaces_original_failure": false,
+    "run_id": 52701651528
+  },
+  "kind": "independent_read_only_cf_f_service_assessment",
+  "latest_manual_observation": {
+    "archive_sha256": "cff428847eaeefaa80d4e8851ce37b251f7d13de0be7f790a5fe2c553a74d1ff",
+    "artifact_id": 18238928422,
+    "completion_archive_sha256": "6f478a9efc3acd306329b5e9b72bc24889975d3775ab3117b0d3ad908bacd6a4",
+    "completion_artifact_id": 18238803816,
+    "completion_reason": "stale_main",
+    "initiated_by_this_audit": false,
+    "public_estate_conclusion": "success",
+    "public_estate_job_id": 163253730136,
+    "run_id": 52746879216,
+    "source_sha": "ca34515e7ba3a6902568c966f43b73e7326f8a18",
+    "workflow_conclusion": "failure"
+  },
+  "merge_authorized": false,
+  "model_execution": false,
+  "queue_conservation": {
+    "all_prior_charged_records_preserved": true,
+    "charged_counts": [
+      325,
+      326,
+      327,
+      327,
+      327,
+      329
+    ],
+    "commits": [
+      "3f0bd7f352471dc41dc5ad10ba3b2e305e67b317",
+      "6ba5ef2a5412162f8603ee2beb81043845bba2da",
+      "78ca90184b5adaf45830379364961d1b3e2b6785",
+      "8d9ac6ddb6f5b6c2ef5588c39f6155a6cb010526",
+      "ccd57ff7b2aa4e91c821dbae757e57ba73ef576a",
+      "1c9639b548c0dc1e6734ca26072a6f95e7f0b5d8"
+    ],
+    "conservation_receipt_sha256": "a67e89eeedd736d4e412f48559dcbd30c83d704cecaacbdd8481c06f31b275fa",
+    "latest_total_records": 362,
+    "new_charged_records_after_anchor": 4,
+    "same_time_commit_does_not_establish_failed_run_readback_success": true,
+    "tree_verification_receipt_sha256": "c818f5ed4e97625d6c5471f32d4e877bac6213161dda2ceeeecc45fe7ea89223",
+    "verified_exact_git_trees": 6,
+    "verified_parent_links": 5
+  },
+  "remaining_gates": [
+    "prespecified sustained operational interval and age/latency/fairness acceptance limits",
+    "actual repeated backlogged service opportunities with complete original attempt-specific reports",
+    "separate preparation wait from admission and verification holds",
+    "preserve queue readback failure; transaction owner diagnoses and receives any correction",
+    "private and event coverage owned by other CF-F audit workstreams"
+  ],
+  "remote_mutations": false,
+  "replay": {
+    "canonical_cli_replays": [
+      {
+        "command": [
+          "/workspace/scratch/74c269c810c5/repository-standards/.venv/bin/python",
+          "/workspace/scratch/74c269c810c5/repository-standards/scripts/conflict_service_metrics.py"
+        ],
+        "exit_code": 0,
+        "input": "scheduled-input.json",
+        "input_sha256": "f3ee56b38c0c49b907a07c83e2ea9f82efec079aedd659ceb1075fb48584af69",
+        "python_version": "Python 3.15.1",
+        "source_commit": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+        "source_file_sha256": "f6c6a31632568d5ec5234997a612dc33b79d265157a3b3565cafaaead7b463f3",
+        "stderr_bytes": 0,
+        "stdout_sha256": "96c9c5edb7c90a4a77ebce4303ed5c489a2a35e0939fef69f7c8c65f9d841566"
+      },
+      {
+        "command": [
+          "/workspace/scratch/74c269c810c5/repository-standards/.venv/bin/python",
+          "/workspace/scratch/74c269c810c5/repository-standards/scripts/conflict_service_metrics.py",
+          "--include-observed-runs"
+        ],
+        "exit_code": 0,
+        "input": "telemetry-era-input.json",
+        "input_sha256": "9d114e6b089ebca99ce5ea8e85cddf3f6bb21fb868f70f6f9f8d902c6accfa8f",
+        "python_version": "Python 3.15.1",
+        "source_commit": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+        "source_file_sha256": "f6c6a31632568d5ec5234997a612dc33b79d265157a3b3565cafaaead7b463f3",
+        "stderr_bytes": 0,
+        "stdout_sha256": "cfcef03b3d6b7565dc70027a8e1b4e319f60542356ea9642fafdfa0e1d6931d1"
+      }
+    ],
+    "canonical_python315_replay_complete": true,
+    "canonical_runtime_after_reconnect_exit_code": 0,
+    "canonical_runtime_after_reconnect_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "canonical_runtime_restored_by_integrator": true,
+    "preserved_initial_environment_failure": "scheduled-python315-failed.stderr.txt",
+    "system_python_cli_replays": [
+      {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "/workspace/scratch/74c269c810c5/repository-standards/scripts/conflict_service_metrics.py"
+        ],
+        "exit_code": 0,
+        "input": "scheduled-input.json",
+        "input_sha256": "f3ee56b38c0c49b907a07c83e2ea9f82efec079aedd659ceb1075fb48584af69",
+        "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+        "source_commit": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+        "source_file_sha256": "f6c6a31632568d5ec5234997a612dc33b79d265157a3b3565cafaaead7b463f3",
+        "stderr_bytes": 0,
+        "stdout_sha256": "96c9c5edb7c90a4a77ebce4303ed5c489a2a35e0939fef69f7c8c65f9d841566"
+      },
+      {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "/workspace/scratch/74c269c810c5/repository-standards/scripts/conflict_service_metrics.py",
+          "--include-observed-runs"
+        ],
+        "exit_code": 0,
+        "input": "telemetry-era-input.json",
+        "input_sha256": "9d114e6b089ebca99ce5ea8e85cddf3f6bb21fb868f70f6f9f8d902c6accfa8f",
+        "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+        "source_commit": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+        "source_file_sha256": "f6c6a31632568d5ec5234997a612dc33b79d265157a3b3565cafaaead7b463f3",
+        "stderr_bytes": 0,
+        "stdout_sha256": "cfcef03b3d6b7565dc70027a8e1b4e319f60542356ea9642fafdfa0e1d6931d1"
+      }
+    ]
+  },
+  "scheduled_sample": {
+    "input_sha256": "f3ee56b38c0c49b907a07c83e2ea9f82efec079aedd659ceb1075fb48584af69",
+    "ledger_sha256": "239f64b1da7df760555a6c55570b2626d56eefe4d85aeb70f5e54cac33536300",
+    "metrics": {
+      "api_requests": 327,
+      "archived_repository_observations": 91,
+      "clock_regressed_windows": 0,
+      "clock_unavailable_windows": 0,
+      "complete_public_observations": 10,
+      "deduplication_known_results": 161,
+      "detection_counts": {
+        "clear": 9,
+        "conflict": 0,
+        "current_base_check_required": 9,
+        "unknown": 0
+      },
+      "detection_measured_runs": 2,
+      "dropped_observation_measurements": 0,
+      "dropped_preparation_measurements": 0,
+      "estate_service_qualified": false,
+      "event_counts": {
+        "push": 0,
+        "schedule": 11,
+        "workflow_dispatch": 0
+      },
+      "max_measured_pending_span_seconds": null,
+      "max_observed_pending_span_seconds": null,
+      "max_scheduled_gap_seconds": 56079,
+      "measured_pending_span_basis": "first_callback_completion_utc_per_run",
+      "measurement_reports": 2,
+      "merge_authorized": false,
+      "missing_reports": 0,
+      "observed_pending_span_basis": "workflow_created_at_proxy",
+      "observed_runs": 11,
+      "observer_successes": 10,
+      "partial_reports": 1,
+      "pending_age_verified": false,
+      "pending_clock_order_unknown_operations": 0,
+      "pr_observations": 161,
+      "preparation_elapsed_ns": {
+        "maximum": 276390204,
+        "minimum": 276390204,
+        "samples": 1,
+        "total": 276390204
+      },
+      "preparation_measurements": 1,
+      "preparations": 11,
+      "private_estate_coverage": false,
+      "provider_provenance_verified": false,
+      "publication_count": null,
+      "queue_persisted_runs": 2,
+      "queue_persistence_measured_runs": 2,
+      "raised_preparation_callbacks": 0,
+      "repeated_measured_pending_operations": 0,
+      "repeated_pending_operations": 0,
+      "reported_deduplications": 7,
+      "repository_observations": 1067,
+      "result_counts": {
+        "agent_required": 1,
+        "candidate_ready": 3,
+        "clear": 87,
+        "deferred": 5,
+        "held": 65,
+        "superseded": 0
+      },
+      "sample_completeness_verified": false,
+      "scheduled_runs": 11,
+      "schema_version": 1,
+      "scope": "saved_public_schedule_sample",
+      "timing_unavailable_reports": 9,
+      "unbound_results": 0,
+      "unique_operation_keys": 161,
+      "unknown_preparation_measurements": 0,
+      "unprocessed_snapshot_observations": 0,
+      "wall_clock_synchronization_verified": false,
+      "workflow_successes": 8,
+      "write_authorized": false
+    },
+    "metrics_sha256": "e2522e704f50f7343df774b9e84793d2b9c8853f17a5499a6a34cd2f589db354",
+    "partial_run_counts_excluded_from_complete_report_aggregates": {
+      "attempt": 1,
+      "controller_requests": 32,
+      "prs": 20,
+      "repositories": 108,
+      "run_id": 52701651528
+    },
+    "run_ids": [
+      51910450126,
+      51956321929,
+      52017855302,
+      52069531632,
+      52119137610,
+      52182495418,
+      52247472770,
+      52403941722,
+      52474784169,
+      52607190032,
+      52701651528
+    ],
+    "window_created_from": "2026-12-26T00:00:00Z",
+    "window_created_to": "2026-12-30T12:15:00Z"
+  },
+  "schema_version": 1,
+  "source_changes": false,
+  "source_commit": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+  "telemetry_era_sample": {
+    "input_sha256": "9d114e6b089ebca99ce5ea8e85cddf3f6bb21fb868f70f6f9f8d902c6accfa8f",
+    "max_pending_span_is_prepared_candidate_or_admission_hold_not_continuous_preparation_wait": true,
+    "metrics": {
+      "api_requests": 102,
+      "archived_repository_observations": 27,
+      "clock_regressed_windows": 0,
+      "clock_unavailable_windows": 0,
+      "complete_public_observations": 3,
+      "deduplication_known_results": 47,
+      "detection_counts": {
+        "clear": 31,
+        "conflict": 0,
+        "current_base_check_required": 14,
+        "unknown": 2
+      },
+      "detection_measured_runs": 3,
+      "dropped_observation_measurements": 0,
+      "dropped_preparation_measurements": 0,
+      "estate_service_qualified": false,
+      "event_counts": {
+        "push": 1,
+        "schedule": 2,
+        "workflow_dispatch": 1
+      },
+      "max_measured_pending_span_seconds": 59427,
+      "max_observed_pending_span_seconds": 58991,
+      "max_scheduled_gap_seconds": 38935,
+      "measured_pending_span_basis": "first_callback_completion_utc_per_run",
+      "measurement_reports": 4,
+      "merge_authorized": false,
+      "missing_reports": 0,
+      "observed_pending_span_basis": "workflow_created_at_proxy",
+      "observed_runs": 4,
+      "observer_successes": 3,
+      "partial_reports": 1,
+      "pending_age_verified": false,
+      "pending_clock_order_unknown_operations": 0,
+      "pr_observations": 47,
+      "preparation_elapsed_ns": {
+        "maximum": 4425086919,
+        "minimum": 276390204,
+        "samples": 4,
+        "total": 6311152921
+      },
+      "preparation_measurements": 4,
+      "preparations": 4,
+      "private_estate_coverage": false,
+      "provider_provenance_verified": false,
+      "publication_count": null,
+      "queue_persisted_runs": 3,
+      "queue_persistence_measured_runs": 3,
+      "raised_preparation_callbacks": 0,
+      "repeated_measured_pending_operations": 2,
+      "repeated_pending_operations": 2,
+      "reported_deduplications": 3,
+      "repository_observations": 326,
+      "result_counts": {
+        "agent_required": 3,
+        "candidate_ready": 2,
+        "clear": 25,
+        "deferred": 4,
+        "held": 13,
+        "superseded": 0
+      },
+      "sample_completeness_verified": false,
+      "scheduled_runs": 2,
+      "schema_version": 1,
+      "scope": "saved_public_observation_sample",
+      "timing_unavailable_reports": 0,
+      "unbound_results": 0,
+      "unique_operation_keys": 40,
+      "unknown_preparation_measurements": 0,
+      "unprocessed_snapshot_observations": 0,
+      "wall_clock_synchronization_verified": false,
+      "workflow_successes": 2,
+      "write_authorized": false
+    },
+    "metrics_sha256": "9f4d8440db43bc2dfdae553f9f2fce1ad90bec09bd95f2359bac42258d9aedfc",
+    "run_ids": [
+      52599681779,
+      52607190032,
+      52701651528,
+      52746879216
+    ],
+    "sample_overlap_with_scheduled_sample": true,
+    "source_identity_receipt_sha256": "a8296d7b4bcec73835060019ec9dd8937885a94cb57dcbe7b678040a09dd8858",
+    "verified_source_policy": "5aac911bc967a7f6bf52b2d00bfa748b07e5ed97bc2c30fbb8dda1c4b975a7f1"
+  },
+  "write_authorized": false
+}
