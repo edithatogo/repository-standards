@@ -1,0 +1,638 @@
+{
+  "schema_version": 1,
+  "kind": "reusable-concurrency-hosted-receiving-evidence",
+  "date": "2026-12-30",
+  "timezone": "Australia/Brisbane",
+  "repository": "edithatogo/repository-standards",
+  "pull_request": 809,
+  "original_tested_head": "f14c833617086707ad373495822147efb4bf5a15",
+  "original_tested_tree": "3900e99eaf3887dc05d586aab0f0a2f9a0ec5015",
+  "accepted_main_reconciliation": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+  "observations_are_not_reassigned_to_reconciled_head": true,
+  "source_panel": "concurrency-panel-20261230.json",
+  "original_check_runs": [
+    {
+      "name": "Publish validated maintenance branch",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-30T12:34:59Z",
+      "completed_at": "2026-12-30T12:34:58Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791232/job/163267871946",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791232/job/163267871946"
+    },
+    {
+      "name": "Create maintenance pull request",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-30T12:34:59Z",
+      "completed_at": "2026-12-30T12:34:58Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791232/job/163267871863",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791232/job/163267871863"
+    },
+    {
+      "name": "policy-coverage",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:40:43Z",
+      "completed_at": "2026-12-30T12:40:48Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790821/job/163264472964",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790821/job/163264472964"
+    },
+    {
+      "name": "Publish qualified Python report",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-30T12:27:19Z",
+      "completed_at": "2026-12-30T12:27:19Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790917/job/163263680907",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790917/job/163263680907"
+    },
+    {
+      "name": "Publish qualified static report",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-30T12:25:35Z",
+      "completed_at": "2026-12-30T12:25:35Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790981/job/163262743342",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790981/job/163262743342"
+    },
+    {
+      "name": "CodeQL",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:25:33Z",
+      "completed_at": "2026-12-30T12:25:37Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/runs/163262725731",
+      "details_url": "https://github.com/edithatogo/repository-standards/runs/163262725731"
+    },
+    {
+      "name": "Local agentic maintenance (fast)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:32:40Z",
+      "completed_at": "2026-12-30T12:34:58Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791232/job/163261866024",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791232/job/163261866024"
+    },
+    {
+      "name": "Qualify owned synthetic refs",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-30T12:23:17Z",
+      "completed_at": "2026-12-30T12:23:16Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790817/job/163261504130",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790817/job/163261504130"
+    },
+    {
+      "name": "Qualify read-token refusal",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-30T12:23:17Z",
+      "completed_at": "2026-12-30T12:23:16Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790817/job/163261504109",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790817/job/163261504109"
+    },
+    {
+      "name": "dapane-image-controls",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-30T12:28:06Z",
+      "completed_at": "2026-12-30T12:39:06Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790964/job/163257014878",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790964/job/163257014878"
+    },
+    {
+      "name": "image-controls",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:26:19Z",
+      "completed_at": "2026-12-30T12:36:22Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790964/job/163257014335",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790964/job/163257014335"
+    },
+    {
+      "name": "Offline Python security",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:26:44Z",
+      "completed_at": "2026-12-30T12:27:19Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790917/job/163256905514",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790917/job/163256905514"
+    },
+    {
+      "name": "Enrolled Python security",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:24:05Z",
+      "completed_at": "2026-12-30T12:24:35Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790917/job/163256905108",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790917/job/163256905108"
+    },
+    {
+      "name": "public-advisory-qualification",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-30T12:14:44Z",
+      "completed_at": "2026-12-30T12:14:43Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790804/job/163256833163",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790804/job/163256833163"
+    },
+    {
+      "name": "Verify PR-writer GitHub App configuration",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-30T12:14:44Z",
+      "completed_at": "2026-12-30T12:14:43Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791232/job/163256832565",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791232/job/163256832565"
+    },
+    {
+      "name": "fixed-pilot-receiving",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-30T12:14:44Z",
+      "completed_at": "2026-12-30T12:14:43Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790804/job/163256832014",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790804/job/163256832014"
+    },
+    {
+      "name": "live-public-discovery",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:26:40Z",
+      "completed_at": "2026-12-30T12:27:18Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790804/job/163256830853",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790804/job/163256830853"
+    },
+    {
+      "name": "Route model tier",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:23:50Z",
+      "completed_at": "2026-12-30T12:23:58Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791232/job/163256830807",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791232/job/163256830807"
+    },
+    {
+      "name": "community-standards",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:22:36Z",
+      "completed_at": "2026-12-30T12:22:57Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790821/job/163256830744",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790821/job/163256830744"
+    },
+    {
+      "name": "Native starter (python)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:41:59Z",
+      "completed_at": "2026-12-30T12:42:25Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830464",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830464"
+    },
+    {
+      "name": "Shared Typst workflow qualification / build",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:23:21Z",
+      "completed_at": "2026-12-30T12:23:38Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830271",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830271"
+    },
+    {
+      "name": "policy-gate",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:24:56Z",
+      "completed_at": "2026-12-30T12:28:46Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790821/job/163256830163",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790821/job/163256830163"
+    },
+    {
+      "name": "Native starter (typst)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:28:14Z",
+      "completed_at": "2026-12-30T12:28:49Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830123",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830123"
+    },
+    {
+      "name": "Native starter (data)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:28:26Z",
+      "completed_at": "2026-12-30T12:29:01Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830109",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830109"
+    },
+    {
+      "name": "Native starter (rust)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:34:06Z",
+      "completed_at": "2026-12-30T12:34:37Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830092",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830092"
+    },
+    {
+      "name": "Native starter (latex)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:39:45Z",
+      "completed_at": "2026-12-30T12:42:11Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830067",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830067"
+    },
+    {
+      "name": "Native starter (node)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-30T12:27:51Z",
+      "completed_at": "2026-12-30T12:28:16Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256829785",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256829785"
+    },
+    {
+      "name": "Native starter (docs)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-30T12:26:33Z",
+      "completed_at": "2026-12-30T12:27:02Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256829513",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256829513"
+    },
+    {
+      "name": "python / dependency-audit",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-30T12:14:43Z",
+      "completed_at": "2026-12-30T12:14:42Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256825170",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256825170"
+    },
+    {
+      "name": "skill-updates",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:25:38Z",
+      "completed_at": "2026-12-30T12:26:31Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790932/job/163256822963",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790932/job/163256822963"
+    },
+    {
+      "name": "python / quality",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:22:20Z",
+      "completed_at": "2026-12-30T12:22:28Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256822753",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256822753"
+    },
+    {
+      "name": "engine-2-1",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:27:37Z",
+      "completed_at": "2026-12-30T12:28:44Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790977/job/163256822637",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790977/job/163256822637"
+    },
+    {
+      "name": "zizmor",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:25:20Z",
+      "completed_at": "2026-12-30T12:25:34Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790981/job/163256822602",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790981/job/163256822602"
+    },
+    {
+      "name": "conductor",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:22:54Z",
+      "completed_at": "2026-12-30T12:23:25Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790932/job/163256822465",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790932/job/163256822465"
+    },
+    {
+      "name": "Shell script warnings",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:28:46Z",
+      "completed_at": "2026-12-30T12:28:54Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256822434",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256822434"
+    },
+    {
+      "name": "label",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:24:36Z",
+      "completed_at": "2026-12-30T12:24:40Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791087/job/163256822344",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791087/job/163256822344"
+    },
+    {
+      "name": "dependency-review",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:26:21Z",
+      "completed_at": "2026-12-30T12:26:27Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256822308",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256822308"
+    },
+    {
+      "name": "privacy-and-secrets",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:25:05Z",
+      "completed_at": "2026-12-30T12:25:34Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791055/job/163256822291",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747791055/job/163256822291"
+    },
+    {
+      "name": "synthetic-repair",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:24:53Z",
+      "completed_at": "2026-12-30T12:25:48Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790806/job/163256822249",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790806/job/163256822249"
+    },
+    {
+      "name": "Python formatting check (advisory)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:26:24Z",
+      "completed_at": "2026-12-30T12:26:31Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256822154",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256822154"
+    },
+    {
+      "name": "explicit-targets",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:27:33Z",
+      "completed_at": "2026-12-30T12:28:11Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790977/job/163256822022",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790977/job/163256822022"
+    },
+    {
+      "name": "Transaction boundary tests",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:22:39Z",
+      "completed_at": "2026-12-30T12:23:16Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790817/job/163256821846",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790817/job/163256821846"
+    },
+    {
+      "name": "Workflow syntax lint (actionlint)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:24:32Z",
+      "completed_at": "2026-12-30T12:24:37Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256821684",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790869/job/163256821684"
+    },
+    {
+      "name": "Analyze (actions)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:27:34Z",
+      "completed_at": "2026-12-30T12:28:12Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747783758/job/163256804047",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747783758/job/163256804047"
+    },
+    {
+      "name": "Analyze (python)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:27:00Z",
+      "completed_at": "2026-12-30T12:27:59Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747783758/job/163256803910",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747783758/job/163256803910"
+    },
+    {
+      "name": "Analyze (rust)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:26:55Z",
+      "completed_at": "2026-12-30T12:29:36Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747783758/job/163256803765",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747783758/job/163256803765"
+    },
+    {
+      "name": "Analyze (javascript-typescript)",
+      "head_sha": "f14c833617086707ad373495822147efb4bf5a15",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-30T12:24:52Z",
+      "completed_at": "2026-12-30T12:25:44Z",
+      "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747783758/job/163256803396",
+      "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747783758/job/163256803396"
+    }
+  ],
+  "required_checks": {
+    "policy-gate": "success",
+    "Analyze (actions)": "success",
+    "Analyze (python)": "success"
+  },
+  "original_policy_run": {
+    "run_id": 52747790821,
+    "job_id": 163256830163,
+    "merge_revision": "5ca56bfbd786936877c0d21a93a30c10bf45e6a7",
+    "tests": 5149,
+    "failures": 0,
+    "errors": 0,
+    "skips": 154,
+    "modules": 389,
+    "artifact_id": 18241135569,
+    "log": {
+      "path": "producer-evidence/hosted-809/current-policy-163256830163.log",
+      "bytes": 54665,
+      "sha256": "1879d630c182c7265d3ae79e3838ec838a16ae455e05cff99dfcac56dd8163e3"
+    }
+  },
+  "applicable_failures": {
+    "native_starter_node_and_docs": "Existing dependency/advisory owner repair required; exact seven missing bindings and preserved failed tar compatibility evidence in the versioned repair handoff.",
+    "dapane_image": {
+      "run_id": 52747790964,
+      "job_id": 163257014878,
+      "exit_code": 2,
+      "artifact_id": 18240627710,
+      "artifact_sha256": "9cf51ffe52b56c9516a0b6ec402bb6256d25f9248c1ddead0c40e8ba0a3e2a13",
+      "zip_size": 16180347,
+      "provider_digest_verified": true,
+      "zip_member_paths_and_crcs_verified": true,
+      "disposition": {
+        "backport_catalog_sha256": {
+          "sqlite-libs": "def144a94e1bcd4a78e50168fa8103c1fd1e7d427c60598e15d4c97cfc284df2"
+        },
+        "database_sha256": "49402252d8ea7990331004090584570abc0e72813e91c6998432fa0760540451",
+        "findings": [
+          {
+            "advisory": "CVE-2026-157324",
+            "disposition": "unreviewed",
+            "package": "busybox",
+            "severity": "High",
+            "version": "1.38.0-r3"
+          },
+          {
+            "advisory": "CVE-2026-154740",
+            "disposition": "verified_backport",
+            "package": "sqlite-libs",
+            "severity": "High",
+            "version": "3.55.0-r0"
+          },
+          {
+            "advisory": "CVE-2026-157325",
+            "disposition": "unreviewed",
+            "package": "busybox",
+            "severity": "Medium",
+            "version": "1.38.0-r3"
+          },
+          {
+            "advisory": "CVE-2026-154739",
+            "disposition": "verified_backport",
+            "package": "sqlite-libs",
+            "severity": "High",
+            "version": "3.55.0-r0"
+          },
+          {
+            "advisory": "CVE-2026-154742",
+            "disposition": "verified_backport",
+            "package": "sqlite-libs",
+            "severity": "Medium",
+            "version": "3.55.0-r0"
+          },
+          {
+            "advisory": "CVE-2026-154741",
+            "disposition": "verified_backport",
+            "package": "sqlite-libs",
+            "severity": "Medium",
+            "version": "3.55.0-r0"
+          },
+          {
+            "advisory": "CVE-2026-152923",
+            "disposition": "verified_backport",
+            "package": "sqlite-libs",
+            "severity": "Medium",
+            "version": "3.55.0-r0"
+          },
+          {
+            "advisory": "GHSA-5cx5-32j5-vrmm",
+            "disposition": "unreviewed",
+            "package": "mongoose",
+            "severity": "Medium",
+            "version": "9.13.2"
+          }
+        ],
+        "ignored_matches": 0,
+        "image": "localhost/offline-ai-security@sha256:965bbdfb28429dee315567d3dd056f9be556a4880a089dc3a6ccb4e8d9322647",
+        "kind": "offline-wolfi-advisory-review",
+        "report_sha256": "e3a2235fdf9ff407a976c2cb0d9e4050d01980ce7a58ad924ef019c220ac9ae0",
+        "review_catalog_sha256": "d2474240708c7cc3d9b9bcddf1536e8da9865fa61c7e27353bd95d2b94d970d1",
+        "schema_version": 1,
+        "status": "blocked"
+      },
+      "owner": "Existing offline image/distribution integrator; no new implementation writer or advisory disposition is granted."
+    }
+  },
+  "separate_platform_hold": {
+    "run_id": 52747787005,
+    "event": "pull_request_target",
+    "jobs": 0,
+    "observation": "GitHub restricts pull_request_target on public repositories by default; an Actions policy is required.",
+    "policy_changed": false,
+    "existing_policy_integrator_required": true
+  },
+  "repair_handoff": "concurrency-dependency-repair-handoff-20261230.json",
+  "receiving_policy_review": "concurrency-receiving-policy-20261230.json",
+  "scopes": {
+    "source_qualification": "pass with preserved executor capability limits",
+    "hosted_enforced_checks": "pass on original f14 head only",
+    "all_applicable_hosted_checks": "hold",
+    "protected_receiving": "hold",
+    "consumer_adoption": "hold",
+    "scheduled_acceptance": "hold",
+    "controlled_concurrency_trial": "not performed",
+    "controller_commissioning": "not granted"
+  },
+  "retained_evidence": [
+    {
+      "path": "producer-evidence/hosted-809/f14-terminal-checks.json",
+      "bytes": 238535,
+      "sha256": "9cd70567364498ff682e76404c3d63c1417dfa3ccc5c41448eaa4497e4a48c1a"
+    },
+    {
+      "path": "producer-evidence/hosted-809/dapane-current-163257014878.log",
+      "bytes": 150686,
+      "sha256": "3363b739377b224097dfe953fdd98d57f62bd11405ced29bfe0fa0fb802cba34"
+    },
+    {
+      "path": "producer-evidence/hosted-809/image-artifact-provider.json",
+      "bytes": 1771,
+      "sha256": "4fb585f58c15c68f343af9ebc8ee619d21fcdb7e223fbd209074879e3dd53190"
+    },
+    {
+      "path": "producer-evidence/hosted-809/wolfi-image-disposition.json",
+      "bytes": 2056,
+      "sha256": "57e589ff068215f7e331b77d4442c3aab0ef3eb8013cf89bda75ab130d138444"
+    },
+    {
+      "path": "producer-evidence/hosted-809/pr-target-policy-annotation.json",
+      "bytes": 1095,
+      "sha256": "85854d9ed6d60a1f7a94d3c4aa2a7204d916dfbedee10131e0b4b01476883059"
+    }
+  ]
+}

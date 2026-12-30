@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/review_governance",
+  "review_role": "receiving_policy_determination",
+  "review_date": "2026-12-30",
+  "date_context": "Australia/Brisbane client date",
+  "repository": "edithatogo/repository-standards",
+  "pull_request": 809,
+  "candidate_revision": "f14c833617086707ad373495822147efb4bf5a15",
+  "candidate_tree": "3900e99eaf3887dc05d586aab0f0a2f9a0ec5015",
+  "current_main": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+  "disposition": "hold",
+  "ordinary_protected_squash_merge_permitted_by_current_receiving_policy": false,
+  "source_validity_review_remains_pass": true,
+  "determination": "Do not receive this exact candidate yet. Its three enforced checks pass, but applicable hosted qualification is failed or incomplete. Existing policy supplies no exception allowing an agent to override these failures because their root cause predates the candidate.",
+  "policy_citations": [
+    {
+      "path": "docs/agentic-development.md",
+      "revision": "f14c833617086707ad373495822147efb4bf5a15",
+      "lines": [
+        28,
+        39
+      ],
+      "sha256": "d56af415e3e3ead4c1eecf414d2b31cbcb043897481e07734be159cdb4f637f8",
+      "url": "https://github.com/edithatogo/repository-standards/blob/f14c833617086707ad373495822147efb4bf5a15/docs/agentic-development.md#L28-L39",
+      "meaning": "General receiving rule requires applicable hosted checks to pass; an agent recommendation cannot override a failure."
+    },
+    {
+      "path": ".github/workflows/template-catalog.yml",
+      "revision": "f14c833617086707ad373495822147efb4bf5a15",
+      "lines": [
+        3,
+        20
+      ],
+      "sha256": "c96b72441e19975efcde47d460933a3ace56bb9b212617cca9987a07fa23c6f8",
+      "url": "https://github.com/edithatogo/repository-standards/blob/f14c833617086707ad373495822147efb4bf5a15/.github/workflows/template-catalog.yml#L3-L20",
+      "meaning": "The declared PR paths explicitly select changes to .github/workflows/*-ci.yml; seven changed paths match."
+    },
+    {
+      "path": ".github/workflows/template-catalog.yml",
+      "revision": "f14c833617086707ad373495822147efb4bf5a15",
+      "lines": [
+        30,
+        38
+      ],
+      "sha256": "c96b72441e19975efcde47d460933a3ace56bb9b212617cca9987a07fa23c6f8",
+      "url": "https://github.com/edithatogo/repository-standards/blob/f14c833617086707ad373495822147efb4bf5a15/.github/workflows/template-catalog.yml#L30-L38",
+      "meaning": "The selected native matrix includes node and docs without a path-specific exclusion or continue-on-error."
+    },
+    {
+      "path": ".github/workflows/template-catalog.yml",
+      "revision": "f14c833617086707ad373495822147efb4bf5a15",
+      "lines": [
+        111,
+        126
+      ],
+      "sha256": "c96b72441e19975efcde47d460933a3ace56bb9b212617cca9987a07fa23c6f8",
+      "url": "https://github.com/edithatogo/repository-standards/blob/f14c833617086707ad373495822147efb4bf5a15/.github/workflows/template-catalog.yml#L111-L126",
+      "meaning": "Native verification and npm/upstream advisory audits are actual steps in those selected jobs."
+    },
+    {
+      "path": "conductor/workflow.md",
+      "revision": "f14c833617086707ad373495822147efb4bf5a15",
+      "lines": [
+        3,
+        12
+      ],
+      "sha256": "42e6f7a8a7fa3d5b35ebda3951b162f51a726516b7fe3890a149ad9340a94dfd",
+      "url": "https://github.com/edithatogo/repository-standards/blob/f14c833617086707ad373495822147efb4bf5a15/conductor/workflow.md#L3-L12",
+      "meaning": "Hosted checks remain required and linked gates must pass before completion/archive."
+    },
+    {
+      "path": "docs/automatic-pr-branch-updates.md",
+      "revision": "f14c833617086707ad373495822147efb4bf5a15",
+      "lines": [
+        235,
+        245
+      ],
+      "sha256": "2fbd1420db6e1ecae953958887e7f629eee00ca13dbfade1dd288774a4fd9a1d",
+      "url": "https://github.com/edithatogo/repository-standards/blob/f14c833617086707ad373495822147efb4bf5a15/docs/automatic-pr-branch-updates.md#L235-L245",
+      "meaning": "The automated public receiving route explicitly observes zero-job startup failures. Optional suites may be neutral/skipped; a failed suite is not an accepted outcome. This is route-specific, not a claim that agents must introduce a new automation route."
+    },
+    {
+      "path": ".github/workflows/merge-conflict-pr-target.yml",
+      "revision": "f14c833617086707ad373495822147efb4bf5a15",
+      "lines": [
+        3,
+        26
+      ],
+      "sha256": "0f7a409ea5eede37119758ab693a007542b79a5b00d157659293f2d415a526ac",
+      "url": "https://github.com/edithatogo/repository-standards/blob/f14c833617086707ad373495822147efb4bf5a15/.github/workflows/merge-conflict-pr-target.yml#L3-L26",
+      "meaning": "The existing PR-target observer uses a historical pinned callee, 47d11100b2be3174c9f00d2031e532e3171eb304, and has no new candidate-code execution receipt."
+    },
+    {
+      "path": "docs/community-bootstrap-standard.md",
+      "revision": "f14c833617086707ad373495822147efb4bf5a15",
+      "lines": [
+        295,
+        300
+      ],
+      "sha256": "cbee89c4af47e50e325fe05abf6e3e616358a6c524c07681abde74f885546eaf",
+      "url": "https://github.com/edithatogo/repository-standards/blob/f14c833617086707ad373495822147efb4bf5a15/docs/community-bootstrap-standard.md#L295-L300",
+      "meaning": "Configuring a workflow alone does not establish a GitHub enforcement requirement. That statement does not waive the separate applicable-hosted-check receiving rule."
+    }
+  ],
+  "changed_path_applicability": {
+    "starter_catalogue_trigger_matches": [
+      ".github/workflows/data-ci.yml",
+      ".github/workflows/docs-ci.yml",
+      ".github/workflows/latex-ci.yml",
+      ".github/workflows/node-ci.yml",
+      ".github/workflows/python-ci.yml",
+      ".github/workflows/rust-ci.yml",
+      ".github/workflows/typst-ci.yml"
+    ],
+    "node_and_docs_dependency_inputs_changed_by_this_patch": false,
+    "failed_job_mapping": [
+      {
+        "job": "Native starter (node)",
+        "job_id": 163256829785,
+        "workflow_run": 52747790966,
+        "applicable": true,
+        "basis": "The declared catalogue path filter selects the changed node-ci.yml and six other CI callees; node belongs to the unconditional native matrix."
+      },
+      {
+        "job": "Native starter (docs)",
+        "job_id": 163256829513,
+        "workflow_run": 52747790966,
+        "applicable": true,
+        "basis": "The declared catalogue path filter selects the changed docs-ci.yml and six other CI callees; docs belongs to the unconditional native matrix."
+      },
+      {
+        "workflow_run": 52747787005,
+        "event": "pull_request_target",
+        "classification": "existing pinned observer operational failure, not demonstrated candidate-code regression",
+        "applicability": "Non-success suite on the exact head matters to the documented automated merge guard; it is not used as the sole basis for this ordinary receiving hold. The applicable starter failures are independently sufficient."
+      }
+    ],
+    "interpretation": "A selected check can fail for a pre-existing dependency cause while remaining applicable. Defect ownership and attribution determine where to fix it; they do not make its failure a pass."
+  },
+  "observations": {
+    "source": "Fresh read-only GitHub API snapshots plus retained original job logs and annotation.",
+    "pr_mergeable": true,
+    "pr_mergeable_state": "unstable",
+    "required_checks": [
+      {
+        "name": "policy-gate",
+        "id": 163256830163,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790821/job/163256830163"
+      },
+      {
+        "name": "Analyze (actions)",
+        "id": 163256804047,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747783758/job/163256804047"
+      },
+      {
+        "name": "Analyze (python)",
+        "id": 163256803910,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747783758/job/163256803910"
+      }
+    ],
+    "hosted_policy_summary": "PASS modules=389/389 tests=5149 failures=0 errors=0 skipped=154 crashes=0 timeouts=0",
+    "failed_checks": [
+      {
+        "name": "Native starter (node)",
+        "id": 163256829785,
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256829785"
+      },
+      {
+        "name": "Native starter (docs)",
+        "id": 163256829513,
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256829513"
+      }
+    ],
+    "pending_checks": [
+      {
+        "name": "policy-coverage",
+        "id": 163264472964,
+        "status": "queued",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790821/job/163264472964"
+      },
+      {
+        "name": "dapane-image-controls",
+        "id": 163257014878,
+        "status": "in_progress",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790964/job/163257014878"
+      },
+      {
+        "name": "Native starter (python)",
+        "id": 163256830464,
+        "status": "queued",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830464"
+      },
+      {
+        "name": "Native starter (latex)",
+        "id": 163256830067,
+        "status": "queued",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747790966/job/163256830067"
+      }
+    ],
+    "non_success_terminal_runs": [
+      {
+        "name": "Merge conflict PR target reconciliation",
+        "id": 52747787005,
+        "event": "pull_request_target",
+        "conclusion": "startup_failure",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747787005"
+      },
+      {
+        "name": "Merge conflict reconciliation",
+        "id": 52747783631,
+        "event": "push",
+        "conclusion": "cancelled",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/52747783631"
+      }
+    ]
+  },
+  "pr_target_determination": "Run 52747787005 has an original GitHub Actions-policy startup failure and zero jobs. Preserve it as an unresolved operational capability, not a source implementation failure or successful execution. The public merge guard documents observation of such suites; this review did not invoke it and grants no permission to relax or enable its event policy.",
+  "required_next_steps": [
+    "Receive dependency repairs through their existing owners and requalify the native node/docs jobs on the final candidate/base. Renovate #802 retains minimatch ownership; this review creates no competing dependency implementation.",
+    "Wait for currently selected queued/in-progress checks to finish and record their actual outcomes.",
+    "Retain the PR-target policy refusal and route its disposition to the existing merge-conflict automation integrator, especially before using an automated route that requires complete successful suites; do not widen Actions permissions to force acceptance.",
+    "Refresh exact head/base, panel identity and applicable hosted outcomes before an ordinary protected merge."
+  ],
+  "evidence": [
+    {
+      "path": "reviews/rs-809-policy-observation.json",
+      "sha256": "2d74aece04ab48bcc58278894ac0ce62e73a489483f45b71878f776efaae54db"
+    },
+    {
+      "path": "producer-evidence/hosted-809/pr-target-policy-annotation.json",
+      "sha256": "85854d9ed6d60a1f7a94d3c4aa2a7204d916dfbedee10131e0b4b01476883059"
+    },
+    {
+      "path": "producer-evidence/hosted-809/current-policy-163256830163.log",
+      "sha256": "1879d630c182c7265d3ae79e3838ec838a16ae455e05cff99dfcac56dd8163e3"
+    }
+  ],
+  "actions": {
+    "repository_source_changed": false,
+    "github_writes": false,
+    "broad_tests_run": false,
+    "check_waiver_granted": false,
+    "bypass_proposed": false
+  }
+}
