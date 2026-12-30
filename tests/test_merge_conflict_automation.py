@@ -21,7 +21,7 @@ class AutomationTests(unittest.TestCase):
     def assert_observer_caller(self, workflow, *, central=False, revision='a' * 40,
                                workflow_names=('Quality', 'Pull request integration plan')):
         if central:
-            expected = render('47d11100b2be3174c9f00d2031e532e3171eb304', 'main',
+            expected = render('97f1709129954c437e6cef88f910c3bdaafc3465', 'main',
                               ['Policy gate', 'Pull request integration plan'],
                               owner_only_pr_target=True, complete_wakeups=True,
                               separate_pr_target=True, retain_pending=True)
