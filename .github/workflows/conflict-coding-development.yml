@@ -20,6 +20,14 @@ on:
       - 'scripts/conflict_executor_qualification.py'
       - 'tests/test_merge_conflict_coding_executor.py'
       - 'tests/test_conflict_executor_qualification.py'
+      - 'scripts/local_agent_maintenance.py'
+      - 'tests/test_local_agent_maintenance.py'
+      - 'scripts/merge_conflict_candidate.py'
+      - 'tests/test_merge_conflict_candidate.py'
+      - 'tests/test_conflict_executor_installed.py'
+      - 'config/mini_swe_agent.yaml'
+      - 'tooling/local-agent/requirements.in'
+      - 'tooling/local-agent/requirements.txt'
   workflow_dispatch:
     inputs:
       execute_development:
@@ -73,6 +81,19 @@ jobs:
         env:
           EXECUTOR_PYTHON: ${{ steps.executor-contract-python.outputs.python-path }}
         run: '"$EXECUTOR_PYTHON" -B -m unittest test_merge_conflict_candidate test_merge_conflict_coding_executor test_conflict_executor_qualification -v'
+      - name: Verify installed executor continuation without model inference
+        env:
+          EXECUTOR_PYTHON: ${{ steps.executor-contract-python.outputs.python-path }}
+          CF_D_INSTALLED_EXECUTOR_TESTS: 'true'
+          LITELLM_LOCAL_MODEL_COST_MAP: 'True'
+        run: |
+          set -euo pipefail
+          contract_venv="$RUNNER_TEMP/conflict-executor-contract-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          "$EXECUTOR_PYTHON" -I -m venv "$contract_venv"
+          "$contract_venv/bin/python" -m pip install --disable-pip-version-check --no-input \
+            --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt
+          "$contract_venv/bin/python" -m pip check
+          "$contract_venv/bin/python" -B -m unittest test_conflict_executor_installed -v
 
   native-development:
     needs: offline-contract
