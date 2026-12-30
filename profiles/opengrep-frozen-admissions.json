@@ -1238,7 +1238,7 @@
             },
             {
               "path": "tooling/npm-cli/backport-manifest.json",
-              "sha256": "c9ee6b32f8aa0a8cb76d0e4f74edbcf92ce6d88b89acf16a3a9bf00e184b7605"
+              "sha256": "b7cf0bcd2b6d573bcd8fbade89b77bc4a440bdce9b7fd4b90751a8754024654a"
             },
             {
               "path": "tooling/npm-cli/vendor/reconstruction.json",
