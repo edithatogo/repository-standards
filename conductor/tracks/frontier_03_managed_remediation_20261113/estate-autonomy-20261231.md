@@ -56,9 +56,18 @@ agreed after tightening path matching. No inference, writes, or downstream
 enrollment ran. These are observed dispositions, not adjudicated outcomes.
 
 The [runbook](../../../docs/cumulative-maintenance.md#roll-out-centrally-first)
-maps the artifact to existing verification and rollout commands. The received
+maps the artifact to existing verification and rollout commands. The
 `ef77d78` observer preview rendered two PelicanBench files against `7c74c23`;
-it did not verify native checks or deploy. Re-render at the chosen received pin.
+that preview did not deploy.
+
+The existing PelicanBench caller at `7c74c23` also supplied a real scheduled
+[observation](https://github.com/edithatogo/pelican-bench/actions/runs/52823072271)
+(attempt 1, reusable pin `b95483b`). Both managed files matched the received
+producer, all required observer steps passed, and the original artifact's
+digest and queue-to-receipt binding matched. The open-PR inventory was complete
+and empty, so there was no task. This proves receipt of read-only observation,
+not native product checks, estate-intake deployment or repair. General repository
+governance remains under review. Re-render only at a chosen received pin.
 
 Run `python -B scripts/issue_prompt_pairs.py` offline. The v2 P12 comparison
 holds the single intent question fixed with and without candidate context.
