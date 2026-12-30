@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "scope": "one_source_context_admission_renewal",
+  "status": "independently_reviewed_native_candidate_qualified",
+  "consumer_source_revision": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+  "source_fix_pull_request": "https://github.com/edithatogo/repository-standards/pull/813",
+  "finding_sha256": "b47783460dcc4ccf67096ccb62485d51af219d425c2277dd73c0e6b1eef9e763",
+  "finding_path": "scripts/merge_conflict_launch.py",
+  "rule_id": "python_exec_rule-exec-used",
+  "changed_prerequisite": {
+    "path": "scripts/merge_conflict_candidate.py",
+    "previous_sha256": "33072cb539e8d4289227965c1483ab4e1c09c374f229b8efee19978d36e52844",
+    "reviewed_sha256": "ef8424bc047656b421704a2e057de40f9dfff40e843ddc6602fb0584cdeaf0e8"
+  },
+  "other_eight_prerequisites_and_launcher_unchanged": true,
+  "independent_source_reviews": [
+    {
+      "reviewer": "executor_review",
+      "report_sha256": "bc3f6b80229e27883132d2e818f75e514577b3ca67df850233b7df0e99f1759c",
+      "verdict": "single_rebind_supported"
+    },
+    {
+      "reviewer": "receipt_audit",
+      "report_sha256": "122786ef4d83da383db39e2e7587ebcb95de97b9ddbc3d9c6f7bb4630852d6a0",
+      "verdict": "single_rebind_supported"
+    }
+  ],
+  "original_unresolved_scan": {
+    "run_id": 52753220730,
+    "job_id": 163275143133,
+    "artifact_id": 18241779014,
+    "artifact_sha256": "b9edece94941af80867b98fe361bd8493b33512d2990d4a8bcba23faf6accd5f",
+    "selected": 738,
+    "scanned": 738,
+    "native_observations": 148,
+    "reviewed_warning_error": 94,
+    "unresolved_warning_error": 1,
+    "policy_gate_exit": 1,
+    "preserved": true
+  },
+  "native_qualification": {
+    "environment": "local native CLI; candidate catalogue and profile are staged producer bytes",
+    "producer_catalogue_sha256": "8800458843a49db1c9d47ac24499450c914b83e1f2f586ab41948098d638dfb8",
+    "producer_profile_sha256": "b1fe7e3a0accb8891ff243ee6160500cc136d2bb0e7b63c214da87782ae6fb45",
+    "full_report": {
+      "admission": {
+        "catalogue_sha256": "8800458843a49db1c9d47ac24499450c914b83e1f2f586ab41948098d638dfb8",
+        "inactive_count": 0,
+        "kind": "producer_catalogue"
+      },
+      "coverage": {
+        "scanned": 738,
+        "selected": 738,
+        "skipped": 0
+      },
+      "findings": [
+        {
+          "count": 53,
+          "fingerprint": "6b926307985d5b4e6c7708bf4104ff01189e012a5280b8375d65c105dc8424d5",
+          "reviewed_not_applicable_count": 0,
+          "rule_id": "python_assert_rule-assert-used",
+          "severity": "note"
+        },
+        {
+          "count": 60,
+          "fingerprint": "890ff8cdff5e88f95150e7de3b22663f31221e1e7f25f8450fa05a7d57c0b6e0",
+          "reviewed_not_applicable_count": 60,
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "warning"
+        },
+        {
+          "count": 4,
+          "fingerprint": "a440e90ca47cacf1234e9a88b8242b201124d9344f5cab9fbb60c45ba952dc90",
+          "reviewed_not_applicable_count": 4,
+          "rule_id": "python_exec_rule-exec-used",
+          "severity": "warning"
+        },
+        {
+          "count": 1,
+          "fingerprint": "097ac2fc4292408e9f67ca917312621144d48192006c3df6f6beab217a7d818a",
+          "reviewed_not_applicable_count": 1,
+          "rule_id": "python_exec_rule-start-process-with-no-shell",
+          "severity": "warning"
+        },
+        {
+          "count": 1,
+          "fingerprint": "724fdd562fa6342f962eda44f211e0896bcddd95043e8329b622fdb5e11a1da3",
+          "reviewed_not_applicable_count": 1,
+          "rule_id": "python_exec_rule-subprocess-call",
+          "severity": "warning"
+        },
+        {
+          "count": 1,
+          "fingerprint": "5b8ac644649659f5e8171e93e3c60f88040b354928bcf29aec54fdc76dbc48ef",
+          "reviewed_not_applicable_count": 1,
+          "rule_id": "python_exec_rule-subprocess-popen-shell-true",
+          "severity": "error"
+        },
+        {
+          "count": 2,
+          "fingerprint": "de93cc7c142f84d72c7cdf20b827b65ee7d68f58a6affc7c5e1e30ea16a8e29b",
+          "reviewed_not_applicable_count": 2,
+          "rule_id": "python_sql_rule-hardcoded-sql-expression",
+          "severity": "warning"
+        },
+        {
+          "count": 3,
+          "fingerprint": "8946e0a3a9df63df042788a0985b3d7e41c4776a695ae3dae2a79412b299c062",
+          "reviewed_not_applicable_count": 3,
+          "rule_id": "python_tmpdir_rule-hardcodedtmp",
+          "severity": "warning"
+        },
+        {
+          "count": 13,
+          "fingerprint": "38c7aeaa0b845f42d6607c56ef86bb5fb80b7e88a7a3aea7fcabf61e37723161",
+          "reviewed_not_applicable_count": 13,
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "warning"
+        },
+        {
+          "count": 10,
+          "fingerprint": "88e6822ed9544d6a105f5ec5d4712a795ede84e72a2d797893ba7b582edeae87",
+          "reviewed_not_applicable_count": 10,
+          "rule_id": "python_xml_rule-element",
+          "severity": "warning"
+        }
+      ],
+      "invocation": {
+        "error_code": null,
+        "exit_code": 0,
+        "status": "completed"
+      },
+      "policy": {
+        "mode": "blocking",
+        "threshold": "warning",
+        "verdict": "pass"
+      },
+      "public_paths": false,
+      "reviewed_count": 95,
+      "schema_version": 2,
+      "source": {
+        "commit": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+        "config_sha256": "70020e801072fe6a4cf587120b24affaa0ea7e79ba322c2d36f079ff2b4b63ed",
+        "inventory_sha256": "e608aceababf4f64b09fde03c37997e9b6c0af325fe6815a748720df7b02063e"
+      },
+      "tool": {
+        "name": "opengrep",
+        "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      }
+    },
+    "native_observations": 148,
+    "unresolved_warning_error": 0,
+    "gate_exit": 0,
+    "original_outputs": {
+      "metrics.json": "672ac306c1991cee96a879f6dbf5ac1fed513798777284ab9b71e7420f94abb8",
+      "reports.json": "64d459ecde462e8eecbfe53adb8ff6aae823130602a40b3b2272c79ba2dfe343",
+      "results.sarif": "6fbb4310b09139aaf9a032f0ed8caa8bc5cd1026242bb417541b1e55c0b11975"
+    }
+  },
+  "receiving_boundary": {
+    "producer_received": false,
+    "received_consumer_pin": "e95df800eaa89dfe6962b955f3e6448e056d9493",
+    "consumer_pin_adoption_pending": true,
+    "instructions": "Receive the reviewed catalogue producer through ordinary protected checks, then qualify and receive its immutable consumer pin. The current received-producer failure remains visible until adoption."
+  },
+  "shared_register_handoff": {
+    "track": "frontier_06_agent_assurance_20261113",
+    "shared_register_current_writer_pull_request": 816,
+    "instruction": "Use this versioned receipt for the shared receiving record; this package does not modify the concurrently owned register."
+  },
+  "scope_limits": [
+    "No new rule allowance, wildcard, finding suppression, scanner change or branch-protection change.",
+    "The launcher remains qualified for CPython 3.15.1 and retains its exclusive-owner and trusted-bootstrap preconditions.",
+    "This security qualification is not an agentic conflict-execution receipt or model/publication admission."
+  ]
+}

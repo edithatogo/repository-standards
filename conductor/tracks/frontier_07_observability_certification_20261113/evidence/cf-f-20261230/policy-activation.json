@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "kind": "owner_approved_actions_policy_activation",
+  "repository": "edithatogo/repository-standards",
+  "policy_id": 44209,
+  "policy_name": "Owner-only conflict observer PR events",
+  "policy_url": "https://github.com/edithatogo/repository-standards/settings/actions/rules/44209",
+  "observed_date": "2026-12-30",
+  "timezone": "Australia/Brisbane",
+  "owner_approval": "Activate this exact owner-only policy",
+  "approval_scope": "single workflow path; edithatogo User only; pull_request_target only",
+  "enforcement": "active",
+  "target_workflows": {
+    "include_paths": [
+      ".github/workflows/merge-conflict-pr-target.yml"
+    ],
+    "all_workflows": false
+  },
+  "restrict_actors": true,
+  "allowed_actors": [
+    {
+      "login": "edithatogo",
+      "type": "User"
+    }
+  ],
+  "restrict_events": true,
+  "allowed_events": [
+    "pull_request_target"
+  ],
+  "require_lockfile": false,
+  "evidence_source": "root live browser DOM: exact prepared form, Policy created confirmation and saved active policy listing",
+  "provider_configuration_verified": true,
+  "connector_limit": "generic repository rulesets listing did not expose Actions policies",
+  "main_at_post_activation_readback": "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+  "main_pr_target_caller_blob": "4501ad82fad4021a7f041554c08727f4d07875ee",
+  "caller_permissions": {
+    "contents": "read",
+    "pull-requests": "read"
+  },
+  "same_repository_owner_guard_unchanged": true,
+  "native_execution_verified": false,
+  "all_activity_types_verified": false,
+  "nondefault_target_verified": false,
+  "private_estate_coverage": false,
+  "sustained_service_qualified": false,
+  "branch_protections_changed": false,
+  "consumer_policies_changed": false
+}

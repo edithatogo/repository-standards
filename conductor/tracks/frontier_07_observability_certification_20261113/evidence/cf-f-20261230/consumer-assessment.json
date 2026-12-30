@@ -1,0 +1,138 @@
+{
+  "pages": [
+    100,
+    100,
+    37,
+    0
+  ],
+  "total": 237,
+  "unique_ids": 237,
+  "scope": "connector_visible_repository_inventory_and_immutable_source_only",
+  "active_workflow_registration_verified": true,
+  "execution_verified": false,
+  "source": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+  "visibility": {
+    "public": {
+      "total": 110,
+      "statuses": {
+        "recognized_subscription": 91,
+        "archived_not_inspected": 9,
+        "caller_absent_or_unavailable": 8,
+        "subscription_unrecognized": 2
+      },
+      "reasons": {
+        "unsupported_observer_events": 1,
+        "unsupported_owner_observer": 1
+      },
+      "all_branch_pushes": 9,
+      "exact_rendered_contract": 74,
+      "registration_states": {
+        "active": 93,
+        "unavailable_or_missing": 8
+      },
+      "source_readback_unchanged": 99,
+      "source_readback_changed": 2,
+      "caller_blob_verified": 93,
+      "changed_repositories": [
+        "edithatogo/innovate",
+        "edithatogo/careops"
+      ]
+    },
+    "private": {
+      "total": 127,
+      "statuses": {
+        "archived_not_inspected": 43,
+        "subscription_unrecognized": 83,
+        "recognized_subscription": 1
+      },
+      "reasons": {
+        "unsupported_observer_events": 76,
+        "unsupported_observer_subscription": 6,
+        "invalid_upstream_workflows": 1
+      },
+      "all_branch_pushes": 0,
+      "exact_rendered_contract": 1,
+      "registration_states": {
+        "active": 84
+      },
+      "source_readback_unchanged": 84,
+      "source_readback_changed": 0,
+      "caller_blob_verified": 84
+    }
+  },
+  "registration_scope": "single_canonical_workflow_not_full_workflow_inventory",
+  "no_atomic_estate_snapshot_claimed": true,
+  "evidence_window_utc": {
+    "start": "2026-12-30 12:13:57 UTC",
+    "end": "2026-12-30 12:16:51 UTC"
+  },
+  "public_source_drift_followup": [
+    {
+      "repository": "edithatogo/innovate",
+      "original_head": "8cce9e72ae4894468d8d7c827118369d75d9522f",
+      "observed_head": "3bea229a40e29f9aef86f18c834db9d4905daff1",
+      "readback_head": "3bea229a40e29f9aef86f18c834db9d4905daff1",
+      "stable": true,
+      "caller_blob_unchanged": true,
+      "observed_at": "2026-12-30 12:17:21 UTC"
+    },
+    {
+      "repository": "edithatogo/careops",
+      "original_head": "74e016dee70c75b4451f31f3474069726ae59f10",
+      "observed_head": "5f1392dae8eb861e97b1b03c33bb4cdfb71c578a",
+      "readback_head": "5f1392dae8eb861e97b1b03c33bb4cdfb71c578a",
+      "stable": true,
+      "caller_blob_unchanged": true,
+      "observed_at": "2026-12-30 12:17:21 UTC"
+    }
+  ],
+  "all_source_snapshots_have_unchanged_head_readback_or_same_blob_followup": true,
+  "private_schedule_observations": {
+    "selection": "up to latest 10 scheduled runs per each nonarchived private repository, filtered to canonical observer workflow",
+    "repositories_requested": 84,
+    "repositories_with_observer_runs": 82,
+    "repositories_without_observer_in_bounded_window": 2,
+    "observer_runs": 706,
+    "unique_run_ids": 706,
+    "run_outcomes": {
+      "failure": 701,
+      "startup_failure": 5
+    },
+    "provider_created_at_span": {
+      "start": "2026-12-21T10:46:26Z",
+      "end": "2026-12-30T10:59:31Z"
+    },
+    "metadata_observed_at_span": {
+      "start": "2026-12-30 12:18:52 UTC",
+      "end": "2026-12-30 12:19:18 UTC"
+    },
+    "latest_selected_attempts_with_complete_jobs": 82,
+    "latest_attempts": 82,
+    "latest_attempt_source_matches_census_head": 82,
+    "latest_jobs": 81,
+    "latest_jobs_outcomes": {
+      "failure": 81
+    },
+    "latest_attempts_with_zero_jobs": 1,
+    "latest_attempts_with_any_steps": 0,
+    "latest_total_step_records": 0,
+    "job_identity_consistency": true,
+    "successful_execution_witnesses": 0,
+    "failure_cause": "unverified; provider annotations unavailable via connector",
+    "broader_temporal_coverage_verified": false
+  },
+  "tool_limitations": [
+    "Workflow collection and per-workflow run URLs are rejected by connector; canonical single-workflow registration and repository run collections were used.",
+    "Check-run annotation URLs are rejected; private startup cause remains unverified by this audit.",
+    "Two encoded-slash branch-ref requests were rejected; original negative responses and successful literal-segment retries are retained.",
+    "Enumeration page_offset behaves as zero-based page index:0/1/2/3 yielded100/100/37/0;100/200/300 yielded empty."
+  ],
+  "helper_sha256": {
+    "scripts/merge_conflict_wakeups.py": "8adb92a01e16fccdbfdb35f7bb4c771aa3c188dbdfe5db3d590ee4bff8e30071",
+    "scripts/merge_conflict_enroll.py": "42de561568417ded087b49f292e95546dd28af92bc035e9e0aff6384cb2701ae",
+    "scripts/estate_evidence.py": "c1219afa5f5197a9d2a7eaac458d09cd6881fbd2cb369b7d12da6fbcb1bec33a"
+  },
+  "private_inventory_published": false,
+  "consumer_mutations": 0,
+  "operational_or_estate_qualification_granted": false
+}

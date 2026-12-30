@@ -17,11 +17,11 @@ SOURCE = "edithatogo/repository-standards"
 WORKFLOW = f"{SOURCE}/.github/workflows/huggingface-registry.yml@refs/heads/main"
 TARGET = "edithatogo/dataset-estate-registry"
 REPO = {"repo_id": TARGET, "repo_type": "dataset"}
-PARENT = "2747e50cdb910bd8d4b22e0eaba1426cfd51e0e5"
-TITLE = "Reconcile 31 public dataset listings and validate public access separately"
+PARENT = "15be17e7d05ef184cc0b2078bfae29dbdca3f8f6"
+TITLE = "Register the public physiology archive as a discovery-only identity"
 OUTPUT = {
-    "catalog.json": "85580185268243e33f7686b20236a17b8b90b84f6fa972ad6ff2cd9c8dab1120",
-    "reconciliation-report.md": "22c951852a6c4de89a49439303ece1a0da3c018951828073596fd44608c7af84",
+    "catalog.json": "0cbc97833051f9fea09e0294cffab2afe1d83a9e6896318aee9a372e815ee73a",
+    "reconciliation-report.md": "7287d0f21bdf25fd73c62a0e357fc24e42108b884af76038fec58f42e079b850",
     "validate_registry.py": "4d4c188ad1e41c96e6b728647963f1d729d3794c67c739b596868c7514c78fc0",
 }
 
@@ -44,7 +44,7 @@ def additions():
     rows = json.loads(
         checked(
             (INPUT / "additions.json").read_bytes(),
-            "2995b52c21c90e932a6b3ef54b321d793d3ec322b003109c5a3440394fbf4e46",
+            "65a7ff3e7d47942bb9afa77ca7b1f87798cb9eb0f74b2bf62cefe30a31fd925d",
         )
     )
     dc.unique(rows, "repo_id")
@@ -98,15 +98,15 @@ def listing(api):
 def build():
     base = checked(
         read(PARENT, "catalog.json"),
-        "ce587f57566a6d3e8342e7fdb64eea8a06f3c4c044f3e2706ad0f5b79925b88f",
+        "85580185268243e33f7686b20236a17b8b90b84f6fa972ad6ff2cd9c8dab1120",
     )
     report = checked(
         read(PARENT, "reconciliation-report.md"),
-        "c46c039a0c9ab63343c86713917914a44d094e90d4dac96d5063730a78d04e7b",
+        "22c951852a6c4de89a49439303ece1a0da3c018951828073596fd44608c7af84",
     )
     catalog = json.loads(base)
     catalog["datasets"].extend(additions())
-    catalog["generated_at"] = "2026-12-26T07:55:55Z"
+    catalog["generated_at"] = "2026-12-30T11:37:24Z"
     files = {
         "catalog.json": (
             json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
