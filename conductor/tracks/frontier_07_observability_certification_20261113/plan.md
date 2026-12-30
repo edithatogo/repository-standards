@@ -1,16 +1,29 @@
 # Execution plan — Continuous assurance scorecard and frontier certification
 
-## 30 December — failed receiving and changed coverage denominator
+## 30 December — manual recovery and current configuration gaps
 
 - [x] Verify original run 52701651528 artifacts and retain failed queue receiving
   separately from later observed advancement; no successful handoff is inferred.
 - [x] Reconcile the connector-visible census: 110 public and 127 private repos.
   Preserve the dated installed-caller census and private details separately.
+- [x] Audit all 110 immutable public default sources. Among 101 nonarchived
+  repositories, 91 subscriptions are recognized, two partial and eight missing;
+  none is unavailable. Only central Repository Standards has complete generated
+  configuration. This is not new active-registration or event-execution evidence.
+- [x] Audit all 84 nonarchived private default sources and active primary workflow
+  registrations. One subscription is recognized and 83 partial; none is missing
+  or unavailable, and none has complete CF-F configuration. Keep private details
+  restricted. No private code, workflow or source modification was executed.
+- [x] Independently verify actual failed-job retry 52701651528 attempt 2 on
+  unchanged main and original artifact 18236161304. Queue `ccd57ff7` preserves
+  all 327 prior charges; 110 public repositories, zero new preparations, 32
+  controller requests and 20.286930786 seconds of measured discovery. The original
+  attempt-1 failure remains retained; this proves manual, not automatic, recovery.
 - [x] Recheck all three held_source_changed criteria. Preserve the additional
   native-recovery historical held_candidate_changed result without inferring
   an unrecorded head change or rewriting the historical receipts.
-- [ ] Verify the bounded queue correction on exact hosted source and collect
-  a fresh successful service receipt before claiming operational recovery.
+- [ ] Verify the bounded queue correction on exact hosted source and protected
+  receiving. The successful retry on existing main is not candidate execution.
 - [ ] Complete event-policy, private execution and sustained fairness evidence;
   inventory, installed configuration and actual execution remain distinct.
 

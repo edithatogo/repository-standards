@@ -122,8 +122,8 @@ no formatting gate was weakened. No native development push run occurred.
 | CF-D durable residual attempt | #776 provides private-journal claims. The follow-through composes consumption-before-callback and independent receiving without granting admission; authenticated runtime commissioning and actual conflict-task qualification remain open. |
 | CF-D native development evaluation | Twelve actual collections retain 144 task responses on the same six development cases. Eight 4B collections score 2/6 or 3/6; four 9B collections score 5/6, with the same regional-intersection error. Earlier seven- and eleven-collection checkpoints remain historical. Actual main run 52560727414 authenticates its original archive; later PR run 52586333076 is unsigned and separately verified. The additional six-case authored cohort is received through #793 with four resolution and two required-abstention cases, but no model executions yet. Independent holdout and operational admission remain open. |
 | CF-E publication | Independent receiving checks retained bytes, source/tree identity, behavior and freshness without granting publication authority. Genuine pilot #8/#9 receive the fixture and route consumer; #12 corrects one integration-test assumption. The target side is protected-received through #11, with 28 tests and three actual outputs witnessed. The fixed supervisor is received through #792. Source #10 and its handoff are reverified, but the first manual preparation has not run because dispatch access is unavailable. The frozen intent oracle is independently reviewed; the retained repair lifecycle and unattended writer remain unqualified. #24's failed atomic transaction is preserved. |
-| CF-F backlog service | Five previously verified jobs preserve schema-3 history; their nine new preparations use 170 controller requests. Later scheduled run 52701651528 fails queue receiving. A later queue read confirms advancement and preservation of all 327 preceding charges, but that failed artifact cannot supply a persisted handoff. The bounded confirmation correction, fresh hosted receiving and sustained-service qualification remain separate requirements. |
-| CF-F wakeups | Received source separates owner-only PR-target events from all-branch push, CI, catch-up and manual callers. Five public consumers have original post-receiving push/CI witnesses; a sixth, RareBurden #402, has protected receiving and an original default-push witness but remains partial under its native trigger policy. Later targeted updates do not alter the dated census of 91 recognized public and one private subscription. One central CI-completion execution observed a changed nondefault PR target after unstarted push cancellations. This bounded recovery sample does not qualify every event, private execution or sustained service. |
+| CF-F backlog service | Five previously verified jobs preserve schema-3 history; their nine new preparations use 170 controller requests. Scheduled run 52701651528 attempt 1 fails queue receiving. Its owner-authorized failed-job retry succeeds as attempt 2 on unchanged main, preserving all 327 preceding charges, with zero new preparations and 32 controller requests. This is actual manual recovery, not execution of the unreceived bounded confirmation correction or proof of automatic recovery. The first-attempt pilot predicate still refuses the retry. |
+| CF-F wakeups | Received source separates owner-only PR-target events from all-branch push, CI, catch-up and manual callers. The fresh immutable-source census covers 110 public repositories and 84 nonarchived private repositories: 91 recognized, two partial and eight missing public subscriptions among 101 nonarchived sources; one recognized and 83 partial private subscriptions. Complete generated configuration exists only in central Repository Standards and no audited private repository. Earlier bounded public event witnesses remain valid for their exact sources; configuration recognition does not qualify every event, private execution or sustained service. |
 
 The mutable status above is authoritative for the current package. Completing
 source work does not set track-wide readiness or commission unattended writes.
@@ -196,13 +196,78 @@ not new Actions coverage. The two new public repositories absent from the
 physiology-medallion-sha256-initial. Private details remain access-controlled.
 Existing event, pilot #1, provider #24 and sustained-service holds remain open.
 
+#### Subsequent hosted recovery
+
+The owner-authorized failed-job retry of run 52701651528 succeeded as attempt 2
+on unchanged main `6874349b`. Public-estate job 163225315051 actually executed
+with CPython 3.15.2. Original artifact 18236161304 (7,574 bytes) has SHA-256
+`e66c41cfbe19fd7eb190aacfc36d7c56e9e8006fb33654fa63e1a9f7e5e8c73d`;
+both members and CRCs are independently verified. The report observes all 110
+public repositories and 23 PRs, with zero unavailable targets. It retains one
+deduplicated candidate and one semantic handoff, but performs zero new
+preparations and no inference. Controller API requests: 32; measured discovery:
+20.286930786 seconds. This is an additional persistence/recovery sample, without
+new preparation-latency, backlog-age or contested-fairness evidence.
+
+Queue `ccd57ff7b2aa4e91c821dbae757e57ba73ef576a`, tree
+`110423a18cc7914f3aebd04b44adbb9254518c09`, is a child of `8d9ac6dd`.
+Its 348 rows preserve all 327 preceding charged rows and unchanged continuation
+and FIFO state. The nine-commit lineage to `525a08a8` preserves all 318 charged
+rows at that checkpoint, including the original 316-record historical cohort.
+This retry used existing main, not the unreceived queue correction. The original
+failed attempt remains failed; its provider cause is still unknown. Completion
+and security entries retain their attempt-1 timestamps and are not new executions.
+
+The unchanged pilot producer predicate refuses attempt 2 at `producer_identity`:
+it requires first-attempt run, job and artifact identities. Obtain a new
+successful attempt-1 producer before preparation. No guard was relaxed, and the
+controlled source remains unchanged. This manual recovery does not qualify
+automatic recovery, a model or a writer.
+
+#### Fresh immutable caller census
+
+All 110 public default sources were inspected using the unchanged received
+subscription contract at `6874349b`. Among 101 nonarchived repositories, 91
+subscriptions are recognized, two are partial and eight are missing; none is
+unavailable. The nine archived sources separately contain four recognized, one
+partial and four missing subscriptions. All 98 present ordinary callers have
+read-only permissions, matching immutable pins and a single reusable job.
+Only central Repository Standards has the complete generated configuration
+including its PR-target companion; this is configuration evidence, not a new
+PR-event execution witness. Nine nonarchived callers declare all-branch pushes.
+Seven split primaries lack their PR-target companion. The two partial callers
+retain their exact causes: RareBurden's native trigger restriction and CareOps'
+missing owner-caller cache contract. The SHA-256-object-format repository was
+enumerated, but its preparation compatibility remains unqualified.
+
+The independently authorized private audit covers all 84 nonarchived repositories;
+43 archived repositories remain outside its scope. Every primary workflow is
+present and active, and every final default-ref bracket is stable. One legacy
+subscription is recognized and 83 are partial or unsupported; none is missing
+or unavailable. None matches the complete CF-F event configuration. Declarations
+comprise 75 push/schedule/manual callers, eight CI-completion callers (seven also
+declare PR-target events), and one manual-only caller. None declares all-target
+branch pushes. No private code or Actions job was executed. Private identifiers
+and source receipts remain restricted; only aggregate evidence enters this record.
+
+Public audit summary SHA-256:
+`576a974874317b8dab4c48ddca6729d201335604b0d9c67e28dd7dae634cdf1a`.
+Private aggregate SHA-256:
+`c48a64acb555b7799b2bd2bb7b75049cb11a79f9f279e809675cd8df8aae33fa`.
+The public audit used 432 connector reads; transport requests/retries are unknown.
+Neither census grants nondefault-target installation, provider-policy acceptance,
+upstream-CI reach, event execution or sustained-service credit. Historical census
+and event receipts retain their original denominators and identities.
+
 Continuation acceptance: **Must** retain the original failure, perform one
 mutation only, require a well-formed exact candidate commit ref, preserve all
 charged history, require a fresh load after uncertainty, renew native source
 reviews and pass hosted receiving. **Should** reconcile the changed inventory
-and actual event witnesses separately. CF-E depends on a new successful
-current-policy handoff after receiving this correction; the failed artifact
-does not satisfy that dependency. CF-D dispatch remains independent of it.
+and actual event witnesses separately. CF-E requires a new successful
+first-attempt current-policy producer and exact live handoff; neither the failed
+artifact nor the successful attempt-2 retry satisfies that admission contract.
+Receiving the queue correction is its own source-policy and hosted-validation
+dependency. CF-D dispatch remains independent of both.
 
 ```mermaid
 flowchart TD

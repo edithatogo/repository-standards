@@ -9,10 +9,17 @@ Use the shared conflict record's current continuation acceptance and dependencie
 - [x] Implement the bounded correction test-first and resolve the independent
   assurance finding; 105 focused helper/controller/continuation/reader tests pass
   on Python 3.12.16, including the corrected provider-response fixture.
+- [x] Repeat all 105 focused tests on Python 3.15.1 with zero failures/errors/skips;
+  retain this separately from full native repository policy validation.
+- [x] Execute owner-authorized failed-job retry 52701651528 attempt 2 on unchanged
+  main. Independently verify original artifact 18236161304 and queue `ccd57ff7`:
+  110 public repositories, all 327 preceding charges preserved, no new preparation
+  or inference. This does not execute or receive the candidate correction.
 - [ ] Receive the bounded one-write confirmation correction after independent
   review, renewed source-bound policy evidence and exact hosted native checks.
-- [ ] Obtain a fresh successfully persisted current-policy handoff before the
-  existing prepare/stale pilot; preserve the same central source across phases.
+- [ ] Obtain a fresh successfully persisted first-attempt current-policy producer
+  before the existing prepare/stale pilot; preserve the same central source across
+  phases. The unchanged producer predicate refuses attempt 2 at producer_identity.
 - [ ] Complete ordinary owned-repair receiving separately from provider #24's
   unqualified atomic transaction and any unattended writer commission.
 
