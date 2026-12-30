@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "kind": "cf-f-pending-isolation-candidate",
+  "base_sha": "cfa1392c7939bc201b591684a1ce7d2a63f7f770",
+  "operational_qualification": false,
+  "prior_receiving": {
+    "protected_auto_merge_enabled": true,
+    "method": "squash",
+    "merge_observed": true,
+    "required_checks": [
+      "policy-gate",
+      "Analyze (actions)",
+      "Analyze (python)"
+    ],
+    "ruleset_id": 29688322,
+    "bypass_used": false,
+    "source": "cf-f-receiving/merged-pr.json",
+    "merge_commit": "60c061682c3155c6fc175b082e0eadd0658b3467",
+    "merged_at_utc": "2026-12-30T13:47:05Z",
+    "received_tree": "91094a56f20bbe40ebbad19c69a14da04692cede",
+    "all_14_owned_paths_match_review": true,
+    "branch_absent_verified": true
+  },
+  "prior_hosted_validation": {
+    "candidate": "8ec6c6d1bf210101ebf9c662797e0984ceb14605",
+    "tested_checkout": "8fe337aac4f3f95ca0a119e8e03d7dc7785ac2e1",
+    "tested_tree": "91094a56f20bbe40ebbad19c69a14da04692cede",
+    "tests_reported": 5157,
+    "skipped": 154,
+    "modules_passed": 390,
+    "modules_total": 390,
+    "failures": 0,
+    "errors": 0,
+    "crashes": 0,
+    "timeouts": 0,
+    "receipt": "cff-trigger-evidence/hosted-policy-main809/receipt.json",
+    "all_three_required_jobs_succeeded": true,
+    "policy_job": 163300365489,
+    "policy_run": 52760688247,
+    "artifact_id": 18246885224
+  },
+  "post_receiving_originals": {
+    "source_sha": "60c061682c3155c6fc175b082e0eadd0658b3467",
+    "retention_qualified": false,
+    "successful_manual_execution": false,
+    "runs": [
+      {
+        "id": 52763002883,
+        "event": "push",
+        "attempt": 1,
+        "conclusion": "cancelled",
+        "jobs": 0,
+        "artifacts": 0
+      },
+      {
+        "id": 52763633937,
+        "event": "workflow_dispatch",
+        "attempt": 1,
+        "conclusion": "cancelled",
+        "jobs": 0,
+        "artifacts": 0
+      }
+    ],
+    "native_receipt": "cff-trigger-evidence/post-receiving-cancellations/receipt.json",
+    "ui_annotations": "cf-f-receiving/post-receiving-cancellation-annotations.json",
+    "annotation": "Canceling since a higher priority waiting request for merge-conflict-reconciliation exists",
+    "cancelling_request_identity": null,
+    "cancelling_actor": null,
+    "legacy_queue_interaction": "hypothesis under independent assessment; no specific causal request identified"
+  },
+  "later_trigger_witness": {
+    "run_id": 52758058355,
+    "attempt": 1,
+    "job_id": 163291466730,
+    "artifact_id": 18243313623,
+    "conclusion": "success",
+    "report": "complete ephemeral observation of ten PRs",
+    "actual_caller_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+    "api_feature_head": "fe8fe56bbb50b5a20d8c6b89509b22579d1890af",
+    "reusable_revision": "47d11100b2be3174c9f00d2031e532e3171eb304",
+    "caller_has_queue_max": false,
+    "all_activity_types_qualified": false,
+    "subtype": "edited, parent-observed body update; native event.action unavailable",
+    "receipt": "cff-trigger-evidence/direct-pr-success/receipt.json",
+    "receipt_sha256": "8934a2c729171fc73caab10300d762385c39a3ad5ea092a45837b565a260184d"
+  },
+  "historical_nondefault_target_witness": {
+    "run_id": 52543624508,
+    "attempt": 1,
+    "job_id": 162568305323,
+    "artifact_id": 18153908729,
+    "artifact_sha256": "7eb94a98232c8f33f6ac21d94febc34b87f9ce61f713af8c14c65186f844f509",
+    "event": "workflow_run",
+    "target_pr": 784,
+    "target_branch": "automation/conflict-operational-qualification-20261229",
+    "target_head": "9064c11044f4ec19d65504492ca6b6dbb0226660",
+    "live_base": "317c0c64cb71872edfa6e0c16c807234723e1005",
+    "disposition": "hold_attributes",
+    "reusable_revision": "3ddfb8371e3e6dfe02734a1394b43773142a3764",
+    "default_context_evidence": "Semantic inference from actual CALLER_REF=refs/heads/main and documented workflow_run default-branch context; no separate contemporaneous default_branch API field retained",
+    "source_reference": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run",
+    "scope": "One recovered historical catch-up witness. No current-pin, direct target-push, durable service or universal coverage credit. Earlier estate-only negative review remains valid for its bounded sample.",
+    "receipt": "cff-trigger-evidence/historical-nondefault-catchup/receipt.json",
+    "receipt_sha256": "94be13a0db45c198f23053782fbca7b4da87fe76c7fb626cf1081d3b54c397aa"
+  },
+  "correction": {
+    "retained_group": "merge-conflict-reconciliation-pending-v1",
+    "legacy_group": "merge-conflict-reconciliation",
+    "accepted_contracts": [
+      "legacy group without queue",
+      "legacy group with queue:max",
+      "retained group with queue:max"
+    ],
+    "split_concurrency_maps_must_match": true,
+    "legacy_default_renderer_bytes_unchanged": true,
+    "reusable_pin": "47d11100b2be3174c9f00d2031e532e3171eb304",
+    "private_execution_requested": false,
+    "permissions_or_guards_changed": false,
+    "durable_queue_changed": false,
+    "native_retention_verified": false
+  },
+  "coexistence_limits": {
+    "reviewed_outer_groups": 2,
+    "running_per_group": 1,
+    "preparations_per_invocation": 2,
+    "controller_requests_per_invocation": 160,
+    "job_timeout_minutes": 12,
+    "potential_overlapping_preparations": 4,
+    "potential_overlapping_controller_requests": 320,
+    "request_counter_exclusions": [
+      "checkout",
+      "Git transport",
+      "artifact transfer"
+    ],
+    "old_branch_retirement_time_known": false,
+    "specific_canceller_proven": false
+  },
+  "independent_design_receipt_sha256": "9b506fa2110c5d9aedb7312e5ddb44221994c0cd25d7089e1e1c56dbcb87ec4e",
+  "owned_source_sha256": {
+    ".github/workflows/merge-conflict-reconcile.yml": "6b78e143926d89a156e473a37ded6790c951d27acacac027d9ef14eb7444e0a7",
+    ".github/workflows/merge-conflict-pr-target.yml": "9b1235daecb81e9eb3359d2fb70b12c30dbbf48d0d79924def1388d3ffd7b677",
+    "scripts/merge_conflict_enroll.py": "731fd8f517342b85312cbdd286a8af4c11e6d32634b98769c815947afc58410a",
+    "scripts/merge_conflict_wakeups.py": "3d13b8371cc1c1895b83d93905c731e8381977fd2ebc548c927986ebfa37868d",
+    "tests/test_merge_conflict_pending.py": "fa31312098ac20798334806a2c565e480b874ba16f90d63b5667fc082bdd1158"
+  }
+}
