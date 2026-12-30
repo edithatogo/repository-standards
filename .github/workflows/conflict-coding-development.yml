@@ -63,6 +63,16 @@ jobs:
           python-version: '3.15.1'
       - name: Verify the frozen development contract without loading a model
         run: python -B -m unittest test_conflict_coding_development test_conflict_coding_evaluation test_conflict_coding_native test_conflict_coding_evidence.ConflictCodingEvidenceTests test_merge_conflict_coding_executor test_conflict_executor_qualification -v
+      - name: Prepare the pinned executor interpreter for offline integration checks
+        id: executor-contract-python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.16'
+          update-environment: false
+      - name: Verify native Git and executor integration on its actual Python version
+        env:
+          EXECUTOR_PYTHON: ${{ steps.executor-contract-python.outputs.python-path }}
+        run: '"$EXECUTOR_PYTHON" -B -m unittest test_merge_conflict_candidate test_merge_conflict_coding_executor test_conflict_executor_qualification -v'
 
   native-development:
     needs: offline-contract
