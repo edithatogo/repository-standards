@@ -42,7 +42,10 @@ def _owner_events():
                                 'converted_to_draft, labeled, unlabeled]')
 
 
-def _caller(revision, events, guard, *, uv_runtime, name='Merge conflict reconciliation', pr_note=False):
+def _caller(revision, events, guard, *, uv_runtime, name='Merge conflict reconciliation',
+            pr_note=False, retain_pending=False):
+    if type(retain_pending) is not bool:
+        raise ControllerError('invalid_retain_pending')
     # Both paths execute the same reviewed reusable source without PR checkout.
     return Template('''name: $NAME
 
@@ -54,7 +57,7 @@ permissions:
   pull-requests: read$PR_NOTE
 
 concurrency:
-  group: merge-conflict-reconciliation
+  group: merge-conflict-reconciliation$PENDING
   cancel-in-progress: false
 
 jobs:
@@ -67,11 +70,12 @@ jobs:
       standards_revision: $REVISION
 ''').substitute(NAME=name, EVENTS=events, REVISION=revision, GUARD=guard,
                PR_NOTE='  # Reads current PR mergeability without changing the PR.' if pr_note else '',
-               RUNTIME='-uv' if uv_runtime else '')
+               RUNTIME='-uv' if uv_runtime else '',
+               PENDING='\n  queue: max' if retain_pending else '')
 
 
 def render(revision, default_branch, workflow_names, *, uv_runtime=False, owner_only_pr_target=False,
-           complete_wakeups=False, separate_pr_target=False):
+           complete_wakeups=False, separate_pr_target=False, retain_pending=False):
     require_sha(revision)
     if type(uv_runtime) is not bool:
         raise ControllerError('invalid_uv_runtime')
@@ -103,16 +107,17 @@ def render(revision, default_branch, workflow_names, *, uv_runtime=False, owner_
     - cron: '23 3 * * *' ''').substitute(
         DEFAULT_BRANCH=json.dumps('**' if complete_wakeups else default_branch),
         TARGET=target, UPSTREAM_WORKFLOWS=json.dumps(list(workflow_names))).rstrip()
-    return _caller(revision, events, guard, uv_runtime=uv_runtime, pr_note=owner_only_pr_target)
+    return _caller(revision, events, guard, uv_runtime=uv_runtime, pr_note=owner_only_pr_target,
+                   retain_pending=retain_pending)
 
 
-def render_pr_target(revision, *, uv_runtime=False):
+def render_pr_target(revision, *, uv_runtime=False, retain_pending=False):
     """Separate owner-only entry point; source presence grants no Actions policy."""
     require_sha(revision)
     if type(uv_runtime) is not bool:
         raise ControllerError('invalid_uv_runtime')
     return _caller(revision, _owner_events(), OWNER_GUARD, uv_runtime=uv_runtime,
-                   name=PR_TARGET_NAME, pr_note=True)
+                   name=PR_TARGET_NAME, pr_note=True, retain_pending=retain_pending)
 
 
 def main(argv=None):
@@ -127,18 +132,22 @@ def main(argv=None):
                         help='Add direct events only with a verified owner-only policy on this caller')
     parser.add_argument('--complete-wakeups', action='store_true',
                         help='With owner-only PR events, observe eligibility/target edits and pushes to all branches')
+    parser.add_argument('--retain-pending', action='store_true',
+                        help='Retain up to 100 pending runs in the existing shared concurrency group')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--pr-target-output', type=Path,
                         help='With complete owner wakeups, write PR-target events to this separate caller')
     args = parser.parse_args(argv)
     output = render(args.revision, args.default_branch, args.workflow_name, uv_runtime=args.uv_runtime,
                     owner_only_pr_target=args.owner_only_pr_target, complete_wakeups=args.complete_wakeups,
-                    separate_pr_target=args.pr_target_output is not None)
+                    separate_pr_target=args.pr_target_output is not None,
+                    retain_pending=args.retain_pending)
     outputs = {args.output: output}
     if args.pr_target_output is not None:
         if args.output.resolve() == args.pr_target_output.resolve():
             raise ControllerError('invalid_split_outputs')
-        outputs[args.pr_target_output] = render_pr_target(args.revision, uv_runtime=args.uv_runtime)
+        outputs[args.pr_target_output] = render_pr_target(args.revision, uv_runtime=args.uv_runtime,
+                                                       retain_pending=args.retain_pending)
     for path in outputs:
         if path.exists():
             raise FileExistsError(path)

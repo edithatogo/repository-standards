@@ -1,0 +1,123 @@
+{
+  "actions_policy_verified": false,
+  "all_relevant_events_witnessed": false,
+  "disposition": "partially_verified",
+  "latest_pr_target_sample": {
+    "earliest": "2026-12-29T15:43:42Z",
+    "failure_cause_independently_reinspected": false,
+    "latest": "2026-12-30T12:02:25Z",
+    "latest_artifacts": 0,
+    "latest_jobs": 0,
+    "latest_run_id": 52745833029,
+    "sample_count": 81,
+    "startup_failures": 81
+  },
+  "manual_listing": {
+    "canonical_caller_runs": [],
+    "distinct_run_count": 196,
+    "pages": [
+      100,
+      96
+    ],
+    "total": 196
+  },
+  "private_estate_coverage": false,
+  "registration_states": {
+    ".github/workflows/merge-conflict-pr-target.yml": "active",
+    ".github/workflows/merge-conflict-reconcile.yml": "active"
+  },
+  "remaining": [
+    "direct owner PR subtypes lack successful execution",
+    "manual caller event lacks execution",
+    "nondefault push witness is not a nondefault PR target witness",
+    "current sampled reports use ephemeral state and do not establish durable service",
+    "policy cause belongs to prior inspected annotation; latest failure cause not inferred"
+  ],
+  "schema": "non-normative-audit-receipt-v1",
+  "scope": "selected central caller native event witnesses",
+  "source_main": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+  "sustained_service_qualified": false,
+  "verified_witnesses": [
+    {
+      "api_requests": 2,
+      "artifact_id": 18234816185,
+      "artifact_sha256": "c6fdf48efed8d08d6c8df843341e7494c9d41abb851a5bd8f82e3286ee7292ed",
+      "caller_blob": "f683e1b5146f6d797e926f487083679880be9b6b",
+      "created_at": "2026-12-30T10:58:45Z",
+      "detection_counts": {
+        "clear": 2,
+        "conflict": 0,
+        "current_base_check_required": 0,
+        "unknown": 0
+      },
+      "event": "schedule",
+      "head": "6874349bd7089e488f40b107d9d3417fb01d1788",
+      "head_branch": "main",
+      "job_completed_at": "2026-12-30T10:59:05Z",
+      "job_id": 163216313039,
+      "job_started_at": "2026-12-30T10:58:51Z",
+      "nondefault_pr_targets_observed": [],
+      "open_prs_observed": 2,
+      "preparations": 0,
+      "queue_status": "ephemeral",
+      "reusable_revision": "47d11100b2be3174c9f00d2031e532e3171eb304",
+      "run_id": 52735743963,
+      "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/52735743963",
+      "summary_sha256": "1788f0bd53b4ca2c8b5df04af9356435174639e6d251f39efc31bab722b5a9f1"
+    },
+    {
+      "api_requests": 3,
+      "artifact_id": 18239507236,
+      "artifact_sha256": "72c190acd9b25577f62b9c96c942c946a2e18deb0f23cb8d8d90b277159f6b5e",
+      "caller_blob": "f683e1b5146f6d797e926f487083679880be9b6b",
+      "created_at": "2026-12-30T12:00:42Z",
+      "detection_counts": {
+        "clear": 7,
+        "conflict": 0,
+        "current_base_check_required": 1,
+        "unknown": 0
+      },
+      "event": "push",
+      "head": "f569eb9dfad518f61ab3d02cea2b47b75b65adaa",
+      "head_branch": "renovate/npm-minimatch-vulnerability",
+      "job_completed_at": "2026-12-30T12:09:03Z",
+      "job_id": 163249269829,
+      "job_started_at": "2026-12-30T12:08:44Z",
+      "nondefault_pr_targets_observed": [],
+      "open_prs_observed": 8,
+      "preparations": 1,
+      "queue_status": "ephemeral",
+      "reusable_revision": "47d11100b2be3174c9f00d2031e532e3171eb304",
+      "run_id": 52745550406,
+      "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/52745550406",
+      "summary_sha256": "4bfd4cff129d9611207b1cc60e79b83d717baec7b5275c762ccd8b48e2d2cc57"
+    },
+    {
+      "api_requests": 4,
+      "artifact_id": 18238867445,
+      "artifact_sha256": "3b86ea7ca86620c87eeb73316368f46c30a5fa834fe3e2133dfdccd20c1c4d0c",
+      "caller_blob": "f683e1b5146f6d797e926f487083679880be9b6b",
+      "created_at": "2026-12-30T11:50:03Z",
+      "detection_counts": {
+        "clear": 2,
+        "conflict": 0,
+        "current_base_check_required": 3,
+        "unknown": 0
+      },
+      "event": "workflow_run",
+      "head": "7f761945fca4401f03e264dc352e58d8cafe0cb4",
+      "head_branch": "main",
+      "job_completed_at": "2026-12-30T12:00:42Z",
+      "job_id": 163245004870,
+      "job_started_at": "2026-12-30T12:00:19Z",
+      "nondefault_pr_targets_observed": [],
+      "open_prs_observed": 5,
+      "preparations": 2,
+      "queue_status": "ephemeral",
+      "reusable_revision": "47d11100b2be3174c9f00d2031e532e3171eb304",
+      "run_id": 52743902159,
+      "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/52743902159",
+      "summary_sha256": "fcb881cb8b5d91df0fe6eb37c9d6e00701afabb053d026409bf63c878125570f"
+    }
+  ]
+}
