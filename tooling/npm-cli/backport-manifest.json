@@ -8,8 +8,8 @@
   "distribution": {
     "name": "@repository-standards/tar7-backport",
     "version": "7.5.24-debian.2.1",
-    "archive": "vendor/repository-standards-tar7-backport-7.5.24-debian.2.1.tgz",
-    "sha256": "8433e5ffe76cdfccd54cb76b3f56574b7121ac97c79277da5ca52d3563b7a264"
+    "archive": "vendor/repository-standards-tar7-backport-7.5.24-debian.2.1-buildtools-20261230.tgz",
+    "sha256": "bca0bc4214b54d7b01010b9189632dd34f3f9bd8ba29006ba347ec70f6c812ed"
   },
   "npm_distribution": {
     "name": "npm",
@@ -294,13 +294,13 @@
     }
   },
   "evidence_files": {
-    "README.md": "dbadb81c25271f26b0a95292332e17e78f89405c4d9e3a8b766553774f793fea",
+    "README.md": "ab04a876bd60ded42c20684b5e2d59fdf3f078c2e7ae6d3467caa9ca0f0feaa2",
     "audit_upstream_backport.py": "9715ff08414db8e1cb1e52d6b6bd50bbce13a2cc1d2974b4007842dba7828cab",
-    "build-tools/package-lock.json": "9a7f1a7a28b569c5c2d719e52b0c64b4d36509f1817b5c8dc011d0c6227be7f6",
+    "build-tools/package-lock.json": "288f4315f7592652e3267fd16c59d701a0c8479693a0e042f8eb3aa3c46e1d0c",
     "build-tools/package.json": "f474525120d0ad1b3c3d62d3b0772e4faeae51b6476a1d424157a4cf711b0b3b",
     "ordinary_stream_matrix.mjs": "687deab1d5fc78fa605a388049e013884bf571c00971fe93097d92172978d153",
-    "package-lock.json": "2cd3573ea19d130661870def92f8950312aca68f21f9c52ba305e90714abf079",
-    "package.json": "bde95e25150cabd09ce0416bfd65ed1e49b801fce78c1539e0e395a91e4f7cfc",
+    "package-lock.json": "724fe43c88f55e15858cfab7e6bdbb9616e7f0e9405ee6f4e069c89939a36eb8",
+    "package.json": "a4f19a0e416c0f2621e85cb7c8c4f07a991504d9438da567b42542f9182cadbb",
     "rebuild_distributions.py": "8b3d0b46671f4b33bf49fed1710118c6ae915a8edbf7e8d226fee1f4e37297ab",
     "test_backport_monitor.py": "150ebda7254c49d2100e7ed868cdf09aa66217d95465fd18143ec0b677667b08",
     "upstream-release.json": "27fd501ec6010590471033eb92f03e310917a122edafb1af9b170bd10858449e",
@@ -323,7 +323,7 @@
     "vendor/patches/security-symlink-linkpath-containment.patch": "4c7794a96ba51f768c42398aeb80df24e28233902bc5353bafb99e11428c7a90",
     "vendor/qualification.json": "37d932a4625878eb6ce03b0dd23e45802cade5bc86290f278beed91ceed9fca9",
     "vendor/reconstruction-result.json": "5fabba66f625e1e4c7f11f4d9ee97e7a738b12dd917a691c55de9aa5ab05612f",
-    "vendor/reconstruction.json": "6970930f8b7f37f338da78719f9bc5562d22d338e2423260918fbb34c7d7cc23",
+    "vendor/reconstruction.json": "e550095b37caec4997c94cb5ee0547be38773f8562e0cb32324b3b0f1c11bcf9",
     "vendor/tar-distribution-README.md": "7a68a6acf2f036bdc3d413c346ffd3d8fbce2367e4fa419628f15a399ec8d6d8",
     "vendor/tar-distribution-package.json": "cf2e1b28f8c8423bc79b070dcb853c0656bbaae9a7e80d981de76d231a8a88ca",
     "vendor/tar-distribution-provenance.json": "277e0d858a50e30b79d621e0cd26295b76adcfcf674ef8fdfcd56c746cde8ffc",
@@ -334,7 +334,12 @@
     "vendor/metadata-representation-qualification.json": "eceba7f4beb54d6aec505009069c4f7da123bad2421202124549c9d87344071c",
     "vendor/advisory-record-review-20261222.json": "554946a776598f7d34bd8fdfb1b4f5fde0c3277bfe8362308fee3c2a9f3e6206",
     "ci-init/index.js": "2f808f611811f2a7c7dfdb5c4812ccf703bdb10ee3e1818493abcf3d5c5fce44",
-    "ci-init/package.json": "7b7da24fbaaae1f239ffa5072eacbfe6f116567506c25568e99e915709e3965a"
+    "ci-init/package.json": "7b7da24fbaaae1f239ffa5072eacbfe6f116567506c25568e99e915709e3965a",
+    "runtime-minimatch-verification-20261230.json": "8f053c7dbfe8fa6a5a7f8aad3098f86476f2d19d96ec8b22bd7583bc76150711",
+    "vendor/tar-build-tools-20261230-provenance.json": "a6945b887c60d999c9325142db59d32ece790cded2e6bbf3ded3863b37caca13",
+    "vendor/repository-standards-tar7-backport-7.5.24-debian.2.1.tgz": "8433e5ffe76cdfccd54cb76b3f56574b7121ac97c79277da5ca52d3563b7a264",
+    "vendor/reconstruction-build-tools-20261230-result.json": "30ce0f05ecfee260ef1c4e09484487a59ad6558801d5b4c2c4d5461c9c39ceed",
+    "build-tools-minimatch-verification-20261230.json": "3ee0cefbd411bc41cca5e3ed8adda6010b8f4d36829d7fc815639f04ffdcda02"
   },
   "reconstruction": {
     "script": "rebuild_distributions.py",

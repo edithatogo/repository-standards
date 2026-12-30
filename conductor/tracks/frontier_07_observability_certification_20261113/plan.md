@@ -1,5 +1,59 @@
 # Execution plan — Continuous assurance scorecard and frontier certification
 
+## 30 December — manual recovery and current configuration gaps
+
+- [x] Verify original run 52701651528 artifacts and retain failed queue receiving
+  separately from later observed advancement; no successful handoff is inferred.
+- [x] Reconcile the connector-visible census: 110 public and 127 private repos.
+  Preserve the dated installed-caller census and private details separately.
+- [x] Audit all 110 immutable public default sources. Among 101 nonarchived
+  repositories, 91 subscriptions are recognized, two partial and eight missing;
+  none is unavailable. Only central Repository Standards has complete generated
+  configuration. This is not new active-registration or event-execution evidence.
+- [x] Audit all 84 nonarchived private default sources and active primary workflow
+  registrations. One subscription is recognized and 83 partial; none is missing
+  or unavailable, and none has complete CF-F configuration. Keep private details
+  restricted. No private code, workflow or source modification was executed.
+- [x] Independently verify actual failed-job retry 52701651528 attempt 2 on
+  unchanged main and original artifact 18236161304. Queue `ccd57ff7` preserves
+  all 327 prior charges; 110 public repositories, zero new preparations, 32
+  controller requests and 20.286930786 seconds of measured discovery. The original
+  attempt-1 failure remains retained; this proves manual, not automatic, recovery.
+- [x] Independently verify original first-attempt public jobs 52746879216 and
+  52751217711: 110 observed public repositories each, four new preparations and
+  charges, 70 controller requests, all preceding charges preserved from 327 to
+  329 to 331, and queue `fee979b8` received. No new deterministic candidate or
+  model execution occurs. Both full workflows retain separate `stale_main`
+  completion failures; public-job success does not erase them.
+- [x] Retain measured discovery and all four preparation durations. The same
+  ticket persists across a 2,066-second queue-commit interval; this is a bounded
+  observed backlog interval, without a sustained fairness or latency claim.
+- [x] Verify subsequent received-main push 52756632511 on `ed43062e`: original
+  public and completion jobs succeed, with 110 public repositories, 47 PRs,
+  four new preparations across four repositories and 36 controller requests.
+  Queue `bb13e806` preserves all 331 preceding charges and records 335 total.
+  No new deterministic candidate or model runs; prior ticket 45 gets a turn.
+  The measured backlog is now four repositories and 11 subjects. This still
+  executes the received helper, not the unreceived queue correction.
+- [x] Retain that run's original three `held_source_changed` outcomes. Historical
+  receiving now reads verified-superseded / candidate-changed / verified-superseded;
+  no criterion is current, no patch is produced and publication is skipped.
+  Preserve the differing earlier historical observations without inferring which
+  unretained provider field changed.
+- [x] Reuse received #815 at `60c06168`, tree `91094a56`, preserving all 14
+  source/evidence paths and its [versioned CF-F record](cf-f-service-qualification-20261230.md).
+  Central callers now declare bounded pending retention; the renderer's option
+  preserves legacy defaults and the audit checks matching split queue policies.
+  Source receiving adds no private/event or pending-run execution witness.
+  The dated immutable-source census remains separate from the newer contract.
+- [x] Recheck all three held_source_changed criteria. Preserve the additional
+  native-recovery historical held_candidate_changed result without inferring
+  an unrecorded head change or rewriting the historical receipts.
+- [ ] Verify the bounded queue correction on exact hosted source and protected
+  receiving. The successful retry on existing main is not candidate execution.
+- [ ] Complete event-policy, private execution and sustained fairness evidence;
+  inventory, installed configuration and actual execution remain distinct.
+
 ## 29 December — CF-F conflict service qualification
 
 Use the existing [F03/F06 capability record](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md)

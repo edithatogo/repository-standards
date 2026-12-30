@@ -2,7 +2,47 @@
 
 This directory supplies npm 12.2.3 with its original runtime source and an explicit, frozen dependency graph. The upstream npm archive bundles vulnerable tar, glob and minimatch versions, which consumer overrides cannot replace. The local npm archive removes that bundle and pins its 68 direct dependencies. All 416 nonmanifest npm source files retain their upstream hashes.
 
-The lock retains the original indirect versions except the reviewed replacements: glob 14.0.9, minimatch 11.0.13, path-scurry 3.0.3, minimatch's nonrecursive matching helper 1.1.0, and the tar distribution below. Native npm generated this lock. The separate build-tools graph contains only patched compiler/bundler tools, required types and runtime compile inputs; it is independently audited. The root manifest also binds the project-initialization adapter described below.
+The lock retains the original indirect versions except the reviewed replacements: glob 14.0.9, minimatch 11.0.25, path-scurry 3.0.3, minimatch's nonrecursive matching helper 1.1.14, brace-expansion 5.1.6, and the tar distribution below. Native npm generated this lock. The separate build-tools graph contains compiler/bundler tools, required types and runtime compile inputs; it is independently audited. The root manifest also binds the project-initialization adapter described below.
+
+## Runtime dependency maintenance — 30 December 2026
+
+The minimatch 11.0.25 runtime update originated in
+[Renovate PR #802](https://github.com/edithatogo/repository-standards/pull/802),
+verified at commit `002b7fae814cf364ff87847c834e02e8288f4d74`.
+The initial [runtime verification receipt](runtime-minimatch-verification-20261230.json)
+records a frozen installation on Node 26.15.0, 16 passing ordinary npm checks,
+both 18-case ordinary stream matrices, and zero findings in the native runtime
+audit. It preserves the original archive identities and the build-tools audit
+failure observed before the reconstruction below.
+
+The original-tar-identity monitor still fails on 11 unreviewed records. The
+monitor and both native audits remain required. Published latest npm 12.2.3
+and pacote 22.0.2 still declare tar 7 ranges; the existing tar 8 compatibility
+hold remains in force. Hosted Starter verification remains outstanding.
+
+## Build-tools reconstruction — 30 December 2026
+
+The build-tools lock adopts the exact minimatch 11.0.31 graph from
+[PR #810](https://github.com/edithatogo/repository-standards/pull/810) at
+`2f3c4a6f01c5415ee8173df57f0680f3cbd45772`. The existing reconstruction recipe
+compiled the unchanged source and patches with that frozen graph. All 246
+compiled archive members retain identical bytes and metadata. The only changed
+archive member is the embedded provenance record.
+
+The regenerated archive has the distinct `buildtools-20261230.tgz` suffix.
+The preceding archive, provenance and qualification receipts are retained.
+Current provenance records the new compilation lock and explicitly preserves
+the earlier qualification object as historical evidence. The wrapper declares
+the current tar archive as a root file dependency and uses the supported `$tar`
+override reference for native lock regeneration.
+
+The [reconstruction result](vendor/reconstruction-build-tools-20261230-result.json)
+records exact reproduction of the adopted archive and the unchanged npm archive.
+The [ordinary verification receipt](build-tools-minimatch-verification-20261230.json)
+records a fresh frozen installation, zero findings in both native audits,
+16 ordinary npm checks, and both 18-case stream matrices. The original tar
+monitor still refuses the same 11 unreviewed records; this maintenance adds no
+advisory admissions or new security-regression qualification claims.
 
 ## CI command scope
 

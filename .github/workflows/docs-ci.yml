@@ -1,6 +1,11 @@
 name: Documentation CI
 on:
   workflow_call:
+    inputs:
+      summary-name:
+        description: Unique name if this workflow is called more than once per run
+        type: string
+        default: documentation
 permissions:
   contents: read
 concurrency:
@@ -15,6 +20,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: DavidAnson/markdownlint-cli2-action@21c1be1b93ad9ed58fa840aacc3f279cde2a72ff # v24.2.0
+      - id: markdown
+        uses: DavidAnson/markdownlint-cli2-action@21c1be1b93ad9ed58fa840aacc3f279cde2a72ff # v24.2.0
         with:
           globs: "**/*.md"
+      - name: Summarize checks and retain observations
+        if: ${{ always() }}
+        uses: edithatogo/repository-standards/.github/actions/job-summary@77d314db4b489f0416680890aebcc72514046a18 # reviewed CI summary producer
+        with:
+          name: ${{ inputs.summary-name }}
+          outcome: ${{ job.status }}
+          checks: |
+            [
+              {
+                "name": "Markdown lint",
+                "outcome": "${{ steps.markdown.outcome || 'not_run' }}",
+                "skip_reason": "Checkout must succeed and the job must remain active."
+              }
+            ]

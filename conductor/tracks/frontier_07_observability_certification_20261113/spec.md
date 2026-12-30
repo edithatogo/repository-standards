@@ -70,3 +70,10 @@ remains an explicit partial-coverage constraint after other subscriptions are
 updated; a green partial caller cannot become a recognized complete subscription
 by changing its label. An ephemeral single-repository reconciliation is not a
 new durable estate scheduling sample.
+Preserve failed persistence receipts separately from later observed ref
+advancement. Retain attempted and observed commit identities before diagnosing
+a receiving mismatch; missing historical readback identities leave its cause
+unknown. Count bounded receiving observations separately from transport-level
+HTTP retries. Reconcile a changed connector-visible estate denominator without
+upgrading installed subscriptions to event witnesses, and record unsupported
+Git object formats explicitly rather than treating them as qualified coverage.

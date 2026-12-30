@@ -20,7 +20,7 @@
   ],
   "tar_overlay": {
     "README.md": "vendor/tar-distribution-README.md",
-    "security-backport/provenance.json": "vendor/tar-distribution-provenance.json",
+    "security-backport/provenance.json": "vendor/tar-build-tools-20261230-provenance.json",
     "security-backport/patches/security-parser-match-other-tar-programs.patch": "vendor/patches/security-parser-match-other-tar-programs.patch",
     "security-backport/patches/security-path-reservation-memory.patch": "vendor/patches/security-path-reservation-memory.patch",
     "security-backport/patches/security-decompression-ratio-backpressure.patch": "vendor/patches/security-decompression-ratio-backpressure.patch",

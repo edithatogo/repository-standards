@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "status": "partial_runtime_verification",
+  "qualification_claimed": false,
+  "observed_at_utc": "2026-12-30T14:34:27.243972+00:00",
+  "base_commit": "cfa1392c7939bc201b591684a1ce7d2a63f7f770",
+  "upstream_candidate": {
+    "pull_request": "https://github.com/edithatogo/repository-standards/pull/802",
+    "commit": "002b7fae814cf364ff87847c834e02e8288f4d74",
+    "same_runtime_bytes_as_initial_commit": "35d3673d9a9b7938440563e9e413d8fc31f0a6d3",
+    "package_json_blob": "d197899476fa1d3c9e9feaeeabe80c33879cd1cf",
+    "package_lock_blob": "23e2a95dc1201bf760ac6297f61afd7c9dffb279"
+  },
+  "runtime": {
+    "node": "v26.15.0",
+    "npm": "12.2.3",
+    "system": "Linux",
+    "machine": "x86_64",
+    "official_node_archive_sha256": "8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6"
+  },
+  "runtime_files_sha256": {
+    "package.json": "ea6fd0466eac2724da3fd8817843c49ce456973894353156926b83abfc523d86",
+    "package-lock.json": "f80240a22e533e60889a95a27eabd1521228ab2f805ff4b7120ae1ff8b73d063"
+  },
+  "installed_source_identity": {
+    "verified_files": 416,
+    "mismatches": [],
+    "npm_version": "12.2.3",
+    "runtime_packages": {
+      "minimatch": "11.0.25",
+      "@isaacs/nonrecursive-glob-match": "1.1.14",
+      "brace-expansion": "5.1.6",
+      "tar": "7.5.24-debian.2.1"
+    },
+    "unchanged_archives": {
+      "npm-12.2.3-unbundled.tgz": "d4e9a95a376e71988dfec178f388c2e9f93f135a0227bf9eaccd2fbd70ccecac",
+      "repository-standards-tar7-backport-7.5.24-debian.2.1.tgz": "8433e5ffe76cdfccd54cb76b3f56574b7121ac97c79277da5ca52d3563b7a264"
+    }
+  },
+  "checks": {
+    "frozen_install": {
+      "exit_code": 0,
+      "lock_unchanged": true,
+      "packages_added": 144
+    },
+    "ordinary_npm": {
+      "passed": true,
+      "checks_passed": 16,
+      "checks": [
+        "version command preserves npm 12.2.3",
+        "package initialization fails explicitly before writing a manifest",
+        "CLI resolves the reviewed adapter without promzard",
+        "pack preserves executable mode for version 0",
+        "pack preserves executable mode for version 1",
+        "diff extracts both source and executable files",
+        "install extracts a local package",
+        "exec resolves installed executable",
+        "ci recreates package without changing lock",
+        "registry install and offline ci reuse validated cache",
+        "ci rejects incorrect tarball integrity",
+        "failed integrity preserves project inputs",
+        "failed integrity creates no successful installation lock",
+        "ci maintains workspace package links",
+        "pack selects workspace",
+        "global install creates runnable executable"
+      ],
+      "receipt_sha256": "085a566d9e17891058c99fc791b05501c94eaa3c552190a18abf78d49a492118"
+    },
+    "ordinary_streams": {
+      "ordinary-stream-commonjs": {
+        "passed": true,
+        "cases_passed": 18,
+        "receipt_sha256": "3471ee6d6aae0c13203c3fcf778f40dccdc3e0a1320ba1979e987625ae4890eb"
+      },
+      "ordinary-stream-esm": {
+        "passed": true,
+        "cases_passed": 18,
+        "receipt_sha256": "a7e318aea2039ef8f48b9f816ec56480fa4098ffa7b96a96c9a6b9aa5e9f6558"
+      }
+    },
+    "native_runtime_audit": {
+      "exit_code": 0,
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "receipt_sha256": "db434f3982b569ba7e5fe5027e7ad6e7ab1a37d8d433036e8acf1663d29ea178"
+    },
+    "monitor_unit_tests": {
+      "exit_code": 0,
+      "tests_passed": 19,
+      "log_sha256": "954a2bca4c510fe3ca3dd1ccf632ca060c418d25fa60109fb8afc44c6f08e483"
+    }
+  },
+  "outstanding_gates": {
+    "original_tar_identity_monitor": {
+      "exit_code": 1,
+      "gate_passed": false,
+      "upstream_identity": {
+        "name": "tar",
+        "version": "7.5.24"
+      },
+      "records_received": 33,
+      "reviewed_records": 22,
+      "unreviewed": [
+        "https://github.com/advisories/GHSA-2h56-6pjq-xv8m",
+        "https://github.com/advisories/GHSA-5mp5-f8vr-fwgg",
+        "https://github.com/advisories/GHSA-5vw7-xqq4-x9hg",
+        "https://github.com/advisories/GHSA-8282-h5g3-523j",
+        "https://github.com/advisories/GHSA-844h-fxvq-x544",
+        "https://github.com/advisories/GHSA-9pfw-68pj-348w",
+        "https://github.com/advisories/GHSA-fv35-hr65-fh5c",
+        "https://github.com/advisories/GHSA-hjrx-998g-jwmr",
+        "https://github.com/advisories/GHSA-p4w4-63wp-74wq",
+        "https://github.com/advisories/GHSA-q375-c72j-q2hj",
+        "https://github.com/advisories/GHSA-qm2x-gh7j-rqqf"
+      ],
+      "changed_reviewed_records": [],
+      "no_longer_returned": [],
+      "response_sha256": "442790bd978c02e02ff20b3b1defa6b6abe0ebcc7685207415836063d611fc2f",
+      "admissions_sha256": "4af41bd249af591695363e4e5b7666b99d6658fe3f59ac5a2433d228a894fa7e",
+      "admissions_changed": false
+    },
+    "unchanged_build_tools_audit": {
+      "exit_code": 1,
+      "gate_passed": false,
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 1,
+        "high": 0,
+        "critical": 0,
+        "total": 1
+      },
+      "affected_packages": [
+        "minimatch"
+      ],
+      "receipt_sha256": "4dbd49207bfaad5ff83493ad5d89eb4b28812790753b3e960c7e7f428a473ee9",
+      "lock_sha256": "9a7f1a7a28b569c5c2d719e52b0c64b4d36509f1817b5c8dc011d0c6227be7f6"
+    },
+    "hosted_starter_verification": "not_executed",
+    "updated_reconstruction_qualification": "not_executed"
+  },
+  "published_latest_release_observations": [
+    {
+      "source_url": "https://registry.npmjs.org/npm/latest",
+      "observed_at_utc": "2026-12-30T14:30:03.023690+00:00",
+      "name": "npm",
+      "version": "12.2.3",
+      "gitHead": "7aa36da5c867b71fc7ea905f0392fc872f769cc6",
+      "dependencies": {
+        "tar": "^7.5.22",
+        "pacote": "^22.0.1",
+        "minimatch": "^10.2.5"
+      },
+      "dist_integrity": "sha512-ovmNRRe76Jvcp1E6iOePQ6H9Zr4XMOrqgfaeGNhtRvP3XSl2Lo/a9C1N5/jRlLLrsqCem/omgGdZHpZ5a6yn1Q==",
+      "dist_tarball": "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz",
+      "engines": {
+        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+      }
+    },
+    {
+      "source_url": "https://registry.npmjs.org/pacote/latest",
+      "observed_at_utc": "2026-12-30T14:30:02.899108+00:00",
+      "name": "pacote",
+      "version": "22.0.2",
+      "gitHead": "3b5185d0d0e423507a0823647bf87311d529b432",
+      "dependencies": {
+        "tar": "^7.4.3"
+      },
+      "dist_integrity": "sha512-1iux+HMQZg2nG8NREm9b4jAd6jvdBw9L2cOxvWZf/zhiLsm+YtI2KrTY/TDnLMLhLTHuKQ9ZRND8cJSpauL3pA==",
+      "dist_tarball": "https://registry.npmjs.org/pacote/-/pacote-22.0.2.tgz",
+      "engines": {
+        "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+      }
+    },
+    {
+      "source_url": "https://registry.npmjs.org/tar/latest",
+      "observed_at_utc": "2026-12-30T14:30:03.031287+00:00",
+      "name": "tar",
+      "version": "8.2.3",
+      "gitHead": "25e6983ca08a87a91b7500945848e73a97128073",
+      "dependencies": {},
+      "dist_integrity": "sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==",
+      "dist_tarball": "https://registry.npmjs.org/tar/-/tar-8.2.3.tgz",
+      "engines": {
+        "node": ">=22"
+      }
+    },
+    {
+      "source_url": "https://registry.npmjs.org/minimatch/latest",
+      "observed_at_utc": "2026-12-30T14:30:02.866823+00:00",
+      "name": "minimatch",
+      "version": "11.0.31",
+      "gitHead": "cdcd3ab3aefed6df9b4b510b26ddf3313c7071ab",
+      "dependencies": {
+        "brace-expansion": "^5.1.6",
+        "@isaacs/nonrecursive-glob-match": "^1.1.14"
+      },
+      "dist_integrity": "sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==",
+      "dist_tarball": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.31.tgz",
+      "engines": {
+        "node": "20 || >=22"
+      }
+    }
+  ],
+  "limits": [
+    "This receipt reports ordinary local functionality and audit observations only.",
+    "No vendor archive, build-tools file, original advisory admission or monitor source was changed.",
+    "The checked latest npm and pacote manifests both declare tar 7; the existing unsupported tar 8 override remains on hold.",
+    "The native runtime audit result does not replace the failed original-tar-identity gate."
+  ],
+  "command_receipts": [
+    {
+      "name": "native-audit",
+      "started_at_utc": "2026-12-30T14:31:17.768115+00:00",
+      "duration_seconds": 4.621324038000239,
+      "exit_code": 0,
+      "gate_passed": true,
+      "stdout_sha256": "db434f3982b569ba7e5fe5027e7ad6e7ab1a37d8d433036e8acf1663d29ea178",
+      "stderr_sha256": "df428b50f1c1ea0cbafa74e7dc6eb10ffaf12ca60b57699e49d070863b941165"
+    },
+    {
+      "name": "original-tar-monitor",
+      "started_at_utc": "2026-12-30T14:31:17.768549+00:00",
+      "duration_seconds": 4.732667506001235,
+      "exit_code": 1,
+      "gate_passed": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3d18501770cf342dfd31e9a79aedd6919dfaf65eebe7b80c6b316965880239e"
+    },
+    {
+      "name": "ordinary-stream-commonjs",
+      "started_at_utc": "2026-12-30T14:31:17.769125+00:00",
+      "duration_seconds": 0.49027798200040706,
+      "exit_code": 0,
+      "gate_passed": true,
+      "stdout_sha256": "3471ee6d6aae0c13203c3fcf778f40dccdc3e0a1320ba1979e987625ae4890eb",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ordinary-stream-esm",
+      "started_at_utc": "2026-12-30T14:31:17.770113+00:00",
+      "duration_seconds": 0.36151423000046634,
+      "exit_code": 0,
+      "gate_passed": true,
+      "stdout_sha256": "a7e318aea2039ef8f48b9f816ec56480fa4098ffa7b96a96c9a6b9aa5e9f6558",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ordinary-cli",
+      "started_at_utc": "2026-12-30T14:31:17.770350+00:00",
+      "duration_seconds": 11.65957363400048,
+      "exit_code": 0,
+      "gate_passed": true,
+      "stdout_sha256": "df9c83f4659966e2e54bde41420e697c71b0831676a12c00ae9ba39239f20ce7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "monitor-unit-tests",
+      "started_at_utc": "2026-12-30T14:31:17.770895+00:00",
+      "duration_seconds": 0.19717588599996816,
+      "exit_code": 0,
+      "gate_passed": true,
+      "stdout_sha256": "4f640f214ea8f970335995d894705b9438c9750a6b9d66e5f59f5742fe2a23cb",
+      "stderr_sha256": "954a2bca4c510fe3ca3dd1ccf632ca060c418d25fa60109fb8afc44c6f08e483"
+    }
+  ]
+}

@@ -1,5 +1,51 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## 30 December — queue receiving continuation
+
+Use the shared conflict record's current continuation acceptance and dependencies.
+Current received main is `cfa1392c`, tree `cdcadc21`, after #807, disjoint
+#804, #806, disjoint #812, the existing interpreter repair #813 and the separate
+reusable-concurrency repair #809, followed by #815's bounded pending-wakeup
+source and CF-F evidence record, then #817's separate launcher-admission
+producer repair. Preserve
+the received runtime repair and evaluation source rebinding exactly, alongside
+the three reviewed queue helper/test leaves and all unrelated received source.
+The hosted supervisor and local coding wrapper own
+separate claims and must not be nested. Received source and the failed
+twelve-response evaluation do not commission a model, runtime or writer.
+The separately authenticated run 52757120472 executes two real model calls
+through the existing executor on an authored fixture and retains an independently
+correct candidate. Its in-memory claim/provider demonstration does not qualify
+durable live claims, task quality, containment or publication.
+
+- [x] Preserve the latest original scheduled failure and independently verify
+  subsequent queue lineage and all 327 preceding charged records.
+- [x] Implement the bounded correction test-first and resolve the independent
+  assurance finding; 105 focused helper/controller/continuation/reader tests pass
+  on Python 3.12.16, including the corrected provider-response fixture.
+- [x] Repeat all 105 focused tests on Python 3.15.1 with zero failures/errors/skips;
+  retain this separately from full native repository policy validation.
+- [x] Execute owner-authorized failed-job retry 52701651528 attempt 2 on unchanged
+  main. Independently verify original artifact 18236161304 and queue `ccd57ff7`:
+  110 public repositories, all 327 preceding charges preserved, no new preparation
+  or inference. This does not execute or receive the candidate correction.
+- [ ] Receive the bounded one-write confirmation correction after independent
+  review, renewed source-bound policy evidence and exact hosted native checks.
+- [x] Independently verify successful first-attempt public jobs 52746879216 and
+  52751217711, including original archives and native queue lineage. Preserve
+  both separate completion failures at `stale_main`; do not call the full runs green.
+- [x] Verify original fixed-pilot preparation 52748452767 and stale receiving
+  52751069809 on the same central source `720d04ed`. Retain the correct candidate,
+  the wrong-merge-intent counterexample and exact source-superseded refusal after
+  head `36996fb3` advanced to `611ef252`, with target `24789d2d` unchanged.
+- [x] Independently reconcile advanced preparation 52753980725 and owner-completed
+  protected pilot #13: received `44239cd8`, exact retained candidate tree `55ccc739`,
+  28 native tests and three behavioral outputs before and after receiving.
+  Source PR #10 is closed unmerged; preserve the initial superseded candidate.
+- [ ] Qualify any operational publication separately from this authored
+  owned-repair witness, provider #24's unqualified atomic transaction and any
+  unattended writer commission. No model or durable claim ran in the pilot.
+
 ## 29 December — detection on every conflict-controller run
 
 Extend the existing controller under the [shared F03/F06 increment](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md).
@@ -81,14 +127,17 @@ or a parallel implementation track.
   hosted policy passes 5,032 tests with 151 skips and no failures/errors.
   Adopt its immutable producer in this telemetry candidate; qualify the
   combined consumer and actual service separately. Preserve the old negative.
-- [ ] Reconcile a changed controller policy identity before the next pilot
-  preparation. Preserve the old handoff and all historical charges; obtain an
-  original handoff for the current policy instead of reusing superseded input.
-- [ ] Witness retained correct and wrong candidates, stale-input refusal and
-  fresh owned-repair receiving through the unchanged controller and repository
-  protections. The first manual preparation has not run: dispatch access is
-  unavailable. Keep the same central commit/tree across preparation and stale
-  receiving; do not advance the pilot source before the first retained artifact.
+- [x] Reconcile the changed controller policy with original first-attempt handoff
+  artifact 18238928422 and preserve all preceding charged rows. The subsequent
+  source advance has its own handoff in artifact 18242631480; it cannot silently
+  replace the original candidate's input.
+- [x] Witness retained correct and wrong candidates and stale-input refusal in
+  original runs 52748452767 and 52751069809. Both use central `720d04ed`; independent
+  native Git, unrelated-leaf and received behavioral verification reproduces
+  the expected snapshot and wrong-intent refusal. No model, claim or writer ran.
+- [x] Independently verify the advanced source's original preparation and protected
+  owned-repair receiving through pilot #13. Preserve the initial superseded
+  candidate's exact archive, bytes, source identities and negative receiving result.
 - [ ] CF-D: qualify authenticated operational coding admission; synthetic model
   consistency and a non-null registry field cannot grant admission. Preserve
   separate fixture-development and live proposal authority.

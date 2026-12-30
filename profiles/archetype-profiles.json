@@ -61,6 +61,13 @@
       "mean_repair_time": "measured",
       "artifact_retention": "verified"
     },
+    "ci_efficiency": {
+      "policy": "docs/ci-efficiency.md",
+      "measurement": "fixed_run_attempt_sample_with_missing_data_explicit",
+      "checkout": "shallow_unless_history_is_required",
+      "summaries": "actual_checkout_checks_skips_counts_and_retained_receipts",
+      "container_optimisation": "conditional_on_declared_image_publication_and_qualified_architectures"
+    },
     "ruleset": {
       "require_stable_automated_checks": true,
       "required_human_approvals": 0,

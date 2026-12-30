@@ -45,6 +45,67 @@ DISCUSSION = """body:
 """
 
 
+class BoundedYamlTests(unittest.TestCase):
+    def test_finite_aliases_require_explicit_opt_in_and_preserve_yaml_types(self):
+        source = "on: [push]\nsettings: &settings {enabled: true, label: on}\ncopy: *settings\n"
+        with self.assertRaises(audit.EvidenceError):
+            audit.yaml_value(source)
+        with self.assertRaises(audit.EvidenceError):
+            audit.yaml_value(source, allow_aliases=False)
+        value = audit.yaml_value(source, allow_aliases=True)
+        self.assertEqual(value["on"], ["push"])
+        self.assertEqual(value["settings"], {"enabled": True, "label": "on"})
+        self.assertEqual(value["copy"], value["settings"])
+
+    def test_opt_in_rejects_direct_and_indirect_container_cycles(self):
+        for source in ("body: &body [*body]", "body: &body [{back: *body}]"):
+            with self.subTest(source=source), self.assertRaises(audit.EvidenceError):
+                audit.yaml_value(source, allow_aliases=True)
+
+    def test_opt_in_preserves_duplicate_key_type_and_tag_rejection(self):
+        for source in ("settings: &settings {same: 1, same: 2}\ncopy: *settings\n",
+                       "? [invalid, mapping, key]\n: value\n",
+                       "!!python/object:unsupported {}",
+                       "first: &same [1]\nsecond: &same [2]\n"):
+            for allow_aliases in (False, True):
+                with self.subTest(source=source, allow_aliases=allow_aliases), self.assertRaises(audit.EvidenceError):
+                    audit.yaml_value(source, allow_aliases=allow_aliases)
+
+    def test_expanded_alias_depth_is_bounded_independently_of_event_depth(self):
+        source = "first: &first [0]\nsecond: &second [*first]\nthird: &third [*second]\n"
+        self.assertEqual(audit.yaml_value(source, allow_aliases=True)["third"], [[[0]]])
+        with patch.object(audit, "MAX_YAML_DEPTH", 3), self.assertRaises(audit.EvidenceError):
+            audit.yaml_value(source, allow_aliases=True)
+
+    def test_expanded_visits_count_each_alias_occurrence(self):
+        source = "items: &items [1, 2, 3]\nleft: *items\nright: *items\n"
+        self.assertEqual(audit.yaml_value(source, allow_aliases=True)["right"], [1, 2, 3])
+        with patch.object(audit, "MAX_YAML_VISITS", 12), self.assertRaises(audit.EvidenceError):
+            audit.yaml_value(source, allow_aliases=True)
+
+    def test_repeated_scalar_aliases_remain_within_expanded_byte_budget(self):
+        source = "value: &value " + "q" * 64 + "\ncopy: *value\n"
+        self.assertLess(len(source.encode("utf-8")), 128)
+        self.assertEqual(audit.yaml_value(source, allow_aliases=True)["copy"], "q" * 64)
+        with patch.object(audit, "MAX_BYTES", 128), self.assertRaises(audit.EvidenceError):
+            audit.yaml_value(source, allow_aliases=True)
+
+    def test_event_depth_event_count_and_utf8_byte_limits_remain_bounded(self):
+        for allow_aliases in (False, True):
+            with self.subTest(allow_aliases=allow_aliases):
+                with patch.object(audit, "MAX_YAML_DEPTH", 3), self.assertRaises(audit.EvidenceError):
+                    audit.yaml_value("[[[[0]]]]", allow_aliases=allow_aliases)
+                with patch.object(audit, "MAX_YAML_EVENTS", 12), self.assertRaises(audit.EvidenceError):
+                    audit.yaml_value("[" + ", ".join("1" for _ in range(20)) + "]", allow_aliases=allow_aliases)
+                with patch.object(audit, "MAX_BYTES", 128), self.assertRaises(audit.EvidenceError):
+                    audit.yaml_value("value: " + "é" * 100, allow_aliases=allow_aliases)
+
+    def test_opt_in_does_not_make_an_unavailable_parser_pass(self):
+        with patch.object(audit, "yaml", None), self.assertRaises(audit.EvidenceError) as caught:
+            audit.yaml_value("a: &a [1]\nb: *a\n", allow_aliases=True)
+        self.assertEqual(caught.exception.status, "unknown")
+
+
 class CommunityBootstrapTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

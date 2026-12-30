@@ -35,17 +35,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - id: setup
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ inputs.node-version }}
           cache: npm
-      - run: npm ci
+      - id: install
+        run: npm ci
       - name: Run trusted caller tests
+        id: tests
         shell: bash
         env:
           CI_COMMAND: ${{ inputs.test-command }}
         run: bash --noprofile --norc -eo pipefail -c "$CI_COMMAND"
       - name: Stage declared coverage report
+        id: stage
         shell: bash
         env:
           CI_COVERAGE_FILE: ${{ inputs.coverage-file }}
@@ -60,6 +64,45 @@ jobs:
           path: ${{ runner.temp }}/lcov.info
           if-no-files-found: error
           retention-days: 1
+
+      - name: Summarize checks and retain observations
+        if: ${{ always() }}
+        uses: edithatogo/repository-standards/.github/actions/job-summary@77d314db4b489f0416680890aebcc72514046a18 # reviewed CI summary producer
+        with:
+          name: ${{ inputs.coverage-artifact-name }}-test
+          outcome: ${{ job.status }}
+          checks: |
+            [
+              {
+                "name": "Runtime and dependency cache",
+                "outcome": "${{ steps.setup.outcome || 'not_run' }}",
+                "skip_reason": "Checkout must succeed."
+              },
+              {
+                "name": "Install dependencies",
+                "outcome": "${{ steps.install.outcome || 'not_run' }}",
+                "skip_reason": "Runtime setup must succeed."
+              },
+              {
+                "name": "Run caller tests",
+                "outcome": "${{ steps.tests.outcome || 'not_run' }}",
+                "skip_reason": "Dependency installation must succeed."
+              },
+              {
+                "name": "Validate declared coverage report",
+                "outcome": "${{ steps.stage.outcome || 'not_run' }}",
+                "skip_reason": "Caller tests must succeed."
+              },
+              {
+                "name": "Retain coverage data",
+                "outcome": "${{ steps.coverage-report.outcome || 'not_run' }}",
+                "skip_reason": "Declared coverage report must exist and be staged."
+              }
+            ]
+          caches: |
+            [{"name": "actions/setup-node", "outcome": "${{ steps.setup.outcome || 'not_run' }}", "hit": "${{ steps.setup.outputs.cache-hit }}"}]
+          receipts: >-
+            ${{ steps.coverage-report.outputs.artifact-url && format('[{{"name":"Coverage data","url":"{0}"}}]', steps.coverage-report.outputs.artifact-url) || '[]' }}
 
   coverage:
     needs: test

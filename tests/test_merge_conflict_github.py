@@ -708,6 +708,139 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(store.save(loaded), 'a' * 40)
         self.assertEqual(len(api.calls), 5)
 
+    def publication_responses(self, observed):
+        return [{'sha': 'b' * 40}, {'sha': 'c' * 40},
+                {'object': {'type': 'commit', 'sha': 'a' * 40}}, {},
+                *[{'object': {'type': 'commit', 'sha': sha}} for sha in observed]]
+
+    def test_candidate_sha_without_a_commit_object_cannot_receive_identity_credit(self):
+        state = self.state()
+        for malformed in ({'object': {'type': 'tag', 'sha': 'c' * 40}},
+                          {'object': {'sha': 'c' * 40}},
+                          {'object': None}):
+            with self.subTest(malformed=malformed):
+                responses = self.publication_responses(['c' * 40])
+                responses[-1] = malformed
+                api = FakeAPI(self.load_responses(state) + responses)
+                store = QueueStore(api, CENTRAL)
+                current = store.load()
+                current['items'].clear()
+                with patch('merge_conflict_github.time.sleep') as sleep:
+                    with self.assertRaisesRegex(ControllerError, 'queue_receiving_identity_mismatch'):
+                        store.save(current)
+                sleep.assert_not_called()
+                self.assertEqual(store.publication['observed_heads'], [None])
+                self.assertEqual(store.publication['status'], 'unverified')
+                self.assertEqual(sum(call[0] == 'PATCH' for call in api.calls), 1)
+                self.assertIsNone(store.head)
+
+    def test_old_parent_readback_can_converge_without_another_mutation(self):
+        state = self.state()
+        api = FakeAPI(self.load_responses(state) + self.publication_responses(
+            ['a' * 40, 'a' * 40, 'c' * 40]))
+        store = QueueStore(api, CENTRAL)
+        current = store.load()
+        current['items'].clear()
+        with patch('merge_conflict_github.time.sleep') as sleep:
+            self.assertEqual(store.save(current), 'c' * 40)
+        self.assertEqual([call.args for call in sleep.call_args_list], [(1,), (2,)])
+        self.assertEqual(sum(call[0] == 'PATCH' for call in api.calls), 1)
+        self.assertEqual(store.publication['observed_heads'], ['a' * 40, 'a' * 40, 'c' * 40])
+        self.assertEqual(store.publication['parent_queue_commit'], 'a' * 40)
+        self.assertEqual(store.publication['candidate_queue_commit'], 'c' * 40)
+        self.assertEqual(store.publication['candidate_queue_tree'], 'b' * 40)
+        self.assertEqual(store.publication['status'], 'identity_verified')
+
+    def test_unconfirmed_publication_is_bounded_and_requires_a_fresh_load(self):
+        state = self.state()
+        api = FakeAPI(self.load_responses(state) + self.publication_responses(['a' * 40] * 3))
+        store = QueueStore(api, CENTRAL)
+        current = store.load()
+        current['items'].clear()
+        with patch('merge_conflict_github.time.sleep') as sleep:
+            with self.assertRaisesRegex(ControllerError, 'queue_receiving_identity_mismatch'):
+                store.save(current)
+        self.assertEqual(sleep.call_count, 2)
+        self.assertEqual(sum(call[0] == 'PATCH' for call in api.calls), 1)
+        self.assertEqual(store.publication['status'], 'unverified')
+        self.assertEqual(store.publication['observed_heads'], ['a' * 40] * 3)
+        self.assertIsNone(store.head)
+        self.assertIsNone(store.loaded_digest)
+        self.assertIsNone(store._loaded_state)
+        self.assertIsNone(store._loaded_commit)
+        requests = len(api.calls)
+        with self.assertRaisesRegex(ControllerError, 'queue_reload_required'):
+            store.save(current)
+        self.assertEqual(len(api.calls), requests)
+        received = self.load_responses(current)
+        received[1]['object']['sha'] = received[2]['sha'] = 'c' * 40
+        api.responses.extend(received)
+        self.assertEqual(store.load(), current)
+        self.assertEqual(store.save(current), 'c' * 40)
+        self.assertEqual(sum(call[0] == 'PATCH' for call in api.calls), 1)
+
+    def test_unexpected_receiving_ref_is_not_polled_or_adopted(self):
+        state = self.state()
+        for observed in ('d' * 40, 'not-a-sha'):
+            with self.subTest(observed=observed):
+                api = FakeAPI(self.load_responses(state) + self.publication_responses([observed]))
+                store = QueueStore(api, CENTRAL)
+                current = store.load()
+                current['items'].clear()
+                with patch('merge_conflict_github.time.sleep') as sleep:
+                    with self.assertRaisesRegex(ControllerError, 'queue_receiving_identity_mismatch'):
+                        store.save(current)
+                sleep.assert_not_called()
+                self.assertEqual(sum(call[0] == 'PATCH' for call in api.calls), 1)
+                self.assertEqual(store.publication['observed_heads'],
+                                 [observed if observed == 'd' * 40 else None])
+                self.assertIsNone(store.head)
+
+    def test_ambiguous_patch_response_keeps_candidate_identity_without_retry(self):
+        state = self.state()
+        responses = self.publication_responses([])
+        responses[-1] = TransportError('api_transport_unavailable')
+        api = FakeAPI(self.load_responses(state) + responses)
+        store = QueueStore(api, CENTRAL)
+        current = store.load()
+        current['items'].clear()
+        with self.assertRaisesRegex(TransportError, 'api_transport_unavailable'):
+            store.save(current)
+        self.assertEqual(sum(call[0] == 'PATCH' for call in api.calls), 1)
+        self.assertEqual(store.publication['candidate_queue_commit'], 'c' * 40)
+        self.assertEqual(store.publication['observed_heads'], [])
+        self.assertEqual(store.publication['status'], 'unverified')
+        self.assertIsNone(store.head)
+
+    def test_failed_receiving_report_retains_identity_without_persistence_credit(self):
+        publication = {'parent_queue_commit': 'a' * 40, 'candidate_queue_commit': 'c' * 40,
+                       'candidate_queue_tree': 'b' * 40, 'observed_heads': ['a' * 40] * 3,
+                       'status': 'unverified', 'scope': 'queue_ref_identity_only'}
+
+        def save(state):
+            raise ControllerError('queue_receiving_identity_mismatch')
+
+        store = SimpleNamespace(load=empty_state, save=save, publication=publication)
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'report'
+            with patch('merge_conflict_github.API', return_value=SimpleNamespace(calls=9)), \
+                    patch('merge_conflict_github.QueueStore', return_value=store), \
+                    patch('merge_conflict_github.source_identity', return_value=POLICY), \
+                    patch('merge_conflict_github.discover', return_value=[]), \
+                    redirect_stdout(io.StringIO()):
+                code = main(['--public-owner', 'owner', '--persist-public-queue', '--output', str(output)])
+            report = json.loads((output / 'summary.json').read_text())
+        self.assertEqual(code, 2)
+        self.assertEqual(report['queue_status'], 'save_failed')
+        self.assertEqual(report['queue_publication'], publication)
+        self.assertIsNone(report['queue_commit'])
+        self.assertFalse(report['agent_handoffs']['queue_persistence_observed'])
+        self.assertFalse(report['coverage_complete'])
+        self.assertFalse(report['model_execution'])
+        self.assertFalse(report['write_authorized'])
+        self.assertFalse(report['merge_authorized'])
+
+
     def test_retained_active_queue_keeps_the_complete_previous_commit_as_parent(self):
         original = self.state()
         current_key = next(iter(original['items']))
@@ -717,7 +850,7 @@ class QueueTests(unittest.TestCase):
                   state=original, policy_digest=POLICY)
         api = FakeAPI(self.load_responses(original) + [
             {'sha': 'b' * 40}, {'sha': 'c' * 40}, {'object': {'sha': 'a' * 40}},
-            {}, {'object': {'sha': 'c' * 40}}])
+            {}, {'object': {'type': 'commit', 'sha': 'c' * 40}}])
         store = QueueStore(api, CENTRAL)
         active = store.load()
         active['items'] = {current_key: active['items'][current_key]}
