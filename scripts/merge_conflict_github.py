@@ -820,6 +820,8 @@ class QueueStore:
         if self.repository != CENTRAL:
             raise ControllerError('queue_repository_not_authorized')
         self.prefix = '/repos/' + self.repository
+        self.publication = None
+        self._publication_uncertain = False
         self._reset_loaded()
 
     def _reset_loaded(self):
@@ -838,6 +840,7 @@ class QueueStore:
             ref = self.api.request('GET', self.prefix + '/git/ref/heads/' + STATE_BRANCH)
         except TransportError as error:
             if error.status == 404:
+                self._publication_uncertain = False
                 return empty_state()
             raise
         if (type(ref) is not dict or type(ref.get('object')) is not dict
@@ -898,6 +901,7 @@ class QueueStore:
             self.loaded_continuation_digest = digest(state['continuation'])
         if self.loaded_schema == FAIR_PREPARATION_SCHEMA:
             self.loaded_preparation_digest = digest(state['preparation_queue'])
+        self._publication_uncertain = False
         return state
 
     def save(self, state, *, fair_preparation=False):
@@ -1020,6 +1024,9 @@ class QueueStore:
                 'merge_authorized': False}
 
     def _publish_state(self, state, message, *, verify_commit=False):
+        if self._publication_uncertain:
+            raise ControllerError('queue_reload_required')
+        self.publication = None
         if any(item['snapshot']['private'] for item in state['items'].values()):
             raise ControllerError('private_queue_publication_refused')
         state_digest = digest(state)
@@ -1054,20 +1061,47 @@ class QueueStore:
                     or type(created.get('message')) is not str
                     or created['message'].rstrip('\n') != message):
                 raise ControllerError('queue_publication_identity_mismatch')
-        if self.head:
+        parent = self.head
+        if parent:
             # This preflight is diagnostic; no-overwrite comes from the server's
             # fast-forward test on the newly created child, not this read alone.
             ref = self.api.request('GET', self.prefix + '/git/ref/heads/' + STATE_BRANCH)
-            if ref['object']['sha'] != self.head:
+            if ref['object']['sha'] != parent:
                 raise ControllerError('queue_concurrent_update')
-            self.api.request('PATCH', self.prefix + '/git/refs/heads/' + STATE_BRANCH,
-                             {'sha': sha, 'force': False})
-        else:
-            self.api.request('POST', self.prefix + '/git/refs',
-                             {'ref': 'refs/heads/' + STATE_BRANCH, 'sha': sha})
-        current = self.api.request('GET', self.prefix + '/git/ref/heads/' + STATE_BRANCH)
-        if current['object']['sha'] != sha:
-            raise ControllerError('queue_receiving_identity_mismatch')
+        self.publication = {'parent_queue_commit': parent, 'candidate_queue_commit': sha,
+                            'candidate_queue_tree': require_sha(tree['sha']),
+                            'observed_heads': [], 'status': 'unverified',
+                            'scope': 'queue_ref_identity_only'}
+        try:
+            if parent:
+                self.api.request('PATCH', self.prefix + '/git/refs/heads/' + STATE_BRANCH,
+                                 {'sha': sha, 'force': False})
+            else:
+                self.api.request('POST', self.prefix + '/git/refs',
+                                 {'ref': 'refs/heads/' + STATE_BRANCH, 'sha': sha})
+            for attempt in range(3):
+                current = self.api.request('GET', self.prefix + '/git/ref/heads/' + STATE_BRANCH)
+                try:
+                    if (type(current) is not dict or type(current.get('object')) is not dict
+                            or current['object'].get('type') != 'commit'):
+                        raise ControllerError('queue_receiving_identity_mismatch')
+                    observed = require_sha(current['object']['sha'])
+                except (ControllerError, KeyError, TypeError):
+                    observed = None
+                self.publication['observed_heads'].append(observed)
+                if observed == sha:
+                    break
+                # Only a still-observed old parent permits another bounded read.
+                # Never repeat a mutation, adopt a different writer's head or
+                # infer success from a later descendant or elapsed time.
+                if parent is None or observed != parent or attempt == 2:
+                    raise ControllerError('queue_receiving_identity_mismatch')
+                time.sleep(attempt + 1)
+        except (ControllerError, KeyError, TypeError, ValueError, OSError):
+            self._reset_loaded()
+            self._publication_uncertain = True
+            raise
+        self.publication['status'] = 'identity_verified'
         self.head = sha
         self.loaded_digest = state_digest
         self._loaded_state, self._loaded_commit = raw, None
@@ -1609,8 +1643,12 @@ def _run(args):
                         handoff_keys.add(handoff['operation_key'])
             if store:
                 report['queue_status'] = 'saving'
-                report['queue_commit'] = require_sha(store.save(state, fair_preparation=True)
-                    if args.fair_preparation else store.save(state))
+                try:
+                    report['queue_commit'] = require_sha(store.save(state, fair_preparation=True)
+                        if args.fair_preparation else store.save(state))
+                finally:
+                    if getattr(store, 'publication', None) is not None:
+                        report['queue_publication'] = store.publication
                 report['queue_status'] = 'persisted'
                 if args.fair_preparation:
                     report['selection']['cursor_persistence_observed'] = True
