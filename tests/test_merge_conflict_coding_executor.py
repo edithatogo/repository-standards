@@ -240,10 +240,67 @@ class CodingExecutorTests(unittest.TestCase):
 
     def test_incomplete_executor_refuses_even_well_formed_response(self):
         def unfinished(**kwargs):
-            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False)
+            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False,
+                        steps_used=6, submission_rejection_count=6)
         result = self.execute(callback=unfinished)
         self.assertEqual(result['status'], 'failed')
-        self.assertIn('executor_not_completed_cleanly', (self.evidence / 'coding-1.json').read_text())
+        self.assertFalse(result['receiving_callback_invoked'])
+        self.assertEqual(list(self.candidate.iterdir()), [])
+        receipt = json.loads((self.evidence / 'coding-1.json').read_bytes())
+        self.assertEqual(receipt['reason'], 'executor_not_completed_cleanly')
+        self.assertEqual(receipt['steps_used'], 6)
+        self.assertEqual(receipt['submission_rejection_count'], 6)
+        self.assertTrue(receipt['temporary_directory_removed'])
+        self.assertEqual(self.database().reservation()[0]['outcome'], 'failed')
+        self.assertEqual(len(self.journal.store().read().events), 3)
+        self.args['evidence_directory'] = self.producer.destination('exhausted-duplicate')
+        self.assertEqual(self.execute()['reason'], 'existing_claim')
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(len(self.journal.store().read().events), 3)
+
+    def test_inconsistent_terminal_counters_remain_unknown(self):
+        def inconsistent(**kwargs):
+            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False,
+                        steps_used=6, submission_rejection_count=7)
+        result = self.execute(callback=inconsistent)
+        self.assertEqual(result['status'], 'failed')
+        self.assertFalse(result['receiving_callback_invoked'])
+        receipt = json.loads((self.evidence / 'coding-1.json').read_bytes())
+        self.assertIsNone(receipt['steps_used'])
+        self.assertIsNone(receipt['submission_rejection_count'])
+
+    def test_observed_zero_terminal_counters_remain_zero(self):
+        def stopped(**kwargs):
+            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False,
+                        steps_used=0, submission_rejection_count=0)
+        result = self.execute(callback=stopped)
+        self.assertEqual(result['status'], 'failed')
+        self.assertFalse(result['receiving_callback_invoked'])
+        receipt = json.loads((self.evidence / 'coding-1.json').read_bytes())
+        self.assertEqual(receipt['steps_used'], 0)
+        self.assertEqual(receipt['submission_rejection_count'], 0)
+
+    def test_boolean_terminal_counters_remain_unknown(self):
+        def invalid(**kwargs):
+            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False,
+                        steps_used=True, submission_rejection_count=False)
+        result = self.execute(callback=invalid)
+        self.assertEqual(result['status'], 'failed')
+        self.assertFalse(result['receiving_callback_invoked'])
+        receipt = json.loads((self.evidence / 'coding-1.json').read_bytes())
+        self.assertIsNone(receipt['steps_used'])
+        self.assertIsNone(receipt['submission_rejection_count'])
+
+    def test_terminal_counters_require_matching_executor_identity(self):
+        def changed(**kwargs):
+            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False,
+                        model_alias='another-model', steps_used=6, submission_rejection_count=6)
+        result = self.execute(callback=changed)
+        self.assertEqual(result['status'], 'failed')
+        self.assertFalse(result['receiving_callback_invoked'])
+        receipt = json.loads((self.evidence / 'coding-1.json').read_bytes())
+        self.assertIsNone(receipt['steps_used'])
+        self.assertIsNone(receipt['submission_rejection_count'])
 
     def test_oversized_output_refuses_before_native_assembly(self):
         def oversized(**kwargs):
