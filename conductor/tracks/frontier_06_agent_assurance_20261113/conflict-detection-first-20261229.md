@@ -309,6 +309,18 @@ artifacts remain required. A passing fixture still has the explicit scope
 `authored_fixture_executor_integration` and cannot close the live consumer,
 private-journal, model-admission or provider-publication gates.
 
+The first complete local suite ran 5,149 tests in 370.176 seconds, preserving
+three failures, eleven errors and 154 skips. Ten errors identify the evaluation
+bundle's required source rebinding after the shared validator changed. Its
+bundle fingerprint advances from `6a181fc9f9861c94c92ab0c6531ebba866e0d0c8e6588dd87921ae4f5702a424`
+to `4d6ef01e8830c3e32473e24aa4fea10f5b4b10003a8822c0e64001afe18642be`.
+Independent reconstruction of the previous fingerprint proves the only payload
+change is `source_sha256.merge_conflict_candidate.py`: all six request strings,
+fixture/label bytes, cohort identity, model and sampling remain unchanged.
+One source-recovery assertion ran with uncommitted source and requires exact
+committed-byte replay; the remaining two failures and one error are the existing
+Unix-socket `EPERM` restriction. These results are retained; none is a pass.
+
 The owner explicitly authorizes ordinary implementation, fixture evaluation,
 GitHub Actions, independent agent-panel review and protected receiving. The
 existing F03/F06 integrator owns this one package. Separate writers own proposal
