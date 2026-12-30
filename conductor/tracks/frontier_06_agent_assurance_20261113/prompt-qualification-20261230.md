@@ -13,7 +13,7 @@ The reconciled source bases are Repository Standards `6874349bd7089e488f40b107d9
 and Models Lang `8284121a5d3799e1cb4a7e7744a7d2eb3fa71fe2`. The earlier PRs
 listed in the programme request were received and subsequently extended. Reuse
 the existing compiler, native contracts, conditional reranker and wave evaluator.
-The [Models Lang companion record](https://github.com/edithatogo/models_lang/blob/main/conductor/tracks/qualification-system_20261229/prompt-receiving-20261230.md)
+The [Models Lang companion record](https://github.com/edithatogo/models_lang/blob/feat/prompt-qualification-20261230/conductor/tracks/qualification-system_20261229/prompt-receiving-20261230.md)
 is the candidate evidence handoff; its publication and checks remain separate.
 
 [Fresh historical replay 52736793503](https://github.com/edithatogo/models_lang/actions/runs/52736793503)
@@ -28,9 +28,11 @@ had already evaluated all 360 native observations from run 52557266059 in
 Actions: 20 base, 20 rubric, 64 duplicate-pair and 256 ranking observations.
 The current candidate receives that output instead of repeating collection.
 All original failed waves and runtime/terminal-memory evidence remain history.
-The Models Lang candidate registry has 24 functional records: 13 passed, seven
-failed, four blocked and **zero task-qualified**; its original 20 records remain
-unchanged. These are functional records, not 24 independent quality experiments.
+The prompt candidate appends four functional wave records to the original 20.
+Concurrent Models Lang PR92 appends two separate greedy-development failure/
+blocked records. Reconciliation preserves all 26: 13 passed, eight failed,
+five blocked and **zero task-qualified**. These are functional records, not
+26 independent quality experiments, and the original 20 remain unchanged.
 
 Legacy P00/P01/P02/P03 category correctness is 10/10, 9/10, 10/10 and 10/10;
 category Brier is 0.1300668757, 0.2158760827, 0.0087194519 and 0.1300668757
@@ -136,7 +138,14 @@ references without author labels or model outputs. Their original files and
 external blind freeze are preserved. A new v1.1 manifest binds each full case,
 definition and reference while retaining the authored manifest unchanged.
 This is independent AI annotation, with no human task-owner validity claim.
-Agreement is measured by the new Actions reporter, not locally.
+Agreement was measured by the new reporter in Models Lang
+[Actions run 52748033238](https://github.com/edithatogo/models_lang/actions/runs/52748033238)
+at `8a66f716147604cb2480d91886b415f8c298e343`. Category, auxiliary
+applicability, auxiliary completeness and abstention labels agree in 72/72
+presentations each (nominal kappa 1). Candidate relations agree in 63/64 pairs
+(98.4375%, kappa 0.97812). There are no missing judgments. This is descriptive
+AI-agent agreement, not correctness or independent human validity; correlated
+presentations and candidates do not support IID uncertainty intervals.
 
 The pilot's applicability and completeness labels are auxiliary and differ
 from new P02 and historical/P03 respectively; direct scoring across those
@@ -154,6 +163,15 @@ tests, 155 skips, zero failures/errors across 387 modules. The
 are retained. This does not claim all PR checks or protected receiving.
 The earlier local Unix-socket capability failures are preserved separately;
 the hosted run exercises those tests without altering them.
+
+The [fresh review-cost observation](evidence/prompt-qualification-20261230/review-cost-controls-verified-20261230.json)
+supersedes the earlier unknown-setting hold. Visible GitHub settings in both
+repositories have no automatic Copilot review rulesets and all AI review,
+security-scan and autofix features disabled. No settings were changed. The
+provider-neutral policy does not require an inaccessible Codex account page
+when inspection identifies no additional automatic provider. Ordinary required checks and
+protected receiving remain mandatory. Later main revisions and PR92 are
+reconciled as dependencies; candidate validation never implies a received tree.
 
 The [natural cadence receipt](evidence/prompt-qualification-20261230/cadence-observation.json)
 retains four successful RS `schedule` runs: 52404089585, 52474928040,

@@ -96,6 +96,10 @@ or a parallel implementation track.
 - [ ] CF-D: qualify authenticated operational coding admission; synthetic model
   consistency and a non-null registry field cannot grant admission. Preserve
   separate fixture-development and live proposal authority.
+- [x] Connect the shared CF-D handoff/claim/retention composition to the existing
+  coding executor. The [shared readiness record](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md#cf-d-executor-connection--30-december-2026)
+  distinguishes source verification, actual authored-fixture execution and
+  operational admission; no generic issue-worker dispatch is substituted.
 - [ ] CF-D/CF-E: qualify the composed conflict consumer, durable claim,
   repository verification and commissioned publication; retain the current
   transaction canary prerequisite until qualified directly or through a

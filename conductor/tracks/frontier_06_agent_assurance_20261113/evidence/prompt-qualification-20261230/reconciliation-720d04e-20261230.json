@@ -1,0 +1,24 @@
+{
+  "previous_candidate": "28d8e3105ef4605b52cdbb2a2b41670df03981ec",
+  "reconciled_main": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+  "method": "ordinary three-way merge; both Conductor plan insertions preserved; upstream source unchanged",
+  "preflight": {
+    "status": "passed",
+    "seconds": 29.152,
+    "isolated_modules": 4,
+    "blob_pin_checks": 17,
+    "workflow_hygiene_checks": 3,
+    "conductor_checks": 4,
+    "compileall_diff_checks": 4,
+    "log_sha256": "e33edd90fe363efe7e29604e8ad48e469eaf2f9ab044fd2a7485a2c604950e1b"
+  },
+  "source_sha256": {
+    "scripts/issue_prompt_registry.py": "5abcf852cb922179f0adc06b5e27ee3d7fd1d32373bc0b93fb970a9eb01adcfb",
+    "scripts/issue_prompt_calibration.py": "d06fc925cdf5fd86a5c445eb3d0d2bb424e4fb9c277372e174db89353b71caa3",
+    "scripts/issue_prompt_panels.py": "9cf90d8c24bfa2496d9d4054221eff25b8faded6ad7eac615086f4cd0c410015",
+    "scripts/issue_prompt_panel_evaluation.py": "7d3846430ab3050c64ce6bce7e937b8a94d6f5d4932714ef601eb5a44deca040"
+  },
+  "review_cost_gate": "verified; review-cost-controls-verified-20261230.json supersedes prior unknown",
+  "protected_received": false,
+  "exact_new_head_full_ci": "required before protected receiving"
+}

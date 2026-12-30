@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "fresh_visible_repository_review_controls",
+  "observed_date": "2026-12-30",
+  "repositories": [
+    "edithatogo/repository-standards",
+    "edithatogo/models_lang"
+  ],
+  "observation_method": "Read-only owner-browser GitHub repository settings, independently reassessed against the provider-neutral public-maintenance policy",
+  "source_urls": [
+    "https://github.com/edithatogo/repository-standards/settings/copilot/code_review",
+    "https://github.com/edithatogo/repository-standards/settings/security_analysis",
+    "https://github.com/edithatogo/models_lang/settings/copilot/code_review",
+    "https://github.com/edithatogo/models_lang/settings/security_analysis"
+  ],
+  "observed_in_each_repository": {
+    "automatic_copilot_review_rulesets": 0,
+    "secret_protection_ai_scan_during_review": false,
+    "ai_license_compliance_during_review": false,
+    "ai_dependency_vulnerability_review": false,
+    "repository_ai_security_scan": false,
+    "pull_request_ai_security_scan": false,
+    "ai_application_scan": false,
+    "copilot_autofix": false,
+    "agentic_autofix": false,
+    "copilot_approvals": false,
+    "github_push_protection": true
+  },
+  "settings_modified": false,
+  "paid_review_requested": false,
+  "policy_gate": "verified for the configured automatic review mechanisms before this work's PR events",
+  "supersedes": "The earlier unknown observation remains historical. Policy does not mandate access to a Codex account page; no concrete additional enabled paid automatic reviewer was identified in source/workflow review.",
+  "limitations": [
+    "This is a settings observation, not a billing-ledger measurement or lifetime guarantee.",
+    "Ordinary CodeQL, dependency, privacy and protected-receiving checks remain required.",
+    "No settings were disabled or protections weakened to obtain this result."
+  ]
+}
