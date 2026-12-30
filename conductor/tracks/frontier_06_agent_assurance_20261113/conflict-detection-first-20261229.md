@@ -10,7 +10,64 @@ F04 retains independent candidate and consumer verification.
 
 ## 30 December receiving and repeated service checkpoint
 
-This continuation is composed on received #841 at
+### Protected #843 receiving and current bounded witnesses
+
+[#843](https://github.com/edithatogo/repository-standards/pull/843) is protected-received
+at `b4ac5efd4f020608a5c317049abbfea87a9dfc9b`, tree
+`f8cf14e5ae3d20a53c700d58cbe3d78132eae7af`, sole parent
+`9e0dd5fb4b2784dcd2038389c679059342f1e63c`, at 18:19:29 UTC. Its tree equals
+reviewed `e55f2a72`; protections are unchanged and the completed branch is absent.
+This receives the exact R2 restoration and bounded control transition, and
+verifies the existing immutable consumer adoption received through #838,
+preserving #841 and all earlier negative evidence.
+Original post-merge policy passes 5,369 tests/404 modules with 172 capability
+skips, zero failures/errors and 11 static checks; all 256 coverage bindings match.
+Native security scans 762/762 files with 95 reviewed/zero inactive records;
+privacy has zero blocking/eight advisory findings, and both original-range
+tests execute without skips with the exact one/one/seven reviewed findings.
+Independent receiving/core-original receipt:
+`052fd0be9eb736aa02148d57a9840dc1c94d1fa001d995b3baeb24b004ca0f2a`.
+
+This is source-only receiving. Eight candidate-image controls pass with 286
+review-pending findings; the separate unchanged fixed-601 Dapane image job
+remains failed with three unreviewed advisories. The post-merge snapshot has
+16 successful push workflows and one Starter catalogue failure: existing
+Node/Docs advisory checks remain under the #827/#828 owners. No failed check
+is overridden and no all-green, image/runtime, task, private-state or publication
+admission follows. Exact source scopes and historical failures remain retained.
+
+Authenticated [native trial 52804456895](https://github.com/edithatogo/repository-standards/actions/runs/52804456895)
+on #841 retains twelve development responses at 5/6 per pass. One executor
+invocation makes two actual calls, recovers a format error and unnecessarily
+abstains without recorded input reads. Clean Submitted counters are two steps
+and zero rejections; `proposal_abstained` leaves the authored consumed claim
+terminally failed, its duplicate refused and no candidate/receiver callback.
+Native fails while attestation/authentication pass. Latency is 25.482058 seconds,
+CPU delta 95.15 seconds and high-water memory 10,738,458,624 bytes. The
+non-Submitted failure-counter branch remains unexercised natively.
+Independent original receipt:
+`313c1607fa36080711edcacbc2efb99ecdab2eef0971525d7f59a8067fe1f932`.
+
+Three original #839 runs now consume received #832 producer `97f1709`:
+base/head pushes 52795872903/52795876161 and direct opened 52796033924,
+executed at 18:01–18:03 UTC. The opened caller is `ef77d78a`, not API head
+`072c3372`; all three observe the exact nondefault pair `072c3372`/`fcdde050`
+clear. Each uses three requests and repeats one PR810 preparation in ephemeral
+state without deduplication. The base push predates PR creation, not the planned
+later target-marker push; no new owner eligibility transition or #839 preparation
+is witnessed (`focus_pr` is null). Original/source verification:
+`b3120e489ba9677c3c90fe4ab9ed9a27877626ab8e8a303ea17d3980619717ed`.
+Post-merge repository observer 52811628016 also succeeds on caller `b4ac5efd`
+and producer `97f1709`: six PRs/three requests/one preparation, ephemeral state
+and no queue commit, model, handoff or write. It is not a durable estate run.
+Original receipt: `fc38946ce017f76fa5332ec885e5d301bad918818e9ca3e028803f62c72b0348`.
+These bounded witnesses preserve #839's external ownership and do-not-merge
+instruction; automatic missed-event recovery, universal/private coverage and
+sustained service qualification remain open.
+
+### Historical preparation through #841
+
+The pre-#843 continuation was composed on received #841 at
 `aab55d632a2eabe9bb2f4235b5ba31151261b28f`, tree
 `2f9b2a9d2199149baa2bffa37ea1f055a0dd49ac`, whose parent is #840 at
 `bdcafc8cb67e79e6d052a546cd4d59d63856537c`, tree `2d1c9b9b`.
@@ -362,11 +419,11 @@ no formatting gate was weakened. No native development push run occurred.
 | CF-D retained inputs and proposal tree | #776 retains native inputs during proposal creation; later source exports reproducible candidate bundles and exact manifests. Six saved 4B answers yield three verified and three refused snapshots. All twelve saved 9B answers yield ten verified snapshots and two repeated region refusals, with complete independent native-object and unrelated-change checks. Retrospective component replays are separate from new inference, live claims and runtime admission. |
 | CF-D durable residual attempt | #776 provides private-journal claims. The follow-through composes consumption-before-callback and independent receiving without granting admission; authenticated runtime commissioning and actual conflict-task qualification remain open. |
 | CF-D native development evaluation | The original twelve development collections and 144 responses remain unchanged. New owner/main run 52735526844 executes twelve responses on the separate six-case evaluation cohort: each repetition has three correct, two incorrect and one invalid answer, with zero appropriate abstentions. The native job fails; isolated attestation and original-byte authentication pass. Independent deterministic replay reproduces all recomputed evaluation fields; separate receipts verify runtime and cleanup. Later authenticated schema-condition run 52796354251 produces twelve real responses with three correct, two incorrect and one appropriate abstention in each pass, zero invalid envelopes and six matching response pairs. Six retained candidates pass behavior and four refuse; no executor runs. Neither authored condition is an independent holdout or task/runtime/operational admission. |
-| CF-D hosted residual supervisor | Source received through #807 at `7f761945`, tree `7e31bd5d`, connects residual selection to the existing agent entry point and isolated replacement protocol, with private claim consumption before inference and independent retained-candidate receiving. All 76 focused/adjacent tests and exact-source preflight pass; two independent reviews find no remaining source blocker. The original full 5,114-test local suite preserves three existing socket-capability failures. The queue correction is received and operationally observed in the retained public jobs; received consumer-pin reconciliation and the open exact privacy-occurrence repair remain distinct from current follow-through validation. Commissioned worker/checker images, task/runtime/retention qualification and the private-state prerequisite remain open. The current rollout stays disabled. |
-| CF-D local coding executor integration | Received #806 connects the existing executor, claims and retained receiving; received #813 repairs its pinned Python 3.12 Git guard without changing evaluation requests. Independently authenticated run 52757120472 makes two actual native model calls in one executor invocation and retains an independently correct candidate, exact inputs and unrelated paths. Authenticated second run 52757246295 also makes two native calls but writes no result; the guard refuses the proposal, with no candidate or receiver callback. The provider and claim journal are authored/in-memory; no durable live claim, contained runtime, independent task holdout or publication admission is established. All admission flags remain false. The authored fixture and hosted image supervisor own separate claim transitions and must not be nested. |
+| CF-D hosted residual supervisor | Source received through #807 at `7f761945`, tree `7e31bd5d`, connects residual selection to the existing agent entry point and isolated replacement protocol, with private claim consumption before inference and independent retained-candidate receiving. All 76 focused/adjacent tests and exact-source preflight pass; two independent reviews find no remaining source blocker. The original full 5,114-test local suite preserves three existing socket-capability failures. The queue correction is received and operationally observed in the retained public jobs; the exact privacy correction is source-received through #843, which verifies the existing #838 immutable consumer adoption while preserving all original negative evidence. Commissioned worker/checker images, task/runtime/retention qualification and the private-state prerequisite remain open. The current rollout stays disabled. |
+| CF-D local coding executor integration | Received #806 connects the existing executor, claims and retained receiving; received #813 repairs its pinned Python 3.12 Git guard without changing evaluation requests. Independently authenticated run 52757120472 makes two actual native model calls in one executor invocation and retains an independently correct candidate, exact inputs and unrelated paths. Authenticated second run 52757246295 also makes two native calls but writes no result; the guard refuses the proposal, with no candidate or receiver callback. The provider and claim journal are authored/in-memory; no durable live claim, contained runtime, independent task holdout or publication admission is established. The later authenticated #841 trial 52804456895 unnecessarily abstains after two actual calls, with no candidate or receiver; its limits are recorded above. All admission flags remain false. The authored fixture and hosted image supervisor own separate claim transitions and must not be nested. |
 | CF-E publication | [The 30 December native evidence](../frontier_03_managed_remediation_20261113/conflict-candidate-receiving-20261230.md) witnesses the authored owned-branch repair lifecycle: original first-attempt preparation 52748452767 retains correct and wrong candidates; stale run 52751069809 refuses the superseded source; advanced preparation 52753980725 is independently verified and owner-completed protected pilot #13 receives its exact tree at `44239cd8`. All three received behavioral checks and 28 consumer tests pass before and after receiving. Source #10 is closed unmerged. This demonstrates the authored maintainer-reviewed route; no model, durable execution claim or unattended writer ran. Provider #24 atomic stale-base refusal and operational admission remain unqualified. The owner-approved provider follow-up was submitted and verified; it is not provider resolution. This is verified-snapshot receiving, not an atomic assertion over an unrelated source branch. |
 | CF-F backlog service | The received correction executes in original runs 52774945254 and 52781394665, preserving all preceding charged rows from 335 to 338 to 339. Their public jobs observe 110 repositories each and perform four preparations with 68 controller API requests in total; no candidate, handoff or model runs. Ticket 56 is served after 8,406 seconds of observed checkpoint retention; two repeated results deduplicate without new charges. The second workflow preserves a later stale-main publication refusal before any request. Exact queue identity is observed on the first receiving read in both runs; Later manual catch-up 52798793523 observes after the lost events, uses three preparations/35 requests, preserves 343 preceding charges at 346 and returns no eligible publication receipt. Delayed-read recovery, the original provider cause, sustained fairness, absolute backlog age and universal event coverage remain unqualified. |
-| CF-F wakeups | Received #815 adds bounded pending-run retention to the central split callers and an opt-in renderer while preserving legacy defaults, guards and pins. Its versioned CF-F record separates declared configuration, original witnesses and open coverage. The dated immutable-source census covers 110 public repositories and 84 nonarchived private repositories: 91 recognized, two partial and eight missing public subscriptions among 101 nonarchived sources; one recognized and 83 partial private subscriptions. Complete generated configuration exists only in central Repository Standards and no audited private repository. Original owner PR-target run 52758058355 is independently verified on actual caller `ed43062e` and reusable `47d11100`, with ten PRs and two preparations; its executed caller has no pending-retention declaration. Later original runs 52791709879 and 52791713121 are refused before jobs because the pending group is full. The primary scheduled/manual caller shares that group; estate catch-up uses a separate group. The 527877 observation predates the losses; original-verified manual 52798793523 observes afterward, with no automatic-recovery or per-event qualification. Earlier public witnesses retain their source limits; configuration and source receiving do not qualify every event, private execution, successful retained-event recovery or sustained service. |
+| CF-F wakeups | Received #815 adds bounded pending-run retention to the central split callers and an opt-in renderer while preserving legacy defaults, guards and pins. Its versioned CF-F record separates declared configuration, original witnesses and open coverage. The dated immutable-source census covers 110 public repositories and 84 nonarchived private repositories: 91 recognized, two partial and eight missing public subscriptions among 101 nonarchived sources; one recognized and 83 partial private subscriptions. Complete generated configuration exists only in central Repository Standards and no audited private repository. Original owner PR-target run 52758058355 is independently verified on actual caller `ed43062e` and reusable `47d11100`, with ten PRs and two preparations; its executed caller has no pending-retention declaration. Later original runs 52791709879 and 52791713121 are refused before jobs because the pending group is full. The primary scheduled/manual caller shares that group; estate catch-up uses a separate group. The 527877 observation predates the losses; original-verified manual 52798793523 observes afterward, with no automatic-recovery or per-event qualification. The later #839 base/head pushes and opened event consume `97f1709` within the bounded timing/ephemeral-state limits above; post-merge 52811628016 is also a repository observer. Earlier public witnesses retain their source limits; configuration and source receiving do not qualify every event, private execution, automatic missed-event recovery or sustained service. |
 
 The capability table and latest receiving checkpoint above are authoritative
 for this frozen package. Subsequent source checkpoints retain their historical
