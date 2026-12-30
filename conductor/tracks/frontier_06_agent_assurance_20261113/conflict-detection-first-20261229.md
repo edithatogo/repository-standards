@@ -282,6 +282,33 @@ checks or treat a matching candidate declaration as runtime/task admission.
 Independent task holdout, authenticated operational private-state execution,
 CF-E publication and CF-F estate service retain their existing requirements.
 
+#### 30 December — executor interpreter compatibility
+
+The execution-receipt follow-through reuses this CF-D work package, with one
+integrator/writer on `fix/conflict-executor-python312-20261230` and read-only
+independent review. Baseline is received `720d04ed5258714d9c1e2dbcf206f346a33157ab`.
+The original owner/manual/main [run 52747322668](https://github.com/edithatogo/repository-standards/actions/runs/52747322668)
+remains its own execution attempt; pending work is not a successful receipt.
+
+Actual Python 3.12.16 reproduction of the existing native-Git candidate test
+raises `TypeError` at `Path.is_file(follow_symlinks=False)`. The shared bare-store
+layout guard used predicates unavailable in the pinned executor interpreter,
+although the preceding workflow contract ran on Python 3.15.1. The bounded
+repair uses `lstat` and standard-library mode predicates while preserving
+missing-layout and symlink refusal. Its regression covers all three required
+entries, both absent and symlinked, and checks the restored store. The existing
+offline job now runs native-Git, adapter and fixture checks on Python 3.12.16
+before model setup, without changing the model, permissions or admission.
+
+The same 55 focused tests pass on Python 3.12.16 (12.744 seconds) and Python
+3.15.1 (12.536 seconds), with zero failures, errors or skips. Independent static
+review finds no substantive issue. This is source/compatibility evidence only;
+full hosted policy checks, protected receiving and an actual main-only executor
+run with original candidate, model-call, claim, receiving and authentication
+artifacts remain required. A passing fixture still has the explicit scope
+`authored_fixture_executor_integration` and cannot close the live consumer,
+private-journal, model-admission or provider-publication gates.
+
 The owner explicitly authorizes ordinary implementation, fixture evaluation,
 GitHub Actions, independent agent-panel review and protected receiving. The
 existing F03/F06 integrator owns this one package. Separate writers own proposal
