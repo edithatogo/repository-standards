@@ -48,6 +48,7 @@ class CanaryWorkflowContractTests(unittest.TestCase):
         expected_paths: set[str],
         expected_unittest_target: str,
         expected_cli_script: str,
+        expected_requirements: str,
     ) -> dict:
         text, doc = load_workflow(filename)
         self.assertEqual(doc["permissions"], {"contents": "read"})
@@ -105,7 +106,7 @@ class CanaryWorkflowContractTests(unittest.TestCase):
 
         run_blob = "\n".join(step["run"] for step in steps if "run" in step)
         self.assertIn("scripts/prepare_ci_python.py --with-pip", run_blob)
-        self.assertIn("--only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt", run_blob)
+        self.assertIn(f"--only-binary=:all: --require-hashes -r {expected_requirements}", run_blob)
         self.assertIn(f"python -W error -m unittest -v {expected_unittest_target}", run_blob)
         self.assertIn(expected_cli_script, run_blob)
         return doc
@@ -145,6 +146,7 @@ class CanaryWorkflowContractTests(unittest.TestCase):
             },
             "tests/test_f02_enforcement_policy.py",
             "f02_enforcement_policy.py",
+            "tooling/estate-evidence-requirements.txt",
         )
         cli_step = next(
             step
@@ -193,17 +195,22 @@ class CanaryWorkflowContractTests(unittest.TestCase):
             {
                 "schemas/release-supply-chain-v1.schema.json",
                 "scripts/release_supply_chain.py",
+                "scripts/native_release_profile.py",
                 "tests/test_release_supply_chain.py",
                 "tests/fixtures/release-supply-chain*",
                 ".github/workflows/f05-supply-chain-canary.yml",
+                "tooling/release-evidence-requirements.txt",
+                "tooling/estate-evidence-requirements.txt",
             },
             "tests/test_release_supply_chain.py",
             "release_supply_chain.py",
+            "tooling/release-evidence-requirements.txt",
         )
         f05_runs = "\n".join(
             step["run"] for step in doc["jobs"]["f05-supply-chain-canary"]["steps"] if "run" in step
         )
-        self.assertIn("tooling/community-bootstrap-requirements.txt", f05_runs)
+        self.assertNotIn("tooling/community-bootstrap", f05_runs)
+        self.assertIn("import release_supply_chain; import native_release_profile", f05_runs)
         cli_step = next(
             step
             for step in doc["jobs"]["f05-supply-chain-canary"]["steps"]

@@ -1,5 +1,21 @@
 # Execution plan — Reproducible release and supply-chain evidence
 
+## Hosted complete-lock coverage continuation — 30 December 2026
+
+The same PR #808 now reuses the existing nonpublishing F05 canary to install
+the dedicated release lock and import both release/native modules under its
+private Python 3.15.1 interpreter. Its 43 unit tests, eight inert CLI cases,
+permissions and publication holds remain intact. The
+[source-bound continuation](release-tooling-hosted-coverage-20261230.json)
+records local checks, preserved failures and the pending hosted qualification.
+
+Producer #817 is received at `cfa1392c7939bc201b591684a1ce7d2a63f7f770`.
+Incumbent #821 owns the separate enrolled-caller pin adoption. The duplicate
+local pin proposal was withdrawn before publication; both pin paths match
+received source. PR #808 receiving remains held pending that adoption,
+current-base integration and applicable exact-candidate checks. The initial
+seven-file preparation checkpoint below remains historical evidence.
+
 ## Isolated F05 and native dependency correction — 30 December 2026
 
 This bounded maintenance increment starts from received main
