@@ -28,7 +28,7 @@ import conflict_coding_development as development
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_ALIAS = 'qwen3.5-9b-mtp'
 BUNDLE_SHA256 = '08e0fbf81bdaaf4249e8a3b82c5676c03c7c4e677b1a090c67599cf7ee7f25c7'
-EVALUATION_BUNDLE_SHA256 = '6a181fc9f9861c94c92ab0c6531ebba866e0d0c8e6588dd87921ae4f5702a424'
+EVALUATION_BUNDLE_SHA256 = '4d6ef01e8830c3e32473e24aa4fea10f5b4b10003a8822c0e64001afe18642be'
 COHORTS = ('development-v1', 'evaluation-v1')
 MAX_WIRE_BYTES = 64 * 1024
 REQUEST_SECONDS = 60
