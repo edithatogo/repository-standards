@@ -1,15 +1,17 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
-Current SM02/SM03/SM08 prompt work follows the
-[shared F03/F06/QS-03 qualification increment](../frontier_06_agent_assurance_20261113/prompt-qualification-20261230.md).
-Source, native task qualification and natural advisory delivery remain separate.
-
 ## 31 December — shared public issue intake
 
 - [x] Implement and locally exercise the [estate routing increment](estate-autonomy-20261231.md)
   against the public rotation. Reuse the read-only adoption and PR observer previews.
 - [ ] Verify the received main artifact and first consumer, then widen by
   capability. Keep private claims, publication and closure separately qualified.
+
+### Related prompt qualification
+
+Current SM02/SM03/SM08 prompt work follows the
+[shared F03/F06/QS-03 qualification increment](../frontier_06_agent_assurance_20261113/prompt-qualification-20261230.md).
+Source, native task qualification and natural advisory delivery remain separate.
 
 ## 30 December — queue receiving continuation
 
