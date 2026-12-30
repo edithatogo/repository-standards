@@ -12,7 +12,7 @@ The native push must identify that target and its new SHA.
 
 ## Head observation
 
-Head revision marker: 0.
+Head revision marker: 1.
 
 The head marker advances once before the qualification PR opens.
 Original native logs bind event, PR and immutable source identities.
