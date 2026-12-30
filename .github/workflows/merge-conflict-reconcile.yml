@@ -16,7 +16,7 @@ permissions:
   pull-requests: read  # Reads current PR mergeability without changing the PR.
 
 concurrency:
-  group: merge-conflict-reconciliation
+  group: merge-conflict-reconciliation-pending-v1
   queue: max
   cancel-in-progress: false
 

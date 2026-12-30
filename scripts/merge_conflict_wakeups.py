@@ -11,7 +11,8 @@ from urllib.parse import quote
 
 import estate_evidence as evidence
 from merge_conflict_controller import ControllerError, require_repo, require_sha
-from merge_conflict_enroll import render, render_pr_target, require_workflow_names
+from merge_conflict_enroll import (LEGACY_CONCURRENCY_GROUP, render, render_pr_target,
+                                   require_workflow_names)
 
 
 CALLER = '.github/workflows/merge-conflict-reconcile.yml'
@@ -133,6 +134,16 @@ def _execution(api, root, run_id, repository_id, workflow_id, target_branch, tar
     return result
 
 
+def _queue_variants(text):
+    """Keep the first received retention contract recognizable during migration."""
+    document = evidence.workflow_document(text.encode())
+    variants = [document]
+    if document['concurrency'].get('queue') == 'max':
+        variants.append(dict(document, concurrency=dict(document['concurrency'],
+                                                        group=LEGACY_CONCURRENCY_GROUP)))
+    return variants
+
+
 def _subscription(document, branch):
     on = document.get('on')
     events = {'push', 'workflow_run', 'workflow_dispatch', 'schedule'}
@@ -151,11 +162,12 @@ def _subscription(document, branch):
             revision = document['jobs']['reconcile']['with']['standards_revision']
         except (KeyError, TypeError):
             raise ControllerError('unsupported_owner_observer') from None
-        expected = [render(revision, branch, names, uv_runtime=uv, owner_only_pr_target=True,
-                           complete_wakeups=complete, retain_pending=retained)
+        expected = [variant
                     for uv in (False, True) for complete in (False, True)
-                    for retained in (False, True)]
-        if not any(document == evidence.workflow_document(text.encode()) for text in expected):
+                    for retained in (False, True)
+                    for variant in _queue_variants(render(revision, branch, names, uv_runtime=uv,
+                        owner_only_pr_target=True, complete_wakeups=complete, retain_pending=retained))]
+        if document not in expected:
             raise ControllerError('unsupported_owner_observer')
     return names
 
@@ -177,9 +189,9 @@ def _separate_pr_target(workflows, read, head, caller, branch, names):
     try:
         document, blob = read(row, head)
         revision = document['jobs']['reconcile']['with']['standards_revision']
-        expected = [evidence.workflow_document(render_pr_target(revision, uv_runtime=uv,
-                    retain_pending=retained).encode())
-                    for uv in (False, True) for retained in (False, True)]
+        expected = [variant for uv in (False, True) for retained in (False, True)
+                    for variant in _queue_variants(render_pr_target(revision, uv_runtime=uv,
+                                                                   retain_pending=retained))]
         if document not in expected:
             raise ControllerError('unsupported_owner_observer')
         job, primary = document['jobs']['reconcile'], caller['jobs']['reconcile']
@@ -188,9 +200,10 @@ def _separate_pr_target(workflows, read, head, caller, branch, names):
         if document['concurrency'] != caller.get('concurrency'):
             raise ControllerError('split_queue_mismatch')
         retained = document['concurrency'].get('queue') == 'max'
-        expected_primary = [evidence.workflow_document(render(revision, branch, names,
-            uv_runtime=uv, owner_only_pr_target=True, complete_wakeups=True,
-            separate_pr_target=True, retain_pending=retained).encode()) for uv in (False, True)]
+        expected_primary = [variant for uv in (False, True)
+            for variant in _queue_variants(render(revision, branch, names, uv_runtime=uv,
+                owner_only_pr_target=True, complete_wakeups=True,
+                separate_pr_target=True, retain_pending=retained))]
         if caller not in expected_primary:
             raise ControllerError('unsupported_split_observer')
         return dict(result, status='installed', workflow_id=identifier, blob=blob,
