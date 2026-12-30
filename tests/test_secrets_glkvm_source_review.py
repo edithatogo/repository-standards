@@ -74,8 +74,8 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
             hashlib.sha256(prior_candidate).hexdigest(),
             "602aa77e3707eac2f5b9809b32054a3e2ab3b914ade15bdbba19a2543c34aeeb",
         )
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 304 * 1024)
-        self.assertLessEqual(len(raw), 304 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 320 * 1024)
+        self.assertLessEqual(len(raw), 320 * 1024)
 
     def test_only_original_producer_scanner_identity_is_registered(self) -> None:
         actual = {
@@ -85,15 +85,34 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
         }
         self.assertEqual(actual, {PRODUCER_IDENTITY})
 
-    def test_current_control_identities_are_typed_and_recompute(self) -> None:
+    def test_historical_controls_and_reviewed_transition_recompute(self) -> None:
         root = scanner.TRUSTED_REVIEWED_FINDINGS.parent.parent
-        record = json.loads((root / PRODUCER_PATH).read_text())
+        historical = (root / PRODUCER_PATH).read_bytes()
+        historical_identity = "sha256:" + hashlib.sha256(historical).hexdigest()
+        self.assertEqual(
+            historical_identity,
+            "sha256:26f640ba560541c807309890c484c1df1887e039a2e187508deef706dac08ded",
+        )
+        record = json.loads(historical)
+        receiving = json.loads(
+            (root / "privacy/models-lang-greedy-receiving-review-20261230.json").read_bytes()
+        )["control_identity_transition"]
+        self.assertEqual(receiving["historical_review"], PRODUCER_PATH)
+        self.assertEqual(receiving["historical_review_sha256"], historical_identity)
+        changed = receiving["changed_controls"]
+        self.assertEqual(
+            set(changed), {"scripts/secrets_scan.py", "privacy/reviewed-merge-copies.json"}
+        )
         for path, identity in record["unchanged_controls"].items():
             with self.subTest(path=path):
                 self.assertTrue(identity.startswith("sha256:"), "Untyped content identity")
+                if path in changed:
+                    self.assertEqual(changed[path]["previous"], identity)
+                    identity = changed[path]["current"]
+                    self.assertTrue(identity.startswith("sha256:"), "Untyped current identity")
                 self.assertTrue(
                     identity == "sha256:" + hashlib.sha256((root / path).read_bytes()).hexdigest(),
-                    "Control source changed",
+                    "Control source differs from its explicit current review",
                 )
 
 

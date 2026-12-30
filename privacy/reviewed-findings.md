@@ -1,5 +1,21 @@
 # Reviewed nonsecret findings
 
+## models_lang D03 actual receiving squash — 30 December 2026
+
+The [receiving source review](models-lang-d03-receiving-review-20261230.md)
+reproduces the original one-finding failure at actual sole-parent commit
+`8284121a5d3799e1cb4a7e7744a7d2eb3fa71fe2`. Its unchanged receipt contains
+the reproducible digest of pinned public source. One exact occurrence is added;
+the introducing-commit and two-parent-copy decisions remain distinct.
+
+All 451 current-base records retain their values, order and quoted string bytes.
+Only 884 whitespace bytes in prior object indices 51–100 are compacted. The
+452-entry registry occupies 311,284 bytes within its unchanged 311,296-byte cap;
+all 15 merge-copy records and every scanner rule remain unchanged. Actual source
+replay is 1/0/1 without the new review and 1/1/0 with it. Independent patch review,
+producer hosted checks/receiving and separate consumer pin adoption remain gates.
+No scientific or operational model qualification is granted.
+
 ## models_lang D03 producer source digest — 29 December 2026
 
 The [D03 source review](models-lang-d03-source-review-20261229.md) verifies the
@@ -197,13 +213,13 @@ findings lacking a commit are never admitted. Duplicate complete identities or
 JSON keys, unknown fields, invalid types, missing files and malformed registries
 fail closed.
 
-The scanner reads at most the current 304 KiB limit plus one overflow byte for
+The scanner reads at most the current 320 KiB limit plus one overflow byte for
 this registry. Larger input fails closed. Historical capacity measurements
 above and below retain their original limits. The public fixture review on
 26 December retained
 all 349 preceding records and appended 17 exact identities. This changed
 the file from 245,749 to 253,401 bytes, exceeding the former 240 KiB bound.
-The separate merge-copy registry and its limits are unchanged.
+That 26 December change left the separate merge-copy registry and its limits unchanged.
 
 ### Explicit whole-file merge copies — 20 December 2026
 
@@ -518,3 +534,15 @@ three-test source/native replay passed without skips: withholding these eight
 reviews gives 12/0/12 detected/reviewed/blocking; the candidate gives 12/12/0.
 Complete candidate review, producer receiving, an explicit consumer pin and a
 fresh receiving scan remain required. Preserve the failed job and model result.
+
+## models_lang new greedy receiving source — 30 December 2026
+
+The [exact receiving review](models-lang-greedy-receiving-review-20261230.md)
+adds eight observed identities and eight complete-file copy bindings for the
+unchanged original greedy receipts in models_lang PR92. All 452 preceding
+findings and 15 copy records remain intact. The measured 317,955-byte findings
+registry has a 320 KiB bound; the 25,012-byte copy registry has a 32 KiB bound.
+Exact identity, original-byte/ancestry checks, staged refusal and all default
+detectors remain unchanged. Original model failure and unresolved historical
+findings remain separate. Central receiving and a consumer action repin are
+required before this candidate can admit the new occurrences.

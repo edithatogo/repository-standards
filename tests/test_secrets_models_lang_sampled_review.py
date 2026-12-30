@@ -55,8 +55,8 @@ class SampledReviewRegistryTests(unittest.TestCase):
         actual = {row for row in scanner.load_reviewed_findings()
                   if row[0] in (ORIGINAL, RECEIVED)}
         self.assertEqual(actual, IDENTITIES)
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 304 * 1024)
-        self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 304 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 320 * 1024)
+        self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 320 * 1024)
 
     def test_preserves_13_copy_bindings_and_adds_only_exact_received_file_copy(self):
         rows = json.loads(scanner.TRUSTED_MERGE_COPIES.read_bytes())["copies"]
@@ -65,8 +65,8 @@ class SampledReviewRegistryTests(unittest.TestCase):
                          "358b9afc47d29994806b6f17e18e66ec07f17cf327637f6b96ef93963092d3e2")
         copies = scanner.load_reviewed_merge_copies(scanner.load_reviewed_findings())
         self.assertEqual({row for row in copies if row[0][0] in (ORIGINAL, RECEIVED)}, {COPY})
-        self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 16 * 1024)
-        self.assertLessEqual(scanner.TRUSTED_MERGE_COPIES.stat().st_size, 16 * 1024)
+        self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 32 * 1024)
+        self.assertLessEqual(scanner.TRUSTED_MERGE_COPIES.stat().st_size, 32 * 1024)
 
 
 @unittest.skipUnless(GITLEAKS_BINARY, "Verified Gitleaks binary unavailable; set GITLEAKS_BINARY")
