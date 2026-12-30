@@ -76,7 +76,8 @@ class ContinuationCompatibilityTests(unittest.TestCase):
         original = populated(fixture.QueueTests().state()['items'])
         store, api = self.store(original, [
             {'sha': 'b' * 40}, {'sha': 'c' * 40},
-            {'object': {'sha': 'a' * 40}}, {}, {'object': {'sha': 'c' * 40}}])
+            {'object': {'sha': 'a' * 40}}, {},
+            {'object': {'sha': 'c' * 40, 'type': 'commit'}}])
         state = store.load()
         self.assertEqual(store.save(state), 'a' * 40)
         self.assertEqual(len(api.calls), 5)
