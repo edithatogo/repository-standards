@@ -1,0 +1,665 @@
+{
+  "schema_version": 1,
+  "scope": "independent_source_review_only",
+  "implementation_commit": "d14c355694e9e713c4614b264011b15a8696819c",
+  "implementation_tree": "5b55f468c997a11734ad853c9b056031c345cb9f",
+  "receiving_base": "ca34515e7ba3a6902568c966f43b73e7326f8a18",
+  "original_implementation_base": "6874349bd7089e488f40b107d9d3417fb01d1788",
+  "accepted_base_updates": [
+    "7f761945fca4401f03e264dc352e58d8cafe0cb4",
+    "ca34515e7ba3a6902568c966f43b73e7326f8a18"
+  ],
+  "accepted_base_updates_changed_reviewed_paths": false,
+  "source_manifest_sha256": "31187919ab638a5e949cf2d49a2d12bf5da126edb4fa53af32183998735c8040",
+  "source_sha256": {
+    ".github/workflows/coverage-evidence.yml": "452f44089f678b497603be560e357236f0c19f0c809b9750c790abf95db8c84a",
+    ".github/workflows/data-ci.yml": "d5ab898d98760ed204edfa11788d2ede6f6f8ca9e57be237523f6c143662f728",
+    ".github/workflows/docs-ci.yml": "be0560dfabe5a93fa794700fde3014d10f2315c802a79eed8acec157adb0a30f",
+    ".github/workflows/latex-ci.yml": "2ff9e6f149ab97f5b35dea10b13856cc133fdd993fb509b097204545842c2e36",
+    ".github/workflows/maintenance-hosted.yml": "45bc55f0c64ca3e7508456b85bfd417cb58752bc77f623ec129617a933d4922d",
+    ".github/workflows/node-ci.yml": "051e62f50ff4cd786a8a1244dabac7f217f4748012be66e0195a45adb21e4967",
+    ".github/workflows/python-ci.yml": "2c8f7821d86118b16d71cc3bf447036fee5cc130ae62c6cf1ba20529912daecb",
+    ".github/workflows/python-quality.yml": "da3030e3a0391e806fb3f7d0c8e9c2755cbdf6797295fd645e83194626a0c153",
+    ".github/workflows/python-test.yml": "ef0a5b73b4eb1267494761cbf1a38c9c2c12c7169d4c9d02bc1517d69a3f6f98",
+    ".github/workflows/reusable-ai-sec-apple.yml": "adce572c4292644b18978037e1b3321f511e75669a6c442cebfd7b4d0442b8d5",
+    ".github/workflows/reusable-ai-sec-dapane.yml": "ba7101a1ea64b6ea0b6ced49d62d34e1e0e72e8b5a6269a4b855c43f4c136c9c",
+    ".github/workflows/reusable-ai-sec-pipeline.yml": "27b630b6bc6739f35822a90415f6ddf26569aac5b015b1e77bcb29023d2b4846",
+    ".github/workflows/reusable-ast-autofix.yml": "bcf3bebb027472ad0b2d1ed4b84620cbb3c0ac16c3fe97f67179c0db16c7ee54",
+    ".github/workflows/reusable-cargo-machete.yml": "1d839c653c27de3b04cbe52215a41f48ba1cab369174da3a71a4c6642a0a5c2d",
+    ".github/workflows/reusable-knip.yml": "ab91c43f07f8b80ac79ed8f4d51c7bb959f6aa8ef6582ae148cb9a40668dcc08",
+    ".github/workflows/reusable-merge-conflict-reconcile-uv.yml": "ba5f0189d43e594dbfbcf75303a5ef0e7bfd621e1fafd86772677d1eca7be6a0",
+    ".github/workflows/reusable-merge-conflict-reconcile.yml": "ace9310a404ff43b249999ba5f0d886e4a4661c188be8bd307e883561f35ad44",
+    ".github/workflows/reusable-opengrep-sast.yml": "f6302c69209ef83c28f352ce952d03a742f89bcf23a0d70385429ff507d56e4c",
+    ".github/workflows/reusable-repository-maintenance.yml": "d917318b614539028bbab057a934a66d985735bcbb09712b61d7bc31e1da2637",
+    ".github/workflows/reusable-vulture.yml": "42eca5d02297bd32d60a6119aac35e982726baa51df6834629dfbb86136af6b5",
+    ".github/workflows/rust-audit.yml": "a1ab067943928a735f3f716e068891fce0d3adb08018aab0e9c8612c9d3c77d6",
+    ".github/workflows/rust-ci.yml": "2b25945a68fb4c3e5c948bca334c2d242cfb9d4001c235920db5bd94500d9be2",
+    ".github/workflows/rust-dependency-policy.yml": "2b79afa6bd7a597a1fdf0cb4895a7dff425be3cb4bb4a0a4c916939fe3662aed",
+    ".github/workflows/typst-ci.yml": "6e08941f37038039785d747e2d45dd75ae67c0853aebc40cf51eca2f3fccae6e",
+    "tests/test_deterministic_maintenance_phase1.py": "bb66bb784d1ff34dd0f7ac9d8be5a95bacdf6c7af19b07c349d843572a14e382",
+    "conductor/tracks/deterministic_maintenance_hardening_20261228/plan.md": "9b073bdd2b5abeebbc9c440c680cbfbe6e8edc340abbca2d5d1e3c25524712cb",
+    "conductor/tracks/deterministic_maintenance_hardening_20261228/concurrency-20261230.json": "cd11e66e46afd569c8d5f68144823a392fea124eee1d5203ba16f985423d7734",
+    "tests/test_merge_conflict_automation.py": "9a659bab23fcc63f77f245c0045fe414011d315e7838065e8a12aace70d93f18"
+  },
+  "handoff_sha256": "1301ab1e0a14ecb317bd11b8448b1274f1862bafe65737efda7d733342078059",
+  "panel_disposition": "pass",
+  "reviews": [
+    {
+      "original_filename": "validity-rs-final.json",
+      "original_sha256": "b6553b88fb052ded3abbf0709c50845d8ea5ddb8512aee1071383375f365caed",
+      "review": {
+        "schema_version": 1,
+        "reviewer_task_id": "/root/review_validity",
+        "review_role": "Independent panel: validity and acceptance boundaries",
+        "review_date": "2026-12-30",
+        "review_timezone": "Australia/Brisbane",
+        "repository": "https://github.com/edithatogo/repository-standards",
+        "base_revision": "6874349bd7089e488f40b107d9d3417fb01d1788",
+        "head_at_review": "4ca5d0b023519cb5c54ba87c23f61bc148bfa682",
+        "candidate_revision": null,
+        "candidate_state": "Uncommitted source; receiving integrator must bind all reviewed paths to the final commit.",
+        "disposition": "pass",
+        "disposition_scope": "Independent source and evidence review of the exact 28-path final manifest. Hosted qualification and protected receiving remain required.",
+        "findings": [],
+        "previous_review_preserved": {
+          "path": "/workspace/scratch/6fdfc58fecbe/reviews/validity-rs.json",
+          "sha256": "bbeec97bab060a7a81e53ae800559b0e648a61659d9bc7e90b1b56f1e73fca57"
+        },
+        "handoff": {
+          "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-handoff-final.json",
+          "sha256": "1301ab1e0a14ecb317bd11b8448b1274f1862bafe65737efda7d733342078059",
+          "revision": 2,
+          "expected_hash_matched": true
+        },
+        "source_scope": {
+          "reviewed_paths": {
+            ".github/workflows/coverage-evidence.yml": "452f44089f678b497603be560e357236f0c19f0c809b9750c790abf95db8c84a",
+            ".github/workflows/data-ci.yml": "d5ab898d98760ed204edfa11788d2ede6f6f8ca9e57be237523f6c143662f728",
+            ".github/workflows/docs-ci.yml": "be0560dfabe5a93fa794700fde3014d10f2315c802a79eed8acec157adb0a30f",
+            ".github/workflows/latex-ci.yml": "2ff9e6f149ab97f5b35dea10b13856cc133fdd993fb509b097204545842c2e36",
+            ".github/workflows/maintenance-hosted.yml": "45bc55f0c64ca3e7508456b85bfd417cb58752bc77f623ec129617a933d4922d",
+            ".github/workflows/node-ci.yml": "051e62f50ff4cd786a8a1244dabac7f217f4748012be66e0195a45adb21e4967",
+            ".github/workflows/python-ci.yml": "2c8f7821d86118b16d71cc3bf447036fee5cc130ae62c6cf1ba20529912daecb",
+            ".github/workflows/python-quality.yml": "da3030e3a0391e806fb3f7d0c8e9c2755cbdf6797295fd645e83194626a0c153",
+            ".github/workflows/python-test.yml": "ef0a5b73b4eb1267494761cbf1a38c9c2c12c7169d4c9d02bc1517d69a3f6f98",
+            ".github/workflows/reusable-ai-sec-apple.yml": "adce572c4292644b18978037e1b3321f511e75669a6c442cebfd7b4d0442b8d5",
+            ".github/workflows/reusable-ai-sec-dapane.yml": "ba7101a1ea64b6ea0b6ced49d62d34e1e0e72e8b5a6269a4b855c43f4c136c9c",
+            ".github/workflows/reusable-ai-sec-pipeline.yml": "27b630b6bc6739f35822a90415f6ddf26569aac5b015b1e77bcb29023d2b4846",
+            ".github/workflows/reusable-ast-autofix.yml": "bcf3bebb027472ad0b2d1ed4b84620cbb3c0ac16c3fe97f67179c0db16c7ee54",
+            ".github/workflows/reusable-cargo-machete.yml": "1d839c653c27de3b04cbe52215a41f48ba1cab369174da3a71a4c6642a0a5c2d",
+            ".github/workflows/reusable-knip.yml": "ab91c43f07f8b80ac79ed8f4d51c7bb959f6aa8ef6582ae148cb9a40668dcc08",
+            ".github/workflows/reusable-merge-conflict-reconcile-uv.yml": "ba5f0189d43e594dbfbcf75303a5ef0e7bfd621e1fafd86772677d1eca7be6a0",
+            ".github/workflows/reusable-merge-conflict-reconcile.yml": "ace9310a404ff43b249999ba5f0d886e4a4661c188be8bd307e883561f35ad44",
+            ".github/workflows/reusable-opengrep-sast.yml": "f6302c69209ef83c28f352ce952d03a742f89bcf23a0d70385429ff507d56e4c",
+            ".github/workflows/reusable-repository-maintenance.yml": "d917318b614539028bbab057a934a66d985735bcbb09712b61d7bc31e1da2637",
+            ".github/workflows/reusable-vulture.yml": "42eca5d02297bd32d60a6119aac35e982726baa51df6834629dfbb86136af6b5",
+            ".github/workflows/rust-audit.yml": "a1ab067943928a735f3f716e068891fce0d3adb08018aab0e9c8612c9d3c77d6",
+            ".github/workflows/rust-ci.yml": "2b25945a68fb4c3e5c948bca334c2d242cfb9d4001c235920db5bd94500d9be2",
+            ".github/workflows/rust-dependency-policy.yml": "2b79afa6bd7a597a1fdf0cb4895a7dff425be3cb4bb4a0a4c916939fe3662aed",
+            ".github/workflows/typst-ci.yml": "6e08941f37038039785d747e2d45dd75ae67c0853aebc40cf51eca2f3fccae6e",
+            "tests/test_deterministic_maintenance_phase1.py": "bb66bb784d1ff34dd0f7ac9d8be5a95bacdf6c7af19b07c349d843572a14e382",
+            "conductor/tracks/deterministic_maintenance_hardening_20261228/plan.md": "9b073bdd2b5abeebbc9c440c680cbfbe6e8edc340abbca2d5d1e3c25524712cb",
+            "conductor/tracks/deterministic_maintenance_hardening_20261228/concurrency-20261230.json": "cd11e66e46afd569c8d5f68144823a392fea124eee1d5203ba16f985423d7734",
+            "tests/test_merge_conflict_automation.py": "9a659bab23fcc63f77f245c0045fe414011d315e7838065e8a12aace70d93f18"
+          },
+          "path_count": 28,
+          "source_manifest_sha256": "31187919ab638a5e949cf2d49a2d12bf5da126edb4fa53af32183998735c8040",
+          "source_unchanged_during_review": true,
+          "manifest_matches": true,
+          "unchanged_workflows_since_previous_review": 24,
+          "changed_since_previous_review": [
+            "conductor/tracks/deterministic_maintenance_hardening_20261228/plan.md",
+            "conductor/tracks/deterministic_maintenance_hardening_20261228/concurrency-20261230.json",
+            "tests/test_merge_conflict_automation.py"
+          ]
+        },
+        "checks": [
+          {
+            "name": "workflow_review_carry_forward",
+            "result": "pass",
+            "detail": "All 24 workflow hashes and the caller-context regression test hash match the previous review exactly. The earlier findings on callee isolation, cancellation, permissions, pins and the unchanged Conductor repository lock remain applicable."
+          },
+          {
+            "name": "standard_uv_contract_test_delta",
+            "result": "pass",
+            "detail": "The only new source delta is two lines mapping the standard callee name to the uv callee name in the expected concurrency group. The existing complete YAML equality assertion and observer contract checks remain. The change accepts the intended distinct callee identity without removing comparisons of cancellation, permissions, triggers, inputs or jobs."
+          },
+          {
+            "name": "independent_targeted_delta_test",
+            "result": "pass",
+            "command": "PYTHONPATH=scripts .venv/bin/python -B -m unittest tests.test_merge_conflict_automation.AutomationTests.test_uv_observer_keeps_the_complete_reconciliation_contract -v",
+            "tests_run": 1,
+            "failures": 0,
+            "errors": 0,
+            "skips": 0,
+            "elapsed_seconds": 0.012,
+            "exit_code": 0
+          },
+          {
+            "name": "failed_full_suite_is_preserved",
+            "result": "pass",
+            "detail": "The complete declared-suite log and receipt retain 5090 tests, 3 failures, 2 errors and 154 skips. They explicitly identify that this run predates the parity expectation correction and that no full suite was repeated afterward. The earlier disk-capacity interruption remains separately preserved."
+          },
+          {
+            "name": "targeted_followup_evidence",
+            "result": "pass",
+            "detail": "The verified final affected-module log records 35 tests passing without skips, covering the corrected parity expectation and the unchanged compilation/help test after disk recovery. Both final preflight receipts and their logs match their declared digests and record passing applicable checks."
+          },
+          {
+            "name": "socket_capability_boundary",
+            "result": "pass",
+            "detail": "The three remaining socket outcomes arise at socket construction with PermissionError before the intended round-trip, bind-failure, or chmod-failure behavior. The socket implementation and tests are byte-identical to base. Their functional success is not established locally; the source plan and receipt leave hosted qualification pending."
+          },
+          {
+            "name": "consumer_and_acceptance_boundaries",
+            "result": "pass",
+            "detail": "The source receipt retains Digital Equity producer 28404ad0200f1b4e63cb715347c0c9a5f5d3068e and does not grant consumer adoption, scheduled acceptance, controlled publication, scientific acceptance or controller commissioning."
+          }
+        ],
+        "observed_verification": {
+          "full_suite_before_final_test_update": {
+            "tests_run": 5090,
+            "unittest_elapsed_seconds": 445.662,
+            "failures": 3,
+            "errors": 2,
+            "skips": 154,
+            "status": "failed",
+            "not_rerun_after_test_update": true
+          },
+          "final_affected_modules": {
+            "tests_run": 35,
+            "unittest_elapsed_seconds": 1.449,
+            "status": "passed",
+            "failures": 0,
+            "errors": 0,
+            "skips": 0
+          },
+          "preflight_summaries": [
+            {
+              "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-preflight-full.json",
+              "mode": "full",
+              "overall_status": "pass",
+              "python_version": "3.15.1",
+              "changed_file_count": 0,
+              "checks": [
+                {
+                  "name": "clean_stdlib_tests",
+                  "status": "pass",
+                  "detail": "5/5 isolated test module(s) passed"
+                },
+                {
+                  "name": "blob_pin_integrity",
+                  "status": "pass",
+                  "detail": "17/17 blob-pin/integrity check(s) passed"
+                },
+                {
+                  "name": "workflow_hygiene",
+                  "status": "pass",
+                  "detail": "118/118 workflow hygiene check(s) passed"
+                },
+                {
+                  "name": "conductor_coherence",
+                  "status": "pass",
+                  "detail": "4/4 Conductor coherence check(s) passed"
+                },
+                {
+                  "name": "compileall_and_diff",
+                  "status": "pass",
+                  "detail": "4/4 compileall/diff check(s) passed"
+                }
+              ]
+            },
+            {
+              "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-preflight-changed-only.json",
+              "mode": "changed-only",
+              "overall_status": "pass",
+              "python_version": "3.15.1",
+              "changed_file_count": 28,
+              "checks": [
+                {
+                  "name": "clean_stdlib_tests",
+                  "status": "pass",
+                  "detail": "2/2 isolated test module(s) passed"
+                },
+                {
+                  "name": "blob_pin_integrity",
+                  "status": "not_applicable",
+                  "detail": "No scripts/, registry/, profiles/, schemas/, or pinned files touched"
+                },
+                {
+                  "name": "workflow_hygiene",
+                  "status": "pass",
+                  "detail": "26/26 workflow hygiene check(s) passed"
+                },
+                {
+                  "name": "conductor_coherence",
+                  "status": "pass",
+                  "detail": "4/4 Conductor coherence check(s) passed"
+                },
+                {
+                  "name": "compileall_and_diff",
+                  "status": "pass",
+                  "detail": "4/4 compileall/diff check(s) passed"
+                }
+              ]
+            }
+          ],
+          "evidence_hashes": [
+            {
+              "label": "full_suite",
+              "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-full-suite-retry.log",
+              "sha256": "4c9351f16590aef26949b78706d55dfdce3dad12dbce6554cf167a5c1fe01f33",
+              "matches_declared_sha256": true
+            },
+            {
+              "label": "affected",
+              "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-affected.log",
+              "sha256": "13b5ef898fc3c221cd1654e9571ac4bd9ee873d30bad5bea727108ee09b74732",
+              "matches_declared_sha256": true
+            },
+            {
+              "label": "full_preflight_receipt",
+              "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-preflight-full.json",
+              "sha256": "ac46a6fc020830dbc67c976ff2da329fad051858df4f9b8d8f7021f2402b9f65",
+              "matches_declared_sha256": true
+            },
+            {
+              "label": "full_preflight_log",
+              "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-preflight-full.log",
+              "sha256": "5a89f6fe87c67bb6af7bb5937ba478eb77c584f123a43893a84f4b72dbdbe3b4",
+              "matches_declared_sha256": true
+            },
+            {
+              "label": "changed_preflight_receipt",
+              "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-preflight-changed-only.json",
+              "sha256": "ac6f04c100e09cd2c0c75ad3e463bee28c9d4617758992af82adb7e04cadbd38",
+              "matches_declared_sha256": true
+            },
+            {
+              "label": "changed_preflight_log",
+              "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-preflight-changed-only.log",
+              "sha256": "9ca920c2d3449a35a00e19a7243a5a740e0701327d38b82a872cdebf86a55c7e",
+              "matches_declared_sha256": true
+            }
+          ]
+        },
+        "open_receiving_gates": [
+          {
+            "gate": "exact_source_binding",
+            "requirement": "Bind this review and its 28-path manifest to the actual candidate commit; refresh review if reviewed bytes change."
+          },
+          {
+            "gate": "hosted_qualification",
+            "requirement": "Pass required hosted checks on the candidate source, including supported-platform qualification of the three retained Unix-socket test outcomes. The local declared full suite remains failed, with 154 historical skips retained."
+          },
+          {
+            "gate": "protected_receiving",
+            "requirement": "Complete remaining independent panel review and existing protected merge requirements without bypass."
+          },
+          {
+            "gate": "consumer_and_operations",
+            "requirement": "Any Digital Equity producer adoption, original scheduled acceptance, controlled maintenance publication or controller commissioning requires its own previously defined qualification."
+          }
+        ],
+        "review_constraints": {
+          "broad_test_rerun": false,
+          "repository_source_writes": false,
+          "remote_writes": false,
+          "review_artifacts_only": true
+        }
+      }
+    },
+    {
+      "original_filename": "governance-rs.json",
+      "original_sha256": "c658bb61c36e036f97a63e47907765b36338ad23beda70509d49996be3230a06",
+      "review": {
+        "schema_version": 1,
+        "reviewer": "/root/review_governance",
+        "role": "evidence_and_governance",
+        "review_date": "2026-12-30",
+        "date_context": "Australia/Brisbane client date",
+        "base_revision": "6874349bd7089e488f40b107d9d3417fb01d1788",
+        "candidate_branch": "codex/digitalequity-automation-20261230",
+        "disposition": "pass",
+        "scope": "Source and evidence/governance review; protected receiving and hosted qualification remain separate.",
+        "source_manifest_sha256": "31187919ab638a5e949cf2d49a2d12bf5da126edb4fa53af32183998735c8040",
+        "source_manifest_serialization": "UTF-8 JSON map with sorted keys and compact separators",
+        "source_manifest": {
+          ".github/workflows/coverage-evidence.yml": "452f44089f678b497603be560e357236f0c19f0c809b9750c790abf95db8c84a",
+          ".github/workflows/data-ci.yml": "d5ab898d98760ed204edfa11788d2ede6f6f8ca9e57be237523f6c143662f728",
+          ".github/workflows/docs-ci.yml": "be0560dfabe5a93fa794700fde3014d10f2315c802a79eed8acec157adb0a30f",
+          ".github/workflows/latex-ci.yml": "2ff9e6f149ab97f5b35dea10b13856cc133fdd993fb509b097204545842c2e36",
+          ".github/workflows/maintenance-hosted.yml": "45bc55f0c64ca3e7508456b85bfd417cb58752bc77f623ec129617a933d4922d",
+          ".github/workflows/node-ci.yml": "051e62f50ff4cd786a8a1244dabac7f217f4748012be66e0195a45adb21e4967",
+          ".github/workflows/python-ci.yml": "2c8f7821d86118b16d71cc3bf447036fee5cc130ae62c6cf1ba20529912daecb",
+          ".github/workflows/python-quality.yml": "da3030e3a0391e806fb3f7d0c8e9c2755cbdf6797295fd645e83194626a0c153",
+          ".github/workflows/python-test.yml": "ef0a5b73b4eb1267494761cbf1a38c9c2c12c7169d4c9d02bc1517d69a3f6f98",
+          ".github/workflows/reusable-ai-sec-apple.yml": "adce572c4292644b18978037e1b3321f511e75669a6c442cebfd7b4d0442b8d5",
+          ".github/workflows/reusable-ai-sec-dapane.yml": "ba7101a1ea64b6ea0b6ced49d62d34e1e0e72e8b5a6269a4b855c43f4c136c9c",
+          ".github/workflows/reusable-ai-sec-pipeline.yml": "27b630b6bc6739f35822a90415f6ddf26569aac5b015b1e77bcb29023d2b4846",
+          ".github/workflows/reusable-ast-autofix.yml": "bcf3bebb027472ad0b2d1ed4b84620cbb3c0ac16c3fe97f67179c0db16c7ee54",
+          ".github/workflows/reusable-cargo-machete.yml": "1d839c653c27de3b04cbe52215a41f48ba1cab369174da3a71a4c6642a0a5c2d",
+          ".github/workflows/reusable-knip.yml": "ab91c43f07f8b80ac79ed8f4d51c7bb959f6aa8ef6582ae148cb9a40668dcc08",
+          ".github/workflows/reusable-merge-conflict-reconcile-uv.yml": "ba5f0189d43e594dbfbcf75303a5ef0e7bfd621e1fafd86772677d1eca7be6a0",
+          ".github/workflows/reusable-merge-conflict-reconcile.yml": "ace9310a404ff43b249999ba5f0d886e4a4661c188be8bd307e883561f35ad44",
+          ".github/workflows/reusable-opengrep-sast.yml": "f6302c69209ef83c28f352ce952d03a742f89bcf23a0d70385429ff507d56e4c",
+          ".github/workflows/reusable-repository-maintenance.yml": "d917318b614539028bbab057a934a66d985735bcbb09712b61d7bc31e1da2637",
+          ".github/workflows/reusable-vulture.yml": "42eca5d02297bd32d60a6119aac35e982726baa51df6834629dfbb86136af6b5",
+          ".github/workflows/rust-audit.yml": "a1ab067943928a735f3f716e068891fce0d3adb08018aab0e9c8612c9d3c77d6",
+          ".github/workflows/rust-ci.yml": "2b25945a68fb4c3e5c948bca334c2d242cfb9d4001c235920db5bd94500d9be2",
+          ".github/workflows/rust-dependency-policy.yml": "2b79afa6bd7a597a1fdf0cb4895a7dff425be3cb4bb4a0a4c916939fe3662aed",
+          ".github/workflows/typst-ci.yml": "6e08941f37038039785d747e2d45dd75ae67c0853aebc40cf51eca2f3fccae6e",
+          "tests/test_deterministic_maintenance_phase1.py": "bb66bb784d1ff34dd0f7ac9d8be5a95bacdf6c7af19b07c349d843572a14e382",
+          "conductor/tracks/deterministic_maintenance_hardening_20261228/plan.md": "9b073bdd2b5abeebbc9c440c680cbfbe6e8edc340abbca2d5d1e3c25524712cb",
+          "conductor/tracks/deterministic_maintenance_hardening_20261228/concurrency-20261230.json": "cd11e66e46afd569c8d5f68144823a392fea124eee1d5203ba16f985423d7734",
+          "tests/test_merge_conflict_automation.py": "9a659bab23fcc63f77f245c0045fe414011d315e7838065e8a12aace70d93f18"
+        },
+        "handoff_sha256": "1301ab1e0a14ecb317bd11b8448b1274f1862bafe65737efda7d733342078059",
+        "reviewed_path_count": 28,
+        "source_unchanged_during_final_review": true,
+        "findings": [],
+        "evidence_references": [
+          {
+            "path": "reviews/governance-rs-provisional.json",
+            "sha256": "ce6618e69c908062a6db5f3c0cf34371d1b22ed4cb8e9f5690da2a80ea23bd24"
+          },
+          {
+            "path": "reviews/governance-rs-initial-check.json",
+            "sha256": "97b9b8dbf43d1d0e34e762171749e6bbcefe476584ab59a050b8f13f171e13c3"
+          },
+          {
+            "path": "reviews/governance-rs-final-check.json",
+            "sha256": "67cd43eaf4f971edf5cd3ef7b651669c2080fc21fe65a1a502c43e11c8f05f46"
+          },
+          {
+            "path": "reviews/governance-rs-parity.log",
+            "sha256": "560fbd5fba3c4f1ba452d6717c34db02e2606608b94791957fc0986aae771397"
+          },
+          {
+            "path": "producer-evidence/concurrency-handoff-final.json",
+            "sha256": "1301ab1e0a14ecb317bd11b8448b1274f1862bafe65737efda7d733342078059"
+          },
+          {
+            "path": "producer-evidence/concurrency-full-suite-interruption.json",
+            "sha256": "04501e7a246f6a1009892e57bc27f7eda640cb8156b7268bf99a6f6f2d0c2cbd"
+          },
+          {
+            "path": "producer-evidence/concurrency-full-suite-retry.json",
+            "sha256": "0c070bb70250fef8c111807ad656b48230fe733adfd779d7c31d87dba6ff74cf"
+          },
+          {
+            "path": "producer-evidence/concurrency-final-affected.json",
+            "sha256": "d3bbb4511ad5eee671a325feef5fa37edb5d3c55532f148b4b9cb1bcf0b35968"
+          },
+          {
+            "path": "producer-evidence/concurrency-final-preflight-full.json",
+            "sha256": "ac46a6fc020830dbc67c976ff2da329fad051858df4f9b8d8f7021f2402b9f65"
+          },
+          {
+            "path": "producer-evidence/concurrency-final-preflight-changed-only.json",
+            "sha256": "ac6f04c100e09cd2c0c75ad3e463bee28c9d4617758992af82adb7e04cadbd38"
+          },
+          {
+            "path": "producer-evidence/concurrency-receipt-before-full-suite.json",
+            "sha256": "01d99b429e88a950875184be354a295e3e3ec919eed9e7de77342064b210cc9f"
+          }
+        ],
+        "checks": [
+          {
+            "name": "workflow_boundary",
+            "result": "pass",
+            "observation": "All 24 workflow edits change one concurrency group line only; every other byte and parsed YAML value, including permissions, cancellation policy, jobs, conditions and pins, is unchanged."
+          },
+          {
+            "name": "distinct_controller_lock",
+            "result": "pass",
+            "observation": "Existing conductor-cycle-${{ github.repository_id }} repository lock retains cancel-in-progress false."
+          },
+          {
+            "name": "final_delta",
+            "result": "pass",
+            "observation": "Delta from the initial 27-path review is two expected-prefix normalization lines in test_merge_conflict_automation.py and owning plan/receipt updates. Whole-contract equality remains."
+          },
+          {
+            "name": "independent_changed_test",
+            "result": "pass",
+            "command": "PYTHONPATH=scripts:tests .venv/bin/python -m unittest test_merge_conflict_automation.AutomationTests.test_uv_observer_keeps_the_complete_reconciliation_contract -v",
+            "python_version": "3.15.1",
+            "tests_run": 1,
+            "failures": 0,
+            "errors": 0,
+            "skips": 0
+          },
+          {
+            "name": "failure_retention",
+            "result": "pass",
+            "observation": "Original dependency failure, behavioral failure, disk interruption and completed failed full-suite log retain their recorded hashes. The original pre-full-suite source receipt is preserved at its exact digest."
+          },
+          {
+            "name": "full_suite_interpretation",
+            "result": "pass",
+            "observation": "Actual log reports 5090 tests, 3 failures, 2 errors, 154 skips. One parity failure was corrected and the unchanged ENOSPC-affected module rerun passed. Three Unix-socket outcomes originate at denied socket construction. No local full-suite pass or post-change full rerun is claimed."
+          },
+          {
+            "name": "focused_and_preflight_receipts",
+            "result": "pass",
+            "observation": "The final 35-test affected run and both full/changed preflight logs and receipts match their declared hashes. Categorised full-suite skip counts sum to 154."
+          },
+          {
+            "name": "consumer_and_authority_boundary",
+            "result": "pass",
+            "observation": "Installed Digital Equity producer remains 28404ad0200f1b4e63cb715347c0c9a5f5d3068e; all six inspected consumer adoption/workflow digests match. Shared registers and policy settings are not modified. Hosted, scheduled, publication, commissioning and science gates remain distinct."
+          }
+        ],
+        "remaining_receiving_gates": [
+          "Bind this exact source manifest to the eventual candidate commit and reconcile any changed source before receiving.",
+          "Require the actual final-head hosted checks, including resolution of locally unsupported Unix-socket outcomes; no full-local-suite success is established.",
+          "Aggregate the distinct panel reviews, perform ordinary protected receiving and verify receiving main.",
+          "Any subsequent Digital Equity producer adoption requires its separate versioned handoff and qualification."
+        ],
+        "authority": {
+          "remote_writes": false,
+          "source_edits": false,
+          "merge_authorized_by_this_review": false,
+          "scheduled_acceptance_granted": false,
+          "controller_commissioning_granted": false,
+          "scientific_acceptance_granted": false
+        }
+      }
+    },
+    {
+      "original_filename": "reproducibility-rs-final.json",
+      "original_sha256": "0ac7638ef6311e973442d3b4786e9a84d5f267a9e7a019bb6aec1ceb333b82e9",
+      "review": {
+        "schema_version": 1,
+        "reviewer_task_id": "/root/review_reproducibility",
+        "review_role": "Independent panel: reproducibility and regression; final commit refresh",
+        "review_date": "2026-12-30",
+        "review_timezone": "Australia/Brisbane",
+        "repository": "https://github.com/edithatogo/repository-standards",
+        "base_revision": "7f761945fca4401f03e264dc352e58d8cafe0cb4",
+        "initial_implementation_base": "6874349bd7089e488f40b107d9d3417fb01d1788",
+        "candidate_revision": "4ca5d0b023519cb5c54ba87c23f61bc148bfa682",
+        "candidate_tree": "a4aa12545c354a8ead2735d1aabfd840395601bb",
+        "candidate_state": "Committed clean worktree incorporating the recorded accepted main base.",
+        "disposition": "pass",
+        "findings": [],
+        "previous_review": {
+          "path": "/workspace/scratch/6fdfc58fecbe/reviews/reproducibility-rs.json",
+          "sha256": "85bc6d000516ed0812fad9944e3431e5db07932ea6a30368cf87d05347622ef7",
+          "preserved_unchanged": true,
+          "continued_scope": "All 24 workflow edits and the original caller-context regression have identical bytes to the earlier reviewed manifest. Earlier independent baseline-red and candidate-green evidence remains historical evidence for those unchanged bytes."
+        },
+        "source_scope": {
+          "reviewed_paths": {
+            ".github/workflows/coverage-evidence.yml": "452f44089f678b497603be560e357236f0c19f0c809b9750c790abf95db8c84a",
+            ".github/workflows/data-ci.yml": "d5ab898d98760ed204edfa11788d2ede6f6f8ca9e57be237523f6c143662f728",
+            ".github/workflows/docs-ci.yml": "be0560dfabe5a93fa794700fde3014d10f2315c802a79eed8acec157adb0a30f",
+            ".github/workflows/latex-ci.yml": "2ff9e6f149ab97f5b35dea10b13856cc133fdd993fb509b097204545842c2e36",
+            ".github/workflows/maintenance-hosted.yml": "45bc55f0c64ca3e7508456b85bfd417cb58752bc77f623ec129617a933d4922d",
+            ".github/workflows/node-ci.yml": "051e62f50ff4cd786a8a1244dabac7f217f4748012be66e0195a45adb21e4967",
+            ".github/workflows/python-ci.yml": "2c8f7821d86118b16d71cc3bf447036fee5cc130ae62c6cf1ba20529912daecb",
+            ".github/workflows/python-quality.yml": "da3030e3a0391e806fb3f7d0c8e9c2755cbdf6797295fd645e83194626a0c153",
+            ".github/workflows/python-test.yml": "ef0a5b73b4eb1267494761cbf1a38c9c2c12c7169d4c9d02bc1517d69a3f6f98",
+            ".github/workflows/reusable-ai-sec-apple.yml": "adce572c4292644b18978037e1b3321f511e75669a6c442cebfd7b4d0442b8d5",
+            ".github/workflows/reusable-ai-sec-dapane.yml": "ba7101a1ea64b6ea0b6ced49d62d34e1e0e72e8b5a6269a4b855c43f4c136c9c",
+            ".github/workflows/reusable-ai-sec-pipeline.yml": "27b630b6bc6739f35822a90415f6ddf26569aac5b015b1e77bcb29023d2b4846",
+            ".github/workflows/reusable-ast-autofix.yml": "bcf3bebb027472ad0b2d1ed4b84620cbb3c0ac16c3fe97f67179c0db16c7ee54",
+            ".github/workflows/reusable-cargo-machete.yml": "1d839c653c27de3b04cbe52215a41f48ba1cab369174da3a71a4c6642a0a5c2d",
+            ".github/workflows/reusable-knip.yml": "ab91c43f07f8b80ac79ed8f4d51c7bb959f6aa8ef6582ae148cb9a40668dcc08",
+            ".github/workflows/reusable-merge-conflict-reconcile-uv.yml": "ba5f0189d43e594dbfbcf75303a5ef0e7bfd621e1fafd86772677d1eca7be6a0",
+            ".github/workflows/reusable-merge-conflict-reconcile.yml": "ace9310a404ff43b249999ba5f0d886e4a4661c188be8bd307e883561f35ad44",
+            ".github/workflows/reusable-opengrep-sast.yml": "f6302c69209ef83c28f352ce952d03a742f89bcf23a0d70385429ff507d56e4c",
+            ".github/workflows/reusable-repository-maintenance.yml": "d917318b614539028bbab057a934a66d985735bcbb09712b61d7bc31e1da2637",
+            ".github/workflows/reusable-vulture.yml": "42eca5d02297bd32d60a6119aac35e982726baa51df6834629dfbb86136af6b5",
+            ".github/workflows/rust-audit.yml": "a1ab067943928a735f3f716e068891fce0d3adb08018aab0e9c8612c9d3c77d6",
+            ".github/workflows/rust-ci.yml": "2b25945a68fb4c3e5c948bca334c2d242cfb9d4001c235920db5bd94500d9be2",
+            ".github/workflows/rust-dependency-policy.yml": "2b79afa6bd7a597a1fdf0cb4895a7dff425be3cb4bb4a0a4c916939fe3662aed",
+            ".github/workflows/typst-ci.yml": "6e08941f37038039785d747e2d45dd75ae67c0853aebc40cf51eca2f3fccae6e",
+            "tests/test_deterministic_maintenance_phase1.py": "bb66bb784d1ff34dd0f7ac9d8be5a95bacdf6c7af19b07c349d843572a14e382",
+            "conductor/tracks/deterministic_maintenance_hardening_20261228/plan.md": "9b073bdd2b5abeebbc9c440c680cbfbe6e8edc340abbca2d5d1e3c25524712cb",
+            "conductor/tracks/deterministic_maintenance_hardening_20261228/concurrency-20261230.json": "cd11e66e46afd569c8d5f68144823a392fea124eee1d5203ba16f985423d7734",
+            "tests/test_merge_conflict_automation.py": "9a659bab23fcc63f77f245c0045fe414011d315e7838065e8a12aace70d93f18"
+          },
+          "path_count": 28,
+          "manifest_sha256": "31187919ab638a5e949cf2d49a2d12bf5da126edb4fa53af32183998735c8040",
+          "manifest_encoding": "JSON sorted keys with comma and colon separators, UTF-8",
+          "handoff_path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-handoff-final.json",
+          "handoff_file_sha256": "1301ab1e0a14ecb317bd11b8448b1274f1862bafe65737efda7d733342078059",
+          "matches_commit_and_worktree": true,
+          "diff_against_receiving_base_exactly_matches_manifest": true,
+          "receiving_base_is_ancestor": true,
+          "source_unchanged_during_review": true
+        },
+        "delta_review": {
+          "changed_since_previous_review": {
+            "conductor/tracks/deterministic_maintenance_hardening_20261228/plan.md": {
+              "previous_sha256": "c5a0069aed224a51e34f1908d120dd83c0869c4aa85f8266e77b477b2fb4a3d1",
+              "final_sha256": "9b073bdd2b5abeebbc9c440c680cbfbe6e8edc340abbca2d5d1e3c25524712cb"
+            },
+            "conductor/tracks/deterministic_maintenance_hardening_20261228/concurrency-20261230.json": {
+              "previous_sha256": "01d99b429e88a950875184be354a295e3e3ec919eed9e7de77342064b210cc9f",
+              "final_sha256": "cd11e66e46afd569c8d5f68144823a392fea124eee1d5203ba16f985423d7734"
+            },
+            "tests/test_merge_conflict_automation.py": {
+              "previous_sha256": null,
+              "final_sha256": "9a659bab23fcc63f77f245c0045fe414011d315e7838065e8a12aace70d93f18"
+            }
+          },
+          "parity_test": "The two added lines normalize only the standard/uv callee name in the expected concurrency group. The existing complete YAML equality assertion and observer validation remain in place; no permission, event, cache or runtime comparison is removed.",
+          "plan_and_receipt": "Accurately preserve the original disk-full interruption, completed failing full suite, specific followups, final affected-module passes, preflight passes, and outstanding hosted/receiving gates.",
+          "merged_base": "Applicable AGENTS and workflow/write/work-package policies are unchanged between the initial implementation base and accepted main base. The reviewed final 28-path diff is isolated from already accepted upstream changes."
+        },
+        "checks": [
+          {
+            "name": "final_commit_source_binding",
+            "result": "pass",
+            "detail": "Checked all 28 manifest file hashes against both Git objects at the candidate commit and the clean current worktree. Candidate tree and diff paths match the supplied identities."
+          },
+          {
+            "name": "independent_final_focused_tests",
+            "result": "pass",
+            "command": "PYTHONPATH=scripts:tests .venv/bin/python -m unittest test_deterministic_maintenance_phase1 test_merge_conflict_automation test_github_estate_maintenance_skill -v",
+            "interpreter": "3.15.1 (main, Oct 21 2026, 17:48:50) [Clang 23.1.3 ]",
+            "tests_run": 35,
+            "failures": 0,
+            "errors": 0,
+            "skips": 0,
+            "returncode": 0,
+            "elapsed_seconds": 1.6,
+            "log_path": "/workspace/scratch/6fdfc58fecbe/reviews/reproducibility-rs-final-focused.log",
+            "log_sha256": "f4fa42ff0b9a42d2607758751f415ca2b095d33a882a9d389082590cc5801b1f"
+          },
+          {
+            "name": "final_evidence_integrity",
+            "result": "pass",
+            "verified_files": [
+              {
+                "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-full-suite-retry.log",
+                "sha256": "4c9351f16590aef26949b78706d55dfdce3dad12dbce6554cf167a5c1fe01f33",
+                "matches_declared": true
+              },
+              {
+                "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-full-suite.log",
+                "sha256": "2f9944dada42cf614d9e62d1c78f2d59e1be21471c9d91c9855e3d4324d5e87a",
+                "matches_declared": true
+              },
+              {
+                "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-affected.log",
+                "sha256": "13b5ef898fc3c221cd1654e9571ac4bd9ee873d30bad5bea727108ee09b74732",
+                "matches_declared": true
+              },
+              {
+                "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-preflight-full.log",
+                "sha256": "5a89f6fe87c67bb6af7bb5937ba478eb77c584f123a43893a84f4b72dbdbe3b4",
+                "matches_declared": true
+              },
+              {
+                "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-preflight-full.json",
+                "sha256": "ac46a6fc020830dbc67c976ff2da329fad051858df4f9b8d8f7021f2402b9f65",
+                "matches_declared": true
+              },
+              {
+                "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-preflight-changed-only.log",
+                "sha256": "9ca920c2d3449a35a00e19a7243a5a740e0701327d38b82a872cdebf86a55c7e",
+                "matches_declared": true
+              },
+              {
+                "path": "/workspace/scratch/6fdfc58fecbe/producer-evidence/concurrency-final-preflight-changed-only.json",
+                "sha256": "ac6f04c100e09cd2c0c75ad3e463bee28c9d4617758992af82adb7e04cadbd38",
+                "matches_declared": true
+              }
+            ]
+          },
+          {
+            "name": "full_suite_failure_classification",
+            "result": "pass",
+            "detail": "Inspected the terminal report and all five outcome traces: 5090 tests, 3 failures, 2 errors, 154 skips. One parity mismatch is addressed by the narrowly scoped expectation update; one bytecode-write ENOSPC outcome passes in the focused module rerun; three socket-related outcomes occur at socket construction with EPERM, before the intended bind/chmod checks. Socket implementation and socket tests are unchanged. These retained outcomes are not a full-suite pass."
+          }
+        ],
+        "full_local_suite": {
+          "status": "not_passed",
+          "tests_run": 5090,
+          "failures": 3,
+          "errors": 2,
+          "skips": 154,
+          "source_stage": "Completed before the final parity expectation update and accepted-main merge.",
+          "full_suite_repeated_after_update": false,
+          "remaining_executor_outcomes": [
+            "test_normal_local_round_trip_and_cleanup",
+            "test_bind_failure_preserves_original_error",
+            "test_permission_failure_cleans_up_owned_socket"
+          ],
+          "waiver_granted": false
+        },
+        "required_receiving_gates": [
+          "Complete the independent panel for this exact candidate commit and retain all original reviews.",
+          "Obtain required hosted checks and a completed declared full-suite result on the actual candidate in a capable runner; the local failed suite and focused passes do not waive the unresolved socket outcomes.",
+          "Recheck live base, PR path ownership, candidate SHA and required check state, then use protected receiving without bypass.",
+          "Verify receiving main and hand off its actual producer revision for separate Digital Equity adoption qualification. Do not substitute this producer source review for consumer scheduled acceptance, publication or controller commissioning."
+        ],
+        "verification_limits": [
+          "No broad suite was rerun by this reviewer; the 35 focused tests are the independent verification of the final changes.",
+          "This review is source-qualified and commit-bound; it performs no remote mutation or hosted execution.",
+          "The original review and original failed evidence remain unchanged.",
+          "The final manifest records its initial implementation base; this review explicitly binds the later receiving base and candidate commit instead of relabelling older test executions."
+        ],
+        "official_semantics_sources": [
+          {
+            "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations",
+            "claim": "Reusable workflow github context derives from the caller; shared caller/callee concurrency groups can cancel the caller."
+          },
+          {
+            "url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency",
+            "claim": "Groups are repository-scoped and case-insensitive; pending replacement is distinct from cancel-in-progress behavior."
+          }
+        ]
+      }
+    }
+  ],
+  "hosted_qualification": "pending",
+  "protected_receiving": "pending",
+  "consumer_adoption": false,
+  "scheduled_acceptance": false,
+  "controller_commissioning": false
+}

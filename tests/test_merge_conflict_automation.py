@@ -23,7 +23,8 @@ class AutomationTests(unittest.TestCase):
         if central:
             expected = render('47d11100b2be3174c9f00d2031e532e3171eb304', 'main',
                               ['Policy gate', 'Pull request integration plan'],
-                              owner_only_pr_target=True, complete_wakeups=True, separate_pr_target=True)
+                              owner_only_pr_target=True, complete_wakeups=True,
+                              separate_pr_target=True, retain_pending=True)
             self.assertEqual(workflow, yaml.load(expected, Loader=yaml.BaseLoader))
             return
         # Keep the existing observer routes without direct PR execution events.
@@ -206,6 +207,8 @@ class AutomationTests(unittest.TestCase):
         # The pinned job also denies cache access for existing consumers whose
         # older linter predates caller-side cache-mode. Never weaken the renderer.
         expected['jobs']['reconcile']['cache-mode'] = 'none'
+        expected['concurrency']['group'] = expected['concurrency']['group'].replace(
+            standard.removesuffix('.yml'), alternate.removesuffix('.yml'), 1)
         steps = expected['jobs']['reconcile']['steps']
         steps[0]['run'] = steps[0]['run'].replace(standard, alternate)
         steps[2] = {'uses': './standards/.github/actions/observer-uv-runtime'}

@@ -121,7 +121,8 @@ no formatting gate was weakened. No native development push run occurred.
 | CF-D retained inputs and proposal tree | #776 retains native inputs during proposal creation; later source exports reproducible candidate bundles and exact manifests. Six saved 4B answers yield three verified and three refused snapshots. All twelve saved 9B answers yield ten verified snapshots and two repeated region refusals, with complete independent native-object and unrelated-change checks. Retrospective component replays are separate from new inference, live claims and runtime admission. |
 | CF-D durable residual attempt | #776 provides private-journal claims. The follow-through composes consumption-before-callback and independent receiving without granting admission; authenticated runtime commissioning and actual conflict-task qualification remain open. |
 | CF-D native development evaluation | The twelve development collections and 144 responses remain unchanged. New owner/main run 52735526844 executes twelve responses on the separate six-case evaluation cohort: each repetition has three correct, two incorrect and one invalid answer, with zero appropriate abstentions. The native job fails; isolated attestation and original-byte authentication pass. Independent deterministic replay reproduces all recomputed evaluation fields; separate receipts verify runtime and cleanup. This authored source group is not an independent holdout and grants no task, runtime or operational admission. |
-| CF-D hosted residual supervisor | The 30 December candidate connects residual selection to the existing agent entry point and isolated replacement protocol, with private claim consumption before inference and independent retained-candidate receiving. All 76 focused/adjacent tests and exact-source preflight pass; two independent reviews find no remaining source blocker. The full 5,114-test local suite preserves three existing socket-capability failures; hosted checks and protected receiving remain required. Commissioned worker/checker images, task/runtime/retention qualification and the private-state prerequisite remain open. The current rollout stays disabled. |
+| CF-D hosted residual supervisor | Received through [#807](https://github.com/edithatogo/repository-standards/pull/807) at `7f761945fca4401f03e264dc352e58d8cafe0cb4`. The existing maintenance agent selects a commissioned residual and uses the isolated worker protocol, consumed private claim and independent retained-candidate receiver. Worker/checker images, task/runtime/private-retention qualification and the transaction prerequisite remain open; rollout stays disabled. |
+| CF-D local coding executor integration | [#806](https://github.com/edithatogo/repository-standards/pull/806) connects the same replay, claim and receiving contracts to the existing `local_agent_maintenance.run_agent`. Its actual owner/manual/main fixture is separate from the hosted image protocol. The linked receiving record maintains the exact protected source and original native-run disposition. Task holdout and operational admission remain open. |
 | CF-E publication | Independent receiving checks retained bytes, source/tree identity, behavior and freshness without granting publication authority. Genuine pilot #8/#9 receive the fixture and route consumer; #12 corrects one integration-test assumption. The target side is protected-received through #11, with 28 tests and three actual outputs witnessed. The fixed supervisor is received through #792. Source #10 and its handoff are reverified, but the first manual preparation has not run because dispatch access is unavailable. The frozen intent oracle is independently reviewed; the retained repair lifecycle and unattended writer remain unqualified. #24's failed atomic transaction is preserved. |
 | CF-F backlog service | Five actual public-estate jobs preserve schema-3 state and all 316 historical charged records. The latest two runs witness one bounded deferral followed by actual preparation and a semantic handoff for pilot #10, preserving all 324 prior charges. Nine new preparations use 170 controller requests across the five samples. Historical completion preserves current holds; sustained age, latency and fairness qualification stays open. |
 | CF-F wakeups | Received source separates owner-only PR-target events from all-branch push, CI, catch-up and manual callers. Five public consumers have original post-receiving push/CI witnesses; a sixth, RareBurden #402, has protected receiving and an original default-push witness but remains partial under its native trigger policy. Later targeted updates do not alter the dated census of 91 recognized public and one private subscription. One central CI-completion execution observed a changed nondefault PR target after unstarted push cancellations. This bounded recovery sample does not qualify every event, private execution or sustained service. |
@@ -224,6 +225,101 @@ are not copied to the private store. A consumed attempt never gains retry
 authority when its execution or retention fails.
 
 ## Operational follow-through package
+
+### CF-D executor connection — 30 December 2026
+
+Initial implementation base: `6874349bd7089e488f40b107d9d3417fb01d1788`,
+tree `2097d2175346d201dd57fc9eeb83258e1e8321fe`. At this baseline,
+`execute_candidate` had only test callers; the general
+`local_agent_maintenance.run_agent` did not consume the residual handoff or its
+durable claim. The new callable `merge_conflict_coding_executor.execute_handoff`
+connects those existing components without creating another queue or executor.
+The work package and its current hosted/native receiving receipt are maintained
+in [#806](https://github.com/edithatogo/repository-standards/pull/806), so original
+execution outcomes can be linked without another receipt-only source candidate.
+
+Reconcile this package with received [#807](https://github.com/edithatogo/repository-standards/pull/807)
+at `7f761945fca4401f03e264dc352e58d8cafe0cb4`. Its hosted supervisor remains
+the commissioned maintenance entry point. The local executor wrapper and its
+fixture qualify `run_agent`; they do not replace or run inside the hosted
+wrapper, which owns its own claim and private-retention transitions. The latter
+requires the distinct `/opt/f03/worker` protocol, independent checker image and
+unchanged 4 GiB sandbox. The observed 9B loopback runtime cannot be substituted
+for that image or admitted from a successful local integration fixture.
+
+The existing F03/F06 integrator owns one candidate branch,
+`agent/cf-d-executor-integration-20261230`. One writer owns the coding adapter
+and its tests; a second owns the explicit synthetic native qualification
+harness and its tests. The integrator owns the existing workflow, operator
+documentation and these Conductor records. Independent reviewers remain
+read-only. No new queue, model catalogue or state store is introduced.
+
+Acceptance for this increment is a direct call to the existing coding executor
+after verified claim consumption; exact handoff, replay, model and source
+binding; bounded private replacement or abstention output; retained native
+candidate bytes; and independent behavioral receiving. Native Git/journal
+fixtures must demonstrate stale-input and duplicate refusal, consumption
+ordering and rejection of an incorrect replacement. A separately identified
+native fixture run must exercise the actual coding executor with the pinned
+local runtime and retain its original execution evidence.
+
+The frozen adapter and fixture suites pass 34 tests on Python 3.15.1: 22
+adapter regressions and 12 fixture/evidence regressions. Independent adapter
+review identified and rechecked the JSON-scope correction: ordinary text,
+malformed or non-object JSON and protected paths refuse before any model call.
+The fixture reuses the existing native Git/provider builders, records all 101
+source/configuration paths, and distinguishes substituted calls from observed
+native completions. Its fixed independent oracle checks compatible array edits,
+unrelated changes and complete inventory. The timeout finalizer seals partial
+evidence without replacing a prior manifest. Receiving evidence belongs to the
+actual candidate and subsequent main-only run, not to these fixture counts.
+
+Source integration, actual fixture execution and operational commissioning
+remain separate dispositions. The current model registry is synthetic, the
+maintenance rollout is disabled, and the agent admission path still requires
+the unresolved transaction prerequisite. This increment does not bypass those
+checks or treat a matching candidate declaration as runtime/task admission.
+Independent task holdout, authenticated operational private-state execution,
+CF-E publication and CF-F estate service retain their existing requirements.
+
+#### 30 December — executor interpreter compatibility
+
+The execution-receipt follow-through reuses this CF-D work package, with one
+integrator/writer on `fix/conflict-executor-python312-20261230` and read-only
+independent review. Baseline is received `720d04ed5258714d9c1e2dbcf206f346a33157ab`.
+The original owner/manual/main [run 52747322668](https://github.com/edithatogo/repository-standards/actions/runs/52747322668)
+remains its own execution attempt; pending work is not a successful receipt.
+
+Actual Python 3.12.16 reproduction of the existing native-Git candidate test
+raises `TypeError` at `Path.is_file(follow_symlinks=False)`. The shared bare-store
+layout guard used predicates unavailable in the pinned executor interpreter,
+although the preceding workflow contract ran on Python 3.15.1. The bounded
+repair uses `lstat` and standard-library mode predicates while preserving
+missing-layout and symlink refusal. Its regression covers all three required
+entries, both absent and symlinked, and checks the restored store. The existing
+offline job now runs native-Git, adapter and fixture checks on Python 3.12.16
+before model setup, without changing the model, permissions or admission.
+
+The same 55 focused tests pass on Python 3.12.16 (12.744 seconds) and Python
+3.15.1 (12.536 seconds), with zero failures, errors or skips. Independent static
+review finds no substantive issue. This is source/compatibility evidence only;
+full hosted policy checks, protected receiving and an actual main-only executor
+run with original candidate, model-call, claim, receiving and authentication
+artifacts remain required. A passing fixture still has the explicit scope
+`authored_fixture_executor_integration` and cannot close the live consumer,
+private-journal, model-admission or provider-publication gates.
+
+The first complete local suite ran 5,149 tests in 370.176 seconds, preserving
+three failures, eleven errors and 154 skips. Ten errors identify the evaluation
+bundle's required source rebinding after the shared validator changed. Its
+bundle fingerprint advances from `6a181fc9f9861c94c92ab0c6531ebba866e0d0c8e6588dd87921ae4f5702a424`
+to `4d6ef01e8830c3e32473e24aa4fea10f5b4b10003a8822c0e64001afe18642be`.
+Independent reconstruction of the previous fingerprint proves the only payload
+change is `source_sha256.merge_conflict_candidate.py`: all six request strings,
+fixture/label bytes, cohort identity, model and sampling remain unchanged.
+One source-recovery assertion ran with uncommitted source and requires exact
+committed-byte replay; the remaining two failures and one error are the existing
+Unix-socket `EPERM` restriction. These results are retained; none is a pass.
 
 The owner explicitly authorizes ordinary implementation, fixture evaluation,
 GitHub Actions, independent agent-panel review and protected receiving. The
@@ -363,6 +459,25 @@ flowchart TD
   E --> R["Retained candidate and refusal evidence"]
   E --> H["Separate admission holds"]
 ```
+
+### Additional independent review of the original evaluation
+
+The separate read-only review of run 52735526844 above is retained as
+`adc15059051fd8013f33f09cb6ea33ccf7c280a5074d421aa44be2105e171a17`.
+It checks ZIP integrity, all manifest members, the nested identical original,
+all 36 source-hash entries, and source-derived configuration/request bindings.
+An isolated replay on the original Python 3.15.1 evaluator reproduces every
+recomputed report field. This is a second review of the same twelve responses,
+not another collection or execution of the new local coding adapter.
+
+The retained runtime binds Qwen revision
+`9716a636ee4bddc3fed678220b7a33dd2a4160ae`, llama.cpp `b11960`, 5,868,826,976
+model bytes and 61 runtime files. Cleanup is identity-bound and observed.
+Task request durations total 259.091 seconds; reported server high-water memory
+is 10,585,722,880 bytes, including setup smoke. No cgroup peak is recorded.
+Network namespace isolation, server memory-limit verification, runtime/task
+qualification and all operational authority flags remain false. Preserve the
+failed task result and the original archives already identified above.
 
 ### Later targeted estate receiving
 
