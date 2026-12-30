@@ -185,14 +185,16 @@ are on Hub main, reruns only check their contents and coverage.
 
 The [client](../scripts/huggingface_registry.py) fetches the pinned registry
 and prior report anonymously. It keeps existing records in memory and appends
-the [31 approved public records](../profiles/huggingface-registry/additions.json).
+the [reviewed public batch](../profiles/huggingface-registry/additions.json).
 It checks the schema and two live listings. The output allowlist covers
 `catalog.json`, `reconciliation-report.md` and `validate_registry.py`.
 GitHub stores the public additions, a report heading and the reviewed
 validator. The full registry and source datasets stay out of workflow
 artifacts. No dataset gates, identifiers or licensing decisions change.
 
-For a new batch, review the current Hub revision, update the public inputs,
+For a new batch, review the current Hub revision and confirm the previous batch
+is already present. Replace the additions with only the newly reviewed records;
+do not append them to the previously received batch. Update the public inputs,
 timestamp, proposal title and hash pins together, then run validation and
 submit to GitHub. Do not refresh pins to silence a mismatch. Regenerate the
 client lock with `uv pip compile --python 3.15.1 --generate-hashes --only-binary :all: --no-header -o tooling/huggingface-requirements.txt tooling/huggingface-requirements.in`.

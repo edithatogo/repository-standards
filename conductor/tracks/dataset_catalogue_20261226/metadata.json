@@ -1,9 +1,9 @@
 {
   "track_id": "dataset_catalogue_20261226",
   "type": "feature",
-  "status": "completed",
+  "status": "in_progress",
   "created_at": "2026-12-26",
-  "updated_at": "2026-12-29",
+  "updated_at": "2026-12-30",
   "description": "Reconcile dataset discovery and qualify pinned public tables with Unity Catalog",
   "related_tracks": [
     "continuous_publication_20261226",
@@ -17,7 +17,7 @@
   "qualified_source_head": "8b61fde4c1480fb054bc99b46599f5a890fae9cb",
   "delivery_pull_request": "https://github.com/edithatogo/repository-standards/pull/668",
   "reader_receiving_commit": "1606cd548383870c803228aadee008b1b71f9d00",
-  "recorded_stage": "pilot_and_registry_received",
+  "recorded_stage": "pilot_received_registry_refresh_in_progress",
   "receiving_commit": "0008eb5ba34ce7da9fb7aa7516228151b2acfd75",
   "reception_observed_at_main": "03f68385b2d90602031dd3290a3bf1dd34f4668e",
   "hosted_pilot_verified": true,
@@ -71,5 +71,54 @@
     "pinned_table_hashes_matched": 31,
     "atlas_sensitive_scan": "https://github.com/edithatogo/global-medicines-atlas/actions/runs/52079738480",
     "atlas_sensitive_scan_status_at_observation": "unresolved"
+  },
+  "current_registry_batch": {
+    "status": "implemented",
+    "source_base": "7f761945fca4401f03e264dc352e58d8cafe0cb4",
+    "branch": "work/physiology-registry-20261230",
+    "parent": "15be17e7d05ef184cc0b2078bfae29dbdca3f8f6",
+    "additions": [
+      "edithatogo/physiology-medallion"
+    ],
+    "scope": "distribution_identity_only",
+    "previous_batch_records_verified": 31,
+    "observed_public_including_gated": 109,
+    "previous_public_registered": 108,
+    "independently_reviewed": false,
+    "receiving_ci_passed": false,
+    "received_on_github_main": false,
+    "hub_proposal": null,
+    "received_on_hub_main": false,
+    "scientific_admission_granted": false,
+    "evidence": "plan.md#phase-5-physiology-archive-registry-refresh--30-december-2026",
+    "local_validation": {
+      "publisher_tests": {
+        "run": 22,
+        "passed": 22,
+        "skipped": 0
+      },
+      "conductor_tests": {
+        "run": 12,
+        "passed": 12,
+        "skipped": 0
+      },
+      "anonymous_proposal_check": {
+        "status": "passed",
+        "public_listings": 109,
+        "output_files": 3,
+        "authorisation_requested": false
+      },
+      "changed_path_preflight": "passed",
+      "complete_policy_suite": "incomplete_exit_120_without_terminal_summary",
+      "full_policy_receiving_gate": "pending"
+    },
+    "source_sha256": {
+      "scripts/huggingface_registry.py": "18680ab9abf1bf2d88290fba11a772c85a8af951a68f3dc8a5e22a31e911c751",
+      "profiles/huggingface-registry/additions.json": "65a7ff3e7d47942bb9afa77ca7b1f87798cb9eb0f74b2bf62cefe30a31fd925d",
+      "profiles/huggingface-registry/notice.md": "6a6dc9c841dd1c15f8e8330b2a405f3a962703defd578055b38ef805f4768c90",
+      "tests/test_huggingface_registry.py": "cfa53aa5f40a5ec55af8e4cf8de18c857b6b4835eeffb1330edda4f25f9102b6",
+      "tests/test_sync_conductor_views.py": "a838546494b19ad415986f20a11607df70111f2fc8b61c1fdcb5d47b8fe254f3"
+    },
+    "initial_source_base": "6874349bd7089e488f40b107d9d3417fb01d1788"
   }
 }

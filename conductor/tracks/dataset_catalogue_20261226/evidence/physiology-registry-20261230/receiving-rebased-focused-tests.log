@@ -1,0 +1,39 @@
+test_metadata_only_plan_targets_exact_dataset (test_huggingface_registry.DeliveryPreflightTests.test_metadata_only_plan_targets_exact_dataset) ... ok
+test_missing_negative_control_stops_before_oidc (test_huggingface_registry.DeliveryPreflightTests.test_missing_negative_control_stops_before_oidc) ... ok
+test_unauthorised_and_redirect_do_not_prove_access (test_huggingface_registry.DeliveryPreflightTests.test_unauthorised_and_redirect_do_not_prove_access) ... ok
+test_unexpected_or_ignored_file_does_not_prove_access (test_huggingface_registry.DeliveryPreflightTests.test_unexpected_or_ignored_file_does_not_prove_access) ... ok
+test_corrupt_or_extra_files_cannot_be_proposed (test_huggingface_registry.DeliveryTests.test_corrupt_or_extra_files_cannot_be_proposed) ... ok
+test_input_corruption_holds (test_huggingface_registry.DeliveryTests.test_input_corruption_holds) ... ok
+test_moved_or_restricted_parent (test_huggingface_registry.DeliveryTests.test_moved_or_restricted_parent) ... ok
+test_only_expected_workflow_and_dataset (test_huggingface_registry.DeliveryTests.test_only_expected_workflow_and_dataset) ... ok
+test_outbound_validator_matches_pin (test_huggingface_registry.DeliveryTests.test_outbound_validator_matches_pin) ... ok
+test_public_readback_must_match (test_huggingface_registry.DeliveryTests.test_public_readback_must_match) ... ok
+test_reviewed_additions (test_huggingface_registry.DeliveryTests.test_reviewed_additions) ... ok
+test_snapshot_holds_on_missing_gated_or_private_registry (test_huggingface_registry.DeliveryTests.test_snapshot_holds_on_missing_gated_or_private_registry) ... ok
+test_accepted_permission_submits_only_the_reviewed_files (test_huggingface_registry.SDKTests.test_accepted_permission_submits_only_the_reviewed_files) ... ok
+test_check_does_not_request_permission (test_huggingface_registry.SDKTests.test_check_does_not_request_permission) ... ok
+test_closed_proposal_is_not_reopened (test_huggingface_registry.SDKTests.test_closed_proposal_is_not_reopened) ... ok
+test_denied_plan_never_reaches_commit (test_huggingface_registry.SDKTests.test_denied_plan_never_reaches_commit) ... ok
+test_duplicate_draft_is_verified_instead_of_resubmitted (test_huggingface_registry.SDKTests.test_duplicate_draft_is_verified_instead_of_resubmitted) ... ok
+test_propose_pins_parent_only_creates_pr_and_checks_bytes (test_huggingface_registry.SDKTests.test_propose_pins_parent_only_creates_pr_and_checks_bytes) ... ok
+test_received_is_a_noop (test_huggingface_registry.SDKTests.test_received_is_a_noop) ... ok
+test_unexpected_output_blocks_write (test_huggingface_registry.SDKTests.test_unexpected_output_blocks_write) ... ok
+test_untrusted_workflow_never_publishes (test_huggingface_registry.SDKTests.test_untrusted_workflow_never_publishes) ... ok
+test_verify_checks_write_permission_without_uploading (test_huggingface_registry.SDKTests.test_verify_checks_write_permission_without_uploading) ... ok
+test_clean_check_and_json_report_determinism (test_sync_conductor_views.TestSyncConductorViews.test_clean_check_and_json_report_determinism) ... ok
+test_conductor_workflow_enforces_view_sync_check (test_sync_conductor_views.TestSyncConductorViews.test_conductor_workflow_enforces_view_sync_check) ... ok
+test_live_repository_conductor_readonly_inspection (test_sync_conductor_views.TestSyncConductorViews.test_live_repository_conductor_readonly_inspection) ... ok
+test_missing_and_unparseable_metadata_fail_closed (test_sync_conductor_views.TestSyncConductorViews.test_missing_and_unparseable_metadata_fail_closed) ... ok
+test_optional_publication_profile_receipt_v1_audit_and_views (test_sync_conductor_views.TestSyncConductorViews.test_optional_publication_profile_receipt_v1_audit_and_views) ... ok
+test_optional_tracks_md_modes (test_sync_conductor_views.TestSyncConductorViews.test_optional_tracks_md_modes) ... ok
+test_rejects_bad_timestamps_task_counts_and_completed_open_tasks (test_sync_conductor_views.TestSyncConductorViews.test_rejects_bad_timestamps_task_counts_and_completed_open_tasks) ... ok
+test_rejects_booleans_for_ints_and_ints_for_bools (test_sync_conductor_views.TestSyncConductorViews.test_rejects_booleans_for_ints_and_ints_for_bools) ... ok
+test_rejects_output_overwriting_conductor_source_files (test_sync_conductor_views.TestSyncConductorViews.test_rejects_output_overwriting_conductor_source_files) ... ok
+test_rejects_path_traversal_and_symlinks (test_sync_conductor_views.TestSyncConductorViews.test_rejects_path_traversal_and_symlinks) ... ok
+test_render_does_not_overwrite_without_write_and_round_trips_cleanly (test_sync_conductor_views.TestSyncConductorViews.test_render_does_not_overwrite_without_write_and_round_trips_cleanly) ... ok
+test_status_drift_fails_closed (test_sync_conductor_views.TestSyncConductorViews.test_status_drift_fails_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 0.309s
+
+OK
