@@ -49,6 +49,17 @@ class PromptPairTests(unittest.TestCase):
                 self.assertEqual(row['local_word_overlap'].splitlines(),
                                  ['<Instruct>: ' + example.WORD_OVERLAP, query, document])
 
+    def test_lexical_controls_use_the_same_pool_without_scoring_no_matches(self):
+        results = example.lexical_controls()
+        self.assertEqual(set(results), {'title', 'title_body'})
+        for key, hits in [('title', 6), ('title_body', 11)]:
+            row = results[key]
+            self.assertEqual(row['no_match'], 4)
+            self.assertEqual(row['top_tied'], int(key == 'title'))
+            self.assertEqual(row['metrics']['rank_one']['observed'], 12)
+            self.assertEqual(row['metrics']['rank_one']['observed_mean'], hits / 12)
+            self.assertEqual(set(row['metrics']), {'rank_one', 'mrr', 'ndcg'})
+
     def test_native_controls_and_abstention_never_trigger_ranking(self):
         cases = build_cohort()['cases']
         for key in example.CONTROLS:

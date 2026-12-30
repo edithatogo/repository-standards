@@ -12,7 +12,7 @@ This is the implementation checklist. #192 owns mutable commissioning state.
   assessment. Project only numeric IDs, source bindings, fixed vocabulary
   and counts. Account for skipped, changed and incomplete reads. Test against
   public observations; no issue body, comment or arbitrary label in logs.
-- [ ] **Decision and ranking.** Pair a single current-issue intent question
+- [~] **Decision and ranking.** Pair a single current-issue intent question
   against an isolated control; compare same-scope duplicate ranking on fixed
   candidates. Reuse [D03](../frontier_06_agent_assurance_20261113/d03-prompt-panels-20261229.md).
   Freeze development prompts, preserve abstentions and native zero-call controls.
@@ -57,6 +57,13 @@ the same IDs and documents in the same order. The frozen development input
 produces 16 intent and 64 ranking pairs without inference. These comparisons
 are separate experiments, not permission to rank after abstention.
 
+Compare the reranker against deterministic token overlap using **the same
+evidence** (title and body) as well as the original title-only baseline.
+Reuse the D03 tokenizer, exact Jaccard scores, stable tie order and evaluator
+without modifying its frozen wave. Keep no-match families out of rank metrics
+but count them explicitly. Do not use the draft reference in a prompt, infer
+duplicate truth from rank, or claim retrieval performance on a fixed pool.
+
 ## Routing contract
 
 Use repository defaults, shared Renovate presets, pinned reusable workflows,
@@ -66,6 +73,11 @@ than installing duplicate bots. Use issue forms, labels and linked work for
 triage; Projects or milestones may display state, never authorize it. Use
 Actions summaries and retained artifacts for diagnosis. Don't coalesce
 same-head observations unless their complete decision inputs still match.
+
+Before residual assessment, look for GitHub dependency holds, parent and
+sub-issue relationships and owner references to local Conductor tracks.
+Use existing linked work first. Do not follow a supplied URL, infer completion
+from counts or trust an issue to identify an executable path.
 
 A lead is not a claim. Use existing CI recovery for failed runs, conformance
 and adoption previews for checklist work, the conflict controller for PRs,

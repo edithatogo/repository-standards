@@ -54,7 +54,12 @@ def route(repo, issue):
     inferred, _ = classify_title(title)
     hold = lifecycle.eligibility_hold({**issue, "labels": labels}, POLICY)
     blocked = {"external-hold", "blocked-external", "status:blocked", "blocked"}
-    if issue["locked"] or blocked.intersection(labels.union(inferred)) or (hold and hold[0] == "blocked"):
+    blockers = issue["issue_dependencies_summary"]["blocked_by"]
+    children = issue["sub_issues_summary"]["total"]
+    parent = issue.get("parent_issue_url")
+    require(all(type(n) is int and n >= 0 for n in (blockers, children))
+            and (parent is None or isinstance(parent, str) and parent), "malformed")
+    if blockers or issue["locked"] or blocked.intersection(labels.union(inferred)) or (hold and hold[0] == "blocked"):
         return {"route": "held"}
     if hold:
         return {"route": hold[1]}
@@ -78,6 +83,19 @@ def route(repo, issue):
         return {"route": "package_review"}
     if inferred:
         return {"route": "taxonomy", "matched": list(inferred)}
+    if parent or children:
+        result = {"route": "linked_work"}
+        # Never follow supplied URLs or project the identity of a different repository.
+        prefix = "https://api.github.com/repos/" + repo + "/issues/"
+        if parent and (match := re.fullmatch(re.escape(prefix) + r"([1-9][0-9]{0,17})", parent)):
+            result["parent"] = int(match[1])
+        if children:
+            result["children"] = children
+        return result
+    if author == inventory.OWNER_ID and re.search(
+            r"(?:^|[\s`(])(?:\./)?conductor/tracks/[A-Za-z0-9][A-Za-z0-9_-]{0,119}"
+            r"(?:/(?:[A-Za-z0-9_-]{1,120}\.(?:md|json))?)?(?=[\s`)]|$)", body):
+        return {"route": "conductor"}
     return {"route": "residual"}
 
 
@@ -109,7 +127,9 @@ def observe(get, entry, revision):
                 "malformed")
         leads.append({"id": issue["id"], "number": issue["number"],
                       "version": lifecycle.digest([issue[k] for k in (
-                          "updated_at", "title", "body", "labels", "locked", "user")]), **route(repo, issue)})
+                          "updated_at", "title", "body", "labels", "locked", "user")] + [
+                          issue.get("parent_issue_url"), issue["sub_issues_summary"],
+                          issue["issue_dependencies_summary"]]), **route(repo, issue)})
     branch = get(path + "/branches/" + quote(entry["default_branch"], safe=""))
     require(branch["name"] == entry["default_branch"] and branch["commit"]["sha"] == revision
             and metadata() == (scope, count, enabled), "changed")

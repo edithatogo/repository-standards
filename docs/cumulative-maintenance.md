@@ -33,6 +33,12 @@ For each numeric repository and issue, take the smallest existing next step:
 - **Package, Conductor or acceleration:** find the existing track, linked PR and
   native test before creating a package. **Taxonomy:** use the existing label
   planner. Leave dependency dashboards to Renovate and keep holds explicit.
+- **Linked work:** check the GitHub parent and sub-issues before starting a
+  new package. Only same-repository parent numbers are projected. An open
+  blocking dependency holds the lead, even when a recipe matches. Missing
+  dependency or sub-issue summaries make the target unknown. A local
+  Conductor track reference in an owner issue routes otherwise residual work
+  to track review, not execution. Recheck relationships live before acting.
 - **Residual:** ask only for current-issue intent after independent admission.
   Never send this artifact or live text into synthetic prompt qualification.
   Unknown intent is an abstention. Duplicate ranking needs separate eligibility.

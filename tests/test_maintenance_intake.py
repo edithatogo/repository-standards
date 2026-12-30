@@ -14,6 +14,7 @@ ENTRY = registry_entry()
 META = dict(row(), has_issues=True, open_issues_count=1)
 ISSUE = dict(id=12, number=3, repository_url="https://api.github.com/repos/" + REPO,
              title="Untrusted title", body="Private marker", labels=[], user={"id": 15080672},
+             sub_issues_summary={"total": 0}, issue_dependencies_summary={"blocked_by": 0},
              state="open", updated_at="2026-12-30T00:00:00Z", locked=False)
 OBS = dict(state="observed", repository=REPO, revision=SHA)
 REPORT = dict(producer=SHA, public_scope={"discovery_complete": True}, observations=[OBS],
@@ -89,6 +90,42 @@ class IntakeTests(unittest.TestCase):
         self.assertNotIn("marker", json.dumps(result))
         self.assertEqual(result["routes"], {"residual": 1})
         self.assertEqual(self.collect([], meta=dict(META, has_issues=False))["unknown"], 0)
+
+    def test_native_relationships_before_residual_and_dependency_before_recipe(self):
+        parent = ISSUE["repository_url"] + "/issues/18"
+        child = dict(ISSUE, parent_issue_url=parent)
+        children = dict(ISSUE, sub_issues_summary={"total": 2, "completed": 2})
+        self.assertEqual(intake.route(REPO, child), {"route": "linked_work", "parent": 18})
+        self.assertEqual(intake.route(REPO, children), {"route": "linked_work", "children": 2})
+        self.assertEqual(intake.route(REPO, dict(child, parent_issue_url=parent.replace("paper", "other"))),
+                         {"route": "linked_work"})
+        self.assertEqual(intake.route(REPO, dict(child, locked=True)), {"route": "held"})
+        lead = dict(ISSUE, title="Testing: adopt bounded test-acceleration profiles")
+        blocked = dict(lead, issue_dependencies_summary={"blocked_by": 1, "total_blocked_by": 2})
+        self.assertEqual(intake.route(REPO, blocked), {"route": "held"})
+        self.assertEqual(intake.route(REPO, dict(lead, issue_dependencies_summary={"blocked_by": 0,
+                         "total_blocked_by": 2})), {"route": "test_acceleration"})
+        for key in ("sub_issues_summary", "issue_dependencies_summary"):
+            self.assertEqual(self.collect([{k: v for k, v in ISSUE.items() if k != key}])["unknown"], 1)
+        for field, value in [("sub_issues_summary", {"total": -1}),
+                             ("issue_dependencies_summary", {"blocked_by": False})]:
+            self.assertEqual(self.collect([{**ISSUE, field: value}])["unknown"], 1)
+        def version(issue):
+            return self.collect([issue])["targets"][0]["leads"][0]["version"]
+        for variant in (child, children, dict(ISSUE, issue_dependencies_summary={"blocked_by": 1})):
+            self.assertNotEqual(version(ISSUE), version(variant))
+
+    def test_owner_track_lead_is_never_a_path_or_a_command(self):
+        track = dict(ISSUE, body="See `conductor/tracks/private_marker_20261231/plan.md`")
+        self.assertEqual(intake.route(REPO, track), {"route": "conductor"})
+        self.assertEqual(intake.route(REPO, dict(track, body="[index](./conductor/tracks/x/index.md)")),
+                         {"route": "conductor"})
+        for changes in (dict(user={"id": 2}), dict(body="https://example.org/conductor/tracks/x/"),
+                        dict(body="https://example.org/?p=conductor/tracks/x/plan.md"),
+                        dict(body="conductor/tracks/x/../../other"),
+                        dict(body="conductor/tracks/../bad"), dict(body="conductor/tracks/")):
+            self.assertEqual(intake.route(REPO, {**track, **changes}), {"route": "residual"})
+        self.assertEqual(intake.route(REPO, dict(track, locked=True)), {"route": "held"})
 
     def test_fallbacks_and_pr_filter(self):
         for overrides, expected in [
