@@ -10,7 +10,7 @@ lock. Only the existing RE2 native build is explicitly enabled after install.
 The package overrides apply only inside this installation; they do not modify
 the hosted Renovate service or packages installed in consumer repositories.
 
-- `cacache` 21.0.2 uses the maintained glob 14 dependency line. Native tests
+- Renovate and `cacache` 21.0.2 use glob 15.0.20 and minimatch 11.0.31. Native tests
   exercise Renovate's actual cache writes, expiry, removal and integrity scan,
   including a directory containing literal braces.
 - Renovate 45.59.1 selects the maintained `tar` 8.1.12 dependency directly.

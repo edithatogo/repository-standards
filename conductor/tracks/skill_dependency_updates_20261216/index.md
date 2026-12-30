@@ -1,16 +1,15 @@
 # Versioned agent skill updates
 
-Status: **in progress** (`2026-12-30`) — the bounded
+Status: **in progress** (`2026-12-31`) — the bounded
 [Renovate validation prerequisite was received through PR #798](renovate-receiving-20261230.md)
 at `28ce70a9c7a89667e36181a13911ef3fac4e0dfc`. Its separately reviewed
 [PR #794 adoption was then hosted-tested and received](../privacy_secrets_rollout_20261110/glkvm-source-receiving-20261230.md)
 at `dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0`. Both exact candidate and
 receiving Conductor jobs passed the maintained 27-case Renovate contract and
-unchanged low-threshold audit. The separate
-[Starter monitor remains blocked at the later PR #799 observation](../template_consolidation_20261212/starter-advisory-pr799-receiving-20261230.md). Historical two-ID/four-ID records and prior candidate
-failures retain their original scope. This documentation candidate has its own
-review, hosted and protected-receiving gates; it does not close ongoing
-maintenance, GL-KVM consumer, estate, runtime or release requirements.
+unchanged low-threshold audit. The [PR #799 observation](../template_consolidation_20261212/starter-advisory-pr799-receiving-20261230.md)
+preserves the earlier failure. [PR #854 on main](../template_consolidation_20261212/plan.md#npm-distribution-and-generated-starters-after-pr-854) passed the starter
+monitor and skill-update checks. Ongoing maintenance, consumer rollout and
+release requirements remain separate.
 
 ## Historical completion
 
