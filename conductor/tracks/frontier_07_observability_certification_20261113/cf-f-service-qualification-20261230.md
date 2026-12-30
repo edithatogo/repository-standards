@@ -59,12 +59,16 @@ all startup failures; it is not the whole historical denominator. Earlier
 inspected annotations identify GitHub's default public PR-event restriction.
 Active caller registration did not permit execution.
 
-An exact policy was prepared for approval but not activated: workflow path
-`.github/workflows/merge-conflict-pr-target.yml`, actor `edithatogo`, event
-`pull_request_target`. See GitHub's
+At the initial audit an exact policy was prepared but not activated. Following
+explicit owner approval, [policy 44209](https://github.com/edithatogo/repository-standards/settings/actions/rules/44209)
+was created and read back as active: workflow path
+`.github/workflows/merge-conflict-pr-target.yml`, actor `edithatogo` (User only),
+event `pull_request_target`. The [activation receipt](evidence/cf-f-20261230/policy-activation.json)
+records its exact scope. See GitHub's
 [execution policy documentation](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution).
-Retain any later approval and native execution separately. Direct PR activity
-subtypes and nondefault targets remain unverified.
+The original trigger receipt remains unchanged. Configuration activation is
+separate from native execution; direct PR activity subtypes and nondefault
+targets still require successful native witnesses.
 
 ## Consumer installations and private coverage
 
@@ -172,7 +176,7 @@ receiving integrator owns aggregation and readiness updates.
    checks. Preserve the cancelled manual run and obtain a fresh native manual
    observer witness at received source. Verify actual queued invocations;
    parser acceptance alone cannot establish provider retention.
-2. Resolve the exact execution policy through its approval and verify genuine
+2. Retain the approved execution policy readback and verify genuine
    PR events using native job, step, source and artifact identities. Record
    activity subtypes separately. Verify an applicable nondefault PR target.
 3. Reconcile eligible installation gaps under each repository's policies.

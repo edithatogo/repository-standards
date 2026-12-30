@@ -1,17 +1,19 @@
 # Scheduled and event-driven conflict reconciliation
 
-The implementation is shared in `repository-standards`. A consumer adds one
-small GitHub workflow that calls the central reusable workflow at a reviewed
-40-character commit. It does not install the policy code or models in every
-directory. GitHub automation operates on hosted repositories; the separate
-central local installer serves explicitly supplied local object stores.
+The implementation is shared in `repository-standards`. A consumer adds a small
+GitHub caller, or an explicitly selected split pair, that calls the central
+reusable workflow at a reviewed 40-character commit. It does not install the
+policy code or models in every directory. GitHub automation operates on hosted
+repositories; the separate central local installer serves explicitly supplied
+local object stores.
 
 ## Implemented boundaries
 
 | Component | Behavior |
 | --- | --- |
 | `estate-merge-conflicts.yml` | Every six hours, paginate the owner's public repositories and every open PR; prioritise confirmed conflicts, other open PRs, then other repositories. |
-| `merge-conflict-reconcile.yml` | The central caller declares all-branch pushes, owner-only PR target/eligibility events, two named workflow completions, daily catch-up and manual dispatch. It pins received central source; existing consumer branches need separate adoption. |
+| `merge-conflict-reconcile.yml` | The central caller declares all-branch pushes, completion of `Policy gate` and `Pull request integration plan`, daily catch-up and manual dispatch. It pins received central source; existing consumer branches need separate adoption. |
+| `merge-conflict-pr-target.yml` | The separate central caller declares eight owner-only PR target/eligibility activities. It uses the same immutable source and read-only boundary; installed source does not establish provider-policy acceptance or actual event execution. |
 | `reusable-merge-conflict-reconcile.yml` | Check out the exact central implementation, read the caller's repository and prepare at most two proposals. No consumer code is executed. |
 | `merge_conflict_controller.py` | Classify conflict observations independently of repair eligibility, reconcile exact inputs, deduplicate completed work and bound attempts and recursive generations. |
 | `merge_conflict_github.py` | Report detection before loading retry state, prepare eligible work within existing budgets and emit pending exact-input agent handoffs. |
@@ -300,12 +302,35 @@ the remaining routes, including scheduled recovery. No caller adds a
 The separate `--complete-wakeups` option requires `--owner-only-pr-target`.
 It adds `edited`, `ready_for_review`, `converted_to_draft`, `labeled` and
 `unlabeled`, plus pushes to all branches. Both workflow and checkout remain
-pinned to the same received central revision. The central caller adopts this
-contract; old renderer calls are unchanged. Existing nondefault branches must
-also contain the reviewed caller before their push subscriptions can be claimed
-as installed. The audit reports these declarations separately from general PR
-CI coverage and actual execution. Bot/fork and missed-event coverage still rely
-on the other declared routes and the complete catch-up inventory.
+pinned to the same received central revision. With these options,
+`--pr-target-output` selects the existing split mode: `--output` receives the
+ordinary push/CI/schedule/dispatch caller, and `--pr-target-output` receives
+the owner-only PR-target caller. Without it, the renderer retains the combined
+form. Existing nondefault branches must contain the reviewed ordinary caller
+before their push subscriptions can be claimed as installed. The audit reports
+these declarations separately from general PR CI coverage and actual execution.
+Bot/fork and missed-event coverage still rely on the other declared routes and
+the complete catch-up inventory.
+
+The central installation uses the split pair. Received
+[#776](https://github.com/edithatogo/repository-standards/pull/776) introduced the
+combined event configuration; received
+[#778](https://github.com/edithatogo/repository-standards/pull/778) moved all eight
+PR-target activities and their owner/same-repository guards into
+`merge-conflict-pr-target.yml`. Both callers pin received #776 implementation
+`47d11100b2be3174c9f00d2031e532e3171eb304`. The
+[split-caller receiving record](../conductor/tracks/frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md#separately-scoped-pr-target-caller)
+explains why an owner-only provider policy needs its own workflow path: applying
+it to the combined caller would also restrict bot-origin push and CI wakeups.
+The absence of `pull_request_target` from the ordinary caller therefore reflects
+the received split. Restoring it there would duplicate the separate subscription,
+which the existing audit rejects.
+
+The [PR-target policy observations](../conductor/tracks/frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md#additional-pr-target-policy-observations--30-december-2026)
+retain the original startup refusals and `actions_policy_verified: false`.
+Provider-policy readback and an actual permitted PR-event execution remain
+separate acceptance requirements; neither source receiving nor active workflow
+registration satisfies them. The F03/F06 record remains the readiness authority.
 
 Current token semantics also matter for a future writer: ordinary token-authored
 pushes do not trigger normal CI, while some token-authored PR events require run
