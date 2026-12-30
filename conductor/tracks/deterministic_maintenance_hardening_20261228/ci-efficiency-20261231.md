@@ -4,7 +4,7 @@
 
 This continuation implements the owner's six requested CI improvements, starting
 at `cfa1392c7939bc201b591684a1ce7d2a63f7f770` and integrating receiving main
-`df3b5b84294ae60b335ee0bc41d8e2fd9e0fe16d`. The existing deterministic maintenance
+`aab55d632a2eabe9bb2f4235b5ba31151261b28f`. The existing deterministic maintenance
 track owns integration and receiving; the template consolidation compatibility
 and advisory qualification requirements remain acceptance gates. Root is the single
 receiving integrator on `work/ci-optimisation-20261231`.
@@ -28,10 +28,10 @@ conflict-resolution, prompt-model and dependency-bot branches are not modified.
 - [x] A frozen public CI cohort reports queue waits, execution, named setup steps,
   cache evidence, cancellations and occupied runner minutes with missing data
   explicit. No billing or speedup claim is inferred from this descriptive sample.
-- [ ] Rust dependency/build/tool cache keys bind the compiler, platform and
+- [x] Rust dependency/build/tool cache keys bind the compiler, platform and
   dependency lock. Cache writers are trusted; OIDC coverage publication runs in
-  a separate job with no restored executable cache. Cold/warm observations must
-  precede a hosted performance qualification claim.
+  a separate job with no restored executable cache. One exact cold/save/warm
+  pair is retained below; it does not establish a general performance effect.
 - [x] Shared job summaries identify the actual checkout, named checks, explicit
   skips, separate check/test counts, raw cache observations and retained receipts.
 - [x] Deep checkout remains justified where ancestry/history is required.
@@ -265,3 +265,56 @@ admission and privacy finding remain retained against actual merge commit
 `e2b607ede7839ed9882b0fc231086c87a8c0f45f`. Its 24 artifact ZIPs have verified
 provider digests, and ten job summaries bind that actual tested merge. These
 results do not qualify the newly composed source before hosted execution.
+
+## Native repaired npm and warm Rust results
+
+The repaired candidate `681fea4bc8062c9ea6bb1fa492d1c0e375cbc84f` passed
+Starter catalogue run `52798492292` and npm security run `52798492538`.
+All eleven executed logs identify actual tested merge
+`164ae52b8863c40d701881061e0d0a7c7097194f`, whose tree is byte-identical
+to the published head. Node passes its one inherited smoke test and three
+audits; Docs checks eighteen Markdown files with zero issues and passes all
+three audits. Each monitor accepts all thirty-three exact current records.
+The npm job passes all eighty ordinary case executions. The ninety-eight-file
+index is `52c35879403e989811ac0ac5e1dd0036d61ad81d21dbf29dd099553850f7cbe9`;
+all nineteen retained artifact ZIPs match provider digests. A partial storage-
+exhaustion snapshot is preserved beside its separately completed continuation.
+
+Received main `df3b5b84294ae60b335ee0bc41d8e2fd9e0fe16d` ran the trusted
+Rust writer in run `52796842846`, job `163424019894`: both cold restores
+missed and both exact keys were saved after successful checks. The later PR
+test restored those exact Cargo and coverage-tool keys, skipped installation,
+verified `cargo-llvm-cov 0.8.7` and the unchanged lock, and passed its test.
+It performed no save. The separate OIDC uploader also succeeded. Cold and warm
+job durations were respectively eighty and thirty-nine seconds; the cold tool
+installation took thirty-nine seconds. This is one pair on different runners.
+The warm receipt is `450658a8ee5f8de207b5471abfcd73e5cf8912b7834424164eb4d70a77ece4cc`.
+No population speedup, billing reduction or final dashboard ingestion is inferred.
+
+Policy validation for the same tested merge passes 5,339 tests across 401
+modules, with 170 skips and zero failures/errors. The received Python catalogue
+scans all 755 files but retains one inactive npm prerequisite admission. The
+proposed catalogue in PR #828 passes all 755 files locally, with 95 reviewed
+occurrences and zero inactive admissions. It is still an unreceived producer.
+
+The existing dependency-review job independently fails for thirty-four
+advisory IDs while rendering the already honestly named private distribution
+as `tar@7.5.24-debian.2.2`. The thirty-three-record npm monitor and this provider
+classification are separate scopes; their outputs cannot be treated as
+interchangeable. A capture-only follow-up retains the action outputs and exact
+comparison context while preserving its existing failure and criteria. There
+is no global advisory allowance, warning-only mode or candidate self-admission.
+The additional provider record and any graph correction require their own
+evidence. The current privacy gate also retains one finding in the unchanged
+public-identifier source; the reconciled data-only handoff remains unsubmitted.
+Protected receiving and a subsequent all-applicable-check result remain open.
+
+The receiving-main documentation update
+`bdcafc8cb67e79e6d052a546cd4d59d63856537c` is incorporated unchanged in
+this capture-only continuation. Its two plan-file edits record earlier Python
+verification; they do not replace the source-bound native results above.
+
+The subsequent received conflict-executor change
+`aab55d632a2eabe9bb2f4235b5ba31151261b28f` is also preserved unchanged
+across its six owned paths. Existing CI/npm inputs remain byte-identical;
+new hosted results must identify this final composed source.
