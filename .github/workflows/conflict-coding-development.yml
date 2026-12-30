@@ -33,6 +33,12 @@ on:
         required: true
         default: development-v1
         options: [development-v1, evaluation-v1]
+      output_contract:
+        description: Collector envelope constraint; opt-in requires owner/manual/main and grants no task admission
+        type: choice
+        required: true
+        default: legacy-v1
+        options: [legacy-v1, envelope-json-schema-v1]
       execute_executor:
         description: Also qualify the existing coding executor on one synthetic residual; no operational admission
         type: boolean
@@ -97,6 +103,7 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONPATH: scripts
       COHORT: ${{ github.event_name == 'workflow_dispatch' && inputs.cohort || 'development-v1' }}
+      OUTPUT_CONTRACT: ${{ github.event_name == 'workflow_dispatch' && inputs.output_contract || 'legacy-v1' }}
       EXECUTE_DEVELOPMENT: ${{ inputs.execute_development }}
     steps:
       - name: Initialize the run-scoped evidence directory
@@ -112,7 +119,7 @@ jobs:
           python-version: '3.15.1'
       - name: Verify the selected cohort before starting the model
         timeout-minutes: 1
-        run: python -B -c 'import os; from conflict_coding_native import check_collection_context, plan; check_collection_context(os.environ["COHORT"]); plan(os.environ["COHORT"])'
+        run: python -B -c 'import os; from conflict_coding_native import check_collection_context, plan; check_collection_context(os.environ["COHORT"], output_contract=os.environ["OUTPUT_CONTRACT"]); plan(os.environ["COHORT"])'
       - name: Start the existing pinned accurate tier and its separate setup smoke
         id: local-llm
         timeout-minutes: 15
@@ -128,7 +135,7 @@ jobs:
           SERVER_PID: ${{ steps.local-llm.outputs.server_pid }}
         run: |
           python -B scripts/conflict_coding_native.py collect \
-            --cohort "$COHORT" --output-directory "$EVIDENCE_DIR" --model-path "$MODEL_PATH" --server-pid "$SERVER_PID"
+            --cohort "$COHORT" --output-contract "$OUTPUT_CONTRACT" --output-directory "$EVIDENCE_DIR" --model-path "$MODEL_PATH" --server-pid "$SERVER_PID"
       - name: Prepare the existing coding executor Python version
         id: executor-python
         if: >-
@@ -247,7 +254,7 @@ jobs:
           SETUP_OUTCOME: ${{ steps.local-llm.outcome }}
         run: |
           python -B scripts/conflict_coding_native.py report \
-            --cohort "$COHORT" --output-directory "$EVIDENCE_DIR" --setup-outcome "$SETUP_OUTCOME"
+            --cohort "$COHORT" --output-contract "$OUTPUT_CONTRACT" --output-directory "$EVIDENCE_DIR" --setup-outcome "$SETUP_OUTCOME"
       - name: Retain original complete, partial and failed development evidence
         if: always()
         id: development-archive
