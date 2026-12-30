@@ -236,7 +236,7 @@ class NativeEvaluationTests(unittest.TestCase):
         self.assertEqual(native.plan(), native.plan('development-v1'))
         self.assertEqual(native.plan()['bundle_sha256'], native.BUNDLE_SHA256)
         self.assertEqual(self.bundle['bundle_sha256'],
-                         '6a181fc9f9861c94c92ab0c6531ebba866e0d0c8e6588dd87921ae4f5702a424')
+                         '4d6ef01e8830c3e32473e24aa4fea10f5b4b10003a8822c0e64001afe18642be')
         self.assertFalse(set(native.plan()['requests']) & set(self.bundle['requests']))
         for value in ('main', 'https://example.invalid/corpus', '../../other.json', None):
             with self.subTest(value=value), self.assertRaisesRegex(native.DevelopmentRunError, 'unsupported_cohort'):
