@@ -450,7 +450,7 @@ def main(argv=None):
             finally:
                 _save(directory, 'resources-after.json',
                       dict(server_process=_process_identity(args.server_pid), resources=_resources(args.server_pid)))
-            return 0
+            return 0 if collection['stop_reason'] is None else 2
         request_path = directory / 'requests.json'
         if request_path.exists():
             _require(json.loads(request_path.read_bytes()) == bundle, 'retained_request_binding')

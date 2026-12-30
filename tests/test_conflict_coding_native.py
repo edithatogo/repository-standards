@@ -67,6 +67,37 @@ class NativeDevelopmentTests(unittest.TestCase):
         self.assertEqual(collection['rows'][0]['reason'], 'request_timeout')
         self.assertFalse(report['collection_complete'])
 
+    def test_cli_collect_propagates_abort_after_retaining_original_evidence(self):
+        identity = {'pid': 42, 'executable': '/fixture/llama-server', 'start_time_ticks': 100}
+        for outcome, expected_code, expected_calls, stop_reason in (
+                ('complete', 0, 12, None), ('timeout', 2, 1, 'request_timeout'),
+                ('budget', 2, 0, 'run_budget')):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as temporary:
+                self.calls = []
+                directory = Path(temporary) / 'evidence'
+
+                def respond(payload, timeout):
+                    if outcome == 'timeout':
+                        self.calls.append(payload)
+                        raise ProcessTimeout('fixture timeout')
+                    return self.response(payload, timeout)
+
+                with patch.object(native, '_runtime', return_value={'server_process': identity}), \
+                        patch.object(native, '_process_identity', return_value=identity), \
+                        patch.object(native, '_resources', return_value={'fixture': True}), \
+                        patch.object(native, 'RUN_SECONDS', 0 if outcome == 'budget' else 600), \
+                        patch.object(native, 'post_local', side_effect=respond):
+                    code = native.main(['collect', '--output-directory', str(directory),
+                                        '--model-path', str(Path(temporary) / 'model'), '--server-pid', '42'])
+                collection = json.loads((directory / 'collection.json').read_bytes())
+                self.assertEqual(len(self.calls), expected_calls)
+                self.assertEqual(len(collection['rows']), expected_calls)
+                self.assertEqual(collection['stop_reason'], stop_reason)
+                self.assertEqual(json.loads((directory / 'requests.json').read_bytes()), self.bundle)
+                self.assertEqual(json.loads((directory / 'resources-after.json').read_bytes()),
+                                 {'server_process': identity, 'resources': {'fixture': True}})
+                self.assertEqual(code, expected_code)
+
     def test_changed_fixture_bundle_never_reaches_transport(self):
         self.bundle['requests']['features']['request'] = 'unrelated repository source'
         with self.assertRaisesRegex(native.DevelopmentRunError, '^frozen_development_bundle_changed$'):
