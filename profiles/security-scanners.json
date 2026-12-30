@@ -44,7 +44,7 @@
       "coverage": "opt-in local migration preview for Python 3.14+; Ruff remains the style alert owner; no rewrite or automatic SARIF upload"
     }
   },
-  "python_admissions": {"path": "profiles/opengrep-frozen-admissions.json", "sha256": "1c0ad1c1a491dd104211d041d0227787ca00abe82e71b9e53202479da076eb3b"},
+  "python_admissions": {"path": "profiles/opengrep-frozen-admissions.json", "sha256": "7041b0e795b4586bd13739862f2163c3ec7972103074c9e3919f0916311413ee"},
   "retained_controls": {
     "legacy_opengrep": "reusable-opengrep-sast.yml retains its existing registry gate and reviewed dispositions; this new offline advisory profile is separate",
     "privacy": "privacy/install.sh and privacy_guard.py retain scanner ownership and temporary raw-report deletion; only trusted aggregate summaries enter common reports",

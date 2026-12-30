@@ -1,0 +1,684 @@
+{
+  "schema_version": 1,
+  "status": "candidate_unqualified_unreceived",
+  "scope": "Coordinated production-only adaptation of eleven maintained fixes to the existing tar7 stream implementation.",
+  "upstream_identity": "tar@7.5.24",
+  "baseline": {
+    "debian_source_sha256": "7e8358ee1f8fdaeaec5d7d37e77d1bd0dc4dd3a4fa3dd7c42b0c0413f6c57197",
+    "archive_path": "tooling/npm-cli/vendor/repository-standards-tar7-backport-7.5.24-debian.2.1-buildtools-20261230.tgz",
+    "archive_sha256": "bca0bc4214b54d7b01010b9189632dd34f3f9bd8ba29006ba347ec70f6c812ed",
+    "manifest_sha256": "ff36e130866f48912e9e28ee4849c47cc3eee54618887d0cb3a95f014d580037",
+    "reconstruction_recipe_sha256": "e550095b37caec4997c94cb5ee0547be38773f8562e0cb32324b3b0f1c11bcf9",
+    "build_tools_lock_sha256": "288f4315f7592652e3267fd16c59d701a0c8479693a0e042f8eb3aa3c46e1d0c",
+    "prior_production_patches": 6,
+    "source_count": 30
+  },
+  "license": {
+    "identifier": "BlueOak-1.0.0",
+    "baseline_license_sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004",
+    "maintained_license_sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004",
+    "url": "https://github.com/isaacs/node-tar/blob/25e6983ca08a87a91b7500945848e73a97128073/LICENSE.md",
+    "distribution_requirement": "Retain the original license text in the reconstructed distribution."
+  },
+  "maintained_reference_commit": "25e6983ca08a87a91b7500945848e73a97128073",
+  "assessment_sha256": "dd5a5dcc736cb14305701a66d827de0185a19c7098da962ae1e7ed8697fa08f5",
+  "source_byte_verification": [
+    {
+      "evidence_filename": "official-source-byte-verification.json",
+      "sha256": "aa80a69e7122adc516e6d50c6bef15e1942e2e1d13789b470bef8197ab36b837"
+    },
+    {
+      "evidence_filename": "feasibility-source-byte-verification.json",
+      "sha256": "e015f76cda37890431bf8c6de72212b6260b95d8ded83af8b4330dc88a303951"
+    },
+    {
+      "evidence_filename": "static-equivalence-components.json",
+      "sha256": "12248e7958236d6c2cd9176cf05c539218d3e52f0a9c1a6263ca08c6a4b102ad"
+    },
+    {
+      "evidence_filename": "recipe-patch-application-r02.json",
+      "sha256": "14e7c364ebd0cf557b4253eb0e37295ed9c3e2d9c6da088c0fde170fb27b780c"
+    }
+  ],
+  "production_source_observations": [
+    {
+      "commit": "116372cfb226216bb90f9f45295910a0774f4633",
+      "path": "src/header.ts",
+      "git_blob": "3e22c9af2cb3f8694b6cc76b6f5d89b128dc1c49",
+      "sha256": "c5665a0c3779e1cc8605125fbdf5b90e0aee220ed53c7c04896a71864781f677",
+      "url": "https://github.com/isaacs/node-tar/blob/116372cfb226216bb90f9f45295910a0774f4633/src/header.ts"
+    },
+    {
+      "commit": "116372cfb226216bb90f9f45295910a0774f4633",
+      "path": "src/parser.ts",
+      "git_blob": "3a11ed522c1ad68992078cca8e80fa99dcd94a15",
+      "sha256": "a682f84df9d15a2552bbba6f3c4d86c9b307556e28680ec58796cdf8bf073046",
+      "url": "https://github.com/isaacs/node-tar/blob/116372cfb226216bb90f9f45295910a0774f4633/src/parser.ts"
+    },
+    {
+      "commit": "116372cfb226216bb90f9f45295910a0774f4633",
+      "path": "src/pax.ts",
+      "git_blob": "740874f9b69590de33a6ffe0fdf5838175c5bef2",
+      "sha256": "a90696dc5b06540f76d940bb7258ab444f01e5812f6041a1a6e924291a35cb62",
+      "url": "https://github.com/isaacs/node-tar/blob/116372cfb226216bb90f9f45295910a0774f4633/src/pax.ts"
+    },
+    {
+      "commit": "57a42d707478956f2487b819d7cbfa61c3f8c881",
+      "path": "src/header.ts",
+      "git_blob": "23104a28082a9be78b9365e32a62c92b88b9cee2",
+      "sha256": "29655e5e7412f071bac9cba7bfbef588baad45dbb028d953d3019cdfee98b475",
+      "url": "https://github.com/isaacs/node-tar/blob/57a42d707478956f2487b819d7cbfa61c3f8c881/src/header.ts"
+    },
+    {
+      "commit": "57a42d707478956f2487b819d7cbfa61c3f8c881",
+      "path": "src/parser.ts",
+      "git_blob": "2c59fb54aea29b90daacc678a211d7578345e1f2",
+      "sha256": "74004fe21e6ca2aa8d94b11dcd759db74baefe65aef68b91ae1806a4fb77003d",
+      "url": "https://github.com/isaacs/node-tar/blob/57a42d707478956f2487b819d7cbfa61c3f8c881/src/parser.ts"
+    },
+    {
+      "commit": "57a42d707478956f2487b819d7cbfa61c3f8c881",
+      "path": "src/pax.ts",
+      "git_blob": "6c08cac2be9f427a9f40d32046b0f0f1b42c7b5c",
+      "sha256": "32dfc39bd04a09a73e182e88fb945691cb124b316e7684cb51b6af9fdbb7781a",
+      "url": "https://github.com/isaacs/node-tar/blob/57a42d707478956f2487b819d7cbfa61c3f8c881/src/pax.ts"
+    },
+    {
+      "commit": "ae52dc727711560b556a7508bd22ea939517347f",
+      "path": "src/header.ts",
+      "git_blob": "0004c0da4f9e588cb34ca19ab85f872e7ebb04a1",
+      "sha256": "b2c9611ebb7447fc36b9c36e0b8277ad7680cff3cbcade702d83b606de13995c",
+      "url": "https://github.com/isaacs/node-tar/blob/ae52dc727711560b556a7508bd22ea939517347f/src/header.ts"
+    },
+    {
+      "commit": "ae52dc727711560b556a7508bd22ea939517347f",
+      "path": "src/parser.ts",
+      "git_blob": "75d9333d14813870339779e5552e4342c3f783f7",
+      "sha256": "ac41fd04bb22c5dbb350fd936108c95810edcd27788ba6390f0781d027d378ee",
+      "url": "https://github.com/isaacs/node-tar/blob/ae52dc727711560b556a7508bd22ea939517347f/src/parser.ts"
+    },
+    {
+      "commit": "2f14a9ec121900a14d90cd82af78296bf24fbcab",
+      "path": "src/header.ts",
+      "git_blob": "3e22c9af2cb3f8694b6cc76b6f5d89b128dc1c49",
+      "sha256": "c5665a0c3779e1cc8605125fbdf5b90e0aee220ed53c7c04896a71864781f677",
+      "url": "https://github.com/isaacs/node-tar/blob/2f14a9ec121900a14d90cd82af78296bf24fbcab/src/header.ts"
+    },
+    {
+      "commit": "2f14a9ec121900a14d90cd82af78296bf24fbcab",
+      "path": "src/parser.ts",
+      "git_blob": "f4885aa8c24b271f78fe3015db6f05ae39e7c6bb",
+      "sha256": "2648ea120baa2e36190eb9c501c960efc2b6ca161363a375ead14d2e8c6df19a",
+      "url": "https://github.com/isaacs/node-tar/blob/2f14a9ec121900a14d90cd82af78296bf24fbcab/src/parser.ts"
+    },
+    {
+      "commit": "b62c8bb24fa5459c97f073d892c50278ef385035",
+      "path": "src/parser.ts",
+      "git_blob": "53db0714617b00a8bb7f1ccbcb1fc06cdc3496b9",
+      "sha256": "90b40e8dcba1c19dbc65940b2c53a0e2f20d0eb4e5d3514c14cd51f4a79b9ba8",
+      "url": "https://github.com/isaacs/node-tar/blob/b62c8bb24fa5459c97f073d892c50278ef385035/src/parser.ts"
+    },
+    {
+      "commit": "daae9495dbd45adde342f7a5910e966a1ab6b9b7",
+      "path": "src/header.ts",
+      "git_blob": "dd926d95e1265065c370d93d046a1b498acf48f9",
+      "sha256": "902aa1225729b5edec09c6748d0e44478868061238e8bc054ee786b6973badf8",
+      "url": "https://github.com/isaacs/node-tar/blob/daae9495dbd45adde342f7a5910e966a1ab6b9b7/src/header.ts"
+    },
+    {
+      "commit": "daae9495dbd45adde342f7a5910e966a1ab6b9b7",
+      "path": "src/pack.ts",
+      "git_blob": "6b3d4e5f24f60964921931bb78ecd8784d61e6fc",
+      "sha256": "9b4113d49a8e704ba072b8100cc731a0d5e76e436a9110d1e6b13dc8482e9cc5",
+      "url": "https://github.com/isaacs/node-tar/blob/daae9495dbd45adde342f7a5910e966a1ab6b9b7/src/pack.ts"
+    },
+    {
+      "commit": "daae9495dbd45adde342f7a5910e966a1ab6b9b7",
+      "path": "src/parser.ts",
+      "git_blob": "f17d4c985bb0261c77ca3e337e19303654682ed1",
+      "sha256": "10b42f53305e6192de90b9d42d1fa95330bedefb53f6e136d181deeced965f14",
+      "url": "https://github.com/isaacs/node-tar/blob/daae9495dbd45adde342f7a5910e966a1ab6b9b7/src/parser.ts"
+    },
+    {
+      "commit": "daae9495dbd45adde342f7a5910e966a1ab6b9b7",
+      "path": "src/pax.ts",
+      "git_blob": "75146ec20991e482565575c24988776d05f9cbb9",
+      "sha256": "0b7d3ab1453aa7efeb996317595b3d124a010286fedc0d51625c3414f0cf4806",
+      "url": "https://github.com/isaacs/node-tar/blob/daae9495dbd45adde342f7a5910e966a1ab6b9b7/src/pax.ts"
+    },
+    {
+      "commit": "daae9495dbd45adde342f7a5910e966a1ab6b9b7",
+      "path": "src/read-entry.ts",
+      "git_blob": "91fddeb2ade89bd997303703016f9b5182827706",
+      "sha256": "7b8da92410722255bab52e1e74831d06be9a1f213fe267768d41d16a02d72d69",
+      "url": "https://github.com/isaacs/node-tar/blob/daae9495dbd45adde342f7a5910e966a1ab6b9b7/src/read-entry.ts"
+    },
+    {
+      "commit": "d91968321ecaed7a2d014465a919a16898beb627",
+      "path": "src/header.ts",
+      "git_blob": "e22f75d38387f71df098fb83effe40086d01b210",
+      "sha256": "aa5461c5cc786aebb92d338a98c983a79ddde747b75b734aac3751e639fb4f9e",
+      "url": "https://github.com/isaacs/node-tar/blob/d91968321ecaed7a2d014465a919a16898beb627/src/header.ts"
+    },
+    {
+      "commit": "d91968321ecaed7a2d014465a919a16898beb627",
+      "path": "src/pack.ts",
+      "git_blob": "28f4545e17b6864496d3cf7523f6e5811798cad9",
+      "sha256": "8c14672151ea4e955e20de877d5d4248d7203be0ee4e5e65db286a5af204bdf8",
+      "url": "https://github.com/isaacs/node-tar/blob/d91968321ecaed7a2d014465a919a16898beb627/src/pack.ts"
+    },
+    {
+      "commit": "d91968321ecaed7a2d014465a919a16898beb627",
+      "path": "src/parser.ts",
+      "git_blob": "9e9a35c82389f2d18d05793905330de072b8c18e",
+      "sha256": "edea2c73d0457536c566f169587555faade4420623b0e808013873c9f21c9e17",
+      "url": "https://github.com/isaacs/node-tar/blob/d91968321ecaed7a2d014465a919a16898beb627/src/parser.ts"
+    },
+    {
+      "commit": "d91968321ecaed7a2d014465a919a16898beb627",
+      "path": "src/pax.ts",
+      "git_blob": "740874f9b69590de33a6ffe0fdf5838175c5bef2",
+      "sha256": "a90696dc5b06540f76d940bb7258ab444f01e5812f6041a1a6e924291a35cb62",
+      "url": "https://github.com/isaacs/node-tar/blob/d91968321ecaed7a2d014465a919a16898beb627/src/pax.ts"
+    },
+    {
+      "commit": "d91968321ecaed7a2d014465a919a16898beb627",
+      "path": "src/read-entry.ts",
+      "git_blob": "3b52a19d4cee06066a107e8096d12e935ef7400a",
+      "sha256": "0280942fcd26dae32fddc45c74aac55dd73629620cf1556bf02a959cf41f3316",
+      "url": "https://github.com/isaacs/node-tar/blob/d91968321ecaed7a2d014465a919a16898beb627/src/read-entry.ts"
+    },
+    {
+      "commit": "55ad345be42e4db2c164a2b9beab3b0332132710",
+      "path": "src/header.ts",
+      "git_blob": "e22f75d38387f71df098fb83effe40086d01b210",
+      "sha256": "aa5461c5cc786aebb92d338a98c983a79ddde747b75b734aac3751e639fb4f9e",
+      "url": "https://github.com/isaacs/node-tar/blob/55ad345be42e4db2c164a2b9beab3b0332132710/src/header.ts"
+    },
+    {
+      "commit": "55ad345be42e4db2c164a2b9beab3b0332132710",
+      "path": "src/parser.ts",
+      "git_blob": "9e9a35c82389f2d18d05793905330de072b8c18e",
+      "sha256": "edea2c73d0457536c566f169587555faade4420623b0e808013873c9f21c9e17",
+      "url": "https://github.com/isaacs/node-tar/blob/55ad345be42e4db2c164a2b9beab3b0332132710/src/parser.ts"
+    },
+    {
+      "commit": "816f9468c7e38f81a9d3a6542c751366f236bd3a",
+      "path": "src/parser.ts",
+      "git_blob": "2c59fb54aea29b90daacc678a211d7578345e1f2",
+      "sha256": "74004fe21e6ca2aa8d94b11dcd759db74baefe65aef68b91ae1806a4fb77003d",
+      "url": "https://github.com/isaacs/node-tar/blob/816f9468c7e38f81a9d3a6542c751366f236bd3a/src/parser.ts"
+    },
+    {
+      "commit": "816f9468c7e38f81a9d3a6542c751366f236bd3a",
+      "path": "src/read-entry.ts",
+      "git_blob": "3b52a19d4cee06066a107e8096d12e935ef7400a",
+      "sha256": "0280942fcd26dae32fddc45c74aac55dd73629620cf1556bf02a959cf41f3316",
+      "url": "https://github.com/isaacs/node-tar/blob/816f9468c7e38f81a9d3a6542c751366f236bd3a/src/read-entry.ts"
+    },
+    {
+      "commit": "85cdfc9fda172120e0df88b3973886a6291ca96a",
+      "path": "src/parser.ts",
+      "git_blob": "0833b1446759d7eb164be7639217485005671194",
+      "sha256": "67724cb311234337b0191c58ac0133e72dff04cae019d7ae1d2c446f8b5e81a9",
+      "url": "https://github.com/isaacs/node-tar/blob/85cdfc9fda172120e0df88b3973886a6291ca96a/src/parser.ts"
+    },
+    {
+      "commit": "85cdfc9fda172120e0df88b3973886a6291ca96a",
+      "path": "src/read-entry.ts",
+      "git_blob": "25f2ea0576cabe6ed7da83bd7a2f7121bf7cdeae",
+      "sha256": "e74892913f932a404fcd3d1e12f90e6df9f7f4aed254c96199c46bc6f82fd1bc",
+      "url": "https://github.com/isaacs/node-tar/blob/85cdfc9fda172120e0df88b3973886a6291ca96a/src/read-entry.ts"
+    },
+    {
+      "commit": "25e6983ca08a87a91b7500945848e73a97128073",
+      "path": "src/header.ts",
+      "sha256": "b6b17b3eb7c87a518834b60b5971bda18108083bbc06ae0b79afa2bff7e7715c",
+      "url": "https://github.com/isaacs/node-tar/blob/25e6983ca08a87a91b7500945848e73a97128073/src/header.ts"
+    },
+    {
+      "commit": "25e6983ca08a87a91b7500945848e73a97128073",
+      "path": "src/parser.ts",
+      "sha256": "9beaf3db8bfcde9cc06f8a1bcb3fea616cb0f477a684bba9988dcf74573cd83a",
+      "url": "https://github.com/isaacs/node-tar/blob/25e6983ca08a87a91b7500945848e73a97128073/src/parser.ts"
+    },
+    {
+      "commit": "25e6983ca08a87a91b7500945848e73a97128073",
+      "path": "src/pax.ts",
+      "sha256": "2ba27896a11fbb79d3f02bfd613bbd47b4e4cf5c069715913debd42b5c0cc526",
+      "url": "https://github.com/isaacs/node-tar/blob/25e6983ca08a87a91b7500945848e73a97128073/src/pax.ts"
+    },
+    {
+      "commit": "25e6983ca08a87a91b7500945848e73a97128073",
+      "path": "src/read-entry.ts",
+      "sha256": "f6344c8f4038f23adfacf0f81242d291ed387b0b3eb10b52aefe44a6eac8d014",
+      "url": "https://github.com/isaacs/node-tar/blob/25e6983ca08a87a91b7500945848e73a97128073/src/read-entry.ts"
+    },
+    {
+      "commit": "25e6983ca08a87a91b7500945848e73a97128073",
+      "path": "src/strip-absolute-path.ts",
+      "sha256": "a23247947f43a4e9e3688e7cf35dd90ffefad0d1890a1d4c86c6b9ca78ddbe61",
+      "url": "https://github.com/isaacs/node-tar/blob/25e6983ca08a87a91b7500945848e73a97128073/src/strip-absolute-path.ts"
+    },
+    {
+      "commit": "25e6983ca08a87a91b7500945848e73a97128073",
+      "path": "src/win32-path.ts",
+      "sha256": "39751e83f8890ebc0173a3bd55d4c0fda22ed513999453f453663e4d6f659be8",
+      "url": "https://github.com/isaacs/node-tar/blob/25e6983ca08a87a91b7500945848e73a97128073/src/win32-path.ts"
+    },
+    {
+      "commit": "90043850f2c033da6c7b6e7b621ebdb2415d6283",
+      "path": "src/header.ts",
+      "sha256": "25f363eb17b946c4b95e3f7cff9a80127e775e40dc6938585197762801a14ab0",
+      "url": "https://github.com/isaacs/node-tar/blob/90043850f2c033da6c7b6e7b621ebdb2415d6283/src/header.ts"
+    },
+    {
+      "commit": "ca6aded152eedd3958e1055ef8cfc34a6f29d6a7",
+      "path": "src/header.ts",
+      "sha256": "a4744521e394830474d626fc761b66c34575b36c98cbe78558c195546a632c12",
+      "url": "https://github.com/isaacs/node-tar/blob/ca6aded152eedd3958e1055ef8cfc34a6f29d6a7/src/header.ts"
+    },
+    {
+      "commit": "cbc130e40e2774c1ee66feb6eea27e2fb784f52a",
+      "path": "src/pax.ts",
+      "sha256": "a8fed636005b9652a8eaf5a3e2686cf21058fd6cc4f676e5daeaf68daf2b49cb",
+      "url": "https://github.com/isaacs/node-tar/blob/cbc130e40e2774c1ee66feb6eea27e2fb784f52a/src/pax.ts"
+    },
+    {
+      "commit": "2ab0302044bf1496570fd2f79fe27e924e018f1e",
+      "path": "src/pack.ts",
+      "sha256": "a0020977336e10adaaa42b4cdaeaa3d5c1567ae377f0012c917a51caa70dc4a5",
+      "url": "https://github.com/isaacs/node-tar/blob/2ab0302044bf1496570fd2f79fe27e924e018f1e/src/pack.ts"
+    },
+    {
+      "commit": "116372cfb226216bb90f9f45295910a0774f4633",
+      "path": "src/replace.ts",
+      "sha256": "e2ec7c484320e1396f352e1ce00c1420546a82057230820772d42374256c6b2b",
+      "url": "https://github.com/isaacs/node-tar/blob/116372cfb226216bb90f9f45295910a0774f4633/src/replace.ts"
+    },
+    {
+      "commit": "116372cfb226216bb90f9f45295910a0774f4633",
+      "path": "src/unpack.ts",
+      "sha256": "f868dc496892a8448e57b86de66ad4c58fb72f74b86c2d78c285eed8ae2a3800",
+      "url": "https://github.com/isaacs/node-tar/blob/116372cfb226216bb90f9f45295910a0774f4633/src/unpack.ts"
+    },
+    {
+      "commit": "8a0ce7a7a90bcc65bb7fdadc0fafbf526793f091",
+      "path": "src/next/strip-absolute-path.ts",
+      "sha256": "e8814f0e90213634ff3a59da58ad5b260f70db7a4b909fe9ffae6b3b0ce6378c",
+      "url": "https://github.com/isaacs/node-tar/blob/8a0ce7a7a90bcc65bb7fdadc0fafbf526793f091/src/next/strip-absolute-path.ts"
+    },
+    {
+      "commit": "8a0ce7a7a90bcc65bb7fdadc0fafbf526793f091",
+      "path": "src/next/win32-path.ts",
+      "sha256": "39751e83f8890ebc0173a3bd55d4c0fda22ed513999453f453663e4d6f659be8",
+      "url": "https://github.com/isaacs/node-tar/blob/8a0ce7a7a90bcc65bb7fdadc0fafbf526793f091/src/next/win32-path.ts"
+    }
+  ],
+  "patch_application_order_after_existing_six": [
+    {
+      "group": "header_helpers",
+      "path": "tooling/npm-cli/vendor/patches/maintained-header-helpers-20261231.patch",
+      "sha256": "e8cf7b87bc1926026635c38b89c1a7de5773e8efc9c80a8a60ff1c878585af9a",
+      "source_transitions": {
+        "src/header.ts": {
+          "before": "a55d36caea6ad2604cff6eb0a7cbbab7faf18224d6dd43dee6540abd77c8f6b2",
+          "after": "8b44df599d08afa60a9163504a19aafa216909e142185fb00ff1b39e3041c8d7"
+        }
+      }
+    },
+    {
+      "group": "path_helpers",
+      "path": "tooling/npm-cli/vendor/patches/maintained-path-helpers-20261231.patch",
+      "sha256": "0c2d4e22f5ee0a29fe35485afc0138ac2c26d03dc15f9e440ba64e3f44a9f2d6",
+      "source_transitions": {
+        "src/strip-absolute-path.ts": {
+          "before": "462f2622ec8d401beeafb631ff38da1c6f2a624fc2db38f26394a7e9be98ba29",
+          "after": "48353e306ae296309e8e70ef87552fde72442a151949fca23da2b7eb0f685129"
+        },
+        "src/write-entry.ts": {
+          "before": "8035858a222dc1f16742b6f0341dfc9b939542694fe8b8fc932b6d710e887b3d",
+          "after": "ac4e32810adb3dd516594114f0687606e4e8cf6ab05bfa2c94a6dc4e96310eb6"
+        }
+      }
+    },
+    {
+      "group": "metadata_framing",
+      "path": "tooling/npm-cli/vendor/patches/maintained-metadata-framing-20261231.patch",
+      "sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "source_transitions": {
+        "src/header.ts": {
+          "before": "8b44df599d08afa60a9163504a19aafa216909e142185fb00ff1b39e3041c8d7",
+          "after": "674b3a9e6534322b34abdbddb198f685b020e4204d018bcd9740ac1b4250846a"
+        },
+        "src/pack.ts": {
+          "before": "431a5ae58643bff7a7484814de1783db2a75a74822674e1bfb8585fe505518b1",
+          "after": "253cb04f76589846fdcc6e72be60fcd86e50e9f9fe4d175030a611852bae0fbb"
+        },
+        "src/parse.ts": {
+          "before": "05d8348f5832da935fbc56db133172e1ffbf4bd6085119cee1128d6c8d08f4f9",
+          "after": "fb49690fcffcde1ca7a6171e96e0673c4d71468437b890d14e5ae861af040730"
+        },
+        "src/pax.ts": {
+          "before": "a9cde8ee683acd4cacbba823a29f31f390711b16a1b76d8e40d23849a324d26c",
+          "after": "0300f8c3f3f1146fa71755ef12380ecdd865afd0ed01aaf00ee4136750f020ad"
+        },
+        "src/read-entry.ts": {
+          "before": "b20f31b3955028c8f6e6b0d6003203f43af670137998d68bb3d00f8c514f8d3a",
+          "after": "ba164ac13dd5b018242eafd1531660a16233684744ab9de24ffd0d488599d105"
+        },
+        "src/replace.ts": {
+          "before": "e9bbf14e970fd8ce5b048c6144038ef134eea43647087a659d52a6c3976b43f3",
+          "after": "88efd3632a403be0a7ccb663df375dabcc50645360c0e2b3a2b8ac80d7d1aa13"
+        }
+      }
+    }
+  ],
+  "advisory_implementation_mapping": [
+    {
+      "advisory": "GHSA-2h56-6pjq-xv8m",
+      "official_fix_commit": "90043850f2c033da6c7b6e7b621ebdb2415d6283",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/90043850f2c033da6c7b6e7b621ebdb2415d6283",
+      "official_source_paths": [
+        "src/header.ts"
+      ],
+      "candidate_patch": "tooling/npm-cli/vendor/patches/maintained-header-helpers-20261231.patch",
+      "candidate_patch_sha256": "e8cf7b87bc1926026635c38b89c1a7de5773e8efc9c80a8a60ff1c878585af9a",
+      "candidate_source_paths": [
+        "src/header.ts"
+      ],
+      "adaptation_boundary": "Local Buffer-compatible checksum decoder; existing public Header shape retained.",
+      "qualification": "candidate_awaiting_independent_source_review"
+    },
+    {
+      "advisory": "GHSA-5mp5-f8vr-fwgg",
+      "official_fix_commit": "116372cfb226216bb90f9f45295910a0774f4633",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/116372cfb226216bb90f9f45295910a0774f4633",
+      "official_source_paths": [
+        "src/header.ts",
+        "src/parser.ts",
+        "src/pax.ts",
+        "src/replace.ts",
+        "src/unpack.ts"
+      ],
+      "candidate_patch": "tooling/npm-cli/vendor/patches/maintained-metadata-framing-20261231.patch",
+      "candidate_patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "candidate_source_paths": [
+        "src/header.ts",
+        "src/pax.ts",
+        "src/parse.ts",
+        "src/replace.ts"
+      ],
+      "adaptation_boundary": "Must update direct Header consumers as well as parser rejection semantics.",
+      "qualification": "candidate_awaiting_independent_source_review"
+    },
+    {
+      "advisory": "GHSA-5vw7-xqq4-x9hg",
+      "official_fix_commit": "ca6aded152eedd3958e1055ef8cfc34a6f29d6a7",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/ca6aded152eedd3958e1055ef8cfc34a6f29d6a7",
+      "official_source_paths": [
+        "src/header.ts"
+      ],
+      "candidate_patch": "tooling/npm-cli/vendor/patches/maintained-header-helpers-20261231.patch",
+      "candidate_patch_sha256": "e8cf7b87bc1926026635c38b89c1a7de5773e8efc9c80a8a60ff1c878585af9a",
+      "candidate_source_paths": [
+        "src/header.ts"
+      ],
+      "adaptation_boundary": "Local prefix split using existing node:path.posix and Buffer.byteLength.",
+      "qualification": "candidate_awaiting_independent_source_review"
+    },
+    {
+      "advisory": "GHSA-8282-h5g3-523j",
+      "official_fix_commit": "ae52dc727711560b556a7508bd22ea939517347f",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/ae52dc727711560b556a7508bd22ea939517347f",
+      "official_source_paths": [
+        "src/header.ts",
+        "src/parser.ts"
+      ],
+      "candidate_patch": "tooling/npm-cli/vendor/patches/maintained-metadata-framing-20261231.patch",
+      "candidate_patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "candidate_source_paths": [
+        "src/header.ts",
+        "src/parse.ts"
+      ],
+      "adaptation_boundary": "Header interpretation and parser acceptance policy form one change.",
+      "qualification": "candidate_awaiting_independent_source_review"
+    },
+    {
+      "advisory": "GHSA-844h-fxvq-x544",
+      "official_fix_commit": "2f14a9ec121900a14d90cd82af78296bf24fbcab",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/2f14a9ec121900a14d90cd82af78296bf24fbcab",
+      "official_source_paths": [
+        "src/parser.ts"
+      ],
+      "candidate_patch": "tooling/npm-cli/vendor/patches/maintained-metadata-framing-20261231.patch",
+      "candidate_patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "candidate_source_paths": [
+        "src/parse.ts"
+      ],
+      "adaptation_boundary": "Track pending metadata sources separately through the existing event parser.",
+      "qualification": "candidate_awaiting_independent_source_review"
+    },
+    {
+      "advisory": "GHSA-9pfw-68pj-348w",
+      "official_fix_commit": "cbc130e40e2774c1ee66feb6eea27e2fb784f52a",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/cbc130e40e2774c1ee66feb6eea27e2fb784f52a",
+      "official_source_paths": [
+        "src/pax.ts"
+      ],
+      "candidate_patch": "tooling/npm-cli/vendor/patches/maintained-metadata-framing-20261231.patch",
+      "candidate_patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "candidate_source_paths": [
+        "src/pax.ts",
+        "src/parse.ts"
+      ],
+      "adaptation_boundary": "Coupled to strict metadata parsing and existing parser abort propagation.",
+      "qualification": "candidate_awaiting_independent_source_review"
+    },
+    {
+      "advisory": "GHSA-fv35-hr65-fh5c",
+      "official_fix_commit": "8a0ce7a7a90bcc65bb7fdadc0fafbf526793f091",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/8a0ce7a7a90bcc65bb7fdadc0fafbf526793f091",
+      "official_source_paths": [
+        "src/next/codec.ts",
+        "src/next/create.ts",
+        "src/next/extract.ts",
+        "src/next/fs.ts",
+        "src/next/mkdir.ts",
+        "src/next/options.ts",
+        "src/next/pack.ts",
+        "src/next/path-reservations.ts",
+        "src/next/path.ts",
+        "src/next/strip-absolute-path.ts",
+        "src/next/to-stream.ts",
+        "src/next/unpack.ts",
+        "src/next/win32-path.ts",
+        "src/next/write-entry.ts",
+        "src/next/write-flag.ts"
+      ],
+      "candidate_patch": "tooling/npm-cli/vendor/patches/maintained-path-helpers-20261231.patch",
+      "candidate_patch_sha256": "0c2d4e22f5ee0a29fe35485afc0138ac2c26d03dc15f9e440ba64e3f44a9f2d6",
+      "candidate_source_paths": [
+        "src/strip-absolute-path.ts"
+      ],
+      "adaptation_boundary": "Port the pure root scanner only; retain existing tuple API and no new dependency.",
+      "qualification": "candidate_awaiting_independent_source_review"
+    },
+    {
+      "advisory": "GHSA-hjrx-998g-jwmr",
+      "official_fix_commit": "daae9495dbd45adde342f7a5910e966a1ab6b9b7",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/daae9495dbd45adde342f7a5910e966a1ab6b9b7",
+      "official_source_paths": [
+        "src/header.ts",
+        "src/pack.ts",
+        "src/parser.ts",
+        "src/pax.ts",
+        "src/read-entry.ts"
+      ],
+      "candidate_patch": "tooling/npm-cli/vendor/patches/maintained-metadata-framing-20261231.patch",
+      "candidate_patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "candidate_source_paths": [
+        "src/header.ts",
+        "src/pax.ts",
+        "src/parse.ts",
+        "src/read-entry.ts",
+        "src/pack.ts"
+      ],
+      "adaptation_boundary": "Requires framing-state adaptation and ignored-entry propagation; no pull-parser replacement.",
+      "qualification": "candidate_awaiting_independent_source_review"
+    },
+    {
+      "advisory": "GHSA-p4w4-63wp-74wq",
+      "official_fix_commit": "55ad345be42e4db2c164a2b9beab3b0332132710",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/55ad345be42e4db2c164a2b9beab3b0332132710",
+      "official_source_paths": [
+        "src/header.ts",
+        "src/parser.ts"
+      ],
+      "candidate_patch": "tooling/npm-cli/vendor/patches/maintained-metadata-framing-20261231.patch",
+      "candidate_patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "candidate_source_paths": [
+        "src/header.ts",
+        "src/parse.ts"
+      ],
+      "adaptation_boundary": "Preserve decoded size for coordinated parser validation.",
+      "qualification": "candidate_awaiting_independent_source_review"
+    },
+    {
+      "advisory": "GHSA-q375-c72j-q2hj",
+      "official_fix_commit": "2ab0302044bf1496570fd2f79fe27e924e018f1e",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/2ab0302044bf1496570fd2f79fe27e924e018f1e",
+      "official_source_paths": [
+        "src/pack.ts"
+      ],
+      "candidate_patch": "tooling/npm-cli/vendor/patches/maintained-path-helpers-20261231.patch",
+      "candidate_patch_sha256": "0c2d4e22f5ee0a29fe35485afc0138ac2c26d03dc15f9e440ba64e3f44a9f2d6",
+      "candidate_source_paths": [
+        "src/write-entry.ts"
+      ],
+      "adaptation_boundary": "Reorder archive-path decoding before root removal; retain original filesystem source path.",
+      "qualification": "candidate_awaiting_independent_source_review"
+    },
+    {
+      "advisory": "GHSA-qm2x-gh7j-rqqf",
+      "official_fix_commit": "816f9468c7e38f81a9d3a6542c751366f236bd3a",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/816f9468c7e38f81a9d3a6542c751366f236bd3a",
+      "official_source_paths": [
+        "src/parser.ts",
+        "src/read-entry.ts"
+      ],
+      "candidate_patch": "tooling/npm-cli/vendor/patches/maintained-metadata-framing-20261231.patch",
+      "candidate_patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "candidate_source_paths": [
+        "src/parse.ts",
+        "src/read-entry.ts"
+      ],
+      "adaptation_boundary": "Shared refusal handling must clear consumed metadata and preserve body accounting.",
+      "qualification": "candidate_awaiting_independent_source_review"
+    }
+  ],
+  "candidate_source_sha256": {
+    "src/parse.ts": "fb49690fcffcde1ca7a6171e96e0673c4d71468437b890d14e5ae861af040730",
+    "src/strip-absolute-path.ts": "48353e306ae296309e8e70ef87552fde72442a151949fca23da2b7eb0f685129",
+    "src/symlink-error.ts": "fe628320781d6ab9707c0fdb4bf9e0fd2b0f057eec6b0b38dd93304a929247d2",
+    "src/replace.ts": "88efd3632a403be0a7ccb663df375dabcc50645360c0e2b3a2b8ac80d7d1aa13",
+    "src/pax.ts": "0300f8c3f3f1146fa71755ef12380ecdd865afd0ed01aaf00ee4136750f020ad",
+    "src/pack.ts": "253cb04f76589846fdcc6e72be60fcd86e50e9f9fe4d175030a611852bae0fbb",
+    "src/get-write-flag.ts": "29411560049bdb88da1d2c06bd82e75fcda92a2f404a6f7cd5042ec1a4aa95a7",
+    "src/options.ts": "c0c73d986a935a962b5ab468b6e3f0f91e3ce805bd182844d8adae22cff79b83",
+    "src/normalize-windows-path.ts": "ef8f0e3af769287d787580b1b78025ab011735f8e3d5b835fa73ac4744164268",
+    "src/types.ts": "3f577e3dbbae16875e001baae21009c1ed3c2abde3709fff975ff59eb31ef7e9",
+    "src/unpack.ts": "51c7cdf390655c10c3879ef1a8e5be2186c60c8ba62d5da9129bc87f9ac45dac",
+    "src/normalize-unicode.ts": "e483826c18b11c8b5a6f1a857adde37ab64ad0c170a95ea561e9df8acc8604a3",
+    "src/mkdir.ts": "12f0d5f200f752b4633970ce3241209c5cdf8a8f75f53e7d94bdbd3894d27f01",
+    "src/create.ts": "6da01c30736219d2d5ec864c36c8425e8922457bd1d98a10a6d6521ea8ca81f9",
+    "src/large-numbers.ts": "28ca25898c4a328c3d49d29597d8bfcb9e70318a0e12c9f484d203c046f7676a",
+    "src/cwd-error.ts": "7979c4f76ea92ff452f82020bb1a2f1eaaf99cdfca24e173baab80f38941859f",
+    "src/make-command.ts": "c97abe40c626574660b11439ff3abfff5a5c1ecd220ae23a677443e0a639031d",
+    "src/strip-trailing-slashes.ts": "30250fec2344b960eb6881e6c9fe3fec9c3ae557f58cfbdbeab25572744e71be",
+    "src/update.ts": "7b5a881bcb4b78ea80edabf32bb6ab7cbac5f7a7c282a2a9577ee32ac07d533e",
+    "src/index.ts": "41fff125dc859edcd1597bf47af36a5955e99688394aca8b7f032f43f558206f",
+    "src/extract.ts": "7f7a0564bf244edbfefab007e7c032818a7054eeea5e85b31c3ef20f0147f887",
+    "src/mode-fix.ts": "e285fd98fc5b3fca8f17fce02a2b91db07b23b82d0eb9bee7ba9a25ab7eb26e3",
+    "src/write-entry.ts": "ac4e32810adb3dd516594114f0687606e4e8cf6ab05bfa2c94a6dc4e96310eb6",
+    "src/path-reservations.ts": "ac24b38190e8ef1aa6b05e5f455f1e8ed929992d74eca9dfc2db6b77c17b9f83",
+    "src/read-entry.ts": "ba164ac13dd5b018242eafd1531660a16233684744ab9de24ffd0d488599d105",
+    "src/warn-method.ts": "bde685ec5043d043bbd6e54757b0407d6b56d70eab95f17b9b5391b70bbf50d4",
+    "src/winchars.ts": "8d3c0bc49ccb276fbf36151f10ed0c6400062fc6dd02900598b81244773e62c8",
+    "src/list.ts": "1e77d6033fe6c05e55db26bda047a30447af6c1b4f7063492e265db2f0f5a3a8",
+    "src/process-umask.ts": "9932c000ecde3db06fa9f80b8425d569151479fdcbe5eb2013c2b450344ee9e9",
+    "src/header.ts": "674b3a9e6534322b34abdbddb198f685b020e4204d018bcd9740ac1b4250846a"
+  },
+  "ordinary_compatibility": {
+    "checker_path": "tooling/npm-cli/ordinary_metadata_compatibility.mjs",
+    "checker_sha256": "56e6ba2cab02c942be7b3a163c6a27b6ebb8ce7038579b74c82479ee491734ca",
+    "scope": "Well-formed headers, valid global/local PAX and GNU names, ordinary root paths, and sync/async create/append/update/extract/repack in CJS and ESM.",
+    "revision": "r02",
+    "result": "14 metadata cases and 18 existing stream cases passed per module format, plus all 16 ordinary npm CLI checks, on Node 26.15.0/Linux x64.",
+    "native_receipts": [
+      {
+        "evidence_filename": "candidate-r02-application.json",
+        "sha256": "8bfcb693f78d644bd19d5bc053c5d546c014fd73a67425259ac1a3d5a57f71fb",
+        "status": "pass",
+        "passed_cases": null
+      },
+      {
+        "evidence_filename": "candidate-r02-build.json",
+        "sha256": "7bf19a0bf3b4a501321acd1b4f1c8315e51fb5b076be1d5e1e506c5ff5ba59f3",
+        "status": "pass",
+        "passed_cases": null
+      },
+      {
+        "evidence_filename": "candidate-r02-metadata-commonjs.json",
+        "sha256": "77e22c2bf8d3d92f11aad8fa22139fa1cda348d157cefe8d40d3b52ad94d64ee",
+        "status": "pass",
+        "passed_cases": 14
+      },
+      {
+        "evidence_filename": "candidate-r02-metadata-esm.json",
+        "sha256": "9e3b7e77155e6460196bd327896481235d0ae79979d026ae7b1c7a7e787403a4",
+        "status": "pass",
+        "passed_cases": 14
+      },
+      {
+        "evidence_filename": "candidate-r02-stream-commonjs.json",
+        "sha256": "6c31d012692800cd8e833c71610bf27fe0dcaa29c2f9ef0216228746ce2dafce",
+        "status": "pass",
+        "passed_cases": 18
+      },
+      {
+        "evidence_filename": "candidate-r02-stream-esm.json",
+        "sha256": "00a4218b53097d39a86a559135868e1e4da7969def5a8502f4c0156aa143ca1b",
+        "status": "pass",
+        "passed_cases": 18
+      },
+      {
+        "evidence_filename": "candidate-r02-npm.json",
+        "sha256": "ad6041e37688d2f8e64546170baf994a14d2f6364f1dd1f1b1c744de06a9a3fa",
+        "status": "pass",
+        "passed_cases": 16
+      }
+    ],
+    "additional_required_checks": [
+      "Deterministic distribution reconstruction with frozen tool lock",
+      "Installed distribution byte and ordinary compatibility verification"
+    ]
+  },
+  "compatibility_decisions": [
+    "Preserve tar7 Buffer, EventEmitter, Minipass, exports, dependency graph, sync/async commands, and public string meta events.",
+    "Preserve compression, expansion bounds, backpressure, and path isolation code outside the coordinated production changes.",
+    "Match the maintained first-null stopping boundary in reader and append scanner. Preserve nullBlock then eof notifications for ordinary canonical archives; discard the remaining input after EOF or abort.",
+    "Adapt maintained position/offset and body skipping to the event parser. Body skipping is limited to an ignored uncompressed entry with no held input; metadata bodies are always parsed.",
+    "Accumulate a short initial append read before compression detection, keeping append offsets relative to raw file bytes.",
+    "Retain unsupported sparse extraction behavior; recognise metadata/framing and decline repacking without adding sparse extraction support.",
+    "Treat obsolete OldGnuLongPath type N as an unsupported entry, matching the maintained interpretation; only the supported GNU long-name metadata types set a pending path or link."
+  ],
+  "qualification_boundaries": [
+    "This mapping is an implementation candidate and does not add or renew any admission.",
+    "The eleven-record independent source review is pending; the original-identity monitor remains authoritative for all 33 exact returned advisory records.",
+    "Historical 85 security cases and 21271 native assertions belong to previous exact source bytes; they are not rerun or claimed for this candidate.",
+    "No security-target fixtures, reproductions, or exploit tests were downloaded or executed for this adaptation.",
+    "Distribution reconstruction, installed archive byte verification, final-byte admission review, and protected receiving are separate remaining requirements."
+  ],
+  "new_runtime_dependencies": []
+}

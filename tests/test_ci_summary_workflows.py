@@ -19,7 +19,7 @@ LANGUAGES = ('python', 'data', 'node', 'docs', 'latex', 'typst', 'rust')
 class SummaryWorkflowTests(unittest.TestCase):
     def documents(self):
         for name in (*[language + '-ci' for language in LANGUAGES],
-                     'template-catalog', 'policy-gate'):
+                     'template-catalog', 'policy-gate', 'npm-tooling-security'):
             yield name, yaml.load((ROOT / f'.github/workflows/{name}.yml').read_text(),
                                   Loader=yaml.BaseLoader)
 
@@ -52,7 +52,7 @@ class SummaryWorkflowTests(unittest.TestCase):
                     if 'id' in step:
                         self.assertNotIn(step['id'], seen)
                         seen.add(step['id'])
-        self.assertEqual(summaries, 11)
+        self.assertEqual(summaries, 12)
 
     def test_starter_summaries_distinguish_not_applicable_checks(self):
         document = dict(self.documents())['template-catalog']

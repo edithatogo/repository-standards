@@ -1238,16 +1238,16 @@
             },
             {
               "path": "tooling/npm-cli/backport-manifest.json",
-              "sha256": "77f18a2b961cae9079ff98b6615eb2a33fbc28e49c30848d93aa5de0eedcb713"
+              "sha256": "c9ee6b32f8aa0a8cb76d0e4f74edbcf92ce6d88b89acf16a3a9bf00e184b7605"
             },
             {
               "path": "tooling/npm-cli/vendor/reconstruction.json",
-              "sha256": "6970930f8b7f37f338da78719f9bc5562d22d338e2423260918fbb34c7d7cc23"
+              "sha256": "96ca2707f7027eef9378f1cafd7f83d522022954a0cac977a34fd7626a7de8a3"
             }
           ],
           "inventory_prerequisites": [],
           "reason": "This main-only acquisition reads the fixed repository-local vendor/reconstruction.json; the bound recipe has exactly the Debian HTTPS tar source and HTTPS npm registry archive, with no CLI URL parameter. The bound backport manifest includes that recipe in evidence_files, and the bound audit_upstream_backport checked_path/digest helpers verify those evidence bytes before the download loop. Each received archive is checked against the recipe digest before extraction. For these exact source prerequisites the arbitrary initial-scheme condition is absent. The downloader still has an unbounded response.read and no redirect-origin confinement; those are separate unresolved limitations, and this decision does not qualify the reconstruction or later build execution.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/827#top"
         }
       ]
     },
