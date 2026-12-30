@@ -55,7 +55,12 @@ def fetch(root, source):
     """Cache by digest. A corrupt existing object is a hard error."""
     path = root / source["sha256"]
     if not path.exists():
-        data = dc.get(source["url"], accept="application/octet-stream")[0]
+        accept = (
+            "application/vnd.github.raw+json"
+            if source["url"].startswith(dc.GH + "/")
+            else "application/octet-stream"
+        )
+        data = dc.get(source["url"], accept=accept)[0]
         require(sha256(data).hexdigest() == source["sha256"], "source digest mismatch")
         with tempfile.NamedTemporaryFile(dir=root, delete=False) as handle:
             handle.write(data)

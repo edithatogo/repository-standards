@@ -17,7 +17,7 @@
   "qualified_source_head": "8b61fde4c1480fb054bc99b46599f5a890fae9cb",
   "delivery_pull_request": "https://github.com/edithatogo/repository-standards/pull/668",
   "reader_receiving_commit": "1606cd548383870c803228aadee008b1b71f9d00",
-  "recorded_stage": "pilot_and_registry_received",
+  "recorded_stage": "public_pilot_and_owner_service_verified",
   "receiving_commit": "0008eb5ba34ce7da9fb7aa7516228151b2acfd75",
   "reception_observed_at_main": "03f68385b2d90602031dd3290a3bf1dd34f4668e",
   "hosted_pilot_verified": true,
@@ -175,5 +175,22 @@
       "reproduced_table_hashes": 31,
       "anonymous_denied": true
     }
+  },
+  "owner_catalogue": {
+    "scope": "owned_github_repositories_and_hub_datasets",
+    "record": "qualification.md#owner-verification",
+    "verified_on": "2026-12-30",
+    "single_operator": true,
+    "private_evidence": "operator_only",
+    "profile": "profiles/catalogue-extensions.json",
+    "poll_hours": 6,
+    "analytical_tables": 60,
+    "governance_tables": 7,
+    "files": 138,
+    "sources": 7,
+    "anonymous_denied": true,
+    "replay_created": 0,
+    "restart_verified": true,
+    "private_or_gated_payload_tables": 0
   }
 }
