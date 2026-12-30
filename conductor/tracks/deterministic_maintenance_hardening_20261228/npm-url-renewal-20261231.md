@@ -1,0 +1,167 @@
+## Integration record — 31 December 2026
+
+This draft producer is stacked on PR #822 at `7b6e3fea753de357351eead4d05140af281307a0`. Its two producer files are byte-identical to the review base `c38be867a116758b70cd5c4e6f0f6b9408fa469c` before the incremental patch. The six queue renewals remain owned by PR #822.
+
+The reviewed renewal below is published unchanged as historical evidence. The integrator additionally replaced the old PR #745 review reference with the actual [review recorded in PR #827](https://github.com/edithatogo/repository-standards/pull/827#top), then recomputed the catalogue checksum to `f675dbf728b7f4020df4ed4f7c619ead4792a99f580f2b6d970e61e6a02e9b69`. No finding identity, severity, rationale, enrollment or source binding beyond the two reviewed prerequisites changed. The complete consumer source is PR #827 at `61a8ddcb6804f1cbf0a3d5f6b37d7b379092f2c9`. Neither draft is received, and no consumer pin is advanced.
+
+## Full candidate consumer scan
+
+The complete frozen Python profile was subsequently run against consumer commit `61a8ddcb6804f1cbf0a3d5f6b37d7b379092f2c9` with this candidate catalogue. OpenGrep 1.33.1 selected and scanned all 743 Python files, skipped none, matched all 95 reviewed occurrences, and recorded zero inactive admissions. The blocking policy verdict and process exit were both successful. The source inventory is `d4e40cdb6544950a219ceaa255b82a601e83cf295d6988aa588a88601d0d3119`; catalogue identity is `f675dbf728b7f4020df4ed4f7c619ead4792a99f580f2b6d970e61e6a02e9b69`. Native elapsed time was 21.533 seconds and maximum child RSS was 286,768 KiB. These are local candidate measurements, not a received producer or hosted receiving success. Original failure and final scanner reports are separately retained.
+
+---
+
+# Exact npm URL prerequisite renewal — candidate, unreceived
+
+The existing rationale for `python_urlopen_rule-urllib-urlopen` at
+`tooling/npm-cli/rebuild_distributions.py:42` remains applicable to the final
+reconstruction inputs reviewed here. This is a finding-specific source review
+and a two-file producer proposal. It grants no consumer qualification, producer
+receiving, runtime qualification, publication authority or broader network
+exception.
+
+## Diagnosis and original evidence
+
+The original complete local scan selected and scanned 743 Python files, with no
+skipped files and scanner exit 0. Its policy gate failed: the URL rule observed
+13 occurrences, of which 12 matched reviewed entries, and one catalogue entry
+was inactive. That failure remains preserved under
+`ci-optimisation-evidence/local/python-static-first`.
+
+The earlier attribution to `scripts/audit_estate_conformance.py` was incorrect.
+The active catalogue has no URL-rule entry for that checker. A separate pinned
+native diagnostic scanned the checker and rebuild helper and found only the
+rebuild helper occurrence. The checker's existing URL transport methods and
+`_github_api.py` were unchanged. The retained diagnosis, native diagnostic and
+source comparison in the parent `rust-cache` directory document this correction.
+
+The old rebuild entry bound manifest
+`77f18a2b961cae9079ff98b6615eb2a33fbc28e49c30848d93aa5de0eedcb713`.
+The provisional root manifest observed during that failure was
+`8d1e13fd46b81132bd94d6ca3a3484868fec5bdb347750f8575ef6d66cc01899`.
+The final reconstruction now changes both the manifest and recipe prerequisites.
+No failed observation has been rewritten as a successful one.
+
+## Exact source reviewed
+
+The final bytes were read from `repository-standards-npm` and copied unchanged
+into this directory's `source-snapshot`. The separately retained final manifest
+copy under `npm-reconstruction` was identical. All four source hashes were
+checked again after verification.
+
+| Path below `tooling/npm-cli/` | SHA-256 |
+| --- | --- |
+| `rebuild_distributions.py` | `8b3d0b46671f4b33bf49fed1710118c6ae915a8edbf7e8d226fee1f4e37297ab` |
+| `audit_upstream_backport.py` | `9715ff08414db8e1cb1e52d6b6bd50bbce13a2cc1d2974b4007842dba7828cab` |
+| `backport-manifest.json` | `ff36e130866f48912e9e28ee4849c47cc3eee54618887d0cb3a95f014d580037` |
+| `vendor/reconstruction.json` | `e550095b37caec4997c94cb5ee0547be38773f8562e0cb32324b3b0f1c11bcf9` |
+
+The finding identity remains
+`ee49b276ffcef26b869337b295710c1c62b6949b754e189b89c2d92670fbe2ff`.
+Its rule, WARNING severity, complete source-file bytes and helper prerequisite
+are unchanged.
+
+## Source-control rationale
+
+`main` reads the fixed module-local reconstruction recipe and backport manifest.
+Before reaching the download loop, it verifies every manifest evidence entry
+using the unchanged `checked_path` and digest helpers. I independently checked
+all 46 final evidence-file digests, including the recipe's manifest binding.
+`checked_path` rejects absolute paths, parent traversal, backslashes, symlink
+components and resolved paths outside the declared root.
+
+The recipe still contains exactly the same two initial download records:
+
+- Debian's HTTPS `node-tar_7.5.24+~4.0.1.orig.tar.gz` source, with archive digest
+  `7e8358ee1f8fdaeaec5d7d37e77d1bd0dc4dd3a4fa3dd7c42b0c0413f6c57197`.
+- The HTTPS npm registry `npm-12.2.3.tgz` source, with archive digest
+  `fa0711dd513fa1386bbad3962a292cb813461cb57dedf07d6eb7efe76dffe897`.
+
+The recipe's Node version, source URL/checksum pairs and patch list are unchanged.
+Its sole change replaces the tar provenance overlay's input path with
+`vendor/tar-build-tools-20261230-provenance.json`. This path is used later during
+archive assembly; it does not supply a download URL. The final manifest also
+records the rebuilt distribution identity and revised evidence inventory.
+
+There is no CLI URL argument. Each downloaded archive is compared with the exact
+recipe digest before extraction. These facts support the existing conclusion
+that the arbitrary initial-scheme condition is absent for these exact inputs.
+They do not constrain redirect origins or bound `response.read()`: both existing
+limitations remain. This review does not assess or waive package vulnerabilities,
+the tar monitor, later build execution or overall reconstruction qualification.
+
+## PR822 and patch ownership
+
+PR822 was observed at immutable head
+`c38be867a116758b70cd5c4e6f0f6b9408fa469c`. Its six queue-related renewals leave
+the rebuild URL entry unchanged, including the old manifest and recipe bindings.
+It therefore does not cover this renewal.
+
+`renewal.patch` is incremental against that exact PR822 catalogue and scanner
+configuration. It changes only the two prerequisites in the existing rebuild
+URL entry and the enclosing `python_admissions.sha256` value. It does not
+recreate or change PR822's six entries, add an entry, alter source/finding
+identities, change severity or rationale, modify enrollment, change consumer
+enforcement, or move a producer pin. The complete `base` and `candidate` copies
+are evidence for this incremental diff, not instructions to overwrite another
+writer's current catalogue.
+
+The original PR745 review URL remains in this prepared patch because no new
+producer review permalink existed when it was constructed. The integrator must
+attach this exact-byte renewal review to the actual producer proposal and
+reconcile that real review reference before receiving. Changing the reference
+also requires recomputing the enclosing catalogue checksum. No new review URL
+or approval was fabricated.
+
+## Verification
+
+The pinned OpenGrep 1.33.1 executable and complete rule bundle identities were
+verified. One pinned URL rule was then run on the two exact Python files in a
+disposable Git fixture with all four reviewed files at stage zero. This is a
+bounded diagnostic, not the complete consumer or full 68-rule scan.
+
+The native run scanned both files, loaded the expected one rule and reported
+two findings with no analysis errors. One is the unchanged helper finding; the
+other is the exact rebuild finding above. Both native observations were passed
+unchanged to the existing applicability matcher. The PR822 catalogue matched
+only the unchanged helper; the candidate also matched the rebuild finding.
+The other 93 inactive records are outside this two-file fixture, not evidence
+that those findings are fixed or fully qualified.
+
+Four negative controls appended a harmless staged newline separately to each
+reviewed source or prerequisite. Every change made the rebuild occurrence
+unresolved. A helper source change also invalidated its own unchanged admission.
+Restoring the exact bytes restored the expected match. This demonstrates that
+the proposal retains byte-specific applicability.
+
+The existing catalogue loader accepted the proposed document against the
+qualified producer identities. `git apply --check` and actual application in a
+disposable copy reproduced both proposed files exactly. The existing admission
+and report test modules passed **35 tests in 0.728 seconds**. All seven tested
+implementation/test source hashes remained unchanged during the run. The native
+scan and applicability controls took 5.59 seconds together.
+
+Three earlier diagnostic-harness attempts failed before writing candidate
+artifacts: subset transformation staging, an overly narrow expectation of one
+finding across two files, and diff-iterator concatenation. Their output and
+exact harness versions remain in the parent directory. The final successful
+attempt is separate. Temporary raw native reports were deleted after extracting
+the permitted source-specific proof.
+
+## Delivery identities and receiving gates
+
+- Incremental patch SHA-256:
+  `a8f96c7555b2a9ac91023252b5c4b569f3bfdba4c724468ea5d6f30ea8661b53`.
+- Candidate catalogue SHA-256, before any later real review-link update:
+  `47a497eff59ead3c27fbb9a48c111e898d0940bf91fe4d95221c21611e368f63`.
+- Candidate scanner configuration SHA-256:
+  `cd6c7fe3add0906d753728b4b0270c74937b09b8b7e1a5b0c0b73f7b941e7689`.
+- Machine-readable review receipt SHA-256:
+  `bfe5b111dae9152cbf0c4beb4adb1f13d1e69e45afaa50b3222218c94a24459f`.
+
+The proposal remains **candidate/unreceived**. PR822 ownership and reception
+must be reconciled by the single integrator. The applicable producer receiving
+path still requires a complete successful rollup; unchanged Node/Docs failures
+have no baseline exception. Keep consumers pinned to their already received
+immutable producer. Adoption requires actual producer reception followed by
+fresh qualification on the consumer's exact receiving commit. This review made
+no provider writes or repository worktree changes.
