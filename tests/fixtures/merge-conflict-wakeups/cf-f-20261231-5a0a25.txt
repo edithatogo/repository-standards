@@ -11,6 +11,6 @@ Unchanged separator four.
 Unchanged separator five.
 Unchanged separator six.
 
-Head marker: baseline
+Head marker: opened
 
 The fixture PR and both branches are never candidates for main.
