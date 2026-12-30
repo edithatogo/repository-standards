@@ -35,16 +35,19 @@ jobs:
     env: &rust-environment
       CI_TOOL_VERSION: "0.8.7"
       CARGO_INCREMENTAL: "0"
-    steps: &rust-steps
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    steps:
+      - &rust-checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 1
           submodules: false
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - &rust-toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           components: rustfmt, clippy, llvm-tools-preview
-      - name: Identify locked Rust cache inputs
+      - &rust-identity
+        name: Identify locked Rust cache inputs
         id: cache-identity
         shell: bash
         env:
@@ -83,10 +86,12 @@ jobs:
             printf 'CARGO_TARGET_DIR=%s/rust-ci/%s/target\n' "$RUNNER_TEMP" "$project_hash"
             printf 'CI_TOOL_ROOT=%s/rust-ci/%s/tools\n' "$RUNNER_TEMP" "$project_hash"
           } >> "$GITHUB_ENV"
-      - name: Check Rust formatting
+      - &rust-format
+        name: Check Rust formatting
         id: format
         run: cargo fmt --all --check
-      - name: Restore Cargo dependencies and build outputs
+      - &rust-restore-cargo
+        name: Restore Cargo dependencies and build outputs
         id: cargo-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -97,14 +102,16 @@ jobs:
             ${{ env.CARGO_TARGET_DIR }}
           key: cargo-${{ steps.cache-identity.outputs.key }}
           enableCrossOsArchive: false
-      - name: Restore pinned coverage tool
+      - &rust-restore-tool
+        name: Restore pinned coverage tool
         id: coverage-tool-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.CI_TOOL_ROOT }}
           key: tools-${{ steps.cache-identity.outputs.key }}
           enableCrossOsArchive: false
-      - name: Retain only exact cache matches
+      - &rust-observe-caches
+        name: Retain only exact cache matches
         id: cache-observations
         shell: bash
         env:
@@ -131,37 +138,44 @@ jobs:
             rm -rf -- "$CI_TOOL_ROOT"
           fi
           printf 'cargo=%s\ntool=%s\n' "$cargo_result" "$tool_result" >> "$GITHUB_OUTPUT"
-      - name: Check Rust lints with locked dependencies
+      - &rust-clippy
+        name: Check Rust lints with locked dependencies
         id: clippy
         run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
-      - name: Install pinned coverage tool on cache miss
+      - &rust-install-tool
+        name: Install pinned coverage tool on cache miss
         id: install-coverage-tool
         if: ${{ steps.cache-observations.outputs.tool != 'exact_hit' }}
         shell: bash
         run: cargo install cargo-llvm-cov --version "=$CI_TOOL_VERSION" --locked --root "$CI_TOOL_ROOT"
-      - name: Verify coverage tool version
+      - &rust-verify-tool
+        name: Verify coverage tool version
         id: verify-coverage-tool
         shell: bash
         run: |
           version="$("$CI_TOOL_ROOT/bin/cargo-llvm-cov" llvm-cov --version)"
           test "$version" = "cargo-llvm-cov $CI_TOOL_VERSION"
           printf '%s\n' "$version"
-      - name: Test Rust workspace and collect coverage
+      - &rust-coverage-tests
+        name: Test Rust workspace and collect coverage
         id: coverage-tests
         shell: bash
         run: '"$CI_TOOL_ROOT/bin/cargo-llvm-cov" llvm-cov --locked --workspace --all-features --lcov --output-path lcov.info'
-      - name: Verify unchanged dependency lock
+      - &rust-verify-lock
+        name: Verify unchanged dependency lock
         id: verify-lock
         if: ${{ always() && steps.cache-identity.outcome == 'success' }}
         shell: bash
         run: sha256sum --check "$RUNNER_TEMP/rust-ci-lock.sha256"
-      - name: Stage coverage report
+      - &rust-stage-report
+        name: Stage coverage report
         id: stage-coverage
         shell: bash
         run: |
           test -f lcov.info
           cp -- lcov.info "$RUNNER_TEMP/lcov.info"
-      - name: Upload coverage report data
+      - &rust-upload-report
+        name: Upload coverage report data
         id: coverage-report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -169,28 +183,8 @@ jobs:
           path: ${{ runner.temp }}/lcov.info
           if-no-files-found: error
           retention-days: 1
-      - name: Save trusted Cargo dependencies and build outputs
-        id: save-cargo-cache
-        if: ${{ success() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.cache-observations.outputs.cargo != 'exact_hit' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ env.CARGO_HOME }}/registry/index
-            ${{ env.CARGO_HOME }}/registry/cache
-            ${{ env.CARGO_HOME }}/git/db
-            ${{ env.CARGO_TARGET_DIR }}
-          key: cargo-${{ steps.cache-identity.outputs.key }}
-          enableCrossOsArchive: false
-      - name: Save trusted pinned coverage tool
-        id: save-coverage-tool-cache
-        if: ${{ success() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.cache-observations.outputs.tool != 'exact_hit' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ env.CI_TOOL_ROOT }}
-          key: tools-${{ steps.cache-identity.outputs.key }}
-          enableCrossOsArchive: false
-
-      - name: Summarize checks and retain observations
+      - &rust-summary
+        name: Summarize checks and retain observations
         if: ${{ always() }}
         uses: edithatogo/repository-standards/.github/actions/job-summary@77d314db4b489f0416680890aebcc72514046a18 # reviewed CI summary producer
         with:
@@ -211,8 +205,8 @@ jobs:
           receipts: >-
             ${{ steps.coverage-report.outputs.artifact-url && format('[{{"name":"Rust coverage data","url":"{0}"}}]', steps.coverage-report.outputs.artifact-url) || '[]' }}
 
-  # Exactly one test job runs. Shared steps avoid a second implementation, and
-  # static cache modes do not depend on undocumented expression support.
+  # Exactly one test job runs. Individual aliases keep the common checks identical;
+  # cache-saving actions exist only in this trusted default-branch push job.
   trusted-test:
     if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     permissions:
@@ -223,7 +217,42 @@ jobs:
     timeout-minutes: 40
     defaults: *rust-defaults
     env: *rust-environment
-    steps: *rust-steps
+    steps:
+      - *rust-checkout
+      - *rust-toolchain
+      - *rust-identity
+      - *rust-format
+      - *rust-restore-cargo
+      - *rust-restore-tool
+      - *rust-observe-caches
+      - *rust-clippy
+      - *rust-install-tool
+      - *rust-verify-tool
+      - *rust-coverage-tests
+      - *rust-verify-lock
+      - *rust-stage-report
+      - *rust-upload-report
+      - name: Save trusted Cargo dependencies and build outputs
+        id: save-cargo-cache
+        if: ${{ success() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.cache-observations.outputs.cargo != 'exact_hit' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.CARGO_HOME }}/registry/index
+            ${{ env.CARGO_HOME }}/registry/cache
+            ${{ env.CARGO_HOME }}/git/db
+            ${{ env.CARGO_TARGET_DIR }}
+          key: cargo-${{ steps.cache-identity.outputs.key }}
+          enableCrossOsArchive: false
+      - name: Save trusted pinned coverage tool
+        id: save-coverage-tool-cache
+        if: ${{ success() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.cache-observations.outputs.tool != 'exact_hit' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CI_TOOL_ROOT }}
+          key: tools-${{ steps.cache-identity.outputs.key }}
+          enableCrossOsArchive: false
+      - *rust-summary
 
   coverage:
     needs: [test, trusted-test]

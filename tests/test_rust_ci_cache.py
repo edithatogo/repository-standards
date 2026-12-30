@@ -23,8 +23,8 @@ def workflow():
     return yaml.load(WORKFLOW.read_text(), Loader=yaml.BaseLoader)
 
 
-def step(identifier):
-    return next(item for item in workflow()['jobs']['test']['steps']
+def step(identifier, job='test'):
+    return next(item for item in workflow()['jobs'][job]['steps']
                 if item.get('id') == identifier)
 
 
@@ -105,7 +105,13 @@ class RustCiCacheTests(unittest.TestCase):
         self.assertEqual(build['cache-mode'], 'read')
         # A trusted push uses the provider default, so an explicit caller cap remains effective.
         self.assertNotIn('cache-mode', trusted)
-        self.assertIs(build['steps'], trusted['steps'])
+        self.assertFalse(any(item.get('uses', '').startswith('actions/cache/save@')
+                             for item in build['steps']))
+        trusted_checks = [item for item in trusted['steps']
+                          if not item.get('uses', '').startswith('actions/cache/save@')]
+        self.assertEqual(len(build['steps']), len(trusted_checks))
+        for read_step, trusted_step in zip(build['steps'], trusted_checks):
+            self.assertIs(read_step, trusted_step)
         self.assertIs(build['env'], trusted['env'])
         self.assertIs(build['defaults'], trusted['defaults'])
         for job in (build, trusted):
@@ -123,7 +129,7 @@ class RustCiCacheTests(unittest.TestCase):
             ('coverage-tool-cache', 'save-coverage-tool-cache', 'tools-', 'tool'),
         ]:
             with self.subTest(cache=restore_id):
-                restore, save = step(restore_id), step(save_id)
+                restore, save = step(restore_id), step(save_id, job='trusted-test')
                 self.assertEqual(restore['uses'], 'actions/cache/restore@' + CACHE_SHA)
                 self.assertEqual(save['uses'], 'actions/cache/save@' + CACHE_SHA)
                 self.assertNotIn('restore-keys', restore['with'])

@@ -152,6 +152,28 @@
     "additional_check_failures": [
       "Enrolled Python security",
       "Native starter (docs)"
-    ]
+    ],
+    "hosted_catalogue": {
+      "record": "qualification.md#hosted-physiology-refresh",
+      "pull_request": "https://github.com/edithatogo/repository-standards/pull/825",
+      "receiving_commit": "6e36c6625f44ea7da4313156b36c53cbe7f5ea97",
+      "run": "https://github.com/edithatogo/repository-standards/actions/runs/52778304348",
+      "artifact_id": 18253811378,
+      "archive_sha256": "611da732a2f9688ce31b2770a263315793337dbc2c71befa713ebe480ab216ac",
+      "verified_at": "2026-12-30T15:25:36+00:00",
+      "plan_digest": "2f93f585d11e7832ae35316c342fa8a42f55dcdf98c85b71312a4fb6495c2b53",
+      "inventory": {
+        "datasets": 109,
+        "github_candidates": 811,
+        "github_projects": 110
+      },
+      "missing": 0,
+      "held": 0,
+      "compared": 31,
+      "replay_compared": 31,
+      "replay_created": 0,
+      "reproduced_table_hashes": 31,
+      "anonymous_denied": true
+    }
   }
 }
