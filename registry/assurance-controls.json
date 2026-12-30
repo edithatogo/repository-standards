@@ -30,14 +30,14 @@
       "status": "shared_action_verified_rollout_in_progress",
       "scope": "all_owned_active_repositories_including_forks",
       "evidence": ".github/actions/privacy-secrets/action.yml",
-      "implementation_commit": "ef77d78a2c0b9fd2b9c009972914d49e698fbea3",
+      "implementation_commit": "e9b341b86b2d592f71b5a9250ed368666257019c",
       "source_pull_request": 797,
       "coverage": "Gitleaks submitted/all-reachable secret history; Presidio selected committed text and six identifier types",
       "exclusions": "archived or inaccessible repositories remain explicit; unsupported file formats are reported",
       "acceptance": "workflow deployment, required-branch gating and scan execution are distinct",
-      "managed_consumer_commit": "ef77d78a2c0b9fd2b9c009972914d49e698fbea3",
+      "managed_consumer_commit": "e9b341b86b2d592f71b5a9250ed368666257019c",
       "initial_implementation_commit": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
-      "qualification_evidence": "conductor/evidence/privacy-review-qualification-20261231.json",
+      "qualification_evidence": "conductor/evidence/privacy-review-qualification-846.json",
       "rollout_evidence": "conductor/tracks/privacy_secrets_rollout_20261110/rollout-status.md"
     },
     "risk_tiered_enforcement": {
