@@ -6,14 +6,19 @@ Source, native task qualification and natural advisory delivery remain separate.
 
 ## 30 December — queue receiving continuation
 
-Use the shared conflict record's current continuation acceptance and dependencies.
-Current received main is `cfa1392c`, tree `cdcadc21`, after #807, disjoint
-#804, #806, disjoint #812, the existing interpreter repair #813 and the separate
-reusable-concurrency repair #809, followed by #815's bounded pending-wakeup
-source and CF-F evidence record, then #817's separate launcher-admission
-producer repair. Preserve
-the received runtime repair and evaluation source rebinding exactly, alongside
-the three reviewed queue helper/test leaves and all unrelated received source.
+Use the shared conflict record's continuation on received #841 at
+`aab55d632a2eabe9bb2f4235b5ba31151261b28f`, tree `2f9b2a9d`.
+Preserve #836's received #818 detail, prompt qualification and executor/transport
+source, plus #837's received pin reconciliation. Queue correction #816 and
+six-binding producer #822 retain their independently verified source and hosted
+receipts. Earlier privacy failures remain negative evidence. Consolidation
+closed #818/#821/#823/#824/#826 unmerged; their selected source subsequently
+arrived through #836. The two R2 historical occurrence bindings and regression
+test were omitted, so corrective receiving remains open. The independently
+verified public jobs execute the queue correction without model or publication
+authority; later queue-full refusals are lost event wake-ups. One subsequent
+manual estate catch-up is independently verified, with automatic recovery and
+individual event-subtype qualification still open.
 The hosted supervisor and local coding wrapper own
 separate claims and must not be nested. Received source and the failed
 twelve-response evaluation do not commission a model, runtime or writer.
@@ -21,6 +26,9 @@ The separately authenticated run 52757120472 executes two real model calls
 through the existing executor on an authored fixture and retains an independently
 correct candidate. Its in-memory claim/provider demonstration does not qualify
 durable live claims, task quality, containment or publication.
+The separately authenticated second run 52757246295 makes two real model calls
+but writes no result file; the proposal guard refuses it and the consumed authored
+claim remains terminally failed. Preserve both outcomes and their distinct inputs.
 
 - [x] Preserve the latest original scheduled failure and independently verify
   subsequent queue lineage and all 327 preceding charged records.
@@ -33,8 +41,33 @@ durable live claims, task quality, containment or publication.
   main. Independently verify original artifact 18236161304 and queue `ccd57ff7`:
   110 public repositories, all 327 preceding charges preserved, no new preparation
   or inference. This does not execute or receive the candidate correction.
-- [ ] Receive the bounded one-write confirmation correction after independent
-  review, renewed source-bound policy evidence and exact hosted native checks.
+- [x] Authenticate protected source receiving of #816 at `f6d5b1e5` and #822 at
+  `a7ae05f6`, including exact source/tree, original hosted 5,165/5,168-test
+  policy results and unchanged active strict checks. Preserve the old-pin and
+  executed privacy failures; observed receiving does not resolve those holds.
+- [x] Verify actual received-helper runs 52774945254 and 52781394665. Preserve
+  queue lineage `bb13e806` → `bd2d5445` → `423fee48`, all prior charged records
+  and 335 → 338 → 339 charges. The repeat serves retained ticket 56, deduplicates
+  two prior results and refuses stale-main completion publication before any
+  request. Public job success does not make that whole workflow successful.
+- [ ] Receive the single coordinated CF follow-through on current main:
+  restore the exact independently reviewed R2 occurrences and regression test,
+  preserve received pin/history and #840's historical hosted verification. Reuse
+  the received six-file #841 execution continuation for terminal failed-attempt
+  accounting, preserving its existing writer and separate native-trial ownership. Require
+  actual current-source native and hosted checks plus any
+  changed immutable producer adoption. Published #826 head `273201c8` was closed
+  unmerged; #836's receiving does not credit omitted R2 bytes.
+- [x] Verify original manual catch-up 52798793523 after the 16:27 UTC losses:
+  discovery at 17:12:11–17:12:34 UTC, 110 public repositories/50 PRs, three
+  preparations/35 API requests and all 343 prior charges preserved at 346.
+  All jobs succeed; publication has no eligible receipt or request. Earlier
+  527877 still predates the losses. Preserve #839 as a separate external fixture.
+- [x] Authenticate twelve native schema-condition responses in 52796354251:
+  each pass has three correct, two incorrect and one appropriate abstention;
+  no executor or durable claim runs, and no task/runtime admission follows.
+- [ ] Complete automatic recovery and remaining event/private/service evidence;
+  one manual catch-up does not qualify all event delivery or sustained fairness.
 - [x] Independently verify successful first-attempt public jobs 52746879216 and
   52751217711, including original archives and native queue lineage. Preserve
   both separate completion failures at `stale_main`; do not call the full runs green.

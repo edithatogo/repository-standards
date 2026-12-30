@@ -46,11 +46,69 @@
   preserves legacy defaults and the audit checks matching split queue policies.
   Source receiving adds no private/event or pending-run execution witness.
   The dated immutable-source census remains separate from the newer contract.
+- [x] Independently authenticate the original direct owner PR-target event
+  52758058355: actual caller `ed43062e`, reusable `47d11100`, ten PRs, two
+  preparations and four controller requests. Its executed caller has no pending
+  retention declaration. Retain older nondefault-target detection 52543624508
+  on reusable `3ddfb837`; it does not witness current target-push coverage.
+  Original five-archive review SHA-256:
+  `91d6769018770b0ed8bc12845f1c39373e34c3bc200565abd802fd1a0ca05c9e`.
+- [x] Reuse received #820 at `36c80ae6`, tree `23577932`, preserving all seven
+  paths. The explicit pending renderer uses a separate group; legacy defaults
+  and bounded preparation limits remain. Preserve the original cancelled runs
+  and distinguish declared retention from execution.
+  Attribute the versioned private failed-attempt audit separately from this
+  package's 84-source configuration census; neither supplies successful private
+  execution or service qualification.
 - [x] Recheck all three held_source_changed criteria. Preserve the additional
   native-recovery historical held_candidate_changed result without inferring
   an unrecorded head change or rewriting the historical receipts.
-- [ ] Verify the bounded queue correction on exact hosted source and protected
-  receiving. The successful retry on existing main is not candidate execution.
+- [x] Independently authenticate protected source receiving of the bounded
+  correction through #816 and the complementary six-binding producer through
+  #822. Preserve the separate executed privacy assurance hold and old-pin
+  failure. Received #838 selects the #836 producer, while corrective privacy
+  receiving and any later producer adoption remain independent dependencies.
+- [x] Witness the actual received correction in public-estate run 52774945254:
+  110 public repositories, 101 active identities, 51 PRs, three preparations
+  across three repositories and 35 controller requests. Queue `bd2d5445`
+  preserves all 335 preceding charged rows and records 338 total. The original
+  whole workflow succeeds; no candidate, semantic handoff or model runs.
+- [x] Reuse the existing manual run 52781394665 without another dispatch and
+  authenticate all three original archives. The public job observes the same
+  110/101 denominator, 55 PRs, one preparation and 33 requests; queue `423fee48`
+  preserves all 338 preceding charged rows and records 339 total. Two prior
+  results deduplicate without new charges. Public and completion jobs succeed;
+  later publication refuses `stale_main` before any request, so the full workflow
+  fails. Preserve the independently observed later documentation-only main.
+- [x] Measure ticket 56's service after 8,406 seconds of retained checkpoint
+  history, followed by requeue ticket 87. Backlog changes from three repositories
+  and eight subjects to one repository and six subjects. Preserve all measured
+  discovery/preparation durations; absolute age and sustained fairness remain open.
+- [x] Reconcile all three latest historical receiving outcomes as
+  `verified_superseded_source`, retaining `held_source_changed`, no current
+  acceptance and no patch. Preserve earlier `held_candidate_changed` evidence.
+- [ ] Witness bounded delayed-old-parent confirmation or a qualified reproduction
+  before crediting that recovery path. Both actual saves succeeded on the first
+  receiving observation; the original provider failure's cause remains unproven.
+- [x] Authenticate original queue-full startup refusals 52791709879 and
+  52791713121 on `273201c8`: zero jobs, artifacts and detector execution. Preserve
+  the live provider annotation and classify them as lost wake-ups. Both callers
+  select `47d11100`, so they do not consume received #832's native-context source.
+- [x] Reconcile scheduled/manual recovery groups: the primary observer shares
+  the full pending group; ordinary estate reconciliation has a separate group.
+  Original 52787754186 discovers at 16:24:55–16:25:21 UTC, before the 16:27 UTC
+  losses and #836 creation. Its later whole-run completion is not catch-up proof.
+- [x] Independently verify original manual recovery 52798793523 on `df3b5b84`:
+  discovery at 17:12:11–17:12:34 UTC, all three jobs and whole workflow succeed;
+  110 public/101 active repositories, 50 PRs, three preparations and 35 requests. Queue
+  `323d1382` preserves all 343 preceding charges at 346; two uncharged draft
+  snapshots become clear without charges. Backlog changes from three/ten
+  repositories/subjects to three/four. No candidate, handoff or model runs;
+  publication returns `no_eligible_receipt` without a request. Exact nondefault
+  #839 is observed clear; preserve its independent fixture ownership.
+  Receipt SHA-256: `a848ef40fc36d1b0df96e5616acab44f70e5f47661213cda614981ee0274d0cb`.
+- [ ] Witness automatic recovery and the remaining individual event subtypes;
+  this single manual catch-up does not establish either or sustained fairness.
 - [ ] Complete event-policy, private execution and sustained fairness evidence;
   inventory, installed configuration and actual execution remain distinct.
 

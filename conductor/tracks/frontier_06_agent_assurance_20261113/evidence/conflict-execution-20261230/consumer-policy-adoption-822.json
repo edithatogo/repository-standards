@@ -1,0 +1,253 @@
+{
+  "actual_hosted_policy": {
+    "all250_coverage_source_bindings_independently_rehashed": true,
+    "attempt": 1,
+    "coverage_provider_ingestion_verified": false,
+    "coverage_xml_sha256": "98f5412b4cc60a09bfa76cd8fd57fad2a69893323cd286d7759aad3b937cbb62",
+    "job": 163372054582,
+    "python": "3.15.1",
+    "run": 52781726595,
+    "static_checks_passed": 11,
+    "test_summary": {
+      "cpu_sum_duration_s": 675.3549,
+      "crashes": 0,
+      "errors": 0,
+      "failures": 0,
+      "modules_failed": 0,
+      "modules_passed": 390,
+      "modules_total": 390,
+      "skipped": 154,
+      "tests_run": 5168,
+      "timeouts": 0,
+      "wall_duration_s": 169.6515
+    },
+    "whole_policy_workflow_at_observation": "Historical review snapshot: policy and coverage artifacts verified; whole workflow status was not yet completed at that observation"
+  },
+  "actual_native_consumer_execution": {
+    "actual_completed": true,
+    "actual_step_gate_success": true,
+    "attempt": 1,
+    "blocking_gate": "pass",
+    "catalogue_sha256": "dfbc4d132dfc9b398e23a590ff6bf9e09413769f40327db892b7a4230a202349",
+    "coverage": {
+      "scanned": 739,
+      "selected": 739,
+      "skipped": 0
+    },
+    "default_branch_pin_received": false,
+    "inactive_count": 0,
+    "job": 163372054773,
+    "metrics": {
+      "elapsed_seconds": 22.145,
+      "peak_child_rss_kib": 288188,
+      "profile": "python-security",
+      "rss_scope": "maximum single child; not aggregate job memory"
+    },
+    "native_observations": 148,
+    "producer_pin": "a7ae05f69be87f20512536073cd023bfe6f8671f",
+    "reviewed_count": 95,
+    "run": 52781726647,
+    "scanner_exit": 0,
+    "source_commit": "f8ebcb0c47a929542e255535ee0041f6702ee9f1",
+    "source_inventory_sha256": "cb32f818f5db1825dd9f8e44cf77a01254069b73173a9936c66dbd8924038881",
+    "tool": {
+      "name": "opengrep",
+      "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+      "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+      "version": "1.33.1"
+    }
+  },
+  "historical_817_record": {
+    "git_blob": "d1f0bf5e07d724d3661e175af487745987535b7c",
+    "path": "consumer-policy-adoption.json",
+    "preserved_byte_identical": true,
+    "sha256": "4c68f2629062f434d26e1a89a7fd89006e25679178599392f01df85f37e6e1ca"
+  },
+  "historical_consumer_source": {
+    "base_at_execution": "a7ae05f69be87f20512536073cd023bfe6f8671f",
+    "head": "9e79d6f274c666138279c3d4969b59a7fba28c6a",
+    "permissions_guards_and_exit_handling_unchanged": true,
+    "pull_request": "https://github.com/edithatogo/repository-standards/pull/821",
+    "tested_parents": [
+      "a7ae05f69be87f20512536073cd023bfe6f8671f",
+      "9e79d6f274c666138279c3d4969b59a7fba28c6a"
+    ],
+    "tested_synthetic_commit": "f8ebcb0c47a929542e255535ee0041f6702ee9f1",
+    "tree": "cbbecbb328b5dd6ee12894ebe5d39cd1468d4c28",
+    "workflow_and_regression": [
+      {
+        "bytes": 3061,
+        "git_blob": "7ddd9faff810ddfc87d1ff37d5ef2e1557b64591",
+        "only_change": "one exact old received producer pin replaced by actual received a7ae05f6",
+        "path": ".github/workflows/security-python.yml",
+        "sha256": "8323e36a2361344f1020fad137ff02bab7274897aaba940041b92a5819b93a60"
+      },
+      {
+        "bytes": 14044,
+        "git_blob": "d7660cbe3daa47f2a6a3f731cbe77c7d4eefce7c",
+        "only_change": "one exact old received producer pin replaced by actual received a7ae05f6",
+        "path": "tests/test_security_static_workflows.py",
+        "sha256": "763450b38a83d5621f654b28b1cad1d8fee5210a93c903bc32f65ff6231403fd"
+      }
+    ]
+  },
+  "historical_privacy_result": {
+    "exact_finding_commit_not_retained_in_original_summary": true,
+    "exit_code": 1,
+    "gitleaks_summary": {
+      "counts_by_rule": {
+        "generic-api-key": 1
+      },
+      "detected_finding_count": 1,
+      "finding_count": 1,
+      "findings": [
+        {
+          "file": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/cf-f-20261230/pending-isolation.json",
+          "line": 79,
+          "rule_id": "generic-api-key"
+        }
+      ],
+      "mode": "commit_range",
+      "reviewed_nonsecret_count": 0,
+      "scanner": "gitleaks",
+      "status": "findings",
+      "summary_truncated": false
+    },
+    "job": 163372054873,
+    "manual_original_packet_provenance_review_is_separate": true,
+    "original_artifact_count": 0,
+    "presidio": {
+      "advisory_findings": 0,
+      "blocking_findings": 0,
+      "coverage_complete": false,
+      "files_scanned": 14,
+      "files_selected": 25,
+      "skipped_count": 11,
+      "skipped_counts_by_reason": {
+        "binary": 11
+      },
+      "status": "incomplete"
+    },
+    "run": 52781726567,
+    "whole_archive_privacy_scan_claimed": false
+  },
+  "independent_receiving_review": {
+    "sha256": "b8679e8a810ca5fe139e6845571bc4cd1e0a72bd089961af032720bb5ae65f1c",
+    "url": "https://github.com/edithatogo/repository-standards/pull/821#issuecomment-8226319798"
+  },
+  "original_hosted_artifacts": [
+    {
+      "api_and_uploadlog_digest_verified": true,
+      "bytes": 7268,
+      "crc_valid": true,
+      "id": 18253608417,
+      "kind": "result",
+      "members": [
+        {
+          "bytes": 89411,
+          "path": "policy-gate.json",
+          "sha256": "f580362ecaece5993048b1933ab5df56f08795e91ce413e5b1beee2c6aa61499"
+        }
+      ],
+      "sha256": "85e4833b37af1fd6c957e78db9853f36b9dffa841efd77033758080effcd0478"
+    },
+    {
+      "api_and_uploadlog_digest_verified": true,
+      "bytes": 181474,
+      "crc_valid": true,
+      "id": 18254750825,
+      "kind": "coverage",
+      "members": [
+        {
+          "bytes": 2877647,
+          "path": "coverage.xml",
+          "sha256": "98f5412b4cc60a09bfa76cd8fd57fad2a69893323cd286d7759aad3b937cbb62"
+        },
+        {
+          "bytes": 81891,
+          "path": "coverage-validation.json",
+          "sha256": "4947a5b82459397d7b141877958628d6ea514ea9f7e638684414c3d94182b1ba"
+        }
+      ],
+      "sha256": "7be211c0133147bddce513d660a1f442d72061f44213f3b97e4a1799f695874f"
+    },
+    {
+      "api_and_uploadlog_digest_verified": true,
+      "bytes": 3193,
+      "crc_valid": true,
+      "id": 18254581102,
+      "kind": "scanner",
+      "members": [
+        {
+          "bytes": 2794,
+          "path": "reports.json",
+          "sha256": "49d92109fdf5715e5fc2580d19263f2add1427cc7c2f60a8515c167cefbf7284"
+        },
+        {
+          "bytes": 4906,
+          "path": "results.sarif",
+          "sha256": "fc3ac70066b94ef5129e1e2b26254d50dface6863e020e45d6a757e357aea7ed"
+        },
+        {
+          "bytes": 144,
+          "path": "metrics.json",
+          "sha256": "2b8021baf59023881b3931827dba60c1c98da4535f12de0396dd42ff2b300517"
+        }
+      ],
+      "sha256": "f3d9572ab8debeb13187aae69387b45633b6060a7ff53280c675b02e8d248d7c"
+    }
+  ],
+  "received_producer": {
+    "commit": "a7ae05f69be87f20512536073cd023bfe6f8671f",
+    "historical_producer_consumer_pin_and_privacy_failures_preserved": true,
+    "independent_receiving_sha256": "2921f92c64872e32ada17aaf50ef4e3eb5cac9475bb0805079dce0663934c48d",
+    "merged_at": "2026-12-30T15:28:54Z",
+    "policy_files_sha256": {
+      "profiles/opengrep-frozen-admissions.json": "dfbc4d132dfc9b398e23a590ff6bf9e09413769f40327db892b7a4230a202349",
+      "profiles/security-scanners.json": "8a0174e70f87de50465366e619f20d90c2c5b3f16b3a02d7c9c68876c30d10e9"
+    },
+    "pull_request": "https://github.com/edithatogo/repository-standards/pull/822",
+    "sole_parent": "6e36c6625f44ea7da4313156b36c53cbe7f5ea97",
+    "tree": "bc21175749dff60fc36025c3740ae02d27c22e01"
+  },
+  "required_contexts_at_historical_execution": [
+    {
+      "completed_at": "2026-12-30T15:40:27Z",
+      "conclusion": "success",
+      "id": 163372054582,
+      "name": "policy-gate",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-30T15:40:41Z",
+      "conclusion": "success",
+      "id": 163372042733,
+      "name": "Analyze (actions)",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-30T15:40:08Z",
+      "conclusion": "success",
+      "id": 163372042801,
+      "name": "Analyze (python)",
+      "status": "completed"
+    }
+  ],
+  "retained_execution_packet": {
+    "all11_original_provider_bytes_verified": true,
+    "all_existing_packet_files_preserved": true,
+    "original_artifact_verification_receipt_sha256": "c239708492918161d784cc798b5decb024e1be911c81f767e82a1e3346956c16",
+    "manifest_sha256": "b54997bb91ac17fc56db9b1b0f7ab0e5ee8539c175c19618b863a6f20f89c307",
+    "original_archives": 11,
+    "path": "receipts-v1"
+  },
+  "schema_version": 1,
+  "scope": "versioned_receipt_of_received_822_producer_and_exact_9e79_consumer_execution",
+  "scope_limits": [
+    "This is an immutable versioned execution receipt, not a second mutable readiness registry. F03/F06/F07 retain current receiving status.",
+    "The successful native result is bound to the exact 9e79/f8eb tree. It does not qualify later consolidated source or a later consumer pin.",
+    "The original privacy failure and incomplete binary coverage remain failures/limits; no current-head waiver or complete archive privacy claim is made.",
+    "Closing a superseded PR is not protected receiving. Current candidate and base identity, source-specific checks and actual received-pin adoption remain required.",
+    "No operational model, private durable claim, atomic provider transaction, unattended writer or live publication admission is granted."
+  ]
+}
