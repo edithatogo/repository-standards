@@ -54,7 +54,7 @@ class StaticWorkflowTests(unittest.TestCase):
         scanner = next(step for step in enforced["steps"] if step.get("id") == "static")
         self.assertEqual(scanner["uses"],
                          "edithatogo/repository-standards/.github/actions/security-static@"
-                         "a7ae05f69be87f20512536073cd023bfe6f8671f")
+                         "ef77d78a2c0b9fd2b9c009972914d49e698fbea3")
         self.assertEqual(scanner["with"], {"profile": "python-security", "public-paths": "false",
                                            "enforce-admitted": "true"})
         for step in enforced["steps"]:

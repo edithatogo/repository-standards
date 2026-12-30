@@ -701,7 +701,7 @@ class PublicSweep(unittest.TestCase):
             "github.run_attempt == 1",
             "github.event.repository.visibility == 'public'",
             "github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE != 'apply'",
-            "MAX_ACTIONS_PER_RUN: '10'",
+            "MAX_ACTIONS_PER_RUN: '25'",
             "secrets.GH_PAT || ''",
             'export GH_TOKEN="$READ_TOKEN"',
             "always() && steps.sweep.outputs.next_id",

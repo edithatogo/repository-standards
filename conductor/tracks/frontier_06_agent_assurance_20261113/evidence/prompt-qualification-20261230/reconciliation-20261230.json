@@ -1,0 +1,17 @@
+{
+  "base_revision": "6874349bd7089e488f40b107d9d3417fb01d1788",
+  "candidate_revision": "4c1b88264e91f63aa5bbf00896c5f1abe79ee483",
+  "reconciled_main_revision": "ca34515e7ba3a6902568c966f43b73e7326f8a18",
+  "method": "ordinary local merge; single plan-document overlap resolved by retaining both prompt link and received CF-D section",
+  "conflict_path": "conductor/tracks/frontier_06_agent_assurance_20261113/plan.md",
+  "own_source_sha256": {
+    "scripts/issue_prompt_registry.py": "5abcf852cb922179f0adc06b5e27ee3d7fd1d32373bc0b93fb970a9eb01adcfb",
+    "scripts/issue_prompt_calibration.py": "d06fc925cdf5fd86a5c445eb3d0d2bb424e4fb9c277372e174db89353b71caa3",
+    "scripts/issue_prompt_panels.py": "9cf90d8c24bfa2496d9d4054221eff25b8faded6ad7eac615086f4cd0c410015",
+    "scripts/issue_prompt_panel_evaluation.py": "7d3846430ab3050c64ce6bce7e937b8a94d6f5d4932714ef601eb5a44deca040"
+  },
+  "other_received_implementation_changed_by_resolution": false,
+  "conductor_check": "passed",
+  "final_head_hosted_validation": "pending",
+  "protected_received": false
+}

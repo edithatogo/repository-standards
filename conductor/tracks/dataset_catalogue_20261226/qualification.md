@@ -235,3 +235,17 @@ All three required checks passed. The optional [Enrolled Python security job](ht
 reported the same findings as the [base](https://github.com/edithatogo/repository-standards/actions/runs/52774945342/job/163348965868).
 Track that work separately in [#822](https://github.com/edithatogo/repository-standards/pull/822)
 and [#826](https://github.com/edithatogo/repository-standards/pull/826).
+
+## Owner verification
+
+On 30 December 2026 the isolated owner service compared **67 tables** twice.
+The 60 analytical tables came from 138 pinned files across seven reviewed
+sources. Seven governance tables provide discovery and lineage. Replay
+created zero objects. Anonymous requests were denied. After a stop and
+restart all tables retained their expected registrations, hashes and counts.
+An access-group query found zero private or gated payload tables.
+
+The separate owner schedule polls at six-hour intervals. Private inventories
+and detailed receipts remain with the operator. Verification covers the
+single-owner installation. No public portal, organisation-wide access,
+clinical approval or publication licence is implied.

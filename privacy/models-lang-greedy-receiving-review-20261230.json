@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "exact_greedy_original_receiving_review",
+  "source_commit": "git-commit:bfa080443d75666719fc586b7cc2e08e61aedd5d",
+  "source_parent": "git-commit:8284121a5d3799e1cb4a7e7744a7d2eb3fa71fe2",
+  "source_tree": "git-tree:a097cca7a892f37b42c4733380a16650464b7d50",
+  "run_url": "https://github.com/edithatogo/models_lang/actions/runs/52737469376",
+  "source_files": {
+    "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261230/run-52737469376/dflash2-receipt.json": {
+      "bytes": 19178,
+      "sha256": "f25b4f354c931d37e6b8e30c7a13e1bdcb2b66cdced16874b660923f025ae18a",
+      "git_blob": "64f7c295da1414a5afba170ce21eff1b8016d1c5"
+    },
+    "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261230/run-52737469376/dspark-receipt.json": {
+      "bytes": 18268,
+      "sha256": "e924c66d19d66a5b2d54aaabae7bc8900b368a1993bc8d2183c743c32b4b5e5b",
+      "git_blob": "5bcf6708f84c4f9a6b2d30e5e0411fa821b4d88a"
+    },
+    "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261230/run-52737469376/native-summary.json": {
+      "bytes": 41117,
+      "sha256": "21e3c2d427b067749be69e1e12ca34a21e5effbc86193195130a1c43769f6eae",
+      "git_blob": "c37fa6c8a66fae0ecd1fd8e2b7ed05540896f24e"
+    }
+  },
+  "original_scan": {
+    "exit_code": 1,
+    "detected": 14,
+    "reviewed": 0,
+    "blocking": 14
+  },
+  "new_exact_identities": 8,
+  "new_complete_file_copy_bindings": 8,
+  "supplied_input_proof": "models-lang-greedy-secret-classification.json",
+  "supplied_input_proof_sha256": "sha256:f30b466864f58e0288163682fdb6306e6258692886bf1a4e2ddcaba22515cc5b",
+  "registry_measurements": {
+    "privacy/reviewed-findings.json": {
+      "prior_count": 452,
+      "current_count": 460,
+      "prior_bytes": 311284,
+      "current_bytes": 317955,
+      "maximum_bytes": 327680,
+      "remaining_bytes": 9725,
+      "prior_raw_prefix_preserved": true,
+      "prior_sha256": "sha256:dc25d5862791b34f02b245b8a232f0fad1775b8418a7bf5018125cfd7cfb9ce1",
+      "current_sha256": "sha256:ac7e8fb8d980e4d08c39f7a7665ad87d7b170316c139f77d3af36e90189f1d59"
+    },
+    "privacy/reviewed-merge-copies.json": {
+      "prior_count": 15,
+      "current_count": 23,
+      "prior_bytes": 16275,
+      "current_bytes": 25012,
+      "maximum_bytes": 32768,
+      "remaining_bytes": 7756,
+      "prior_raw_prefix_preserved": true,
+      "prior_sha256": "sha256:32b87b3385908c9a3f7f620cc8ebc733100ccba069d6908d59c282e96f7967a1",
+      "current_sha256": "sha256:24196da8881ce54eecbfa1761e4d68cf61c8ff2cb60992a03d77e6a05ac6f7fb"
+    }
+  },
+  "limits_change": {
+    "review_registry_kib": [
+      304,
+      320
+    ],
+    "merge_copy_registry_kib": [
+      16,
+      32
+    ],
+    "complete_source_bytes_unchanged": 1048576
+  },
+  "scope": {
+    "default_detector_rules_changed": false,
+    "exact_matching_or_ancestry_rules_changed": false,
+    "consumer_supplied_registry_allowed": false,
+    "staged_findings_admitted": false,
+    "ordinary_commit_copy_admitted": false,
+    "original_evidence_modified": false,
+    "native_failure_reclassified": false,
+    "task_or_deployment_admitted": false,
+    "whole_history_cleanliness_claimed": false
+  },
+  "control_identity_transition": {
+    "historical_review": "privacy/glkvm-source-identity-review-20261229.json",
+    "historical_review_sha256": "sha256:26f640ba560541c807309890c484c1df1887e039a2e187508deef706dac08ded",
+    "prior_producer_commit": "git-commit:80976bc9bf3d72af84dbcdcb5cb5798845355635",
+    "changed_controls": {
+      "scripts/secrets_scan.py": {
+        "previous": "sha256:e9b97dc3f6becbb65845d2aa93675ad96384327179b61e77ef9256bcd1609182",
+        "current": "sha256:3c08d736e3f902694bf5decd01b8c7222870284cd27eb65f9ddc8f835863fd11"
+      },
+      "privacy/reviewed-merge-copies.json": {
+        "previous": "sha256:32b87b3385908c9a3f7f620cc8ebc733100ccba069d6908d59c282e96f7967a1",
+        "current": "sha256:24196da8881ce54eecbfa1761e4d68cf61c8ff2cb60992a03d77e6a05ac6f7fb"
+      }
+    },
+    "remaining_historical_controls_unchanged": true,
+    "historical_receipt_modified": false
+  }
+}

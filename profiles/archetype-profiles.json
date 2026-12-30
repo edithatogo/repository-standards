@@ -249,6 +249,17 @@
       "minimal_native_core": "required",
       "frontier_qualification": "required",
       "resource_receipts": "required"
+    },
+    "power-platform-bi": {
+      "extends": "generic-software",
+      "workflow": "power-platform-bi-alm",
+      "harness": "fail_closed_alm_pbip_and_privacy_gate",
+      "power_platform_policy": "profiles/power-platform-bi.json",
+      "adoption": "explicit-per-repository",
+      "dual_plane_segmentation": "required",
+      "deterministic_packaging": "required",
+      "public_private_pbip_separation": "required",
+      "offline_privacy_pre_push": "required"
     }
   }
 }

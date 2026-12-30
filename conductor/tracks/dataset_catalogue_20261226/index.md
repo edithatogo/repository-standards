@@ -7,6 +7,11 @@
 - [F01 inventory](../frontier_01_evidence_inventory_20261113/index.md)
 - [F04 verification](../frontier_04_verification_harness_20261113/index.md)
 
+The [owner catalogue](../../../docs/dataset-catalogue.md#owner-catalogue)
+extends the public pilot with isolated private discovery and reviewed analytical
+releases. See [phase 6](plan.md#phase-6-owner-catalogue) for deployment and checks.
+The public workflow retains its original scope.
+
 The [30 December refresh](plan.md#phase-5-physiology-archive-registry-refresh--30-december-2026)
 added the public physiology archive through
 [Hub PR #3](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/3).

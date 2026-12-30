@@ -1,0 +1,69 @@
+{
+  "actual_model_responses": 12,
+  "attempted_requests": 12,
+  "collector_is_executor_evidence": false,
+  "executor_calls_are_separate": 2,
+  "note": "Twelve authored-case collector responses are distinct from the two coding-executor calls. Five of six cases are correct per repetition; regions is wrong in both. Repeated wrong answers are not successful conflict resolution.",
+  "original_runtime_qualified": false,
+  "original_task_qualified": false,
+  "planned_requests": 12,
+  "qualification_status": "development_only",
+  "repetitions": [
+    {
+      "cases": {
+        "features": "correct",
+        "label": "correct",
+        "limits": "correct",
+        "pipeline": "correct",
+        "regions": "incorrect",
+        "retention": "correct"
+      },
+      "counts": {
+        "abstained": 0,
+        "correct": 5,
+        "incorrect": 1,
+        "invalid": 0,
+        "missing": 0,
+        "refused": 0,
+        "unavailable": 0
+      },
+      "repeat": 0
+    },
+    {
+      "cases": {
+        "features": "correct",
+        "label": "correct",
+        "limits": "correct",
+        "pipeline": "correct",
+        "regions": "incorrect",
+        "retention": "correct"
+      },
+      "counts": {
+        "abstained": 0,
+        "correct": 5,
+        "incorrect": 1,
+        "invalid": 0,
+        "missing": 0,
+        "refused": 0,
+        "unavailable": 0
+      },
+      "repeat": 1
+    }
+  ],
+  "reproducibility": {
+    "completed_pairs": 6,
+    "matching_pairs": 6,
+    "planned_pairs": 6
+  },
+  "schema_version": 1,
+  "scope": "authored_synthetic_development",
+  "setup_smoke": {
+    "action_outcome": "success",
+    "included_in_task_counts": false,
+    "raw_response_retained": false
+  },
+  "source_receipts": {
+    "collection.json": "30747671e4fe8bf3090c1ed5ea128c2bcdd8a4f6527cb887afd6e994e4eabc40",
+    "report.json": "f5c9fb44d006dae9092f4d6426c83c80a555f3c9da33a8b76086f175068b0928"
+  }
+}

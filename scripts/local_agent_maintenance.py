@@ -21,7 +21,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -826,11 +826,19 @@ def run_agent(
     cwd: Path,
     task: str,
     receipt_out: Path | None = None,
+    submission_check: Callable[[], bool] | None = None,
 ) -> dict[str, object]:
-    """Execute bounded mini-swe-agent against a verified local loopback llama-server."""
+    """Execute bounded mini-swe-agent against a verified local loopback llama-server.
+
+    A trusted caller may require its output contract before submission. Rejected
+    submissions continue within this invocation's original step budget. This
+    predicate does not replace independent result verification or authorization.
+    """
     safe_endpoint = validate_loopback_endpoint(endpoint)
     if max_steps < 1 or max_steps > 50:
         raise ValueError(f"max_steps out of allowed bounds (1..50): {max_steps}")
+    if submission_check is not None and not callable(submission_check):
+        raise ValueError("submission_check must be callable")
 
     config = _load_yaml_config(config_path)
     guardrails = _extract_guardrails(config)
@@ -842,6 +850,7 @@ def run_agent(
     local_mod = importlib.import_module("minisweagent.environments.local")
     model_mod = importlib.import_module("minisweagent.models.litellm_textbased_model")
     default_agent_mod = importlib.import_module("minisweagent.agents.default")
+    exceptions_mod = importlib.import_module("minisweagent.exceptions")
 
     base_env_cls = local_mod.LocalEnvironment
     blocked_patterns = guardrails["blocked_command_patterns"]
@@ -849,8 +858,35 @@ def run_agent(
     extra_env = dict(env_cfg.get("env") or {})
     cwd_str = str(cwd.resolve())
     guardrail_blocks: list[dict[str, str]] = []
+    submission_rejection_count = 0
+    submission_check_passed = False
 
     class GuardedLocalEnvironment(base_env_cls):  # type: ignore[misc,valid-type]
+        def _check_finished(self, output: dict[str, Any]) -> None:
+            nonlocal submission_rejection_count, submission_check_passed
+            try:
+                super()._check_finished(output)
+            except exceptions_mod.Submitted:
+                if submission_check is None:
+                    raise
+                try:
+                    accepted = submission_check() is True
+                except Exception:  # The trusted output validator fails closed.
+                    accepted = False
+                if accepted:
+                    submission_check_passed = True
+                    raise
+                submission_rejection_count += 1
+                # An ordinary observation lets the existing agent continue. It
+                # neither resets n_calls nor records a command-guardrail breach.
+                output.clear()
+                output.update(
+                    output="Task output contract is not satisfied. Create or correct the required "
+                    "result file, then submit again within the remaining steps.\n",
+                    returncode=1,
+                    exception_info="submission_contract_unsatisfied",
+                )
+
         def execute(
             self, action: dict[str, Any], cwd: str = "", *, timeout: int | None = None
         ) -> dict[str, Any]:
@@ -950,6 +986,9 @@ def run_agent(
         "steps_used": int(getattr(agent, "n_calls", 0)),
         "guardrail_block_count": len(guardrail_blocks),
         "guardrail_blocks": guardrail_blocks,
+        "submission_check_enabled": submission_check is not None,
+        "submission_check_passed": submission_check_passed,
+        "submission_rejection_count": submission_rejection_count,
     }
     if receipt_out is not None:
         receipt_out.parent.mkdir(parents=True, exist_ok=True)
