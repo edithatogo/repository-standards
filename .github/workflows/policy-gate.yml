@@ -53,6 +53,7 @@ jobs:
             --expected-package-sha256 e330ed4b9a75084535cdc317c3ce2389402475df15eb2f65376fd563f206bcea
           python -m pip check
       - name: Validate policy control plane
+        id: policy
         env:
           POLICY_COVERAGE_SOURCE: ${{ github.workspace }}/scripts
           POLICY_COVERAGE_DATA: ${{ runner.temp }}/policy-coverage/.coverage
@@ -101,6 +102,7 @@ jobs:
           printf 'source-sha=%s\n' "$tested_sha" >> "$GITHUB_OUTPUT"
 
       - name: Retain full policy test result
+        id: test-result
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -119,6 +121,22 @@ jobs:
             ${{ runner.temp }}/policy-coverage/coverage-validation.json
           if-no-files-found: error
           retention-days: 7
+
+      - name: Summarize checks and retain observations
+        if: ${{ always() }}
+        uses: edithatogo/repository-standards/.github/actions/job-summary@77d314db4b489f0416680890aebcc72514046a18 # reviewed CI summary producer
+        with:
+          name: policy-gate
+          outcome: ${{ job.status }}
+          checks: |
+            [
+              {"name": "Full policy validation", "outcome": "${{ steps.policy.outcome || 'not_run' }}", "skip_reason": "Copied interpreter and hash-verified tooling must be ready."},
+              {"name": "Validate measured coverage", "outcome": "${{ steps.validated-coverage.outcome || 'not_run' }}", "skip_reason": "Full policy validation must succeed."},
+              {"name": "Native result upload attempt", "outcome": "${{ steps.test-result.outcome || 'not_run' }}", "skip_reason": "The runner must reach artifact upload; absent reports remain explicit in its log."},
+              {"name": "Retain validated coverage", "outcome": "${{ steps.coverage-report.outcome || 'not_run' }}", "skip_reason": "Coverage normalization must succeed."}
+            ]
+          receipts: >-
+            ${{ steps.test-result.outputs.artifact-url && format('[{{"name":"Native policy result and counts","url":"{0}"}}]', steps.test-result.outputs.artifact-url) || '[]' }}
 
   policy-coverage:
     needs: policy-gate

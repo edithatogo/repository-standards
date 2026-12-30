@@ -330,10 +330,10 @@
         },
         {
           "path": "scripts/local_agent_maintenance.py",
-          "finding_sha256": "8b092ba30a0cf1cca52a17b2a4a3535299853ce47d8ee8c97568959c3d10f558",
+          "finding_sha256": "0950fea2f40b9dfc4ffd4e0c09df7e5efec85cc5611b817eae948deb5f2537f5",
           "rule_id": "python_exec_rule-subprocess-popen-shell-true",
           "severity": "ERROR",
-          "source_sha256": "fa56a7d0a142e189383643465fcd94283fd3f108f55c003dd61beb6471612c25",
+          "source_sha256": "8399d82033aeb4d4a1e65e2725184efa4d21ffabfa4f7a16a8f3ae5e96f48cd0",
           "prerequisites": [
             {
               "path": ".github/workflows/local-agent-maintenance.yml",
@@ -353,8 +353,8 @@
             }
           ],
           "inventory_prerequisites": [],
-          "reason": "_run_bash is the explicit whole-command Bash interpreter for the reviewed opt-in maintenance interface. GuardedLocalEnvironment passes the agent action as program text; it is not interpolating an ostensibly inert argument into a separate shell command. The configuration expressly requires Bash commands, and the workflow separates the read-permission agent job from publication, disables persisted checkout credentials, strips named credentials and validates the resulting diff. Preserving Bash syntax is intentional. Command regexes are defense in depth, not an operating-system sandbox, and this decision does not establish isolation, model qualification, or publication authority for any new caller.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+          "reason": "_run_bash is the explicit whole-command Bash interpreter for the reviewed opt-in maintenance interface. GuardedLocalEnvironment passes the agent action as program text; it is not interpolating an ostensibly inert argument into a separate shell command. The configuration expressly requires Bash commands, and the workflow separates the read-permission agent job from publication, disables persisted checkout credentials, strips named credentials and validates the resulting diff. Preserving Bash syntax is intentional. Command regexes are defense in depth, not an operating-system sandbox, and this decision does not establish isolation, model qualification, or publication authority for any new caller. The CF-D submission-contract follow-through leaves _run_bash and GuardedLocalEnvironment.execute unchanged. The trusted optional predicate validates output before the existing Submitted signal can end the same bounded agent invocation; it adds no interpreter, command permission or publication authority. All four prerequisite contexts remain exact. The added Callable import changes this occurrence's native byte offsets, so both its observed finding identity and the whole-source digest are renewed after independent native review.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/806#top"
         },
         {
           "path": "scripts/maintenance_inventory.py",
@@ -1238,11 +1238,11 @@
             },
             {
               "path": "tooling/npm-cli/backport-manifest.json",
-              "sha256": "ff36e130866f48912e9e28ee4849c47cc3eee54618887d0cb3a95f014d580037"
+              "sha256": "c9ee6b32f8aa0a8cb76d0e4f74edbcf92ce6d88b89acf16a3a9bf00e184b7605"
             },
             {
               "path": "tooling/npm-cli/vendor/reconstruction.json",
-              "sha256": "e550095b37caec4997c94cb5ee0547be38773f8562e0cb32324b3b0f1c11bcf9"
+              "sha256": "96ca2707f7027eef9378f1cafd7f83d522022954a0cac977a34fd7626a7de8a3"
             }
           ],
           "inventory_prerequisites": [],

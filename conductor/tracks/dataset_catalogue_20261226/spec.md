@@ -13,6 +13,15 @@ counts, direct DuckDB parity with UC-resolved Parquet, anonymous denial and
 a second run with zero creates. CI must use read-only provider permissions and
 keep payloads out of artifacts. Rollback must leave all publishers intact.
 
+## Owner deployment
+
+Keep one isolated, authenticated, persistent service outside public CI.
+Cover owned GitHub repositories and Hub datasets, retaining visibility,
+explicit exclusions, freshness and source-specific decisions. Require exact
+file admission, parity on replay and successful readback after restart.
+Records from authenticated discovery stay in the operator directory.
+The public pilot and its original three-release scope remain unchanged.
+
 ## Registry delivery
 
 The owner authorised GitHub to send the reviewed public registry additions

@@ -7,12 +7,17 @@
 - [F01 inventory](../frontier_01_evidence_inventory_20261113/index.md)
 - [F04 verification](../frontier_04_verification_harness_20261113/index.md)
 
+The [owner catalogue](../../../docs/dataset-catalogue.md#owner-catalogue)
+extends the public pilot with isolated private discovery and reviewed analytical
+releases. See [phase 6](plan.md#phase-6-owner-catalogue) for deployment and checks.
+The public workflow retains its original scope.
+
 The [30 December refresh](plan.md#phase-5-physiology-archive-registry-refresh--30-december-2026)
 added the public physiology archive through
 [Hub PR #3](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/3).
 The registry now matches **109 public listings**, including three gated datasets.
-[Current batch evidence](metadata.json) records the accepted revision and local
-Unity Catalog replay. The earlier pilot receipts below retain their original counts.
+The [hosted refresh](qualification.md#hosted-physiology-refresh) verified all
+31 pilot tables. The earlier pilot receipts below retain their original counts.
 
 [Hub PR #2](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/2)
 merged on 27 December 2026. The [accepted registry](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/blob/15be17e7d05ef184cc0b2078bfae29dbdca3f8f6/catalog.json)

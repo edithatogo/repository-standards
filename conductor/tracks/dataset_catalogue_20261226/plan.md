@@ -1,5 +1,23 @@
 # Implementation plan
 
+## Phase 6. Owner catalogue
+
+The same work package owns the [operator deployment](../../../docs/dataset-catalogue.md#owner-catalogue).
+Only the source implementation and public file decisions enter Git.
+The operator retains private evidence. The public pilot remains independently
+reversible and its historical receipts retain their original counts.
+
+- [x] Compare authenticated discovery with both public listings. Classify
+  archived and forked projects and scan active original trees.
+- [x] Extend local analysis with reviewed Hub configurations and a pinned
+  GitHub worked example. Verify exact inputs and exclude restricted payloads.
+- [x] Start a separate authenticated service with a persistent database,
+  reject anonymous access and verify every logical table after restart.
+- [x] Install recurring owner reconciliation using fresh provider listings,
+  bounded feed age, one writer, drift checks and an atomic receipt.
+- [x] Check coverage, access, licence labels, lineage, freshness, queryability
+  and holds with the [operator qualification](qualification.md#owner-verification).
+
 ## Phase 5. Physiology archive registry refresh — 30 December 2026
 
 The existing catalogue work package owns this metadata-only refresh. The root
@@ -90,6 +108,9 @@ successfully. Hub pins stayed unchanged. The local query returned the new entry
 as listed, with source-specific review required. All 31 pilot tables matched
 on both passes, with zero new objects on replay. This verifies local discovery
 and leaves the physiological payload outside the analytical pilot.
+
+- [x] Verify the [hosted refresh on the merged scanner](qualification.md#hosted-physiology-refresh)
+  and reproduce the receipt from its recorded inputs.
 
 ## Phase 1. Discovery
 - [x] Reconcile paged public metadata and inventory repository manifests.

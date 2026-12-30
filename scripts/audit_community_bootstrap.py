@@ -25,6 +25,9 @@ except ImportError:  # Missing parser is unknown evidence, never a successful ch
 
 MAX_BYTES = 262_144
 MAX_FILES = 20_000
+MAX_YAML_EVENTS = 10_000
+MAX_YAML_DEPTH = 40
+MAX_YAML_VISITS = 10_000
 CONTROLS = (
     "readme", "contributing", "code_of_conduct", "security", "accessibility", "support",
     "issue_templates", "issue_chooser", "pull_request_template", "agents",
@@ -190,7 +193,13 @@ class Tree:
         return sorted(path for path in self.paths if Path(path).parent.as_posix() == directory and Path(path).suffix.casefold() in suffixes)
 
 
-def yaml_value(text):
+def yaml_value(text, *, allow_aliases=False):
+    """Parse bounded YAML; workflows may opt into finite, bounded aliases.
+
+    Community callers retain the strict default. Opted-in aliases are traversed
+    on every occurrence so shared containers cannot conceal expanded size or
+    depth. Cycles are rejected before any parsed value reaches a caller.
+    """
     if yaml is None:
         raise EvidenceError("unknown", "PyYAML is unavailable; YAML was not validated")
 
@@ -214,19 +223,47 @@ def yaml_value(text):
 
     Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
     try:
+        if (type(allow_aliases) is not bool or not isinstance(text, str)
+                or len(text.encode("utf-8")) > MAX_BYTES):
+            raise ValueError("YAML input exceeds its supported type or byte budget")
         depth = 0
         for number, event in enumerate(yaml.parse(text)):
-            if number > 10_000 or isinstance(event, yaml.events.AliasEvent):
+            if number > MAX_YAML_EVENTS or not allow_aliases and isinstance(event, yaml.events.AliasEvent):
                 raise ValueError("YAML aliases or excessive events are unsupported")
             if isinstance(event, (yaml.events.MappingStartEvent, yaml.events.SequenceStartEvent)):
                 depth += 1
             elif isinstance(event, (yaml.events.MappingEndEvent, yaml.events.SequenceEndEvent)):
                 depth -= 1
-            if depth > 40:
+            if depth > MAX_YAML_DEPTH:
                 raise ValueError("YAML nesting is excessive")
-        return yaml.load(text, Loader=Loader)
+        value = yaml.load(text, Loader=Loader)
+        if allow_aliases:
+            stack = [(value, 0, frozenset())]
+            visits = 0
+            scalar_bytes = 0
+            while stack:
+                item, parent_depth, ancestors = stack.pop()
+                visits += 1
+                if visits > MAX_YAML_VISITS:
+                    raise ValueError("Expanded YAML exceeds its traversal budget")
+                if isinstance(item, (str, bytes)):
+                    scalar_bytes += len(item.encode("utf-8") if isinstance(item, str) else item)
+                    if scalar_bytes > MAX_BYTES:
+                        raise ValueError("Expanded YAML exceeds its scalar byte budget")
+                if not isinstance(item, (dict, list, tuple, set)):
+                    continue
+                if id(item) in ancestors or parent_depth >= MAX_YAML_DEPTH:
+                    raise ValueError("Cyclic or excessively deep YAML aliases")
+                trail = ancestors | {id(item)}
+                if isinstance(item, dict):
+                    for key, child in item.items():
+                        stack.append((key, parent_depth + 1, trail))
+                        stack.append((child, parent_depth + 1, trail))
+                else:
+                    stack.extend((child, parent_depth + 1, trail) for child in item)
+        return value
     except (yaml.YAMLError, ValueError, TypeError, RecursionError) as exc:
-        raise EvidenceError("fail", "Invalid YAML, duplicate keys, aliases or unsupported structure") from exc
+        raise EvidenceError("fail", "Invalid YAML, duplicate keys, unsafe aliases or unsupported structure") from exc
 
 
 def nonempty(value):

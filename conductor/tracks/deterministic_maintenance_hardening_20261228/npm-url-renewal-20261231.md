@@ -1,3 +1,63 @@
+# Current maintained-source prerequisite review — 31 December 2026
+
+The final tar7 production repair changes the exact npm manifest and recipe
+prerequisites again. This update extends the existing PR #828 and preserves
+all earlier observations below. It renews only the same existing URL finding's
+two prerequisite hashes and the enclosing catalogue digest. Finding identity,
+rule, severity, source/helper hashes, rationale, enrollment and all other
+reviewed entries are unchanged. No consumer selects an unreceived producer.
+
+| Path below `tooling/npm-cli/` | Current SHA-256 |
+| --- | --- |
+| `rebuild_distributions.py` | `8b3d0b46671f4b33bf49fed1710118c6ae915a8edbf7e8d226fee1f4e37297ab` |
+| `audit_upstream_backport.py` | `9715ff08414db8e1cb1e52d6b6bd50bbce13a2cc1d2974b4007842dba7828cab` |
+| `backport-manifest.json` | `c9ee6b32f8aa0a8cb76d0e4f74edbcf92ce6d88b89acf16a3a9bf00e184b7605` |
+| `vendor/reconstruction.json` | `96ca2707f7027eef9378f1cafd7f83d522022954a0cac977a34fd7626a7de8a3` |
+
+The recipe still has the same two initial HTTPS download URLs and original
+archive checksums. Neither the helper nor reconstruction program changes.
+The recipe now appends three reviewed production patches after the original
+six and selects the new provenance/source-review overlays. Those assembly
+paths do not add URL inputs. The manifest binds all 57 current evidence files,
+including the exact recipe, before the unchanged download loop can run.
+The existing finding-specific initial-scheme rationale therefore remains
+applicable; unbounded response reads and redirect-origin confinement retain
+their separately documented limitations.
+
+The independently reviewed repair produces the private archive
+`7.5.24-debian.2.2` with SHA-256
+`781c0ca63f87e8aa5c0a9d03a8eed6fa78f70694f9cdb13c41505015039bad07`.
+The original `tar@7.5.24` advisory identity remains. Independent source review
+covers all eleven mapped corrections and inspected existing guards. A fresh
+production rebuild reproduces the archive exactly; all 256 installed files
+match; 80 ordinary case executions pass; runtime and build-tool audits report
+zero findings. The source-review and installed-package receipts are respectively
+`dc557a014d16bf8ab69a66c9dbd2cd73ef3bd4a8fbbdb1fcff01c84ec7eec189`
+and `efcbdaa043782fca8f073bf07581d6a5d72d40c901e7725746ef6723cdf7b75f`.
+Historical security-test counts are not transferred to these changed bytes.
+Final original-identity monitoring passes all 33 live records in root and
+freshly generated Node/Docs consumers. The complete candidate Python profile
+then passed against published consumer commit
+`681fea4bc8062c9ea6bb1fa492d1c0e375cbc84f`: 755/755 files scanned, zero
+skipped, 95 reviewed occurrences, zero inactive admissions, blocking verdict
+pass and process exit zero. Its source inventory is
+`da87824ad59e203d9e76825b54c55df8227772f1ad1dd08d56c3c0aba8c24b7e`;
+report SHA-256 is
+`afeb950f7c9bc7f084cb479f1504e0c14a742204bf42fa9c1d4cb5a7c45bfe5e`.
+Elapsed time was 23.441 seconds; maximum single-child RSS was 286,588 KiB.
+This is exact published-source local qualification using the candidate
+catalogue, not hosted consumer adoption. Protected producer/consumer receiving
+remains a separate requirement.
+
+The current producer incorporates receiving main
+`df3b5b84294ae60b335ee0bc41d8e2fd9e0fe16d` without changing its incoming files.
+The catalogue digest for this exact two-prerequisite proposal is
+`7041b0e795b4586bd13739862f2163c3ec7972103074c9e3919f0916311413ee`.
+It preserves all newly received catalogue entries; only the already reviewed
+npm prerequisite pair and its review URL differ from receiving main.
+
+## Earlier receiving and scan observations
+
 ## Current receiving baseline — 31 December 2026
 
 PR #822 was received at `a7ae05f69be87f20512536073cd023bfe6f8671f`.

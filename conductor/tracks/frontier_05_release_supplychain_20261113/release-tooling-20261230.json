@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "record_kind": "local_source_preparation",
+  "observed_on": "2026-12-30",
+  "base_commit": "6874349bd7089e488f40b107d9d3417fb01d1788",
+  "base_tree": "2097d2175346d201dd57fc9eeb83258e1e8321fe",
+  "branch": "fix/estate-evidence-yaml-lock-20261230",
+  "track": "frontier_05_release_supplychain_20261113",
+  "scope": "Dedicated F05/native-profile tooling lock and the existing reusable F05 dependency-install path",
+  "implementation_source_sha256": {
+    "tooling/release-evidence-requirements.txt": "6689b212d1ade7bff561cb6dd3187ec69e498d6cb7c604ab30483049df7a8d3f",
+    "tests/test_native_release_profile.py": "03a0485e11c56dea3d6d69bd9683777377e09a8bec6bcf6059050aed6fe5d93d",
+    "tests/test_f02_f05_canaries.py": "e8524da1c9bd17d85c4afe1ab1769759d8bb9039094d03cf915af35ab3c30be8",
+    ".github/workflows/supply-chain-evidence.yml": "c3fa8fbac84af32b2c2f341e7cc0f06e9e5b757dcfde607769367a9ea2cdac17",
+    "docs/native-binary-release-profile.md": "3cf757f52530183849ea5840944f7cda1d231b91ed6e889063f99f9327b1e0e4"
+  },
+  "executor_packet": "evidence/upstream-estate-lock",
+  "local_runtime": {
+    "python": "3.15.1",
+    "platform": "Linux x86_64",
+    "hosted": false,
+    "new_isolated_environment": true,
+    "system_site_packages": false,
+    "runtime_distributions": {
+      "fastjsonschema": "2.22.3",
+      "PyYAML": "6.0.5"
+    },
+    "installer": "pip26.2.2",
+    "only_binary_and_require_hashes": true
+  },
+  "isolated_install_and_import": {
+    "passed": true,
+    "imports": [
+      "release_supply_chain",
+      "native_release_profile"
+    ],
+    "receipt_sha256": "ea6d96ca2f759dd116457100cf035d8e96dca72e30f6b7f21b0ad15c76bfbf26",
+    "install_log_sha256": "ae25942d9832426a1d321148cec58be757d57dc9e5cbbcdc52cd395f24945265",
+    "import_log_sha256": "bfd3947d8f64bf5af61887ea5c4e800988fb254fb78b4f2591545f53495e226a",
+    "install_report_sha256": "e346397ff7c00dc633fcf9a72d87a4e13103d5dfa3252f0be3c7a6b87b001333"
+  },
+  "focused_tests": {
+    "passed": true,
+    "tests": 152,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "modules": [
+      "test_native_release_profile",
+      "test_native_archive_intake",
+      "test_native_artifact_transport",
+      "test_sec21_artifact_transport",
+      "test_release_supply_chain",
+      "test_f05_wheel_inventory",
+      "test_pip_dependency_update",
+      "test_f02_f05_canaries"
+    ],
+    "warnings_as_errors": true,
+    "source_unchanged_during_execution": true,
+    "log_sha256": "c44f212325df03e31fb84880a3d48489696c296ffcab6914266b05999f4a2e0f"
+  },
+  "preflight": {
+    "preliminary_native_only": {
+      "passed": true,
+      "applicable_groups": 3,
+      "not_applicable_groups": 2,
+      "native_profile_tests": 34,
+      "conductor_tests": 28,
+      "receipt_sha256": "7a97d49f391ca8e695e28296e4159664c65f5907147d26779704fed11a363ffe",
+      "log_sha256": "fcade124bf4d840008f58ed922c313cbfdcbe8ca9197c61ba7d0309035655fbd"
+    },
+    "final_release_caller_candidate": {
+      "passed": true,
+      "base_ref": "6874349bd7089e488f40b107d9d3417fb01d1788",
+      "changed_paths": [
+        ".github/workflows/supply-chain-evidence.yml",
+        "conductor/tracks/frontier_05_release_supplychain_20261113/plan.md",
+        "conductor/tracks/frontier_05_release_supplychain_20261113/release-tooling-20261230.json",
+        "docs/native-binary-release-profile.md",
+        "tests/test_f02_f05_canaries.py",
+        "tests/test_native_release_profile.py",
+        "tooling/release-evidence-requirements.txt"
+      ],
+      "applicable_groups": 4,
+      "not_applicable_groups": 1,
+      "isolated_modules": [
+        {
+          "target": "tests/test_f02_f05_canaries.py",
+          "tests_run": 11,
+          "status": "pass",
+          "isolation_mode": "policy_guarded"
+        },
+        {
+          "target": "tests/test_native_release_profile.py",
+          "tests_run": 34,
+          "status": "pass",
+          "isolation_mode": "policy_guarded"
+        }
+      ],
+      "receipt_sha256": "d0bee2ba84d0a5c358d0395c47a481a13e48cc9eecebe9fb3da382f9d70bed9e",
+      "log_sha256": "52467fd2600d323fb81ea74e03de6030880b341f75da876e8d9bf9be80eb4bf0",
+      "following_record_update": "Only this evidence record, completed local plan marker and clarification of the already-reviewed F05 caller changed afterward; final metadata coherence is checked separately."
+    }
+  },
+  "full_policy_attempt": {
+    "source_stage": "preliminary_native_only_before_release_lock_rename_and_F05_route_correction",
+    "source_sha256": {
+      "tooling/native-profile-requirements.txt": "7c6d0f138bfd069bc22988fc45b7b9273420e53c6fe6960458ffe6596263d51f",
+      "tooling/estate-evidence-requirements.txt": "3e66e34227e918ef76e97f9b3494b526e11abb049a9d884c6e85146bbd9f70b4",
+      "tooling/community-bootstrap-requirements.txt": "9fc8a7681f0176877282b10720e1daedb0263c24362dabdc40a7a7b290a19bb0",
+      "tests/test_native_release_profile.py": "53eefcfae05ee52af5084af960f39244169edba0d540472be61089f499357b2c",
+      "docs/native-binary-release-profile.md": "bee2faa92e27aa57d4a0ef40924ee34b74e1e79d264beff5ecbc012e67e75cbc",
+      "conductor/tracks/frontier_05_release_supplychain_20261113/plan.md": "8149ae1922135b61dc43e46f7c3402ede7d67feeab27c06befad4930a08d310f"
+    },
+    "source_unchanged_during_execution": true,
+    "tests": 5090,
+    "failures": 2,
+    "errors": 1,
+    "skips": 154,
+    "returncode": 1,
+    "passed": false,
+    "log_sha256": "7b7fda200dc5207e25fc019505ddc2c3f98280777f4b3b50dbae29d939b5b609",
+    "receipt_sha256": "486467aa5afe4f72652c415b692cc2bd7d78c6f725acd08e20383f1e88067c58",
+    "classification": "local_socket_capability_failure",
+    "unsuccessful_module": "test_offline_dlp_socket_contract",
+    "observed_error": "PermissionError: Operation not permitted at AF_UNIX socket creation",
+    "unchanged_failure_sources": {
+      "tests/test_offline_dlp_socket_contract.py": {
+        "sha256": "70d7328d1616fa7068ee2b71d71bbff5aa33fdb94667c4a03b2850870e9608a2",
+        "matches_base": true
+      },
+      "security/offline-ai/security/dlp_socket.py": {
+        "sha256": "ed17a357a687642104b84e35b8694829679d14ff105c8702a64e2b51dc163a16",
+        "matches_base": true
+      }
+    },
+    "suppression_or_escalation": false,
+    "full_suite_repeated_after_scope_followthrough": false
+  },
+  "preserved_unsuccessful_attempts": [
+    {
+      "receipt": "initial-venv-setup-receipt.json",
+      "sha256": "d84531c74e6a2a9d3533edbf00022b5605a976357fdd613d947a0e9b62413b6a",
+      "classification": "setup_failure",
+      "detail": "Managed Python entrypoint symlink gave a copied venv the wrong stdlib home; resolved interpreter path used afterward."
+    },
+    {
+      "receipt": "baseline-isolated-lock-receipt.json",
+      "sha256": "fb359862333b1e7e7996fef914ee9aa51257e133c0f80c508575945c4ba36a29",
+      "classification": "setup_failure",
+      "detail": "The incomplete copied environment could not import stdlib encodings; not evidence for the YAML defect."
+    },
+    {
+      "receipt": "isolated-red-receipt.json",
+      "sha256": "847e8e6cbe7e3ea9025530d4902885f67f30842674534df30592281effb18507",
+      "classification": "reproduced_dependency_defect",
+      "detail": "Clean Python3.15.1 estate-lock installation succeeded; actual native import failed at missing yaml."
+    },
+    {
+      "receipt": "test-first-red.json",
+      "sha256": "77582ed0fb3c4fc718edbc9fa0aa45f93ccf3e717fdc2cf73a0572979e769b15",
+      "classification": "expected_contract_red",
+      "detail": "Static declared-dependency regression failed before the initial correction."
+    },
+    {
+      "receipt": "focused-tests.json",
+      "sha256": "dd26de3ecce6451f174014c50b76b97a1dc09f094c17efd1747a5c6265c46d14",
+      "classification": "failed_module_selection",
+      "detail": "132 tests passed and one unittest loader error named nonexistent test_wheel_inventory; subsequent runs used test_f05_wheel_inventory."
+    },
+    {
+      "receipt": "native-lock-red.json",
+      "sha256": "5fd0db43478cdc77c30610196af8ae8d8b052412c34dcd758fa7b31447063014",
+      "classification": "expected_contract_red",
+      "detail": "Dedicated native-only lock did not yet exist."
+    },
+    {
+      "receipt": "release-caller-red.json",
+      "sha256": "f8f70b82324162d77f7be1d85c1e87b7090ca6b7c66872aa695f11ed4d5806b0",
+      "classification": "expected_contract_red",
+      "detail": "Two cases: missing release lock and unchanged incomplete F05 installation route; one error and one failure."
+    }
+  ],
+  "superseded_proposals": [
+    {
+      "proposal": "Add PyYAML6.0.5 to shared estate lock",
+      "disposition": "Superseded to avoid changing unrelated estate/receipt callers and the separate qualified community6.0.4 route",
+      "patch_sha256": "307ce35f29261ba49cbf286aeee60ab86c17f215a329ab67ea39b870487a901f",
+      "green_receipt_sha256": "ea9a6660e9de1ad0f9be99752d5fa6fcc392915850da4ca86443c8fab5c96e3a"
+    },
+    {
+      "proposal": "Dedicated native-profile-only lock",
+      "disposition": "Renamed release-evidence lock and reused for the existing F05 installer after independent review found the same omission",
+      "lock_sha256": "7c6d0f138bfd069bc22988fc45b7b9273420e53c6fe6960458ffe6596263d51f",
+      "focused_tests": 141,
+      "focused_receipt_sha256": "1108d588a01e27885117b843d1f658d078de2eb7d38bbe154a2420bb52bc16c3"
+    }
+  ],
+  "unchanged_controls": {
+    "tooling/estate-evidence-requirements.txt": {
+      "sha256": "3e66e34227e918ef76e97f9b3494b526e11abb049a9d884c6e85146bbd9f70b4",
+      "matches_base": true
+    },
+    "tooling/community-bootstrap-requirements.txt": {
+      "sha256": "9fc8a7681f0176877282b10720e1daedb0263c24362dabdc40a7a7b290a19bb0",
+      "matches_base": true
+    },
+    "tooling/community-bootstrap-build-requirements.txt": {
+      "sha256": "68f5893ed45f4269f070b169a2f1326e2bfd34bcc4a877dfd340a2528bb3c8c6",
+      "matches_base": true
+    },
+    "tooling/local-agent/requirements.txt": {
+      "sha256": "fc6fea08fd612aca1105fc20334c6bbe85550603aa60d41ffcb9c4751aaf3227",
+      "matches_base": true
+    },
+    "tooling/huggingface-requirements.txt": {
+      "sha256": "825d12f7a22f3d35b3da4de7f01c1f014c7f88359e8ea0c4084de2d2300fe1ec",
+      "matches_base": true
+    },
+    "scripts/native_release_profile.py": {
+      "sha256": "1113589713d4b9b6d8bcf0a097a55f6296fabdc0ba86dfd86d9085f97752826c",
+      "matches_base": true
+    },
+    "scripts/release_supply_chain.py": {
+      "sha256": "bdc8a0d623a8cd383bc81862e209349653b3cfb28d09c95cf644c4f4d17330a8",
+      "matches_base": true
+    },
+    "scripts/action_dependency_update.py": {
+      "sha256": "b1d64c72def32450c23c6989fde7dc0236b52fcbe391d861e77f3d005b3bd2f4",
+      "matches_base": true
+    },
+    "tests/test_offline_dlp_socket_contract.py": {
+      "sha256": "70d7328d1616fa7068ee2b71d71bbff5aa33fdb94667c4a03b2850870e9608a2",
+      "matches_base": true
+    },
+    "security/offline-ai/security/dlp_socket.py": {
+      "sha256": "ed17a357a687642104b84e35b8694829679d14ff105c8702a64e2b51dc163a16",
+      "matches_base": true
+    },
+    "README.md": {
+      "sha256": "931ecb4d28405a6f2d6f1904f24ca7f4769f769f5b1b13a1ac7cb18223cb8c6e",
+      "matches_base": true
+    }
+  },
+  "workflow_only_changes_dependency_install_path": true,
+  "pyyaml_hash_block": {
+    "version": "6.0.5",
+    "hash_alternatives": 75,
+    "matches_received_local_agent_and_huggingface": true
+  },
+  "review_state": "Independent implementation review accepted; documentation finding corrected; final integration review remains required",
+  "hosted_state": "not_executed_by_this_lane",
+  "receiving_state": "pending",
+  "authority": {
+    "publication_authorized": false,
+    "production_support_approved": false,
+    "native_payload_executed": false,
+    "complete_built_sbom_qualified": false,
+    "authenticated_provenance_qualified": false,
+    "slsa_level_claim": "none"
+  },
+  "remaining_requirements": [
+    "Independent final-source review",
+    "Exact-candidate hosted required gates and ordinary protected receiving",
+    "Consumer adoption of received producer identity and complete tooling lock",
+    "All existing F05/issue761 actual native inventory, provenance, rebuild, runtime, lifecycle, support and publication requirements"
+  ],
+  "counts_overlap": true,
+  "independent_review": {
+    "implementation_accepted": true,
+    "reviewer": "protocol_review",
+    "focused_tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "receipts": [
+      {
+        "path": "evidence/review/release-evidence-lock-final-independent-tests.json",
+        "sha256": "93a2561c6c5d1ab325b9b66494f93e71a5a103ef3a1837a92d2197a0b848593f",
+        "reviewer": "protocol_review"
+      },
+      {
+        "path": "evidence/review/release-evidence-lock-final-independent-inspection.json",
+        "sha256": "482afbcccaa14bf50bac0f77efb29c2ec0acb0885868b55143d98dbb0325195d",
+        "reviewer": "protocol_review"
+      }
+    ],
+    "documentation_finding": "Resolved existing-callers wording: global lock files stay unchanged; existing reusable F05 installer uses dedicated release lock. Final changed documentation receives separate coherence inspection."
+  }
+}
