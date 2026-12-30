@@ -1,0 +1,26 @@
+{
+  "calibration-review-red.log": {
+    "archive": "calibration-review-red.log.gz",
+    "original_sha256": "3931ebf53bce4e4122a8fb2fd83cff85fb8a671c71284a28a0d569055e59fd53",
+    "original_size": 8760,
+    "kind": "inert_software_test_not_native_inference"
+  },
+  "calibration-review-green.log": {
+    "archive": "calibration-review-green.log.gz",
+    "original_sha256": "851ab2ae49da0b7297c5f88a11f2e8b01b20d16275822574edb1775f285e89cc",
+    "original_size": 3217,
+    "kind": "inert_software_test_not_native_inference"
+  },
+  "registry-completeness-red.log": {
+    "archive": "registry-completeness-red.log.gz",
+    "original_sha256": "92f7cb6cbb188fc034a909d6b8664efd721d99e343dc76cbcb95b8e393721d67",
+    "original_size": 13436,
+    "kind": "inert_software_test_not_native_inference"
+  },
+  "registry-completeness-green.log": {
+    "archive": "registry-completeness-green.log.gz",
+    "original_sha256": "e5aa654f84f67612c1e94a53764bf5707e7de6015f725125e73e9e187f218067",
+    "original_size": 4101,
+    "kind": "inert_software_test_not_native_inference"
+  }
+}

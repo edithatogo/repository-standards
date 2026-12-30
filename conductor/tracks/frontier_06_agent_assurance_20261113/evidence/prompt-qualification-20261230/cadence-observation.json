@@ -1,0 +1,1033 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-30",
+  "repository": "edithatogo/repository-standards",
+  "source_revision": "6874349bd7089e488f40b107d9d3417fb01d1788",
+  "configured_cron": "43 0,12 * * *",
+  "observation_scope": "First page of 100 natural scheduled repository runs, covering the retained 2026-12-28 through 2026-12-30 local-agent-maintenance sample; not a complete estate service census",
+  "runs": [
+    {
+      "id": 52701969788,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52701969788",
+      "event": "schedule",
+      "created_at": "2026-12-30T07:19:31Z",
+      "head_sha": "6874349bd7089e488f40b107d9d3417fb01d1788",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 163103314936,
+          "name": "Route model tier",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Require an explicit PR dispatch and one publication mode",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 2
+            },
+            {
+              "name": "Require receiver validation before publishing a branch",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 3
+            },
+            {
+              "name": "Verify authoritative workflow identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check out pinned repository-standards router",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Inspect repository state and open maintenance candidates",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Route event to Qwen3.5-9B (accurate) or Qwen3.5-4B (fast) MTP tier",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Check out pinned repository-standards router",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 163103317445,
+          "name": "Verify PR-writer GitHub App configuration",
+          "conclusion": "skipped",
+          "steps": null
+        },
+        {
+          "id": 163103417306,
+          "name": "Local agentic maintenance (accurate)",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Verify authoritative workflow identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Check out target repository",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check out pinned repository-standards tooling",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Align pull_request checkout to source PR head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Set up Python 3.15.1 for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Check out pinned native decision contract for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Provision repository-standards Python 3.15.1 validation venv",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Deterministic pre-check gate",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Start local llama.cpp MTP server",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 11
+            },
+            {
+              "name": "Run bounded mini-swe-agent loop",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 12
+            },
+            {
+              "name": "Stop local llama-server process",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Deterministic post-validation and diff gate",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 14
+            },
+            {
+              "name": "Upload validated candidate patch artifact",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 15
+            },
+            {
+              "name": "Stage failure-safe diagnostic artifacts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Upload maintenance diagnostic artifacts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30
+            },
+            {
+              "name": "Post Check out pinned native decision contract for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 31
+            },
+            {
+              "name": "Post Set up Python 3.15.1 for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 32
+            },
+            {
+              "name": "Post Check out pinned repository-standards tooling",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 33
+            },
+            {
+              "name": "Post Check out target repository",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 34
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35
+            }
+          ]
+        },
+        {
+          "id": 163105121055,
+          "name": "Create maintenance pull request",
+          "conclusion": "skipped",
+          "steps": null
+        },
+        {
+          "id": 163105121258,
+          "name": "Publish validated maintenance branch",
+          "conclusion": "skipped",
+          "steps": null
+        }
+      ]
+    },
+    {
+      "id": 52607327256,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52607327256",
+      "event": "schedule",
+      "created_at": "2026-12-29T20:29:06Z",
+      "head_sha": "9bfc961d6e6dde21493a1b0943a225b68efc44f2",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162788354096,
+          "name": "Route model tier",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Require an explicit PR dispatch and one publication mode",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 2
+            },
+            {
+              "name": "Require receiver validation before publishing a branch",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 3
+            },
+            {
+              "name": "Verify authoritative workflow identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check out pinned repository-standards router",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Inspect repository state and open maintenance candidates",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Route event to Qwen3.5-9B (accurate) or Qwen3.5-4B (fast) MTP tier",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Check out pinned repository-standards router",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 162788356241,
+          "name": "Verify PR-writer GitHub App configuration",
+          "conclusion": "skipped",
+          "steps": null
+        },
+        {
+          "id": 162788506963,
+          "name": "Local agentic maintenance (accurate)",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Verify authoritative workflow identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Check out target repository",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check out pinned repository-standards tooling",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Align pull_request checkout to source PR head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Set up Python 3.15.1 for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Check out pinned native decision contract for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Provision repository-standards Python 3.15.1 validation venv",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Deterministic pre-check gate",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Start local llama.cpp MTP server",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 11
+            },
+            {
+              "name": "Run bounded mini-swe-agent loop",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 12
+            },
+            {
+              "name": "Stop local llama-server process",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Deterministic post-validation and diff gate",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 14
+            },
+            {
+              "name": "Upload validated candidate patch artifact",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 15
+            },
+            {
+              "name": "Stage failure-safe diagnostic artifacts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Upload maintenance diagnostic artifacts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30
+            },
+            {
+              "name": "Post Check out pinned native decision contract for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 31
+            },
+            {
+              "name": "Post Set up Python 3.15.1 for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 32
+            },
+            {
+              "name": "Post Check out pinned repository-standards tooling",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 33
+            },
+            {
+              "name": "Post Check out target repository",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 34
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35
+            }
+          ]
+        },
+        {
+          "id": 162790521075,
+          "name": "Create maintenance pull request",
+          "conclusion": "skipped",
+          "steps": null
+        },
+        {
+          "id": 162790521629,
+          "name": "Publish validated maintenance branch",
+          "conclusion": "skipped",
+          "steps": null
+        }
+      ]
+    },
+    {
+      "id": 52474928040,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52474928040",
+      "event": "schedule",
+      "created_at": "2026-12-29T07:41:36Z",
+      "head_sha": "86a6aa9bc5467dbd31366a98881f2340b98be088",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162335257429,
+          "name": "Route model tier",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Require an explicit PR dispatch and one publication mode",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 2
+            },
+            {
+              "name": "Require receiver validation before publishing a branch",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 3
+            },
+            {
+              "name": "Verify authoritative workflow identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check out pinned repository-standards router",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Inspect repository state and open maintenance candidates",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Route event to Qwen3.5-9B (accurate) or Qwen3.5-4B (fast) MTP tier",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Check out pinned repository-standards router",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 162335259180,
+          "name": "Verify PR-writer GitHub App configuration",
+          "conclusion": "skipped",
+          "steps": null
+        },
+        {
+          "id": 162336733323,
+          "name": "Local agentic maintenance (accurate)",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Verify authoritative workflow identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Check out target repository",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check out pinned repository-standards tooling",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Align pull_request checkout to source PR head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Set up Python 3.15.1 for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Check out pinned native decision contract for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Provision repository-standards Python 3.15.1 validation venv",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Deterministic pre-check gate",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Start local llama.cpp MTP server",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 11
+            },
+            {
+              "name": "Run bounded mini-swe-agent loop",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 12
+            },
+            {
+              "name": "Stop local llama-server process",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Deterministic post-validation and diff gate",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 14
+            },
+            {
+              "name": "Upload validated candidate patch artifact",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 15
+            },
+            {
+              "name": "Stage failure-safe diagnostic artifacts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Upload maintenance diagnostic artifacts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30
+            },
+            {
+              "name": "Post Check out pinned native decision contract for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 31
+            },
+            {
+              "name": "Post Set up Python 3.15.1 for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 32
+            },
+            {
+              "name": "Post Check out pinned repository-standards tooling",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 33
+            },
+            {
+              "name": "Post Check out target repository",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 34
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35
+            }
+          ]
+        },
+        {
+          "id": 162337830589,
+          "name": "Create maintenance pull request",
+          "conclusion": "skipped",
+          "steps": null
+        },
+        {
+          "id": 162337831273,
+          "name": "Publish validated maintenance branch",
+          "conclusion": "skipped",
+          "steps": null
+        }
+      ]
+    },
+    {
+      "id": 52404089585,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52404089585",
+      "event": "schedule",
+      "created_at": "2026-12-28T22:59:54Z",
+      "head_sha": "aad7b397f8d818305917c0655f37400a0b8b79ac",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 162099652094,
+          "name": "Route model tier",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Require an explicit PR dispatch and one publication mode",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 2
+            },
+            {
+              "name": "Require receiver validation before publishing a branch",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 3
+            },
+            {
+              "name": "Verify authoritative workflow identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check out pinned repository-standards router",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Inspect repository state and open maintenance candidates",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Route event to Qwen3.5-9B (accurate) or Qwen3.5-4B (fast) MTP tier",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Post Check out pinned repository-standards router",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 162099654588,
+          "name": "Verify PR-writer GitHub App configuration",
+          "conclusion": "skipped",
+          "steps": null
+        },
+        {
+          "id": 162099883715,
+          "name": "Local agentic maintenance (accurate)",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Verify authoritative workflow identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Check out target repository",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check out pinned repository-standards tooling",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Align pull_request checkout to source PR head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Set up Python 3.15.1 for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Check out pinned native decision contract for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Provision repository-standards Python 3.15.1 validation venv",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Deterministic pre-check gate",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Start local llama.cpp MTP server",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 11
+            },
+            {
+              "name": "Run bounded mini-swe-agent loop",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 12
+            },
+            {
+              "name": "Stop local llama-server process",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Deterministic post-validation and diff gate",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 14
+            },
+            {
+              "name": "Upload validated candidate patch artifact",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 15
+            },
+            {
+              "name": "Stage failure-safe diagnostic artifacts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Upload maintenance diagnostic artifacts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30
+            },
+            {
+              "name": "Post Check out pinned native decision contract for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 31
+            },
+            {
+              "name": "Post Set up Python 3.15.1 for repository-standards validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 32
+            },
+            {
+              "name": "Post Check out pinned repository-standards tooling",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 33
+            },
+            {
+              "name": "Post Check out target repository",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 34
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35
+            }
+          ]
+        },
+        {
+          "id": 162101306327,
+          "name": "Create maintenance pull request",
+          "conclusion": "skipped",
+          "steps": null
+        },
+        {
+          "id": 162101306342,
+          "name": "Publish validated maintenance branch",
+          "conclusion": "skipped",
+          "steps": null
+        }
+      ]
+    }
+  ],
+  "verified_log_observations": [
+    {
+      "run_id": 52701969788,
+      "job_id": 163103417306,
+      "observed_message": "All deterministic pre-checks passed with no semantic task prompt; skipping LLM startup.",
+      "timestamp": "2026-12-30T07:23:15.4964003Z"
+    },
+    {
+      "run_id": 52607327256,
+      "job_id": 162788506963,
+      "observed_message": "All deterministic pre-checks passed with no semantic task prompt; skipping LLM startup.",
+      "timestamp": "2026-12-29T20:32:36.9921558Z"
+    }
+  ],
+  "models_lang": {
+    "schedule_runs_observed": 0,
+    "caller_mode": "manual workflow_dispatch only",
+    "repository_schedule_runs_reviewed": 18,
+    "distinct_schedule_names": [
+      "Merge conflict reconciliation",
+      "Privacy and secrets"
+    ]
+  },
+  "conclusions": {
+    "natural_schedule_delivery_observed": true,
+    "exact_cron_time_delivery": false,
+    "semantic_inference_observed": false,
+    "decision_reranker_integration_qualified": false,
+    "automatic_mutations_qualified": false
+  },
+  "limitations": [
+    "Provider schedule events are observed; individual cron slot identifiers are not returned, so exact slot attribution is not asserted.",
+    "Four successful scheduled runs do not establish sustained service or execution of prompt-qualified advisory tasks.",
+    "Inference skipped after deterministic prechecks; no run is credited with decision or reranker execution."
+  ]
+}

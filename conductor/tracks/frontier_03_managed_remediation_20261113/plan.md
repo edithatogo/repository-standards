@@ -1,5 +1,9 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+Current SM02/SM03/SM08 prompt work follows the
+[shared F03/F06/QS-03 qualification increment](../frontier_06_agent_assurance_20261113/prompt-qualification-20261230.md).
+Source, native task qualification and natural advisory delivery remain separate.
+
 ## 29 December — detection on every conflict-controller run
 
 Extend the existing controller under the [shared F03/F06 increment](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md).

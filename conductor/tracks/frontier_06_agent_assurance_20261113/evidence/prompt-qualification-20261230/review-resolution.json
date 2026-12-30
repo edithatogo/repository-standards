@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "reviewers": [
+    "review_statistics",
+    "review_software"
+  ],
+  "findings_resolved": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "SW-1",
+    "SW-2"
+  ],
+  "tests_passed": 41,
+  "runtime": "CPython 3.15.1",
+  "native_model_execution": false,
+  "task_qualification_granted": false,
+  "source_sha256": {
+    "scripts/issue_prompt_registry.py": "5abcf852cb922179f0adc06b5e27ee3d7fd1d32373bc0b93fb970a9eb01adcfb",
+    "scripts/issue_prompt_calibration.py": "d06fc925cdf5fd86a5c445eb3d0d2bb424e4fb9c277372e174db89353b71caa3",
+    "profiles/issue-prompt-registry-v2.json": "89313d996d3542c560316436d22d2e6335b147c8c80d4231d72d9ea6ed625037",
+    "tests/test_issue_prompt_registry.py": "963c2d5fa5c9bb4bd68d72ab35112883df8a53dc3d32644b51cce05a708af75d",
+    "tests/test_issue_prompt_calibration.py": "f31a1d1e554fea438e895c930c5bd5fdbd604d5068d50e896bf25161b6a4fe26"
+  },
+  "publication": "unsubmitted_candidate_branch_only_until_paid_automatic_review_setting_verified",
+  "constraint_source": "AGENTS.md and docs/agentic-development.md#public-maintenance-writes",
+  "setting_observation": "Current GitHub rulesets have no automatic-review rule; Codex account review controls could not be inspected because browser host policy denied chatgpt.com. No workaround attempted."
+}

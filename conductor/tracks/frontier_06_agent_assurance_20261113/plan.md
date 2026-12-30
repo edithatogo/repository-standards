@@ -1,5 +1,9 @@
 # Execution plan — Agent harness, context and change safety
 
+Current D03 prompt work follows the
+[shared F03/F06/QS-03 qualification increment](prompt-qualification-20261230.md),
+preserving historical evidence and the existing scientific admission gates.
+
 ## 29 December — canonical conflict residual handoff
 
 Use the [shared F03/F06 increment](conflict-detection-first-20261229.md) for
