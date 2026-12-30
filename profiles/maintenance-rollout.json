@@ -99,7 +99,7 @@
           "typst-build": {
             "id": 418358686,
             "path": ".github/workflows/quality.yml",
-            "blob": "1ab293f6c84ed2cfbea5da800b85784a0f7726d3",
+            "blob": "e8ac59ef56f0e66b86117c5f082ae52ed60b864c",
             "jobs": [
               "Verify template and properties",
               "Workflow lint",
