@@ -8,6 +8,25 @@ Broader release and support acceptance remains open under
 This profile processes supplied evidence bytes; it performs no build, device
 operation, download, signing or publication.
 
+## Isolated release-evidence tooling
+
+From a complete pinned producer checkout, F05 and native-profile callers install the
+[dedicated tooling lock](../tooling/release-evidence-requirements.txt) in their
+isolated Python environment:
+
+```sh
+python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes \
+  -r tooling/release-evidence-requirements.txt
+```
+
+This includes the existing estate schema lock and the existing hash-pinned
+PyYAML dependency required by F05's action-pin helper. Installing only the
+estate schema lock does not supply that transitive native-profile dependency.
+The shared estate and community-bootstrap locks remain unchanged. The reusable
+F05 verifier installs this same release lock; unrelated estate and community
+callers retain their existing routes. Tooling installation grants no native or
+release qualification.
+
 ## Additive contract and compatibility
 
 The [target schema](../schemas/native-binary-archive-v1.schema.json) uses

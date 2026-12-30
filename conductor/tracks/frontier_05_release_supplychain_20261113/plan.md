@@ -1,5 +1,60 @@
 # Execution plan — Reproducible release and supply-chain evidence
 
+## Isolated F05 and native dependency correction — 30 December 2026
+
+This bounded maintenance increment starts from received main
+`6874349bd7089e488f40b107d9d3417fb01d1788`, tree
+`2097d2175346d201dd57fc9eeb83258e1e8321fe`. The isolated branch
+`fix/estate-evidence-yaml-lock-20261230` has one implementation writer for
+`tooling/release-evidence-requirements.txt`, `tests/test_native_release_profile.py`,
+`.github/workflows/supply-chain-evidence.yml`, `tests/test_f02_f05_canaries.py`,
+`docs/native-binary-release-profile.md`, this plan and its
+[local evidence record](release-tooling-20261230.json). The integrator owns
+remote publication and receiving.
+Open PRs #802/#803 own npm files; the existing pip-refresh branch only changes
+the APM lock. No competing candidate owns this correction.
+
+Installing only the evidence lock in a clean Python 3.15.1 environment succeeds,
+but importing `native_release_profile` fails with missing `yaml`: the native
+profile imports F05, which imports the existing action-pin reviewer. Broader
+policy environments already contain YAML and can hide the missing declaration.
+
+- [x] Preserve the real isolated-install/import failure and a regression-test
+  failure against the unchanged lock. Retain the separate virtual-environment
+  setup failure; it is not evidence for the dependency defect.
+- [x] Add a dedicated release-evidence lock including the unchanged estate lock
+  and PyYAML 6.0.5 with the complete hash block already received in the
+  local-agent lock. Reuse the strict lock parser in the regression test and
+  document the caller's installation prerequisite. Correct the existing
+  reusable F05 verification step to install that same complete lock after a
+  failing route expectation; permissions, guards and verification logic stay unchanged.
+- [x] Verify a fresh release-lock-only installation and both actual imports on
+  Python 3.15.1; all 152 focused tests pass without failures, errors or skips.
+- [x] Preserve the preliminary native-only full-policy attempt: 5,090 tests,
+  154 skips, two failures and one error. All three unsuccessful cases occur
+  in unchanged offline DLP socket tests when this local environment denies
+  AF_UNIX creation. Do not suppress that result or claim the full suite passed.
+- [x] Pass exact-base preflight for all seven changed paths: both isolated test
+  modules, workflow hygiene, Conductor coherence and compile/diff checks pass.
+  Blob-pin checks are not applicable; no producer source or pinned blob changes.
+  Preserve the separately passing earlier 34-test native-only preflight.
+- [ ] Obtain independent review, exact-candidate hosted checks and ordinary
+  protected receiving before any consumer adopts the resulting commit.
+
+The executor packet `evidence/upstream-estate-lock` retains commands, source
+and log hashes, failures and qualification limits. The initial proposal to add
+PyYAML to the shared estate lock is superseded, with its test results retained.
+Existing policy callers install the estate/build locks and then the separately
+qualified community PyYAML 6.0.4 source pin. These are sequential installations,
+not a same-command conflict. The dedicated release lock avoids changing those
+routes or adding dependencies to unrelated estate-only users.
+
+This corrects a tooling dependency declaration. The estate and community locks,
+native profile semantics, workflow permissions and guards,
+source-lock versus built-inventory distinctions and all nine real-release
+holds are unchanged. F05 and issue #761 remain open. No consumer pin is moved
+by this upstream package; no native payload, device or release operation runs.
+
 ## Incremental deliverables
 1. Define publication contract: source SHA, immutable toolchain, SPDX/CycloneDX SBOM, dependency audit, SLSA-style provenance, artifact digest, verification status and rollback instructions.
 2. Test artifact substitution, wrong source URI, mismatched builder ID, unsigned/tampered provenance and expired/revoked signing trust as applicable.

@@ -29,6 +29,18 @@ def load_workflow(filename: str) -> tuple[str, dict]:
 
 
 class CanaryWorkflowContractTests(unittest.TestCase):
+    def test_reusable_f05_installs_complete_release_evidence_tooling(self) -> None:
+        _, workflow = load_workflow("supply-chain-evidence.yml")
+        steps = workflow["jobs"]["verify-contract"]["steps"]
+        install = next(step for step in steps if step.get("name") == "Install hash-verified contract schema tooling")
+        verify = next(step for step in steps if step.get("id") == "verify")
+        self.assertIn(
+            "--only-binary=:all: --require-hashes -r standards/tooling/release-evidence-requirements.txt",
+            install["run"],
+        )
+        self.assertEqual(install["if"], verify["if"])
+        self.assertLess(steps.index(install), steps.index(verify))
+
     def _assert_common_canary_invariants(
         self,
         filename: str,
