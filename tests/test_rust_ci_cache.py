@@ -312,7 +312,7 @@ class RustCiCacheTests(unittest.TestCase):
         self.assertEqual(download['path'], '${{ runner.temp }}/ci-coverage')
         for key in ['pattern', 'run-id', 'github-token', 'repository']:
             self.assertNotIn(key, download)
-        for key in ['use_oidc', 'disable_search', 'disable_file_fixes', 'fail_ci_if_error']:
+        for key in ['use_oidc', 'cleanup', 'disable_search', 'disable_file_fixes', 'fail_ci_if_error']:
             self.assertEqual(codecov[key], 'true')
         self.assertEqual(codecov['plugins'], 'noop')
         self.assertEqual(codecov['files'], '${{ runner.temp }}/ci-coverage/lcov.info')

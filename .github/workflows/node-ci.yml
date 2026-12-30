@@ -125,6 +125,8 @@ jobs:
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
+          # Keep the verified CLI outside any caller-owned codecov/ directory.
+          cleanup: true
           files: ${{ runner.temp }}/ci-coverage/lcov.info
           disable_search: true
           disable_file_fixes: true

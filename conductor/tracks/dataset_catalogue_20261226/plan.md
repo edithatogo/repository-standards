@@ -28,10 +28,10 @@ and preflight were repeated on the new base.
   previous record, policy and schema.
 - [x] Execute the focused contract, read-only live proposal validation and
   changed-path preflight; preserve actual failures and incomplete attempts.
-- [ ] Obtain a complete policy-suite result on a capable receiving runner.
-- [ ] Independently review the exact candidate, pass applicable hosted checks
+- [x] Obtain a complete policy-suite result on a capable receiving runner.
+- [x] Independently review the exact candidate, pass applicable hosted checks
   and receive through the normal protected GitHub path.
-- [ ] Verify/propose the reviewed batch through the established workflow, then
+- [x] Submit the reviewed batch as the registry owner, verify publisher readback and
   independently observe registry receiving and fresh complete public coverage.
 
 The authoritative current-batch status is in [metadata.json](metadata.json).
@@ -64,9 +64,32 @@ exit 120 before a terminal unittest summary; its partial log is retained as
 incomplete evidence. An earlier local live-check attempt also ended with exit
 120; the subsequent complete read-only command passed. A storage constraint was
 observed during investigation, but the exit cause was not established. These
-attempts are not reported as full-suite success. Independent review, complete
-receiving CI, protected GitHub receiving and actual Hub proposal/receiving remain
-open. The exact-base author evidence is retained by the integrator for review.
+attempts are not reported as full-suite success. The following checks supersede the initial pending results.
+
+### Registration and local refresh
+
+[Standards #811](https://github.com/edithatogo/repository-standards/pull/811)
+merged at `527fa9a`. The ten files matched the
+[independent review](evidence/physiology-registry-20261230/registry-candidate-c3ba0417969c-independent-review.json).
+All three required checks passed. The [policy suite](https://github.com/edithatogo/repository-standards/actions/runs/52768104996/job/163325579497)
+ran 5,157 tests across 390 modules with 154 skips and no failures or errors.
+[Enrolled Python security](https://github.com/edithatogo/repository-standards/actions/runs/52768104986/job/163325580039)
+and [Native starter (docs)](https://github.com/edithatogo/repository-standards/actions/runs/52768105060/job/163325590416)
+failed separately on that commit.
+
+The owner submitted [Hub PR #3](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/discussions/3)
+while delivery was queued. The proposal and [merged revision](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/commit/2bf1c047ecaa60c7ad9aa39f871678c2067cceac)
+matched all three reviewed hashes. The [publisher](https://github.com/edithatogo/repository-standards/actions/runs/52768105267)
+then verified the files on Hub main. The new canonical record preserved all 110
+prior records. The anonymous inventory matched 106 open and three gated listings.
+
+The first local refresh stopped on a GitHub repository using 64-character
+object IDs. After the scanner accepted full GitHub SHA-1 and SHA-256 identifiers
+and required matching commit and blob widths, both physiology projects scanned
+successfully. Hub pins stayed unchanged. The local query returned the new entry
+as listed, with source-specific review required. All 31 pilot tables matched
+on both passes, with zero new objects on replay. This verifies local discovery
+and leaves the physiological payload outside the analytical pilot.
 
 ## Phase 1. Discovery
 - [x] Reconcile paged public metadata and inventory repository manifests.

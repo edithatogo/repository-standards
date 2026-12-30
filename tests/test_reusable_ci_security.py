@@ -78,7 +78,7 @@ class ReusableCiSecurityTests(unittest.TestCase):
                 options = upload['steps'][2]['with']
                 self.assertEqual(options['files'],
                                  '${{ runner.temp }}/ci-coverage/' + REPORTS[language])
-                for key in ('use_oidc', 'disable_search', 'disable_file_fixes', 'fail_ci_if_error'):
+                for key in ('use_oidc', 'cleanup', 'disable_search', 'disable_file_fixes', 'fail_ci_if_error'):
                     self.assertEqual(options[key], 'true')
                 self.assertEqual(options['plugins'], 'noop')
                 self.assertNotIn('binary', options)

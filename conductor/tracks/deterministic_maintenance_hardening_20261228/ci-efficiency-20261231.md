@@ -4,7 +4,7 @@
 
 This continuation implements the owner's six requested CI improvements, starting
 at `cfa1392c7939bc201b591684a1ce7d2a63f7f770` and integrating receiving main
-`f6d5b1e5b2a1ded6ceee43b96c2533550be27d99`. The existing deterministic maintenance
+`6e36c6625f44ea7da4313156b36c53cbe7f5ea97`. The existing deterministic maintenance
 track owns integration and receiving; the template consolidation owner retains
 the tar compatibility and advisory qualification boundary. Root is the single
 receiving integrator on `work/ci-optimisation-20261231`.
@@ -107,3 +107,22 @@ minutes). One cancelled attempt has no job records, so total resource measuremen
 is incomplete. Queue-wait sums overlap and are not wall-clock workflow latency.
 Original provider responses and failed local tests are retained in the receiving
 evidence bundle; none of these observations claims estate-wide qualification.
+
+## First hosted candidate and uploader repair
+
+PR #827 head `61a8ddcb6804f1cbf0a3d5f6b37d7b379092f2c9` was tested at merge
+`bff3bd0396f78ff0829f075d9c33c6a5e1b90c6b`. Policy run `52776882721` passed
+all 5,236 tests across 393 passing modules, with 154 skips, no failures/errors
+and eleven passing static checks. The shared Rust test passed on a read-only
+cache job with both caches missing, one passing Rust test and retained coverage.
+Ten job-summary receipts were uploaded. Node/Docs native checks and both npm
+audits passed; their original tar monitor remained failed with eleven records.
+
+The Rust uploader downloaded the exact report, then failed because Codecov's
+default executable path `./codecov` collided with the tracked `codecov/`
+directory. The pinned action supports `cleanup: true`, which downloads its
+verified CLI into a temporary directory while preserving the current directory,
+validation and normal upload operation. All four isolated language uploaders now
+select that mode. No caller code, extra run step, binary override or validation
+skip is introduced. Preserve the original failure and require fresh hosted
+verification for this repair.
