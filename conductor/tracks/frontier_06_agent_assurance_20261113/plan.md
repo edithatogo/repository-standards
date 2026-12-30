@@ -53,8 +53,17 @@ runtime, private-state or publication admission follows.
   The workflow and contract test now select the received #836 commit
   `ef77d78a2c0b9fd2b9c009972914d49e698fbea3`. Its 95 review records
   match all 106 distinct source and prerequisite paths.
-- [ ] Verify the protected checks and enrolled job on the received main commit.
-  Recheck the immutable consumer pin after any later producer change.
+- [x] Verify the protected checks and enrolled job for this change.
+  [#838](https://github.com/edithatogo/repository-standards/pull/838) received
+  all four files from [#837](https://github.com/edithatogo/repository-standards/pull/837)
+  unchanged. Its final head `9ecde771` passed [policy](https://github.com/edithatogo/repository-standards/actions/runs/52796206833/job/163421848963)
+  and both [required analyses](https://github.com/edithatogo/repository-standards/actions/runs/52796199992).
+  The [main commit](https://github.com/edithatogo/repository-standards/commit/df3b5b84294ae60b335ee0bc41d8e2fd9e0fe16d)
+  has the same tree. Its [enrolled job](https://github.com/edithatogo/repository-standards/actions/runs/52796842766/job/163424016696)
+  ran `ef77d78a` and returned 0. The [full policy run](https://github.com/edithatogo/repository-standards/actions/runs/52796842640/job/163424017389)
+  passed 401 of 401 modules with 5,339 tests, 170 skips and zero failures or errors.
+  [Node and Docs](https://github.com/edithatogo/repository-standards/actions/runs/52796842846)
+  failed separately on that push. Recheck the pin when reviewed inputs change.
 
 ## 30 December — execute the commissioned residual worker
 
