@@ -4,6 +4,48 @@ Current D03 prompt work follows the
 [shared F03/F06/QS-03 qualification increment](prompt-qualification-20261230.md),
 preserving historical evidence and the existing scientific admission gates.
 
+## 30 December — reconcile received source and queue receiving
+
+Current received main is `cfa1392c7939bc201b591684a1ce7d2a63f7f770`, tree
+`cdcadc213b38a2f4bc249738683fe185522fbf95`, after #807, disjoint #804,
+#806, disjoint #812, #813, the reusable-concurrency repair #809 and the bounded
+pending-wakeup/CF-F record #815, followed by #817's separate launcher-admission
+producer repair. Preserve all three received #817 paths, all 14 #815 paths, the remaining
+received #809 paths and the interpreter-compatible Git
+guard, exact evaluation source rebinding and workflow/test changes alongside
+the three reviewed queue helper/test files and all unrelated received source.
+The shared record retains both lanes' historical evidence. The hosted supervisor
+and local coding wrapper own separate
+claim transitions and must not be nested. The combined candidate requires
+independent review, renewed source-bound policy evidence and complete
+native/hosted validation before the queue correction is received. No model,
+runtime, private-state or publication admission follows.
+
+- [x] Reuse received #813 instead of publishing a second interpreter transition.
+  Independent review reproduces 55 focused tests on both Python 3.12.16 and 3.15.1;
+  all six evaluation requests and labels remain identical. This is source and
+  compatibility evidence, with actual executor/model/claim qualification separate.
+- [x] Retain the original queue candidate's full local 5,154-test result: 154
+  capability skips, two failures and one error, all at Unix-socket creation
+  denied by this environment. No new skip or changed acceptance condition follows.
+- [x] Authenticate original #816 hosted policy run 52755426925 on its earlier
+  synthetic merge `0ce8291f`: all 5,154 tests and 11 static checks pass, with 154
+  skips and no failures/errors. This does not validate the later combined tree;
+  the original enforced scanner still refuses the six stale queue bindings.
+- [x] Authenticate run 52757120472: one existing executor invocation makes two
+  actual native model calls and retains an independently correct candidate.
+  Preserve its authored in-memory provider/claim scope and all false admission
+  flags. This run's twelve development responses again score 5/6 per pass;
+  the separate failed evaluation cohort remains negative evidence.
+- [x] Observe protected source receiving of the existing #817 launcher producer
+  at `cfa1392c`; preserve its catalogue, digest and evidence leaf exactly.
+- [ ] Receive the complementary six reviewed queue source bindings through the
+  producer-first policy boundary, preserving #817's rationale and review URL.
+  Adopt a received
+  immutable producer in both consumer workflow and its pinned contract test.
+  Actual current-source hosted policy, required strict checks and the enforced
+  consumer scanner remain required; preserve every older immutable-pin failure.
+
 ## 30 December — execute the commissioned residual worker
 
 Owner request: complete automatic coding-model execution against a residual
@@ -28,9 +70,9 @@ fixture evaluation, independent agent review and ordinary protected receiving.
   and the same two failures/one error as baseline, all from this environment's
   refusal to create Unix sockets. Preserve those failures; hosted validation
   remains required and no test is weakened or newly skipped.
-- [x] Observe source received through [#807](https://github.com/edithatogo/repository-standards/pull/807)
-  at `7f761945fca4401f03e264dc352e58d8cafe0cb4`; operational commissioning
-  remains separate from this source-receiving result.
+- [x] Receive the hosted-adapter source through #807 at `7f761945`, tree
+  `7e31bd5d`. Preserve its original validation and failed model evidence; this
+  source receipt neither receives the queue correction nor commissions a worker.
 - [ ] Qualify the actual task, runtime image, retained evidence storage and
   private-state prerequisite before commissioning unattended residual calls.
 
@@ -41,6 +83,23 @@ collection failed while the separate archive authentication passed; detailed
 results belong in the shared mutable status. The failure supplies no model or
 operational admission. No commissioned image, task packet or runtime limit is
 invented by this source work.
+
+
+## 30 December — original native evidence reconciliation
+
+- [x] Independently rehash the original 52560727414 collection and authentication
+  archives, re-fetch exact producer source and recompute all twelve task results:
+  5/6 twice, with the original regional-intersection failure preserved.
+- [x] Reconcile the current models_lang functional catalogue and received #793
+  evaluation selector without creating another registry or claiming admission.
+- [x] Reconcile the subsequent owner/main evaluation-v1 run 52735526844 and
+  original authentication evidence. All twelve responses are real; each pass
+  has three correct, two incorrect and one invalid response, with zero valid
+  abstentions. Native collection failed and authentication passed preserving
+  that failure. The earlier queue-only checkpoint had no new inference and
+  lacked dispatch access; the completed collection supersedes that status.
+- [ ] Complete independent holdout/threshold and runtime-containment qualification
+  before live residual execution; publication keeps its separate F03 dependency.
 
 ## 29 December — canonical conflict residual handoff
 
