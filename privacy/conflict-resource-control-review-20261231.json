@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scope": "append_one_exact_resource_metadata_copy_binding_without_changing_historical_controls",
+  "control_identity_transition": {
+    "previous_review": "privacy/conflict-reconciliation-receiving-review-20261230.json",
+    "previous_review_sha256": "sha256:e71432f414abeb6bf8f53ff00c2465abf44e311538b54e7d2d3fe50e9d5fb257",
+    "changed_controls": {
+      "privacy/reviewed-merge-copies.json": {
+        "previous": "sha256:22217ac5db2c160d700d22fdd5788aafaaaee2c18f45b2321f8964a7c35bbefc",
+        "current": "sha256:e7d7dbc97b810ad96a55dca371d665c8eefeecbcd3db8f49c9ab436ad14dfee2",
+        "reason": "Append one independently reviewed whole-file binding for the public Python resource metadata keyword. Preserve every serialized byte and ordering of the prior 569 records, the unchanged cap, two-parent ancestry and complete-source identity checks."
+      }
+    }
+  },
+  "source_role_review": {
+    "document": "privacy/conflict-resource-review-20261231.md",
+    "original_commit": "72245384f4ebb01ab1c3b586b3baf332133ae390",
+    "observed_test_merge": "cf7029bde4a2b8fd37670eab9066708be83358a6",
+    "independent_mechanism_review_sha256": "sha256:9180de2d04c9bbee3113661702e47a91a262ce23289f93cec768bc9390b956e7"
+  },
+  "preserved_controls": {
+    "previous_binding_count": 569,
+    "candidate_binding_count": 570,
+    "candidate_copy_registry_bytes": 573379,
+    "copy_registry_limit_bytes": 573440,
+    "finding_registry_limit_bytes": 753664,
+    "source_preimage_limit_bytes": 1048576,
+    "scanner_sha256": "sha256:f8180c51858fce762caab095f2471827319cbd660382a57ab4be533f5e40d4d7",
+    "configuration_sha256": "sha256:5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330"
+  },
+  "preserved_failed_source": {
+    "commit": "4341a109210f93df23decf36f8b582542606cd49",
+    "tree": "055dd4bedbb7a22c516161b01b74776797ef0eb3",
+    "independent_tests": 9,
+    "independent_failures": 1,
+    "independent_errors": 0,
+    "independent_skips": 0,
+    "original_log_sha256": "sha256:144a6836c9d60f263b6d8b9a224d578bc2e1d81c757da5829710309da3920390",
+    "reason": "The eight new native cases passed, but the existing terminal control digest correctly refused the unrecorded copy-registry transition. Publication was held."
+  },
+  "qualification_limits": [
+    "This additive record preserves the historical GLKVM, greedy, prompt and conflict-reconciliation receipts byte-for-byte.",
+    "The chain regression retains every preceding assertion and verifies this transition before comparing actual current control bytes.",
+    "The original failed source and omitted-transition failure remain evidence; they are not relabelled as successful qualification.",
+    "Independent follow-up source review, full policy validation, hosted native canary, protected producer receiving and explicit consumer adoption remain required.",
+    "No matcher, scanner rule, size bound, collector source, consumer pin, model admission or publication authority changes."
+  ]
+}

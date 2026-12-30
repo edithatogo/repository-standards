@@ -214,3 +214,76 @@ jobs:
             ${{ runner.temp }}/conflict-range-privacy-summary.json
           if-no-files-found: error
           retention-days: 7
+      - name: Fetch exact conflict resource review inputs
+        env:
+          RESOURCE_PRIVACY_LOG: ${{ runner.temp }}/conflict-resource-privacy.log
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          git -c core.hooksPath=/dev/null fetch --quiet --no-tags --no-recurse-submodules https://github.com/edithatogo/repository-standards.git 72245384f4ebb01ab1c3b586b3baf332133ae390 cf7029bde4a2b8fd37670eab9066708be83358a6 2>&1 | tee "$RESOURCE_PRIVACY_LOG"
+      - name: Verify conflict resource source and copy boundaries
+        env:
+          PYTHONPATH: scripts:tests
+          CONFLICT_RESOURCE_REVIEW_ROOT: ${{ github.workspace }}
+          GITLEAKS_BINARY: ${{ runner.temp }}/privacy-guard/bin/gitleaks
+          RESOURCE_PRIVACY_LOG: ${{ runner.temp }}/conflict-resource-privacy.log
+          RESOURCE_PRIVACY_SUMMARY: ${{ runner.temp }}/conflict-resource-privacy-summary.json
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          test -x "$GITLEAKS_BINARY"
+          git diff --no-ext-diff --no-textconv --quiet HEAD
+          "$RUNNER_TEMP/privacy-guard/venv/bin/python" - <<'PY' 2>&1 | tee -a "$RESOURCE_PRIVACY_LOG"
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import unittest
+          import test_secrets_conflict_resource_review as review
+
+          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          if source != os.environ['GITHUB_SHA']:
+              raise SystemExit('Producer checkout differs from the workflow source')
+          suite = unittest.defaultTestLoader.loadTestsFromModule(review)
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          observations = review.ConflictResourceNativeReviewTests.observations
+          passed = result.wasSuccessful() and not result.skipped and result.testsRun == 8 and len(observations) == 6
+          summary = {
+              'schema_version': 1,
+              'evidence_kind': 'conflict_resource_original_range_privacy_canary',
+              'status': 'passed' if passed else 'failed',
+              'producer_commit': source,
+              'producer_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
+              'run_id': os.environ['GITHUB_RUN_ID'],
+              'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'gitleaks_sha256': hashlib.sha256(Path(os.environ['GITLEAKS_BINARY']).read_bytes()).hexdigest(),
+              'source_commit': review.HEAD,
+              'source_blob': review.BLOB,
+              'source_sha256': review.SOURCE_SHA256,
+              'tested_merge': review.TESTED,
+              'range_observations': observations,
+              'tests_run': result.testsRun,
+              'failures': len(result.failures),
+              'errors': len(result.errors),
+              'skipped': len(result.skipped),
+              'model_execution': False,
+              'model_or_task_qualification': False,
+          }
+          Path(os.environ['RESOURCE_PRIVACY_SUMMARY']).write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+          raise SystemExit(0 if passed else 1)
+          PY
+      - name: Retain conflict resource privacy qualification
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conflict-resource-privacy-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/conflict-resource-privacy.log
+            ${{ runner.temp }}/conflict-resource-privacy-summary.json
+          if-no-files-found: error
+          retention-days: 7
