@@ -8,6 +8,22 @@ import yaml
 
 
 class EstateWorkflowTests(unittest.TestCase):
+    def test_issue_intake_reuses_the_public_read_only_rotation(self):
+        workflow = yaml.load((Path(__file__).resolve().parents[1] /
+                              '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
+        job = workflow['jobs']['maintenance-inventory']
+        self.assertEqual(job['permissions'], {'contents': 'read', 'issues': 'read'})
+        self.assertIn("github.event_name != 'pull_request'", job['if'])
+        self.assertIn("github.ref == 'refs/heads/main'", job['if'])
+        steps = job['steps']
+        intake, = [s for s in steps if 'maintenance_intake.py' in s.get('run', '')]
+        self.assertIn('< "$RUNNER_TEMP/maintenance-inventory.json"', intake['run'])
+        self.assertEqual(intake['env'], {'GH_TOKEN': '${{ github.token }}'})
+        observer, = [s for s in steps if 'plan --component pr-observer --target configured' in s.get('run', '')]
+        self.assertEqual(observer['env'], intake['env'])
+        for report in ('maintenance-intake.json', 'maintenance-observers.json'):
+            self.assertIn(report, steps[-1]['with']['path'])
+
     def test_full_policy_suite_receives_the_pinned_native_contract_without_package_execution(self):
         workflow = yaml.load((Path(__file__).resolve().parents[1] /
                               '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)

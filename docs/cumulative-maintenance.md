@@ -1,5 +1,50 @@
 # Cumulative maintenance
 
+## Roll out centrally first
+
+Start with **Estate conformance** on central main. Its existing daily schedule
+(18:17 UTC), push and manual inventory job need no per-repository installation.
+In the `maintenance-inventory-RUN-ATTEMPT` artifact, read
+`maintenance-intake.json` beside the inventory, both cumulative previews and
+`maintenance-observers.json`. The observer preview compares configured callers
+to a received producer, not to an arbitrary PR head. Failed or incomplete reads
+are not empty queues. Retain the original and reobserve the affected IDs.
+
+The rotation covers configured sources and consumers plus up to 16 additional
+public registry matches, not private repositories. Intake skips PRs and disabled
+issue trackers. It checks repository identity, visibility, branch revision and
+open-item totals; ambiguous or changing inventories and reads over 500 open
+items per repository fail that target, not its peers. No raw issue text,
+free-form errors or incoming labels are retained. A version digest is for
+comparison only: the [issue coordinator](issue-lifecycle.md) must re-read the
+issue and comments and match an enrolled package before any work.
+
+For each numeric repository and issue, take the smallest existing next step:
+
+- **Quality:** use the existing conformance audit for execution applicability,
+  harness, deterministic tests, workflow controls and rulesets; the modular
+  preview below for community, Renovate and coverage. Verify provider health
+  before retiring Dependabot, and real coverage ingestion before claiming it.
+  Related issue numbers are same-repository dependencies, not completed tasks.
+  Keep unmapped criteria in scope. A checked box is not independent evidence.
+- **CI recovery:** verify the original run, current attempt, head, check suite
+  and logs. Use the [existing recovery path](../scripts/maintenance_ci_recovery.py)
+  only on its admitted targets. A failure link does not authorize a retry.
+- **Package, Conductor or acceleration:** find the existing track, linked PR and
+  native test before creating a package. **Taxonomy:** use the existing label
+  planner. Leave dependency dashboards to Renovate and keep holds explicit.
+- **Residual:** ask only for current-issue intent after independent admission.
+  Never send this artifact or live text into synthetic prompt qualification.
+  Unknown intent is an abstention. Duplicate ranking needs separate eligibility.
+
+Distribute only consumer-local changes. Use **Managed remediation plan** on
+received main with `apply` off. Start with the configured observer, then the
+public modular preview. Change only rendered files in an ordinary integration
+PR, verify with `check` then `receipt`, and expand independent consumers in
+parallel. Revert a failing caller to the last verified pin. Do not upgrade a
+healthy caller just because an unrelated central commit advanced the pin.
+The preview does not commission execution, billing, private access or writes.
+
 ## Shared PR observer deployment
 
 The `pr-observer` component of the existing adopter renders a small caller and
