@@ -22,6 +22,20 @@ file admission, parity on replay and successful readback after restart.
 Records from authenticated discovery stay in the operator directory.
 The public pilot and its original three-release scope remain unchanged.
 
+## CKAN discovery boundary
+
+Expose only reviewed metadata from the public governance tables in the
+verified owner snapshot. Require independent public provider checks, explicit
+publication decisions and an open canonical identity. Never transfer a private
+or gated listing, file inventory, payload, credential or operator path. A
+resource is an external reference. CKAN has no write path to Unity Catalog,
+the Hub, GitHub or the registry. Keep the service on loopback. Internet
+publication requires a separate hosting and release decision.
+
+Require safe withdrawal on eligibility loss, stable IDs, no changes on replay,
+preservation of unrelated records, anonymous search and detail readback, and
+durable operation after restart. Hold publication when verification fails.
+
 ## Registry delivery
 
 The owner authorised GitHub to send the reviewed public registry additions

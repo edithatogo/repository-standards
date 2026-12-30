@@ -1,0 +1,6 @@
+{% ckan_extends %}
+{% block resources %}
+  <small class="catalogue-note">
+    {% for res in package.resources %}{{ res.name }}{% if not loop.last %} · {% endif %}{% endfor %}
+  </small>
+{% endblock %}

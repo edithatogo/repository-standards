@@ -1,0 +1,437 @@
+{
+  "hub": {
+    "edithatogo/accessinfo-archive-hk": {
+      "title": "Hong Kong · accessinfo requests",
+      "metadata_sha256": "1724d65dfd59763f981aefb83e3d96c36c00845dca173883f0d4c312f818e72e"
+    },
+    "edithatogo/archive-govt-nz-global": {
+      "title": "New Zealand government archives · combined collection",
+      "metadata_sha256": "accdebb7db05dd154b33d9584453f241d02e97773d11ba8d6bd5fcb16b9abf41"
+    },
+    "edithatogo/archive-govt-nz-treasury": {
+      "title": "New Zealand Treasury archive",
+      "metadata_sha256": "8acd4c5cd90e3288adc305cc1337fc2b79e43ab758ff43bd89f2f54929d55eab"
+    },
+    "edithatogo/archive-govt-nz-treasury-csv": {
+      "title": "New Zealand Treasury archive · CSV edition",
+      "metadata_sha256": "8dc0612ed58b70126caeff56745e4ac30244af280dff251b0ebc3bf9ba9106d3"
+    },
+    "edithatogo/archive-govt-nz-treasury-data": {
+      "title": "New Zealand Treasury archive · dataset edition",
+      "metadata_sha256": "099a80f3ead79b508181a65cab673586bbff8b978a2d590012e55b7cb3f074db"
+    },
+    "edithatogo/arthro5a-archive-gr": {
+      "title": "Greece · Arthro5A requests",
+      "metadata_sha256": "d48ab6cc911a474ab6c3f9ddf013be0cb2ffb7123ff5819f7ad45173d9596c34"
+    },
+    "edithatogo/askgov-archive-ge": {
+      "title": "Georgia · AskGov requests",
+      "metadata_sha256": "fa2718d143d057887a98bbb530ff9e08529f109c0e3af40501b662f90c78bcf1"
+    },
+    "edithatogo/asktheeu-archive-eu": {
+      "title": "European Union · AskTheEU requests",
+      "metadata_sha256": "fcb0d80088c334c0bf42802bd9760336547ae17158d8c20aeaeb3b851880a213"
+    },
+    "edithatogo/australian-mbs-source-archive": {
+      "title": "Australia · Medicare Benefits Schedule source archive",
+      "metadata_sha256": "61c5494c9df89a19ffdf4c5e4c41cacacbf7144e20cd7df069990f884122aadc"
+    },
+    "edithatogo/australian-mbs-utilisation-archive": {
+      "title": "Australia · Medicare Benefits Schedule utilisation",
+      "metadata_sha256": "5d7ed54227bce1308321d5b04fd2be11f74c812bd648f8c7cfb65aaa58a95d8e"
+    },
+    "edithatogo/australian-pbs-source-archive": {
+      "title": "Australia · Pharmaceutical Benefits Scheme source archive",
+      "metadata_sha256": "33d6c77eb9b5d1ba97b753926a5dac0ba09a120000e5e6a64e54c84a187cd115"
+    },
+    "edithatogo/australian-pbs-utilisation-archive": {
+      "title": "Australia · Pharmaceutical Benefits Scheme utilisation",
+      "metadata_sha256": "cb4f773455eb44e16c47ecf7cd3d3320d7a7550cb8feacb8fee79cebc0da14fa"
+    },
+    "edithatogo/careops-workforce-scheduling-benchmarks": {
+      "title": "CareOps · Workforce scheduling benchmarks",
+      "metadata_sha256": "e53707d42e91bde448801100f4de832077a2db230ab85334555373d534d6c6a6"
+    },
+    "edithatogo/corpus-cases-medilegal-nz": {
+      "title": "New Zealand · Medico-legal cases",
+      "metadata_sha256": "d8f2a4d9e5212680fc9b78dd136633463d0e1e33ff54ea9dc5000d20a24e9645"
+    },
+    "edithatogo/corpus-legislation-nz": {
+      "title": "New Zealand · Legislation corpus",
+      "metadata_sha256": "eaf74c6de5614e7cf30488f94ad8bc7db14adc60f85cae68a627e574d5a28598"
+    },
+    "edithatogo/corpus-legislation-nz-historical": {
+      "title": "New Zealand · Historical legislation",
+      "metadata_sha256": "34994fadba83a290207e53ddd02a42bc08135d68417db7897a6274d60ca5ef96"
+    },
+    "edithatogo/corpus-nz-hathi": {
+      "title": "New Zealand · HathiTrust corpus",
+      "metadata_sha256": "e2f0e4a70bcecfd7251762bfe4d2420d4393ad599fe851e2a7b7b74446d8f92f"
+    },
+    "edithatogo/corpus-social-media-government-nz": {
+      "title": "New Zealand · Government social media archive",
+      "metadata_sha256": "6666f27a9ff1087b7dc6ac59e009149b141f424b82016c95487ca4a19fafc453"
+    },
+    "edithatogo/courts-nz-public-notices-archive": {
+      "title": "New Zealand · Court notices",
+      "metadata_sha256": "d962573dc6dcb9019697e335c06bbe37f100baffee09fc051671ca704616705a"
+    },
+    "edithatogo/dataset-estate-registry": {
+      "title": "Dataset estate registry",
+      "metadata_sha256": "24297bd64f2674a759f4fed6483597a24eee95111a402fc643a5c8fb028c00a4"
+    },
+    "edithatogo/digitalequity-adii-2024": {
+      "title": "DigitalEquity · Australian Digital Inclusion Index 2024",
+      "metadata_sha256": "a078c5d9937335ec59b8caa3efd399df9a1cb063b6c25bc8afb5a3d868f8ad24"
+    },
+    "edithatogo/digitalequity-mobile-audit": {
+      "title": "DigitalEquity · Mobile coverage audit",
+      "metadata_sha256": "31c2f62fda0da1e5e5f8458108d9fed8fedbb637a4852c7e53bc19d2e2cd4393"
+    },
+    "edithatogo/digitalequity-public-data": {
+      "title": "DigitalEquity · Census geography and SEIFA",
+      "metadata_sha256": "0fccd1949d08f1605044733642decffb036d46e0a7261628f285c8f8caf71010"
+    },
+    "edithatogo/digitalnz": {
+      "title": "DigitalNZ · Cultural heritage records",
+      "metadata_sha256": "ef0295ff70599b3e5eb628294f9c0e220b3797cbb43faac4faf8c9d4e72337f2"
+    },
+    "edithatogo/dostup-archive-ua": {
+      "title": "Ukraine · Dostup requests",
+      "metadata_sha256": "835699e09f225a0108d39363acd28b8b64b47a747e4526f5a404554f21c5df97"
+    },
+    "edithatogo/dumedite-archive-xk": {
+      "title": "Kosovo · DumeDite requests",
+      "metadata_sha256": "27af15a92549149b1fea173d0d6ae8c27716808289a063fe2fcb1a9dafa381e7"
+    },
+    "edithatogo/foi-ca-federal-atip": {
+      "title": "Canada · Federal access to information and privacy",
+      "metadata_sha256": "a0ba615129d014bc8152e71a6f8d3f2a5e90755c2aaa470f97239cb39a7df969"
+    },
+    "edithatogo/foi-process-event-logs": {
+      "title": "FOI process · Synthetic event logs",
+      "metadata_sha256": "d6fcdcd9dadb3e8f67c3a256f2c5192ab4fd98bcf96dd8afbe1f8382cf555618"
+    },
+    "edithatogo/foi-process-event-logs-bounded": {
+      "title": "FOI process · Bounded event logs",
+      "metadata_sha256": "9008dc08b8668252a1046b2201007241098209c8a13b271e2fea5192d8a23f0b"
+    },
+    "edithatogo/foi-source-catalogue": {
+      "title": "Freedom of information · Source catalogue",
+      "metadata_sha256": "9175d6e8db30641f59ce312f56587549492f2c3d9f592360ac6e822ad7c6c1d0"
+    },
+    "edithatogo/fyi-archive-nz": {
+      "title": "New Zealand · FYI requests",
+      "metadata_sha256": "09e6e465d62053dace2cf237409097005b1b79b7b073ede0cd258eef0b86f50f"
+    },
+    "edithatogo/gfjd-extraction-benchmark": {
+      "title": "Global family justice · Extraction benchmark",
+      "metadata_sha256": "19ce36527ab078a5b9bfe3105976ef54337edb76cf95df2c198bbc83476bb613"
+    },
+    "edithatogo/gfjd-observations": {
+      "title": "Global family justice · Observations",
+      "metadata_sha256": "182d50fd8d5401be27519ccf3fe325559c9bdb0b593d4e5af2507ad3b2f2c57c"
+    },
+    "edithatogo/gfjd-outcomes-evidence": {
+      "title": "Global family justice · Outcomes evidence",
+      "metadata_sha256": "f18d1ebe2f36209fb76ed63824183e329c9f233838099b1b39cafa79074e013c"
+    },
+    "edithatogo/gfjd-source-catalogue": {
+      "title": "Global family justice · Source catalogue",
+      "metadata_sha256": "fea02ccc39a39e09474e5945ca5d06528719e6e35a67fe908d4267d044fb5897"
+    },
+    "edithatogo/global-medicines-atlas-aems-2026q3": {
+      "title": "AEMS adverse events · 2026 Q3",
+      "metadata_sha256": "374a56080863a6179e84c33615f94c2502c4ea1aeee7b244d9168df814e5cc71"
+    },
+    "edithatogo/global-medicines-atlas-brazil-conitec-20261030": {
+      "title": "Brazil · CONITEC · 30 Oct 2026",
+      "metadata_sha256": "62397ae9a6d80aa269da8e97e6af8cf783bb320dc90b3d32d702630d22cfad70"
+    },
+    "edithatogo/global-medicines-atlas-brazil-register-20261030": {
+      "title": "Brazil · Medicines register · 30 Oct 2026",
+      "metadata_sha256": "b6b0fe1be38130dd388c8c9bf6f1e9a3f4cba79dee6a541bd06b63d6f667214c"
+    },
+    "edithatogo/global-medicines-atlas-canada-bronze-20261030": {
+      "title": "Canada · Original source tables · 30 Oct 2026",
+      "metadata_sha256": "d8a47db415f9842e0e58301c727b71b31f64399a6d1f7075207fcb52d93beb78"
+    },
+    "edithatogo/global-medicines-atlas-canada-vigilance-20261030": {
+      "title": "Canada · Vigilance · 30 Oct 2026",
+      "metadata_sha256": "682a14f23326e70cadfd998f7010a42db743b09e75fb8df952cf2d94664e92da"
+    },
+    "edithatogo/global-medicines-atlas-catalogue": {
+      "title": "Global Medicines Atlas · Source catalogue",
+      "metadata_sha256": "dc1a0319632c00e1ffb2e7f1ac712cc020feb1a8522c7064486802e2507936d4"
+    },
+    "edithatogo/global-medicines-atlas-cms-medicaid-20261030": {
+      "title": "United States · CMS Medicaid · 30 Oct 2026",
+      "metadata_sha256": "3afa3a4ead3826d4ae8573a2125f7e30613bf533b41c4a5de014abfcc62e3df1"
+    },
+    "edithatogo/global-medicines-atlas-cms-nadac-20261125": {
+      "title": "United States · CMS national average drug acquisition costs · 25 Nov 2026",
+      "metadata_sha256": "773f2397ea4dd886932b1e7a396a8368e13f0bb77885198b395711ac63f32cf5"
+    },
+    "edithatogo/global-medicines-atlas-cms-partd-20260827": {
+      "title": "United States · Medicare Part D · 27 Aug 2026",
+      "metadata_sha256": "2edc2777563f09c9b88cf02bc3560340e5b566fa59e62df463223bbfd74439e1"
+    },
+    "edithatogo/global-medicines-atlas-colombia-register-20261030": {
+      "title": "Colombia · Medicines register · 30 Oct 2026",
+      "metadata_sha256": "681a2dcdc027f18d888823d1b866bcbf9db7254a6262f7aa72b121d3696f744b"
+    },
+    "edithatogo/global-medicines-atlas-datahouse-evidence": {
+      "title": "Global Medicines Atlas · Datahouse evidence",
+      "metadata_sha256": "699d63dc22e52201956cfce9d3a22ea0f9de265907eeaed0316e1f349be6a736"
+    },
+    "edithatogo/global-medicines-atlas-east-africa-eml-20261030": {
+      "title": "East Africa · Essential medicines lists · 30 Oct 2026",
+      "metadata_sha256": "2a400629a83cc0d556c4678151842f7b9a6a4410244d1a2991a1ef0eebdbdf80"
+    },
+    "edithatogo/global-medicines-atlas-ema-bronze-20261029": {
+      "title": "European Medicines Agency · Original sources · 29 Oct 2026",
+      "metadata_sha256": "e287fcc2337ea31fbed15e2d3c69afb37eb7ead0d872d23d16bda02f88711bef"
+    },
+    "edithatogo/global-medicines-atlas-ema-tables-20261030": {
+      "title": "European Medicines Agency · Tables · 30 Oct 2026",
+      "metadata_sha256": "38b2721ad467d3a547979182b11b7340a683ffb02c6369fec68136d6dcffe7c1"
+    },
+    "edithatogo/global-medicines-atlas-ema-tables-20261124": {
+      "title": "European Medicines Agency · Tables · 24 Nov 2026",
+      "metadata_sha256": "e549b2e9f89ec4946a096951be0240a765f7b87c96832c454b43deef498e6085"
+    },
+    "edithatogo/global-medicines-atlas-faers-live-20260821": {
+      "title": "United States · FDA adverse event reports · 21 Aug 2026",
+      "metadata_sha256": "478551997d332fed36e649300682e647f9dcc94b3bb4dbe641334719dd7307b3"
+    },
+    "edithatogo/global-medicines-atlas-fda-open-20260821": {
+      "title": "United States · FDA open sources · 21 Aug 2026",
+      "metadata_sha256": "57a28dbbf356745cfdb48ecaf15a856f730c1c9c5e50050933d9c8af9b7ac207"
+    },
+    "edithatogo/global-medicines-atlas-fda-public": {
+      "title": "United States · FDA public records",
+      "metadata_sha256": "9b9bfa8d1f226a9a1fd97fe0ab48273cb9b10d8d32f97461d8a2f11877073c3a"
+    },
+    "edithatogo/global-medicines-atlas-gip-20260826": {
+      "title": "Netherlands · GIP medicines data · 26 Aug 2026",
+      "metadata_sha256": "3cb753ff7a721fe7a5d47e40b2c6fabf501200d24982f6b9acdcfef24bc35909"
+    },
+    "edithatogo/global-medicines-atlas-international-open": {
+      "title": "International medicines · Open sources",
+      "metadata_sha256": "873f1369e11531595d0e8099fa814d04df7b16516e3ce95a9c040fb7ceb1d2ec"
+    },
+    "edithatogo/global-medicines-atlas-international-permissive-20260821": {
+      "title": "International medicines · Permissive sources · 21 Aug 2026",
+      "metadata_sha256": "54b4736708ac4da0eb299aaf4d8f9bbe2b9e85b6161ff969e47eb2703d44a7e0"
+    },
+    "edithatogo/global-medicines-atlas-japan-mhlw-20261030": {
+      "title": "Japan · Ministry of Health, Labour and Welfare · 30 Oct 2026",
+      "metadata_sha256": "2a944f1d4e10e688c4d9f35f1107765bf75808e1240161a69754d9ccc5947611"
+    },
+    "edithatogo/global-medicines-atlas-nova-scotia-20261030": {
+      "title": "Canada · Nova Scotia · 30 Oct 2026",
+      "metadata_sha256": "9e9b905f8eb8fd8023f9c75b46c94bb02795f7d0e0727f0c840c9bf30d715561"
+    },
+    "edithatogo/global-medicines-atlas-open-medic-20260821": {
+      "title": "France · Open Medic · 21 Aug 2026",
+      "metadata_sha256": "c30460040b90e38172a790f395bd9e7817925fa1d75df1369d172b7d1a804a50"
+    },
+    "edithatogo/global-medicines-atlas-openfda-20261120": {
+      "title": "United States · openFDA · 20 Nov 2026",
+      "metadata_sha256": "3f3930006f5e45a9295b69c55fffb6270dac93d3bd8e9ae6329bfbc0d0338303"
+    },
+    "edithatogo/global-medicines-atlas-openfda-20261125": {
+      "title": "United States · openFDA · 25 Nov 2026",
+      "metadata_sha256": "3a8f5208b7a63c6d496e79ba878f17cde1bb31dc3dda6dec0fbedb9e0710231f"
+    },
+    "edithatogo/global-medicines-atlas-openfda-all-20261030": {
+      "title": "United States · openFDA combined sources · 30 Oct 2026",
+      "metadata_sha256": "ba403d0176b8441312c681572bf4394fbab1a7b98c6e303fc31564af359451ca"
+    },
+    "edithatogo/global-medicines-atlas-singapore-register-20261030": {
+      "title": "Singapore · Medicines register · 30 Oct 2026",
+      "metadata_sha256": "cdea1eae311c2c011ba1164bce4afff3d304cf3aecd84561535a9fb03561c956"
+    },
+    "edithatogo/global-medicines-atlas-sweden-tlv-20261030": {
+      "title": "Sweden · TLV · 30 Oct 2026",
+      "metadata_sha256": "6e538645bf4d54890b2ea26b4388676e847f3658202f4eb280e7ab820190b643"
+    },
+    "edithatogo/global-medicines-atlas-who-eml-20261030": {
+      "title": "WHO · Essential medicines list · 30 Oct 2026",
+      "metadata_sha256": "2030fedfc9a2987942064fe7f29b37f4a4220eb2b79209d519e804baddb74179"
+    },
+    "edithatogo/global-medicines-atlas-who-mi4a-20261030": {
+      "title": "WHO · Market Information for Access to Vaccines · 30 Oct 2026",
+      "metadata_sha256": "0dbbb0525efe95f22353519fe62d20ac27340f535f1e460efaad2f617bb7aac4"
+    },
+    "edithatogo/handlingar-archive-se": {
+      "title": "Sweden · Handlingar requests",
+      "metadata_sha256": "db5fcb636c1f64085b24d68e086e87bcb0d9a788012df981d9e7591d52bc05fb"
+    },
+    "edithatogo/hathitrust-nz-htrc-analytics": {
+      "title": "HathiTrust New Zealand · HTRC analytics",
+      "metadata_sha256": "7f78193fab41ebaeafca1e51e547df775d1eb30a39ec08ffec7bb9847272237a"
+    },
+    "edithatogo/hathitrust-nz-htrc-extracted-features": {
+      "title": "HathiTrust New Zealand · Extracted features",
+      "metadata_sha256": "3fc26a4a5e60444a19908a2319954968f795b9f380484855aae1ef0b2393c3bc"
+    },
+    "edithatogo/hathitrust-nz-inventory": {
+      "title": "HathiTrust New Zealand · Inventory",
+      "metadata_sha256": "547d3acb598dd2d0890ae6690daccdaf5bcc59e9c3562dfcb4567d7df3a80245"
+    },
+    "edithatogo/hathitrust-nz-research-fulltext": {
+      "title": "HathiTrust New Zealand · Full-text research collection",
+      "metadata_sha256": "7eab169d909803a8f6f01ef4772ad08b3200ffd8088d68b1f24accb6bbaf841e"
+    },
+    "edithatogo/hermes-benchmark-results": {
+      "title": "Hermes · Benchmark results",
+      "metadata_sha256": "93e36260568b86b4cc203ee32c31051bafd0a4ddfb9af967966ceac8accc8ac9"
+    },
+    "edithatogo/hermes-training-artifacts": {
+      "title": "Hermes · Training artifacts",
+      "metadata_sha256": "6484169704886863df798acd1f76d805d8c57a98cc6c424e236c728f35028b1d"
+    },
+    "edithatogo/iastatullaintrebari-archive-ro": {
+      "title": "Romania · Information requests",
+      "metadata_sha256": "d7fa892deae8ff442603bacea8dc28ed8d6413e4490eb2ca35d7430f5bafc1b4"
+    },
+    "edithatogo/iatonoesis-readmission-sources": {
+      "title": "Iatonoesis · Readmission sources",
+      "metadata_sha256": "fd4971883c0168beddc5cce2768dd47a1f1566def3bdf6e1addbdcda94ad0e47"
+    },
+    "edithatogo/imamopravoznati-archive-hr": {
+      "title": "Croatia · Imamo pravo znati requests",
+      "metadata_sha256": "42cb72ea6689a1e521fa5324e2f7005c34c4e3f2cb5941b647342b1a704ef72e"
+    },
+    "edithatogo/infolib-archive-lr": {
+      "title": "Liberia · InfoLib requests",
+      "metadata_sha256": "33b7646eb670dd87c4d58f6a358a48681862a2e3f5a915e07d2ec068a76f60b0"
+    },
+    "edithatogo/infoprovsechny-archive-cz": {
+      "title": "Czechia · Info pro všechny requests",
+      "metadata_sha256": "f697b4b516e3dac395ed22de276bf1beae231599a8ca7c5244e265ceb6c1f253"
+    },
+    "edithatogo/kimittud-archive-hu": {
+      "title": "Hungary · KiMitTud requests",
+      "metadata_sha256": "8c816050ed8899089632f3e17f14483dc71bb27d8931f2d2a55fd796687ab5d6"
+    },
+    "edithatogo/madada-archive-fr": {
+      "title": "France · Ma Dada requests",
+      "metadata_sha256": "3aa3555910518c826344c8b8fc7485e13f53994b1b56798d16ed706475f86b97"
+    },
+    "edithatogo/mrtk-archive-ie": {
+      "title": "Ireland · My Right To Know requests",
+      "metadata_sha256": "c1c968b57d0414ca6cd195a96f1cc0d3e6005b9ebc2ef7188dee519236d5a88f"
+    },
+    "edithatogo/nhanes-2021-2023-diabetes": {
+      "title": "NHANES · Diabetes, 2021–2023",
+      "metadata_sha256": "9e90f0a63b31367bdabafdb9282f842e8547c9194cc0824c82f727628b4b00d4"
+    },
+    "edithatogo/nlp-policy-nz-cloud-ocr-pilots": {
+      "title": "New Zealand policy · Cloud OCR pilots",
+      "metadata_sha256": "939fc9161eb1abed9b789d7588956dbe250e00efd9eb98fe423ac547e06a9290"
+    },
+    "edithatogo/nz-au-tobacco-policy-source-data": {
+      "title": "New Zealand and Australia · Tobacco policy sources",
+      "metadata_sha256": "fbfcb147ab871592ea38cebb554d916e55eee2eabf229370a28c2608a278d36a"
+    },
+    "edithatogo/nz-hansard-corpus": {
+      "title": "New Zealand · Parliamentary debates and Hansard",
+      "metadata_sha256": "0c250bdbf09be775efbf557f7d55e6006691514b6020a2dbbc829d8f52b1b8d8"
+    },
+    "edithatogo/nz-health-appropriations": {
+      "title": "New Zealand · Health appropriations",
+      "metadata_sha256": "ce407a4cc6bbdd982b09e51d0d1ffb735e6faa4ebccb08290b1132a1b17a31ab"
+    },
+    "edithatogo/nzulm-2023-source-archive": {
+      "title": "New Zealand Universal List of Medicines · 2023 archive",
+      "metadata_sha256": "f60b3afd5a3db829a44f2e71c95d03ae2062e3e0c822b32d7b7b3670b608070d"
+    },
+    "edithatogo/opramachine-archive-us-nj": {
+      "title": "New Jersey · OPRAmachine requests",
+      "metadata_sha256": "4c4fc6a625ae0d2a6dabd97aba8aa50faffb055d2e60ebdf9bd3eeafa8c3940f"
+    },
+    "edithatogo/pelican-bench": {
+      "title": "Pelican · Benchmark",
+      "metadata_sha256": "5cebb348d4dc5e57071c7cd6778b4bc7e859b8a811935726f098fcbc1662881e"
+    },
+    "edithatogo/physiology-medallion": {
+      "title": "Physiology · Medallion archive",
+      "metadata_sha256": "f80effee556ee62bd5a52c31021253009da0eb5f27ba916249c8cdab8a316509"
+    },
+    "edithatogo/queremosdatos-archive-co": {
+      "title": "Colombia · Queremos Datos requests",
+      "metadata_sha256": "ff8951972a0a17d98e8a07aa6e31d4e1a75a89272738f902dd7617d735005916"
+    },
+    "edithatogo/quesabes-archive-uy": {
+      "title": "Uruguay · Qué Sabés requests",
+      "metadata_sha256": "39241b3cfd7230453c8fb016cc3affc06f86325edc10372857c2aea6f601cb59"
+    },
+    "edithatogo/qwen3-hermes-strict-toolcall-synthetic-v4": {
+      "title": "Qwen3 Hermes · Synthetic tool calls, version 4",
+      "metadata_sha256": "3126613a624a95e2ac5124a2996e5d512390c0f4030afa6a3227ed15758aa3b5"
+    },
+    "edithatogo/qwen3-v4-peft-lm-eval-results": {
+      "title": "Qwen3 · PEFT language model evaluation, version 4",
+      "metadata_sha256": "2a2b404ec38ce0767fa7c35d01b89e102ff4edf593fc00d56079302e8da3eb5c"
+    },
+    "edithatogo/rare-omics-atlas": {
+      "title": "Rare Omics Atlas",
+      "metadata_sha256": "5aa92fb05205e03bffa79d805267a197ac931e8194fba28264c0aa01d63df51f"
+    },
+    "edithatogo/rareburden-commons-open-source-snapshots": {
+      "title": "RareBurden Commons · Open source snapshots",
+      "metadata_sha256": "a3587875904e6c4c4b6c3a07477019f7bc8efb198ea5abaadc2d9362b97a653a"
+    },
+    "edithatogo/rareburden-open-sources": {
+      "title": "RareBurden · Open sources",
+      "metadata_sha256": "136ef2e01620a2a9157b60be445139d6efca0251c55aba669c18415cbd04a31f"
+    },
+    "edithatogo/reimbursement-atlas": {
+      "title": "Reimbursement Atlas",
+      "metadata_sha256": "2affe6bff4e2f66fed4b6a0a7d7dd74b45ca3eea0a90fe06278fc638b782318e"
+    },
+    "edithatogo/riopa-evidence-campaign": {
+      "title": "RIOPA · Evidence campaign",
+      "metadata_sha256": "6b2b4791a3b400f537c788c25046fde6dc3c119f8ac63ff4146701953ef845de"
+    },
+    "edithatogo/riopa-public-data-archive": {
+      "title": "RIOPA · Public data archive",
+      "metadata_sha256": "0c264363234f0887f90984920da4b31aad3dfaf59fb80a5ee35ea259344f6204"
+    },
+    "edithatogo/rtk-archive-au": {
+      "title": "Australia · Right to Know requests",
+      "metadata_sha256": "eb29894ab8d58ccc1dee3f1be4b10b8fad9fa0290d0226cf6bde80a709a51bcf"
+    },
+    "edithatogo/transparencia-archive-be": {
+      "title": "Belgium · Transparencia requests",
+      "metadata_sha256": "2e18297ef6502270e3069b8e83890f99f3bd8c20b0f8d718e816e51d280490df"
+    },
+    "edithatogo/uci-diabetes-130-us-hospitals": {
+      "title": "UCI · Diabetes across 130 US hospitals",
+      "metadata_sha256": "81e2773beecc908caecf09f16adb2c6ebd8549ca5a8cdcb027a2481a1bb75ffa"
+    },
+    "edithatogo/vreauinfo-archive-md": {
+      "title": "Moldova · VreauInfo requests",
+      "metadata_sha256": "1f27b10e862aa887f258a9d8cb6950008816fbbcbd956d953e33c374398d73ff"
+    },
+    "edithatogo/wdtk-archive-uk": {
+      "title": "United Kingdom · WhatDoTheyKnow requests",
+      "metadata_sha256": "d212226b4cb5b161458db69cc992c34702fab5031772bf933ba03fea2c4fa14a"
+    },
+    "edithatogo/woo-knop-archive-nl": {
+      "title": "Netherlands · Woo-Knop requests",
+      "metadata_sha256": "9a6cdacb0823f6f674f9f6737c11bc31c1b39a436839c82c1d7a88e706baeac0"
+    }
+  },
+  "github": {
+    "edithatogo/voiage": {
+      "title": "Voiage · Synthetic health economics example",
+      "logical": "estate.voiage_synthetic.summary",
+      "metadata_sha256": "53e01ea1cdc616da6ad768eae1ae5744cf3875dbbfb04fd19d77517419456f28",
+      "revision": "cbe2af5bf092d0a2e03dba7b49dcdce0bb7d3c58",
+      "notice": "paper/health-example-methods.md"
+    }
+  }
+}

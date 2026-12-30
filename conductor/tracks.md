@@ -17,9 +17,10 @@
 
 ## Research data discovery (26 December 2026)
 
-- [x] **Dataset catalogue and Unity Catalog pilot** —
+- [x] **Dataset catalogue, Unity Catalog and CKAN** —
   [Track](tracks/dataset_catalogue_20261226/index.md). Reconcile the public Hub
-  registry with project manifests and verify pinned analytical tables.
+  registry with project manifests, verify analytical tables and publish
+  approved discovery metadata to the local CKAN portal.
 
 ## Continuous publication (26 December 2026)
 

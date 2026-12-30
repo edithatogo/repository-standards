@@ -1,8 +1,9 @@
-# Dataset discovery and Unity Catalog
+# Dataset discovery, Unity Catalog and CKAN
 
 [Conductor track](../conductor/tracks/dataset_catalogue_20261226/index.md) ·
 [Public registry](https://huggingface.co/datasets/edithatogo/dataset-estate-registry) ·
 [Pilot inputs](../profiles/dataset-catalogue.json) ·
+[CKAN search portal](catalogue-ckan.md) ·
 [Workflow](../.github/workflows/dataset-catalogue.yml)
 
 Use the inexpensive discovery command for inventory questions. Use the local
@@ -43,6 +44,11 @@ instance to other users or attach it to the public workflow.
   inputs need review. A failed refresh blocks the owner query wrapper.
 
 ### Refresh and query
+
+When CKAN is installed, use the [paired launcher](catalogue-ckan.md#operate-the-pair)
+for service operations. It closes the portal before refreshing and republishes
+eligible metadata only after owner verification. The commands below cover
+the independent owner service.
 
 Use the locked catalogue environment above and a GitHub owner session with
 read-only access to repository metadata and source trees. Supply its standard

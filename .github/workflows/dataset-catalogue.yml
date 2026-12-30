@@ -6,7 +6,10 @@ on:
       - 'scripts/catalogue_*'
       - 'scripts/dataset_catalogue.py'
       - 'profiles/dataset-catalogue.json'
+      - 'profiles/ckan-publications.json'
+      - 'tooling/ckan/**'
       - 'tests/test_dataset_catalogue.py'
+      - 'tests/test_catalogue_ckan.py'
       - 'tooling/catalogue-requirements.txt'
   push:
     branches: [main]
@@ -15,6 +18,8 @@ on:
       - 'scripts/catalogue_*'
       - 'scripts/dataset_catalogue.py'
       - 'profiles/dataset-catalogue.json'
+      - 'profiles/ckan-publications.json'
+      - 'tooling/ckan/**'
       - 'tooling/catalogue-requirements.txt'
   schedule:
     - cron: '23 17 * * *'
@@ -37,7 +42,8 @@ jobs:
           python-version: '3.15.1'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r tooling/catalogue-requirements.txt
-      - run: PYTHONPATH=scripts python -m unittest discover -s tests -p test_dataset_catalogue.py -v
+      - name: Verify catalogue and publication contracts offline
+        run: PYTHONPATH=scripts:tests python -m unittest test_dataset_catalogue test_catalogue_ckan -v
   refresh:
     needs: contracts
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

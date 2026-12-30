@@ -1,0 +1,8 @@
+<section id="dataset-resources" class="resources">
+  <h2>Source links</h2>
+  <ul class="resource-list">
+    {% for resource in resources %}
+      {% snippet 'package/snippets/resource_item.html', res=resource %}
+    {% endfor %}
+  </ul>
+</section>
