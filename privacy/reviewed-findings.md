@@ -213,13 +213,13 @@ findings lacking a commit are never admitted. Duplicate complete identities or
 JSON keys, unknown fields, invalid types, missing files and malformed registries
 fail closed.
 
-The scanner reads at most the current 304 KiB limit plus one overflow byte for
+The scanner reads at most the current 320 KiB limit plus one overflow byte for
 this registry. Larger input fails closed. Historical capacity measurements
 above and below retain their original limits. The public fixture review on
 26 December retained
 all 349 preceding records and appended 17 exact identities. This changed
 the file from 245,749 to 253,401 bytes, exceeding the former 240 KiB bound.
-The separate merge-copy registry and its limits are unchanged.
+That 26 December change left the separate merge-copy registry and its limits unchanged.
 
 ### Explicit whole-file merge copies — 20 December 2026
 
@@ -534,3 +534,15 @@ three-test source/native replay passed without skips: withholding these eight
 reviews gives 12/0/12 detected/reviewed/blocking; the candidate gives 12/12/0.
 Complete candidate review, producer receiving, an explicit consumer pin and a
 fresh receiving scan remain required. Preserve the failed job and model result.
+
+## models_lang new greedy receiving source — 30 December 2026
+
+The [exact receiving review](models-lang-greedy-receiving-review-20261230.md)
+adds eight observed identities and eight complete-file copy bindings for the
+unchanged original greedy receipts in models_lang PR92. All 452 preceding
+findings and 15 copy records remain intact. The measured 317,955-byte findings
+registry has a 320 KiB bound; the 25,012-byte copy registry has a 32 KiB bound.
+Exact identity, original-byte/ancestry checks, staged refusal and all default
+detectors remain unchanged. Original model failure and unresolved historical
+findings remain separate. Central receiving and a consumer action repin are
+required before this candidate can admit the new occurrences.

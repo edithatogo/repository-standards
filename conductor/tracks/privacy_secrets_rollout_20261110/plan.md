@@ -1142,3 +1142,16 @@ Estate-wide execution, the dated inventory/rollout counts, unresolved audit
 exceptions, physical/scientific/runtime/lifecycle acceptance, release and
 production-support gates remain unchanged. This documentation candidate still
 requires independent review, exact-candidate hosted checks and receiving.
+
+## models_lang new greedy original-byte receiving — 30 December 2026
+
+This extends the existing D03 receiving work package and PR805.
+
+- [x] Independently reproduce all 14 observed content-checksum matches from original supplied metadata/response bytes; eight distinct immutable identities at models_lang bfa080443d75666719fc586b7cc2e08e61aedd5d.
+- [x] Preserve all 452 prior reviews and 15 complete-file copy bindings; add only eight exact reviews and eight existing-contract merge-copy proofs.
+- [x] Measure the bounded 320 KiB/32 KiB registry capacities and verify acceptance at each exact limit and refusal at one additional byte.
+- [x] Reconcile the two changed control identities through an explicit new receipt; preserve the complete historical GL-KVM review and continue verifying every current control. Retain the original two failing subtests and the missing-transition failure.
+- [ ] Complete independent review and exact-candidate hosted qualification of the combined producer.
+- [ ] Receive the producer, update the models_lang privacy-action pin, and verify ordinary protected PR92 receiving and its post-merge scan.
+
+See [the source review](../../../privacy/models-lang-greedy-receiving-review-20261230.md) and its immutable-byte receipt. No native failure, historical scanner finding, fixed Dapane image disposition, task-qualification decision or deployment gate is changed.

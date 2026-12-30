@@ -40,15 +40,15 @@ class D03ReceivingRegistryTests(unittest.TestCase):
         )
         reviews = scanner.load_reviewed_findings()
         self.assertEqual({row for row in reviews if row[0] == RECEIVED}, {IDENTITY})
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 304 * 1024)
-        self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 304 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 320 * 1024)
+        self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 320 * 1024)
 
     def test_receiving_squash_does_not_gain_a_merge_copy_binding(self):
         reviews = scanner.load_reviewed_findings()
         self.assertIn(IDENTITY, reviews)
         self.assertFalse(any(row[0][0] == RECEIVED
                              for row in scanner.load_reviewed_merge_copies(reviews)))
-        self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 16 * 1024)
+        self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 32 * 1024)
         self.assertEqual(scanner.MAX_MERGE_SOURCE_BYTES, 1024 * 1024)
 
 

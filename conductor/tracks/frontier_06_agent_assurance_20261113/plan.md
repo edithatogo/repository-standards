@@ -1,5 +1,43 @@
 # Execution plan — Agent harness, context and change safety
 
+## 30 December — execute the commissioned residual worker
+
+Owner request: complete automatic coding-model execution against a residual
+conflict. Reconcile from received main `6874349bd7089e488f40b107d9d3417fb01d1788`.
+This is one F03/F06 package: the implementation writer owns
+`scripts/merge_conflict_hosted.py` and `tests/test_merge_conflict_hosted.py`;
+the integrator owns `scripts/maintenance_hosted.py`, its routing tests and
+the two existing F06 plan/status documents. Runtime and source reviewers
+remain read-only. Existing owner authorization covers implementation, native
+fixture evaluation, independent agent review and ordinary protected receiving.
+
+- [x] Connect the existing hosted agent to one exact, commissioned semantic
+  residual before the issue-repair fallback. Preserve durable consumption
+  before inference, stale-input refusal and no retry of a consumed attempt.
+- [x] Implement the replacement-only coding worker transport through the existing isolated
+  container protocol. Revalidate the protected expiring commission and exact
+  task/runtime identity; retain original output and independent verification.
+- [x] Run 76 focused/adjacent tests, including 25 new executor/routing tests;
+  all pass. Two independent source reviews find no remaining blocker after
+  branch, repository-name, rotating-wave and fixture corrections. Exact-source
+  preflight passes. The final Python 3.15.1 suite runs 5,114 tests with 154 skips
+  and the same two failures/one error as baseline, all from this environment's
+  refusal to create Unix sockets. Preserve those failures; hosted validation
+  remains required and no test is weakened or newly skipped.
+- [x] Observe source received through [#807](https://github.com/edithatogo/repository-standards/pull/807)
+  at `7f761945fca4401f03e264dc352e58d8cafe0cb4`; operational commissioning
+  remains separate from this source-receiving result.
+- [ ] Qualify the actual task, runtime image, retained evidence storage and
+  private-state prerequisite before commissioning unattended residual calls.
+
+Native evaluation run
+[52735526844](https://github.com/edithatogo/repository-standards/actions/runs/52735526844)
+was explicitly dispatched on the received main above. Its original model
+collection failed while the separate archive authentication passed; detailed
+results belong in the shared mutable status. The failure supplies no model or
+operational admission. No commissioned image, task packet or runtime limit is
+invented by this source work.
+
 ## 29 December — canonical conflict residual handoff
 
 Use the [shared F03/F06 increment](conflict-detection-first-20261229.md) for
@@ -100,10 +138,23 @@ Keep the existing model and consumer owners, with one implementation integrator.
   at `e95df800`, tree `9c709be3`. Preserve the actual native 91-matched/four-
   inactive failure and subsequent 95-matched pairing. No matching predicate,
   source-context rule, runtime, task or publication authority changes.
-- [ ] Collect and authenticate actual native evaluation-cohort responses. Its
-  six authored cases form one source group; they are not an independently
-  sampled holdout, and authored oracle responses provide no model-performance
-  credit. Prespecify the admission protocol and adequate independent sample.
+- [x] Collect and authenticate actual native evaluation-cohort responses in
+  owner/main run 52735526844. Preserve all twelve responses and the failed
+  native collection: three correct, two incorrect and one invalid in each
+  repetition, with zero appropriate abstentions. Independent Python 3.15.1
+  replay reproduces every recomputed evaluation field; separate receipt checks
+  verify the runtime and cleanup fields. Neither grants operational admission.
+- [x] Connect the exact residual handoff, consumed private-journal attempt and
+  retained candidate receiver to `local_agent_maintenance.run_agent` through
+  `merge_conflict_coding_executor.execute_handoff`. Qualify source behavior and
+  independently review the complete candidate before protected receiving.
+- [x] Provide the explicit owner/manual/main integration fixture and original
+  claim/runtime/candidate evidence contract. The [#806 receiving record](https://github.com/edithatogo/repository-standards/pull/806)
+  maintains actual execution and authentication outcomes. Offline substitutions
+  are not native model execution or operational admission.
+- [ ] Prespecify task admission and an adequate independently sampled holdout.
+  The six evaluation cases still form one authored source group; actual model
+  responses do not make it an independently sampled cohort.
 - [ ] CF-D: qualify an independent task holdout and
   authenticated operational admission after task-quality requirements pass.
   The existing synthetic role registry still rejects non-null champions.
