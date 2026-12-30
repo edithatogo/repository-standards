@@ -2,7 +2,12 @@
 
 This directory supplies npm 12.2.3 with its original runtime source and an explicit, frozen dependency graph. The upstream npm archive bundles vulnerable tar, glob and minimatch versions, which consumer overrides cannot replace. The local npm archive removes that bundle and pins its 68 direct dependencies. All 416 nonmanifest npm source files retain their upstream hashes.
 
-The lock retains the original indirect versions except the reviewed replacements: glob 14.0.9, minimatch 11.0.25, path-scurry 3.0.3, minimatch's nonrecursive matching helper 1.1.14, brace-expansion 5.1.6, and the tar distribution below. Native npm generated this lock. The separate build-tools graph contains compiler/bundler tools, required types and runtime compile inputs; it is independently audited. The root manifest also binds the project-initialization adapter described below.
+The lock retains the original indirect versions except the reviewed replacements: glob 15.0.20, minimatch 11.0.31, path-scurry 4.1.8, minimatch's nonrecursive matching helper 1.1.14, brace-expansion 5.1.6, and the tar distribution below. Native npm generated this lock. The separate build-tools graph contains compiler/bundler tools, required types and runtime compile inputs; it is independently audited. The root manifest also binds the project-initialization adapter described below.
+
+Both npm and its reconstruction toolchain now resolve glob 15.0.20.
+The earlier verification records describe the original builds. Changes to
+the local locks require reproducing both archives and checking the installed
+CLI and generated starters again.
 
 ## Runtime dependency maintenance — 30 December 2026
 

@@ -8,8 +8,8 @@
     "tar": "file:vendor/repository-standards-tar7-backport-7.5.24-debian.2.2-maintained-20261231.tgz"
   },
   "overrides": {
-    "glob": "15.0.5",
-    "minimatch": "11.0.25",
+    "glob": "15.0.20",
+    "minimatch": "11.0.31",
     "tar": "$tar",
     "init-package-json": "$init-package-json"
   },
