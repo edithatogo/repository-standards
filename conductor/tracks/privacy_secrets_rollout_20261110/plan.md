@@ -1155,3 +1155,39 @@ This extends the existing D03 receiving work package and PR805.
 - [ ] Receive the producer, update the models_lang privacy-action pin, and verify ordinary protected PR92 receiving and its post-merge scan.
 
 See [the source review](../../../privacy/models-lang-greedy-receiving-review-20261230.md) and its immutable-byte receipt. No native failure, historical scanner finding, fixed Dapane image disposition, task-qualification decision or deployment gate is changed.
+
+## models_lang prompt-source dependent privacy receiving — 30 December 2026
+
+One integrator owns receiving. The assigned source writer owns the isolated
+545-identity additive candidate based on PR805 head
+`15c2c1fee15c66cac73c5aab825b5b53503042b3`; the PR805 owner retains its parent
+work package and current-main reconciliation. See the
+[source review](../../../privacy/models-lang-prompt-source-review-20261230.md)
+and [record](../../../privacy/models-lang-prompt-source-review-20261230.json).
+
+- [x] Preserve and reproduce the actual PR93 failure: 1,418 detected, zero reviewed
+  and 1,418 blocking; establish the separate PR805 coverage of 42 occurrences.
+- [x] Independently verify all eight original archive members and classify the
+  exact 545 source identities. Recompute only four supplied-file checksums; retain
+  missing historical vector/GGUF preimages and source-role limits explicitly.
+- [x] Preserve all 460/23 parent records and their literal prefixes. Append 545
+  exact reviews and 545 existing-contract copies, with measured finite 736/560 KiB
+  capacities, exact-limit acceptance and one-byte-over refusal tests.
+- [x] Execute test-first refusal and candidate checks: 23 focused tests pass;
+  source 688/688/0 and actual merge 1,418/1,418/0. Withholding copy bindings keeps
+  688 merge findings blocked; ordinary and staged inert occurrences still block.
+- [x] Complete bounded independent source/behavioral review: 23 tests pass with
+  no skips, plus five explicit-transition rechecks. Repair the two original
+  current-control failures through a chained review; preserve both old receipts.
+  The repaired affected suite passes 125 tests with 24 optional-source skips.
+- [x] Execute full offline discovery and exact-base preflight. Discovery has
+  5,001 passes, 165 skips and three unchanged AF_UNIX-denied cases among 5,169
+  tests; preserve this failed result and the six-test environment reproduction.
+  Conductor context and all applicable changed-path preflight checks pass.
+- [ ] Obtain clean applicable hosted full validation on a capable runner and
+  recheck the final receiving tree; do not represent local failure as a pass.
+- [ ] Receive PR805, normally reconcile its final tree, then receive this dependent
+  producer package through existing protections. Do not rewrite original source.
+- [ ] Adopt the actual received producer pin in models_lang and obtain a fresh
+  consumer privacy receipt. Retain the separate scientific/model qualification
+  and maintenance-authority gates.

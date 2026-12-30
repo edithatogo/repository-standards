@@ -39,8 +39,8 @@ class ProducerPrerequisiteRegistryTests(unittest.TestCase):
             hashlib.sha256(prior).hexdigest(),
             "b89bb2b9b972c7d305915a141daf68b5a3f74dfeabd4f2f1f73dcafa47a8642b",
         )
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 320 * 1024)
-        self.assertLessEqual(len(raw), 320 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 736 * 1024)
+        self.assertLessEqual(len(raw), 736 * 1024)
 
 
 @unittest.skipUnless(

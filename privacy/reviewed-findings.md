@@ -213,7 +213,7 @@ findings lacking a commit are never admitted. Duplicate complete identities or
 JSON keys, unknown fields, invalid types, missing files and malformed registries
 fail closed.
 
-The scanner reads at most the current 320 KiB limit plus one overflow byte for
+The scanner reads at most the current 736 KiB limit plus one overflow byte for
 this registry. Larger input fails closed. Historical capacity measurements
 above and below retain their original limits. The public fixture review on
 26 December retained
@@ -241,7 +241,7 @@ proofs. Missing objects, unknown ancestry, different file bytes or modes, change
 coordinates, unreviewed neighbors, ordinary commits and staged input receive
 no admission from this mechanism.
 
-The additional registry has a 16 KiB bound with one-byte overflow detection;
+The additional registry has a 560 KiB bound with one-byte overflow detection;
 source preimages have a 1 MiB bound. Existing upstream detector rules, private
 report processing and full-history/merge-diff coverage remain in force. The
 two initial bindings are documented in the
@@ -546,3 +546,20 @@ Exact identity, original-byte/ancestry checks, staged refusal and all default
 detectors remain unchanged. Original model failure and unresolved historical
 findings remain separate. Central receiving and a consumer action repin are
 required before this candidate can admit the new occurrences.
+
+## models_lang prompt-evidence source roles — 30 December 2026
+
+The [exact source review](models-lang-prompt-source-review-20261230.md) adds 545
+original identities and 545 explicit whole-file bindings after the reviewed PR805
+parent. Four manifest checksums are recomputed from supplied bytes; 540 recorded
+token-vector fields and one public model-asset declaration are classified from
+immutable writer and original archive provenance. Missing token arrays and GGUF
+bytes are explicit limits; their checksums are not claimed as recomputed.
+
+All 460 parent reviews and 23 copy bindings are preserved, including their literal
+serialized prefixes. The 745,969-byte findings registry uses a finite 736 KiB
+bound; the 571,394-byte copy registry uses 560 KiB. Exact-limit and one-byte-over
+controls remain. No detector, matcher, source-preimage limit, original evidence
+or model qualification changes. Bounded independent review is complete. Parent
+and dependent protected receiving, clean hosted full validation and fresh consumer
+checks remain required.

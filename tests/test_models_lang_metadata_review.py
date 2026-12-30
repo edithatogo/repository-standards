@@ -127,8 +127,8 @@ class ModelsLangMetadataRegistryTests(unittest.TestCase):
         actual = {row for row in scanner.load_reviewed_merge_copies(scanner.load_reviewed_findings())
                   if row[0][0] == ORIGINAL and row[0][1] in PATHS}
         self.assertEqual(actual, expected)
-        self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 32 * 1024)
-        self.assertLessEqual(scanner.TRUSTED_MERGE_COPIES.stat().st_size, 32 * 1024)
+        self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 560 * 1024)
+        self.assertLessEqual(scanner.TRUSTED_MERGE_COPIES.stat().st_size, 560 * 1024)
 
 
 @unittest.skipUnless(REQUESTED, "Optional pinned models_lang source/native replay not requested")

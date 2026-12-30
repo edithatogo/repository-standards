@@ -67,16 +67,16 @@ class GreedyReceivingCapacityTests(unittest.TestCase):
                     loader()
 
     def test_exact_review_registry_remains_bounded(self):
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 320 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 736 * 1024)
         self.check_limit(scanner.TRUSTED_REVIEWED_FINDINGS, scanner.load_reviewed_findings,
-                         320 * 1024, "invalid_reviewed_findings")
+                         736 * 1024, "invalid_reviewed_findings")
 
     def test_complete_file_copy_registry_remains_bounded(self):
-        self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 32 * 1024)
+        self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 560 * 1024)
         reviewed = scanner.load_reviewed_findings()
         self.check_limit(scanner.TRUSTED_MERGE_COPIES,
                          lambda: scanner.load_reviewed_merge_copies(reviewed),
-                         32 * 1024, "invalid_reviewed_merge_copies")
+                         560 * 1024, "invalid_reviewed_merge_copies")
         self.assertEqual(scanner.MAX_MERGE_SOURCE_BYTES, 1024 * 1024)
 
     def test_all_452_preceding_reviews_and_15_copy_bindings_are_preserved(self):
