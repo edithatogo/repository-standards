@@ -120,8 +120,9 @@ no formatting gate was weakened. No native development push run occurred.
 | CF-A/B/C detection and semantic handoff | Received; confirmed clear pairs skip preparation, and only eligible semantic residuals enter the handoff. |
 | CF-D retained inputs and proposal tree | #776 retains native inputs during proposal creation; later source exports reproducible candidate bundles and exact manifests. Six saved 4B answers yield three verified and three refused snapshots. All twelve saved 9B answers yield ten verified snapshots and two repeated region refusals, with complete independent native-object and unrelated-change checks. Retrospective component replays are separate from new inference, live claims and runtime admission. |
 | CF-D durable residual attempt | #776 provides private-journal claims. The follow-through composes consumption-before-callback and independent receiving without granting admission; authenticated runtime commissioning and actual conflict-task qualification remain open. |
-| CF-D native development evaluation | Twelve historical development collections retain 144 responses. The separate owner/manual evaluation run 52735526844 at `6874349b` adds twelve actual 9B responses: each pass has three correct, two incorrect and one invalid result, with no valid required abstention. Its original authenticated archive and exact-source evaluator replay preserve the failed result. Both authored corpora remain distinct from independent holdout and operational admission. |
-| CF-D coding executor integration | [#806](https://github.com/edithatogo/repository-standards/pull/806) connects replay, consumed claim, `local_agent_maintenance.run_agent`, retained native candidate and independent receiving. Source tests use explicit executor substitutes; the owner/manual/main fixture exercises the actual executor separately. The linked receiving record maintains the exact protected source and original native-run disposition. Task holdout and operational admission remain separate. |
+| CF-D native development evaluation | The twelve development collections and 144 responses remain unchanged. New owner/main run 52735526844 executes twelve responses on the separate six-case evaluation cohort: each repetition has three correct, two incorrect and one invalid answer, with zero appropriate abstentions. The native job fails; isolated attestation and original-byte authentication pass. Independent deterministic replay reproduces all recomputed evaluation fields; separate receipts verify runtime and cleanup. This authored source group is not an independent holdout and grants no task, runtime or operational admission. |
+| CF-D hosted residual supervisor | Received through [#807](https://github.com/edithatogo/repository-standards/pull/807) at `7f761945fca4401f03e264dc352e58d8cafe0cb4`. The existing maintenance agent selects a commissioned residual and uses the isolated worker protocol, consumed private claim and independent retained-candidate receiver. Worker/checker images, task/runtime/private-retention qualification and the transaction prerequisite remain open; rollout stays disabled. |
+| CF-D local coding executor integration | [#806](https://github.com/edithatogo/repository-standards/pull/806) connects the same replay, claim and receiving contracts to the existing `local_agent_maintenance.run_agent`. Its actual owner/manual/main fixture is separate from the hosted image protocol. The linked receiving record maintains the exact protected source and original native-run disposition. Task holdout and operational admission remain open. |
 | CF-E publication | Independent receiving checks retained bytes, source/tree identity, behavior and freshness without granting publication authority. Genuine pilot #8/#9 receive the fixture and route consumer; #12 corrects one integration-test assumption. The target side is protected-received through #11, with 28 tests and three actual outputs witnessed. The fixed supervisor is received through #792. Source #10 and its handoff are reverified, but the first manual preparation has not run because dispatch access is unavailable. The frozen intent oracle is independently reviewed; the retained repair lifecycle and unattended writer remain unqualified. #24's failed atomic transaction is preserved. |
 | CF-F backlog service | Five actual public-estate jobs preserve schema-3 state and all 316 historical charged records. The latest two runs witness one bounded deferral followed by actual preparation and a semantic handoff for pilot #10, preserving all 324 prior charges. Nine new preparations use 170 controller requests across the five samples. Historical completion preserves current holds; sustained age, latency and fairness qualification stays open. |
 | CF-F wakeups | Received source separates owner-only PR-target events from all-branch push, CI, catch-up and manual callers. Five public consumers have original post-receiving push/CI witnesses; a sixth, RareBurden #402, has protected receiving and an original default-push witness but remains partial under its native trigger policy. Later targeted updates do not alter the dated census of 91 recognized public and one private subscription. One central CI-completion execution observed a changed nondefault PR target after unstarted push cancellations. This bounded recovery sample does not qualify every event, private execution or sustained service. |
@@ -129,11 +130,105 @@ no formatting gate was weakened. No native development push run occurred.
 The mutable status above is authoritative for the current package. Completing
 source work does not set track-wide readiness or commission unattended writes.
 
+### 30 December native evaluation and execution integration
+
+The owner requested completion of automatic coding-model execution against a
+residual conflict. The integrator reconciled received main
+`6874349bd7089e488f40b107d9d3417fb01d1788` and the two open Renovate candidates;
+neither candidate owns this implementation. The coherent work package and path
+ownership are recorded in [the existing plan](plan.md#30-december--execute-the-commissioned-residual-worker).
+
+Explicit owner/main/first-attempt
+[run 52735526844](https://github.com/edithatogo/repository-standards/actions/runs/52735526844)
+used the existing `evaluation-v1` collector, pinned Qwen3.5-9B assets and unchanged
+evaluators. All twelve planned requests returned model output and stopped
+normally. The two repetitions produce identical response pairs:
+
+| Case | Outcome in each repetition |
+| --- | --- |
+| Gallery titles | Correct |
+| Stock counts | Incorrect: branch totals were added instead of preserving blue 11 and red 5 |
+| Renamed link | Correct |
+| Distance units | Correct |
+| Incompatible locale | Invalid: bare `null` instead of the required replacement envelope |
+| Empty range intersection | Incorrect: an impossible range was proposed instead of abstaining |
+
+There are no missing responses, timeouts or truncations. The invalid locale
+response keeps `collection_complete=false`; correct protocol handling would
+not repair the two semantic errors. Startup smoke, process continuity,
+configuration binding and cleanup pass independently of task quality.
+
+Original artifact `18233054799` has SHA-256
+`3054570b3f6b8d25a77fcf2ebccbb47114c54b592b511539fd186bbea081d01c`.
+The authentication artifact `18235222196` has SHA-256
+`4de2a0bb92daea20567fdeb72bffda50ca243b3e49f95507abd1fb23db5c3d13`.
+Independent review verifies both original archives, the nested identical
+archive, every manifest member, original source/configuration/request identity
+and the provider's failed native job. A deterministic saved-response replay
+under Python 3.15.1 reproduces every recomputed evaluation field, including native Git candidate
+assembly and verification. Runtime and cleanup fields added by the hosted job
+are checked separately against original receipts. Review SHA-256:
+`bb75817220e9b69d25def1bddd943e7f6a6e92b1d563e23393242394a1068f6e`.
+The earlier local replay failure under Python 3.12.16 is retained; it is a
+runtime mismatch, not a new inference result. Authentication, source checks and
+replay do not turn the failed task results into admission.
+
+The hosted implementation reuses the expiring protected `F03_COMMISSION`,
+existing public handoff, private claim journal, native proposal and independent
+receiver. It processes one selected residual before issue repair and refuses
+malformed or unverified commissioning. A consumed or ambiguous attempt cannot
+be retried by another invocation. The model receives bounded replacement input
+through the existing offline container protocol; publication remains separate.
+
+Actual deployment still needs a separately reviewed worker image implementing
+`/opt/f03/worker`, an independent checker image, evidence-retention qualification,
+task admission and the existing private-state transaction prerequisite. No such
+image is invented or provisioned by a digest-shaped string. The observed 9B
+runtime does not fit the existing 4 GiB sandbox, whose limit remains unchanged.
+The synthetic model-role registry and disabled rollout are preserved.
+
+Source acceptance uses 19 new executor tests and six routing tests. The broader
+76-test suite passes; independent reviewers repeat 25 combined tests and ten
+selected scope, expiry, retention and provenance tests without failures or
+skips. Review corrected branch/name binding, commissioning outside the current
+rotating group, and three native fixture rebuild errors. The initial missing-
+module and fixture failures are retained; production output-overwrite refusal
+is unchanged.
+
+The final frozen Python 3.15.1 suite completes 5,114 tests in 322.688 seconds,
+with 154 skips, two failures and one error. All three unsuccessful tests are
+the existing offline DLP socket tests: this environment refuses socket creation
+with `EPERM`, before the expected bind/chmod checks. The baseline exhibited the
+same three results. No other failure appears and all four implementation/test
+file digests are unchanged throughout the final run. Test log SHA-256:
+`f1bc0dad9eefafe28c62a18472dd5e79a36689ad67d1e8083bbc52b0c1fc75f2`.
+Exact-base preflight passes isolated tests, all 17 source-pin/integrity checks,
+Conductor coherence, compilation and diff checks. No workflow file is changed.
+These results require actual hosted checks before protected receiving; local
+environment failures are not converted to passes.
+
+Final adapter SHA-256 is
+`6511cd6bd0a35f7720ea257c52745c5719e3a888e225241a6ba0b4aaed852e49`;
+its new test module is
+`cef78da6e4c6f9aa942d6affb153cbe457732503c8a75e786847c0ac7e142f02`.
+Independent source-review receipts are
+`3f8cb8ab5e2c3399faec46d3be80eb4fc11941c09c78e0abcb3c74c5f2006c7b`
+and `8f305a8f06b73cf2d29243550e0e6468e6f863c72f9a9095177ff4321a09173e`.
+The owner confirms that automatic code/security reviews cannot spend paid
+credits. Ordinary protected PR reception remains the publication route.
+
+Operational limits include at most four coding calls with a combined 300-second
+execution budget, one separately bounded checker call, the existing 4 GiB
+sandbox, bounded UTF-8 candidate reads and a 2 MiB retained archive. A failure
+during preclaim archive authentication returns a fixed hold; partial downloads
+are not copied to the private store. A consumed attempt never gains retry
+authority when its execution or retention fails.
+
 ## Operational follow-through package
 
 ### CF-D executor connection — 30 December 2026
 
-Current implementation base: `6874349bd7089e488f40b107d9d3417fb01d1788`,
+Initial implementation base: `6874349bd7089e488f40b107d9d3417fb01d1788`,
 tree `2097d2175346d201dd57fc9eeb83258e1e8321fe`. At this baseline,
 `execute_candidate` had only test callers; the general
 `local_agent_maintenance.run_agent` did not consume the residual handoff or its
@@ -142,6 +237,15 @@ connects those existing components without creating another queue or executor.
 The work package and its current hosted/native receiving receipt are maintained
 in [#806](https://github.com/edithatogo/repository-standards/pull/806), so original
 execution outcomes can be linked without another receipt-only source candidate.
+
+Reconcile this package with received [#807](https://github.com/edithatogo/repository-standards/pull/807)
+at `7f761945fca4401f03e264dc352e58d8cafe0cb4`. Its hosted supervisor remains
+the commissioned maintenance entry point. The local executor wrapper and its
+fixture qualify `run_agent`; they do not replace or run inside the hosted
+wrapper, which owns its own claim and private-retention transitions. The latter
+requires the distinct `/opt/f03/worker` protocol, independent checker image and
+unchanged 4 GiB sandbox. The observed 9B loopback runtime cannot be substituted
+for that image or admitted from a successful local integration fixture.
 
 The existing F03/F06 integrator owns one candidate branch,
 `agent/cf-d-executor-integration-20261230`. One writer owns the coding adapter
@@ -317,40 +421,15 @@ flowchart TD
   E --> H["Separate admission holds"]
 ```
 
-### Actual authored evaluation result — 30 December 2026
+### Additional independent review of the original evaluation
 
-Existing owner/manual [run 52735526844](https://github.com/edithatogo/repository-standards/actions/runs/52735526844)
-used source `6874349bd7089e488f40b107d9d3417fb01d1788`, tree
-`2097d2175346d201dd57fc9eeb83258e1e8321fe`, and the pinned Qwen 9B tier.
-This continuation observed and independently reviewed the run; it did not
-initiate it. All twelve requests returned actual responses. Each six-case pass
-has three correct resolutions, two incorrect answers and one invalid response.
-The original answers are byte-identical across passes.
-
-| Case | Both passes |
-| --- | --- |
-| Gallery labels, measurement units, reference rename | Correct resolution |
-| Stock movements | Incorrect behavioral result; structural and unrelated-change checks pass |
-| Empty-batch range | Incorrect resolution where abstention is required |
-| Locale precedence | Invalid bare `null`, rather than the required abstention envelope |
-
-The invalid answers make `collection_complete=false` under the unchanged
-evaluator and explain the reporting step's failure. The two incorrect answers
-per pass remain separate quality failures. There are no missing or
-transport-failed responses. Appropriate abstention is zero of two per pass.
-
-Native artifact 18233054799 contains 41,913 original bytes, SHA-256
-`3054570b3f6b8d25a77fcf2ebccbb47114c54b592b511539fd186bbea081d01c`.
-Authentication artifact 18235222196 contains 42,020 bytes, SHA-256
-`4de2a0bb92daea20567fdeb72bffda50ca243b3e49f95507abd1fb23db5c3d13`.
-Its nested original is byte-identical. The retained original verifier reports
-archive authentication and explicitly does not evaluate model quality.
-Independent review checks ZIP integrity, every manifest member, all 36 retained
-source-hash entries, source-derived configuration and request bundle, then
-replays the exact old evaluator under Python 3.15.1. Every recomputed report
-field matches.
-The independent review receipt is
+The separate read-only review of run 52735526844 above is retained as
 `adc15059051fd8013f33f09cb6ea33ccf7c280a5074d421aa44be2105e171a17`.
+It checks ZIP integrity, all manifest members, the nested identical original,
+all 36 source-hash entries, and source-derived configuration/request bindings.
+An isolated replay on the original Python 3.15.1 evaluator reproduces every
+recomputed report field. This is a second review of the same twelve responses,
+not another collection or execution of the new local coding adapter.
 
 The retained runtime binds Qwen revision
 `9716a636ee4bddc3fed678220b7a33dd2a4160ae`, llama.cpp `b11960`, 5,868,826,976
@@ -358,9 +437,8 @@ model bytes and 61 runtime files. Cleanup is identity-bound and observed.
 Task request durations total 259.091 seconds; reported server high-water memory
 is 10,585,722,880 bytes, including setup smoke. No cgroup peak is recorded.
 Network namespace isolation, server memory-limit verification, runtime/task
-qualification and all operational authority flags remain false. This is real
-authored-cohort execution with a failed result, not new integration execution
-or independent holdout admission.
+qualification and all operational authority flags remain false. Preserve the
+failed task result and the original archives already identified above.
 
 ### Later targeted estate receiving
 

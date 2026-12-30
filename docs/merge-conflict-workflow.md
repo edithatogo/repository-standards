@@ -209,6 +209,18 @@ and [target-event policy](https://docs.github.com/en/actions/reference/security/
 
 ## Coding executor integration
 
+The commissioned hosted entry point is
+`maintenance_hosted.main` → `merge_conflict_hosted.scheduled_residual`, received
+through [#807](https://github.com/edithatogo/repository-standards/pull/807).
+It selects a qualified container worker and independent checker through the
+protected commission and retains evidence in the commissioned private store.
+The callable local integration below qualifies the existing `run_agent`
+implementation against the same handoff/claim/proposal/receiving contracts.
+Each wrapper owns its claim transition; do not nest one inside the other.
+The local fixture does not qualify the hosted image's stdin/stdout protocol,
+remote retention or unchanged 4 GiB sandbox. Its 9B loopback runtime is not
+an admitted replacement for that hosted worker.
+
 `merge_conflict_coding_executor.execute_handoff` composes the existing CF-D
 interfaces. The supervisor supplies the exact queue, policy, operation and
 repository identities, independently expected replay digest, current snapshot,

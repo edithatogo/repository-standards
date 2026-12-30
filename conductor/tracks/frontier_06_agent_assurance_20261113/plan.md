@@ -1,5 +1,43 @@
 # Execution plan — Agent harness, context and change safety
 
+## 30 December — execute the commissioned residual worker
+
+Owner request: complete automatic coding-model execution against a residual
+conflict. Reconcile from received main `6874349bd7089e488f40b107d9d3417fb01d1788`.
+This is one F03/F06 package: the implementation writer owns
+`scripts/merge_conflict_hosted.py` and `tests/test_merge_conflict_hosted.py`;
+the integrator owns `scripts/maintenance_hosted.py`, its routing tests and
+the two existing F06 plan/status documents. Runtime and source reviewers
+remain read-only. Existing owner authorization covers implementation, native
+fixture evaluation, independent agent review and ordinary protected receiving.
+
+- [x] Connect the existing hosted agent to one exact, commissioned semantic
+  residual before the issue-repair fallback. Preserve durable consumption
+  before inference, stale-input refusal and no retry of a consumed attempt.
+- [x] Implement the replacement-only coding worker transport through the existing isolated
+  container protocol. Revalidate the protected expiring commission and exact
+  task/runtime identity; retain original output and independent verification.
+- [x] Run 76 focused/adjacent tests, including 25 new executor/routing tests;
+  all pass. Two independent source reviews find no remaining blocker after
+  branch, repository-name, rotating-wave and fixture corrections. Exact-source
+  preflight passes. The final Python 3.15.1 suite runs 5,114 tests with 154 skips
+  and the same two failures/one error as baseline, all from this environment's
+  refusal to create Unix sockets. Preserve those failures; hosted validation
+  remains required and no test is weakened or newly skipped.
+- [x] Observe source received through [#807](https://github.com/edithatogo/repository-standards/pull/807)
+  at `7f761945fca4401f03e264dc352e58d8cafe0cb4`; operational commissioning
+  remains separate from this source-receiving result.
+- [ ] Qualify the actual task, runtime image, retained evidence storage and
+  private-state prerequisite before commissioning unattended residual calls.
+
+Native evaluation run
+[52735526844](https://github.com/edithatogo/repository-standards/actions/runs/52735526844)
+was explicitly dispatched on the received main above. Its original model
+collection failed while the separate archive authentication passed; detailed
+results belong in the shared mutable status. The failure supplies no model or
+operational admission. No commissioned image, task packet or runtime limit is
+invented by this source work.
+
 ## 29 December — canonical conflict residual handoff
 
 Use the [shared F03/F06 increment](conflict-detection-first-20261229.md) for
@@ -100,11 +138,12 @@ Keep the existing model and consumer owners, with one implementation integrator.
   at `e95df800`, tree `9c709be3`. Preserve the actual native 91-matched/four-
   inactive failure and subsequent 95-matched pairing. No matching predicate,
   source-context rule, runtime, task or publication authority changes.
-- [x] Independently verify existing owner/manual evaluation run 52735526844
-  at `6874349b`, its original native archive and identical authenticated copy.
-  Replaying the exact original evaluator reproduces both passes: three correct,
-  two incorrect and one invalid response per six cases, with no valid required
-  abstentions. Preserve the failed result and all twelve original responses.
+- [x] Collect and authenticate actual native evaluation-cohort responses in
+  owner/main run 52735526844. Preserve all twelve responses and the failed
+  native collection: three correct, two incorrect and one invalid in each
+  repetition, with zero appropriate abstentions. Independent Python 3.15.1
+  replay reproduces every recomputed evaluation field; separate receipt checks
+  verify the runtime and cleanup fields. Neither grants operational admission.
 - [x] Connect the exact residual handoff, consumed private-journal attempt and
   retained candidate receiver to `local_agent_maintenance.run_agent` through
   `merge_conflict_coding_executor.execute_handoff`. Qualify source behavior and
