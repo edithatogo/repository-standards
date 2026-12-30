@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 import native_release_profile as native
 import release_supply_chain as f05
+from sec21_artifact_transport import verify_transport
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = dt.datetime(2026, 12, 15, 1, tzinfo=dt.UTC)
@@ -22,6 +23,8 @@ NOT_BEFORE = dt.datetime(2026, 12, 14, tzinfo=dt.UTC)
 SOURCE = {"repository": "owner/example", "commit": "a" * 40, "tag": "v1.2.3"}
 RUN = {"id": 101, "attempt": 2}
 BUILDER = "https://github.com/actions/runner/github-hosted"
+STANDARDS = "d" * 40
+PROVIDER_HEAD = "e" * 40
 TARGETS = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
@@ -587,6 +590,259 @@ class NativeAggregateTests(unittest.TestCase):
         document["intake"]["targets"].reverse()
         document["intake"]["required_targets"].reverse()
         self.assertEqual(verify_aggregate(document, inputs)["targets_verified"], sorted(TARGETS))
+
+
+def transport_fixture(artifact_id, filename, payload):
+    archive = archive_bytes([(filename, payload)], "zip")
+    expected = {
+        "artifact_id": artifact_id,
+        "archive_sha256": digest(archive),
+        "archive_bytes": len(archive),
+        "payload_filename": filename,
+        "payload_sha256": digest(payload),
+        "payload_bytes": len(payload),
+    }
+    metadata = {
+        "id": artifact_id,
+        "name": f"f05-build-{RUN['id']}-{RUN['attempt']}-{filename}",
+        "digest": "sha256:" + digest(archive),
+        "size_in_bytes": len(archive),
+        "expired": False,
+        "workflow_run": {
+            "id": RUN["id"],
+            "repository_id": 77,
+            "head_repository_id": 77,
+            "head_sha": PROVIDER_HEAD,
+        },
+    }
+    _, receipt = verify_transport(
+        archive, metadata, artifact_id=artifact_id, run_id=RUN["id"],
+        repository_id=77, head_sha=PROVIDER_HEAD,
+        archive_digest=digest(archive), payload_digest=digest(payload),
+        filename=filename, run_attempt=RUN["attempt"],
+        artifact_kind="native_binary_archive", expected_size=len(payload),
+    )
+    receipt.update({
+        "standards_sha": STANDARDS,
+        "execution_class": "github_hosted_transport_only",
+        "claim_boundary": "Artifact transport only; native members, profile/aggregate, inventory, provenance and publication remain unqualified.",
+    })
+    receipt_bytes = encoded(receipt)
+    expected["receipt_sha256"] = digest(receipt_bytes)
+    return {"receipt": receipt_bytes, "archive": archive, "metadata": metadata}, expected
+
+
+def transported_aggregate_fixture(targets=(TARGETS[0], TARGETS[-1])):
+    document, inputs = aggregate_fixture(targets)
+    transports, expected = {}, {}
+    for row in document["intake"]["targets"]:
+        target = row["target"]
+        artifact = json.loads(inputs[target]["contract"])["artifacts"][0]
+        transports[target], expected[target] = transport_fixture(
+            row["artifact_id"], artifact["name"], inputs[target]["files"][artifact["name"]]
+        )
+        row["transport_sha256"] = expected[target]["archive_sha256"]
+    return document, inputs, transports, expected
+
+
+def verify_transported_aggregate(document, inputs, transports, expected, **options):
+    raw = encoded(document)
+    arguments = {
+        "expected_digest": digest(raw),
+        "expected_context": {
+            "source": SOURCE, "run": RUN, "required_targets": [TARGETS[0], TARGETS[-1]],
+        },
+        "expected_repository_id": 77,
+        "expected_provider_head_sha": PROVIDER_HEAD,
+        "expected_standards_sha": STANDARDS,
+        "trusted_builder_ids": [BUILDER],
+        "not_before": NOT_BEFORE,
+        "now": NOW,
+    }
+    arguments.update(options)
+    return native.verify_transported_aggregate_contract(
+        raw, target_inputs=inputs, transport_inputs=transports,
+        expected_transports=expected, **arguments,
+    )
+
+
+class NativeTransportAggregateTests(unittest.TestCase):
+    def test_exact_eight_target_transport_and_profile_consistency_remains_held(self):
+        document, inputs, transports, expected = transported_aggregate_fixture(TARGETS)
+        before = copy.deepcopy((document, inputs, transports, expected))
+        forbidden = AssertionError("offline composition unexpectedly performed an operation")
+        with (
+            patch("urllib.request.urlopen", side_effect=forbidden),
+            patch("subprocess.run", side_effect=forbidden),
+            patch.object(tarfile.TarFile, "extract", side_effect=forbidden),
+            patch.object(zipfile.ZipFile, "extract", side_effect=forbidden),
+            patch.object(f05, "authenticate_release_artifact", side_effect=forbidden),
+        ):
+            result = verify_transported_aggregate(
+                document, inputs, transports, expected,
+                expected_context={"source": SOURCE, "run": RUN, "required_targets": TARGETS},
+            )
+        self.assertEqual((document, inputs, transports, expected), before)
+        self.assertEqual(result["targets_verified"], sorted(TARGETS))
+        self.assertTrue(result["transport_receipt_consistency_verified"])
+        self.assertEqual(result["evidence_class"], "offline_transport_receipt_and_profile_consistency")
+        self.assertEqual(result["status"], "held")
+        self.assertEqual(result["slsa_level_claim"], "none")
+        self.assertEqual(result["hosted_gates_open"], list(native.OPEN_GATES))
+        for flag in (
+            "publish_authorized", "write_authorized", "hosted_attestation_verified",
+            "production_support_approved", "inventory_completeness_verified",
+            "license_compliance_verified", "independent_reproducibility_verified",
+            "immutable_transport_verified",
+        ):
+            self.assertIs(result[flag], False)
+        self.assertEqual(
+            result["transport_receipts"],
+            [{"target": target, "artifact_id": expected[target]["artifact_id"],
+              "receipt_sha256": expected[target]["receipt_sha256"]} for target in sorted(TARGETS)],
+        )
+
+    def test_transport_and_expectation_target_sets_are_exact(self):
+        document, inputs, transports, expected = transported_aggregate_fixture()
+        for source in ("transports", "expected"):
+            original = transports if source == "transports" else expected
+            for index, candidate in enumerate((None, {}, {TARGETS[0]: original[TARGETS[0]]},
+                                               {**original, "riscv64gc-unknown-linux-gnu": original[TARGETS[0]]})):
+                args = (candidate, expected) if source == "transports" else (transports, candidate)
+                with self.subTest(source=source, case=index), self.assertRaises(f05.SupplyChainError):
+                    verify_transported_aggregate(document, inputs, *args)
+
+    def test_transport_input_and_expectation_fields_are_closed(self):
+        document, inputs, transports, expected = transported_aggregate_fixture()
+        for source in ("transports", "expected"):
+            original = transports if source == "transports" else expected
+            row = original[TARGETS[0]]
+            for index, fields in enumerate((None, {}, {**row, "extra": True},
+                                            *({key: value for key, value in row.items() if key != missing} for missing in row))):
+                candidate = {**original, TARGETS[0]: fields}
+                args = (candidate, expected) if source == "transports" else (transports, candidate)
+                with self.subTest(source=source, case=index), self.assertRaises(f05.SupplyChainError):
+                    verify_transported_aggregate(document, inputs, *args)
+
+    def test_receipt_digest_is_independent_of_the_supplied_receipt(self):
+        document, inputs, transports, expected = transported_aggregate_fixture()
+        transports[TARGETS[0]]["receipt"] += b"\n"
+        with self.assertRaisesRegex(f05.SupplyChainError, "native_evidence_digest_mismatch"):
+            verify_transported_aggregate(document, inputs, transports, expected)
+
+    def test_receipt_fields_must_match_the_reverified_transport_exactly(self):
+        document, inputs, transports, expected = transported_aggregate_fixture()
+        original = json.loads(transports[TARGETS[0]]["receipt"])
+        variants = [[], {}, {**original, "extra": False},
+                    {key: value for key, value in original.items() if key != "status"}]
+        variants.extend({**original, key: value} for key, value in (
+            ("status", "held"), ("schema_version", True), ("artifact_id", 1.0),
+            ("run_id", 102), ("run_attempt", 3), ("repository_id", 78),
+            ("provider_head_sha", "c" * 40), ("archive_sha256", "c" * 64),
+            ("archive_bytes", float(original["archive_bytes"])),
+            ("payload_filename", "other.tar.gz"), ("payload_sha256", "c" * 64),
+            ("payload_bytes", float(original["payload_bytes"])),
+            ("artifact_kind", "python_wheel"), ("disposition", "accepted"),
+            ("hosted_attestation_verified", True), ("publish_authorized", True),
+            ("write_authorized", True), ("native_members_verified", True),
+            ("inventory_completeness_verified", True), ("production_support_approved", True),
+            ("slsa_level_claim", "3"),
+            ("standards_sha", "c" * 40), ("execution_class", "local"),
+            ("claim_boundary", "Complete release qualification"),
+        ))
+        raws = [encoded(value) for value in variants]
+        raws.append(b'{"schema_version":1,' + encoded(original)[1:])
+        for index, raw in enumerate(raws):
+            candidate, expectations = copy.deepcopy((transports, expected))
+            candidate[TARGETS[0]]["receipt"] = raw
+            expectations[TARGETS[0]]["receipt_sha256"] = digest(raw)
+            with self.subTest(receipt_case=index), self.assertRaises(f05.SupplyChainError):
+                verify_transported_aggregate(document, inputs, candidate, expectations)
+
+    def test_independent_transport_expectations_are_enforced(self):
+        document, inputs, transports, expected = transported_aggregate_fixture()
+        original = expected[TARGETS[0]]
+        for key, value in (
+            ("artifact_id", 999), ("archive_sha256", "c" * 64),
+            ("archive_bytes", original["archive_bytes"] + 1), ("archive_bytes", True),
+            ("archive_bytes", float(original["archive_bytes"])),
+            ("payload_filename", "other.tar.gz"), ("payload_sha256", "c" * 64),
+            ("payload_bytes", original["payload_bytes"] + 1),
+            ("receipt_sha256", "c" * 64),
+        ):
+            candidate = copy.deepcopy(expected)
+            candidate[TARGETS[0]][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(f05.SupplyChainError):
+                verify_transported_aggregate(document, inputs, transports, candidate)
+        for repository_id in (78, True, 77.0):
+            with self.subTest(repository_id=repository_id), self.assertRaises(f05.SupplyChainError):
+                verify_transported_aggregate(
+                    document, inputs, transports, expected, expected_repository_id=repository_id,
+                )
+        for key, value in (
+            ("expected_provider_head_sha", SOURCE["commit"]),
+            ("expected_provider_head_sha", None),
+            ("expected_standards_sha", SOURCE["commit"]),
+            ("expected_standards_sha", None), ("expected_standards_sha", "d" * 64),
+        ):
+            with self.subTest(key=key, value=value), self.assertRaises(f05.SupplyChainError):
+                verify_transported_aggregate(document, inputs, transports, expected, **{key: value})
+
+    def test_original_outer_bytes_and_provider_metadata_are_rechecked(self):
+        document, inputs, transports, expected = transported_aggregate_fixture()
+        for group, key, value in (
+            (None, "id", 999), (None, "size_in_bytes", 1),
+            (None, "digest", "sha256:" + "c" * 64), (None, "expired", True),
+            (None, "name", "f05-build-101-3-other.tar.gz"),
+            ("workflow_run", "id", 102), ("workflow_run", "repository_id", 78),
+            ("workflow_run", "head_repository_id", 78),
+            ("workflow_run", "head_sha", "c" * 40),
+        ):
+            candidate = copy.deepcopy(transports)
+            metadata = candidate[TARGETS[0]]["metadata"]
+            (metadata[group] if group else metadata)[key] = value
+            with self.subTest(group=group, key=key), self.assertRaises(f05.SupplyChainError):
+                verify_transported_aggregate(document, inputs, candidate, expected)
+        for key, value in (("archive", None), ("archive", transports[TARGETS[0]]["archive"] + b"x"),
+                           ("metadata", None)):
+            candidate = copy.deepcopy(transports)
+            candidate[TARGETS[0]][key] = value
+            with self.subTest(key=key), self.assertRaises(f05.SupplyChainError):
+                verify_transported_aggregate(document, inputs, candidate, expected)
+
+    def test_aggregate_intake_and_transport_identities_must_agree(self):
+        document, inputs, transports, expected = transported_aggregate_fixture()
+        for key, value in (("artifact_id", 999), ("transport_sha256", "c" * 64)):
+            candidate = copy.deepcopy(document)
+            candidate["intake"]["targets"][0][key] = value
+            with self.subTest(key=key), self.assertRaisesRegex(f05.SupplyChainError, "native_transport_binding_mismatch"):
+                verify_transported_aggregate(candidate, inputs, transports, expected)
+        document["intake"]["targets"][1]["artifact_id"] = document["intake"]["targets"][0]["artifact_id"]
+        with self.assertRaises(f05.SupplyChainError):
+            verify_transported_aggregate(document, inputs, transports, expected)
+
+    def test_consistent_transport_cannot_substitute_another_profile_payload_or_name(self):
+        for replacement in ("name", "payload"):
+            document, inputs, transports, expected = transported_aggregate_fixture()
+            target = TARGETS[0]
+            artifact = json.loads(inputs[target]["contract"])["artifacts"][0]
+            filename = "renamed-fixture.tar.gz" if replacement == "name" else artifact["name"]
+            payload = (archive_bytes([("example", b"SECOND INERT FIXTURE\n")], "tar.gz")
+                       if replacement == "payload" else inputs[target]["files"][artifact["name"]])
+            transports[target], expected[target] = transport_fixture(1, filename, payload)
+            document["intake"]["targets"][0]["transport_sha256"] = expected[target]["archive_sha256"]
+            with self.subTest(replacement=replacement), self.assertRaisesRegex(f05.SupplyChainError, "native_transport_binding_mismatch"):
+                verify_transported_aggregate(document, inputs, transports, expected)
+
+    def test_profile_member_evidence_is_reverified_in_the_composition(self):
+        document, inputs, transports, expected = transported_aggregate_fixture()
+        target = TARGETS[0]
+        profile = json.loads(inputs[target]["contract"])
+        profile["native"]["members"][0]["sha256"] = "c" * 64
+        inputs[target]["contract"] = encoded(profile)
+        document["intake"]["targets"][0]["target_contract_sha256"] = digest(inputs[target]["contract"])
+        with self.assertRaises(f05.SupplyChainError):
+            verify_transported_aggregate(document, inputs, transports, expected)
 
 
 if __name__ == "__main__":

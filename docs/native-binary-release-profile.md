@@ -83,17 +83,24 @@ Aggregate context additionally contains `required_targets`. The received intake
 requires a full 40-character commit and a `v`-prefixed tag. Fixed validation
 reason codes use `SupplyChainError`.
 
-Provider artifact IDs and transport digests remain declarations in this helper;
-it does not fetch/authenticate GitHub artifacts. The explicit SEC-21 native
-transport prerequisite below is separate from profile/aggregate verification.
+Provider artifact IDs and transport digests remain declarations in
+`verify_aggregate_contract`; it does not fetch/authenticate GitHub artifacts.
+The additive composition below joins supplied transport and profile evidence.
 The profile's immutable-transport gate remains open for actual native releases.
 
 ## Explicit native transport prerequisite
 
-Status on 30 December 2026: locally implemented and tested; independent review,
-hosted inert-canary qualification and protected receiving remain pending. The
-[dated F05 record](../conductor/tracks/frontier_05_release_supplychain_20261113/native-artifact-transport-20261230.md)
-binds the source baseline, tests, preserved red result and remaining acceptance.
+Status on 30 December 2026: independently reviewed, hosted-qualified with an
+inert tar.gz and received through
+[PR #799](https://github.com/edithatogo/repository-standards/pull/799) at
+[`4350153a8f0fb264da1c17a428c4b3610b6d1ec4`](https://github.com/edithatogo/repository-standards/commit/4350153a8f0fb264da1c17a428c4b3610b6d1ec4).
+The [receiving record](../conductor/tracks/frontier_05_release_supplychain_20261113/native-transport-receiving-20261230.md)
+and original receipt index were subsequently received through
+[PR #800](https://github.com/edithatogo/repository-standards/pull/800) at
+`1313d04e369aed9cbd23064cb44ebecc51ebf23d`. The
+[earlier local checkpoint](../conductor/tracks/frontier_05_release_supplychain_20261113/native-artifact-transport-20261230.md)
+remains historical, including its then-pending review and original red result.
+Neither receiving push triggered a further transport canary.
 
 The existing [reusable producer](../.github/workflows/supply-chain-evidence.yml)
 keeps `artifact-kind: python_wheel` as its default, with the received wheel
@@ -120,7 +127,8 @@ held transport receipt.
 | Numeric provider artifact | `artifact_id` | Corresponds to the expected intake row's `artifact_id`. |
 | Downloaded provider ZIP | `archive_sha256`, `archive_bytes` | Its digest corresponds to intake `transport_sha256`. |
 | Original native archive inside that ZIP | `payload_filename`, `payload_sha256`, `payload_bytes` | Digest and size correspond to native `archive_sha256` and `archive_size_bytes`; these are distinct from the provider ZIP. |
-| Caller-owned source/run context | `provider_head_sha`, `run_id`, `run_attempt`, `repository_id` | Must be reconciled with the separately expected profile context by a future consumer. |
+| Caller-owned source/run context | `provider_head_sha`, `run_id`, `run_attempt`, `repository_id` | The composition requires independent provider-head/repository identities and the same profile run/attempt; provider head and actual profile source are distinct identities. |
+| Exact reusable producer revision | `standards_sha` | Separately expected Repository Standards commit; it is not the consumer source commit. |
 
 The offline API compares supplied metadata and expected values. Actual provider
 retrieval is performed only by the reusable workflow, using the existing
@@ -130,13 +138,67 @@ run on that route. The one evidence upload retains the held transport receipt,
 without the payload or an asserted native SBOM. No signing or publication job
 is introduced.
 
-The same-run canary adds one tiny tar.gz containing only `inert.txt` and retains
-the existing wheel canary jobs. Local tests cover tar.gz and ZIP payload names;
-the proposed hosted native canary covers tar.gz only. A hosted inert result
-will qualify that narrow transport path, not native execution, member/profile
-verification, complete target inventories, authenticated build provenance,
-independent rebuilds, consumer integration, support or release authorization.
+The same-run [canary run 52644509772](https://github.com/edithatogo/repository-standards/actions/runs/52644509772)
+passed all six jobs, using one tiny tar.gz containing only `inert.txt` and the
+existing wheel canary. The actual standards source was
+`beb95477d234c3515508e2b48ba6f34d24b22e8f`; its tree equals the received #799 tree.
+Local tests cover tar.gz and ZIP payload names; hosted native evidence covers
+tar.gz only. That result qualifies the narrow inert transport path; native
+execution, member/profile verification, complete target inventories,
+authenticated build provenance, independent rebuilds, actual release-consumer
+integration, support and release authorization remain separate requirements.
 No actual release build is converted by this increment.
+
+## Offline transport and profile composition
+
+`verify_transported_aggregate_contract` adds an offline composition around the
+unchanged `verify_aggregate_contract` and SEC-21 `verify_transport` functions.
+At the source-preparation checkpoint on 30 December 2026, independent review,
+exact-candidate hosted checks and protected receiving remained pending, as
+recorded in the [owning plan](../conductor/tracks/frontier_05_release_supplychain_20261113/plan.md#offline-transport-and-profile-composition-on-30-december-2026).
+Later review, hosted qualification and receiving are established by their
+immutable evidence records; this snapshot does not predict its own acceptance.
+
+It takes the existing aggregate arguments plus `transport_inputs`,
+`expected_transports`, `expected_repository_id`, `expected_provider_head_sha`
+and `expected_standards_sha`. Both transport mappings must contain exactly the
+independently required target set. Each `transport_inputs[target]` is
+`{"receipt": receipt_bytes, "archive": provider_zip_bytes, "metadata": provider_metadata}`.
+Each `expected_transports[target]` has exactly these fields:
+
+| Expected field | Required independent identity |
+| --- | --- |
+| `receipt_sha256` | SHA-256 of the original retained hosted-native receipt bytes. |
+| `artifact_id` | Numeric original provider artifact ID for this target. |
+| `archive_sha256`, `archive_bytes` | Digest and byte count of the outer provider ZIP. |
+| `payload_filename`, `payload_sha256`, `payload_bytes` | Original native archive name, digest and byte count inside that ZIP. |
+
+Expected values must come from outside the supplied evidence bundle. Profile
+source repository/commit/tag and run/attempt retain their existing independent
+context. The provider head, actual profile source commit and central producer
+revision are separately named; a PR head is not relabelled as its tested merge.
+The caller still needs independent evidence for repository-name/ID and
+provider-head/tested-source relationships. This offline function authenticates
+neither those relationships nor the supplied provider metadata.
+
+The verifier rechecks the outer ZIP and opaque payload using SEC-21, then
+requires the full retained native receipt to match the observed values and
+primitive types exactly. The producer's `standards_sha`, fixed `execution_class`
+and `claim_boundary` fields are included; the bare intermediate CLI receipt is
+not this retained hosted-receipt contract. Strict JSON and the existing one-MiB
+receipt bound apply. Caller-provided success or authorization fields are never
+accepted as proof. Intake artifact/transport identities, native archive
+digest/size/name and exact target-profile payload bytes must all agree. The
+existing aggregate verifier rechecks every member and inventory evidence input.
+
+Success reports `transport_receipt_consistency_verified: true` and the bound
+receipt digest for each target, with
+`evidence_class: offline_transport_receipt_and_profile_consistency`.
+It retains `immutable_transport_verified: false`, all nine open real-release
+gates and every unconditional hold below. This is supplied-evidence consistency,
+not a new hosted execution, authenticated provenance or a complete release.
+The inert fixtures cover both archive formats and exact eight-target membership;
+they contain no actual builds or physical-platform observations.
 
 ## Unconditional holds and qualification
 
@@ -187,5 +249,5 @@ above open.
 
 Issue #761 was observed closed immediately after merge and reopened at
 `14:43:16Z`; the provider now records it as open. The full native release,
-consumer, transport, provenance, inventory and support requirements remain
+consumer, actual-release transport, provenance, inventory and support requirements remain
 outstanding. The receiving record preserves the closure and reopening events.

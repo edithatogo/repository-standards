@@ -18,7 +18,7 @@ import zlib
 import fastjsonschema
 import release_supply_chain as f05
 from native_archive_intake import assess_intake
-from sec21_artifact_transport import F05_MAX_BYTES, sha256
+from sec21_artifact_transport import F05_MAX_BYTES, sha256, verify_transport
 
 OPEN_GATES = (
     "native_execution",
@@ -358,4 +358,85 @@ def verify_aggregate_contract(
         "targets": results,
         "evidence_class": "offline_byte_and_contract_consistency",
         "immutable_transport_verified": False,
+    }
+
+
+def verify_transported_aggregate_contract(
+    raw, *, target_inputs, transport_inputs, expected_transports, expected_repository_id,
+    expected_provider_head_sha, expected_standards_sha, expected_digest, expected_context,
+    trusted_builder_ids, not_before, now,
+):
+    """Compose supplied transport/profile bytes without authenticating provider facts."""
+    if not f05._is_valid_commit_sha(expected_standards_sha) or len(expected_standards_sha) != 40:
+        raise f05.SupplyChainError("invalid_native_standards_identity")
+    result = verify_aggregate_contract(
+        raw, target_inputs=target_inputs, expected_digest=expected_digest,
+        expected_context=expected_context, trusted_builder_ids=trusted_builder_ids,
+        not_before=not_before, now=now,
+    )
+    required = set(result["targets_verified"])
+    if (
+        not isinstance(transport_inputs, dict) or set(transport_inputs) != required
+        or not isinstance(expected_transports, dict) or set(expected_transports) != required
+    ):
+        raise f05.SupplyChainError("native_transport_target_set_mismatch")
+    intake = f05.load_strict_json(raw)["intake"]
+    records = {row["target"]: row for row in intake["targets"]}
+    receipts = []
+    for target in sorted(required):
+        supplied, expected = transport_inputs[target], expected_transports[target]
+        if not isinstance(supplied, dict) or set(supplied) != {"receipt", "archive", "metadata"}:
+            raise f05.SupplyChainError("invalid_native_transport_input")
+        if not isinstance(expected, dict) or set(expected) != {
+            "receipt_sha256", "artifact_id", "archive_sha256", "archive_bytes",
+            "payload_filename", "payload_sha256", "payload_bytes",
+        }:
+            raise f05.SupplyChainError("invalid_native_transport_expectation")
+        if type(expected["archive_bytes"]) is not int:
+            raise f05.SupplyChainError("invalid_native_transport_expectation")
+        receipt = f05.load_strict_json(_file(supplied, "receipt", expected["receipt_sha256"]))
+        try:
+            payload, observed = verify_transport(
+                supplied["archive"], supplied["metadata"], artifact_id=expected["artifact_id"],
+                repository_id=expected_repository_id, head_sha=expected_provider_head_sha,
+                run_id=expected_context["run"]["id"], run_attempt=expected_context["run"]["attempt"],
+                archive_digest=expected["archive_sha256"], payload_digest=expected["payload_sha256"],
+                filename=expected["payload_filename"], expected_size=expected["payload_bytes"],
+                artifact_kind="native_binary_archive",
+            )
+        except ValueError:
+            raise f05.SupplyChainError("native_transport_invalid") from None
+        observed.update({
+            "standards_sha": expected_standards_sha,
+            "execution_class": "github_hosted_transport_only",
+            "claim_boundary": "Artifact transport only; native members, profile/aggregate, inventory, provenance and publication remain unqualified.",
+        })
+        if (
+            not isinstance(receipt, dict) or set(receipt) != set(observed)
+            or any(type(receipt[key]) is not type(value) or receipt[key] != value
+                   for key, value in observed.items())
+        ):
+            raise f05.SupplyChainError("native_transport_receipt_mismatch")
+        row = records[target]
+        profile = f05.load_strict_json(target_inputs[target]["contract"])
+        artifact = profile["artifacts"][0]
+        if (
+            observed["archive_bytes"] != expected["archive_bytes"]
+            or row["artifact_id"] != observed["artifact_id"]
+            or row["transport_sha256"] != observed["archive_sha256"]
+            or row["archive_sha256"] != observed["payload_sha256"]
+            or row["archive_size_bytes"] != observed["payload_bytes"]
+            or artifact["name"] != observed["payload_filename"]
+            or target_inputs[target]["files"][artifact["name"]] != payload
+        ):
+            raise f05.SupplyChainError("native_transport_binding_mismatch")
+        receipts.append({
+            "target": target, "artifact_id": observed["artifact_id"],
+            "receipt_sha256": expected["receipt_sha256"],
+        })
+    return {
+        **result,
+        "transport_receipt_consistency_verified": True,
+        "transport_receipts": receipts,
+        "evidence_class": "offline_transport_receipt_and_profile_consistency",
     }

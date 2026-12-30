@@ -725,7 +725,8 @@ opaque bytes without opening or executing the inner archive, skips wheel
 inventory, rejects contract/inventory-retention inputs, and retains only a held
 transport receipt in the evidence artifact. See the
 [native qualification boundary](native-binary-release-profile.md#explicit-native-transport-prerequisite)
-for pending hosted/receiving evidence and remaining native release requirements.
+for the received #799/#800 transport evidence, the additive offline
+transport/profile composition and the remaining native release requirements.
 
 | Input | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
