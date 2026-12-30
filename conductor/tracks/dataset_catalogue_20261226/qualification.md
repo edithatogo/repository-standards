@@ -1,4 +1,4 @@
-# Pilot qualification and reception, 26–27 December 2026
+# Pilot qualification and reception, 26–30 December 2026
 
 ## Local verification
 
@@ -216,3 +216,22 @@ reported 1,784 matches on the merged revision, the same count as on the
 base and candidate. The nine changed files introduced no new or changed
 matches. Those findings remained unresolved at this observation. Discovery
 acceptance covers neither privacy clearance nor wider rollout.
+
+## Hosted physiology refresh
+
+On 30 December 2026, [#825](https://github.com/edithatogo/repository-standards/pull/825)
+merged at `6e36c6625f44`. The [hosted refresh](https://github.com/edithatogo/repository-standards/actions/runs/52778304348)
+scanned both physiology projects, including the one with 64-character Git
+object IDs. All **109 public listings** matched the [accepted registry](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/commit/2bf1c047ecaa60c7ad9aa39f871678c2067cceac).
+Of these, 106 were open and three gated. None were missing or held.
+The physiology archive remains discoverable with source-specific rights review.
+
+The isolated Unity Catalog instance denied anonymous access and matched all
+31 pilot tables twice. Replay created no objects. Rebuilding from the hosted
+inputs reproduced every table hash. The [current registry batch](metadata.json)
+records the run, archive digest and table plan under `hosted_catalogue`.
+
+All three required checks passed. The optional [Enrolled Python security job](https://github.com/edithatogo/repository-standards/actions/runs/52775157458/job/163349691096)
+reported the same findings as the [base](https://github.com/edithatogo/repository-standards/actions/runs/52774945342/job/163348965868).
+Track that work separately in [#822](https://github.com/edithatogo/repository-standards/pull/822)
+and [#826](https://github.com/edithatogo/repository-standards/pull/826).
