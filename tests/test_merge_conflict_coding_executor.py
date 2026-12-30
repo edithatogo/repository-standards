@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -126,6 +127,66 @@ class CodingExecutorTests(unittest.TestCase):
         self.assertFalse(evidence['model_execution_verified'])
         self.assertNotIn('"value"', json.dumps(evidence))
         self.assertEqual((self.evidence / 'coding-1.json').stat().st_mode & 0o777, 0o600)
+
+    def test_premature_submission_gets_feedback_within_the_same_consumed_attempt(self):
+        case = self
+        token = 'COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT'
+
+        class Submitted(Exception):
+            pass
+
+        class Environment:
+            def __init__(self, **config):
+                self.config = SimpleNamespace(**config)
+
+            def _check_finished(self, output):
+                if output['returncode'] == 0 and output['output'].lstrip().splitlines()[:1] == [token]:
+                    raise Submitted
+
+        class Agent:
+            def __init__(self, model, env, **config):
+                self.env = env
+                self.n_calls = 0
+
+            def run(self, task, **context):
+                case.consumed()
+                cwd = Path(context['cwd'])
+                case.calls.append(cwd)
+                case.workspaces.append(cwd)
+                output = cwd / 'result.json'
+                for command, data in ((token, None), ('echo ' + token, '{}'),
+                                      ('printf "\\n%s\\n" ' + token, json.dumps({
+                                          **case.response, 'content': 'invalid candidate JSON'}))):
+                    if data is not None:
+                        output.write_text(data)
+                    self.n_calls += 1
+                    feedback = self.env.execute({'command': command})
+                    case.assertEqual(feedback['returncode'], 1)
+                    case.assertIn('result.json', feedback['output'])
+                    case.assertNotIn('invalid candidate JSON', feedback['output'])
+                output.write_text(json.dumps(case.response))
+                self.n_calls += 1
+                try:
+                    self.env.execute({'command': 'echo ' + token})
+                except Submitted:
+                    return {'exit_status': 'Submitted'}
+                case.fail('valid output did not submit')
+
+        modules = {
+            'yaml': SimpleNamespace(safe_load=json.loads),
+            'minisweagent.environments.local': SimpleNamespace(LocalEnvironment=Environment, Submitted=Submitted),
+            'minisweagent.models.litellm_textbased_model': SimpleNamespace(LitellmTextbasedModel=dict),
+            'minisweagent.agents.default': SimpleNamespace(DefaultAgent=Agent),
+        }
+        with patch.object(maintenance.importlib, 'import_module', side_effect=modules.__getitem__):
+            result = self.execute(callback=maintenance.run_agent)
+            self.assertEqual(result['status'], 'completed')
+            self.assertEqual(result['receiving']['status'], 'verified_snapshot')
+            self.assertEqual(json.loads((self.evidence / 'coding-1.json').read_bytes())['steps_used'], 4)
+            self.evidence = self.producer.destination('duplicate-after-feedback')
+            self.args['evidence_directory'] = self.evidence
+            self.assertEqual(self.execute(callback=maintenance.run_agent)['reason'], 'existing_claim')
+        self.assertEqual(len(self.calls), 1)
 
     def test_duplicate_completion_never_reinvokes_executor(self):
         self.assertEqual(self.execute()['status'], 'completed')

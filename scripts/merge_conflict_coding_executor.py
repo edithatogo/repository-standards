@@ -98,6 +98,37 @@ def _private_file(root, name, raw):
         stream.write(raw)
 
 
+def _read_response(descriptor):
+    response = batch._json(batch._read(descriptor, 'result.json', MAX_OUTPUT_BYTES))
+    _require(type(response) is dict and set(response) == {'schema_version', 'status', 'content'}
+             and type(response['schema_version']) is int and response['schema_version'] == 1
+             and response['status'] in ('candidate', 'abstain'), 'executor_response_invalid')
+    content = response['content']
+    _require(content is None if response['status'] == 'abstain' else
+             type(content) is str and 0 < len(content.encode('utf-8')) <= repair.MAX_BYTES,
+             'executor_response_invalid')
+    if content is not None:
+        try:
+            repair._json(repair._text(content.encode('utf-8')))
+        except repair.RepairRefusal:
+            raise ValueError('executor_response_invalid') from None
+    return response
+
+
+def _submission_ready(root):
+    # This is syntax only; the untrusted result is read again and verified by
+    # the existing workspace, native assembly and independent receiving gates.
+    try:
+        descriptor = batch._directory(root)
+        try:
+            _read_response(descriptor)
+        finally:
+            os.close(descriptor)
+    except (OSError, ValueError):
+        return False
+    return True
+
+
 def _run_proposal(request, *, identity, config, config_path, model_sha256,
                    evidence_directory, sequence):
     """Called only inside execute_candidate's consumed, read-back proposal stage."""
@@ -141,7 +172,7 @@ def _run_proposal(request, *, identity, config, config_path, model_sha256,
             result = maintenance.run_agent(config_path=root / 'executor.json',
                 endpoint=identity['endpoint'], model_alias=identity['model_alias'],
                 max_steps=identity['max_steps'], repo_name='isolated-json-conflict',
-                cwd=root, task=TASK)
+                cwd=root, task=TASK, submission_ready=lambda: _submission_ready(root))
             _require(type(result) is dict and result.get('status') == 'Submitted'
                      and result.get('completed_cleanly') is True
                      and result.get('model_alias') == identity['model_alias']
@@ -159,18 +190,11 @@ def _run_proposal(request, *, identity, config, config_path, model_sha256,
                          and all(batch._read(descriptor, name, max(MAX_CONFIG_BYTES, repair.MAX_BYTES),
                                              private=True) == raw for name, raw in inputs.items()),
                          'executor_workspace_changed')
-                response = batch._json(batch._read(descriptor, 'result.json', MAX_OUTPUT_BYTES,
-                                                   private=False))
+                response = _read_response(descriptor)
             finally:
                 os.close(descriptor)
             _require(executor_identity(config_path) == identity, 'executor_identity_changed')
-            _require(type(response) is dict and set(response) == {'schema_version', 'status', 'content'}
-                     and type(response['schema_version']) is int and response['schema_version'] == 1
-                     and response['status'] in ('candidate', 'abstain'), 'executor_response_invalid')
             content = response['content']
-            _require(content is None if response['status'] == 'abstain' else
-                     type(content) is str and 0 < len(content.encode('utf-8')) <= repair.MAX_BYTES,
-                     'executor_response_invalid')
             report.update(status=response['status'], reason=None,
                           response_sha256=hashlib.sha256(content.encode('utf-8')).hexdigest()
                           if content is not None else None)

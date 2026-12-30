@@ -21,7 +21,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -826,8 +826,9 @@ def run_agent(
     cwd: Path,
     task: str,
     receipt_out: Path | None = None,
+    submission_ready: Callable[[], bool] | None = None,
 ) -> dict[str, object]:
-    """Execute bounded mini-swe-agent against a verified local loopback llama-server."""
+    """Run bounded mini-swe-agent; the caller may require an output before submission."""
     safe_endpoint = validate_loopback_endpoint(endpoint)
     if max_steps < 1 or max_steps > 50:
         raise ValueError(f"max_steps out of allowed bounds (1..50): {max_steps}")
@@ -862,8 +863,7 @@ def run_agent(
                     "returncode": 0,
                     "exception_info": "",
                 }
-                self._check_finished(output)
-                return output
+                return self._finish(output)
             allowed, reason = check_command_allowed(command, blocked_patterns)
             if not allowed:
                 guardrail_blocks.append({"reason": reason, "command": command[:240]})
@@ -903,7 +903,19 @@ def run_agent(
                     "exception_info": f"Command execution failed: {exc}",
                     "extra": {"exception_type": type(exc).__name__, "exception": str(exc)},
                 }
-            self._check_finished(output)
+            return self._finish(output)
+
+        def _finish(self, output: dict[str, Any]) -> dict[str, Any]:
+            try:
+                self._check_finished(output)
+            except local_mod.Submitted:
+                if submission_ready is None or submission_ready():
+                    raise
+                return {
+                    "output": "Submission refused: write a valid result.json before submitting.\n",
+                    "returncode": 1,
+                    "exception_info": "",
+                }
             return output
 
         def get_template_vars(self, **kwargs: Any) -> dict[str, Any]:
