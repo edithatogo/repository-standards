@@ -14,7 +14,7 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: reusable-merge-conflict-reconcile-uv-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
