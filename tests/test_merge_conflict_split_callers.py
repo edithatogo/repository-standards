@@ -122,13 +122,17 @@ class SplitCallers(unittest.TestCase):
                 enroll.main(args)
             self.assertEqual((primary.read_bytes(), target.read_bytes()), before)
 
-    def test_central_pair_exactly_matches_reviewed_renderer(self):
+    def test_central_uses_only_the_reviewed_ordinary_caller(self):
         revision = '97f1709129954c437e6cef88f910c3bdaafc3465'
         self.assertEqual((REPOSITORY / CALLER).read_text(), enroll.render(revision, 'main',
             ['Policy gate', 'Pull request integration plan'], owner_only_pr_target=True,
             complete_wakeups=True, separate_pr_target=True, retain_pending=True))
-        self.assertEqual((REPOSITORY / PR_CALLER).read_text(),
-                         enroll.render_pr_target(revision, retain_pending=True))
+        # An owner-only provider policy rejects bot PR events before job guards.
+        self.assertFalse((REPOSITORY / PR_CALLER).exists())
+        for path in (REPOSITORY / '.github/workflows').glob('*.y*ml'):
+            source = path.read_bytes()
+            if b'reusable-merge-conflict-reconcile' in source:
+                self.assertNotIn('pull_request_target', evidence.workflow_document(source)['on'], path.name)
 
     def test_separate_caller_changes_trigger_existing_controller_qualification(self):
         document = evidence.workflow_document((REPOSITORY /
