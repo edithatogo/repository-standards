@@ -368,3 +368,70 @@ applies to the unchanged received tree; no run using the later `4350153a` pin
 is inferred. Native hosted evidence covers one inert tar.gz; ZIP remains locally
 tested. Full native-profile acceptance, F05 completion, issue #761 closure,
 production support, publication and SLSA-level claims remain held.
+
+## Offline transport and profile composition on 30 December 2026
+
+This bounded F05/SEC-21 increment starts from actual received main
+`1313d04e369aed9cbd23064cb44ebecc51ebf23d`, tree
+`6e3d682f0cf5c9ae10887341b41d72b7b0e56344`. Current main, open PRs and branches
+were inspected before reserving one isolated writer. No competing open PR
+owned this composition. The integration owner retains all remote writes.
+
+PR #799 received the transport implementation and original inert-canary
+qualification at `4350153a8f0fb264da1c17a428c4b3610b6d1ec4`. PR #800 subsequently
+received the preceding transport documentation at the current base above.
+Its original receiving manifest is
+`a14fb7a488b1ca4ec9c7233d9240b6d7c119cd4f547a101de9df6e5b6b3d2c01`.
+That documentation receiving did not execute another transport canary.
+Earlier local pending boxes, failures, skipped observations and original
+provider receipts remain historical; this new implementation has its own
+review, hosted and receiving requirements.
+
+The [additive API](../../../docs/native-binary-release-profile.md#offline-transport-and-profile-composition)
+composes the received SEC-21 transport and native aggregate/member validators.
+It requires independent receipt and outer-ZIP digests, original payload
+name/digest/size, provider artifact/repository/head, producer revision and exact
+profile source/run/attempt/target context. Supplied provider metadata and every
+receipt field are rechecked; success flags grant no authority. Provider head,
+actual profile source and central standards revision remain separate identities.
+Repository-name/ID and head/tested-source authentication remain external gates.
+
+The following status and checkboxes preserve the source-preparation checkpoint
+on 30 December 2026. Later independent review, hosted qualification and protected
+receiving are established by their immutable evidence records. This snapshot
+does not predict its own acceptance or require a recursive source edit to
+insert its future receiving commit.
+
+- [x] Preserve the unchanged-base five-path preflight: four applicable groups
+  pass; workflow hygiene is not applicable because no workflow changes.
+- [x] Preserve the first test-first red: ten methods, 82 subcase errors because
+  the composition API was absent. The initial ten-method core-receipt green
+  is retained as an intermediate result, not final producer compatibility.
+- [x] Reconcile the original #799 retained receipt with the actual producer.
+  Its three added fields and distinct head/producer identities required an
+  additional interface red: ten methods, 90 subcase errors for the missing
+  independent identity arguments. The corrected ten methods pass unchanged.
+- [x] Add one closed offline wrapper without changing the wheel/default APIs,
+  schemas, producer, scanner, permissions, dependency graph or admission rules.
+- [x] Pass 130 focused tests across native profile/intake/transport, SEC-21,
+  F05 contract and wheel-inventory modules on Python 3.15.1, with zero
+  failures, errors or skips. Fixtures are small and inert; no payload executes.
+- [ ] Obtain independent review of the actual source and evidence and resolve
+  substantive findings; this implementer's local results are not that review.
+- [ ] Qualify the exact candidate through required hosted checks and ordinary
+  protected receiving; no workflow has been dispatched or rerun by this lane.
+- [ ] Qualify actual native consumers and all remaining real-release gates.
+
+The executor packet `evidence/rs-native-transport-profile-20261230` retains
+original red/green logs, exact commands/runtime/source identities, the final
+exact-base preflight and link checks, the original-receipt comparison, and
+unchanged wheel/workflow/schema/control bindings. It also preserves the
+non-mutating documentation-patch context failure and its corrected retry.
+No expensive native build or previous hosted canary is repeated.
+
+Successful composition reports supplied-evidence consistency and retains
+`immutable_transport_verified: false`, all nine open real-release gates,
+`slsa_level_claim: none` and every publication, support, completeness,
+provenance and independent-rebuild hold. The `github_hosted_transport_only`
+receipt field is checked as a declaration, never proof of authenticated
+execution. F05 and issue #761 remain open.
