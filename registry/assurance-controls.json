@@ -37,7 +37,7 @@
       "acceptance": "workflow deployment, required-branch gating and scan execution are distinct",
       "managed_consumer_commit": "ef77d78a2c0b9fd2b9c009972914d49e698fbea3",
       "initial_implementation_commit": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
-      "qualification_evidence": "conductor/evidence/privacy-review-qualification-20261230.json",
+      "qualification_evidence": "conductor/evidence/privacy-review-qualification-20261231.json",
       "rollout_evidence": "conductor/tracks/privacy_secrets_rollout_20261110/rollout-status.md"
     },
     "risk_tiered_enforcement": {

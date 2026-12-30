@@ -1,0 +1,15 @@
+{
+  "observed_on": "2026-12-31",
+  "timezone": "Australia/Brisbane",
+  "scanner_action": "ef77d78a2c0b9fd2b9c009972914d49e698fbea3",
+  "status": "received_main_privacy_caller_repin_from_pr_836",
+  "previous_qualification_evidence": "conductor/evidence/privacy-review-qualification-20261230.json",
+  "previous_scanner_action": "a4e9b02632aab16a77fdea5474c763414588099a",
+  "source_receiving": {
+    "pull_request": 836,
+    "received_commit": "ef77d78a2c0b9fd2b9c009972914d49e698fbea3",
+    "received_at_utc": "2026-12-30T16:41:09Z",
+    "scope": "Consolidates #819 (models-lang prompt evidence review) and #826 (pending-isolation.json review) into privacy/reviewed-findings.json (1006 entries, 746816 bytes / 753664 byte cap). Retains historical 20261230 evidence unchanged."
+  },
+  "notes": "Updates active privacy-secrets caller pin without modifying the historical 2026-12-30 qualification receipt."
+}
