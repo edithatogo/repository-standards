@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "status": "approved-policy-not-runtime-acceptance",
+  "policy_revision": "2026-12-31-power-platform-bi-modular-stack",
+  "adoption": "explicit-per-repository",
+  "provenance": [
+    "edithatogo/careops",
+    "edithatogo/careops-rostering",
+    "edithatogo/careops-workforce"
+  ],
+  "dataverse_alm": {
+    "dual_plane_segmentation": {
+      "plane1_default": {
+        "purpose": "Orchestration-only default environment (no Dataverse table/plugin/webresource schema)",
+        "managed_in_downstream": false,
+        "prohibited_component_types": [1, 20, 70, 91, 92, 95]
+      },
+      "plane2_managed_promotion": {
+        "purpose": "Dedicated Dev -> QA -> Prod managed solution promotion path",
+        "managed_in_downstream": true
+      }
+    },
+    "offline_toolchain": {
+      "pin_pac_cli_version": true,
+      "pin_dotnet_sdk_global_json": true,
+      "roll_forward": "disable",
+      "require_pack_unpack_roundtrip_manifest_parity": true
+    },
+    "packaging": {
+      "deterministic_zip_timestamps": [2026, 1, 1, 0, 0, 0],
+      "sha256_manifest_required": true,
+      "secret_free_deployment_settings_examples": [
+        "deploymentSettings.dev.example.json",
+        "deploymentSettings.test.example.json",
+        "deploymentSettings.prod.example.json"
+      ]
+    },
+    "cloud_solution_checker": {
+      "trigger": "workflow_dispatch_private_main_only",
+      "never_on_untrusted_pr": true
+    }
+  },
+  "powerbi_pbip": {
+    "public_source_boundary": {
+      "forbid_patterns": [
+        "Binary.FromText",
+        "DATATABLE(",
+        "data:*base64",
+        "personal_filesystem_paths",
+        "live_tenant_urls"
+      ],
+      "private_bind_command": "alm_gate.py --bind <config> <output_dir_outside_repo>",
+      "private_output_mode": "0700",
+      "binding_receipt_sha256_required": true
+    },
+    "fabric_tmdl_compatibility": {
+      "table_descriptions_as_doc_comments": true,
+      "multiline_expression_indentation": "double_tab",
+      "unique_expression_and_table_names": true,
+      "parameterized_site_url_required": true
+    },
+    "pbir_contract_checks": {
+      "geometry_and_contrast_validation": true,
+      "schema_envelope_validation": true
+    }
+  },
+  "fail_closed_harness": {
+    "self_invalidating_receipt": {
+      "write_failed_receipt_before_checks": true,
+      "receipt_field": "local_passed"
+    },
+    "coverage": {
+      "enforce_per_module_raw_counts": true,
+      "require_branch_coverage": true,
+      "forbid_rounded_display_percentage_gate": true
+    },
+    "publication_boundary": {
+      "policy_file": "harness/policy.json",
+      "forbidden_tracked_prefixes_enforced": true,
+      "sha256_span_pinned_secret_reviews": true,
+      "readonly_workflow_permissions_enforced": true
+    },
+    "conductor_track_integrity_check": true
+  },
+  "privacy_pre_push": {
+    "offline_secret_and_presidio_gate": true,
+    "content_free_diagnostics": "file:line [ENTITY]",
+    "destination_verification": "target_branch_scoped_preferred_over_all_remote_heads"
+  }
+}
