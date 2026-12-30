@@ -152,8 +152,9 @@ def _subscription(document, branch):
         except (KeyError, TypeError):
             raise ControllerError('unsupported_owner_observer') from None
         expected = [render(revision, branch, names, uv_runtime=uv, owner_only_pr_target=True,
-                           complete_wakeups=complete)
-                    for uv in (False, True) for complete in (False, True)]
+                           complete_wakeups=complete, retain_pending=retained)
+                    for uv in (False, True) for complete in (False, True)
+                    for retained in (False, True)]
         if not any(document == evidence.workflow_document(text.encode()) for text in expected):
             raise ControllerError('unsupported_owner_observer')
     return names
@@ -176,16 +177,20 @@ def _separate_pr_target(workflows, read, head, caller, branch, names):
     try:
         document, blob = read(row, head)
         revision = document['jobs']['reconcile']['with']['standards_revision']
-        expected = [evidence.workflow_document(render_pr_target(revision, uv_runtime=uv).encode())
-                    for uv in (False, True)]
+        expected = [evidence.workflow_document(render_pr_target(revision, uv_runtime=uv,
+                    retain_pending=retained).encode())
+                    for uv in (False, True) for retained in (False, True)]
         if document not in expected:
             raise ControllerError('unsupported_owner_observer')
         job, primary = document['jobs']['reconcile'], caller['jobs']['reconcile']
         if job['uses'] != primary['uses'] or job['with'] != primary['with']:
             raise ControllerError('split_source_mismatch')
+        if document['concurrency'] != caller.get('concurrency'):
+            raise ControllerError('split_queue_mismatch')
+        retained = document['concurrency'].get('queue') == 'max'
         expected_primary = [evidence.workflow_document(render(revision, branch, names,
             uv_runtime=uv, owner_only_pr_target=True, complete_wakeups=True,
-            separate_pr_target=True).encode()) for uv in (False, True)]
+            separate_pr_target=True, retain_pending=retained).encode()) for uv in (False, True)]
         if caller not in expected_primary:
             raise ControllerError('unsupported_split_observer')
         return dict(result, status='installed', workflow_id=identifier, blob=blob,
