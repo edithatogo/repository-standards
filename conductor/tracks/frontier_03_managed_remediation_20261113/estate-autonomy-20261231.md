@@ -45,6 +45,16 @@ review, 32 to quality, 20 to dashboards, five to holds, four to taxonomy,
 one to test acceleration and 208 to residual assessment. None triggered a
 model or write. These are routing counts, not accuracy or resolved issues.
 
+A subsequent read-only comparison used the same issue observations for both
+routers across all five local rotation slots. Of 87 targets, 84 had open
+trackers and three had disabled trackers. One target changed during the replay
+and was reobserved at its new tip. Across 1,021 open issues, residual leads
+fell from 487 to 262: 151 routed to linked GitHub work and 74 to Conductor.
+Existing open blockers moved 99 package or track leads to hold. A fresh
+source-digest comparison of all 336 affected or unmatched local-path leads
+agreed after tightening path matching. No inference, writes, or downstream
+enrollment ran. These are observed dispositions, not adjudicated outcomes.
+
 The [runbook](../../../docs/cumulative-maintenance.md#roll-out-centrally-first)
 maps the artifact to existing verification and rollout commands. The received
 `ef77d78` observer preview rendered two PelicanBench files against `7c74c23`;
@@ -61,7 +71,10 @@ Compare the reranker against deterministic token overlap using **the same
 evidence** (title and body) as well as the original title-only baseline.
 Reuse the D03 tokenizer, exact Jaccard scores, stable tie order and evaluator
 without modifying its frozen wave. Keep no-match families out of rank metrics
-but count them explicitly. Do not use the draft reference in a prompt, infer
+but count them explicitly. On the authored draft reference, title-only overlap
+ranked the match first in 6 of 12 families; title plus body ranked it first in
+11 of 12. Four no-match families were counted separately. These exposed cases
+are not holdout evidence. Do not use the draft reference in a prompt, infer
 duplicate truth from rank, or claim retrieval performance on a fixed pool.
 
 ## Routing contract
