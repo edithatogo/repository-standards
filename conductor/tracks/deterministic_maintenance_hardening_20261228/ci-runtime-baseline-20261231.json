@@ -1,0 +1,1066 @@
+{
+  "atomic_snapshot_verified": false,
+  "attempts": [
+    {
+      "conclusion": "failure",
+      "dispatch_to_first_runner_seconds": 343,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [],
+          "job_id": 163286639012,
+          "name": "Offline Python security",
+          "queue_seconds": 343,
+          "runner_seconds": 33
+        },
+        {
+          "cache": [],
+          "conclusion": "failure",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [],
+          "job_id": 163286639260,
+          "name": "Enrolled Python security",
+          "queue_seconds": 459,
+          "runner_seconds": 40
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 376,
+          "dependency_setup": [],
+          "job_id": 163290217030,
+          "name": "Publish qualified Python report",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632254,
+      "workflow": ".github/workflows/security-python.yml",
+      "workflow_updated_interval_seconds": 500
+    },
+    {
+      "conclusion": "success",
+      "dispatch_to_first_runner_seconds": 203,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [],
+          "job_id": 163286638482,
+          "name": "privacy-and-secrets",
+          "queue_seconds": 203,
+          "runner_seconds": 34
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632255,
+      "workflow": ".github/workflows/privacy-secrets.yml",
+      "workflow_updated_interval_seconds": 237
+    },
+    {
+      "conclusion": "success",
+      "dispatch_to_first_runner_seconds": 453,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [],
+          "job_id": 163286638390,
+          "name": "zizmor",
+          "queue_seconds": 453,
+          "runner_seconds": 19
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 473,
+          "dependency_setup": [],
+          "job_id": 163291138997,
+          "name": "Publish qualified static report",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632256,
+      "workflow": ".github/workflows/zizmor.yml",
+      "workflow_updated_interval_seconds": 473
+    },
+    {
+      "conclusion": "success",
+      "dispatch_to_first_runner_seconds": 182,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [],
+          "job_id": 163286638526,
+          "name": "analysis",
+          "queue_seconds": 182,
+          "runner_seconds": 38
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632264,
+      "workflow": ".github/workflows/scorecard.yml",
+      "workflow_updated_interval_seconds": 221
+    },
+    {
+      "conclusion": "failure",
+      "dispatch_to_first_runner_seconds": 185,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 6
+            }
+          ],
+          "job_id": 163286638689,
+          "name": "Native starter (latex)",
+          "queue_seconds": 185,
+          "runner_seconds": 89
+        },
+        {
+          "cache": [
+            {
+              "evidence_sha256": null,
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "result": "not_executed"
+            }
+          ],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 7
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the pinned Python environment tool",
+              "number": 5,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the reviewed npm distribution",
+              "number": 7,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the pinned Rust toolchain",
+              "number": 8,
+              "seconds": 0
+            },
+            {
+              "conclusion": "success",
+              "name": "Install verified Typst and PDF tools",
+              "number": 9,
+              "seconds": 24
+            }
+          ],
+          "job_id": 163286638901,
+          "name": "Native starter (typst)",
+          "queue_seconds": 576,
+          "runner_seconds": 46
+        },
+        {
+          "cache": [
+            {
+              "evidence_sha256": "0e221d84b4f1bfb6980fa03124333f62f1b616887b535f766d10c61b0cfd6f93",
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "result": "restored"
+            }
+          ],
+          "conclusion": "failure",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 8
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the pinned Python environment tool",
+              "number": 5,
+              "seconds": 0
+            },
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "seconds": 6
+            },
+            {
+              "conclusion": "success",
+              "name": "Install the reviewed npm distribution",
+              "number": 7,
+              "seconds": 2
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the pinned Rust toolchain",
+              "number": 8,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install verified Typst and PDF tools",
+              "number": 9,
+              "seconds": 0
+            }
+          ],
+          "job_id": 163286639114,
+          "name": "Native starter (docs)",
+          "queue_seconds": 710,
+          "runner_seconds": 30
+        },
+        {
+          "cache": [
+            {
+              "evidence_sha256": null,
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "result": "not_executed"
+            }
+          ],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 7
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the pinned Python environment tool",
+              "number": 5,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the reviewed npm distribution",
+              "number": 7,
+              "seconds": 0
+            },
+            {
+              "conclusion": "success",
+              "name": "Install the pinned Rust toolchain",
+              "number": 8,
+              "seconds": 8
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install verified Typst and PDF tools",
+              "number": 9,
+              "seconds": 0
+            }
+          ],
+          "job_id": 163286639118,
+          "name": "Native starter (rust)",
+          "queue_seconds": 826,
+          "runner_seconds": 26
+        },
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [],
+          "job_id": 163286639220,
+          "name": "Shared Typst workflow qualification / build",
+          "queue_seconds": 667,
+          "runner_seconds": 22
+        },
+        {
+          "cache": [
+            {
+              "evidence_sha256": null,
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "result": "not_executed"
+            }
+          ],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 7
+            },
+            {
+              "conclusion": "success",
+              "name": "Install the pinned Python environment tool",
+              "number": 5,
+              "seconds": 4
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the reviewed npm distribution",
+              "number": 7,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the pinned Rust toolchain",
+              "number": 8,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install verified Typst and PDF tools",
+              "number": 9,
+              "seconds": 0
+            }
+          ],
+          "job_id": 163286639225,
+          "name": "Native starter (data)",
+          "queue_seconds": 604,
+          "runner_seconds": 25
+        },
+        {
+          "cache": [
+            {
+              "evidence_sha256": "bbe3fed0e892297e5d38b6003270678dddc2b9d38f64ec9d7ee69d9c6def26d1",
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "result": "restored"
+            }
+          ],
+          "conclusion": "failure",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 9
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the pinned Python environment tool",
+              "number": 5,
+              "seconds": 0
+            },
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "seconds": 5
+            },
+            {
+              "conclusion": "success",
+              "name": "Install the reviewed npm distribution",
+              "number": 7,
+              "seconds": 2
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the pinned Rust toolchain",
+              "number": 8,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install verified Typst and PDF tools",
+              "number": 9,
+              "seconds": 0
+            }
+          ],
+          "job_id": 163286639335,
+          "name": "Native starter (node)",
+          "queue_seconds": 901,
+          "runner_seconds": 27
+        },
+        {
+          "cache": [
+            {
+              "evidence_sha256": null,
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "result": "not_executed"
+            }
+          ],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 8
+            },
+            {
+              "conclusion": "success",
+              "name": "Install the pinned Python environment tool",
+              "number": 5,
+              "seconds": 4
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 6,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the reviewed npm distribution",
+              "number": 7,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install the pinned Rust toolchain",
+              "number": 8,
+              "seconds": 0
+            },
+            {
+              "conclusion": "skipped",
+              "name": "Install verified Typst and PDF tools",
+              "number": 9,
+              "seconds": 0
+            }
+          ],
+          "job_id": 163286639398,
+          "name": "Native starter (python)",
+          "queue_seconds": 1071,
+          "runner_seconds": 30
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632308,
+      "workflow": ".github/workflows/template-catalog.yml",
+      "workflow_updated_interval_seconds": 1102
+    },
+    {
+      "conclusion": "success",
+      "dispatch_to_first_runner_seconds": 290,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Set up qualified Python",
+              "number": 3,
+              "seconds": 7
+            }
+          ],
+          "job_id": 163286638776,
+          "name": "Transaction boundary tests",
+          "queue_seconds": 290,
+          "runner_seconds": 36
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 326,
+          "dependency_setup": [],
+          "job_id": 163289739330,
+          "name": "Qualify read-token refusal",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 327,
+          "dependency_setup": [],
+          "job_id": 163289741011,
+          "name": "Qualify owned synthetic refs",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632320,
+      "workflow": ".github/workflows/conflict-transaction-qualification.yml",
+      "workflow_updated_interval_seconds": 327
+    },
+    {
+      "conclusion": "cancelled",
+      "dispatch_to_first_runner_seconds": 179,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [],
+          "job_id": 163286638639,
+          "name": "community-standards",
+          "queue_seconds": 179,
+          "runner_seconds": 23
+        },
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 6
+            },
+            {
+              "conclusion": "success",
+              "name": "Prepare a private copied test interpreter",
+              "number": 4,
+              "seconds": 2
+            },
+            {
+              "conclusion": "success",
+              "name": "Install hash-verified policy tooling",
+              "number": 5,
+              "seconds": 3
+            },
+            {
+              "conclusion": "success",
+              "name": "Install the shared stdlib contract for offline regressions",
+              "number": 7,
+              "seconds": 0
+            }
+          ],
+          "job_id": 163286639161,
+          "name": "policy-gate",
+          "queue_seconds": 571,
+          "runner_seconds": 224
+        },
+        {
+          "cache": [],
+          "conclusion": "cancelled",
+          "creation_delay_seconds": 795,
+          "dependency_setup": [],
+          "job_id": 163294198021,
+          "name": "policy-coverage",
+          "queue_seconds": 0,
+          "runner_seconds": 416
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632326,
+      "workflow": ".github/workflows/policy-gate.yml",
+      "workflow_updated_interval_seconds": 1211
+    },
+    {
+      "conclusion": "success",
+      "dispatch_to_first_runner_seconds": 517,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 8
+            },
+            {
+              "conclusion": "success",
+              "name": "Prepare a private copied test interpreter",
+              "number": 4,
+              "seconds": 0
+            },
+            {
+              "conclusion": "success",
+              "name": "Prepare the existing pinned Python image for the fixed external checker",
+              "number": 7,
+              "seconds": 4
+            },
+            {
+              "conclusion": "success",
+              "name": "Prepare the existing pinned Node image",
+              "number": 11,
+              "seconds": 4
+            }
+          ],
+          "job_id": 163286639047,
+          "name": "synthetic-repair",
+          "queue_seconds": 517,
+          "runner_seconds": 66
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632352,
+      "workflow": ".github/workflows/merge-conflict-qualification.yml",
+      "workflow_updated_interval_seconds": 584
+    },
+    {
+      "conclusion": "success",
+      "dispatch_to_first_runner_seconds": 397,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 0
+            }
+          ],
+          "job_id": 163286639137,
+          "name": "plan",
+          "queue_seconds": 397,
+          "runner_seconds": 17
+        },
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 414,
+          "dependency_setup": [],
+          "job_id": 163290584106,
+          "name": "attest",
+          "queue_seconds": 604,
+          "runner_seconds": 10
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632372,
+      "workflow": ".github/workflows/pr-integration-plan.yml",
+      "workflow_updated_interval_seconds": 1029
+    },
+    {
+      "conclusion": "success",
+      "dispatch_to_first_runner_seconds": 518,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Install verified Ruff binary",
+              "number": 3,
+              "seconds": 1
+            }
+          ],
+          "job_id": 163286638794,
+          "name": "Python formatting check (advisory)",
+          "queue_seconds": 559,
+          "runner_seconds": 8
+        },
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Install verified ShellCheck binary",
+              "number": 3,
+              "seconds": 0
+            },
+            {
+              "conclusion": "success",
+              "name": "Install verified shfmt binary",
+              "number": 5,
+              "seconds": 0
+            }
+          ],
+          "job_id": 163286639305,
+          "name": "Shell script warnings",
+          "queue_seconds": 600,
+          "runner_seconds": 6
+        },
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Install verified Ruff binary",
+              "number": 4,
+              "seconds": 0
+            }
+          ],
+          "job_id": 163286639386,
+          "name": "python / quality",
+          "queue_seconds": 518,
+          "runner_seconds": 8
+        },
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Install verified actionlint binary",
+              "number": 3,
+              "seconds": 1
+            }
+          ],
+          "job_id": 163286639466,
+          "name": "Workflow syntax lint (actionlint)",
+          "queue_seconds": 682,
+          "runner_seconds": 6
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [],
+          "job_id": 163286641105,
+          "name": "dependency-review",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 1,
+          "dependency_setup": [],
+          "job_id": 163286641733,
+          "name": "python / dependency-audit",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632385,
+      "workflow": ".github/workflows/source-quality.yml",
+      "workflow_updated_interval_seconds": 689
+    },
+    {
+      "conclusion": "cancelled",
+      "dispatch_to_first_runner_seconds": null,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [],
+      "run_attempt": 1,
+      "run_id": 52756632396,
+      "workflow": ".github/workflows/merge-conflict-reconcile.yml",
+      "workflow_updated_interval_seconds": 24
+    },
+    {
+      "conclusion": "success",
+      "dispatch_to_first_runner_seconds": 211,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 9
+            },
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 5,
+              "seconds": 5
+            },
+            {
+              "conclusion": "success",
+              "name": "Install the hash-verified APM CLI",
+              "number": 7,
+              "seconds": 22
+            }
+          ],
+          "job_id": 163286638599,
+          "name": "skill-updates",
+          "queue_seconds": 211,
+          "runner_seconds": 75
+        },
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 8
+            },
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "number": 7,
+              "seconds": 3
+            }
+          ],
+          "job_id": 163286639187,
+          "name": "conductor",
+          "queue_seconds": 432,
+          "runner_seconds": 34
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632425,
+      "workflow": ".github/workflows/conductor.yml",
+      "workflow_updated_interval_seconds": 466
+    },
+    {
+      "conclusion": "success",
+      "dispatch_to_first_runner_seconds": 340,
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "held": false,
+      "jobs": [
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 0
+            }
+          ],
+          "job_id": 163286639780,
+          "name": "public-estate",
+          "queue_seconds": 340,
+          "runner_seconds": 42
+        },
+        {
+          "cache": [],
+          "conclusion": "success",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [
+            {
+              "conclusion": "success",
+              "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "number": 3,
+              "seconds": 0
+            }
+          ],
+          "job_id": 163286640136,
+          "name": "completion",
+          "queue_seconds": 385,
+          "runner_seconds": 29
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [],
+          "job_id": 163286641343,
+          "name": "modular-maintenance",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 0,
+          "dependency_setup": [],
+          "job_id": 163286641549,
+          "name": "issue-observe",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 1,
+          "dependency_setup": [],
+          "job_id": 163286642024,
+          "name": "security-observe",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 1,
+          "dependency_setup": [],
+          "job_id": 163286642109,
+          "name": "coding-comparison",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 1,
+          "dependency_setup": [],
+          "job_id": 163286642148,
+          "name": "issue-execute",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 1,
+          "dependency_setup": [],
+          "job_id": 163286642210,
+          "name": "public-ci-continuation",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 8,
+          "dependency_setup": [],
+          "job_id": 163286707340,
+          "name": "ci-diagnosis",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        },
+        {
+          "cache": [],
+          "conclusion": "skipped",
+          "creation_delay_seconds": 415,
+          "dependency_setup": [],
+          "job_id": 163290589031,
+          "name": "completion-publish",
+          "queue_seconds": null,
+          "runner_seconds": 0
+        }
+      ],
+      "run_attempt": 1,
+      "run_id": 52756632511,
+      "workflow": ".github/workflows/estate-merge-conflicts.yml",
+      "workflow_updated_interval_seconds": 415
+    }
+  ],
+  "billable_minutes": null,
+  "cache_results": {
+    "exact_hit": 0,
+    "miss": 0,
+    "not_executed": 4,
+    "partial_hit": 0,
+    "restored": 2,
+    "unknown": 0
+  },
+  "cache_scope_declared": true,
+  "causal_attribution_verified": false,
+  "dependency_setup_seconds": {
+    "known": 59,
+    "sum": 190,
+    "total": 59
+  },
+  "empty_attempts": 1,
+  "held_attempts": 0,
+  "input_provenance_verified": false,
+  "job_creation_delay_seconds": {
+    "known": 42,
+    "sum": 3139,
+    "total": 42
+  },
+  "job_outcomes": {
+    "action_required": 0,
+    "cancelled": 1,
+    "failure": 3,
+    "neutral": 0,
+    "pending": 0,
+    "skipped": 14,
+    "stale": 0,
+    "startup_failure": 0,
+    "success": 24,
+    "timed_out": 0,
+    "unknown": 0
+  },
+  "job_queue_seconds": {
+    "known": 28,
+    "sum": 13465,
+    "total": 28
+  },
+  "observation_cutoff": "2026-12-30T14:06:34Z",
+  "outcomes": {
+    "action_required": 0,
+    "cancelled": 2,
+    "failure": 2,
+    "neutral": 0,
+    "pending": 0,
+    "skipped": 0,
+    "stale": 0,
+    "startup_failure": 0,
+    "success": 9,
+    "timed_out": 0,
+    "unknown": 0
+  },
+  "provider_reads": 52,
+  "runner_measurement_complete": false,
+  "runner_minutes": 24.316666666666666,
+  "runner_seconds": {
+    "known": 42,
+    "sum": 1459,
+    "total": 42
+  },
+  "schema_version": 1,
+  "scope": "fixed_attempt_runtime_sample",
+  "selected_attempts": 13,
+  "step_measurement_scope": "explicit_selected_step_names_only",
+  "unmatched_cache_selectors": 0,
+  "unmatched_setup_selectors": 0,
+  "write_authorized": false
+}

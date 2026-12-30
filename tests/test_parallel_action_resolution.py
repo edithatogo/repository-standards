@@ -1,6 +1,7 @@
 """Qualify concurrent pin resolution without contacting GitHub."""
 
 from threading import Barrier
+import json
 import unittest
 from unittest.mock import Mock
 
@@ -15,8 +16,13 @@ class ParallelActionResolutionTests(unittest.TestCase):
 
     def client(self, refs: list[str]) -> Mock:
         client = Mock()
-        client.tree.return_value = [{"type": "blob", "path": ".github/workflows/ci.yml"}]
-        client.text.return_value = "\n".join(f"  uses: {ref}" for ref in refs)
+        client.tree.return_value = [{"type": "blob", "mode": "100644", "path": ".github/workflows/ci.yml"}]
+        client.text.return_value = json.dumps({
+            "on": "push", "permissions": {"contents": "read"},
+            "concurrency": {"group": "ci", "cancel-in-progress": True},
+            "jobs": {"test": {"runs-on": "ubuntu-latest", "timeout-minutes": 10,
+                              "steps": [{"uses": ref} for ref in refs]}},
+        })
         client.texts.return_value = [client.text.return_value]
         client.get.return_value = []
         return client

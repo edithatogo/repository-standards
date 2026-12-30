@@ -1,31 +1,286 @@
 name: Rust CI
 on:
   workflow_call:
-permissions: {}
+    inputs:
+      working-directory:
+        description: Caller-maintained Cargo project directory inside the checkout
+        type: string
+        default: "."
+      coverage-artifact-name:
+        description: Unique name if this reusable workflow is called more than once per run
+        type: string
+        default: "rust-coverage"
+permissions:
+  contents: read
 concurrency:
-  group: rust-ci-${{ github.workflow }}-${{ github.ref }}
+  group: rust-ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.coverage-artifact-name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
+    if: ${{ !(github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) }}
+    permissions:
+      contents: read
+    # PR code cannot write caches, including by directly invoking the cache service.
+    cache-mode: read
+    outputs: &rust-outputs
+      coverage-artifact-id: ${{ steps.coverage-report.outputs.artifact-id }}
+      cargo-cache-result: ${{ steps.cache-observations.outputs.cargo }}
+      coverage-tool-cache-result: ${{ steps.cache-observations.outputs.tool }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: &rust-defaults
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    env: &rust-environment
+      CI_TOOL_VERSION: "0.8.7"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - &rust-checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+      - &rust-toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: rustfmt, clippy, llvm-tools-preview
+      - &rust-identity
+        name: Identify locked Rust cache inputs
+        id: cache-identity
+        shell: bash
+        env:
+          # Include parent configuration as well as nested workspace manifests.
+          CI_CONFIG_HASH: ${{ hashFiles('**/Cargo.toml', '**/.cargo/config', '**/.cargo/config.toml', '**/rust-toolchain', '**/rust-toolchain.toml') }}
+        run: |
+          project="$(pwd -P)"
+          workspace="$(realpath -e "$GITHUB_WORKSPACE")"
+          case "$project/" in
+            "$workspace/"*) ;;
+            *) echo 'Cargo project must remain inside the checkout' >&2; exit 1 ;;
+          esac
+          test -f Cargo.toml
+          test -f Cargo.lock && test ! -L Cargo.lock
+          git ls-files --error-unmatch -- Cargo.lock >/dev/null
+          test -n "$CI_CONFIG_HASH"
+          lock_hash="$(sha256sum Cargo.lock | cut -d ' ' -f 1)"
+          project_hash="$(printf '%s\0' "${project#"$workspace"}" | sha256sum | cut -d ' ' -f 1)"
+          compiler="$(rustc -vV)"
+          cargo_version="$(cargo -V)"
+          compiler_hash="$(printf '%s\0' "$compiler" "$cargo_version" | sha256sum | cut -d ' ' -f 1)"
+          # Bump this layout/command signature when the selected checks change.
+          config_hash="$(printf '%s\0' \
+            'v1:clippy-locked-workspace-all-targets-all-features:llvm-cov-locked-workspace-all-features-lcov' \
+            "$CI_CONFIG_HASH" "${RUSTFLAGS:-}" "${CARGO_ENCODED_RUSTFLAGS:-}" \
+            "${RUSTDOCFLAGS:-}" "${CARGO_ENCODED_RUSTDOCFLAGS:-}" \
+            "${CARGO_BUILD_TARGET:-}" "$CARGO_INCREMENTAL" \
+            "${CC:-}" "${CXX:-}" "${CFLAGS:-}" "${CXXFLAGS:-}" \
+            "${ImageOS:-}" "${ImageVersion:-}" | sha256sum | cut -d ' ' -f 1)"
+          printf 'key=rust-ci-v1-%s-%s-%s-%s-%s-%s-llvm-cov-%s\n' \
+            "$RUNNER_OS" "$RUNNER_ARCH" "$project_hash" "$compiler_hash" \
+            "$lock_hash" "$config_hash" "$CI_TOOL_VERSION" >> "$GITHUB_OUTPUT"
+          printf '%s  Cargo.lock\n' "$lock_hash" > "$RUNNER_TEMP/rust-ci-lock.sha256"
+          {
+            printf 'CARGO_HOME=%s/rust-ci/%s/cargo-home\n' "$RUNNER_TEMP" "$project_hash"
+            printf 'CARGO_TARGET_DIR=%s/rust-ci/%s/target\n' "$RUNNER_TEMP" "$project_hash"
+            printf 'CI_TOOL_ROOT=%s/rust-ci/%s/tools\n' "$RUNNER_TEMP" "$project_hash"
+          } >> "$GITHUB_ENV"
+      - &rust-format
+        name: Check Rust formatting
+        id: format
+        run: cargo fmt --all --check
+      - &rust-restore-cargo
+        name: Restore Cargo dependencies and build outputs
+        id: cargo-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.CARGO_HOME }}/registry/index
+            ${{ env.CARGO_HOME }}/registry/cache
+            ${{ env.CARGO_HOME }}/git/db
+            ${{ env.CARGO_TARGET_DIR }}
+          key: cargo-${{ steps.cache-identity.outputs.key }}
+          enableCrossOsArchive: false
+      - &rust-restore-tool
+        name: Restore pinned coverage tool
+        id: coverage-tool-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CI_TOOL_ROOT }}
+          key: tools-${{ steps.cache-identity.outputs.key }}
+          enableCrossOsArchive: false
+      - &rust-observe-caches
+        name: Retain only exact cache matches
+        id: cache-observations
+        shell: bash
+        env:
+          CI_CACHE_KEY: ${{ steps.cache-identity.outputs.key }}
+          CI_CARGO_HIT: ${{ steps.cargo-cache.outputs.cache-hit }}
+          CI_CARGO_MATCHED: ${{ steps.cargo-cache.outputs.cache-matched-key }}
+          CI_TOOL_HIT: ${{ steps.coverage-tool-cache.outputs.cache-hit }}
+          CI_TOOL_MATCHED: ${{ steps.coverage-tool-cache.outputs.cache-matched-key }}
+        run: |
+          # An empty result can mean an unavailable service, not a measured miss.
+          cargo_result=not_restored
+          tool_result=not_restored
+          if [[ "$CI_CARGO_HIT" == true && "$CI_CARGO_MATCHED" == "cargo-$CI_CACHE_KEY" ]]; then
+            cargo_result=exact_hit
+          else
+            if [[ -n "$CI_CARGO_MATCHED" ]]; then cargo_result=nonexact_discarded; fi
+            rm -rf -- "$CARGO_HOME/registry/index" "$CARGO_HOME/registry/cache" \
+              "$CARGO_HOME/git/db" "$CARGO_TARGET_DIR"
+          fi
+          if [[ "$CI_TOOL_HIT" == true && "$CI_TOOL_MATCHED" == "tools-$CI_CACHE_KEY" ]]; then
+            tool_result=exact_hit
+          else
+            if [[ -n "$CI_TOOL_MATCHED" ]]; then tool_result=nonexact_discarded; fi
+            rm -rf -- "$CI_TOOL_ROOT"
+          fi
+          printf 'cargo=%s\ntool=%s\n' "$cargo_result" "$tool_result" >> "$GITHUB_OUTPUT"
+      - &rust-clippy
+        name: Check Rust lints with locked dependencies
+        id: clippy
+        run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - &rust-install-tool
+        name: Install pinned coverage tool on cache miss
+        id: install-coverage-tool
+        if: ${{ steps.cache-observations.outputs.tool != 'exact_hit' }}
+        shell: bash
+        run: cargo install cargo-llvm-cov --version "=$CI_TOOL_VERSION" --locked --root "$CI_TOOL_ROOT"
+      - &rust-verify-tool
+        name: Verify coverage tool version
+        id: verify-coverage-tool
+        shell: bash
+        run: |
+          version="$("$CI_TOOL_ROOT/bin/cargo-llvm-cov" llvm-cov --version)"
+          test "$version" = "cargo-llvm-cov $CI_TOOL_VERSION"
+          printf '%s\n' "$version"
+      - &rust-coverage-tests
+        name: Test Rust workspace and collect coverage
+        id: coverage-tests
+        shell: bash
+        run: '"$CI_TOOL_ROOT/bin/cargo-llvm-cov" llvm-cov --locked --workspace --all-features --lcov --output-path lcov.info'
+      - &rust-verify-lock
+        name: Verify unchanged dependency lock
+        id: verify-lock
+        if: ${{ always() && steps.cache-identity.outcome == 'success' }}
+        shell: bash
+        run: sha256sum --check "$RUNNER_TEMP/rust-ci-lock.sha256"
+      - &rust-stage-report
+        name: Stage coverage report
+        id: stage-coverage
+        shell: bash
+        run: |
+          test -f lcov.info
+          cp -- lcov.info "$RUNNER_TEMP/lcov.info"
+      - &rust-upload-report
+        name: Upload coverage report data
+        id: coverage-report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.coverage-artifact-name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lcov.info
+          if-no-files-found: error
+          retention-days: 1
+      - &rust-summary
+        name: Summarize checks and retain observations
+        if: ${{ always() }}
+        uses: edithatogo/repository-standards/.github/actions/job-summary@77d314db4b489f0416680890aebcc72514046a18 # reviewed CI summary producer
+        with:
+          name: ${{ inputs.coverage-artifact-name }}-test
+          outcome: ${{ job.status }}
+          checks: |
+            [
+              {"name": "Rust formatting", "outcome": "${{ steps.format.outcome || 'not_run' }}", "skip_reason": "Locked cache identity and toolchain setup must succeed."},
+              {"name": "Locked Rust lint", "outcome": "${{ steps.clippy.outcome || 'not_run' }}", "skip_reason": "Formatting and safe cache preparation must succeed."},
+              {"name": "Install pinned coverage tool", "outcome": "${{ steps.install-coverage-tool.outcome || 'not_run' }}", "skip_reason": "${{ steps.cache-observations.outputs.tool == 'exact_hit' && 'Exact coverage-tool cache restored; installation is unnecessary.' || 'Earlier setup or lint failed, or the job was cancelled.' }}"},
+              {"name": "Verify coverage tool version", "outcome": "${{ steps.verify-coverage-tool.outcome || 'not_run' }}", "skip_reason": "The exact cached or freshly installed tool must be available."},
+              {"name": "Rust tests and coverage", "outcome": "${{ steps.coverage-tests.outcome || 'not_run' }}", "skip_reason": "Lint and coverage-tool verification must succeed."},
+              {"name": "Verify unchanged Cargo.lock", "outcome": "${{ steps.verify-lock.outcome || 'not_run' }}", "skip_reason": "The initial tracked lock identity must be available."},
+              {"name": "Retain coverage data", "outcome": "${{ steps.coverage-report.outcome || 'not_run' }}", "skip_reason": "Coverage generation, unchanged lock and staging must succeed."}
+            ]
+          caches: |
+            [{"name": "Cargo", "outcome": "${{ steps.cargo-cache.outcome || 'not_run' }}", "hit": "${{ steps.cargo-cache.outputs.cache-hit }}"}, {"name": "cargo-llvm-cov", "outcome": "${{ steps.coverage-tool-cache.outcome || 'not_run' }}", "hit": "${{ steps.coverage-tool-cache.outputs.cache-hit }}"}]
+          receipts: >-
+            ${{ steps.coverage-report.outputs.artifact-url && format('[{{"name":"Rust coverage data","url":"{0}"}}]', steps.coverage-report.outputs.artifact-url) || '[]' }}
+
+  # Exactly one test job runs. Individual aliases keep the common checks identical;
+  # cache-saving actions exist only in this trusted default-branch push job.
+  trusted-test:
+    if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    permissions:
+      contents: read
+    # Use the trusted push default; an explicit caller cache cap still applies.
+    outputs: *rust-outputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: *rust-defaults
+    env: *rust-environment
+    steps:
+      - *rust-checkout
+      - *rust-toolchain
+      - *rust-identity
+      - *rust-format
+      - *rust-restore-cargo
+      - *rust-restore-tool
+      - *rust-observe-caches
+      - *rust-clippy
+      - *rust-install-tool
+      - *rust-verify-tool
+      - *rust-coverage-tests
+      - *rust-verify-lock
+      - *rust-stage-report
+      - *rust-upload-report
+      - name: Save trusted Cargo dependencies and build outputs
+        id: save-cargo-cache
+        if: ${{ success() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.cache-observations.outputs.cargo != 'exact_hit' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.CARGO_HOME }}/registry/index
+            ${{ env.CARGO_HOME }}/registry/cache
+            ${{ env.CARGO_HOME }}/git/db
+            ${{ env.CARGO_TARGET_DIR }}
+          key: cargo-${{ steps.cache-identity.outputs.key }}
+          enableCrossOsArchive: false
+      - name: Save trusted pinned coverage tool
+        id: save-coverage-tool-cache
+        if: ${{ success() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.cache-observations.outputs.tool != 'exact_hit' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CI_TOOL_ROOT }}
+          key: tools-${{ steps.cache-identity.outputs.key }}
+          enableCrossOsArchive: false
+      - *rust-summary
+
+  coverage:
+    needs: [test, trusted-test]
+    if: ${{ !cancelled() && (needs.test.result == 'success' || needs.trusted-test.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    cache-mode: none
     permissions:
       contents: read
       id-token: write
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+          submodules: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          components: rustfmt, clippy
-      - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-      - run: cargo install cargo-llvm-cov --version 0.8.7 --locked
-      - run: cargo llvm-cov --workspace --all-features --lcov --output-path lcov.info
+          # An absent producer ID must fail, never fall back to all artifacts.
+          artifact-ids: ${{ needs.test.outputs.coverage-artifact-id || needs.trusted-test.outputs.coverage-artifact-id || '0' }}
+          path: ${{ runner.temp }}/ci-coverage
+          digest-mismatch: error
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
-          files: lcov.info
+          # Keep the verified CLI outside any caller-owned codecov/ directory.
+          cleanup: true
+          files: ${{ runner.temp }}/ci-coverage/lcov.info
+          disable_search: true
+          disable_file_fixes: true
+          plugins: noop
           fail_ci_if_error: true

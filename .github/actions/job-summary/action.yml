@@ -1,0 +1,54 @@
+name: CI job summary
+description: Report the actual checkout, check outcomes, explicit skips and retained receipts.
+inputs:
+  name:
+    description: Unique summary artifact name within this run, including any matrix identity.
+    required: true
+  outcome:
+    description: Job status observed immediately before this summary.
+    required: true
+  checks:
+    description: JSON array of named step outcomes and explicit reasons for skipped or unrun checks.
+    required: true
+  counts:
+    description: Actual passed, failed and skipped test counts as JSON; an empty object means unavailable.
+    default: '{}'
+  caches:
+    description: JSON array of named cache step outcomes and cache-hit outputs.
+    default: '[]'
+  receipts:
+    description: JSON array of named artifact URLs returned by successful uploads in this run.
+    default: '[]'
+outputs:
+  artifact-url:
+    description: Link to the retained JSON observation receipt.
+    value: ${{ steps.receipt.outputs.artifact-url }}
+  receipt-path:
+    description: Local JSON receipt generated from the same data as the readable summary.
+    value: ${{ steps.summary.outputs.receipt-path }}
+runs:
+  using: composite
+  steps:
+    - name: Write the observed job summary
+      id: summary
+      shell: bash
+      env:
+        SUMMARY_OUTCOME: ${{ inputs.outcome }}
+        SUMMARY_CHECKS: ${{ inputs.checks }}
+        SUMMARY_COUNTS: ${{ inputs.counts }}
+        SUMMARY_CACHES: ${{ inputs.caches }}
+        SUMMARY_RECEIPTS: ${{ inputs.receipts }}
+      run: python3 -I -B "$GITHUB_ACTION_PATH/summary.py"
+    - name: Retain the job observation receipt
+      id: receipt
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ci-summary-${{ inputs.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ steps.summary.outputs.receipt-path }}
+        if-no-files-found: error
+        retention-days: 30
+    - name: Link the retained observation
+      shell: bash
+      env:
+        SUMMARY_RECEIPT_URL: ${{ steps.receipt.outputs.artifact-url }}
+      run: printf '\n- [Job observation JSON](%s)\n' "$SUMMARY_RECEIPT_URL" >> "$GITHUB_STEP_SUMMARY"

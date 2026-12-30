@@ -43,6 +43,22 @@ The scheduled conformance scanner measures:
 The scanner updates a bounded central issue section. It does not mutate
 repositories, rulesets, releases, or lifecycle state.
 
+### Workflow and job observations
+
+`workflow_configuration` retains an individual record for every workflow and
+runner job. Explicit permissions, concurrency/cancellation and timeouts are
+derived from parsed YAML, so a configured sibling cannot hide a missing control.
+Runnable jobs require their own positive integer timeout. Reusable caller jobs
+are inspected through their callees, because GitHub does not accept a caller-job
+timeout on those jobs. Local callees retain the observed source revision; remote
+callees require immutable commit references. Floating or unavailable callees,
+cycles, unresolved timeout expressions and exhausted inspection budgets remain
+unknown. These observations establish configuration, not execution or effective
+merge protection. Existing aggregate control names remain compatible.
+
+See [GitHub's reusable-job keywords](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#supported-keywords-for-jobs-that-call-a-reusable-workflow)
+and the [CI efficiency protocol](ci-efficiency.md).
+
 ### CodeQL observation
 
 CodeQL configuration is observed through GitHub's default-setup API. A current
