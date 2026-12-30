@@ -10,6 +10,8 @@ from merge_conflict_controller import ControllerError, require_sha
 
 
 PR_TARGET_NAME = 'Merge conflict PR target reconciliation'
+LEGACY_CONCURRENCY_GROUP = 'merge-conflict-reconciliation'
+PENDING_CONCURRENCY_GROUP = 'merge-conflict-reconciliation-pending-v1'
 OBSERVER_NAMES = frozenset({'Merge conflict reconciliation', 'Estate merge conflict reconciliation',
                             'Reusable merge conflict reconciliation', PR_TARGET_NAME})
 
@@ -57,7 +59,7 @@ permissions:
   pull-requests: read$PR_NOTE
 
 concurrency:
-  group: merge-conflict-reconciliation$PENDING
+  group: $GROUP$PENDING
   cancel-in-progress: false
 
 jobs:
@@ -71,6 +73,7 @@ jobs:
 ''').substitute(NAME=name, EVENTS=events, REVISION=revision, GUARD=guard,
                PR_NOTE='  # Reads current PR mergeability without changing the PR.' if pr_note else '',
                RUNTIME='-uv' if uv_runtime else '',
+               GROUP=PENDING_CONCURRENCY_GROUP if retain_pending else LEGACY_CONCURRENCY_GROUP,
                PENDING='\n  queue: max' if retain_pending else '')
 
 
@@ -133,7 +136,7 @@ def main(argv=None):
     parser.add_argument('--complete-wakeups', action='store_true',
                         help='With owner-only PR events, observe eligibility/target edits and pushes to all branches')
     parser.add_argument('--retain-pending', action='store_true',
-                        help='Retain up to 100 pending runs in the existing shared concurrency group')
+                        help='Retain up to 100 pending runs in a shared group isolated from legacy callers')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--pr-target-output', type=Path,
                         help='With complete owner wakeups, write PR-target events to this separate caller')
