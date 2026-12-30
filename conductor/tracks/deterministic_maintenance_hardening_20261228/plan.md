@@ -38,13 +38,25 @@ milestone, and explicit phase checkpoints.
   their safeguards and tests are unchanged.
 - [x] Pass full-baseline and changed-path preflight, including blob-pin
   integrity, workflow hygiene, Conductor coherence and bytecode/diff checks.
-- [ ] Complete independent panel review, hosted checks and protected receiving
-  of this exact correction. Digital Equity retains its separately qualified
-  producer `28404ad0200f1b4e63cb715347c0c9a5f5d3068e`; a later adoption needs
-  a versioned Track 15 handoff and its own qualification.
+- [x] Complete three independent source-panel reviews and preserve their exact
+  source/tree bindings in `concurrency-panel-20261230.json`.
+- [x] Collect the original hosted checks for receiving head
+  `f14c833617086707ad373495822147efb4bf5a15`: all three required contexts pass;
+  `policy-gate` reports 5,149 tests with zero failures/errors and 154 skips.
+  Preserve the applicable Node/Docs failures, DAPANE image advisory refusal,
+  and the separate zero-job public `pull_request_target` startup refusal.
+- [ ] Receive the existing owners' dependency, advisory and platform-policy
+  resolutions, obtain passing applicable hosted checks on the final head, and
+  complete ordinary protected receiving. Enforced required checks alone do
+  not override the written receiving policy. Digital Equity retains its
+  separately qualified producer `28404ad0200f1b4e63cb715347c0c9a5f5d3068e`;
+  a later adoption needs a versioned Track 15 handoff and its own qualification.
 
 The [source and test receipt](concurrency-20261230.json) records the exact
-affected files and holds. This source check does not claim a hosted concurrency
+affected files and holds. The [hosted receiving record](concurrency-hosted-20261230.json)
+preserves the distinction between source qualification, enforced-check success
+and unresolved applicable failures, with a versioned handoff to their existing
+owners. This source check does not claim a hosted concurrency
 trial, scheduled-run acceptance, branch publication or controller commissioning.
 See GitHub's [reusable workflow context](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#github-context)
 and [concurrency documentation](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
