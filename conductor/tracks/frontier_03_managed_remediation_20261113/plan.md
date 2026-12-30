@@ -3,6 +3,13 @@
 ## 30 December — queue receiving continuation
 
 Use the shared conflict record's current continuation acceptance and dependencies.
+Current received main is `720d04ed`, tree `84dca0b6`, after #807, disjoint
+#804 and #806. The two Renovate-validation package leaves, #807's four
+adapter/routing code and test leaves, and #806's six workflow, operator,
+executor and fixture leaves are preserved exactly with the three reviewed
+queue helper/test leaves. The hosted supervisor and local coding wrapper own
+separate claims and must not be nested. Received source and the failed
+twelve-response evaluation do not commission a model, runtime or writer.
 
 - [x] Preserve the latest original scheduled failure and independently verify
   subsequent queue lineage and all 327 preceding charged records.
@@ -115,6 +122,10 @@ or a parallel implementation track.
 - [ ] CF-D: qualify authenticated operational coding admission; synthetic model
   consistency and a non-null registry field cannot grant admission. Preserve
   separate fixture-development and live proposal authority.
+- [x] Connect the shared CF-D handoff/claim/retention composition to the existing
+  coding executor. The [shared readiness record](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md#cf-d-executor-connection--30-december-2026)
+  distinguishes source verification, actual authored-fixture execution and
+  operational admission; no generic issue-worker dispatch is substituted.
 - [ ] CF-D/CF-E: qualify the composed conflict consumer, durable claim,
   repository verification and commissioned publication; retain the current
   transaction canary prerequisite until qualified directly or through a

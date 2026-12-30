@@ -13,6 +13,8 @@
     "renovate": {
       "node-html-parser": "9.0.22",
       "cacache": "21.0.2"
-    }
+    },
+    "tar": "8.2.3",
+    "minimatch": "11.0.25"
   }
 }

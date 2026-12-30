@@ -25,5 +25,17 @@
     "commit": "e95df800eaa89dfe6962b955f3e6448e056d9493",
     "tree": "9c709be3d41d0cec7ab06fd6415170be42bbec53",
     "scope": "received exact-source telemetry policy prerequisite; no model, writer or estate admission"
+  },
+  "conflict_hosted_source_receipt": {
+    "pull_request": 807,
+    "commit": "7f761945fca4401f03e264dc352e58d8cafe0cb4",
+    "tree": "7e31bd5d837055a2cdd69ac74e36c6520cd4a1b6",
+    "scope": "received hosted residual adapter source; failed native evaluation preserved; task, runtime, private-state, publication and estate admission remain open"
+  },
+  "conflict_coding_executor_source_receipt": {
+    "pull_request": 806,
+    "commit": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+    "tree": "84dca0b6cc8b956c292f82e0258933b2ffd74a54",
+    "scope": "received local coding executor and authored fixture source; actual fixture execution, task/runtime/private-state qualification, publication and estate admission remain separate"
   }
 }
