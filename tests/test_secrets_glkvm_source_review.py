@@ -111,6 +111,15 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
         self.assertEqual(transition["previous_review_sha256"],
                          "sha256:" + hashlib.sha256((root / transition["previous_review"]).read_bytes()).hexdigest())
         self.assertEqual(set(transition["changed_controls"]), set(changed))
+        current_review = json.loads(
+            (root / "privacy/conflict-reconciliation-receiving-review-20261230.json").read_bytes()
+        )["control_identity_transition"]
+        self.assertEqual(current_review["previous_review"],
+                         "privacy/models-lang-prompt-source-review-20261230.json")
+        self.assertEqual(current_review["previous_review_sha256"],
+                         "sha256:" + hashlib.sha256((root / current_review["previous_review"]).read_bytes()).hexdigest())
+        self.assertEqual(set(current_review["changed_controls"]),
+                         {"privacy/reviewed-merge-copies.json"})
         for path, identity in record["unchanged_controls"].items():
             with self.subTest(path=path):
                 self.assertTrue(identity.startswith("sha256:"), "Untyped content identity")
@@ -122,6 +131,11 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
                     self.assertEqual(latest["previous"], identity)
                     identity = latest["current"]
                     self.assertTrue(identity.startswith("sha256:"), "Untyped reviewed transition")
+                    if path in current_review["changed_controls"]:
+                        latest = current_review["changed_controls"][path]
+                        self.assertEqual(latest["previous"], identity)
+                        identity = latest["current"]
+                        self.assertTrue(identity.startswith("sha256:"), "Untyped current control review")
                 self.assertTrue(
                     identity == "sha256:" + hashlib.sha256((root / path).read_bytes()).hexdigest(),
                     "Control source differs from its explicit current review",

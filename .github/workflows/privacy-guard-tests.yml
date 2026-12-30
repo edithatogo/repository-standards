@@ -144,3 +144,73 @@ jobs:
           persist-credentials: false
       - name: Exercise the complete composite action
         uses: ./.github/actions/privacy-secrets
+      - name: Fetch retained conflict reconciliation ranges
+        env:
+          CONFLICT_PRIVACY_LOG: ${{ runner.temp }}/conflict-range-privacy.log
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          git -c core.hooksPath=/dev/null fetch --quiet --no-tags --no-recurse-submodules https://github.com/edithatogo/repository-standards.git dd168f694bfcf97cc4d273e15bb8518254ee5930 f8ebcb0c47a929542e255535ee0041f6702ee9f1 188d7bf8824875cbb399f2b3f7c24b03e905861b 2>&1 | tee "$CONFLICT_PRIVACY_LOG"
+      - name: Verify original conflict reconciliation ranges
+        env:
+          PYTHONPATH: scripts:tests
+          CONFLICT_REVIEW_ROOT: ${{ github.workspace }}
+          GITLEAKS_BINARY: ${{ runner.temp }}/privacy-guard/bin/gitleaks
+          CONFLICT_PRIVACY_LOG: ${{ runner.temp }}/conflict-range-privacy.log
+          CONFLICT_PRIVACY_SUMMARY: ${{ runner.temp }}/conflict-range-privacy-summary.json
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          test -x "$GITLEAKS_BINARY"
+          git diff --no-ext-diff --no-textconv --quiet HEAD
+          "$RUNNER_TEMP/privacy-guard/venv/bin/python" - <<'PY' 2>&1 | tee -a "$CONFLICT_PRIVACY_LOG"
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import unittest
+          from test_secrets_conflict_consolidation_review import ConflictConsolidationNativeReviewTests
+
+          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          if source != os.environ['GITHUB_SHA']:
+              raise SystemExit('Producer checkout differs from the workflow source')
+          suite = unittest.defaultTestLoader.loadTestsFromTestCase(ConflictConsolidationNativeReviewTests)
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          observations = ConflictConsolidationNativeReviewTests.observations
+          passed = result.wasSuccessful() and not result.skipped and result.testsRun == 2 and len(observations) == 3
+          summary = {
+              'schema_version': 1,
+              'evidence_kind': 'conflict_reconciliation_original_range_privacy_canary',
+              'status': 'passed' if passed else 'failed',
+              'producer_commit': source,
+              'producer_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
+              'run_id': os.environ['GITHUB_RUN_ID'],
+              'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'gitleaks_sha256': hashlib.sha256(Path(os.environ['GITLEAKS_BINARY']).read_bytes()).hexdigest(),
+              'range_observations': observations,
+              'tests_run': result.testsRun,
+              'failures': len(result.failures),
+              'errors': len(result.errors),
+              'skipped': len(result.skipped),
+              'full_history_audit': False,
+              'model_execution': False,
+              'model_or_task_qualification': False,
+          }
+          Path(os.environ['CONFLICT_PRIVACY_SUMMARY']).write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+          raise SystemExit(0 if passed else 1)
+          PY
+      - name: Retain original conflict range qualification
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conflict-original-range-privacy-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/conflict-range-privacy.log
+            ${{ runner.temp }}/conflict-range-privacy-summary.json
+          if-no-files-found: error
+          retention-days: 7

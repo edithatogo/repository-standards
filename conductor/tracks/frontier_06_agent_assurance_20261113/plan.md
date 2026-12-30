@@ -6,20 +6,16 @@ preserving historical evidence and the existing scientific admission gates.
 
 ## 30 December — reconcile received source and queue receiving
 
-The #817 baseline was `cfa1392c7939bc201b591684a1ce7d2a63f7f770`, tree
-`cdcadc213b38a2f4bc249738683fe185522fbf95`, after #807, disjoint #804,
-#806, disjoint #812, #813, the reusable-concurrency repair #809 and the bounded
-pending-wakeup/CF-F record #815, followed by #817's separate launcher-admission
-producer repair. Preserve all three received #817 paths, all 14 #815 paths, the remaining
-received #809 paths and the interpreter-compatible Git
-guard, exact evaluation source rebinding and workflow/test changes alongside
-the three reviewed queue helper/test files and all unrelated received source.
-The shared record retains both lanes' historical evidence. The hosted supervisor
-and local coding wrapper own separate
-claim transitions and must not be nested. The combined candidate requires
-independent review, renewed source-bound policy evidence and complete
-native/hosted validation before the queue correction is received. No model,
-runtime, private-state or publication admission follows.
+The shared record is composed on received #841 at
+`aab55d632a2eabe9bb2f4235b5ba31151261b28f`, tree `2f9b2a9d`, preserving
+#836's consolidated source, #837's pin reconciliation received through #838,
+and #840's exact historical hosted verification below.
+Queue correction #816 and complementary producer #822 retain their independently
+verified original hosted and strict-check evidence. Preserve every older
+immutable-pin failure and the still-open exact privacy-occurrence repair.
+The hosted supervisor and local coding wrapper own separate claims and must not
+be nested. Source receiving and repeated queue execution grant no model,
+runtime, private-state or unattended publication admission.
 
 - [x] Reuse received #813 instead of publishing a second interpreter transition.
   Independent review reproduces 55 focused tests on both Python 3.12.16 and 3.15.1;
@@ -39,6 +35,20 @@ runtime, private-state or publication admission follows.
   the separate failed evaluation cohort remains negative evidence.
 - [x] Observe protected source receiving of the existing #817 launcher producer
   at `cfa1392c`; preserve its catalogue, digest and evidence leaf exactly.
+- [x] Preserve authenticated failed native fixture 52757246295 alongside the
+  successful fixture: two actual calls, no result file or candidate, terminal
+  failed authored claim and duplicate refusal. The first requests differ in
+  working-directory text; do not claim identical-request nondeterminism.
+- [x] Authenticate retained queue source `4cd72f64` through original hosted
+  synthetic merge `5c63e12e`: all 5,163 tests, 390 modules and 11 static checks pass
+  with 154 skips and no failures/errors. Rehash all 250 coverage source bindings.
+  Preserve the old immutable producer's 88 reviewed / seven inactive failure.
+- [x] Authenticate protected source receiving of #816 and complementary #822,
+  preserving #817's rationale, review URL and every unrelated binding. Original
+  hosted policy passes 5,165 and 5,168 tests respectively, with 154 capability
+  skips, zero failures/errors and 11 static checks each. The actual proposed
+  producer scans all 739 source files with 95 reviewed and zero inactive
+  bindings; this is separate from immutable consumer adoption.
 - [x] Receive the six queue source bindings in [#822](https://github.com/edithatogo/repository-standards/pull/822).
   Its merged commit `a7ae05f69be87f20512536073cd023bfe6f8671f` retains
   the launcher review from #817.
@@ -64,6 +74,21 @@ runtime, private-state or publication admission follows.
   passed 401 of 401 modules with 5,339 tests, 170 skips and zero failures or errors.
   [Node and Docs](https://github.com/edithatogo/repository-standards/actions/runs/52796842846)
   failed separately on that push. Recheck the pin when reviewed inputs change.
+- [ ] Receive the bounded CF follow-through restoring exact R2 occurrence
+  bindings and the regression test omitted by consolidation. #826 head `273201c8`
+  was published then closed unmerged; prior local/native review is retained,
+  with no receiving credit for omitted bytes. Keep the received six-file CF-D
+  execution continuation in #841 separate; its writer owns terminal accounting,
+  collector-abort propagation and the subsequent native executor trial. The
+  overlapping local counter proposal remains retained as superseded evidence.
+- [x] Authenticate native schema-condition run 52796354251 on received `ef77d78a`:
+  twelve actual responses, each pass three correct/two incorrect/one appropriate
+  abstention, zero invalid envelopes and six matching response pairs. Ten native
+  bundles preserve unrelated changes; six pass behavior and four refuse. No
+  executor or durable claim runs; preserve prior failures and false authority.
+- [ ] Resolve remaining semantic failures and independently qualify the conflict
+  task, runtime and private state before commissioning live proposal execution.
+  Two matching repetitions and improved envelope handling do not satisfy admission.
 
 ## 30 December — execute the commissioned residual worker
 

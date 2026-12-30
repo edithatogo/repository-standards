@@ -1,0 +1,56 @@
+{
+  "actual_native_range_results": [
+    {
+      "base": "6e36c6625f44ea7da4313156b36c53cbe7f5ea97",
+      "blocking": 0,
+      "detected": 1,
+      "head": "dd168f694bfcf97cc4d273e15bb8518254ee5930",
+      "reviewed": 1
+    },
+    {
+      "base": "a7ae05f69be87f20512536073cd023bfe6f8671f",
+      "blocking": 0,
+      "detected": 1,
+      "head": "f8ebcb0c47a929542e255535ee0041f6702ee9f1",
+      "reviewed": 1
+    },
+    {
+      "base": "97f1709129954c437e6cef88f910c3bdaafc3465",
+      "blocking": 0,
+      "detected": 7,
+      "head": "188d7bf8824875cbb399f2b3f7c24b03e905861b",
+      "reviewed": 7
+    }
+  ],
+  "control_identity_transition": {
+    "changed_controls": {
+      "privacy/reviewed-merge-copies.json": {
+        "current": "sha256:22217ac5db2c160d700d22fdd5788aafaaaee2c18f45b2321f8964a7c35bbefc",
+        "previous": "sha256:a778446234e5566784a7aa23418ca2610ee7c99dd42b9202c801be6aac60370a",
+        "reason": "Append one independently reviewed whole-file binding for the exact retained public conflict receipt. Preserve all 568 prior bindings and the existing exactly-two-parent ancestry and complete-source identity checks."
+      }
+    },
+    "previous_review": "privacy/models-lang-prompt-source-review-20261230.json",
+    "previous_review_sha256": "sha256:7a34e12c0c8365a97e5f3331e913831fc8bbd607c9945b16f9df82dc854c31d9"
+  },
+  "independent_review_receipt_sha256": "983033e23b4592452fc804dc0fbe8dcc76e7fc0bcd98842303524908a5c5e17f",
+  "preserved_controls": {
+    "candidate_binding_count": 569,
+    "configuration_sha256": "5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330",
+    "copy_registry_limit_bytes": 573440,
+    "finding_registry_limit_bytes": 753664,
+    "previous_binding_count": 568,
+    "previous_serialized_prefix_bytes": 571389,
+    "previous_serialized_prefix_sha256": "310fb1e0aee4ff6c3653bf547f7e472c50479cc2f47ac2ee5d82760114e53175",
+    "scanner_sha256": "f8180c51858fce762caab095f2471827319cbd660382a57ab4be533f5e40d4d7",
+    "source_preimage_limit_bytes": 1048576
+  },
+  "qualification_limits": [
+    "The native results are the independently executed original ranges using the frozen 562ec3ae registry and controls; they are not hosted execution of this follow-through commit.",
+    "The unchanged received #836 registry still refuses all seven original findings; that negative result is retained.",
+    "No scanner match logic, capacity, source-preimage bound, staged-mode refusal, model admission or publication authority changes.",
+    "The historical GLKVM, Models Lang greedy and Models Lang prompt source review receipts remain byte-identical."
+  ],
+  "schema_version": 1,
+  "scope": "append_one_exact_conflict_receipt_copy_binding_without_changing_matcher_or_resource_limits"
+}
