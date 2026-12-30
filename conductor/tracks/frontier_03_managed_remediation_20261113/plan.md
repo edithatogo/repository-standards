@@ -4,6 +4,18 @@ Current SM02/SM03/SM08 prompt work follows the
 [shared F03/F06/QS-03 qualification increment](../frontier_06_agent_assurance_20261113/prompt-qualification-20261230.md).
 Source, native task qualification and natural advisory delivery remain separate.
 
+## 31 December — persistent qualification continuation
+
+Use the [existing shared package](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md#31-december-continuation-exact-inputs-and-persistent-qualification)
+on received #844. Preserve the source-received #843/#844 work and prior failures.
+
+- [x] Exercise consumed-attempt and candidate-retention transitions across actual
+  separate processes and an on-disk Git journal, including ambiguous receiving.
+- [ ] Independently verify original hosted persistence/receiver evidence and the
+  exact source package before ordinary protected receiving.
+- [ ] Retain authenticated operational private-state, #24 transaction, model,
+  runtime and unattended publication acceptance as separate open conditions.
+
 ## 30 December — queue receiving continuation
 
 Use the shared conflict record's checkpoint on protected-received #843 at

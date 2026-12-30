@@ -15,6 +15,17 @@ Central standards controls and evidence contracts only; consumer repositories re
 
 ## Conflict residual assurance
 
+The 31 December input contract must deliver complete ancestor/head/base bytes and
+request identities to the existing executor before its first inference call.
+Its canonical untrusted envelope includes UTF-8 decoding and JSON escaping in
+the fixed 8,192-byte initial-task bound; oversized input is refused intact.
+Retain the exact task digest and encoded length. Installed-framework scripted
+tests establish delivery and guard behavior only. Actual native comparison
+still depends on received source, authenticated original calls, F03 sealed
+claims and F04 independent receiving. A successful authored fixture does not
+replace independent conflict-task evaluation or total transcript, containment
+and resource qualification under the unchanged operational 4 GiB limit.
+
 The [29 December F03/F06 requirements](conflict-detection-first-20261229.md)
 define MoSCoW acceptance and the intended workflow. Only canonical unresolved
 semantic holds may request an agent. Infrastructure, resource, protected-path

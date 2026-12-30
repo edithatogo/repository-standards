@@ -19,6 +19,17 @@ Central standards controls and evidence contracts only; consumer repositories re
 
 ## Conflict service evidence
 
+The 31 December service increment requires original event action, exact caller
+and producer sources, current head/target observations, job timing and artifact
+identity. Separate transitions must witness opened, reopened, synchronization,
+draft/ready eligibility, label delivery and a target push while its PR is open.
+A later successful schedule establishes only its observed catch-up interval;
+preserve the earlier missed starts and their intended-slot denominator. Compare
+immutable schema-3 checkpoints for charged history, new work, duplicate results,
+age and API use. These witnesses depend on F03's persistence and F06's separate
+admission gates. Installed configuration, one public sweep and private repository
+visibility do not establish universal service coverage.
+
 Use the shared [F03/F06 package](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md).
 Report archived, unavailable, private and unsupported callers against the
 observed denominator. Verify default and target branch configuration separately

@@ -8,6 +8,149 @@ and independent read-only review. F03 owns observation, durable state and
 publication; F06 owns residual eligibility and qualified agent execution;
 F04 retains independent candidate and consumer verification.
 
+## 31 December continuation: exact inputs and persistent qualification
+
+This owner-authorized continuation starts from received #844 at
+`9bc1e36eebf139b5a69576d6100c921a64aec5ce`, tree
+`c41976dbd90221d78cf9d92d8fd69975405619d5`. The existing F03/F06 integrator
+receives one coherent source package. The CF-D writer owns only the existing
+coding executor and its adapter/installed-framework tests. The CF-E writer owns
+the native journal qualification command, its tests and the existing controller
+qualification workflow. The CF-F reviewer verifies original service/event
+evidence and a separate, explicitly non-merging benign event fixture. The
+integrator alone owns these shared Conductor records. Existing #827/#828,
+external fixture #839 and consumer rollout lanes retain their owners.
+
+| Priority | Acceptance in this continuation |
+| --- | --- |
+| Must | Supply the exact bounded ancestor/head/base/request data to the existing executor before its first call; retain its digest and byte length, refuse over-budget input without truncation, preserve abstention and independent verification. |
+| Must | Exercise existing private-journal transitions against an actual on-disk Git store across separate processes; preserve consumed attempts, ambiguous acknowledgements, terminal results and independently received candidate bytes. |
+| Must | Verify original hosted outputs for the exact reviewed source; keep fixture persistence separate from authenticated operational private storage, model admission and publication. |
+| Should | Authenticate the later scheduled catch-up and remaining owner PR/eligibility/nondefault-target event witnesses, preserving exact sources, timing and coverage denominators. |
+| Won't | Remove the #24 transaction prerequisite, substitute a supplied admission flag, expand the 4 GiB runtime, activate an unattended writer, spend private Actions funds or alter another writer's fixture. |
+
+The latest received generic coding and authored benchmark evidence still grants
+no conflict-task admission. Existing model/runtime/evaluation infrastructure is
+reused. The scoped changes and hosted results must be independently reviewed
+before ordinary protected receiving. Historical failures below remain intact.
+
+### Implemented source and local assurance
+
+The executor supplies complete original UTF-8 inputs and request hashes in a
+canonical `inline-json-v1` first task. The full encoded task is capped at 8,192
+bytes; its digest/length are retained and oversized input is refused intact.
+Original omission regressions are retained. Seventy focused/adjacent tests and
+four installed-framework tests pass; scripted actions grant no inference credit.
+
+The qualification command reuses `PrivateRef`/`Hosted` against native local Git.
+Separate processes exercise completion, abrupt consumed exit, lost acknowledgement,
+unsealed consumption, wrong behavior and stale input. All six preserve exactly
+one consumption and refuse a later duplicate. Candidate reconstruction occurs
+after producer exit. Git's `--shared=0600` fixes a reproduced ambient-0022 child
+permission defect without changing the process mask or production Git helper.
+Eleven native tests and six cases pass; independent review rehashes 194 retained
+files and reopens every journal. A bounded credential-free job in the existing
+controller qualification workflow retains original stores and receipts.
+
+The native-executor fixture now uses that same journal and reopens it before
+duplicate admission. The combined source passes 82 focused tests. An installed
+framework/journal composition retains 76 paths within the unchanged 128-path
+cap, with zero native completions. Independent review found three loaded
+maintenance profiles missing from the import-only manifest. The follow-up binds
+all three, preserves the original three RED failures, and passes 14 qualification
+tests. The resulting manifest binds 109 source/input files. Native Python security
+on the preceding reviewed `0625455` source scans 764/764 files with 95
+reviewed/zero inactive findings; both pinned workflow
+tools scan 155/155 files and pass.
+
+The pre-follow-up full local run remains failed: 5,387 tests/405 modules, 173
+capability skips, two failures and one error in the unchanged Unix-socket module.
+A direct probe confirms `AF_UNIX` construction is denied with `EPERM` here. The
+other 404 modules and 11 static checks pass; no test is disabled. Changed-path
+preflight passes five groups. Exact final hosted validation remains required.
+
+Independent SHA-256 receipts: journal implementation
+`601d6efbb57b0d2cac93b7e5597817e9154a695b546975412c10f89e49305d01`;
+combined source/security
+`50717d4fbbaa79d60d6c4a331702fec06e79399462ba1fbba7ac81682e55640a`;
+persistence assurance
+`704cc3d021bb923ac13a0b56aacb0da107d479211c7348f0d3aff6a2dcdae787`;
+loaded-profile correction
+`91288957a9692bfa15304838660ccda102d3c47de637528ddacb636761c47da5`.
+
+Local persistence is not commissioned private transport or off-host durability.
+Provider metadata/admission remain authored. #24's mixed rejection/head advance
+remains failed and `Session.verify` is unchanged. The received owned-repair pilot
+qualifies a protected verified snapshot without unattended writer credit. #192,
+the 4 GiB operational runtime and independent conflict holdout remain open.
+
+### New service and event witnesses
+
+Original scheduled [52828025221](https://github.com/edithatogo/repository-standards/actions/runs/52828025221)
+on `9bc1e36e` observes 110 public/101 active repositories and 53 PRs, using 34 API
+requests and two preparations. Artifact `18272943084` is 14,611 bytes, SHA-256
+`c891c6781819c79aa71deafce22b4b9fe8531061a717b2ceb77750fede10ecbf`.
+Queue `e000772738322bd13cf26e47016357b7ff1f1ec9`, tree
+`7595ae5a31e54d34fb5945b347c6d85792a54562`, directly follows `323d1382`;
+all 346 earlier charged rows are unchanged and two new charges yield 348.
+The 9,750-second checkpoint interval is not absolute backlog age. No candidate,
+handoff or model runs. All three completion criteria remain `held_source_changed`
+with historical `verified_superseded_source`; scheduled publication is skipped.
+Independent review: `c47acb9a76ccc32c3a9ca132933b80284688dd2532cd90cd7c722c0b0c829643`.
+
+Separate inert [fixture #845](https://github.com/edithatogo/repository-standards/pull/845)
+never targets main. Initial head/target `49dcb1a1`/`0af72e60` advance to
+`095e5ead`/`6592e14f`; all prepared marker combinations merge cleanly in native
+Git. Actual original event executions are separately retained:
+
+| Event | Run | Observed fixture disposition |
+| --- | --- | --- |
+| Opened | 52854493343 | Initial pair clear; held/draft. |
+| Ready for review | 52854831310 | Same identity clear/none. |
+| Converted to draft | 52855045791 | Same identity held/draft. |
+| Labelled | 52855273755 | Delivery observed; draft hold unchanged. |
+| Unlabelled | 52855499481 | Removal observed; draft hold unchanged. |
+| Reopened | 52855893708 | Initial pair and draft hold retained. |
+| Synchronized | 52856236326 | New head, unchanged target. |
+| Nondefault target push while PR open | 52856536886 | New live pair, cached PR base retained separately; unknown/draft. |
+
+`external-hold` is only a label-delivery fixture, not a controller hold. The target
+push's optimistic initial verification expectation remains negative evidence;
+the actual unknown is not promoted to clear/conflict. The eight events use 24 API
+requests and repeat the same unrelated PR810 preparation eight times in ephemeral
+state: seven repeats, zero durable charges/candidates/handoffs/model calls.
+Discovery totals 12.659 seconds, preparation 10.804 seconds; run-created to
+job-start ranges 2–27 seconds under serialized low load. Aggregate receipt:
+`2dbbc34563689cc01bcc27606c170018a31e8874007a35ceddbc18836befe4bc`.
+The `edited` subtype and primary per-repository schedule remain newly unwitnessed.
+
+Original [CI completion 52818459027](https://github.com/edithatogo/repository-standards/actions/runs/52818459027)
+witnesses `workflow_run/completed`, six PRs, three requests and one ephemeral
+preparation. Its upstream CI ID is absent from the log; only the event class is
+credited. Installed/private coverage retains the dated denominators below.
+
+The native large-tree assessment confirms 4,096 leaves pass, 4,097 refuse
+`tree_budget`, and 4,096 long-name leaves refuse `git_output_budget`. An authored
+5,788-blob/588-directory tree also refuses the cap. Compact metadata omits the
+paths/attributes needed by complete-tree verification; unchanged subtree reuse
+already exists. No resource limit or inventory requirement changes. Archive
+#907's external merge supersedes its historical refusal without qualifying that
+route. Pilot #1's current `5dda4f79`/`44239cd8` pair is clear; its old receiving
+refusal remains historical. Physiology-medallion #3 still depends on the separately
+owned Software contracts workflow before protected receiving.
+
+```mermaid
+flowchart TD
+    inputs["Exact retained inputs"] --> claim["Sealed local Git claim"]
+    claim --> executor["Existing coding executor"]
+    executor --> candidate["Retained candidate and receipts"]
+    candidate --> receiving{"Independent behavior and freshness"}
+    receiving -->|"Pass"| snapshot["Verified snapshot"]
+    receiving -->|"Refuse"| retained["Retained failure or supersession"]
+    snapshot --> admission{"Separate operational admission"}
+    admission -->|"Not qualified"| held["Live execution and writer held"]
+```
+
 ## 30 December receiving and repeated service checkpoint
 
 ### Protected #843 receiving and current bounded witnesses
