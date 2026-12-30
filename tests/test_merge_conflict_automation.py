@@ -23,7 +23,8 @@ class AutomationTests(unittest.TestCase):
         if central:
             expected = render('47d11100b2be3174c9f00d2031e532e3171eb304', 'main',
                               ['Policy gate', 'Pull request integration plan'],
-                              owner_only_pr_target=True, complete_wakeups=True, separate_pr_target=True)
+                              owner_only_pr_target=True, complete_wakeups=True,
+                              separate_pr_target=True, retain_pending=True)
             self.assertEqual(workflow, yaml.load(expected, Loader=yaml.BaseLoader))
             return
         # Keep the existing observer routes without direct PR execution events.
