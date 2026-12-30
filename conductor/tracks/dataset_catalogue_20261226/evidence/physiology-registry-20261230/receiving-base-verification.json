@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "record_type": "candidate_rebase_verification",
+  "observed_at_utc": "2026-12-30T12:01:55.553715+00:00",
+  "original_reviewed_candidate": "c3ba0417969c317907c54c75db9eeea3bd95ff33",
+  "current_base": "ca34515e7ba3a6902568c966f43b73e7326f8a18",
+  "rebased_candidate": "5ed65556368dcbc0b97a5626876f9436122ca1ca",
+  "upstream_changes": [
+    "tooling/renovate-validation/package-lock.json",
+    "tooling/renovate-validation/package.json"
+  ],
+  "all_ten_reviewed_file_hashes_unchanged": true,
+  "focused_tests": {
+    "run": 34,
+    "passed": 34,
+    "skipped": 0
+  },
+  "changed_path_preflight": "passed",
+  "required_receiving_CI": "pending",
+  "protected_integration": "pending",
+  "hub_proposal_and_receiving": "pending",
+  "files": [
+    {
+      "path": "registry-candidate-c3ba0417969c-independent-review.json",
+      "sha256": "c7ab344910b1b409d4ef2d6e8845382b3fa80913f378062b4cf35e5194182aad"
+    },
+    {
+      "path": "registry-candidate-c3ba0417969c-independent-review.md",
+      "sha256": "25e95655bfecc98a10263794217ece6026d97b0423e72001c30332ce4d739207"
+    },
+    {
+      "path": "registry-candidate-c3ba0417969c-focused-tests.log",
+      "sha256": "c5ed84850e4c2c06bb05bdbc95199f8bcfe396b5df519975c34a93f3201fba03"
+    },
+    {
+      "path": "receiving-rebased-focused-tests.log",
+      "sha256": "e7a358c9c594b2e60203fc0edb42ed6ec8995ffe4efaef7f969ffc6073428d89"
+    },
+    {
+      "path": "receiving-rebased-preflight.json",
+      "sha256": "3b04f2df74c0549539dfb284c2e522e0ecb299b29d8b0eac1950520837954843"
+    },
+    {
+      "path": "receiving-rebased-preflight.log",
+      "sha256": "d58308e16bb4c5eb40ebf37e0a4f2c98c71a924005e122bf75fcc98c2f9ea4d5"
+    }
+  ]
+}
