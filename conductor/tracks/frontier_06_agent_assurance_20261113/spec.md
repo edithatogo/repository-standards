@@ -91,3 +91,10 @@ to the original inference archive, source histories and exact answer bytes;
 retain failed cases and both repetitions. Retrospective fixture queue/provider
 snapshots are not claims that governed original inference. Measure replay time
 separately from original model latency and grant no new-inference credit.
+
+Queue confirmation and task qualification remain distinct. A later queue read
+cannot admit an original failed handoff artifact or authorize a model callback.
+Require a fresh successful current-policy producer receipt before the hosted
+retained-candidate lifecycle. Preserve the original native task failures when
+rechecking their archives: independent semantic recomputation is additional
+verification, not new inference or an expanded independent holdout.

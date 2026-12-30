@@ -1,5 +1,6 @@
 """Contract tests for the public dataset projection."""
 
+import json
 import unittest
 from unittest.mock import patch
 
@@ -73,6 +74,53 @@ class Discovery(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     c.pages(root)
                 self.assertLessEqual(get.call_count, 2)
+
+    def scan(self, head, blob):
+        project = dict(
+            full_name="edithatogo/example",
+            default_branch="main",
+            private=False,
+            visibility="public",
+            archived=False,
+            disabled=False,
+            fork=False,
+        )
+        tree = {
+            "truncated": False,
+            "tree": [dict(type="blob", mode="100644", path="data/x.csv", sha=blob)],
+        }
+        replies = [(head.encode(), ""), (json.dumps(tree).encode(), "")]
+        with patch.object(c, "get", side_effect=replies):
+            return c.scan_project(project)
+
+    def test_github_preserves_full_sha1_and_sha256_object_ids(self):
+        for width in (40, 64):
+            with self.subTest(width=width):
+                head, blob = "b" * width, "c" * width
+                project, matches = self.scan(head, blob)
+                self.assertEqual(project["status"], "scanned")
+                self.assertEqual(project["commit"], head)
+                self.assertEqual(matches[0]["blob"], blob)
+                self.assertIn(f"/blob/{head}/", matches[0]["source"])
+
+    def test_github_holds_partial_invalid_and_mixed_object_ids(self):
+        for head, blob in [
+            ("a" * 41, "b" * 41),
+            ("a" * 63, "b" * 63),
+            ("z" * 64, "b" * 64),
+            ("a" * 64, "z" * 64),
+            ("a" * 64, None),
+            ("a" * 64, "b" * 40),
+            ("a" * 40, "b" * 64),
+        ]:
+            with self.subTest(head=head, blob=blob):
+                project, matches = self.scan(head, blob)
+                self.assertEqual(project["status"], "unknown_ValueError")
+                self.assertEqual(matches, [])
+
+    def test_github_format_does_not_expand_hub_pins(self):
+        with self.assertRaises(ValueError):
+            c.reconcile([hub(sha="a" * 64)], [entry()], set())
 
     def test_classification_is_conservative(self):
         self.assertEqual(c.kind("release/datapackage.json"), "descriptor")
