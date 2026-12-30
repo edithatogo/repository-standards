@@ -19,6 +19,18 @@
   all 327 prior charges; 110 public repositories, zero new preparations, 32
   controller requests and 20.286930786 seconds of measured discovery. The original
   attempt-1 failure remains retained; this proves manual, not automatic, recovery.
+- [x] Independently verify original first-attempt public jobs 52746879216 and
+  52751217711: 110 observed public repositories each, four new preparations and
+  charges, 70 controller requests, all preceding charges preserved from 327 to
+  329 to 331, and queue `fee979b8` received. No new deterministic candidate or
+  model execution occurs. Both full workflows retain separate `stale_main`
+  completion failures; public-job success does not erase them.
+- [x] Retain measured discovery and all four preparation durations. The same
+  ticket persists across a 2,066-second queue-commit interval; this is a bounded
+  observed backlog interval, without a sustained fairness or latency claim.
+- [ ] Reconcile the existing #815 pending-wakeup/coverage package when received;
+  do not duplicate its caller contract or infer new private/event execution from
+  its declared configuration. The dated immutable-source census remains separate.
 - [x] Recheck all three held_source_changed criteria. Preserve the additional
   native-recovery historical held_candidate_changed result without inferring
   an unrecorded head change or rewriting the historical receipts.

@@ -3,11 +3,11 @@
 ## 30 December — queue receiving continuation
 
 Use the shared conflict record's current continuation acceptance and dependencies.
-Current received main is `720d04ed`, tree `84dca0b6`, after #807, disjoint
-#804 and #806. The two Renovate-validation package leaves, #807's four
-adapter/routing code and test leaves, and #806's six workflow, operator,
-executor and fixture leaves are preserved exactly with the three reviewed
-queue helper/test leaves. The hosted supervisor and local coding wrapper own
+Current received main is `ed43062e`, tree `4e57cac5`, after #807, disjoint
+#804, #806, disjoint #812 and the existing interpreter repair #813. Preserve
+the received runtime repair and evaluation source rebinding exactly, alongside
+the three reviewed queue helper/test leaves and all unrelated received source.
+The hosted supervisor and local coding wrapper own
 separate claims and must not be nested. Received source and the failed
 twelve-response evaluation do not commission a model, runtime or writer.
 
@@ -24,9 +24,17 @@ twelve-response evaluation do not commission a model, runtime or writer.
   or inference. This does not execute or receive the candidate correction.
 - [ ] Receive the bounded one-write confirmation correction after independent
   review, renewed source-bound policy evidence and exact hosted native checks.
-- [ ] Obtain a fresh successfully persisted first-attempt current-policy producer
-  before the existing prepare/stale pilot; preserve the same central source across
-  phases. The unchanged producer predicate refuses attempt 2 at producer_identity.
+- [x] Independently verify successful first-attempt public jobs 52746879216 and
+  52751217711, including original archives and native queue lineage. Preserve
+  both separate completion failures at `stale_main`; do not call the full runs green.
+- [x] Verify original fixed-pilot preparation 52748452767 and stale receiving
+  52751069809 on the same central source `720d04ed`. Retain the correct candidate,
+  the wrong-merge-intent counterexample and exact source-superseded refusal after
+  head `36996fb3` advanced to `611ef252`, with target `24789d2d` unchanged.
+- [ ] Reconcile the advanced source's separate preparation and owned-repair
+  receiving evidence. The initial candidate is superseded; later source and
+  target changes require their own exact receipts. Preserve the failed attempt-1
+  and positive attempt-2 recovery evidence and unchanged producer predicate.
 - [ ] Complete ordinary owned-repair receiving separately from provider #24's
   unqualified atomic transaction and any unattended writer commission.
 
@@ -111,14 +119,17 @@ or a parallel implementation track.
   hosted policy passes 5,032 tests with 151 skips and no failures/errors.
   Adopt its immutable producer in this telemetry candidate; qualify the
   combined consumer and actual service separately. Preserve the old negative.
-- [ ] Reconcile a changed controller policy identity before the next pilot
-  preparation. Preserve the old handoff and all historical charges; obtain an
-  original handoff for the current policy instead of reusing superseded input.
-- [ ] Witness retained correct and wrong candidates, stale-input refusal and
-  fresh owned-repair receiving through the unchanged controller and repository
-  protections. The first manual preparation has not run: dispatch access is
-  unavailable. Keep the same central commit/tree across preparation and stale
-  receiving; do not advance the pilot source before the first retained artifact.
+- [x] Reconcile the changed controller policy with original first-attempt handoff
+  artifact 18238928422 and preserve all preceding charged rows. The subsequent
+  source advance has its own handoff in artifact 18242631480; it cannot silently
+  replace the original candidate's input.
+- [x] Witness retained correct and wrong candidates and stale-input refusal in
+  original runs 52748452767 and 52751069809. Both use central `720d04ed`; independent
+  native Git, unrelated-leaf and received behavioral verification reproduces
+  the expected snapshot and wrong-intent refusal. No model, claim or writer ran.
+- [ ] Independently reconcile the advanced source's original preparation and
+  protected owned-repair receiving. Preserve the initial superseded candidate's
+  exact archive, bytes, source identities and negative receiving result.
 - [ ] CF-D: qualify authenticated operational coding admission; synthetic model
   consistency and a non-null registry field cannot grant admission. Preserve
   separate fixture-development and live proposal authority.

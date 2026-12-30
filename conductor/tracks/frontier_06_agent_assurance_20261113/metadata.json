@@ -37,5 +37,11 @@
     "commit": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
     "tree": "84dca0b6cc8b956c292f82e0258933b2ffd74a54",
     "scope": "received local coding executor and authored fixture source; actual fixture execution, task/runtime/private-state qualification, publication and estate admission remain separate"
+  },
+  "conflict_executor_compatibility_source_receipt": {
+    "pull_request": 813,
+    "commit": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+    "tree": "4e57cac574a6d39884226ce2d14375b550fd3de7",
+    "scope": "received interpreter-compatible Git guard and unchanged-request evaluation source rebinding; native task, runtime, private-state, publication and estate admission remain separate"
   }
 }

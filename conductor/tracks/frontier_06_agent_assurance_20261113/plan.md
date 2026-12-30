@@ -2,16 +2,28 @@
 
 ## 30 December — reconcile received source and queue receiving
 
-Current received main is `720d04ed5258714d9c1e2dbcf206f346a33157ab`, tree
-`84dca0b6cc8b956c292f82e0258933b2ffd74a54`, after #807, disjoint #804 and
-#806. Preserve both received executor compositions, their workflow/operator
-contract, the two Renovate-validation package leaves and the three reviewed
-queue helper/test files exactly. Semantically merge the three overlapping
-Conductor records. The hosted supervisor and local coding wrapper own separate
+Current received main is `ed43062e03f87d1dfbbdd1e438d08a4a352d4350`, tree
+`4e57cac574a6d39884226ce2d14375b550fd3de7`, after #807, disjoint #804,
+#806, disjoint #812 and #813. Preserve the received interpreter-compatible Git
+guard, exact evaluation source rebinding and workflow/test changes alongside
+the three reviewed queue helper/test files and all unrelated received source.
+The shared record retains both lanes' historical evidence. The hosted supervisor
+and local coding wrapper own separate
 claim transitions and must not be nested. The combined candidate requires
 independent review, renewed source-bound policy evidence and complete
 native/hosted validation before the queue correction is received. No model,
 runtime, private-state or publication admission follows.
+
+- [x] Reuse received #813 instead of publishing a second interpreter transition.
+  Independent review reproduces 55 focused tests on both Python 3.12.16 and 3.15.1;
+  all six evaluation requests and labels remain identical. This is source and
+  compatibility evidence, with actual executor/model/claim qualification separate.
+- [x] Retain the original queue candidate's full local 5,154-test result: 154
+  capability skips, two failures and one error, all at Unix-socket creation
+  denied by this environment. No new skip or changed acceptance condition follows.
+- [ ] Receive the six reviewed source bindings through the existing producer-first
+  policy boundary, then adopt its received immutable pin in the queue consumer.
+  Actual current-source hosted policy and the complete check rollup remain required.
 
 ## 30 December — execute the commissioned residual worker
 
