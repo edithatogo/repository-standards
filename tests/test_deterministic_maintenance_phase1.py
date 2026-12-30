@@ -38,6 +38,28 @@ class TestDeterministicMaintenancePhase1(unittest.TestCase):
                 missing.append(wf.name)
         self.assertEqual(missing, [], f"Workflows missing top-level concurrency: {missing}")
 
+    def test_reusable_workflows_do_not_share_the_callers_concurrency_group(self) -> None:
+        # GitHub supplies the caller's workflow/ref to every reusable workflow.
+        # Project those shared values before comparing the actual source groups;
+        # spelling differences or case must not hide a shared cancellation slot.
+        context = {"workflow": "Consumer checks", "ref": "refs/heads/main"}
+        expression = re.compile(r"\$\{\{\s*github\.(workflow|ref)\s*\}\}")
+
+        def same_caller(group: str) -> str:
+            return expression.sub(lambda match: context[match[1]], group).casefold()
+
+        groups = {same_caller("${{ github.workflow }}-${{ github.ref }}"): ["caller"]}
+        for wf in sorted((REPO / ".github" / "workflows").glob("*.yml")):
+            doc = yaml.safe_load(wf.read_text(encoding="utf-8")) or {}
+            triggers = doc.get("on", doc.get(True, {}))
+            if not isinstance(triggers, dict) or "workflow_call" not in triggers:
+                continue
+            group = doc["concurrency"]["group"]
+            self.assertIsInstance(group, str, wf.name)
+            groups.setdefault(same_caller(group), []).append(wf.name)
+        collisions = [names for names in groups.values() if len(names) > 1]
+        self.assertEqual(collisions, [], f"Reusable concurrency collisions: {collisions}")
+
     def test_no_top_level_write_permissions_in_target_workflows(self) -> None:
         for name in WRITE_PERM_WORKFLOWS:
             doc = yaml.safe_load(

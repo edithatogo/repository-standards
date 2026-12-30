@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "work_package": "deterministic_maintenance_hardening_20261228",
+  "phase": "Phase 1 reusable concurrency correction",
+  "date": "2026-12-30",
+  "base_revision": "6874349bd7089e488f40b107d9d3417fb01d1788",
+  "status": "focused_verification_passed_full_suite_failures_preserved_pending_hosted_receiving",
+  "source": {
+    "affected_workflows": [
+      {
+        "path": ".github/workflows/coverage-evidence.yml",
+        "old_sha256": "cc10e5cac7492c82345aab89ecd90420fc657560f6c5d8d95023c321fd52c7b0",
+        "new_sha256": "452f44089f678b497603be560e357236f0c19f0c809b9750c790abf95db8c84a",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "coverage-evidence-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/data-ci.yml",
+        "old_sha256": "89b483d62e224f743a3559c0dee495329b5c8ca6e2344ddfaba3c9cc598e1934",
+        "new_sha256": "d5ab898d98760ed204edfa11788d2ede6f6f8ca9e57be237523f6c143662f728",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "data-ci-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/docs-ci.yml",
+        "old_sha256": "1d6c3e6a72f8621ae3d5620321bb9fa7b98b7f4df072a03a3d5d9c0f576743e4",
+        "new_sha256": "be0560dfabe5a93fa794700fde3014d10f2315c802a79eed8acec157adb0a30f",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "docs-ci-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/latex-ci.yml",
+        "old_sha256": "5fc1a4b2b869c9895d31d2e5c0073649a311f7e470474f99952b7184c3d86f0e",
+        "new_sha256": "2ff9e6f149ab97f5b35dea10b13856cc133fdd993fb509b097204545842c2e36",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "latex-ci-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/maintenance-hosted.yml",
+        "old_sha256": "924bab5be1ac03122ed56f65385fca94378fba319800cac75a235d8ff6dc3621",
+        "new_sha256": "45bc55f0c64ca3e7508456b85bfd417cb58752bc77f623ec129617a933d4922d",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "maintenance-hosted-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/node-ci.yml",
+        "old_sha256": "42e6f9ed04be315d81f391bb084858ebb755a9650dc1da77b8720b20e7f70dd8",
+        "new_sha256": "051e62f50ff4cd786a8a1244dabac7f217f4748012be66e0195a45adb21e4967",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "node-ci-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/python-ci.yml",
+        "old_sha256": "895dc60122dd348a905e2b579161876244435b5796c853cb40c0bc0f49b0cbd9",
+        "new_sha256": "2c8f7821d86118b16d71cc3bf447036fee5cc130ae62c6cf1ba20529912daecb",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "python-ci-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/python-quality.yml",
+        "old_sha256": "fbb149ee9aba9f4c7d4cb29b7d14cde9534161bc6e5c612b13904364e3fae8e7",
+        "new_sha256": "da3030e3a0391e806fb3f7d0c8e9c2755cbdf6797295fd645e83194626a0c153",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "python-quality-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/python-test.yml",
+        "old_sha256": "01bdfaa542932f9c3ee2dbce3398f4594c629e1dce895e1a84e0939df540f115",
+        "new_sha256": "ef0a5b73b4eb1267494761cbf1a38c9c2c12c7169d4c9d02bc1517d69a3f6f98",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "python-test-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/reusable-ai-sec-apple.yml",
+        "old_sha256": "c31be4ffb7a178bb5f8c4f4f4b3f9e55d9c5cd128cb8f8b3581e51ead503cd7c",
+        "new_sha256": "adce572c4292644b18978037e1b3321f511e75669a6c442cebfd7b4d0442b8d5",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "reusable-ai-sec-apple-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/reusable-ai-sec-dapane.yml",
+        "old_sha256": "8d6dc13cb3d306b426f5ffa0a98dc4639a7533328bf05b69c2ef55e7f460c216",
+        "new_sha256": "ba7101a1ea64b6ea0b6ced49d62d34e1e0e72e8b5a6269a4b855c43f4c136c9c",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "reusable-ai-sec-dapane-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/reusable-ai-sec-pipeline.yml",
+        "old_sha256": "0ed1b5a579fb2d693a1587fc95b0350d849e6963e2526f3c6061bcfb10952b89",
+        "new_sha256": "27b630b6bc6739f35822a90415f6ddf26569aac5b015b1e77bcb29023d2b4846",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "reusable-ai-sec-pipeline-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/reusable-ast-autofix.yml",
+        "old_sha256": "8277803d31e59cb2703105fa489789a4bf6b8c82c0c26f14994f384076d4e398",
+        "new_sha256": "bcf3bebb027472ad0b2d1ed4b84620cbb3c0ac16c3fe97f67179c0db16c7ee54",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "reusable-ast-autofix-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/reusable-cargo-machete.yml",
+        "old_sha256": "92b30411071bb655a2e5f241f85dfec0dade5c73470b76cec7d951c8a2aa064d",
+        "new_sha256": "1d839c653c27de3b04cbe52215a41f48ba1cab369174da3a71a4c6642a0a5c2d",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "reusable-cargo-machete-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/reusable-knip.yml",
+        "old_sha256": "56f543c9f3128377de2e7175368aa2f4d26018907ccffaebafc377fa13268174",
+        "new_sha256": "ab91c43f07f8b80ac79ed8f4d51c7bb959f6aa8ef6582ae148cb9a40668dcc08",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "reusable-knip-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/reusable-merge-conflict-reconcile-uv.yml",
+        "old_sha256": "5b4a2149c667a87564a77ae9925b91c02ff035c6ba6830a7bd5f772450275724",
+        "new_sha256": "ba5f0189d43e594dbfbcf75303a5ef0e7bfd621e1fafd86772677d1eca7be6a0",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "reusable-merge-conflict-reconcile-uv-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/reusable-merge-conflict-reconcile.yml",
+        "old_sha256": "78e6a7202aa7b1bd1bffe8a22b3f97b87066c9f97adb62695e52ae1cd4f37cd2",
+        "new_sha256": "ace9310a404ff43b249999ba5f0d886e4a4661c188be8bd307e883561f35ad44",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "reusable-merge-conflict-reconcile-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/reusable-opengrep-sast.yml",
+        "old_sha256": "31b8bd7140bdc2ecf59ea49294cc6a21011fa6464ddd41ea88f4894977e2c79a",
+        "new_sha256": "f6302c69209ef83c28f352ce952d03a742f89bcf23a0d70385429ff507d56e4c",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "reusable-opengrep-sast-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/reusable-repository-maintenance.yml",
+        "old_sha256": "2bfbd3e7ff545cfd20787a35287d36186c3df39c8ec61ea835c426eddb4fa139",
+        "new_sha256": "d917318b614539028bbab057a934a66d985735bcbb09712b61d7bc31e1da2637",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "reusable-repository-maintenance-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/reusable-vulture.yml",
+        "old_sha256": "7960f7e1a78d8e5e802510134536ef07a47a3130c9cef46ae7a9c0b3681cefca",
+        "new_sha256": "42eca5d02297bd32d60a6119aac35e982726baa51df6834629dfbb86136af6b5",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "reusable-vulture-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/rust-audit.yml",
+        "old_sha256": "e8b29b3814cd4cffb2c4bd270782f591fd70255c2b82145c288224e6e58bca0e",
+        "new_sha256": "a1ab067943928a735f3f716e068891fce0d3adb08018aab0e9c8612c9d3c77d6",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "rust-audit-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/rust-ci.yml",
+        "old_sha256": "b83eddd3cf78556ff0a8e3118879f7e1bf5c66b126d35ad4738b0e81aae0f180",
+        "new_sha256": "2b25945a68fb4c3e5c948bca334c2d242cfb9d4001c235920db5bd94500d9be2",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "rust-ci-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/rust-dependency-policy.yml",
+        "old_sha256": "bcace784e6e06879df56045c2f50e9b6cd389d07dcfb8973c400a8e7628ff5dd",
+        "new_sha256": "2b79afa6bd7a597a1fdf0cb4895a7dff425be3cb4bb4a0a4c916939fe3662aed",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "rust-dependency-policy-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      },
+      {
+        "path": ".github/workflows/typst-ci.yml",
+        "old_sha256": "0dafe0d96d81d87bdcbfe9cea0db2a249134982b4a67c31760f3b6064306fef9",
+        "new_sha256": "6e08941f37038039785d747e2d45dd75ae67c0853aebc40cf51eca2f3fccae6e",
+        "old_group": "${{ github.workflow }}-${{ github.ref }}",
+        "new_group": "typst-ci-${{ github.workflow }}-${{ github.ref }}",
+        "other_yaml_values_unchanged": true,
+        "only_group_line_changed": true
+      }
+    ],
+    "test_sha256": "bb66bb784d1ff34dd0f7ac9d8be5a95bacdf6c7af19b07c349d843572a14e382",
+    "parity_test_sha256": "9a659bab23fcc63f77f245c0045fe414011d315e7838065e8a12aace70d93f18"
+  },
+  "verification": {
+    "interpreter": "CPython 3.15.1",
+    "pyyaml": "6.0.4",
+    "pyyaml_native_extension": false,
+    "initial_dependency_failure": {
+      "exit_code": 1,
+      "reason": "PyYAML absent before declared dependency provisioning",
+      "log_sha256": "fd66d0ff20b8850ae0c51ed5dcb72eb2b6aca77d216bab174367e849657e0237"
+    },
+    "behavioral_red": {
+      "exit_code": 1,
+      "tests_run": 5,
+      "failures": 1,
+      "errors": 0,
+      "reason": "24 callable workflows shared the caller group",
+      "log_sha256": "66e454728563668a1777612476f677d3bef264fc85de00993c97866a4db8d82c"
+    },
+    "focused": {
+      "modules": [
+        "test_deterministic_maintenance_phase1",
+        "test_deterministic_maintenance_phase2",
+        "test_deterministic_maintenance_phase3",
+        "test_maintenance_profile",
+        "test_local_agent_maintenance",
+        "test_ci_trigger_hygiene"
+      ],
+      "tests_run": 63,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "elapsed_seconds": 68.144,
+      "exit_code": 0,
+      "log_sha256": "40837ff0137beb66a08a0931c38f61683a51f7ea311020ec12d167d8bf12465b"
+    },
+    "structural_comparison": "Only the group line changed in each workflow; every other byte is retained.",
+    "preflight": {
+      "base_ref": "6874349bd7089e488f40b107d9d3417fb01d1788",
+      "mode": "changed-only",
+      "overall_status": "pass",
+      "receipt_sha256": "d754ce50e3ea0359d6ce888bec410606ea926a4f402084a2ee2d876ee2e8a847",
+      "log_sha256": "3dca8b23fcc1687795c51370b7fe10026d40bd693c3effb60ad121ab33131783"
+    },
+    "full_suite_interruption": {
+      "status": "interrupted_environment_no_space_left",
+      "wrapper_exit_code": 1,
+      "partial_log_sha256": "2f9944dada42cf614d9e62d1c78f2d59e1be21471c9d91c9855e3d4324d5e87a",
+      "partial_log_bytes": 327680,
+      "observed_test_results_before_interruption": 1882,
+      "terminal_unittest_result": null,
+      "original_summary_file_bytes": 0
+    },
+    "declared_full_suite": {
+      "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+      "returncode": 1,
+      "elapsed_seconds": 446.719,
+      "tests_run": 5090,
+      "summary": "FAILED (failures=3, errors=2, skipped=154)",
+      "log_sha256": "4c9351f16590aef26949b78706d55dfdce3dad12dbce6554cf167a5c1fe01f33",
+      "retry_reason": "First attempt interrupted by full shared workspace; task-owned incomplete Rust installation removed by root; original log preserved",
+      "source_handoff_sha256": "3fb3883677deb5902934ee61b605ca95319803584fd5b9cf8d3474d9b31ef52b",
+      "failures": 3,
+      "errors": 2,
+      "skips": 154,
+      "completed_before_parity_expectation_update": true,
+      "full_suite_repeated_after_update": false,
+      "outcomes": [
+        {
+          "test": "test_uv_observer_keeps_the_complete_reconciliation_contract",
+          "kind": "failure",
+          "cause": "Parity fixture did not yet normalize the intentionally distinct uv callee concurrency prefix.",
+          "followup": "Only this expected prefix was normalized; the whole-contract equality assertion is retained; affected module passes."
+        },
+        {
+          "test": "test_scripts_compile_and_support_help",
+          "kind": "error",
+          "cause": "OSError [Errno 28] No space left on device while writing bytecode.",
+          "followup": "Root recovered task-owned workspace capacity; unchanged affected module passes."
+        },
+        {
+          "tests": [
+            "test_normal_local_round_trip_and_cleanup",
+            "test_bind_failure_preserves_original_error",
+            "test_permission_failure_cleans_up_owned_socket"
+          ],
+          "kind": "one error and two failures",
+          "cause": "Executor denies Unix-socket construction with PermissionError [Errno 1] Operation not permitted.",
+          "followup": "Retained as unsupported capability outcomes; no guard or test was weakened."
+        }
+      ],
+      "skip_reasons": {
+        "'Install the pinned APM pilot, then set AGENT_SKILLS_APM_LIVE=1'": 1,
+        "'optional DuckDB integration lane'": 1,
+        "'Local Hermes skill not present'": 1,
+        "'Not running on pleiadesnas'": 1,
+        "'Actual pinned typos required; health canary supplies it'": 1,
+        "'Run with the pinned Hub environment'": 14,
+        "'F_GETPATH is macOS-specific'": 1,
+        "'exact historical collection needed'": 1,
+        "'Optional pinned models_lang source/native replay not requested'": 14,
+        "'Actual pinned OpenGrep required; existing canary supplies it'": 1,
+        "'Actual pinned OpenGrep engine required; hosted canary supplies it'": 1,
+        "'Verified Gitleaks binary not available; set GITLEAKS_BINARY'": 22,
+        "'Presidio runtime unavailable'": 20,
+        "'Verified Gitleaks binary unavailable'": 1,
+        "'Local source mirrors not supplied'": 1,
+        "'Verified Gitleaks binary is unavailable'": 3,
+        "'install the isolated Presidio tooling requirements'": 30,
+        "'Native pinned source canary not requested; set SEARCHRIGHT_WORKBENCH_REVIEW_ROOT'": 6,
+        "'Pinned public-source canary requires its isolated workflow inputs'": 1,
+        "'Verified Gitleaks binary required; set GITLEAKS_BINARY'": 5,
+        "'Pinned original source not requested; set CTW_REVIEW_ROOT'": 1,
+        "'Pinned received source not requested; set CTW_RECEIVED_REVIEW_ROOT'": 1,
+        "'Exact Digital Equity history source was not requested'": 4,
+        "'Exact source checkout and verified Gitleaks binary required'": 1,
+        "'Pinned producer replay requires GITLEAKS_BINARY and PRODUCER_SOURCE_REVIEW_ROOT'": 1,
+        "'Pinned source replay not requested; set GLKVM_SOURCE_REVIEW_ROOT'": 1,
+        "'Verified Gitleaks binary not available'": 1,
+        "'Optional exact public source replay not requested'": 3,
+        "'Verified Gitleaks binary unavailable; set GITLEAKS_BINARY'": 2,
+        "'Optional exact supplied models_lang source/archive replay not requested'": 3,
+        "'Pinned public-source checkout not requested; set OSF_REVIEW_ROOT'": 1,
+        "'Pinned BioStudies source and native tool required'": 3,
+        "'Pinned source not requested; set RARE_VENOMICS_ROUTING_REVIEW_ROOT'": 1,
+        "'Exact rcagent cognitive-autopsy source was not requested'": 4,
+        "'pytest is not installed in the hash-verified policy-gate stdlib interpreter; starter pytest execution is qualified in template-catalog native starter jobs and local benchmark runs'": 1
+      }
+    },
+    "final_affected_modules": {
+      "command": "PYTHONPATH=scripts:tests .venv/bin/python -m unittest test_deterministic_maintenance_phase1 test_merge_conflict_automation test_github_estate_maintenance_skill -v",
+      "modules": [
+        "test_deterministic_maintenance_phase1",
+        "test_merge_conflict_automation",
+        "test_github_estate_maintenance_skill"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 1.603,
+      "tests_run": 35,
+      "summary": "OK",
+      "log_sha256": "13b5ef898fc3c221cd1654e9571ac4bd9ee873d30bad5bea727108ee09b74732",
+      "changed_test_sha256": "9a659bab23fcc63f77f245c0045fe414011d315e7838065e8a12aace70d93f18",
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "final_preflight_full": {
+      "command": ".venv/bin/python scripts/agent_preflight.py --full --base-ref 6874349bd7089e488f40b107d9d3417fb01d1788 --json <receipt>",
+      "mode": "full",
+      "base_ref": "6874349bd7089e488f40b107d9d3417fb01d1788",
+      "overall_status": "pass",
+      "passed": true,
+      "receipt_sha256": "ac46a6fc020830dbc67c976ff2da329fad051858df4f9b8d8f7021f2402b9f65",
+      "log_sha256": "5a89f6fe87c67bb6af7bb5937ba478eb77c584f123a43893a84f4b72dbdbe3b4"
+    },
+    "final_preflight_changed_only": {
+      "command": ".venv/bin/python scripts/agent_preflight.py --changed-only --base-ref 6874349bd7089e488f40b107d9d3417fb01d1788 --json <receipt>",
+      "mode": "changed-only",
+      "base_ref": "6874349bd7089e488f40b107d9d3417fb01d1788",
+      "overall_status": "pass",
+      "passed": true,
+      "receipt_sha256": "ac6f04c100e09cd2c0c75ad3e463bee28c9d4617758992af82adb7e04cadbd38",
+      "log_sha256": "9ca920c2d3449a35a00e19a7243a5a740e0701327d38b82a872cdebf86a55c7e"
+    }
+  },
+  "consumer_handoff": {
+    "repository": "edithatogo/digitalequity",
+    "work_package": "TRACK-15-PR-5",
+    "installed_producer": "28404ad0200f1b4e63cb715347c0c9a5f5d3068e",
+    "installed_producer_changed": false,
+    "generated_callers_drift": [],
+    "requires": "Actual protected producer receiving revision and separate reviewed consumer adoption."
+  },
+  "acceptance": {
+    "independent_panel": "pending",
+    "hosted_workflow_qualification": "pending",
+    "protected_receiving": "pending",
+    "original_scheduled_runs": "not_established",
+    "controlled_publication": "not_exercised",
+    "controller_commissioning": "not_granted",
+    "scientific_acceptance": "not_granted",
+    "full_local_suite": "not_passed; exact failures and 154 skips retained"
+  }
+}
