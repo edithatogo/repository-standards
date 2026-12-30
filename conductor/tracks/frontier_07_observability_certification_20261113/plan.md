@@ -1,5 +1,19 @@
 # Execution plan — Continuous assurance scorecard and frontier certification
 
+## 30 December — failed receiving and changed coverage denominator
+
+- [x] Verify original run 52701651528 artifacts and retain failed queue receiving
+  separately from later observed advancement; no successful handoff is inferred.
+- [x] Reconcile the connector-visible census: 110 public and 127 private repos.
+  Preserve the dated installed-caller census and private details separately.
+- [x] Recheck all three held_source_changed criteria. Preserve the additional
+  native-recovery historical held_candidate_changed result without inferring
+  an unrecorded head change or rewriting the historical receipts.
+- [ ] Verify the bounded queue correction on exact hosted source and collect
+  a fresh successful service receipt before claiming operational recovery.
+- [ ] Complete event-policy, private execution and sustained fairness evidence;
+  inventory, installed configuration and actual execution remain distinct.
+
 ## 29 December — CF-F conflict service qualification
 
 Use the existing [F03/F06 capability record](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md)

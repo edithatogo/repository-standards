@@ -1,5 +1,21 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## 30 December — queue receiving continuation
+
+Use the shared conflict record's current continuation acceptance and dependencies.
+
+- [x] Preserve the latest original scheduled failure and independently verify
+  subsequent queue lineage and all 327 preceding charged records.
+- [x] Implement the bounded correction test-first and resolve the independent
+  assurance finding; 105 focused helper/controller/continuation/reader tests pass
+  on Python 3.12.16, including the corrected provider-response fixture.
+- [ ] Receive the bounded one-write confirmation correction after independent
+  review, renewed source-bound policy evidence and exact hosted native checks.
+- [ ] Obtain a fresh successfully persisted current-policy handoff before the
+  existing prepare/stale pilot; preserve the same central source across phases.
+- [ ] Complete ordinary owned-repair receiving separately from provider #24's
+  unqualified atomic transaction and any unattended writer commission.
+
 ## 29 December — detection on every conflict-controller run
 
 Extend the existing controller under the [shared F03/F06 increment](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md).

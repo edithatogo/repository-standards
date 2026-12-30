@@ -122,11 +122,100 @@ no formatting gate was weakened. No native development push run occurred.
 | CF-D durable residual attempt | #776 provides private-journal claims. The follow-through composes consumption-before-callback and independent receiving without granting admission; authenticated runtime commissioning and actual conflict-task qualification remain open. |
 | CF-D native development evaluation | Twelve actual collections retain 144 task responses on the same six development cases. Eight 4B collections score 2/6 or 3/6; four 9B collections score 5/6, with the same regional-intersection error. Earlier seven- and eleven-collection checkpoints remain historical. Actual main run 52560727414 authenticates its original archive; later PR run 52586333076 is unsigned and separately verified. The additional six-case authored cohort is received through #793 with four resolution and two required-abstention cases, but no model executions yet. Independent holdout and operational admission remain open. |
 | CF-E publication | Independent receiving checks retained bytes, source/tree identity, behavior and freshness without granting publication authority. Genuine pilot #8/#9 receive the fixture and route consumer; #12 corrects one integration-test assumption. The target side is protected-received through #11, with 28 tests and three actual outputs witnessed. The fixed supervisor is received through #792. Source #10 and its handoff are reverified, but the first manual preparation has not run because dispatch access is unavailable. The frozen intent oracle is independently reviewed; the retained repair lifecycle and unattended writer remain unqualified. #24's failed atomic transaction is preserved. |
-| CF-F backlog service | Five actual public-estate jobs preserve schema-3 state and all 316 historical charged records. The latest two runs witness one bounded deferral followed by actual preparation and a semantic handoff for pilot #10, preserving all 324 prior charges. Nine new preparations use 170 controller requests across the five samples. Historical completion preserves current holds; sustained age, latency and fairness qualification stays open. |
+| CF-F backlog service | Five previously verified jobs preserve schema-3 history; their nine new preparations use 170 controller requests. Later scheduled run 52701651528 fails queue receiving. A later queue read confirms advancement and preservation of all 327 preceding charges, but that failed artifact cannot supply a persisted handoff. The bounded confirmation correction, fresh hosted receiving and sustained-service qualification remain separate requirements. |
 | CF-F wakeups | Received source separates owner-only PR-target events from all-branch push, CI, catch-up and manual callers. Five public consumers have original post-receiving push/CI witnesses; a sixth, RareBurden #402, has protected receiving and an original default-push witness but remains partial under its native trigger policy. Later targeted updates do not alter the dated census of 91 recognized public and one private subscription. One central CI-completion execution observed a changed nondefault PR target after unstarted push cancellations. This bounded recovery sample does not qualify every event, private execution or sustained service. |
 
 The mutable status above is authoritative for the current package. Completing
 source work does not set track-wide readiness or commission unattended writes.
+
+### 30 December continuation: queue receiving reliability
+
+Current main is `6874349bd7089e488f40b107d9d3417fb01d1788`, tree
+`2097d2175346d201dd57fc9eeb83258e1e8321fe`. Later #778, #784, #792 and #793
+are existing received work. The original latest scheduled run
+[52701651528](https://github.com/edithatogo/repository-standards/actions/runs/52701651528)
+fails queue receiving after its write. Artifact 18219863993 (7,153 bytes),
+SHA-256 `578ba46596a58a14f8f63c52869f95a85e3e6a721333f7ba44cd071235d65a53`,
+has independently verified bytes and CRCs. This run performs zero new
+preparations and zero model executions. Its failed persistence receipt cannot
+seed the hosted pilot, even though a later queue read confirms advancement.
+
+Queue `8d9ac6ddb6f5b6c2ef5588c39f6155a6cb010526` is a child of
+`78ca90184b5adaf45830379364961d1b3e2b6785` and retains all 327 preceding charged
+records in full. The failed artifact omitted attempted/readback identities, so
+the provider cause remains unknown. A bounded correction is independently reviewed:
+one non-force mutation, exact commit-ref acceptance, at most two extra reads
+only while the old parent remains, retained confirmation identities and a
+fresh-load requirement after uncertainty. No schema, scheduling or admission
+change follows. Four existing helper and two test-fixture source bindings need
+independent renewal through the existing native producer process before
+protected receiving. Do not update digests alone to obtain acceptance.
+
+All 105 focused helper/controller/continuation/reader tests pass on Python 3.12.16;
+independent reliability and assurance reviews repeat the relevant checks.
+The assurance panel found a missing commit-object-type check, corrected with
+a failing regression before acceptance. Original R1 and R2 failures/reviews
+remain retained. Offline replay of the actual 345-record queue preserves all
+327 charged rows. These results are source/component evidence, not the required
+full Python 3.15.1 policy run or a hosted provider recovery witness. The new
+bound is three receiving observations; transport-level GET retries retain their
+existing global limits and are not an absolute three-HTTP-request bound.
+
+The integrator subsequently reran all four focused modules on the available
+Python 3.15.1 interpreter: 62 helper, 27 controller, eight continuation and eight
+reader tests pass (105 total, zero failures/errors/skips). Original module logs
+are retained separately from the earlier Python 3.12 panel evidence. This is
+focused native validation, not full repository policy discovery or hosted CI.
+
+Final reviewed helper SHA-256:
+`fff3897b174b24522490682bdc286778345d700bb81e5ebffbc11a6dd70c3487`.
+Final reviewed helper-test SHA-256:
+`c3710ec8290dc7330a8be74ff533fd32b2a37ef8570b40b8eea04f530e2feb5c`.
+The continuation success fixture now supplies the actual provider's commit
+object type. Its SHA-256 is
+`6085bb59748139f1bcf29652a75a01ae3166825ac1032bb31998c69b7e76d6b6`.
+
+CF-D rechecks original run 52560727414 without new inference: the native ZIP
+digest remains `69bd2bc3195ff7e0a9b328b2f454c0f44c748a3e0c18f268869e5a16f2d17d31`,
+and independent task recomputation remains 5/6 twice. The current models_lang
+catalogue has 20 functional records, no task records and no approvals. The
+received evaluation cohort still needs its explicit owner/main dispatch.
+Current CLI authentication, connector dispatch and browser startup are
+unavailable; ordinary owner authorization is already established.
+
+All three latest completion outcomes remain `held_source_changed`. The first
+two historical results are `verified_superseded_source`; native-recovery-source
+is now `held_candidate_changed`. Fresh head/received identities still match its
+criterion, but the original differing provider fields were not retained. Keep
+the original negative without inferring a changed head or clearing #192.
+
+The fresh connector-visible inventory is 110 public repositories (101 nonarchived,
+nine archived) and 127 private (84 nonarchived, 43 archived). It is an inventory,
+not new Actions coverage. The two new public repositories absent from the
+108-repository sweep are physiology-medallion and
+physiology-medallion-sha256-initial. Private details remain access-controlled.
+Existing event, pilot #1, provider #24 and sustained-service holds remain open.
+
+Continuation acceptance: **Must** retain the original failure, perform one
+mutation only, require a well-formed exact candidate commit ref, preserve all
+charged history, require a fresh load after uncertainty, renew native source
+reviews and pass hosted receiving. **Should** reconcile the changed inventory
+and actual event witnesses separately. CF-E depends on a new successful
+current-policy handoff after receiving this correction; the failed artifact
+does not satisfy that dependency. CF-D dispatch remains independent of it.
+
+```mermaid
+flowchart TD
+    L[Fresh queue load] --> W[One non-force mutation]
+    W --> R[Read receiving ref]
+    W -->|Uncertain response| H[Hold and invalidate cache]
+    R -->|Exact candidate commit| V[Verified queue identity]
+    R -->|Exact old parent| B[Bounded read budget]
+    B -->|Budget remains| R
+    B -->|Exhausted| H
+    R -->|Other or invalid ref| H
+    H --> L
+```
 
 ## Operational follow-through package
 

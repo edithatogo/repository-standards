@@ -1,5 +1,18 @@
 # Execution plan — Agent harness, context and change safety
 
+## 30 December — original native evidence reconciliation
+
+- [x] Independently rehash the original 52560727414 collection and authentication
+  archives, re-fetch exact producer source and recompute all twelve task results:
+  5/6 twice, with the original regional-intersection failure preserved.
+- [x] Reconcile the current models_lang functional catalogue and received #793
+  evaluation selector without creating another registry or claiming admission.
+- [ ] Execute the already-received evaluation-v1 cohort through its existing
+  owner/main manual dispatch and verify original outputs. Dispatch access remains
+  unavailable; no new inference occurred in this continuation.
+- [ ] Complete independent holdout/threshold and runtime-containment qualification
+  before live residual execution; publication keeps its separate F03 dependency.
+
 ## 29 December — canonical conflict residual handoff
 
 Use the [shared F03/F06 increment](conflict-detection-first-20261229.md) for
