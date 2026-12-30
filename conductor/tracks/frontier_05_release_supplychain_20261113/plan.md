@@ -330,3 +330,41 @@ Further current-base integration remains the single integrator's responsibility.
 A successful inert transport result cannot complete the native profile's nine
 real-release gates or SEC-21's broader release trust. Issue #761 and F05 stay
 open; no native binary/member executes and no actual release build is converted.
+
+## Native transport protected receiving — 30 December 2026
+
+The [receiving record](native-transport-receiving-20261230.md) and
+[source-bound receipt index](native-transport-receiving-20261230.json) now record
+actual PR #799 receiving at `4350153a8f0fb264da1c17a428c4b3610b6d1ec4`,
+parent `dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0`, with reviewed/tested/received
+tree `cf7655a70ef93f408036f5be770a57da5d2a7506`. The pending boxes in the prior
+local checkpoint remain dated history; this section supplies their subsequent
+bounded disposition without rewriting that evidence.
+
+- [x] Obtain independent review of the actual nine-path implementation and
+  current-base integration, preserving the received wheel controls and failures.
+- [x] Qualify exact-candidate hosted policy and all six same-run inert canary
+  jobs in run `52644509772`, attempt 1, actual standards source
+  `beb95477d234c3515508e2b48ba6f34d24b22e8f`.
+- [x] Independently verify original numeric provider archives, opaque payload
+  size/digests and held receipts; root separately verified all four canary
+  archives and original native/wheel receipt members before receiving.
+- [x] Receive by ordinary strict branch protection, verify all nine source
+  paths and identical tree, and confirm completed-branch deletion. Provider
+  merge time is `00:28:08Z`; commit time is separately `00:28:07Z`.
+- [x] Preserve terminal receiving observations: policy 5,079 tests/385 modules,
+  154 skips and zero failures/errors/crashes/timeouts; 19 native tests pass;
+  27 Renovate contracts and unchanged audit pass. Two Starter jobs fail on the
+  dated nine-ID monitor observation; three PR startup failures remain failed
+  with uninspected causes. Prior two/four/six-ID observations remain intact.
+- [ ] Independently review, hosted-test and receive this separate documentation
+  integration; these records do not attest their own protected receiving.
+- [ ] Qualify actual native consumers and the remaining real-release inventory,
+  licences, provenance, rebuild, runtime, lifecycle, support and publication gates.
+
+There was no receiving-push native/wheel canary: the received workflow only
+supports PR and explicit dispatch events. Original successful transport evidence
+applies to the unchanged received tree; no run using the later `4350153a` pin
+is inferred. Native hosted evidence covers one inert tar.gz; ZIP remains locally
+tested. Full native-profile acceptance, F05 completion, issue #761 closure,
+production support, publication and SLSA-level claims remain held.

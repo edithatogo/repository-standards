@@ -2490,3 +2490,49 @@ before a claim can be consumed. A future proposal-only consumer must either
 meet that existing prerequisite or qualify an explicitly reviewed separation of
 proposal/private-state admission from consumer publication. This increment does
 not remove the check or claim that the existing generic runtime is absent.
+
+
+## Additional PR-target policy observations — 30 December 2026
+
+The existing F03/F06 owner and [issue #192](https://github.com/edithatogo/repository-standards/issues/192)
+retain this prerequisite. Independent read-only inspection of
+[run 52640644366](https://github.com/edithatogo/repository-standards/actions/runs/52640644366)
+(`synchronize`) and
+[run 52640692192](https://github.com/edithatogo/repository-standards/actions/runs/52640692192)
+(`edited`) found the same provider event-policy refusal already recorded for
+run `52522766978`. Both new runs are attempt 1, `startup_failure`, zero jobs,
+zero artifacts and no referenced reusable execution, at PR #794 head
+`0e72739767d6140168ce806aa7737d7999f7a5ae` against received `28ce70a9`.
+Each live GitHub annotation explicitly says the default public-repository
+policy blocks `pull_request_target` until an Actions policy is configured.
+This is an observation of the signed-in provider page, not a fabricated REST
+annotation or a conclusion inferred from an empty job list.
+
+The 26-file observation packet is
+`evidence/rs-pr-target-startup-observation-20261230/manifest.json`, SHA-256
+`sha256:b0b992c40f41cea8350df29c257fcb782c828be56c3a2d30dc703ca9f1d7dbaf`;
+its finding is `finding.json`, SHA-256
+`sha256:9188aa1251bb61d54204defc5893ca62a280f2e5586652427e398f90ab84ad53`.
+The original live-annotation transcript is bound by
+`sha256:2e9366d58599fe645011d95762b3ba27e7338a842a1a6d93e6ed8599d995fa20`.
+The [PR #794 receiving record](../privacy_secrets_rollout_20261110/glkvm-source-receiving-20261230.md)
+also preserves later zero-job runs `52643108104` and `52643148139`; their
+annotations were not inspected in this investigation and their causes remain
+unclassified. Earlier PR #798 startup failures remain separate observations.
+
+No workflow-source, runner, dependency, cache or controller defect is established
+by these two blocked events. No code correction, retry campaign or policy
+exception was applied. `actions_policy_verified` remains **false**. The next
+dependency remains the separately required owner decision on the existing exact-
+path policy, followed, if authorized, by actual provider-policy readback and an
+original permitted owner PR-event run, job, reconciliation step and artifact
+bound to the received caller and reusable source. The existing push, named
+CI-completion, schedule and manual routes retain their own observed scope; they
+do not substitute for these missing direct-PR receipts.
+
+The current [GitHub event-policy documentation](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target)
+and [workflow-policy guide](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution)
+support the annotation's policy boundary. The received owner/triggering-owner/
+PR-author/same-repository guards, read-only permissions, disabled cache,
+unforwarded secrets, immutable source pins and all unrelated policies remain
+unchanged. No new issue or competing implementation branch was created.

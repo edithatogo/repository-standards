@@ -17,7 +17,7 @@
   "consumer_execution_verified": false,
   "archived_repositories": "preserved_unchanged",
   "tooling_python": "3.15.1",
-  "runtime_exception": "Isolated scanner implementation selects Python 3.15.1 with source-verified compatibility wheels for Presidio 2.2.366. Received PR606 selected this implementation runtime; the later PR797 canary executed it. The historical external c8ca guard used Python 3.15.2. Current PR794 self-scan pin adoption requires its own hosted observation; consumer product interpreters and locks are unchanged.",
+  "runtime_exception": "Isolated scanner implementation selects Python 3.15.1 with source-verified compatibility wheels for Presidio 2.2.366. Received PR606 selected this implementation runtime; the later PR797 canary executed it. The historical external c8ca guard used Python 3.15.2. PR794 external a4e9 and candidate-local self-scans passed on the exact candidate and received dc1e source with Python 3.15.1; GL PR79 separately received the dc1e privacy action at 375078f73b76c0c49707aec463b60b5c8948c7b7 and its original receiving job executed Python 3.15.1 with one explicit submodule skip. Estate-wide execution and subsequent maintained-client/native-transport consumer qualification remain separate. Consumer product interpreters and locks are unchanged.",
   "public_evidence_policy": "Aggregate counts only. Keep private repository identities, paths, PR URLs and source content in private evidence.",
   "source_implementation_commit": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
   "source_consumer_commit": "5fd6efc1953ad18ff01a29e3da7597387253f114",
@@ -74,9 +74,58 @@
     "received_selection_commit": "3723466f0686592669a08f1d5f0df8f0b5e0cfa0",
     "received_action_pin": "a4e9b02632aab16a77fdea5474c763414588099a",
     "qualification_evidence": "../../evidence/privacy-review-qualification-20261230.json",
-    "self_scan_adoption": "previous_candidate_hosted_passed_new_base_hosted_and_receiving_pending",
+    "self_scan_adoption": "hosted_verified_and_protected_received",
     "estate_rollout_counts_refreshed": false,
     "previous_candidate_self_scan": "head663c external action and candidate-local canary passed; overall Conductor dependency audit failed",
-    "integration_base": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc"
-  }
+    "integration_base": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+    "received_adoption_commit": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+    "receiving_evidence": "glkvm-source-receiving-20261230.json",
+    "qualification_evidence_scope": "Historical implementation and candidate checkpoints; the receiving record reconciles their later acceptance without rewriting them.",
+    "separate_glkvm_consumer_adoption_verified": true,
+    "glkvm_consumer_adoption": {
+      "received_commit": "375078f73b76c0c49707aec463b60b5c8948c7b7",
+      "received_tree": "5c7a36c5ae683926df6aeb56995c63b186897aea",
+      "privacy_action_pin": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+      "run_id": 52646692737,
+      "job_id": 162921616338,
+      "record": "glkvm-source-receiving-20261230.json",
+      "scope": "GL PR79 privacy action only; incomplete Presidio coverage and unchanged estate/current-candidate holds retained.",
+      "maintained_client_adoption_verified": false,
+      "native_transport_consumer_adoption_verified": false
+    }
+  },
+  "implementation_adoption_history": [
+    {
+      "source_commit": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+      "scope": "Received PR794 documentation still described its own then-pending candidate reception.",
+      "runtime_exception": "Isolated scanner implementation selects Python 3.15.1 with source-verified compatibility wheels for Presidio 2.2.366. Received PR606 selected this implementation runtime; the later PR797 canary executed it. The historical external c8ca guard used Python 3.15.2. Current PR794 self-scan pin adoption requires its own hosted observation; consumer product interpreters and locks are unchanged.",
+      "current_implementation_runtime": {
+        "received_selection_commit": "3723466f0686592669a08f1d5f0df8f0b5e0cfa0",
+        "received_action_pin": "a4e9b02632aab16a77fdea5474c763414588099a",
+        "qualification_evidence": "../../evidence/privacy-review-qualification-20261230.json",
+        "self_scan_adoption": "previous_candidate_hosted_passed_new_base_hosted_and_receiving_pending",
+        "estate_rollout_counts_refreshed": false,
+        "previous_candidate_self_scan": "head663c external action and candidate-local canary passed; overall Conductor dependency audit failed",
+        "integration_base": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc"
+      }
+    },
+    {
+      "source_record": "Frozen 21-path consumer documentation checkpoint before separately verified GL PR79 receiving adoption",
+      "source_manifest_sha256": "28be5818bb3c7fa4f6c5d7712661808da6c1785c8337caeb401bb42a2b562ea6",
+      "runtime_exception": "Isolated scanner implementation selects Python 3.15.1 with source-verified compatibility wheels for Presidio 2.2.366. Received PR606 selected this implementation runtime; the later PR797 canary executed it. The historical external c8ca guard used Python 3.15.2. PR794 external a4e9 and candidate-local self-scans passed on the exact candidate and received dc1e source with Python 3.15.1; its separate GL-KVM consumer adoption remains unverified. Consumer product interpreters and locks are unchanged.",
+      "current_implementation_runtime": {
+        "received_selection_commit": "3723466f0686592669a08f1d5f0df8f0b5e0cfa0",
+        "received_action_pin": "a4e9b02632aab16a77fdea5474c763414588099a",
+        "qualification_evidence": "../../evidence/privacy-review-qualification-20261230.json",
+        "self_scan_adoption": "hosted_verified_and_protected_received",
+        "estate_rollout_counts_refreshed": false,
+        "previous_candidate_self_scan": "head663c external action and candidate-local canary passed; overall Conductor dependency audit failed",
+        "integration_base": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+        "received_adoption_commit": "dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0",
+        "receiving_evidence": "glkvm-source-receiving-20261230.json",
+        "qualification_evidence_scope": "Historical implementation and candidate checkpoints; the receiving record reconciles their later acceptance without rewriting them.",
+        "separate_glkvm_consumer_adoption_verified": false
+      }
+    }
+  ]
 }

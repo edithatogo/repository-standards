@@ -1,0 +1,587 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-30",
+  "time_zone": "Australia/Brisbane",
+  "track_id": "skill_dependency_updates_20261216",
+  "status": "bounded_validation_dependency_maintenance_received",
+  "scope": "The isolated Renovate validation prerequisite was independently reviewed, hosted-tested and received in PR798. Separately owned PR794 integration, Starter remediation and unrelated historical operational requirements remain open.",
+  "historical_implementation_record": "renovate-maintenance-20261230.json",
+  "historical_implementation_record_sha256": "sha256:32bd5d0621456885d76ef5c7d6c74a53941720470406adff6523b0ac4702ea81",
+  "receiving": {
+    "schema_version": 1,
+    "observed_utc": "2026-12-29T23:39:43.330589+00:00",
+    "receiving_commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+    "receiving_parent": "a4e9b02632aab16a77fdea5474c763414588099a",
+    "receiving_tree": "3449d1d28e139176eb2463fe14ebc7f10bcbadc6",
+    "reviewed_tree": "3449d1d28e139176eb2463fe14ebc7f10bcbadc6",
+    "head": "17048deb2746ff3836c6edd5588601ec97bdd5a8",
+    "tested_merge": "bd79257b3fa44e384668257f08cbc0e1eeae346c",
+    "whole_tree_equality": true,
+    "owned_paths_verified": [
+      {
+        "path": "conductor/tracks.md",
+        "bytes": 23294,
+        "sha256": "sha256:b3d7956cd3be8c0bc196f666036aa71675272034875e063cd2aa02fa2286df89",
+        "git_blob": "b49686aeaf4e8938cee8fcfda62ff70d5d760b45",
+        "mode": "100644"
+      },
+      {
+        "path": "conductor/tracks/skill_dependency_updates_20261216/index.md",
+        "bytes": 2949,
+        "sha256": "sha256:532b4a1c082c04ccbf10fccd0a458439e7b5f650c40435bdfb48e8b060169cf9",
+        "git_blob": "b71b6f97262a2322fa6b565ef3d223f8db4618de",
+        "mode": "100644"
+      },
+      {
+        "path": "conductor/tracks/skill_dependency_updates_20261216/metadata.json",
+        "bytes": 3072,
+        "sha256": "sha256:07d0311c73fd975f4cdaf439a5b5965ab702b010bb8764235a6f0db7be50500f",
+        "git_blob": "31535ae7522d92d651fada549dcfa14dd35d23ea",
+        "mode": "100644"
+      },
+      {
+        "path": "conductor/tracks/skill_dependency_updates_20261216/plan.md",
+        "bytes": 33152,
+        "sha256": "sha256:266a0fcbc8acd07e5dc2fe36b01d715b851c86ca558684a08683ccaa80b25db8",
+        "git_blob": "3ce89a215749715b3fbbf71b2f4d537bb2a219cb",
+        "mode": "100644"
+      },
+      {
+        "path": "conductor/tracks/skill_dependency_updates_20261216/renovate-maintenance-20261230.json",
+        "bytes": 10802,
+        "sha256": "sha256:32bd5d0621456885d76ef5c7d6c74a53941720470406adff6523b0ac4702ea81",
+        "git_blob": "00cd94d412c82c72b1fa62cf976c8bb63416e2fc",
+        "mode": "100644"
+      },
+      {
+        "path": "conductor/tracks/skill_dependency_updates_20261216/renovate-maintenance-20261230.md",
+        "bytes": 6925,
+        "sha256": "sha256:340ba72a7ce5351dfcfc00f502b5aef813d1483ced4006212dfae0930fdd0f9c",
+        "git_blob": "4dda0bad6904fbc3bc1e4ac0977ff2ae03726665",
+        "mode": "100644"
+      },
+      {
+        "path": "tests/test_renovate_dependency_security.mjs",
+        "bytes": 9057,
+        "sha256": "sha256:030b0cbe5358b912557e1a27fef24f5028cdb5b08867c6d830a258f93eeeb453",
+        "git_blob": "1ebe6e314bbe55c6f72f01f962f420e775ed802b",
+        "mode": "100644"
+      },
+      {
+        "path": "tests/test_tooling_dependency_compat.mjs",
+        "bytes": 4262,
+        "sha256": "sha256:d060b10938043d5ff4d04a028c49ef48916464c74957834477407990b4bb7562",
+        "git_blob": "ba91e0698f3028e52d7aa5b39d664d1503e1a2a9",
+        "mode": "100644"
+      },
+      {
+        "path": "tooling/renovate-validation/README.md",
+        "bytes": 3523,
+        "sha256": "sha256:ccccb85d8686143dae6e5bf7490d9c37298e4e8ce371b1c55172d181fcbfc5e2",
+        "git_blob": "9b30b999b572c666f2e40fd3e1ede0ab65c857bb",
+        "mode": "100644"
+      },
+      {
+        "path": "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "bytes": 3027,
+        "sha256": "sha256:692f6593a9585ae790a03b039ff1fb47fbe2dd8b69dc160da287c2036bced698",
+        "git_blob": "9e63f5e4fddc83b02a08ddc521518b680c85340f",
+        "mode": "100644"
+      },
+      {
+        "path": "tooling/renovate-validation/package-lock.json",
+        "bytes": 269722,
+        "sha256": "sha256:b177b49e95d6dfff6f18af08ac019c718d1e437f576fd7a7726f35b1e31ecf95",
+        "git_blob": "13aa2d6081d595bc792e07d3adeeb429f28c0aec",
+        "mode": "100644"
+      },
+      {
+        "path": "tooling/renovate-validation/package.json",
+        "bytes": 424,
+        "sha256": "sha256:770803cc3722e54850389400ed71ff053d08c71c91c09d70ae3c4712ceb39dbe",
+        "git_blob": "d7867a9611e694b50005f3ae0cac503b2ae58b9f",
+        "mode": "100644"
+      }
+    ],
+    "check_count": 27,
+    "all_candidate_checks_completed_before_ready_and_merge": true,
+    "latest_candidate_check_completed_at": "2026-12-29T23:29:35Z",
+    "ready_at": "2026-12-29T23:38:01Z",
+    "merged_at": "2026-12-29T23:38:14Z",
+    "head_ref_deleted_at": "2026-12-29T23:38:16Z",
+    "provider_actor_logins": {
+      "ready": "edithatogo",
+      "merged": "edithatogo",
+      "deleted": "edithatogo"
+    },
+    "attribution_limit": "Provider login is recorded; this packet does not infer which human, application or automation used that principal. No collector mutation was performed."
+  },
+  "pr_url": "https://github.com/edithatogo/repository-standards/pull/798",
+  "protection": {
+    "ruleset": 29688322,
+    "enforcement": "active",
+    "strict": true,
+    "required_contexts": [
+      {
+        "context": "policy-gate",
+        "integration_id": 15368
+      },
+      {
+        "context": "Analyze (actions)",
+        "integration_id": 15368
+      },
+      {
+        "context": "Analyze (python)",
+        "integration_id": 15368
+      }
+    ],
+    "bypass_actors": [],
+    "current_user_can_bypass": "never",
+    "merge_method": "squash",
+    "merge_request_source": "original-root-merge-response.json; independent provider commit and timeline establish resulting receipt",
+    "requested_approving_reviews": 0
+  },
+  "independent_review": {
+    "records": [
+      {
+        "path": "evidence/rs-renovate-independent-review-20261230/review.json",
+        "bytes": 8360,
+        "sha256": "sha256:d116785069b18cb093a935970c8c3ffc17e533450b7acc51d4ce7c4ef782cd69"
+      },
+      {
+        "path": "evidence/rs-renovate-independent-review-20261230/manifest.json",
+        "bytes": 9352,
+        "sha256": "sha256:b68174dee722061fb80231eb6faccb752cd8666d46c2484519d1239c29320394"
+      },
+      {
+        "path": "evidence/rs-renovate-root-review-20261230.json",
+        "bytes": 2910,
+        "sha256": "sha256:e8393cb1b96163f33dde1bcb09f0c824d35dd4f4c51df817d76e44685c584a45"
+      }
+    ],
+    "resolved_finding": "RNV-R1: owning index incorrectly retained current completed status beside reopened metadata. The reviewed correction preserved the historical completion paragraph and explicitly identified current maintenance.",
+    "remaining_blocking_findings": 0,
+    "scope": "Actual diff, dependency/source/license graph, adapter contracts, original failures, focused receipts and Conductor accuracy; agent review is not a GitHub human approval."
+  },
+  "candidate_hosted": {
+    "head": "17048deb2746ff3836c6edd5588601ec97bdd5a8",
+    "tested_merge": "bd79257b3fa44e384668257f08cbc0e1eeae346c",
+    "tree": "3449d1d28e139176eb2463fe14ebc7f10bcbadc6",
+    "checks": {
+      "candidate_check_count": 27,
+      "candidate_check_conclusions": {
+        "success": 22,
+        "skipped": 5
+      },
+      "all_candidate_checks_completed_before_ready_and_merge": true,
+      "candidate_run_conclusions_after_ready": {
+        "startup_failure": 2,
+        "success": 9
+      },
+      "zero_job_startup_failure_runs": [
+        52636483865,
+        52638420018
+      ],
+      "post_ready_startup_failure_created_at": "2026-12-29T23:38:03Z",
+      "preserved_first_startup_source": "Prior immutable hosted packet; second original jobs response is startup-post-ready-jobs.json",
+      "no_reruns_or_cancellations": true
+    },
+    "skill_updates": {
+      "run": 52636484051,
+      "job": 162887395276,
+      "completed_at": "2026-12-29T23:26:30Z",
+      "tested_checkout": "bd79257b3fa44e384668257f08cbc0e1eeae346c",
+      "node": "24.24.0",
+      "python": "3.15.1",
+      "frozen_install_and_explicit_re2_build": "passed",
+      "strict_configuration": "passed",
+      "native_contracts": {
+        "selected": 27,
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "audit": {
+        "command": "npm audit --prefix tooling/renovate-validation --audit-level=low",
+        "exit_code": 0,
+        "reported_vulnerabilities": 0,
+        "original_format": "Human-readable original job log; separate original audit JSON artifact unavailable."
+      },
+      "subsequent_apm": {
+        "frozen_install": "passed",
+        "native_check_count": 15,
+        "native_check_passed": 15,
+        "tests": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      "scope": "The original PR794 audit failure remains preserved in its own immutable packet. This is a new hosted execution on the maintained graph."
+    },
+    "policy": {
+      "job": 162887395552,
+      "completed_at": "2026-12-29T23:29:19Z",
+      "summary": {
+        "cpu_sum_duration_s": 749.3974,
+        "crashes": 0,
+        "errors": 0,
+        "failures": 0,
+        "modules_failed": 0,
+        "modules_passed": 383,
+        "modules_total": 383,
+        "skipped": 152,
+        "tests_run": 5054,
+        "timeouts": 0,
+        "wall_duration_s": 188.2412
+      },
+      "selected_including_skips": 5054,
+      "executed_cases": 4902,
+      "python": "3.15.1",
+      "glkvm_capabilities": [
+        {
+          "duration_s": 0.2062,
+          "errors": 0,
+          "failures": 0,
+          "module": "test_secrets_glkvm_producer_prerequisite.py",
+          "returncode": 0,
+          "skipped": 1,
+          "status": "pass",
+          "tests_run": 3
+        }
+      ],
+      "local_maintenance_precheck_repeats_same_full_suite": true,
+      "count_limit": "Policy, maintenance precheck, Conductor and APM suites overlap; do not sum as unique coverage."
+    },
+    "privacy": {
+      "job": 162887395810,
+      "external_action_pin": "c8ca38b069c7388303863fdc2d80080303dca2f9",
+      "observed_python": "3.15.2",
+      "gitleaks_version": "8.30.1",
+      "gitleaks_commit_range": {
+        "detected": 0,
+        "reviewed": 0,
+        "blocking": 0
+      },
+      "presidio_changed_files": {
+        "selected": 12,
+        "scanned": 12,
+        "skipped": 0,
+        "advisory": 8,
+        "blocking": 0,
+        "coverage_complete": true
+      },
+      "original_json_records": "privacy-log-json-records.json",
+      "scope_limit": "Changed text/blob qualification only. No new privacy producer pin or candidate-local canary is claimed for this dependency-only increment."
+    },
+    "security": {
+      "advisory_job": 162887395344,
+      "enrolled_job": 162887395840,
+      "source": {
+        "commit": "bd79257b3fa44e384668257f08cbc0e1eeae346c",
+        "config_sha256": "sha256:09ad3fd252388042b6a3227d1c69fce72992f61b9a521354f9768c4ac43bec62",
+        "inventory_sha256": "sha256:8a58fbfadb501a5d7f327ff2fabf4eb1289fe8f84044f309b3ea95f847ab16ea"
+      },
+      "tool": {
+        "name": "opengrep",
+        "rules_sha256": "sha256:64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "sha256:46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      },
+      "coverage": {
+        "scanned": 729,
+        "selected": 729,
+        "skipped": 0
+      },
+      "detected": 148,
+      "severities": {
+        "note": 53,
+        "warning": 94,
+        "error": 1
+      },
+      "enrolled_reviewed": 95,
+      "enrolled_aggregate_records": 10,
+      "inactive_admissions": 0,
+      "policy": {
+        "mode": "blocking",
+        "threshold": "warning",
+        "verdict": "pass"
+      }
+    },
+    "coverage": {
+      "job": 162889354346,
+      "completed_at": "2026-12-29T23:29:35Z",
+      "source_sha": "bd79257b3fa44e384668257f08cbc0e1eeae346c",
+      "tested_tree_verified": true,
+      "scope": "Python policy source under scripts/ only",
+      "files": 247,
+      "lines_covered": 46058,
+      "lines_valid": 54170,
+      "branches_covered": 15864,
+      "branches_valid": 20224,
+      "xml_sha256": "sha256:a184dde656a139d56a91805a801342fd469a9ba097751b520e0f45be612f6e49",
+      "provider_upload_queued": true,
+      "provider_ingestion_verified": false
+    }
+  },
+  "receiving_main": {
+    "commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+    "observation_cutoff_utc": "2026-12-29T23:42:51Z",
+    "outcomes": {
+      "runs": {
+        "success": 14,
+        "skipped": 1,
+        "failure": 1
+      },
+      "jobs": {
+        "success": 31,
+        "skipped": 9,
+        "failure": 2
+      },
+      "checks": {
+        "success": 31,
+        "skipped": 9,
+        "failure": 2
+      },
+      "all_terminal": true,
+      "all_attempt_one": true,
+      "cancellations": 0,
+      "startup_failures_on_receiving_commit": 0,
+      "latest_observed_job_completed_at": "2026-12-29T23:42:15Z",
+      "job_check_id_and_outcome_agreement": true
+    },
+    "skill_updates": {
+      "job": 162893945700,
+      "native_tests": 27,
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "audit_findings": 0,
+      "strict_config_validation": "passed",
+      "apm_checks": 15,
+      "apm_tests": 5,
+      "warning_preserved": "No organization policy found; organization policy enforcement skipped in the existing APM contract. This is not an assertion of organization policy assurance."
+    },
+    "conductor": {
+      "job": 162893945486,
+      "runtime_tests": 16,
+      "view_sync_tests": 12,
+      "conclusion": "success"
+    },
+    "policy": {
+      "job": 162893944992,
+      "artifact": 18192899010,
+      "python": "3.15.1",
+      "test_summary": {
+        "cpu_sum_duration_s": 598.4579,
+        "crashes": 0,
+        "errors": 0,
+        "failures": 0,
+        "modules_failed": 0,
+        "modules_passed": 383,
+        "modules_total": 383,
+        "skipped": 152,
+        "tests_run": 5054,
+        "timeouts": 0,
+        "wall_duration_s": 150.415
+      },
+      "executed_not_skipped": 4902,
+      "glkvm_prerequisite": {
+        "duration_s": 0.1687,
+        "errors": 0,
+        "failures": 0,
+        "module": "test_secrets_glkvm_producer_prerequisite.py",
+        "returncode": 0,
+        "skipped": 1,
+        "status": "pass",
+        "tests_run": 3
+      },
+      "qualification_scope": "Hosted policy run on receiving source; overlapping tests are not added to candidate or local counts."
+    },
+    "coverage": {
+      "branches_covered": 15864,
+      "branches_valid": 20224,
+      "coverage_bytes": 2838630,
+      "coverage_sha256": "sha256:a184dde656a139d56a91805a801342fd469a9ba097751b520e0f45be612f6e49",
+      "file_count": 247,
+      "lines_covered": 46058,
+      "lines_valid": 54170,
+      "provider_ingestion_verified": false,
+      "raw_report_sha256": "sha256:d26153a3126371dc5f765338359a5f73c92db97f1258f9c0a5ef827557d00fb0",
+      "schema_version": 1,
+      "scope": "Python policy source under scripts/ only",
+      "source_sha": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+      "status": "validated",
+      "tested_commit_tree_verified": true
+    },
+    "coverage_independent_verification": {
+      "xml_sha256_matches": true,
+      "source_files_verified_against_receiving_tree": 247,
+      "publisher_job": 162895622992,
+      "upload_status": "queued for provider processing",
+      "provider_ingestion_verified": false
+    },
+    "privacy": {
+      "job": 162893944414,
+      "action_pin": "c8ca38b069c7388303863fdc2d80080303dca2f9",
+      "python_observed": "3.15.2",
+      "gitleaks": {
+        "counts_by_rule": {},
+        "detected_finding_count": 0,
+        "finding_count": 0,
+        "findings": [],
+        "mode": "commit_range",
+        "reviewed_nonsecret_count": 0,
+        "scanner": "gitleaks",
+        "status": "clean",
+        "summary_truncated": false
+      },
+      "presidio": {
+        "advisory_findings": 8,
+        "blocking_findings": 0,
+        "coverage_complete": true,
+        "engine": "presidio",
+        "files_scanned": 12,
+        "files_selected": 12,
+        "findings_omitted": 0,
+        "limitations": [
+          "Names, addresses, clinical narratives and re-identification risk are not covered by this baseline.",
+          "Only selected Git text blobs are scanned; images, binary documents, LFS payloads and submodule contents are not scanned.",
+          "Repository checks do not inspect application runtime data or prevent upload before CI executes.",
+          "Detection is probabilistic; no findings is not a declaration that data is anonymous or safe to publish."
+        ],
+        "profile": "repository",
+        "reviewed_nonidentifier_count": 0,
+        "schema_version": 1,
+        "scope": "changed",
+        "skipped": [],
+        "skipped_count": 0,
+        "skipped_counts_by_reason": {},
+        "skipped_omitted": 0,
+        "status": "advisory_findings"
+      },
+      "limits": "The old external privacy pin remains intentional in this prerequisite; PR794 adoption is separate. No findings is not proof of de-identification or runtime privacy."
+    },
+    "security": {
+      "advisory_job": 162893943614,
+      "enrolled_job": 162893944109,
+      "source": {
+        "commit": "28ce70a9c7a89667e36181a13911ef3fac4e0dfc",
+        "config_sha256": "sha256:09ad3fd252388042b6a3227d1c69fce72992f61b9a521354f9768c4ac43bec62",
+        "inventory_sha256": "sha256:8a58fbfadb501a5d7f327ff2fabf4eb1289fe8f84044f309b3ea95f847ab16ea"
+      },
+      "tool": {
+        "name": "opengrep",
+        "rules_sha256": "sha256:64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "sha256:46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      },
+      "coverage": {
+        "scanned": 729,
+        "selected": 729,
+        "skipped": 0
+      },
+      "advisory_findings": 148,
+      "advisory_severity_counts": {
+        "note": 53,
+        "warning": 94,
+        "error": 1
+      },
+      "reviewed_count": 95,
+      "enrolled_aggregate_findings": 10,
+      "admission": {
+        "catalogue_sha256": "sha256:67d2715ed817143a7a1dc12b8b493e7ef5e94647e22dc1455b8a1a28c73128f1",
+        "inactive_count": 0,
+        "kind": "producer_catalogue"
+      },
+      "verdict": "pass"
+    },
+    "starter_failure": {
+      "run": 52638452286,
+      "successful_jobs": 6,
+      "failed_jobs": 2,
+      "separate_record": "../template_consolidation_20261212/starter-advisory-receiving-20261230.json",
+      "main_wholly_green": false
+    }
+  },
+  "branch": {
+    "deleted_at": "2026-12-29T23:38:16Z",
+    "provider_login": "edithatogo",
+    "fresh_ref_result": "404",
+    "collector_or_root_pruning_required": false,
+    "attribution_limit": "Timeline login does not identify the human, application or automation using the principal."
+  },
+  "review_automation": {
+    "reviews": 0,
+    "issue_comments": 0,
+    "requested_reviewers": {
+      "users": 0,
+      "teams": 0
+    },
+    "candidate_added_external_review_operation": false,
+    "after_ready_bounded_observation": "No requested reviewer, review or comment appeared in the final provider snapshots. The observed workflow inventory contains no paid/external review job. Candidate automation source is unchanged as independently verified in the prior hosted packet.",
+    "unobservable": [
+      "Organization/account billing and usage records.",
+      "Installed-app or account-level automatic review settings outside repository source.",
+      "Future events after the observation cutoff."
+    ],
+    "claim_limit": "No introduced or observed paid/external review request; no claim that all services are free or all unobserved settings disabled."
+  },
+  "preserved_history": [
+    "Original PR794 audit failure on Renovate45.38.0/tar8.1.5; original standalone audit JSON unavailable.",
+    "Initial local 24-pass/three-failure qualification and completed-track preflight rejection.",
+    "Both zero-job candidate startup failures, all candidate/main job skips and older cancelled receiving attempts remain distinguishable from passing executions.",
+    "Historical 16 December Dependabot counts remain dated observations, not a fresh authenticated alert claim.",
+    "The APM organization-policy warning, coverage-ingestion unknown and old external privacy pin remain explicit."
+  ],
+  "remaining_followthrough": [
+    "PR794 must adopt the received prerequisite and complete its own renewed exact-source privacy/security qualification and protected receiving. The observed initial provider snapshot still showed its old head; this record does not close that acceptance.",
+    "The separate Starter four-ID monitor failure, supported dependency graph and no-init retirement remain open under their existing owner.",
+    "No new claim is made for the executing Renovate service, unrelated publication discovery-warning clearance, whole-estate rollout or host/desktop plugins.",
+    "This Conductor-only reconciliation candidate requires its own independent review, exact hosted checks and protected receiving; PR798 receipts qualify the earlier implementation, not changed documentation bytes."
+  ],
+  "receipt_bindings": [
+    {
+      "path": "evidence/rs-pr798-hosted-20261230/manifest.json",
+      "bytes": 16172,
+      "sha256": "sha256:d3b6f7ac82f3bb2aeebca2217c020e49cd69d5c2a36bcde8116d6757c213f6a7"
+    },
+    {
+      "path": "evidence/rs-pr798-hosted-20261230/qualification-assessment.json",
+      "bytes": 9785,
+      "sha256": "sha256:4d2e87c7a3a089e06f01ec667a984963b3b2e67e40fc447580cf55d4b9dd2806"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/manifest.json",
+      "bytes": 13484,
+      "sha256": "sha256:4e3246b03b51e3bff872bc4b2402da1dc58ac319e65d075a4eb795f86c1c2104"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/qualification-assessment.json",
+      "bytes": 21047,
+      "sha256": "sha256:70c3c16b5ad4af2c7e35719c9073a3402c0b10534f695963292570ed10842077"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/workflow-job-check-ledger.json",
+      "bytes": 205511,
+      "sha256": "sha256:23226beb8af4a4469abff6ce27f432e1523ae2694e7ac08bbbad048e3de40dbd"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/receiving-tree-verification.json",
+      "bytes": 4379,
+      "sha256": "sha256:c7c7f527dad7b77c15c5273e77c3e1e66dc2e03f94f18012ba63e806f6cc024b"
+    },
+    {
+      "path": "evidence/rs-pr798-receiving-20261230/original-root-merge-response.json",
+      "bytes": 266,
+      "sha256": "sha256:db7c17ce0c0b14cf582112fdb370ddf9807a07c7e5433ea5f199897d17f91207"
+    }
+  ],
+  "limits": [
+    "No new package, audit, monitor, device or physical execution was performed for this reconciliation.",
+    "No workflow, dependency graph, scanner, admission or protection change; no source-lock inventory is relabelled a built-artifact SBOM.",
+    "Observed automation does not expose account billing or installed-app review settings. No paid review is activated or global no-cost assurance asserted."
+  ],
+  "digest_encoding": "SHA-256 identities use explicit sha256: notation; original recovered packets retain their original saved bytes."
+}

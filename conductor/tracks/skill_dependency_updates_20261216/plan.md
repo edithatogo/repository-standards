@@ -460,8 +460,9 @@ The [bounded maintenance record](renovate-maintenance-20261230.md) preserves the
 original PR #794 hosted audit failure on the unchanged Renovate 45.38.0 / tar
 8.1.5 graph. The separate prerequisite advances the isolated validator to the
 official Renovate 45.59.1 release and its native tar 8.1.12 dependency. The
-historical completed track scope above is unchanged; this follow-up remains
-pending receiving.
+historical completed track scope above is unchanged. The bounded prerequisite
+was received through PR #798; the [receiving record](renovate-receiving-20261230.md)
+keeps the separately owned PR #794 adoption and renewed qualification open.
 
 - [x] Reconcile current main and active ownership, preserve the original failed
   hosted log, and bind the official release, source catalogue and npm archives.
@@ -472,12 +473,61 @@ pending receiving.
 - [x] Complete a final frozen install and explicit RE2 build on Node 24.24.0;
   strict configuration, all 27 native contracts and the unchanged low-threshold
   audit pass. No native skips or cancellations occurred.
-- [ ] Obtain independent actual-diff review and fresh exact-candidate hosted
+- [x] Obtain independent actual-diff review and fresh exact-candidate hosted
   checks, including full repository policy, security and privacy requirements.
-- [ ] Receive through the protected branch, verify the receiving tree, reconcile
-  this maintenance follow-up and let the separate PR #794 adopt the prerequisite.
+- [x] Receive the bounded prerequisite through the protected branch and verify
+  its receiving tree. PR #798 received at 28ce70a9c7a89667e36181a13911ef3fac4e0dfc;
+  all 27 candidate checks completed before readiness and ordinary squash merge.
+- [ ] Let the separately owned PR #794 adopt the received prerequisite and
+  complete renewed exact-source qualification and protected receiving. This
+  Conductor-only reconciliation does not close that separate acceptance.
 
 The review packet retains source/archive inventories, all lock deltas, final
 exact-base preflight and original logs. No change to Starter dependencies,
 workflow permissions, privacy registry, scanner, security admissions or update
 provider authority is included.
+
+### PR #798 hosted and receiving reconciliation
+
+The [receiving record](renovate-receiving-20261230.md) binds both independent
+reviews, the exact tested/head/receiving tree, the active strict protections and
+branch deletion. Candidate and receiving native contracts each pass 27 cases;
+both full policy runs select 5,054 tests with 152 skips and zero failures/errors.
+These overlapping executions are not summed. Both candidate zero-job startup
+failures and all main job skips remain recorded, as do the original failed
+old-graph audit, three first-update guard failures and initial Conductor status
+failure. Final main includes the separately owned Starter four-ID monitor failure;
+this is not a claim that all main checks are green. Organization-policy and
+coverage-ingestion unknowns, historical alert dates and unobservable review-app
+settings retain their limits. No dependency, workflow or admission changes are
+part of this receiving-documentation candidate.
+
+
+### Dependent PR #794 receiving — 30 December 2026
+
+The later [PR #794 receiving record](../privacy_secrets_rollout_20261110/glkvm-source-receiving-20261230.md)
+resolves the dated adoption task above. The original PR #798 receiving JSON and
+narrative remain unchanged as their own checkpoint, including the then-open
+PR #794 requirement, old-graph audit failure, initial three native guard
+failures, initial Conductor status failure, skips and two zero-job refusals.
+
+- [x] Integrate the received PR #798 prerequisite into the existing PR #794,
+  pass the renewed exact-source gates, then receive its normally protected
+  source at `dc1e1c1a673b05ea7fbf5dfb07c62a309b0553e0` and verify the tree.
+- [x] Retain both candidate and main 27-case Renovate passes and zero findings
+  from the unchanged low-threshold audit. Each policy execution selects 5,060
+  tests with 154 capability skips; these executions are not added together.
+- [ ] Continue the separately owned Starter source/correction and qualification
+  work. The [PR #794 six-ID observation](../template_consolidation_20261212/starter-advisory-pr794-receiving-20261230.md)
+  preserves the earlier two/four-ID failures and does not admit new records.
+
+The bounded dependency adoption is received. Ongoing maintenance, separate
+consumer acceptance, provider policy, coverage ingestion and the new receiving-
+documentation candidate's own gates retain their actual open states. No
+dependency, admission, package, workflow or control changed in this reconciliation.
+
+
+The later [PR #799 Starter observation](../template_consolidation_20261212/starter-advisory-pr799-receiving-20261230.md)
+records nine unreviewed IDs at its own source and collection time. It preserves
+all two/four/six-ID snapshots and leaves the separate monitor and supported-
+correction gate open. This count is a dated observation, not a permanent total.

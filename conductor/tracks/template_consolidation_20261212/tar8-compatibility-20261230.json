@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-30",
+  "timezone": "Australia/Brisbane",
+  "observed_utc": "2026-12-29T23:02:11.688980+00:00",
+  "status": "upstream_major_substitution_rejected_by_ordinary_compatibility_gate",
+  "owning_track": "template_consolidation_20261212",
+  "source_base": "a4e9b02632aab16a77fdea5474c763414588099a",
+  "ownership": {
+    "integration_owner": "Existing root integrator",
+    "local_contributor": "upstream_integration",
+    "open_prs_at_reservation": [
+      794
+    ],
+    "overlap_with_794": false,
+    "local_branch": "fix/starter-tar8-maintenance-20261230",
+    "remote_candidate_created": false
+  },
+  "original_failure": {
+    "run": 52615738107,
+    "jobs": [
+      162817177525,
+      162817178109
+    ],
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/52615738107",
+    "interpretation": "Both ordinary npm audits reported zero vulnerabilities before the separate original-tar-identity monitor rejected two newly observed records. Its failed closed result remains unresolved.",
+    "response_sha256": "sha256:cefddbff54e2fb86a275c7139236ea8f0850e1ebfeac6d93557cb9df4483cb7a",
+    "new_records": [
+      "https://github.com/advisories/GHSA-9pfw-68pj-348w",
+      "https://github.com/advisories/GHSA-hjrx-998g-jwmr"
+    ],
+    "prior_reviewed_records": 22,
+    "observed_records": 24,
+    "new_admissions": 0
+  },
+  "official_candidate": {
+    "name": "tar",
+    "version": "8.2.3",
+    "source_commit": "25e6983ca08a87a91b7500945848e73a97128073",
+    "source_tree": "e58325514b57799749bdcfe5e704e389341b5e21",
+    "source_url": "https://github.com/isaacs/node-tar/tree/25e6983ca08a87a91b7500945848e73a97128073",
+    "archive_url": "https://registry.npmjs.org/tar/-/tar-8.2.3.tgz",
+    "archive": {
+      "name": "tar-8.2.3.tgz",
+      "bytes": 476849,
+      "sha256": "sha256:6daf1985a393659648aa9a3a7d845fb5157f88cb511437a943008ccecae65ea8"
+    },
+    "published_sha512_integrity_verified": true,
+    "published_git_head_matches_immutable_source": true,
+    "archive_file_inventory_count": 382,
+    "source_document_and_license_files_byte_equal_to_git": 44,
+    "license": "BlueOak-1.0.0",
+    "license_file": {
+      "name": "LICENSE.md",
+      "bytes": 1552,
+      "sha256": "sha256:8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004"
+    },
+    "node_engine": ">=22",
+    "npm_12_2_3_declared_tar_range": "^7.5.22",
+    "not_a_declared_supported_npm_dependency_major": true
+  },
+  "actual_local_runtime": {
+    "node": "v26.15.0",
+    "platform": "Linux x86_64",
+    "node_archive": {
+      "name": "node-v26.15.0-linux-x64.tar.xz",
+      "bytes": 34798980,
+      "sha256": "sha256:8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6"
+    },
+    "official_node_sha256_verified": true,
+    "npm": "12.2.3",
+    "unchanged_upstream_npm_source_files_verified": 416,
+    "received_frozen_lock_unchanged": true,
+    "install": {
+      "exit_code": 0,
+      "packages_reported_added": 144,
+      "lifecycle_scripts_disabled": true,
+      "log": {
+        "name": "received-cli-install.log",
+        "bytes": 176,
+        "sha256": "sha256:671c65eb4968bd617e5b7f2ed2931a7b814b097279d45580f87b4eec0f4a6e74"
+      }
+    }
+  },
+  "ordinary_results": [
+    {
+      "case": "Received stream contract CommonJS",
+      "result": "pass",
+      "cases": 18,
+      "log": {
+        "name": "received-stream-commonjs.log",
+        "bytes": 4475,
+        "sha256": "sha256:89134ee3960d59584a0aced2bd6ab89fcd36a7b858f06e7e485b04cdde9132cf"
+      }
+    },
+    {
+      "case": "Received stream contract ESM",
+      "result": "pass",
+      "cases": 18,
+      "log": {
+        "name": "received-stream-esm.log",
+        "bytes": 4470,
+        "sha256": "sha256:30befa91c627062cb43a0a3866941cd15dba483f7b59e789c83129d358b79669"
+      }
+    },
+    {
+      "case": "Official tar8 with unchanged stream contract CommonJS",
+      "result": "fail",
+      "exit_code": 1,
+      "failure": "Immediate synchronous read of normal.tar fails ENOENT after create({sync:true}); no codec cases reached",
+      "log": {
+        "name": "tar8-stream-commonjs.log",
+        "bytes": 665,
+        "sha256": "sha256:d97e49efc90bff2eea87ace507e196590deadc07ad13d1d043a88b31c0c99085"
+      }
+    },
+    {
+      "case": "Official tar8 with unchanged stream contract ESM",
+      "result": "fail",
+      "exit_code": 1,
+      "failure": "Immediate synchronous read of normal.tar fails ENOENT after create({sync:true}); no codec cases reached",
+      "log": {
+        "name": "tar8-stream-esm.log",
+        "bytes": 465,
+        "sha256": "sha256:4d8e81872f254412543b9fb597cda68a56817165c1434cf7cd3588db827fcb2e"
+      }
+    },
+    {
+      "case": "Received ordinary local offline npm pack",
+      "result": "pass",
+      "exit_code": 0,
+      "log": {
+        "name": "received-npm-pack.log",
+        "bytes": 812,
+        "sha256": "sha256:e9473ff28fc79e39aa0ae4282e34125045ed0db3f60bc7f8fd5979e116044362"
+      }
+    },
+    {
+      "case": "Same ordinary local offline npm pack after isolated official tar8 substitution",
+      "result": "fail",
+      "exit_code": 1,
+      "failure": "source.once is not a function",
+      "log": {
+        "name": "tar8-prototype-npm-pack.log",
+        "bytes": 456,
+        "sha256": "sha256:a139314cd300bdf92643f85f1519619283c95f2bdb2d025de751f4ee5518259d"
+      }
+    },
+    {
+      "case": "Version commands in both isolated graphs",
+      "result": "pass",
+      "observed_version": "12.2.3"
+    },
+    {
+      "case": "No-init restriction in both isolated graphs",
+      "result": "pass",
+      "expected_exit_code": 1,
+      "error": "EINITDISABLED",
+      "project_files_written": 0
+    }
+  ],
+  "functional_explanation": {
+    "source": "Official pinned README and src/server/index.ts use separate createSync and web-stream interfaces; src/parser.ts documents a pull-based parser. Existing pacote/lib/dir.js expects the tar.c result to support Node stream methods. The ordinary npm pack result confirms the integration mismatch.",
+    "not_an_upstream_defect_claim": "npm12.2.3 declares tar7; failure of this unsupported major override is not evidence of a tar8 defect."
+  },
+  "fixture_preparation_correction": {
+    "original_failure": "The first isolated graph copy dereferenced existing dependency symlinks, causing the later exact non-tar identity assertion to fail. Original candidate executions remain in initial-prototype.",
+    "resolution": "Recreate the isolated graph preserving symlinks; verify all 2727 non-tar file/mode/link identities and all 382 official tar file identities; rerun the three affected candidate operations. The ordinary pack failure is unchanged.",
+    "proof": {
+      "name": "prototype-substitution-proof.json",
+      "bytes": 366,
+      "sha256": "sha256:6d5ea6be6020dff82d0ec0820002d4ac7b920d2feb76b970c835c437b33f0561"
+    },
+    "original_copy_adjudication": {
+      "name": "prototype-copy-correction.json",
+      "bytes": 2215,
+      "sha256": "sha256:269fca14dd2b0acb26d58bafc29580ceae549597b0065c8766a261cb2dc02189"
+    }
+  },
+  "scope_and_limitations": [
+    "All tests are local benign functional checks; no vulnerability reproductions, security-target fixtures or application/device operations were performed.",
+    "The tar8 installed-package substitution is an isolated exploratory prototype, not a new frozen lock or qualified distribution.",
+    "No package, dependency lock, archive, monitor, advisory registry, scanner, test threshold, workflow or no-init implementation changed.",
+    "The existing source reconstruction and historical security evidence remain bound to their original bytes; no fresh tar8 rebuild, full graph audit or security-coverage qualification is claimed.",
+    "Generated Node/docs Starter execution with tar8 was not attempted after the prerequisite CLI/stream gate failed.",
+    "Original monitor failure, original historical passes, new ordinary compatibility failures and nonexecuted downstream gates remain distinct.",
+    "No remote publication, upstream issue submission or receiving has occurred for this assessment."
+  ],
+  "precise_prerequisites": [
+    "A maintained npm/pacote graph that explicitly supports tar8, followed by immutable source and graph review and the unchanged ordinary CLI/stream/Starter qualification; or a separately scoped reviewed compatibility implementation with equivalent acceptance, not a blind override.",
+    "Alternatively, the existing source-bound tar7 reconstruction owner may assess verified maintained-source corrections and record exact source/patch identities before rebuilding; any such change is separate implementation requiring benign regressions, licensing/provenance, original-identity monitoring, independent review and exact hosted receiving.",
+    "The two new upstream records remain unadmitted until actual supported corrected bytes and their evidence satisfy the existing monitor contract.",
+    "Retain the no-init restriction until a separately reviewed fixed init-package-json/promzard graph satisfies its existing contract."
+  ],
+  "external_evidence": {
+    "owner_assessment_files_verified": 48,
+    "directory": "evidence/rs-starter-tar8-qualification-20261230",
+    "ordinary_results": {
+      "name": "ordinary-compatibility-results.json",
+      "bytes": 6793,
+      "sha256": "sha256:672432eebed9997593125884797ad18f23ae7546876807758844e045d6ec04dd"
+    },
+    "stream_results": {
+      "name": "tar8-stream-results.json",
+      "bytes": 1803,
+      "sha256": "sha256:4005500f2a5e559750e05504e471d3a2ecb6777692995e415cb7c9e7327d5706"
+    },
+    "source_comparison": {
+      "name": "tar-source-comparison.json",
+      "bytes": 9813,
+      "sha256": "sha256:f60064b15a8e3f96448efcc2212f567bcabb6ed6e5dccbcb0999cdcd7baacd9d"
+    },
+    "official_inventory": {
+      "name": "tar-official-file-inventory.json",
+      "bytes": 60999,
+      "sha256": "sha256:346e02ec669583730afd6662701a24533324b48489ab535725957c1d439d5d24"
+    }
+  }
+}
