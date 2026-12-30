@@ -1,5 +1,21 @@
 # Reviewed nonsecret findings
 
+## models_lang D03 actual receiving squash — 30 December 2026
+
+The [receiving source review](models-lang-d03-receiving-review-20261230.md)
+reproduces the original one-finding failure at actual sole-parent commit
+`8284121a5d3799e1cb4a7e7744a7d2eb3fa71fe2`. Its unchanged receipt contains
+the reproducible digest of pinned public source. One exact occurrence is added;
+the introducing-commit and two-parent-copy decisions remain distinct.
+
+All 451 current-base records retain their values, order and quoted string bytes.
+Only 884 whitespace bytes in prior object indices 51–100 are compacted. The
+452-entry registry occupies 311,284 bytes within its unchanged 311,296-byte cap;
+all 15 merge-copy records and every scanner rule remain unchanged. Actual source
+replay is 1/0/1 without the new review and 1/1/0 with it. Independent patch review,
+producer hosted checks/receiving and separate consumer pin adoption remain gates.
+No scientific or operational model qualification is granted.
+
 ## models_lang D03 producer source digest — 29 December 2026
 
 The [D03 source review](models-lang-d03-source-review-20261229.md) verifies the

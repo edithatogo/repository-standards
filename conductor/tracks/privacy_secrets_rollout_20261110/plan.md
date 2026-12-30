@@ -1,5 +1,49 @@
 # Plan and evidence
 
+## models_lang D03 actual receiving prerequisite — 30 December 2026
+
+The root integrator owns publication and receiving; `/root/standards_privacy`
+owns one candidate branch, `fix/models-lang-d03-receiving-review-20261230`, and
+the exact findings registry, this plan, the reviewed-findings index, the new
+receiving review/record and its focused regression. The base is
+`6874349bd7089e488f40b107d9d3417fb01d1788`; received GL-KVM and conflict work
+remain intact. The [source review](../../../privacy/models-lang-d03-receiving-review-20261230.md)
+and [verification record](../../../privacy/models-lang-d03-receiving-review-20261230.json)
+bind the current evidence. Historical unavailable worktrees are not represented
+as recovered candidates or accepted reviews.
+
+- [x] Retrieve the original models_lang 8284 privacy failure and independently
+  reproduce the line-884 source checksum from its actual immutable source.
+  Preserve the received receipt and original 1/0/1 failed hosted observation.
+- [x] Append only the actual sole-parent occurrence. Preserve all 451 prior
+  values/order/string tokens; remove 884 whitespace bytes only. Keep the
+  304 KiB limit, all 15 merge-copy records and scanner behavior unchanged.
+- [x] Preserve three expected test-first failures, then pass 12 combined native
+  D03 checks without skips. Withholding the new review leaves 1/0/1; candidate
+  replay gives 1/1/0. These are author checks, not independent patch acceptance.
+- [x] Execute complete offline validation: 5,093 tests, 4,934 passed, 156 skipped,
+  two failed and one errored because this executor denies Unix sockets. Preserve
+  that limitation and the unchanged tests. Pass 60 overlapping native scanner
+  checks without skips, exact-base preflight and zero-finding staged Gitleaks.
+- [ ] Complete frozen independent review, applicable hosted checks including the
+  full policy gate on a capable runner, and ordinary protected producer receiving.
+  Keep historical failures and optional-source skips explicit.
+- [ ] Adopt only the actual received producer revision in models_lang's privacy
+  action after runtime-closure review, then verify fresh consumer checks and
+  receiving. Do not repin its independent D03 evaluator or claim effective
+  administrative protection where the consumer has none.
+
+The owner-authorised evidence and qualification programme continues separately.
+This exact noncredential decision grants no scientific, device, release,
+task-selection or deployment qualification.
+
+The separate all-reachable-history scan retains 113 blocking occurrences at
+the earlier PR89 receiving squash `f0755544`, all in its D03 native-run receipt.
+Its 112 distinct fingerprints remain unadmitted and outside this exact 8284
+repair. Do not describe the targeted push-range result as full-history clearance.
+The unchanged registry cap requires a separate representation/capacity review
+before any larger exact-history intake could be received.
+
 ## 28 December 2026 — dependency file reviews
 
 The [receiving results](../frontier_02_enforcement_20261113/merge-reconciliation-20261228.md#selected-receiving-evidence)
