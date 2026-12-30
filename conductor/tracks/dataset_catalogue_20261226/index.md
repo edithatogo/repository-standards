@@ -1,4 +1,4 @@
-# Dataset catalogue and Unity Catalog pilot
+# Dataset catalogue, Unity Catalog and CKAN
 
 - [Scope and acceptance](spec.md)
 - [Plan](plan.md)
@@ -6,6 +6,12 @@
 - [Continuous publication](../continuous_publication_20261226/index.md)
 - [F01 inventory](../frontier_01_evidence_inventory_20261113/index.md)
 - [F04 verification](../frontier_04_verification_harness_20261113/index.md)
+
+[Phase 7](plan.md#phase-7-ckan-discovery) connects the verified public
+metadata in Unity Catalog to a [local CKAN search portal](../../../docs/catalogue-ckan.md).
+The [operator qualification](qualification.md#ckan-discovery) covers 106 open
+Hub listings, one GitHub-only example and 179 external links. The portal has
+no authority over source access, registration or release.
 
 The [owner catalogue](../../../docs/dataset-catalogue.md#owner-catalogue)
 extends the public pilot with isolated private discovery and reviewed analytical

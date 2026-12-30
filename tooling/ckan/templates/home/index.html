@@ -1,0 +1,44 @@
+{% extends "page.html" %}
+{% block subtitle %}Discover{% endblock %}
+{% block content %}
+<main class="catalogue-home" id="content">
+  <div class="container">
+    <section class="catalogue-hero" aria-labelledby="catalogue-intro">
+      <div>
+        <p class="catalogue-label">Hugging Face &nbsp; / &nbsp; GitHub</p>
+        <h1 id="catalogue-intro">Find research data</h1>
+        <p>Explore {{ g.package_count }} reviewed listings and follow each release back to its source.</p>
+        <form action="/dataset/" role="search" method="get">
+          <label class="visually-hidden" for="catalogue-search">Search datasets</label>
+          <input type="search" id="catalogue-search" name="q" placeholder="Try “physiology” or “Treasury”">
+          <button type="submit">Search</button>
+        </form>
+      </div>
+    </section>
+    <div class="catalogue-browse">
+      <h2>Browse collections</h2>
+      <a href="/dataset/">All datasets <span aria-hidden="true">→</span></a>
+    </div>
+    {% set collections = {
+      'global-medicines-atlas': 'Global Medicines Atlas',
+      'fyi-archive': 'Information requests',
+      'hathitrust-nz': 'HathiTrust New Zealand',
+      'nz-treasury': 'New Zealand Treasury',
+      'health-economics': 'Health economics',
+      'physiology-medallion': 'Physiology'
+    } %}
+    {% set tags = h.get_facet_items_dict('tags', search_facets, limit=100) %}
+    <ul class="catalogue-topics">
+      {% for key, label in collections.items() %}
+        {% for tag in tags if tag.name == key %}
+          <li><a href="{{ h.url_for('dataset.search', tags=tag.name) }}">
+            {{ label }} <span>{{ tag.count }}</span>
+          </a></li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+    <p class="catalogue-note">Files stay with their publishers. Check the source licence before reuse.
+      <a href="/about">How we list datasets</a></p>
+  </div>
+</main>
+{% endblock %}

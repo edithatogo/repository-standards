@@ -1,0 +1,81 @@
+name: estate-ckan
+x-service: &service
+  restart: unless-stopped
+  networks: [back]
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "2"}
+
+services:
+  db:
+    <<: *service
+    # PostgreSQL 16 Alpine
+    image: postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+    environment:
+      POSTGRES_PASSWORD: ${PG_ADMIN:?missing local setup}
+      CATALOGUE_PASSWORD: ${PG_APP:?missing local setup}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database.sh:/docker-entrypoint-initdb.d/10-ckan.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ckan", "-d", "ckan"]
+      interval: 5s
+      retries: 36
+
+  redis:
+    <<: *service
+    image: redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs: [/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 24
+
+  solr:
+    <<: *service
+    # CKAN 2.12 schema, Solr 9
+    image: ckan/ckan-solr@sha256:c8208fdf5effd2bf692169d73cc53a1bdfe07988412810ace26cdb7a7b01373f
+    volumes: [solrdata:/var/solr]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8983/solr/ckan/admin/ping"]
+      interval: 5s
+      retries: 48
+
+  ckan:
+    <<: *service
+    image: ckan/ckan-base@sha256:7861130403dc19f6934fd659d33ce93c86acc4449e43fc2fa68d05a3899b1621
+    networks: [back, front]
+    depends_on:
+      db: {condition: service_healthy}
+      solr: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    ports: ["127.0.0.1:5080:5000"]
+    volumes:
+      - ./:/opt/portal:ro
+      - ${CKAN_STATE:?missing local setup}/public:/run/publication:ro
+    environment:
+      NO_PROXY: "localhost,127.0.0.1,solr,db,redis"
+      no_proxy: "localhost,127.0.0.1,solr,db,redis"
+      PYTHONUNBUFFERED: "1"
+      CKAN_SQLALCHEMY_URL: postgresql://ckan:${PG_APP:?missing local setup}@db:5432/ckan
+      CKAN_SOLR_URL: http://solr:8983/solr/ckan
+      CKAN_REDIS_URL: redis://redis:6379/1
+      CKAN_SITE_URL: http://127.0.0.1:5080
+      CKAN__PLUGINS: envvars
+      UWSGI_OPTS: >-
+        --wsgi-file /opt/portal/portal.py --http 0.0.0.0:5000
+        --master --enable-threads --lazy-apps --processes 2 --buffer-size 32768
+        --vacuum --die-on-term --harakiri 60 --disable-logging
+    command: ["/bin/bash", "/opt/portal/start.sh"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5000/api/3/action/status_show', timeout=5)"]
+      interval: 15s
+      retries: 20
+
+networks:
+  back: {internal: true}
+  front: {}
+volumes:
+  pgdata: {}
+  solrdata: {}

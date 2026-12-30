@@ -4,7 +4,7 @@
   "status": "completed",
   "created_at": "2026-12-26",
   "updated_at": "2026-12-30",
-  "description": "Reconcile dataset discovery and qualify pinned public tables with Unity Catalog",
+  "description": "Reconcile dataset discovery, verify analytical tables and expose approved metadata through CKAN",
   "related_tracks": [
     "continuous_publication_20261226",
     "frontier_01_evidence_inventory_20261113",
@@ -17,7 +17,7 @@
   "qualified_source_head": "8b61fde4c1480fb054bc99b46599f5a890fae9cb",
   "delivery_pull_request": "https://github.com/edithatogo/repository-standards/pull/668",
   "reader_receiving_commit": "1606cd548383870c803228aadee008b1b71f9d00",
-  "recorded_stage": "public_pilot_and_owner_service_verified",
+  "recorded_stage": "public_pilot_owner_and_local_ckan_verified",
   "receiving_commit": "0008eb5ba34ce7da9fb7aa7516228151b2acfd75",
   "reception_observed_at_main": "03f68385b2d90602031dd3290a3bf1dd34f4668e",
   "hosted_pilot_verified": true,
@@ -191,6 +191,31 @@
     "anonymous_denied": true,
     "replay_created": 0,
     "restart_verified": true,
-    "private_or_gated_payload_tables": 0
+    "private_or_gated_payload_tables": 0,
+    "receiving_commit": "ef77d78a2c0b9fd2b9c009972914d49e698fbea3",
+    "receiving_pull_request": "https://github.com/edithatogo/repository-standards/pull/836",
+    "hosted_pilot": "https://github.com/edithatogo/repository-standards/actions/runs/52794113051"
+  },
+  "ckan": {
+    "scope": "reviewed_public_metadata_on_loopback",
+    "record": "qualification.md#ckan-discovery",
+    "verified_on": "2026-12-30",
+    "runbook": "docs/catalogue-ckan.md",
+    "selection": "profiles/ckan-publications.json",
+    "source": "verified_owner_snapshot",
+    "hook": "scripts/catalogue_with_portal.sh",
+    "lease_hours": 8,
+    "version": "2.12.2",
+    "public_hub_records": 106,
+    "github_only_records": 1,
+    "compared": 107,
+    "resources": 179,
+    "distinct_urls_verified": 121,
+    "projection_sha256": "f0ce59944d8c4901fa0cb0548dd50964f56bd06937e5f1ac514603b99c3dd8fb",
+    "replay_writes": 0,
+    "withdrawal_and_restore_verified": true,
+    "restart_verified": true,
+    "payload_copies": 0,
+    "external_hosting": false
   }
 }

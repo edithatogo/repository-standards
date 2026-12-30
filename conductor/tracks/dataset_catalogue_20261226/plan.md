@@ -1,5 +1,19 @@
 # Implementation plan
 
+## Phase 7. CKAN discovery
+
+The catalogue integrator owns the publisher, reviewed public selection,
+deployment, offline tests, runbook and this track. Retain the separate
+owner and public contracts. Keep live state outside source control.
+
+- [x] Verify the receiving revision of phase 6 and review the metadata boundary.
+- [x] Implement one-way projection, drift checks, withdrawal and replay.
+- [x] Deploy CKAN and its database and index locally with isolated credentials.
+- [x] Connect publication to successful owner refreshes and verify anonymous
+  search, links, exclusions, restart, recovery and source immutability.
+- [x] Record the [operator qualification](qualification.md#ckan-discovery)
+  and run the native repository checks.
+
 ## Phase 6. Owner catalogue
 
 The same work package owns the [operator deployment](../../../docs/dataset-catalogue.md#owner-catalogue).
