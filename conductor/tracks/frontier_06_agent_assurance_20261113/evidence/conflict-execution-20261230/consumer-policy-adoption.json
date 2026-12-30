@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "scope": "received_policy_producer_adoption_and_execution_receipt_handoff",
+  "source_base_commit": "cfa1392c7939bc201b591684a1ce7d2a63f7f770",
+  "producer": {
+    "pull_request": "https://github.com/edithatogo/repository-standards/pull/817",
+    "received_commit": "cfa1392c7939bc201b591684a1ce7d2a63f7f770",
+    "received_at_utc": "2026-12-30T14:01:17Z",
+    "reviewed_head": "6ddca316d432a5f11061cb953499a41cf85c7245",
+    "hosted_checkout": "b03c659db90f92479ba76ca879a331c85910dbf0",
+    "exact_received_reviewed_hosted_tree": "cdcadc213b38a2f4bc249738683fe185522fbf95",
+    "independent_receiving_review_sha256": "4d3f1f20fa940249b0b9cd2b04252828e48e11f9042437cc04e6fa87c4a8280b",
+    "catalogue_sha256": "8800458843a49db1c9d47ac24499450c914b83e1f2f586ab41948098d638dfb8"
+  },
+  "consumer_change": {
+    "path": ".github/workflows/security-python.yml",
+    "previous_pin": "e95df800eaa89dfe6962b955f3e6448e056d9493",
+    "received_pin": "cfa1392c7939bc201b591684a1ce7d2a63f7f770",
+    "workflow_sha256_before": "95c76534d6ff4651a7163c56b275a774c3e8318dc1170c82ea6318c26099e058",
+    "workflow_sha256_after": "2d3af80e0fccb07376341be07eb8904049f91719f0fbb208c18e4c24bed2f756",
+    "only_change": "one immutable action revision",
+    "enforce_admitted": true,
+    "public_paths": false,
+    "permissions_guards_and_exit_handling_unchanged": true,
+    "new_suppression_or_policy_change": false,
+    "existing_regression_contract": {
+      "path": "tests/test_security_static_workflows.py",
+      "only_change": "expected received producer commit literal",
+      "boundary_assertions_preserved": true,
+      "focused_tests_passed": 7,
+      "old_expected_pin_failure_preserved": true
+    }
+  },
+  "producer_hosted_policy": {
+    "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/52763444380",
+    "job_id": 163309772625,
+    "artifact_id": 18246509418,
+    "artifact_sha256": "b7873a47f7dbace5a235f0498525d9bdaa500f8ff1ad26773130e913a8b9a0f7",
+    "status": "pass",
+    "modules": 390,
+    "tests_run": 5157,
+    "skipped": 154,
+    "failures": 0,
+    "errors": 0,
+    "crashes": 0,
+    "timeouts": 0
+  },
+  "execution_packet": {
+    "path": "receipts-v1",
+    "manifest_sha256": "b54997bb91ac17fc56db9b1b0f7ab0e5ee8539c175c19618b863a6f20f89c307",
+    "receipt_index_sha256": "6d598011db07c2ebcc7725079b86a5e2d15a4a033555e7d0f14deeab4b8b0451",
+    "files": 22,
+    "bytes": 309360,
+    "original_archives": 11,
+    "independent_package_review_sha256": "daacedb896142da2a0cf82b67a3ad8d83d0fee645c7cc4d31d828b9b58c35518",
+    "actual_native_execution_on_authored_fixtures": true,
+    "operational_model_or_runtime_admission": false,
+    "live_conflict_publication_demonstrated": false,
+    "cf_d_e_f_programme_completion_claimed": false
+  },
+  "receiving_requirements": {
+    "required_contexts": [
+      "policy-gate",
+      "Analyze (actions)",
+      "Analyze (python)"
+    ],
+    "additional_task_evidence": "successful Enrolled Python security on the adopted received pin",
+    "exact_head_review_and_current_base_required": true,
+    "protection_changes_or_bypass": false,
+    "historical_failed_and_superseded_receipts_preserved": true
+  },
+  "integration_ownership": {
+    "shared_f06_plan_and_record_modified": false,
+    "existing_shared_record_workstreams": [
+      816,
+      818
+    ],
+    "handoff": "Source-bound execution evidence only; existing owners reconcile broader acceptance."
+  }
+}

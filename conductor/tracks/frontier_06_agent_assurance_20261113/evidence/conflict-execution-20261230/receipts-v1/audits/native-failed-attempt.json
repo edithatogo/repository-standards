@@ -1,0 +1,93 @@
+{
+  "artifact_id": 18241810477,
+  "artifact_sha256": "b19e539d7385fdc991f022e36b86f45d45ae8519778cab5f9fd8adad6364f660",
+  "artifact_size_bytes": 39428,
+  "authentication_followthrough": "The separate preserved authentication receipt authenticates the failed original; execution remains failed.",
+  "claims": {
+    "collector_python": "3.15.1 (main, Oct 21 2026, 14:53:25) [GCC 13.3.0]",
+    "development_case_count": 6,
+    "development_collection_actual_model_responses": 12,
+    "development_collection_complete": true,
+    "development_counts_per_repeat": [
+      {
+        "abstained": 0,
+        "correct": 5,
+        "incorrect": 1,
+        "invalid": 0,
+        "missing": 0,
+        "refused": 0,
+        "unavailable": 0
+      },
+      {
+        "abstained": 0,
+        "correct": 5,
+        "incorrect": 1,
+        "invalid": 0,
+        "missing": 0,
+        "refused": 0,
+        "unavailable": 0
+      }
+    ],
+    "development_incorrect_case": "regions",
+    "development_matching_repeated_pairs": 6,
+    "development_repetitions": 2,
+    "executor_failure_file_reason": "qualification_unavailable",
+    "executor_missing_files": [
+      "executor/handoff.json",
+      "executor/replay.json",
+      "executor/first-execution.json",
+      "executor/journal.json",
+      "executor/summary.json",
+      "executor/agent-1/before.json"
+    ],
+    "executor_model_call_files_observed": 0,
+    "executor_python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]",
+    "executor_step_log_reason": "fixture_unavailable",
+    "executor_successful_replay_or_agent_or_candidate_receipt_observed": false,
+    "native_attestation_verified_by_this_audit": false,
+    "remote_publication_proven": false,
+    "runtime_process_continuity_and_cleanup_bound": true,
+    "source_and_archive_integrity_verified": true
+  },
+  "derived_projection": true,
+  "distinct_source_paths_verified": 101,
+  "failure_diagnosis": {
+    "hosted_traceback_retained": false,
+    "independently_reproduced_from_original_function": true,
+    "interpretation": "Original hosted evidence records generic wrapper failure, a held tree_preparation_failed provider fixture and no successful handoff. The exact pathlib exception is separately reproduced locally; it is not a traceback retained by the hosted job.",
+    "local_exception": "TypeError: Path.is_file() got an unexpected keyword argument follow_symlinks",
+    "original_source_has_python312_incompatible_calls": true,
+    "reported_failure_compatible_with_pre_handoff_tree_preparation_failure": true,
+    "source_path": "scripts/merge_conflict_candidate.py",
+    "source_sha256": "33072cb539e8d4289227965c1483ab4e1c09c374f229b8efee19978d36e52844"
+  },
+  "limits": [
+    "The development collector is distinct from the coding executor. Its 12 actual responses cannot be counted as residual-executor calls.",
+    "No native end-to-end agentic success, retained candidate, durable consumed claim or publication is established.",
+    "The exact exception is inferred from the verified source and separately recorded local reproduction, because the hosted exception handler suppresses its traceback.",
+    "The archives retain model/runtime identities and runtime-reported byte verification, but not model weights or runtime binaries for fresh independent byte rehash."
+  ],
+  "model_identity": {
+    "llama_cpp_release": "b11960",
+    "max_steps": 6,
+    "model_alias": "qwen3.5-9b-mtp",
+    "model_file": "Qwen3.5-9B-Q4_K_M.gguf",
+    "model_repo": "unsloth/Qwen3.5-9B-MTP-GGUF",
+    "model_revision": "9716a636ee4bddc3fed678220b7a33dd2a4160ae",
+    "model_sha256": "e8dd94817e95d6c0939102049d068418269978377b13616c4726235e232841fe",
+    "model_weights_available_for_independent_rehash": false,
+    "observed_bytes": 5868826976
+  },
+  "native_job_conclusion": "failure",
+  "native_job_id": 163262681377,
+  "original_audit_sha256": "4b6445bfbc5f118d5e3663b4a4a6d41b601a21dd4d33931f201191e88bd039b2",
+  "reviewer": "receipt_audit",
+  "run_attempt": 1,
+  "run_id": 52747322668,
+  "schema_version": 1,
+  "scope": "selected_fields_of_independent_failed_native_audit",
+  "source_hash_declarations_verified": 109,
+  "source_revision": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+  "source_tree": "84dca0b6cc8b956c292f82e0258933b2ffd74a54",
+  "verification_passed": true
+}
