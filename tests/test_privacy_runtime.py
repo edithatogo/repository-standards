@@ -105,13 +105,13 @@ dependencies = ["numpy (>=1.19.0,<2.5.0)", "preshed (<3.0.14)"]
         workflow = (ROOT / ".github/workflows/privacy-secrets.yml").read_text()
         template = (ROOT / "managed-files/templates/privacy-secrets.yml").read_text()
         manifest = json.loads((ROOT / "managed-files/manifest.json").read_text())
-        pin = "c8ca38b069c7388303863fdc2d80080303dca2f9"
+        pin = "a4e9b02632aab16a77fdea5474c763414588099a"
         self.assertIn(
             "uses: edithatogo/repository-standards/.github/actions/"
             f"privacy-secrets@{pin}",
             workflow,
         )
-        self.assertIn("Python 3.15.2", workflow)
+        self.assertIn("Python 3.15.1", workflow)
         self.assertEqual(workflow, template)
         entries = [
             item
