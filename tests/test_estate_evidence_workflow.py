@@ -21,6 +21,9 @@ class EstateWorkflowTests(unittest.TestCase):
         self.assertEqual(intake['env'], {'GH_TOKEN': '${{ github.token }}'})
         observer, = [s for s in steps if 'plan --component pr-observer --target configured' in s.get('run', '')]
         self.assertEqual(observer['env'], intake['env'])
+        for step in (observer, intake):
+            self.assertIn("!cancelled()", step["if"])
+            self.assertIn("steps.preview_setup.outcome == 'success'", step["if"])
         for report in ('maintenance-intake.json', 'maintenance-observers.json'):
             self.assertIn(report, steps[-1]['with']['path'])
 

@@ -1,5 +1,6 @@
 """Project a same-run public maintenance inventory to inert, source-bound issue leads."""
 from collections import Counter
+from http.client import HTTPException
 import json
 import os
 import re
@@ -13,6 +14,7 @@ from issue_lifecycle_github import _pages
 import maintenance_inventory as inventory
 from maintenance_capabilities import load
 
+READ_ERRORS = inventory.READ_ERRORS + (HTTPException,)
 POLICY = lifecycle.validate_policy(load(lifecycle.POLICY_PATH))
 # Exact checklist text, not substring matching or commands selected by issue authors.
 RECIPES = {
@@ -127,7 +129,7 @@ def collect(get, registry, report, producer):
     for name, revision in selected.items():
         try:
             targets.append(observe(get, public[name], revision))
-        except inventory.READ_ERRORS as exc:
+        except READ_ERRORS as exc:
             reason = str(exc) if isinstance(exc, lifecycle.LifecycleError) else "read_failed"
             failures.append({"repository_id": public[name]["repository_id"], "reason": reason})
     routes = Counter(lead["route"] for t in targets for lead in t["leads"])
@@ -142,7 +144,7 @@ def main():
         report = collect(lambda path: client.request_json("GET", path, max_retries=0),
                          load("registry/repositories.json")["repositories"], json.load(sys.stdin),
                          os.environ["GITHUB_SHA"])
-    except inventory.READ_ERRORS:
+    except READ_ERRORS:
         print(json.dumps({"schema_version": 1, "error": "intake_unavailable",
                           "write_authorized": False, "model_authorized": False}))
         print("Issue intake unavailable: check inventory and reader.", file=sys.stderr)

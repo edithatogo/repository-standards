@@ -1,4 +1,5 @@
 """The daily public rotation is an observation, never a work claim."""
+from http.client import IncompleteRead
 import io
 import json
 import unittest
@@ -81,7 +82,7 @@ class IntakeTests(unittest.TestCase):
     def test_a_failed_read_does_not_hide_other_repositories(self):
         other = dict(ENTRY, repository="edithatogo/other", repository_id=42)
         report = dict(REPORT, observations=[dict(OBS, repository=other["repository"]), OBS])
-        get = Mock(side_effect=[ValueError("Private marker"), META, [ISSUE],
+        get = Mock(side_effect=[IncompleteRead(b"Private marker"), META, [ISSUE],
                                 {"name": "main", "commit": {"sha": SHA}}, META])
         result = intake.collect(get, [ENTRY, other], report, SHA)
         self.assertEqual(result["failures"], [{"repository_id": 42, "reason": "read_failed"}])
