@@ -22,11 +22,16 @@ class PowerPlatformBiStandardTests(unittest.TestCase):
             policy["dataverse_alm"]["dual_plane_segmentation"]["plane1_default"]["prohibited_component_types"],
             [1, 20, 70, 91, 92, 95],
         )
-        self.assertEqual(policy["dataverse_alm"]["packaging"]["deterministic_zip_timestamps"], [2026, 1, 1, 0, 0, 0])
+        self.assertEqual(
+            policy["dataverse_alm"]["packaging"]["deterministic_zip_timestamps"],
+            [2026, 1, 1, 0, 0, 0],
+        )
         self.assertEqual(policy["powerbi_pbip"]["public_source_boundary"]["private_output_mode"], "0700")
-        self.assertIs(policy["fail_closed_harness"]["self_invalidating_receipt"]["write_failed_receipt_before_checks"], True)
-        self.assertIs(policy["fail_closed_harness"]["coverage"]["forbid_rounded_display_percentage_gate"], True)
-        self.assertIs(policy["privacy_pre_push"]["offline_secret_and_presidio_gate"], True)
+        self.assertTrue(
+            policy["fail_closed_harness"]["self_invalidating_receipt"]["write_failed_receipt_before_checks"]
+        )
+        self.assertTrue(policy["fail_closed_harness"]["coverage"]["forbid_rounded_display_percentage_gate"])
+        self.assertTrue(policy["privacy_pre_push"]["offline_secret_and_presidio_gate"])
 
     def test_power_platform_bi_standard_doc_exists(self) -> None:
         doc = (ROOT / "docs/power-platform-bi-standard.md").read_text(encoding="utf-8")
