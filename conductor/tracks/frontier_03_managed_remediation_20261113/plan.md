@@ -3,10 +3,11 @@
 ## 30 December — queue receiving continuation
 
 Use the shared conflict record's current continuation acceptance and dependencies.
-Current received main is `60c06168`, tree `91094a56`, after #807, disjoint
+Current received main is `cfa1392c`, tree `cdcadc21`, after #807, disjoint
 #804, #806, disjoint #812, the existing interpreter repair #813 and the separate
 reusable-concurrency repair #809, followed by #815's bounded pending-wakeup
-source and CF-F evidence record. Preserve
+source and CF-F evidence record, then #817's separate launcher-admission
+producer repair. Preserve
 the received runtime repair and evaluation source rebinding exactly, alongside
 the three reviewed queue helper/test leaves and all unrelated received source.
 The hosted supervisor and local coding wrapper own

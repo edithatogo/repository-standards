@@ -2,10 +2,11 @@
 
 ## 30 December — reconcile received source and queue receiving
 
-Current received main is `60c061682c3155c6fc175b082e0eadd0658b3467`, tree
-`91094a56f20bbe40ebbad19c69a14da04692cede`, after #807, disjoint #804,
+Current received main is `cfa1392c7939bc201b591684a1ce7d2a63f7f770`, tree
+`cdcadc213b38a2f4bc249738683fe185522fbf95`, after #807, disjoint #804,
 #806, disjoint #812, #813, the reusable-concurrency repair #809 and the bounded
-pending-wakeup/CF-F record #815. Preserve all 14 received #815 paths, the remaining
+pending-wakeup/CF-F record #815, followed by #817's separate launcher-admission
+producer repair. Preserve all three received #817 paths, all 14 #815 paths, the remaining
 received #809 paths and the interpreter-compatible Git
 guard, exact evaluation source rebinding and workflow/test changes alongside
 the three reviewed queue helper/test files and all unrelated received source.
@@ -32,9 +33,11 @@ runtime, private-state or publication admission follows.
   Preserve its authored in-memory provider/claim scope and all false admission
   flags. This run's twelve development responses again score 5/6 per pass;
   the separate failed evaluation cohort remains negative evidence.
-- [ ] Receive the existing #817 launcher producer, then the complementary six
-  reviewed queue source bindings through the producer-first policy boundary.
-  Preserve the active producer lane and its legitimate reviews. Adopt a received
+- [x] Observe protected source receiving of the existing #817 launcher producer
+  at `cfa1392c`; preserve its catalogue, digest and evidence leaf exactly.
+- [ ] Receive the complementary six reviewed queue source bindings through the
+  producer-first policy boundary, preserving #817's rationale and review URL.
+  Adopt a received
   immutable producer in both consumer workflow and its pinned contract test.
   Actual current-source hosted policy, required strict checks and the enforced
   consumer scanner remain required; preserve every older immutable-pin failure.

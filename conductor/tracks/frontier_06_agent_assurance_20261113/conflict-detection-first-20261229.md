@@ -130,10 +130,15 @@ no formatting gate was weakened. No native development push run occurred.
 The mutable status above is authoritative for the current package. Completing
 source work does not set track-wide readiness or commission unattended writes.
 
-### Current source reconciliation through #815
+### Current source reconciliation through #817
 
-The latest received source is main `60c061682c3155c6fc175b082e0eadd0658b3467`,
-tree `91094a56f20bbe40ebbad19c69a14da04692cede`, from #815. Preserve its 14
+The latest received source is main `cfa1392c7939bc201b591684a1ce7d2a63f7f770`,
+tree `cdcadc213b38a2f4bc249738683fe185522fbf95`, from #817. Preserve its
+launcher-only catalogue renewal, enclosing digest and versioned evidence leaf
+exactly. The complementary six queue renewals retain their distinct producer
+receiving boundary; no new producer pin is adopted by this source integration.
+The preceding #815 source is `60c061682c3155c6fc175b082e0eadd0658b3467`,
+tree `91094a56f20bbe40ebbad19c69a14da04692cede`. Preserve its 14
 caller, renderer, audit, test and CF-F record paths exactly. The opt-in pending
 retention preserves legacy renderer defaults and requires matching split-caller
 queue declarations. Its [versioned CF-F record](../frontier_07_observability_certification_20261113/cf-f-service-qualification-20261230.md)
