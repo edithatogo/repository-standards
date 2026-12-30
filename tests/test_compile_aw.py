@@ -207,7 +207,7 @@ class CompileAwTests(unittest.TestCase):
         )
         self.assertEqual(slug, "auto-triage")
         self.assertEqual(cfg["aw_template"]["tier"], "fast")
-        self.assertIn("/tmp/agent_labels.json", str(cfg["aw_template"]["task_prompt"]))
+        self.assertIn("$RUNNER_TEMP/agent_labels.json", str(cfg["aw_template"]["task_prompt"]))
         self.assertIn("issues", wf["on"])
         self.assertIn("workflow_dispatch", wf["on"])
         _assert_workflow_hygiene(self, wf, raw)

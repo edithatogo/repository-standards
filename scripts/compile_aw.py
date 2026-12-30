@@ -13,7 +13,6 @@ import copy
 import json
 from pathlib import Path
 import re
-import sys
 from typing import Any
 
 import yaml
@@ -66,10 +65,10 @@ You have ONE tool: executing bash commands inside a `bash` code block.
 STRICT EXECUTION RULES:
 1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write explanations, plans, or prose outside the code block.
 2. You have a strict budget of {{ max_steps }} turns. Gather context quickly using targeted `rg`, `sed -n`, `jq`, or `head`/`tail` commands rather than dumping entire files.
-3. Inspect `/tmp/context.json` (and `/tmp/pr.diff` if present) plus relevant repository files.
+3. Inspect `$RUNNER_TEMP/context.json` (and `$RUNNER_TEMP/pr.diff` if present) plus relevant repository files.
 4. Do NOT modify tracked repository files. Do NOT call `gh`, `git push`, or external network endpoints.
-5. Write your concise final Markdown report to `/tmp/agent_report.md`{labels_rule}.
-6. Once `/tmp/agent_report.md` is written and non-empty, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
+5. Write your concise final Markdown report to `$RUNNER_TEMP/agent_report.md`{labels_rule}.
+6. Once `$RUNNER_TEMP/agent_report.md` is written and non-empty, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
 """
 
 EDIT_SYSTEM_TEMPLATE = """You are an autonomous software maintenance agent running in a headless CI runner.
@@ -80,8 +79,8 @@ STRICT EXECUTION RULES:
 2. You have a strict budget of {{ max_steps }} turns. Gather context quickly using targeted `rg`, `sed -n`, or `git diff` commands rather than dumping entire files.
 3. Make minimal, surgical edits using Python one-liners or `git apply`—never rewrite whole files unless they are under 50 lines.
 4. Do NOT call `gh`, `git push`, or external network endpoints.
-5. Run the relevant local validation command immediately after editing, then write a concise PR summary to `/tmp/agent_report.md`.
-6. Once validation passes and `/tmp/agent_report.md` is written, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
+5. Run the relevant local validation command immediately after editing, then write a concise PR summary to `$RUNNER_TEMP/agent_report.md`.
+6. Once validation passes and `$RUNNER_TEMP/agent_report.md` is written, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
 """
 
 
@@ -164,13 +163,13 @@ def extract_on_block(frontmatter: dict[str, Any]) -> dict[str, Any]:
 
 
 def rewrite_directives(text: str, *, mode: str, has_labels: bool, max_labels: int) -> str:
-    report_target = "write the finding to /tmp/agent_report.md"
+    report_target = "write the finding to $RUNNER_TEMP/agent_report.md"
     if mode == "edit":
-        safe_phrase = "edit the relevant files and summarize the change in /tmp/agent_report.md"
+        safe_phrase = "edit the relevant files and summarize the change in $RUNNER_TEMP/agent_report.md"
     elif has_labels:
         safe_phrase = (
-            f"write the report to /tmp/agent_report.md and write up to {max_labels} "
-            "label strings as a JSON array to /tmp/agent_labels.json"
+            f"write the report to $RUNNER_TEMP/agent_report.md and write up to {max_labels} "
+            "label strings as a JSON array to $RUNNER_TEMP/agent_labels.json"
         )
     else:
         safe_phrase = report_target
@@ -196,7 +195,7 @@ def rewrite_directives(text: str, *, mode: str, has_labels: bool, max_labels: in
     )
     rewritten = re.sub(
         r"\bsafe[- ]outputs?\b",
-        "local output files (/tmp/agent_report.md)",
+        "local output files ($RUNNER_TEMP/agent_report.md)",
         rewritten,
         flags=re.IGNORECASE,
     )
@@ -259,22 +258,22 @@ def build_task_prompt(
     if mode == "edit":
         output_contract = (
             "## Local Output Contract\n"
-            "- Read `/tmp/context.json` (and `/tmp/pr.diff` if present) before editing.\n"
+            "- Read `$RUNNER_TEMP/context.json` (and `$RUNNER_TEMP/pr.diff` if present) before editing.\n"
             "- Edit tracked files minimally and run the relevant local check.\n"
-            "- Write a concise Markdown PR summary to `/tmp/agent_report.md`.\n"
+            "- Write a concise Markdown PR summary to `$RUNNER_TEMP/agent_report.md`.\n"
             "- Do not call `gh`, `git push`, or external network services."
         )
     else:
         label_line = (
             f"\n- If recommending labels, write a JSON array of at most {max_labels} "
-            "existing label strings to `/tmp/agent_labels.json`."
+            "existing label strings to `$RUNNER_TEMP/agent_labels.json`."
             if has_labels
             else ""
         )
         output_contract = (
             "## Local Output Contract\n"
-            "- Read `/tmp/context.json` (and `/tmp/pr.diff` if present) plus relevant repository files.\n"
-            "- Write your final concise Markdown report to `/tmp/agent_report.md`."
+            "- Read `$RUNNER_TEMP/context.json` (and `$RUNNER_TEMP/pr.diff` if present) plus relevant repository files.\n"
+            "- Write your final concise Markdown report to `$RUNNER_TEMP/agent_report.md`."
             f"{label_line}\n"
             "- Do not modify tracked repository files. Do not call `gh`, `git push`, or external network services."
         )
@@ -311,7 +310,7 @@ def build_agent_config(
     cfg = copy.deepcopy(base_config)
     agent = dict(cfg.get("agent") or {})
     labels_rule = (
-        f" (and, if applicable, up to {max_labels} labels as a JSON array to `/tmp/agent_labels.json`)"
+        f" (and, if applicable, up to {max_labels} labels as a JSON array to `$RUNNER_TEMP/agent_labels.json`)"
         if has_labels
         else ""
     )
@@ -392,7 +391,7 @@ def _build_triggers(on_block: dict[str, Any], *, context_kind: str, trigger_mode
 def _build_precheck_script(*, config_rel: str, context_kind: str) -> str:
     lines = [
         "set -euo pipefail",
-        'python3 - "$CONFIG_PATH" "$TASK_FILE" <<\'PY\'',
+        'python3 - "$CONFIG_PATH" "$TASK_FILE" "$RUNNER_TEMP_DIR/context.json" <<\'PY\'',
         "from pathlib import Path",
         "import json, os, sys, yaml",
         "cfg = yaml.safe_load(Path(sys.argv[1]).read_text(encoding='utf-8'))",
@@ -404,37 +403,39 @@ def _build_precheck_script(*, config_rel: str, context_kind: str) -> str:
         "    'pr_number': os.environ.get('PR_NUMBER', '').strip(),",
         "    'issue_number': os.environ.get('ISSUE_NUMBER', '').strip(),",
         "}",
-        "Path('/tmp/context.json').write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
+        "Path(sys.argv[3]).write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
         "PY",
-        'rm -f /tmp/agent_report.md /tmp/agent_labels.json /tmp/pr.diff',
+        'rm -f "$RUNNER_TEMP_DIR/agent_report.md" "$RUNNER_TEMP_DIR/agent_labels.json" "$RUNNER_TEMP_DIR/pr.diff"',
     ]
     if context_kind == "pr":
         lines.extend([
             'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels > /tmp/pr.json',
-            '  gh pr diff "$PR_NUMBER" -R "$REPO_NAME" > /tmp/pr.diff',
-            '  python3 - <<\'PY\'',
-            "import json",
+            '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels > "$RUNNER_TEMP_DIR/pr.json"',
+            '  gh pr diff "$PR_NUMBER" -R "$REPO_NAME" > "$RUNNER_TEMP_DIR/pr.diff"',
+            '  python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/pr.json" <<\'PY\'',
+            "import json, sys",
             "from pathlib import Path",
-            "ctx = json.loads(Path('/tmp/context.json').read_text(encoding='utf-8'))",
-            "ctx['pull_request'] = json.loads(Path('/tmp/pr.json').read_text(encoding='utf-8'))",
-            "Path('/tmp/context.json').write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
+            "ctx_path = Path(sys.argv[1])",
+            "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
+            "ctx['pull_request'] = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+            "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
             "PY",
-            '  rm -f /tmp/pr.json',
+            '  rm -f "$RUNNER_TEMP_DIR/pr.json"',
             'fi',
         ])
     elif context_kind == "issue":
         lines.extend([
             'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  gh issue view "$ISSUE_NUMBER" -R "$REPO_NAME" --json number,title,body,author,labels,state > /tmp/issue.json',
-            '  python3 - <<\'PY\'',
-            "import json",
+            '  gh issue view "$ISSUE_NUMBER" -R "$REPO_NAME" --json number,title,body,author,labels,state > "$RUNNER_TEMP_DIR/issue.json"',
+            '  python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/issue.json" <<\'PY\'',
+            "import json, sys",
             "from pathlib import Path",
-            "ctx = json.loads(Path('/tmp/context.json').read_text(encoding='utf-8'))",
-            "ctx['issue'] = json.loads(Path('/tmp/issue.json').read_text(encoding='utf-8'))",
-            "Path('/tmp/context.json').write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
+            "ctx_path = Path(sys.argv[1])",
+            "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
+            "ctx['issue'] = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+            "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
             "PY",
-            '  rm -f /tmp/issue.json',
+            '  rm -f "$RUNNER_TEMP_DIR/issue.json"',
             'fi',
         ])
     return "\n".join(lines) + "\n"
@@ -450,10 +451,12 @@ def _build_publish_script(
     max_labels = _safe_label_limit(safe_outputs)
     lines = [
         "set -euo pipefail",
-        'if [[ -s /tmp/agent_report.md ]]; then',
-        '  cat /tmp/agent_report.md >> "$GITHUB_STEP_SUMMARY"',
+        'REPORT_FILE="$RUNNER_TEMP_DIR/agent_report.md"',
+        'LABELS_FILE="$RUNNER_TEMP_DIR/agent_labels.json"',
+        'if [[ -s "$REPORT_FILE" ]]; then',
+        '  cat "$REPORT_FILE" >> "$GITHUB_STEP_SUMMARY"',
         'else',
-        '  echo "No /tmp/agent_report.md produced." >> "$GITHUB_STEP_SUMMARY"',
+        '  echo "No agent_report.md produced." >> "$GITHUB_STEP_SUMMARY"',
         '  exit 0',
         'fi',
         'if [[ "$DRY_RUN" != "false" ]]; then',
@@ -471,33 +474,33 @@ def _build_publish_script(
             '  git add -A',
             f'  git commit -m "chore(agent): {slug}"',
             '  git push origin "$BRANCH"',
-            f'  gh pr create -R "$REPO_NAME" --head "$BRANCH" --title "{title}" --body-file /tmp/agent_report.md',
+            f'  gh pr create -R "$REPO_NAME" --head "$BRANCH" --title "{title}" --body-file "$REPORT_FILE"',
             'fi',
         ])
     if "add-comment" in safe_outputs:
         if context_kind == "pr":
             lines.extend([
                 'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
-                '  gh pr comment "$PR_NUMBER" -R "$REPO_NAME" --body-file /tmp/agent_report.md',
+                '  gh pr comment "$PR_NUMBER" -R "$REPO_NAME" --body-file "$REPORT_FILE"',
                 'fi',
             ])
         elif context_kind == "issue":
             lines.extend([
                 'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-                '  gh issue comment "$ISSUE_NUMBER" -R "$REPO_NAME" --body-file /tmp/agent_report.md',
+                '  gh issue comment "$ISSUE_NUMBER" -R "$REPO_NAME" --body-file "$REPORT_FILE"',
                 'fi',
             ])
     if "add-labels" in safe_outputs:
         target_cmd = "pr" if context_kind == "pr" else "issue"
         num_var = "PR_NUMBER" if context_kind == "pr" else "ISSUE_NUMBER"
         lines.extend([
-            f'if [[ -s /tmp/agent_labels.json && "${num_var}" =~ ^[0-9]+$ ]]; then',
+            f'if [[ -s "$LABELS_FILE" && "${num_var}" =~ ^[0-9]+$ ]]; then',
             f'  MAX_LABELS={max_labels}',
-            '  mapfile -t LABELS < <(python3 - "$MAX_LABELS" <<\'PY\'',
+            '  mapfile -t LABELS < <(python3 - "$MAX_LABELS" "$LABELS_FILE" <<\'PY\'',
             "import json, sys",
             "from pathlib import Path",
             "max_n = int(sys.argv[1])",
-            "data = json.loads(Path('/tmp/agent_labels.json').read_text(encoding='utf-8'))",
+            "data = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
             "if isinstance(data, list):",
             "    for item in data[:max_n]:",
             "        if isinstance(item, str) and item.strip():",
@@ -511,7 +514,7 @@ def _build_publish_script(
         ])
     if "create-issue" in safe_outputs:
         lines.append(
-            f'gh issue create -R "$REPO_NAME" --title "{title}" --body-file /tmp/agent_report.md'
+            f'gh issue create -R "$REPO_NAME" --title "{title}" --body-file "$REPORT_FILE"'
         )
     return "\n".join(lines) + "\n"
 
@@ -559,6 +562,7 @@ def build_workflow(
                 "EVENT_NAME": "${{ github.event_name }}",
                 "CONFIG_PATH": config_rel,
                 "TASK_FILE": "${{ runner.temp }}/agent-task.txt",
+                "RUNNER_TEMP_DIR": "${{ runner.temp }}",
                 "PR_NUMBER": "${{ github.event.pull_request.number || inputs.pr_number || '' }}",
                 "ISSUE_NUMBER": "${{ github.event.issue.number || inputs.issue_number || '' }}",
             },
@@ -637,6 +641,7 @@ def build_workflow(
             "env": {
                 "GH_TOKEN": "${{ github.token }}",
                 "REPO_NAME": "${{ github.repository }}",
+                "RUNNER_TEMP_DIR": "${{ runner.temp }}",
                 "DRY_RUN": "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run != false && 'true' || 'false' }}",
                 "PR_NUMBER": "${{ github.event.pull_request.number || inputs.pr_number || '' }}",
                 "ISSUE_NUMBER": "${{ github.event.issue.number || inputs.issue_number || '' }}",
