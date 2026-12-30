@@ -1,0 +1,271 @@
+"""Unit tests for scripts/compile_aw.py and committed agent-*.yml templates."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import re
+import tempfile
+import unittest
+
+import yaml
+
+import compile_aw
+import local_agent_maintenance
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG_DIR = ROOT / "config" / "mini-swe-agent"
+WORKFLOWS_DIR = ROOT / ".github" / "workflows"
+
+PR_COMMENT_TEMPLATE = """---
+on:
+  pull_request:
+    types: [opened, synchronize]
+permissions:
+  contents: read
+  pull-requests: read
+tools:
+  github:
+    toolsets: [pull_requests]
+network: defaults
+safe-outputs:
+  add-comment:
+    max: 1
+---
+
+# Documentation Checker
+
+## Purpose
+Checks whether pull requests update relevant documentation.
+
+## Trigger
+Run on pull requests.
+
+## Instructions
+1. Review changed files in the pull request diff.
+2. Use safe outputs to leave one concise comment listing any missing doc updates.
+
+## Expected Output
+- Short Markdown checklist of doc gaps.
+
+## Customization Notes
+- Adjust doc paths to match your repository.
+"""
+
+ISSUE_TRIAGE_TEMPLATE = """---
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  issues: read
+safe-outputs:
+  add-labels:
+    max: 3
+  add-comment:
+    max: 1
+---
+
+# Auto Triage
+
+## Purpose
+Classifies incoming issues.
+
+## Trigger
+Run when an issue is opened.
+
+## Instructions
+1. Read the issue details.
+2. Use safe outputs to apply labels and add a clarification comment if needed.
+
+## Expected Output
+- Triage decision with labels.
+
+## Customization Notes
+- Customize label names.
+"""
+
+FILE_EDIT_TEMPLATE = """---
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+safe-outputs:
+  create-pull-request:
+    max: 1
+---
+
+# Setup Validator
+
+## Purpose
+Fixes minor setup doc issues.
+
+## Trigger
+Run manually.
+
+## Instructions
+1. Check local setup instructions.
+2. Use safe outputs to propose a minimal fix.
+
+## Expected Output
+- Clean minimal diff and summary.
+
+## Customization Notes
+- None.
+"""
+
+PINNED_SHA_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[0-9a-f]{40}$")
+
+
+def _assert_workflow_hygiene(testcase: unittest.TestCase, workflow: dict, raw: str) -> None:
+    on_block = workflow["on"] if "on" in workflow else workflow.get(True)
+    testcase.assertIsInstance(on_block, dict)
+    testcase.assertEqual(workflow.get("permissions"), {})
+
+    concurrency = workflow.get("concurrency")
+    testcase.assertIsInstance(concurrency, dict)
+    testcase.assertTrue(str(concurrency.get("group", "")).strip())
+    testcase.assertIs(concurrency.get("cancel-in-progress"), True)
+
+    jobs = workflow.get("jobs")
+    testcase.assertIsInstance(jobs, dict)
+    testcase.assertEqual(len(jobs), 1, "Generated workflows must run in a single job")
+
+    job = next(iter(jobs.values()))
+    testcase.assertEqual(job.get("runs-on"), "ubuntu-latest")
+    testcase.assertIsInstance(job.get("timeout-minutes"), int)
+    testcase.assertGreater(job["timeout-minutes"], 0)
+    testcase.assertIsInstance(job.get("permissions"), dict)
+
+    steps = job.get("steps", [])
+    uses_list = [s["uses"] for s in steps if "uses" in s]
+    testcase.assertIn("./.github/actions/setup-local-llm", uses_list)
+    for uses in uses_list:
+        if uses.startswith("./"):
+            continue
+        testcase.assertRegex(uses, PINNED_SHA_RE, f"Action must be pinned to 40-char SHA: {uses}")
+
+    for step in steps:
+        run_script = step.get("run", "")
+        testcase.assertNotIn("${{ github.event.", run_script)
+        testcase.assertNotIn("${{ inputs.", run_script)
+
+    testcase.assertIn("env -u GH_TOKEN", raw)
+    testcase.assertNotIn("safe-outputs", raw.lower())
+
+
+class CompileAwTests(unittest.TestCase):
+    def _compile_text(
+        self,
+        text: str,
+        *,
+        name: str,
+        tier: str = "auto",
+        trigger: str = "dispatch-only",
+    ) -> tuple[str, dict, dict, str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / f"{name}.md"
+            path.write_text(text, encoding="utf-8")
+            slug, cfg, wf = compile_aw.compile_template(
+                path,
+                tier_override=tier,
+                trigger_mode=trigger,
+            )
+            wf_raw = compile_aw._dump_yaml(wf)
+            return slug, cfg, wf, wf_raw
+
+    def test_pr_comment_template_parses_yaml11_on_and_strips_sections(self):
+        slug, cfg, wf, raw = self._compile_text(PR_COMMENT_TEMPLATE, name="documentation-checker")
+        self.assertEqual(slug, "documentation-checker")
+        self.assertEqual(cfg["aw_template"]["tier"], "fast")
+        self.assertEqual(cfg["aw_template"]["mode"], "report")
+        self.assertEqual(cfg["agent"]["step_limit"], 12)
+        self.assertEqual(cfg["model"]["model_name"], "openai/qwen3.5-4b-mtp")
+
+        prompt = str(cfg["aw_template"]["task_prompt"])
+        self.assertIn("## Purpose", prompt)
+        self.assertIn("## Instructions", prompt)
+        self.assertIn("## Expected Output", prompt)
+        self.assertNotIn("## Trigger", prompt)
+        self.assertNotIn("## Customization Notes", prompt)
+        self.assertNotIn("safe outputs", prompt.lower())
+        self.assertNotIn("gh-aw", prompt.lower())
+        self.assertLessEqual(len(prompt), compile_aw.PROMPT_CHAR_LIMIT)
+
+        _assert_workflow_hygiene(self, wf, raw)
+        self.assertEqual(list(wf["on"].keys()), ["workflow_dispatch"])
+        self.assertIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
+        self.assertTrue(wf["on"]["workflow_dispatch"]["inputs"]["dry_run"]["default"])
+
+        checkout = wf["jobs"]["run-agent"]["steps"][0]
+        self.assertIs(checkout["with"]["persist-credentials"], False)
+
+    def test_issue_triage_and_upstream_trigger_mode(self):
+        slug, cfg, wf, raw = self._compile_text(
+            ISSUE_TRIAGE_TEMPLATE,
+            name="auto-triage",
+            trigger="upstream",
+        )
+        self.assertEqual(slug, "auto-triage")
+        self.assertEqual(cfg["aw_template"]["tier"], "fast")
+        self.assertIn("/tmp/agent_labels.json", str(cfg["aw_template"]["task_prompt"]))
+        self.assertIn("issues", wf["on"])
+        self.assertIn("workflow_dispatch", wf["on"])
+        _assert_workflow_hygiene(self, wf, raw)
+        self.assertIn("add-label", raw)
+
+    def test_tier_routing_and_override(self):
+        _, heavy_cfg, _, _ = self._compile_text(PR_COMMENT_TEMPLATE, name="error-handling-reviewer")
+        self.assertEqual(heavy_cfg["aw_template"]["tier"], "accurate")
+        self.assertEqual(heavy_cfg["agent"]["step_limit"], 6)
+        self.assertEqual(heavy_cfg["model"]["model_name"], "openai/qwen3.5-9b-mtp")
+
+        _, override_cfg, _, _ = self._compile_text(
+            PR_COMMENT_TEMPLATE,
+            name="documentation-checker",
+            tier="accurate",
+        )
+        self.assertEqual(override_cfg["aw_template"]["tier"], "accurate")
+        self.assertEqual(override_cfg["agent"]["step_limit"], 6)
+
+    def test_file_edit_template_routes_to_accurate_and_validates_config(self):
+        _, cfg, wf, raw = self._compile_text(FILE_EDIT_TEMPLATE, name="setup-validator")
+        self.assertEqual(cfg["aw_template"]["tier"], "accurate")
+        self.assertEqual(cfg["aw_template"]["mode"], "edit")
+        self.assertEqual(wf["jobs"]["run-agent"]["permissions"]["contents"], "write")
+        _assert_workflow_hygiene(self, wf, raw)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg_path = Path(tmp) / "setup-validator.yaml"
+            cfg_path.write_text(compile_aw._dump_yaml(cfg), encoding="utf-8")
+            loaded = local_agent_maintenance._load_yaml_config(cfg_path)
+            guardrails = local_agent_maintenance._extract_guardrails(loaded)
+            self.assertIn("GH_TOKEN", guardrails["stripped_env_vars"])
+            self.assertTrue(guardrails["blocked_command_patterns"])
+
+    def test_validate_prompt_rejects_forbidden_tokens(self):
+        with self.assertRaises(ValueError):
+            compile_aw.validate_prompt("Use gh-aw to post comments")
+        with self.assertRaises(ValueError):
+            compile_aw.validate_prompt("Use safe-outputs to label")
+        with self.assertRaises(ValueError):
+            compile_aw.validate_prompt("Call https://api.openai.com/v1/chat/completions")
+        with self.assertRaises(ValueError):
+            compile_aw.validate_prompt("x" * (compile_aw.PROMPT_CHAR_LIMIT + 1))
+
+    def test_committed_generated_artifacts_pass_hygiene(self):
+        configs = sorted(CONFIG_DIR.glob("*.yaml")) if CONFIG_DIR.exists() else []
+        for cfg_path in configs:
+            loaded = local_agent_maintenance._load_yaml_config(cfg_path)
+            self.assertIn("aw_template", loaded, f"Missing aw_template in {cfg_path.name}")
+            compile_aw.validate_prompt(str(loaded["aw_template"]["task_prompt"]))
+            local_agent_maintenance._extract_guardrails(loaded)
+
+        workflows = sorted(WORKFLOWS_DIR.glob("agent-*.yml"))
+        for wf_path in workflows:
+            raw = wf_path.read_text(encoding="utf-8")
+            wf = yaml.safe_load(raw)
+            _assert_workflow_hygiene(self, wf, raw)
+
+
+if __name__ == "__main__":
+    unittest.main()

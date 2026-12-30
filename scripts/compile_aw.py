@@ -1,0 +1,785 @@
+#!/usr/bin/env python3
+"""Compile OneRose328/awesome-agentic-workflows templates to mini-swe-agent configs and workflows.
+
+Reuses repository-standards' existing local LLM action (.github/actions/setup-local-llm),
+pinned model manifest (managed-files/manifest.json), base agent config (config/mini_swe_agent.yaml),
+and guarded runtime (scripts/local_agent_maintenance.py) without modifying SHA-pinned files.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+from pathlib import Path
+import re
+import sys
+from typing import Any
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST_PATH = ROOT / "managed-files" / "manifest.json"
+BASE_CONFIG_PATH = ROOT / "config" / "mini_swe_agent.yaml"
+
+UPSTREAM_REPO = "OneRose328/awesome-agentic-workflows"
+UPSTREAM_PINNED_REF = "00f7e9d076c6b157fc0ffba75f95696094f32a2d"
+
+PINNED_CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+PINNED_SETUP_PYTHON = "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+
+PROMPT_CHAR_LIMIT = 6000
+MAX_SAFE_LABEL_COUNT = 5
+
+ACCURATE_SLUGS = frozenset({
+    "error-handling-reviewer",
+    "breaking-change-detector",
+    "api-consistency-checker",
+    "architecture-reviewer",
+    "complexity-analyzer",
+    "performance-analyzer",
+    "tech-debt-identifier",
+    "code-review-assistant",
+    "merge-conflict-helper",
+    "accessibility-checker",
+    "secret-leak-detector",
+    "release-notes-generator",
+    "migration-guide-generator",
+})
+
+FORBIDDEN_PROMPT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("gh-aw directive", re.compile(r"\bgh[- ]aw\b", re.IGNORECASE)),
+    ("safe-outputs directive", re.compile(r"\bsafe[- ]outputs?\b", re.IGNORECASE)),
+    ("cloud API key env var", re.compile(r"\b(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|OPENROUTER_API_KEY)\b")),
+    ("cloud API URL", re.compile(r"https?://(?:api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|openrouter\.ai)\b", re.IGNORECASE)),
+)
+
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n?(.*)\Z", re.DOTALL)
+TITLE_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
+SECTION_RE = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
+
+REPORT_SYSTEM_TEMPLATE = """You are an autonomous repository analysis agent running in a headless CI runner.
+You have ONE tool: executing bash commands inside a `bash` code block.
+
+STRICT EXECUTION RULES:
+1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write explanations, plans, or prose outside the code block.
+2. You have a strict budget of {{ max_steps }} turns. Gather context quickly using targeted `rg`, `sed -n`, `jq`, or `head`/`tail` commands rather than dumping entire files.
+3. Inspect `/tmp/context.json` (and `/tmp/pr.diff` if present) plus relevant repository files.
+4. Do NOT modify tracked repository files. Do NOT call `gh`, `git push`, or external network endpoints.
+5. Write your concise final Markdown report to `/tmp/agent_report.md`{labels_rule}.
+6. Once `/tmp/agent_report.md` is written and non-empty, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
+"""
+
+EDIT_SYSTEM_TEMPLATE = """You are an autonomous software maintenance agent running in a headless CI runner.
+You have ONE tool: executing bash commands inside a `bash` code block.
+
+STRICT EXECUTION RULES:
+1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write explanations, plans, or prose outside the code block.
+2. You have a strict budget of {{ max_steps }} turns. Gather context quickly using targeted `rg`, `sed -n`, or `git diff` commands rather than dumping entire files.
+3. Make minimal, surgical edits using Python one-liners or `git apply`—never rewrite whole files unless they are under 50 lines.
+4. Do NOT call `gh`, `git push`, or external network endpoints.
+5. Run the relevant local validation command immediately after editing, then write a concise PR summary to `/tmp/agent_report.md`.
+6. Once validation passes and `/tmp/agent_report.md` is written, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
+"""
+
+
+class _LiteralStr(str):
+    """YAML literal block scalar marker for readable multi-line prompts and scripts."""
+
+
+class _Dumper(yaml.SafeDumper):
+    pass
+
+
+def _represent_literal_str(dumper: yaml.SafeDumper, data: _LiteralStr) -> yaml.ScalarNode:
+    return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="|")
+
+
+_Dumper.add_representer(_LiteralStr, _represent_literal_str)
+
+
+def _dump_yaml(data: dict[str, Any]) -> str:
+    return yaml.dump(
+        data,
+        Dumper=_Dumper,
+        sort_keys=False,
+        allow_unicode=False,
+        width=120,
+    )
+
+
+def load_manifest_tiers(manifest_path: Path = MANIFEST_PATH) -> dict[str, dict[str, Any]]:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    tiers = manifest.get("local_agentic_maintenance", {}).get("tiers")
+    if not isinstance(tiers, dict) or not {"accurate", "fast"}.issubset(tiers.keys()):
+        raise ValueError(f"Missing required accurate/fast tiers in {manifest_path}")
+    return tiers
+
+
+def load_base_config(base_config_path: Path = BASE_CONFIG_PATH) -> dict[str, Any]:
+    data = yaml.safe_load(base_config_path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"Base config did not parse as a mapping: {base_config_path}")
+    return copy.deepcopy(data)
+
+
+def parse_template(markdown: str) -> tuple[dict[str, Any], str, dict[str, str]]:
+    text = markdown.lstrip("\ufeff")
+    match = FRONTMATTER_RE.match(text)
+    if not match:
+        raise ValueError("Template is missing leading YAML frontmatter delimited by ---")
+    fm_raw, body = match.group(1), match.group(2)
+    fm = yaml.safe_load(fm_raw)
+    if not isinstance(fm, dict):
+        raise ValueError("Template frontmatter did not parse as a YAML mapping")
+
+    title_match = TITLE_RE.search(body)
+    if not title_match:
+        raise ValueError("Template body is missing a top-level '# <Title>' heading")
+    title = title_match.group(1).strip()
+
+    sections: dict[str, str] = {}
+    matches = list(SECTION_RE.finditer(body))
+    for idx, sec in enumerate(matches):
+        name = sec.group(1).strip().lower()
+        start = sec.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(body)
+        sections[name] = body[start:end].strip()
+
+    return fm, title, sections
+
+
+def extract_on_block(frontmatter: dict[str, Any]) -> dict[str, Any]:
+    # PyYAML parses bare YAML 1.1 `on:` keys as boolean True.
+    raw = frontmatter["on"] if "on" in frontmatter else frontmatter.get(True)
+    if isinstance(raw, str):
+        return {raw: {}}
+    if isinstance(raw, list):
+        return {str(item): {} for item in raw}
+    if isinstance(raw, dict):
+        return raw
+    return {}
+
+
+def rewrite_directives(text: str, *, mode: str, has_labels: bool, max_labels: int) -> str:
+    report_target = "write the finding to /tmp/agent_report.md"
+    if mode == "edit":
+        safe_phrase = "edit the relevant files and summarize the change in /tmp/agent_report.md"
+    elif has_labels:
+        safe_phrase = (
+            f"write the report to /tmp/agent_report.md and write up to {max_labels} "
+            "label strings as a JSON array to /tmp/agent_labels.json"
+        )
+    else:
+        safe_phrase = report_target
+
+    rewritten = text
+    rewritten = re.sub(
+        r"\b(?:use|using)\s+safe[- ]outputs?\s+to\s+leave\s+one\s+([^.\n]+)",
+        lambda m: f"{report_target} (formatted as a single {m.group(1).strip()})",
+        rewritten,
+        flags=re.IGNORECASE,
+    )
+    rewritten = re.sub(
+        r"\b(?:use|using)\s+safe[- ]outputs?\s+to\b",
+        safe_phrase + " to",
+        rewritten,
+        flags=re.IGNORECASE,
+    )
+    rewritten = re.sub(
+        r"\b(?:use|using)\s+safe[- ]outputs?\b",
+        safe_phrase,
+        rewritten,
+        flags=re.IGNORECASE,
+    )
+    rewritten = re.sub(
+        r"\bsafe[- ]outputs?\b",
+        "local output files (/tmp/agent_report.md)",
+        rewritten,
+        flags=re.IGNORECASE,
+    )
+    rewritten = re.sub(
+        r"\bgh[- ]aw\b",
+        "mini-swe-agent",
+        rewritten,
+        flags=re.IGNORECASE,
+    )
+    return rewritten
+
+
+def validate_prompt(prompt: str) -> None:
+    if len(prompt) > PROMPT_CHAR_LIMIT:
+        raise ValueError(
+            f"Rendered prompt exceeds CPU prompt-eval budget: {len(prompt)} > {PROMPT_CHAR_LIMIT} chars"
+        )
+    for label, pattern in FORBIDDEN_PROMPT_PATTERNS:
+        hit = pattern.search(prompt)
+        if hit:
+            raise ValueError(f"Rendered prompt contains forbidden {label}: {hit.group(0)!r}")
+
+
+def select_tier(slug: str, safe_outputs: dict[str, Any], override: str) -> str:
+    if override in ("fast", "accurate"):
+        return override
+    if override != "auto":
+        raise ValueError(f"Invalid tier override: {override}")
+    if "create-pull-request" in safe_outputs or slug in ACCURATE_SLUGS:
+        return "accurate"
+    return "fast"
+
+
+def detect_context_kind(on_block: dict[str, Any]) -> str:
+    if "pull_request" in on_block or "pull_request_target" in on_block:
+        return "pr"
+    if "issues" in on_block:
+        return "issue"
+    return "repo"
+
+
+def build_task_prompt(
+    title: str,
+    sections: dict[str, str],
+    *,
+    mode: str,
+    has_labels: bool,
+    max_labels: int,
+) -> str:
+    parts = [f"# {title}"]
+    for key, heading in (
+        ("purpose", "## Purpose"),
+        ("instructions", "## Instructions"),
+        ("expected output", "## Expected Output"),
+    ):
+        content = sections.get(key, "").strip()
+        if content:
+            parts.append(f"{heading}\n{content}")
+
+    if mode == "edit":
+        output_contract = (
+            "## Local Output Contract\n"
+            "- Read `/tmp/context.json` (and `/tmp/pr.diff` if present) before editing.\n"
+            "- Edit tracked files minimally and run the relevant local check.\n"
+            "- Write a concise Markdown PR summary to `/tmp/agent_report.md`.\n"
+            "- Do not call `gh`, `git push`, or external network services."
+        )
+    else:
+        label_line = (
+            f"\n- If recommending labels, write a JSON array of at most {max_labels} "
+            "existing label strings to `/tmp/agent_labels.json`."
+            if has_labels
+            else ""
+        )
+        output_contract = (
+            "## Local Output Contract\n"
+            "- Read `/tmp/context.json` (and `/tmp/pr.diff` if present) plus relevant repository files.\n"
+            "- Write your final concise Markdown report to `/tmp/agent_report.md`."
+            f"{label_line}\n"
+            "- Do not modify tracked repository files. Do not call `gh`, `git push`, or external network services."
+        )
+    parts.append(output_contract)
+
+    raw_prompt = "\n\n".join(parts)
+    prompt = rewrite_directives(raw_prompt, mode=mode, has_labels=has_labels, max_labels=max_labels)
+    validate_prompt(prompt)
+    return prompt
+
+
+def _safe_label_limit(safe_outputs: dict[str, Any]) -> int:
+    cfg = safe_outputs.get("add-labels")
+    if isinstance(cfg, dict) and isinstance(cfg.get("max"), int) and cfg["max"] > 0:
+        return min(cfg["max"], MAX_SAFE_LABEL_COUNT)
+    return 3
+
+
+def build_agent_config(
+    *,
+    slug: str,
+    title: str,
+    tier: str,
+    tier_spec: dict[str, Any],
+    base_config: dict[str, Any],
+    safe_outputs: dict[str, Any],
+    task_prompt: str,
+    source_path: str,
+) -> dict[str, Any]:
+    mode = "edit" if "create-pull-request" in safe_outputs else "report"
+    has_labels = "add-labels" in safe_outputs
+    max_labels = _safe_label_limit(safe_outputs)
+
+    cfg = copy.deepcopy(base_config)
+    agent = dict(cfg.get("agent") or {})
+    labels_rule = (
+        f" (and, if applicable, up to {max_labels} labels as a JSON array to `/tmp/agent_labels.json`)"
+        if has_labels
+        else ""
+    )
+    sys_tmpl = (
+        EDIT_SYSTEM_TEMPLATE
+        if mode == "edit"
+        else REPORT_SYSTEM_TEMPLATE.format(labels_rule=labels_rule)
+    )
+    agent["system_template"] = _LiteralStr(sys_tmpl.strip() + "\n")
+    agent["instance_template"] = _LiteralStr(str(agent.get("instance_template", "")).strip() + "\n")
+    agent["step_limit"] = int(tier_spec["max_steps"])
+    cfg["agent"] = agent
+
+    model = dict(cfg.get("model") or {})
+    model["model_name"] = f"openai/{tier_spec['model_alias']}"
+    if "observation_template" in model:
+        model["observation_template"] = _LiteralStr(str(model["observation_template"]).strip() + "\n")
+    if "format_error_template" in model:
+        model["format_error_template"] = _LiteralStr(str(model["format_error_template"]).strip() + "\n")
+    cfg["model"] = model
+
+    cfg["aw_template"] = {
+        "name": slug,
+        "title": title,
+        "tier": tier,
+        "mode": mode,
+        "safe_outputs": list(safe_outputs.keys()),
+        "upstream_source": f"{UPSTREAM_REPO}@{UPSTREAM_PINNED_REF}:{source_path}",
+        "task_prompt": _LiteralStr(task_prompt.strip() + "\n"),
+    }
+    return cfg
+
+
+def _build_permissions(safe_outputs: dict[str, Any]) -> dict[str, str]:
+    perms: dict[str, str] = {"contents": "read"}
+    if "create-pull-request" in safe_outputs:
+        perms["contents"] = "write"
+        perms["pull-requests"] = "write"
+    elif "add-comment" in safe_outputs or "add-labels" in safe_outputs:
+        perms["pull-requests"] = "write"
+        perms["issues"] = "write"
+    if "create-issue" in safe_outputs or "update-issue" in safe_outputs:
+        perms["issues"] = "write"
+    return perms
+
+
+def _build_triggers(on_block: dict[str, Any], *, context_kind: str, trigger_mode: str) -> dict[str, Any]:
+    inputs: dict[str, Any] = {}
+    if context_kind == "pr":
+        inputs["pr_number"] = {
+            "description": "Pull request number to analyze (optional for manual dry runs)",
+            "required": False,
+            "type": "string",
+            "default": "",
+        }
+    elif context_kind == "issue":
+        inputs["issue_number"] = {
+            "description": "Issue number to analyze (optional for manual dry runs)",
+            "required": False,
+            "type": "string",
+            "default": "",
+        }
+    inputs["dry_run"] = {
+        "description": "Write summary only without posting comments, labels, issues, or PRs",
+        "required": False,
+        "type": "boolean",
+        "default": True,
+    }
+
+    triggers: dict[str, Any] = {"workflow_dispatch": {"inputs": inputs}}
+    if trigger_mode == "upstream":
+        for event_name in ("pull_request", "issues", "schedule"):
+            if event_name in on_block:
+                triggers[event_name] = copy.deepcopy(on_block[event_name])
+    return triggers
+
+
+def _build_precheck_script(*, config_rel: str, context_kind: str) -> str:
+    lines = [
+        "set -euo pipefail",
+        'python3 - "$CONFIG_PATH" "$TASK_FILE" <<\'PY\'',
+        "from pathlib import Path",
+        "import json, os, sys, yaml",
+        "cfg = yaml.safe_load(Path(sys.argv[1]).read_text(encoding='utf-8'))",
+        "prompt = str(cfg['aw_template']['task_prompt']).strip()",
+        "Path(sys.argv[2]).write_text(prompt + '\\n', encoding='utf-8')",
+        "ctx = {",
+        "    'repository': os.environ.get('REPO_NAME', ''),",
+        "    'event_name': os.environ.get('EVENT_NAME', ''),",
+        "    'pr_number': os.environ.get('PR_NUMBER', '').strip(),",
+        "    'issue_number': os.environ.get('ISSUE_NUMBER', '').strip(),",
+        "}",
+        "Path('/tmp/context.json').write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
+        "PY",
+        'rm -f /tmp/agent_report.md /tmp/agent_labels.json /tmp/pr.diff',
+    ]
+    if context_kind == "pr":
+        lines.extend([
+            'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
+            '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels > /tmp/pr.json',
+            '  gh pr diff "$PR_NUMBER" -R "$REPO_NAME" > /tmp/pr.diff',
+            '  python3 - <<\'PY\'',
+            "import json",
+            "from pathlib import Path",
+            "ctx = json.loads(Path('/tmp/context.json').read_text(encoding='utf-8'))",
+            "ctx['pull_request'] = json.loads(Path('/tmp/pr.json').read_text(encoding='utf-8'))",
+            "Path('/tmp/context.json').write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
+            "PY",
+            '  rm -f /tmp/pr.json',
+            'fi',
+        ])
+    elif context_kind == "issue":
+        lines.extend([
+            'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
+            '  gh issue view "$ISSUE_NUMBER" -R "$REPO_NAME" --json number,title,body,author,labels,state > /tmp/issue.json',
+            '  python3 - <<\'PY\'',
+            "import json",
+            "from pathlib import Path",
+            "ctx = json.loads(Path('/tmp/context.json').read_text(encoding='utf-8'))",
+            "ctx['issue'] = json.loads(Path('/tmp/issue.json').read_text(encoding='utf-8'))",
+            "Path('/tmp/context.json').write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
+            "PY",
+            '  rm -f /tmp/issue.json',
+            'fi',
+        ])
+    return "\n".join(lines) + "\n"
+
+
+def _build_publish_script(
+    *,
+    slug: str,
+    title: str,
+    context_kind: str,
+    safe_outputs: dict[str, Any],
+) -> str:
+    max_labels = _safe_label_limit(safe_outputs)
+    lines = [
+        "set -euo pipefail",
+        'if [[ -s /tmp/agent_report.md ]]; then',
+        '  cat /tmp/agent_report.md >> "$GITHUB_STEP_SUMMARY"',
+        'else',
+        '  echo "No /tmp/agent_report.md produced." >> "$GITHUB_STEP_SUMMARY"',
+        '  exit 0',
+        'fi',
+        'if [[ "$DRY_RUN" != "false" ]]; then',
+        '  echo "Dry run enabled; report written to step summary only."',
+        '  exit 0',
+        'fi',
+    ]
+    if "create-pull-request" in safe_outputs:
+        lines.extend([
+            'if [[ -n "$(git status --porcelain)" ]]; then',
+            f'  BRANCH="agent/{slug}-${{GITHUB_RUN_ID}}"',
+            '  git config user.name "github-actions[bot]"',
+            '  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
+            '  git checkout -b "$BRANCH"',
+            '  git add -A',
+            f'  git commit -m "chore(agent): {slug}"',
+            '  git push origin "$BRANCH"',
+            f'  gh pr create -R "$REPO_NAME" --head "$BRANCH" --title "{title}" --body-file /tmp/agent_report.md',
+            'fi',
+        ])
+    if "add-comment" in safe_outputs:
+        if context_kind == "pr":
+            lines.extend([
+                'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
+                '  gh pr comment "$PR_NUMBER" -R "$REPO_NAME" --body-file /tmp/agent_report.md',
+                'fi',
+            ])
+        elif context_kind == "issue":
+            lines.extend([
+                'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
+                '  gh issue comment "$ISSUE_NUMBER" -R "$REPO_NAME" --body-file /tmp/agent_report.md',
+                'fi',
+            ])
+    if "add-labels" in safe_outputs:
+        target_cmd = "pr" if context_kind == "pr" else "issue"
+        num_var = "PR_NUMBER" if context_kind == "pr" else "ISSUE_NUMBER"
+        lines.extend([
+            f'if [[ -s /tmp/agent_labels.json && "${num_var}" =~ ^[0-9]+$ ]]; then',
+            f'  MAX_LABELS={max_labels}',
+            '  mapfile -t LABELS < <(python3 - "$MAX_LABELS" <<\'PY\'',
+            "import json, sys",
+            "from pathlib import Path",
+            "max_n = int(sys.argv[1])",
+            "data = json.loads(Path('/tmp/agent_labels.json').read_text(encoding='utf-8'))",
+            "if isinstance(data, list):",
+            "    for item in data[:max_n]:",
+            "        if isinstance(item, str) and item.strip():",
+            "            print(item.strip())",
+            "PY",
+            '  )',
+            '  for lbl in "${LABELS[@]}"; do',
+            f'    gh {target_cmd} edit "${num_var}" -R "$REPO_NAME" --add-label "$lbl"',
+            '  done',
+            'fi',
+        ])
+    if "create-issue" in safe_outputs:
+        lines.append(
+            f'gh issue create -R "$REPO_NAME" --title "{title}" --body-file /tmp/agent_report.md'
+        )
+    return "\n".join(lines) + "\n"
+
+
+def build_workflow(
+    *,
+    slug: str,
+    title: str,
+    tier_spec: dict[str, Any],
+    on_block: dict[str, Any],
+    safe_outputs: dict[str, Any],
+    config_rel: str,
+    trigger_mode: str,
+) -> dict[str, Any]:
+    context_kind = detect_context_kind(on_block)
+    permissions = _build_permissions(safe_outputs)
+    triggers = _build_triggers(on_block, context_kind=context_kind, trigger_mode=trigger_mode)
+    fetch_depth = 0 if context_kind == "pr" else 1
+
+    checkout_with: dict[str, Any] = {
+        "persist-credentials": False,
+        "fetch-depth": fetch_depth,
+    }
+    if "create-pull-request" in safe_outputs:
+        checkout_with["persist-credentials"] = True
+
+    steps: list[dict[str, Any]] = [
+        {
+            "name": "Checkout repository",
+            "uses": PINNED_CHECKOUT,
+            "with": checkout_with,
+        },
+        {
+            "name": "Set up Python",
+            "uses": PINNED_SETUP_PYTHON,
+            "with": {"python-version": "3.12"},
+        },
+        {
+            "name": "Prepare context and task prompt",
+            "id": "prepare",
+            "shell": "bash",
+            "env": {
+                "GH_TOKEN": "${{ github.token }}",
+                "REPO_NAME": "${{ github.repository }}",
+                "EVENT_NAME": "${{ github.event_name }}",
+                "CONFIG_PATH": config_rel,
+                "TASK_FILE": "${{ runner.temp }}/agent-task.txt",
+                "PR_NUMBER": "${{ github.event.pull_request.number || inputs.pr_number || '' }}",
+                "ISSUE_NUMBER": "${{ github.event.issue.number || inputs.issue_number || '' }}",
+            },
+            "run": _LiteralStr(_build_precheck_script(config_rel=config_rel, context_kind=context_kind)),
+        },
+        {
+            "name": "Start local llama-server (MTP)",
+            "id": "local-llm",
+            "uses": "./.github/actions/setup-local-llm",
+            "with": {
+                "model_repo": str(tier_spec["model_repo"]),
+                "model_file": str(tier_spec["model_file"]),
+                "model_alias": str(tier_spec["model_alias"]),
+            },
+        },
+        {
+            "name": "Run bounded mini-swe-agent loop",
+            "id": "run-agent",
+            "shell": "bash",
+            "env": {
+                "LITELLM_LOCAL_MODEL_COST_MAP": "True",
+                "ENDPOINT": "${{ steps.local-llm.outputs.endpoint }}",
+                "MODEL_ALIAS": str(tier_spec["model_alias"]),
+                "MAX_STEPS": str(tier_spec["max_steps"]),
+                "REPO_NAME": "${{ github.repository }}",
+                "CONFIG_PATH": config_rel,
+                "TASK_FILE": "${{ runner.temp }}/agent-task.txt",
+                "RUNNER_TEMP_DIR": "${{ runner.temp }}",
+            },
+            "run": _LiteralStr(
+                "\n".join([
+                    "set -euo pipefail",
+                    'VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"',
+                    'python3 -I -m venv "$VENV_DIR"',
+                    '"$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \\',
+                    "  --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt",
+                    '"$VENV_DIR/bin/python" -m pip check',
+                    "env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \\",
+                    "  -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \\",
+                    "  -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \\",
+                    '  "$VENV_DIR/bin/python" scripts/local_agent_maintenance.py run \\',
+                    '  --config "$CONFIG_PATH" \\',
+                    '  --endpoint "$ENDPOINT" \\',
+                    '  --model-alias "$MODEL_ALIAS" \\',
+                    '  --max-steps "$MAX_STEPS" \\',
+                    '  --repo-name "$REPO_NAME" \\',
+                    '  --cwd "." \\',
+                    '  --task-file "$TASK_FILE" \\',
+                    '  --receipt-out "${RUNNER_TEMP_DIR}/agent-receipt.json"',
+                ]) + "\n"
+            ),
+        },
+        {
+            "name": "Stop local llama-server process",
+            "if": "always()",
+            "shell": "bash",
+            "env": {"PID_FILE": "${{ runner.temp }}/llama-server.pid"},
+            "run": _LiteralStr(
+                "\n".join([
+                    "set -euo pipefail",
+                    'if [[ -f "$PID_FILE" ]]; then',
+                    '  SERVER_PID="$(cat "$PID_FILE")"',
+                    '  if [[ "$SERVER_PID" =~ ^[0-9]+$ ]] && kill -0 "$SERVER_PID" 2>/dev/null; then',
+                    '    kill "$SERVER_PID" 2>/dev/null || true',
+                    "    sleep 1",
+                    '    kill -9 "$SERVER_PID" 2>/dev/null || true',
+                    "  fi",
+                    "fi",
+                ]) + "\n"
+            ),
+        },
+        {
+            "name": "Publish deterministic outputs",
+            "if": "success()",
+            "shell": "bash",
+            "env": {
+                "GH_TOKEN": "${{ github.token }}",
+                "REPO_NAME": "${{ github.repository }}",
+                "DRY_RUN": "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run != false && 'true' || 'false' }}",
+                "PR_NUMBER": "${{ github.event.pull_request.number || inputs.pr_number || '' }}",
+                "ISSUE_NUMBER": "${{ github.event.issue.number || inputs.issue_number || '' }}",
+            },
+            "run": _LiteralStr(
+                _build_publish_script(
+                    slug=slug,
+                    title=title,
+                    context_kind=context_kind,
+                    safe_outputs=safe_outputs,
+                )
+            ),
+        },
+    ]
+
+    return {
+        "name": f"Agent: {title}",
+        "on": triggers,
+        "permissions": {},
+        "concurrency": {
+            "group": f"agent-{slug}-${{{{ github.event.pull_request.number || github.event.issue.number || github.ref }}}}",
+            "cancel-in-progress": True,
+        },
+        "jobs": {
+            "run-agent": {
+                "name": title,
+                "if": (
+                    "github.repository_owner == 'edithatogo' && "
+                    "github.event.repository.private == false && "
+                    "(github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false)"
+                ),
+                "runs-on": "ubuntu-latest",
+                "timeout-minutes": 25,
+                "permissions": permissions,
+                "steps": steps,
+            }
+        },
+    }
+
+
+def compile_template(
+    input_path: Path,
+    *,
+    name: str | None = None,
+    tier_override: str = "auto",
+    trigger_mode: str = "dispatch-only",
+    manifest_path: Path = MANIFEST_PATH,
+    base_config_path: Path = BASE_CONFIG_PATH,
+) -> tuple[str, dict[str, Any], dict[str, Any]]:
+    slug = (name or input_path.stem).strip().lower()
+    if not SLUG_RE.match(slug):
+        raise ValueError(f"Invalid template slug {slug!r}; expected lowercase alphanumeric and hyphens")
+
+    markdown = input_path.read_text(encoding="utf-8")
+    fm, title, sections = parse_template(markdown)
+    on_block = extract_on_block(fm)
+    safe_outputs = fm.get("safe-outputs") if isinstance(fm.get("safe-outputs"), dict) else {}
+    tier = select_tier(slug, safe_outputs, tier_override)
+    tiers = load_manifest_tiers(manifest_path)
+    tier_spec = tiers[tier]
+    base_config = load_base_config(base_config_path)
+
+    mode = "edit" if "create-pull-request" in safe_outputs else "report"
+    has_labels = "add-labels" in safe_outputs
+    max_labels = _safe_label_limit(safe_outputs)
+    task_prompt = build_task_prompt(
+        title,
+        sections,
+        mode=mode,
+        has_labels=has_labels,
+        max_labels=max_labels,
+    )
+
+    config_rel = f"config/mini-swe-agent/{slug}.yaml"
+    agent_cfg = build_agent_config(
+        slug=slug,
+        title=title,
+        tier=tier,
+        tier_spec=tier_spec,
+        base_config=base_config,
+        safe_outputs=safe_outputs,
+        task_prompt=task_prompt,
+        source_path=input_path.name,
+    )
+    workflow = build_workflow(
+        slug=slug,
+        title=title,
+        tier_spec=tier_spec,
+        on_block=on_block,
+        safe_outputs=safe_outputs,
+        config_rel=config_rel,
+        trigger_mode=trigger_mode,
+    )
+    return slug, agent_cfg, workflow
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Compile awesome-agentic-workflows templates for mini-swe-agent.")
+    parser.add_argument("input", type=Path, help="Path to upstream gh-aw Markdown template")
+    parser.add_argument("--name", default=None, help="Output slug (defaults to input filename stem)")
+    parser.add_argument("--tier", choices=("auto", "fast", "accurate"), default="auto")
+    parser.add_argument("--trigger", choices=("dispatch-only", "upstream"), default="dispatch-only")
+    parser.add_argument("--config-out", type=Path, default=None)
+    parser.add_argument("--workflow-out", type=Path, default=None)
+    parser.add_argument("--dry-run", action="store_true", help="Print compiled output summary without writing files")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
+    slug, agent_cfg, workflow = compile_template(
+        args.input,
+        name=args.name,
+        tier_override=args.tier,
+        trigger_mode=args.trigger,
+    )
+    config_out = args.config_out or (ROOT / "config" / "mini-swe-agent" / f"{slug}.yaml")
+    workflow_out = args.workflow_out or (ROOT / ".github" / "workflows" / f"agent-{slug}.yml")
+    config_yaml = _dump_yaml(agent_cfg)
+    workflow_yaml = _dump_yaml(workflow)
+
+    if args.dry_run:
+        summary = {
+            "slug": slug,
+            "tier": agent_cfg["aw_template"]["tier"],
+            "mode": agent_cfg["aw_template"]["mode"],
+            "step_limit": agent_cfg["agent"]["step_limit"],
+            "model_name": agent_cfg["model"]["model_name"],
+            "prompt_chars": len(str(agent_cfg["aw_template"]["task_prompt"])),
+            "config_out": str(config_out),
+            "workflow_out": str(workflow_out),
+        }
+        print(json.dumps(summary, indent=2))
+        return 0
+
+    config_out.parent.mkdir(parents=True, exist_ok=True)
+    workflow_out.parent.mkdir(parents=True, exist_ok=True)
+    config_out.write_text(config_yaml, encoding="utf-8")
+    workflow_out.write_text(workflow_yaml, encoding="utf-8")
+    print(f"Wrote {config_out}")
+    print(f"Wrote {workflow_out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
