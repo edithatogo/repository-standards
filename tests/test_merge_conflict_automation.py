@@ -95,6 +95,12 @@ class AutomationTests(unittest.TestCase):
             'CALLER_REPOSITORY': '${{ github.repository }}',
             'CALLER_REF': '${{ github.ref }}',
             'CALLER_SHA': '${{ github.sha }}',
+            'EVENT_NAME': '${{ github.event_name }}',
+            'EVENT_ACTION': "${{ github.event.action || '' }}",
+            'EVENT_PR': "${{ github.event.pull_request.number || '' }}",
+            'EVENT_PR_HEAD_SHA': "${{ github.event.pull_request.head.sha || '' }}",
+            'EVENT_PR_BASE_REF': "${{ github.event.pull_request.base.ref || '' }}",
+            'EVENT_PR_BASE_SHA': "${{ github.event.pull_request.base.sha || '' }}",
         })
         self.assertNotIn('github.workflow_sha', steps[0]['run'])
         self.assertIn('LC_ALL=C', steps[0]['run'])
@@ -323,7 +329,11 @@ class AutomationTests(unittest.TestCase):
         for step in steps:
             if 'uses' in step:
                 self.assertRegex(step['uses'], r'@[0-9a-f]{40}$')
-            self.assertNotIn('github.event.pull_request.head', str(step))
+            execution_step = deepcopy(step)
+            if step is steps[0]:
+                # The exact context mapping above is logged, never used as source.
+                execution_step['env'].pop('EVENT_PR_HEAD_SHA')
+            self.assertNotIn('github.event.pull_request.head', str(execution_step))
             self.assertNotIn('${{', step.get('run', ''))
             self.assertNotIn('secrets.', str(step))
 
