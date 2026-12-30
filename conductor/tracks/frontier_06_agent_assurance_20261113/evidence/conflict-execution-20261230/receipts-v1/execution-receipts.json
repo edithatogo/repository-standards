@@ -1,0 +1,808 @@
+{
+  "authority": {
+    "CF_D_complete": false,
+    "CF_E_complete": false,
+    "CF_F_complete": false,
+    "general_task_qualification": false,
+    "live_consumer_publication_verified": false,
+    "live_private_journal_verified": false,
+    "merge_authorized": false,
+    "model_admission": false,
+    "runtime_admission": false,
+    "writer_authorized": false
+  },
+  "deterministic_runs": [
+    {
+      "assembled_tree_sha": "2c55d2f8d6a5fb4d89795f1ffd501a14eeae26b0",
+      "candidate_commit_sha": "7309cc48d19a38b1fbb45f1bd23865eeb121a0e5",
+      "candidate_sha256": "d9833d5c84b4d5a0d80f6b270fca805691d78b4cfadbbdcfc9bd32321d5d2b6b",
+      "checks": {
+        "batch_assembly_tree_bound": true,
+        "batch_both_intents_preserved": true,
+        "batch_full_tree_verified": true,
+        "batch_grants_no_authority": true,
+        "batch_mixed_hold_accounted": true,
+        "batch_refs_unchanged": true,
+        "batch_repeat_output_refused": true,
+        "batch_two_candidates": true,
+        "batch_two_trees_assembled": true,
+        "batch_verification_grants_no_authority": true,
+        "both_intents_preserved": true,
+        "candidate_input_binding": true,
+        "candidate_parents_bound": true,
+        "candidate_uses_verified_tree": true,
+        "main_unchanged": true,
+        "native_conflict_observed": true,
+        "preview_did_not_mutate_refs": true,
+        "proposal_grants_no_authority": true,
+        "repeat_apply_refused": true,
+        "rollback_restored_tree": true,
+        "stale_base_refused": true,
+        "stale_compensation_refused": true,
+        "transaction_applied": true,
+        "transaction_preserves_nonconflicting_files": true
+      },
+      "deterministic_checks_passed": 24,
+      "distinct_source_paths_verified": 27,
+      "event": "push",
+      "external_and_lockfile_checks": {
+        "external_checker": {
+          "containers_removed": true,
+          "correct_candidate_acceptances": 2,
+          "deadline_cutoff_observed": true,
+          "incorrect_candidate_state_intents": false,
+          "scope": "fixed_synthetic_external_check"
+        },
+        "npm": {
+          "passed_check_count": 10,
+          "scope": "fixed_synthetic_npm_lockfile"
+        },
+        "uv": {
+          "passed_check_count": 9,
+          "scope": "fixed_synthetic_uv_lockfile"
+        }
+      },
+      "fixture_sha256": "753b4a6664e88e4e20306168034b9e28f202a75da22c4a26ffda93ee32400836",
+      "independent_audit": {
+        "bytes": 4348,
+        "derived_projection": true,
+        "path": "audits/deterministic-received-main.json",
+        "reviewer": "receipt_audit",
+        "sha256": "026d06fd091ef6ca6e6ddd764d783f3550d289306c737a3284c1b40e59f73947"
+      },
+      "installation_released": true,
+      "installed_assembly_invocations": 2,
+      "installed_batch_invocations": 3,
+      "installed_form_verified": true,
+      "job_id": 163239493349,
+      "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/52742654613/job/163239493349",
+      "missing_object_id_reason": "Not retained by the original hosted receipt; no observation was reconstructed. The original disposable Git stores were not retained.",
+      "native_attestation_independently_verified": false,
+      "native_git_conflict_observed": true,
+      "native_model_calls": 0,
+      "original_artifact_ids": [
+        18238036704,
+        18238068168,
+        18238725442
+      ],
+      "original_fixture_object_ids": {
+        "ancestor": null,
+        "base": null,
+        "head": null,
+        "rollback_compensation": null
+      },
+      "original_git_receipt": {
+        "archive": "originals/18238036704.zip",
+        "bytes": 3757,
+        "member": "merge-conflict-canary.json",
+        "sha256": "6809ef91d06722e82ac2f5a734fb7ac883183aa6a54d6bd6f999b35804e3080f"
+      },
+      "production_consumer_publication_proven": false,
+      "received_main_at_execution": true,
+      "result": "passed",
+      "run_attempt": 1,
+      "run_id": 52742654613,
+      "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/52742654613",
+      "scope": "synthetic_disposable_local_git",
+      "source_hash_declarations_verified": 81,
+      "source_revision": "7f761945fca4401f03e264dc352e58d8cafe0cb4"
+    },
+    {
+      "assembled_tree_sha": "2c55d2f8d6a5fb4d89795f1ffd501a14eeae26b0",
+      "candidate_commit_sha": "7309cc48d19a38b1fbb45f1bd23865eeb121a0e5",
+      "candidate_sha256": "d9833d5c84b4d5a0d80f6b270fca805691d78b4cfadbbdcfc9bd32321d5d2b6b",
+      "checks": {
+        "batch_assembly_tree_bound": true,
+        "batch_both_intents_preserved": true,
+        "batch_full_tree_verified": true,
+        "batch_grants_no_authority": true,
+        "batch_mixed_hold_accounted": true,
+        "batch_refs_unchanged": true,
+        "batch_repeat_output_refused": true,
+        "batch_two_candidates": true,
+        "batch_two_trees_assembled": true,
+        "batch_verification_grants_no_authority": true,
+        "both_intents_preserved": true,
+        "candidate_input_binding": true,
+        "candidate_parents_bound": true,
+        "candidate_uses_verified_tree": true,
+        "main_unchanged": true,
+        "native_conflict_observed": true,
+        "preview_did_not_mutate_refs": true,
+        "proposal_grants_no_authority": true,
+        "repeat_apply_refused": true,
+        "rollback_restored_tree": true,
+        "stale_base_refused": true,
+        "stale_compensation_refused": true,
+        "transaction_applied": true,
+        "transaction_preserves_nonconflicting_files": true
+      },
+      "deterministic_checks_passed": 24,
+      "distinct_source_paths_verified": 27,
+      "event": "pull_request",
+      "external_checker": {
+        "all_observed_containers_removed": true,
+        "correct_candidates_accepted": 2,
+        "deadline_cutoff_observed": true,
+        "wrong_candidate_checks": {
+          "exact_inventory": true,
+          "nonconflicting_files": true,
+          "state_intents": false
+        },
+        "wrong_candidate_rejected": true
+      },
+      "fixture_sha256": "753b4a6664e88e4e20306168034b9e28f202a75da22c4a26ffda93ee32400836",
+      "independent_audit": {
+        "bytes": 5674,
+        "derived_projection": true,
+        "path": "audits/deterministic-repaired-source.json",
+        "reviewer": "receipt_audit",
+        "sha256": "326407226a4d59eab802d72c896055015587c2fae58cc633c49bb229c6accff7"
+      },
+      "installation_released": true,
+      "installed_assembly_invocations": 2,
+      "installed_batch_invocations": 3,
+      "installed_form_verified": true,
+      "job_id": 163275139148,
+      "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/52753220491/job/163275139148",
+      "missing_object_id_reason": "Not retained by the original hosted receipt; no observation was reconstructed. The original disposable Git stores were not retained.",
+      "native_attestation_independently_verified": false,
+      "native_git_conflict_observed": true,
+      "native_model_calls": 0,
+      "npm": {
+        "checks": {
+          "frozen_install_verified": true,
+          "frozen_lock_unchanged": true,
+          "independent_test_passed": true,
+          "lifecycle_scripts_suppressed": true,
+          "missing_dependency_rejected": true,
+          "negative_test_rejected": true,
+          "regeneration_repeatable": true,
+          "regeneration_succeeded": true,
+          "seed_lock_valid": true,
+          "stale_frozen_rejected": true
+        },
+        "checks_passed": 10,
+        "container_removed": true,
+        "scope": "fixed_synthetic_npm_lockfile",
+        "toolchain": {
+          "node": "v24.22.3",
+          "npm": "11.19.1"
+        }
+      },
+      "original_artifact_ids": [
+        18243245597,
+        18241528645,
+        18242706489
+      ],
+      "original_fixture_object_ids": {
+        "ancestor": null,
+        "base": null,
+        "head": null,
+        "rollback_compensation": null
+      },
+      "original_git_receipt": {
+        "archive": "originals/18243245597.zip",
+        "bytes": 3757,
+        "member": "merge-conflict-canary.json",
+        "sha256": "1ba844fcbf239cce00bf3b7f6e32d365fe7d73f8f50f2c07032493548055b035"
+      },
+      "production_consumer_publication_proven": false,
+      "result": "passed",
+      "run_attempt": 1,
+      "run_id": 52753220491,
+      "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/52753220491",
+      "scope": "synthetic_disposable_local_git",
+      "source_binding": {
+        "distinct_source_paths_verified": 27,
+        "equal_tree_verified": true,
+        "execution_relabelled_as_main_run": false,
+        "later_received_main_commit": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+        "later_received_main_tree": "4e57cac574a6d39884226ce2d14375b550fd3de7",
+        "provider_head_sha": "9e6e2ce1ee17ff7f506679d4e45541fb172f5d73",
+        "provider_merge_parents": [
+          "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+          "9e6e2ce1ee17ff7f506679d4e45541fb172f5d73"
+        ],
+        "provider_merge_tree": "4e57cac574a6d39884226ce2d14375b550fd3de7",
+        "received_composition_audit": {
+          "bytes": 2574,
+          "derived_projection": false,
+          "path": "audits/received-source-composition.json",
+          "reviewer": "executor_review",
+          "sha256": "64c11163e1985d3c8af8a3b0bf1b2be706a264cae7e05e48b304f7f9a38ec30b"
+        },
+        "source_binding_method": "provider merge commit tree equals locally verified PR head tree",
+        "source_blob_revision_used": "9e6e2ce1ee17ff7f506679d4e45541fb172f5d73",
+        "source_blob_tree": "4e57cac574a6d39884226ce2d14375b550fd3de7",
+        "source_hash_declarations_verified": 81
+      },
+      "source_hash_declarations_verified": 81,
+      "source_revision": "126399f59d6225d11464808798abe74ff656b5ee",
+      "uv": {
+        "checks": {
+          "independent_test_passed": true,
+          "lock_unchanged": true,
+          "locked_install_verified": true,
+          "missing_dependency_rejected": true,
+          "negative_test_rejected": true,
+          "regeneration_repeatable": true,
+          "regeneration_succeeded": true,
+          "seed_lock_valid": true,
+          "stale_locked_rejected": true
+        },
+        "checks_passed": 9,
+        "container_removed": true,
+        "scope": "fixed_synthetic_uv_lockfile",
+        "toolchain": {
+          "python": "3.15.2",
+          "uv": "0.10.0"
+        }
+      }
+    }
+  ],
+  "integrator_handoff": {
+    "future_producer_or_consumer_receipt_claimed": false,
+    "instruction": "Reconcile this source-bound evidence through the existing F06 owner. Do not mark the CF-D/E/F programme complete or infer a later producer/consumer receiving outcome.",
+    "shared_plan_or_receiving_record_modified": false,
+    "shared_register_owner_pull_request": 816,
+    "unique_evidence_files_only": true
+  },
+  "open_gates": {
+    "atomic_provider_freshness_and_commissioned_writer_publication": true,
+    "composed_maintenance_plane_and_live_private_durable_journal": true,
+    "independent_live_consumer_suite_verification": true,
+    "observed_estate_service_requirements": true,
+    "operational_model_and_runtime_admission": true,
+    "prespecified_task_admission_and_independently_sampled_holdout": true
+  },
+  "original_archives": [
+    {
+      "artifact_id": 18238036704,
+      "bytes": 4592,
+      "original_bytes_unchanged": true,
+      "path": "originals/18238036704.zip",
+      "provider_artifact_url": "https://github.com/edithatogo/repository-standards/actions/runs/52742654613/artifacts/18238036704",
+      "role": "deterministic_git_and_external_checker",
+      "run_attempt": 1,
+      "run_id": 52742654613,
+      "sha256": "20548fc63623769c6767f825263eeb507a23c406f7e46851f5843edee2b2948b",
+      "source_revision": "7f761945fca4401f03e264dc352e58d8cafe0cb4"
+    },
+    {
+      "artifact_id": 18238068168,
+      "bytes": 2279,
+      "original_bytes_unchanged": true,
+      "path": "originals/18238068168.zip",
+      "provider_artifact_url": "https://github.com/edithatogo/repository-standards/actions/runs/52742654613/artifacts/18238068168",
+      "role": "deterministic_uv",
+      "run_attempt": 1,
+      "run_id": 52742654613,
+      "sha256": "55b7f3957724c84cdfa9bf3febce6dc68471a151a7b61901d3e99328a274a805",
+      "source_revision": "7f761945fca4401f03e264dc352e58d8cafe0cb4"
+    },
+    {
+      "artifact_id": 18238725442,
+      "bytes": 2235,
+      "original_bytes_unchanged": true,
+      "path": "originals/18238725442.zip",
+      "provider_artifact_url": "https://github.com/edithatogo/repository-standards/actions/runs/52742654613/artifacts/18238725442",
+      "role": "deterministic_npm",
+      "run_attempt": 1,
+      "run_id": 52742654613,
+      "sha256": "281f3f1733034815ac7f2eaa4846941422ca6a3f5464b48996fcc8aab2e9a130",
+      "source_revision": "7f761945fca4401f03e264dc352e58d8cafe0cb4"
+    },
+    {
+      "artifact_id": 18241528645,
+      "bytes": 2281,
+      "original_bytes_unchanged": true,
+      "path": "originals/18241528645.zip",
+      "provider_artifact_url": "https://github.com/edithatogo/repository-standards/actions/runs/52753220491/artifacts/18241528645",
+      "role": "repaired_source_deterministic_uv",
+      "run_attempt": 1,
+      "run_id": 52753220491,
+      "sha256": "2b01fe11143fc4365211896510ce32d7ca9e8766ca0c012ec6222435fa5dbd14",
+      "source_revision": "126399f59d6225d11464808798abe74ff656b5ee"
+    },
+    {
+      "artifact_id": 18241810477,
+      "bytes": 39428,
+      "original_bytes_unchanged": true,
+      "path": "originals/18241810477.zip",
+      "provider_artifact_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747322668/artifacts/18241810477",
+      "role": "original_failed_native",
+      "run_attempt": 1,
+      "run_id": 52747322668,
+      "sha256": "b19e539d7385fdc991f022e36b86f45d45ae8519778cab5f9fd8adad6364f660",
+      "source_revision": "720d04ed5258714d9c1e2dbcf206f346a33157ab"
+    },
+    {
+      "artifact_id": 18242274237,
+      "bytes": 39114,
+      "original_bytes_unchanged": true,
+      "path": "originals/18242274237.zip",
+      "provider_artifact_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747322668/artifacts/18242274237",
+      "role": "original_failed_native_authentication",
+      "run_attempt": 1,
+      "run_id": 52747322668,
+      "sha256": "b8eb82c4a61d6b83e9c1a86059c95eb9ca65e34d046943cf5eaded05e06e3daa",
+      "source_revision": "720d04ed5258714d9c1e2dbcf206f346a33157ab"
+    },
+    {
+      "artifact_id": 18242706489,
+      "bytes": 2235,
+      "original_bytes_unchanged": true,
+      "path": "originals/18242706489.zip",
+      "provider_artifact_url": "https://github.com/edithatogo/repository-standards/actions/runs/52753220491/artifacts/18242706489",
+      "role": "repaired_source_deterministic_npm",
+      "run_attempt": 1,
+      "run_id": 52753220491,
+      "sha256": "d4dd9d99e7a282b546ec0caed8a7b239493ef203df9a38faf4cce5c4b849b1c7",
+      "source_revision": "126399f59d6225d11464808798abe74ff656b5ee"
+    },
+    {
+      "artifact_id": 18242962275,
+      "bytes": 7161,
+      "original_bytes_unchanged": true,
+      "path": "originals/18242962275.zip",
+      "provider_artifact_url": "https://github.com/edithatogo/repository-standards/actions/runs/52753220906/artifacts/18242962275",
+      "role": "same_tree_policy",
+      "run_attempt": 1,
+      "run_id": 52753220906,
+      "sha256": "12bf1ded79a1f9b0f4876877347471d8f4b81f19aeebddf9568e08716737e899",
+      "source_revision": "126399f59d6225d11464808798abe74ff656b5ee"
+    },
+    {
+      "artifact_id": 18243245597,
+      "bytes": 4599,
+      "original_bytes_unchanged": true,
+      "path": "originals/18243245597.zip",
+      "provider_artifact_url": "https://github.com/edithatogo/repository-standards/actions/runs/52753220491/artifacts/18243245597",
+      "role": "repaired_source_deterministic_git_and_external_checker",
+      "run_attempt": 1,
+      "run_id": 52753220491,
+      "sha256": "b40205b592604dfc5addfa08e561ec51ffde6a04d995c2abe7961c2ac8a31f20",
+      "source_revision": "126399f59d6225d11464808798abe74ff656b5ee"
+    },
+    {
+      "artifact_id": 18244274584,
+      "bytes": 60467,
+      "original_bytes_unchanged": true,
+      "path": "originals/18244274584.zip",
+      "provider_artifact_url": "https://github.com/edithatogo/repository-standards/actions/runs/52757120472/artifacts/18244274584",
+      "role": "successful_native_archive_authentication",
+      "run_attempt": 1,
+      "run_id": 52757120472,
+      "sha256": "95b9035ed048a0b10c4d205732e52e9c8566f924bdb0772194215d1a8dea8db8",
+      "source_revision": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350"
+    },
+    {
+      "artifact_id": 18244733737,
+      "bytes": 63487,
+      "original_bytes_unchanged": true,
+      "path": "originals/18244733737.zip",
+      "provider_artifact_url": "https://github.com/edithatogo/repository-standards/actions/runs/52757120472/artifacts/18244733737",
+      "role": "successful_native_executor_and_separate_collector",
+      "run_attempt": 1,
+      "run_id": 52757120472,
+      "sha256": "caac8bea01f4d8f781d887a99297a1a411a01796dc006a9e71f67d4978a098d0",
+      "source_revision": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350"
+    }
+  ],
+  "packet_contract": {
+    "file_inventory": "file-manifest.json",
+    "file_inventory_excludes_itself": true,
+    "full_logs_and_verifier_sources_are_outside_this_compact_packet": true,
+    "full_provider_dumps_included": false,
+    "internal_scratch_paths_used_as_proof": false,
+    "originals_are_byte_identical_provider_archives": true,
+    "selected_derived_audit_projections_are_labelled": true,
+    "signed_download_urls_included": false
+  },
+  "preserved_failed_native_attempt": {
+    "authentication": {
+      "independent_authentication_audit": {
+        "bytes": 3382,
+        "derived_projection": false,
+        "path": "audits/native-failed-authentication.json",
+        "reviewer": "receipt_audit",
+        "sha256": "20836ecbc520e28d0bf9627ef023d8c1ceb68a99800a06a2bd1d902c62c61fc0"
+      },
+      "native_job_conclusion": "failure",
+      "original_verification_receipt": {
+        "archive": "originals/18242274237.zip",
+        "bytes": 1171,
+        "member": "verification.json",
+        "sha256": "b0f7695c1bfda76f38cb9be078dcee2c6f4e8f53256554abfeeec0cfac79abbb"
+      },
+      "payload_evaluated_by_authenticator": false,
+      "producer_attestation_verified": true,
+      "producer_run_verified": true,
+      "signature_verifier_rerun_locally": false,
+      "status": "archive_authenticated"
+    },
+    "branch": "main",
+    "event": "workflow_dispatch",
+    "executor_model_call_files_observed": 0,
+    "executor_result": "failed_before_successful_handoff",
+    "failed_payload_promoted_to_success": false,
+    "failure_diagnosis": {
+      "hosted_traceback_retained": false,
+      "independently_reproduced_from_original_function": true,
+      "interpretation": "Original hosted evidence records generic wrapper failure, a held tree_preparation_failed provider fixture and no successful handoff. The exact pathlib exception is separately reproduced locally; it is not a traceback retained by the hosted job.",
+      "local_exception": "TypeError: Path.is_file() got an unexpected keyword argument follow_symlinks",
+      "original_source_has_python312_incompatible_calls": true,
+      "reported_failure_compatible_with_pre_handoff_tree_preparation_failure": true,
+      "source_path": "scripts/merge_conflict_candidate.py",
+      "source_sha256": "33072cb539e8d4289227965c1483ab4e1c09c374f229b8efee19978d36e52844"
+    },
+    "independent_payload_review": {
+      "bytes": 4294,
+      "derived_projection": true,
+      "path": "audits/native-failed-attempt.json",
+      "reviewer": "receipt_audit",
+      "sha256": "a4477d0a1dd49f471d83d3e17825f9b26ab435cefbfb2c2198eeaa9601d682fa"
+    },
+    "native_job_conclusion": "failure",
+    "native_job_id": 163262681377,
+    "original_artifact_ids": [
+      18241810477,
+      18242274237
+    ],
+    "recorded_failure_reason": "qualification_unavailable",
+    "recorded_step_failure_reason": "fixture_unavailable",
+    "run_attempt": 1,
+    "run_id": 52747322668,
+    "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/52747322668",
+    "separate_collector_actual_model_responses": 12,
+    "separate_collector_correct_per_repeat": [
+      5,
+      5
+    ],
+    "separate_collector_incorrect_case": "regions",
+    "source_revision": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+    "successful_executor_candidate_observed": false
+  },
+  "programme_completion_claimed": false,
+  "record_id": "conflict-execution-20261230",
+  "repository": "edithatogo/repository-standards",
+  "repository_id": 1318044577,
+  "same_tree_policy": {
+    "denominators_independently_summed": true,
+    "job_id": 163275151787,
+    "original_artifact_id": 18242962275,
+    "original_receipt": {
+      "archive": "originals/18242962275.zip",
+      "bytes": 89204,
+      "member": "policy-gate.json",
+      "sha256": "ddfc0e4c7c08127786a6e8b2e6dc27688606246cfffbd460da4cc3bd35e07085"
+    },
+    "policy_json_itself_contains_source_revision": false,
+    "python_version": "3.15.1",
+    "run_id": 52753220906,
+    "source_binding": "original job log and provider artifact metadata; policy JSON has no source_revision field",
+    "source_revision": "126399f59d6225d11464808798abe74ff656b5ee",
+    "source_tree": "4e57cac574a6d39884226ce2d14375b550fd3de7",
+    "static_checks_passed": 11,
+    "status": "pass",
+    "test_summary": {
+      "cpu_sum_duration_s": 446.4982,
+      "crashes": 0,
+      "errors": 0,
+      "failures": 0,
+      "modules_failed": 0,
+      "modules_passed": 389,
+      "modules_total": 389,
+      "skipped": 154,
+      "tests_run": 5149,
+      "timeouts": 0,
+      "wall_duration_s": 112.2115
+    },
+    "total_duration_s": 114.3449
+  },
+  "schema_version": 1,
+  "scope": "actual_hosted_execution_on_authored_disposable_fixtures",
+  "source_fix": {
+    "candidate_source_sha256_after": "ef8424bc047656b421704a2e057de40f9dfff40e843ddc6602fb0584cdeaf0e8",
+    "candidate_source_sha256_before": "33072cb539e8d4289227965c1483ab4e1c09c374f229b8efee19978d36e52844",
+    "description": "Preserve no-follow bare-store layout refusal while using Python 3.12.16-compatible lstat/stat predicates; qualify the exact executor interpreter before native inference.",
+    "pull_request": "https://github.com/edithatogo/repository-standards/pull/813",
+    "received_commit": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+    "received_composition_audit": {
+      "bytes": 2574,
+      "derived_projection": false,
+      "path": "audits/received-source-composition.json",
+      "reviewer": "executor_review",
+      "sha256": "64c11163e1985d3c8af8a3b0bf1b2be706a264cae7e05e48b304f7f9a38ec30b"
+    },
+    "received_tree": "4e57cac574a6d39884226ce2d14375b550fd3de7"
+  },
+  "status": "deterministic_and_native_executor_execution_observed",
+  "successful_native_executor": {
+    "actor": "edithatogo",
+    "agent_status": "Submitted",
+    "authentication": {
+      "attestation_id": 88925370,
+      "attestation_url": "https://github.com/edithatogo/repository-standards/attestations/88925370",
+      "independent_authentication_audit": {
+        "bytes": 13236,
+        "derived_projection": false,
+        "path": "audits/native-successor-authentication.json",
+        "reviewer": "receipt_audit",
+        "sha256": "03905a3673676c2c025de743f6172e21c5461a0e8ef9f38e384d7aebb458e20c"
+      },
+      "native_job_conclusion": "success",
+      "nested_original_equals_independent_download": true,
+      "original_verification_receipt": {
+        "archive": "originals/18244274584.zip",
+        "bytes": 1171,
+        "member": "verification.json",
+        "sha256": "63be95dd96f88f381913b0a554d83024f79ae376fcb41d86cde0342d6cd728ac"
+      },
+      "payload_evaluated_by_authenticator": false,
+      "producer_attestation_verified": true,
+      "producer_run_verified": true,
+      "signature_verifier_rerun_locally": false,
+      "status": "archive_authenticated",
+      "verification_job_id": 163304039562
+    },
+    "before_first_executor_call": {
+      "event_count": 2,
+      "sealed_readback_verified": true,
+      "state": "conflict_consumed",
+      "version": 2
+    },
+    "branch": "main",
+    "candidate": {
+      "ancestor_sha": "9e56b85a1aeba1d82c01441a12c1b647feabee74",
+      "base_sha": "9acbabf1442389a8dc60efe69c835ae23b92f034",
+      "bundle_bytes": 1649,
+      "bundle_sha256": "c4e36d4c4e5242cde32f8ab522d49d785c8175d0fcc1fee2f0c753226a1c0196",
+      "candidate_commit_sha": "d2a912108a960ab814f56e939a3a6ca4105b5408",
+      "candidate_tree_sha": "b6f2a3d6625565a1378105036fe24e89b0f24c1b",
+      "head_sha": "2b8b0df0a459ce53cbdf65319e8839945ce03791"
+    },
+    "candidate_manifest_sha256": "f8cb3c51af4f086609d0c1395792d03a07905df86797d4ae61558b4b2279a5d0",
+    "duplicate_proposal_callback_invoked": false,
+    "duplicate_reason": "existing_claim",
+    "event": "workflow_dispatch",
+    "execution_mode": "native_local_agent",
+    "executor_invocations": 1,
+    "fixture_executor_calls": 0,
+    "guardrail_block_count": 0,
+    "independent_checks": {
+      "combined_labels": true,
+      "complete_inventory": true,
+      "preserve_sides": true
+    },
+    "independent_native_receiving_replay_passed": true,
+    "maximum_steps": 6,
+    "model": {
+      "max_steps": 6,
+      "model_alias": "qwen3.5-9b-mtp",
+      "model_file": "Qwen3.5-9B-Q4_K_M.gguf",
+      "model_repo": "unsloth/Qwen3.5-9B-MTP-GGUF",
+      "model_revision": "9716a636ee4bddc3fed678220b7a33dd2a4160ae",
+      "model_sha256": "e8dd94817e95d6c0939102049d068418269978377b13616c4726235e232841fe"
+    },
+    "model_bytes_observed": 5868826976,
+    "model_bytes_verified_by_original_runtime": true,
+    "model_call_evidence_kind": "passive observations of actual completion SDK requests and responses; not raw HTTP capture",
+    "model_weights_retained_for_independent_rehash": false,
+    "native_job_id": 163292246210,
+    "native_job_url": "https://github.com/edithatogo/repository-standards/actions/runs/52757120472/job/163292246210",
+    "native_model_calls_observed": 2,
+    "original_artifact_ids": [
+      18244733737,
+      18244274584
+    ],
+    "original_members": [
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 1648,
+        "member": "executor/summary.json",
+        "sha256": "6a633226a1cb912600071ea184760ac90d5cb0efa99874119d80f07a0d2da08e"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 10445,
+        "member": "executor/source-manifest.json",
+        "sha256": "9739909c5d1afec27279fbdc9ef7a1d244eea89982ee3ad3fcf94a94b4e947d8"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 3491,
+        "member": "executor/agent-1/before.json",
+        "sha256": "e0346701501ce30c3601bc9013d13c422a10b890859968774e0da6c3f26b3ebe"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 212,
+        "member": "executor/agent-1/receipt.json",
+        "sha256": "859376d35f30d63e788d30eceedee0cad40cc482c12fa658cfa6b9343350185b"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 150,
+        "member": "executor/agent-1/result.json",
+        "sha256": "3e10da19c7c5bd88f22c1686ac8478efccd3ce1bdfbc0c90f0ff87a1e1e242ce"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 1416,
+        "member": "executor/model-calls/model-1.request.json",
+        "sha256": "47ece01502e333462bf7649791dd194fec371f702c89b57aec635da3b71fb365"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 834,
+        "member": "executor/model-calls/model-1.response.json",
+        "sha256": "69c3058b72bedc80077265f60e50218630195de1e3039319672def756f54bf94"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 2233,
+        "member": "executor/model-calls/model-2.request.json",
+        "sha256": "629e90b36c6553631cdd7e49d76eaed9db05e5cc85d85b89a80c1718b719580f"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 1064,
+        "member": "executor/model-calls/model-2.response.json",
+        "sha256": "8c768922a05b00ed26cd52723eceaf3e48eabb8a7eb7a4e058ea2dd9168d7666"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 1649,
+        "member": "executor/candidate/candidate.bundle",
+        "sha256": "c4e36d4c4e5242cde32f8ab522d49d785c8175d0fcc1fee2f0c753226a1c0196"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 934,
+        "member": "executor/candidate/manifest.json",
+        "sha256": "f8cb3c51af4f086609d0c1395792d03a07905df86797d4ae61558b4b2279a5d0"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 5245,
+        "member": "executor/first-execution.json",
+        "sha256": "9c98f2b319e5ca7628df1d1c3dd64b074f9459648fc63279d51f3bd3cd55b035"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 4571,
+        "member": "executor/journal.json",
+        "sha256": "3dd46b86025e65d00f35d6ac8e9d65cdbb7250b23bedc9fd77587bde4ebad875"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 1518,
+        "member": "executor/duplicate-execution.json",
+        "sha256": "0c796e81644440745f5fa2021fdc96b9200caa4d1adee41675ae05f215458a7f"
+      },
+      {
+        "archive": "originals/18244733737.zip",
+        "bytes": 345,
+        "member": "cleanup.json",
+        "sha256": "9897486c1271ed96d9077e96d2593d26bd77b28447c988231b4a65e3a6d6c086"
+      }
+    ],
+    "original_operational_flags": {
+      "admission_authorized": false,
+      "admission_verified": false,
+      "atomic_freshness_verified": false,
+      "consumer_suite_verified": false,
+      "consumer_verification_passed": false,
+      "evidence_authenticated": false,
+      "execution_authorized": false,
+      "execution_claimed": false,
+      "independent_labels_verified": false,
+      "independent_review_verified": false,
+      "inference_authorized": false,
+      "live_execution_authorized": false,
+      "merge_authorized": false,
+      "model_execution_verified": false,
+      "publication_authorized": false,
+      "runtime_qualified": false,
+      "runtime_verified": false,
+      "source_retention_guaranteed": false,
+      "task_qualified": false,
+      "verifier_identity_authenticated": false,
+      "write_authorized": false,
+      "writer_authorized": false
+    },
+    "payload_audit": {
+      "bytes": 1148,
+      "derived_projection": false,
+      "path": "audits/native-successor-executor.json",
+      "reviewer": "executor_review",
+      "sha256": "051d9f18c3b941b4fe3a6895b249a42c17b64555fa56f2e78245d04cc3a0b694"
+    },
+    "payload_audit_implementation_sha256": "18004123ae50169c23a3147622daec565ec7282dd3e23a246856c1a048b72003",
+    "protected_changed_path_count": 0,
+    "provider_and_journal_scope": "authored_in_memory_provider",
+    "qualification_scope": "authored_fixture_executor_integration",
+    "receiving_scope": "retained_candidate_receiving",
+    "resolved_content": {
+      "labels": [
+        {
+          "id": "a",
+          "text": "Aleph"
+        },
+        {
+          "id": "b",
+          "text": "Bravo"
+        }
+      ]
+    },
+    "result": "passed",
+    "run_attempt": 1,
+    "run_id": 52757120472,
+    "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/52757120472",
+    "separate_development_collector": {
+      "actual_model_responses": 12,
+      "authored_cases": 6,
+      "cohort": "development-v1",
+      "completed_pairs": 6,
+      "correct_per_repetition": [
+        5,
+        5
+      ],
+      "counted_as_executor_calls": false,
+      "incorrect_case_both_repetitions": "regions",
+      "incorrect_per_repetition": [
+        1,
+        1
+      ],
+      "independent_holdout": false,
+      "matching_pairs": 6,
+      "qualification_status": "development_only",
+      "repetitions": 2,
+      "setup_smoke_included_in_task_counts": false,
+      "summary": {
+        "bytes": 1909,
+        "derived_projection": false,
+        "path": "audits/native-successor-collector.json",
+        "reviewer": "receipt_audit",
+        "sha256": "d38d608a7d64f58e7a2cc67b7fa10e4882a0b55fcfafeadbbadb6f77bba97a42"
+      }
+    },
+    "server_cleanup_runtime_identity_bound": true,
+    "server_cleanup_verified": true,
+    "source_and_refs_unchanged": true,
+    "source_file_count": 101,
+    "source_manifest_sha256": "9739909c5d1afec27279fbdc9ef7a1d244eea89982ee3ad3fcf94a94b4e947d8",
+    "source_revision": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+    "source_tree": "4e57cac574a6d39884226ce2d14375b550fd3de7",
+    "steps_used": 2,
+    "temporary_store_removed": true,
+    "terminal_persisted": true,
+    "terminal_record": {
+      "outcome": "completed",
+      "state": "conflict_finished",
+      "version": 3
+    }
+  }
+}

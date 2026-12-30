@@ -1,0 +1,26 @@
+{
+  "artifact_authentication_performed": false,
+  "audit_passed": true,
+  "candidate_commit_sha": "d2a912108a960ab814f56e939a3a6ca4105b5408",
+  "candidate_manifest_sha256": "f8cb3c51af4f086609d0c1395792d03a07905df86797d4ae61558b4b2279a5d0",
+  "candidate_tree_sha": "b6f2a3d6625565a1378105036fe24e89b0f24c1b",
+  "checks": [
+    "original_archive_and_nested_inventory",
+    "exact_producing_source_and_runtime_declarations",
+    "observed_completion_transcripts_and_executor_counts",
+    "synthetic_sealed_consumption_terminal_and_duplicate_replay",
+    "native_bundle_parents_tree_inventory_and_fixed_behavior",
+    "retained_hosted_runtime_and_cleanup_receipts"
+  ],
+  "live_private_journal_verified": false,
+  "live_provider_verified": false,
+  "model_admission_granted": false,
+  "native_model_calls": 2,
+  "original_archive_sha256": "caac8bea01f4d8f781d887a99297a1a411a01796dc006a9e71f67d4978a098d0",
+  "producer_revision": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+  "producer_run_id": "52757120472",
+  "publication_verified": false,
+  "reason": null,
+  "scope": "retrospective_authored_executor_archive_replay",
+  "source_file_count": 101
+}

@@ -20,6 +20,7 @@ HF = "https://huggingface.co"
 GH = "https://api.github.com"
 REGISTRY = OWNER + "/dataset-estate-registry"
 SHA = re.compile("[0-9a-f]{40}")
+GITHUB_OID = re.compile("[0-9a-f]{40}|[0-9a-f]{64}")
 NAME = re.compile(r"edithatogo/[a-zA-Z0-9_][a-zA-Z0-9._-]*|edithatogo/\.github")
 PROFILE = Path(__file__).resolve().parents[1] / "profiles/dataset-catalogue.json"
 
@@ -218,13 +219,13 @@ def kind(path):
     return None
 
 
-def scan_project(row):
+def scan_project(row, *, private=False):
     name = row["full_name"]
     require(
         NAME.fullmatch(name)
-        and row["private"] is False
-        and row["visibility"] == "public",
-        "unknown or non-public GitHub identity",
+        and row["private"] is private
+        and row["visibility"] == ("private" if private else "public"),
+        "unknown or non-public GitHub identity" if not private else "invalid private identity",
     )
     record = {"project": name, "commit": "", "status": "", "candidates": 0}
     for flag in ("fork", "archived", "disabled"):
@@ -240,7 +241,7 @@ def scan_project(row):
             .decode()
             .strip()
         )
-        require(SHA.fullmatch(head), "missing Git commit")
+        require(GITHUB_OID.fullmatch(head), "missing Git commit")
         record["commit"] = head
         tree = json.loads(get(f"{root}/git/trees/{head}?recursive=1")[0])
         require(tree["truncated"] is False, "incomplete tree")
@@ -251,14 +252,21 @@ def scan_project(row):
             path = item["path"]
             category = kind(path)
             if category:
-                require(SHA.fullmatch(item["sha"]), "missing blob")
+                # A repository uses one object format for commits and blobs.
+                blob = item["sha"]
+                require(
+                    isinstance(blob, str)
+                    and len(blob) == len(head)
+                    and GITHUB_OID.fullmatch(blob),
+                    "invalid Git blob",
+                )
                 matches.append(
                     {
                         "project": name,
                         "commit": head,
                         "path": path,
                         "kind": category,
-                        "blob": item["sha"],
+                        "blob": blob,
                         "source": f"https://github.com/{name}/blob/{head}/{quote(path)}",
                     }
                 )

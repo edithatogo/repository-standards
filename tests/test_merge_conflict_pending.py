@@ -14,18 +14,22 @@ from test_merge_conflict_wakeups import CALLER, NAME, PublicFixture
 
 
 class PendingWakeups(unittest.TestCase):
-    def assert_only_queue_added(self, legacy, retained):
+    def assert_retained_isolation(self, legacy, retained):
         self.assertNotIn('  queue:', legacy)
         self.assertEqual(retained.count('  queue: max\n'), 1)
-        self.assertEqual(retained.replace('  queue: max\n', ''), legacy)
+        restored = retained.replace('  queue: max\n', '').replace(
+            'group: merge-conflict-reconciliation-pending-v1\n',
+            'group: merge-conflict-reconciliation\n')
+        self.assertEqual(restored, legacy)
         old = evidence.workflow_document(legacy.encode())
         new = evidence.workflow_document(retained.encode())
         self.assertEqual(new['concurrency'], {
-            'group': 'merge-conflict-reconciliation',
+            'group': 'merge-conflict-reconciliation-pending-v1',
             'cancel-in-progress': 'false',
             'queue': 'max',
         })
         del new['concurrency']['queue']
+        new['concurrency']['group'] = 'merge-conflict-reconciliation'
         self.assertEqual(new, old)
 
     def assert_not_qualified(self, report):
@@ -47,7 +51,15 @@ class PendingWakeups(unittest.TestCase):
             REVISION, uv_runtime=uv, retain_pending=target_pending)
         return api
 
-    def test_primary_opt_in_preserves_all_legacy_contracts_except_queue(self):
+    def queue_mode(self, text, mode):
+        if mode == 'legacy':
+            text = text.replace('  queue: max\n', '')
+        if mode in ('legacy', 'first_retained'):
+            text = text.replace('group: merge-conflict-reconciliation-pending-v1\n',
+                                'group: merge-conflict-reconciliation\n')
+        return text
+
+    def test_primary_opt_in_isolates_retention_without_changing_other_contracts(self):
         modes = ({}, {'owner_only_pr_target': True},
                  {'owner_only_pr_target': True, 'complete_wakeups': True},
                  {'owner_only_pr_target': True, 'complete_wakeups': True,
@@ -60,7 +72,7 @@ class PendingWakeups(unittest.TestCase):
                         REVISION, 'main', ['CI'], uv_runtime=uv, retain_pending=False, **mode))
                     retained = enroll.render(REVISION, 'main', ['CI'], uv_runtime=uv,
                                              retain_pending=True, **mode)
-                    self.assert_only_queue_added(legacy, retained)
+                    self.assert_retained_isolation(legacy, retained)
 
     def test_pr_target_opt_in_preserves_guard_permissions_and_pins(self):
         for uv in (False, True):
@@ -69,7 +81,7 @@ class PendingWakeups(unittest.TestCase):
                 self.assertEqual(legacy, enroll.render_pr_target(
                     REVISION, uv_runtime=uv, retain_pending=False))
                 retained = enroll.render_pr_target(REVISION, uv_runtime=uv, retain_pending=True)
-                self.assert_only_queue_added(legacy, retained)
+                self.assert_retained_isolation(legacy, retained)
 
     def test_pending_option_requires_an_actual_boolean(self):
         for value in (None, 0, 1, 'true', [], {}):
@@ -81,9 +93,12 @@ class PendingWakeups(unittest.TestCase):
 
     def test_matching_split_queue_policies_are_installed_without_qualification(self):
         for uv in (False, True):
-            for retained in (False, True):
-                with self.subTest(uv=uv, retained=retained):
-                    api = self.split_fixture(uv=uv, primary_pending=retained, target_pending=retained)
+            for mode in ('legacy', 'first_retained', 'isolated'):
+                with self.subTest(uv=uv, mode=mode):
+                    api = self.split_fixture(uv=uv, primary_pending=True, target_pending=True)
+                    for path in (CALLER, PR_CALLER):
+                        api.files[path] = self.queue_mode(api.files[path], mode)
+                    api.target_files[CALLER] = api.files[CALLER]
                     report = audit.inspect(api, NAME, 12, SHA, target_branch=api.target,
                                            target_head=api.target_sha)
                     self.assertEqual(report['status'], 'covered')
@@ -93,10 +108,14 @@ class PendingWakeups(unittest.TestCase):
                     self.assert_not_qualified(report)
 
     def test_mixed_split_queue_policies_do_not_verify_the_direct_route(self):
+        modes = ('legacy', 'first_retained', 'isolated')
         for uv in (False, True):
-            for primary, target in ((False, True), (True, False)):
+            for primary, target in ((a, b) for a in modes for b in modes if a != b):
                 with self.subTest(uv=uv, primary=primary, target=target):
-                    api = self.split_fixture(uv=uv, primary_pending=primary, target_pending=target)
+                    api = self.split_fixture(uv=uv, primary_pending=True, target_pending=True)
+                    api.files[CALLER] = self.queue_mode(api.files[CALLER], primary)
+                    api.target_files[CALLER] = api.files[CALLER]
+                    api.files[PR_CALLER] = self.queue_mode(api.files[PR_CALLER], target)
                     report = audit.inspect(api, NAME, 12, SHA)
                     self.assertEqual(report['status'], 'covered')
                     self.assertEqual(report['pr_target_caller']['status'], 'unverified')
@@ -104,6 +123,36 @@ class PendingWakeups(unittest.TestCase):
                     self.assertFalse(report['pr_target_and_eligibility_edits'])
                     self.assertTrue(report['target_branch_pushes'])
                     self.assert_not_qualified(report)
+
+    def test_first_retained_combined_contract_remains_recognized(self):
+        for uv in (False, True):
+            for complete in (False, True):
+                with self.subTest(uv=uv, complete=complete):
+                    api = PublicFixture()
+                    text = enroll.render(REVISION, 'main', ['CI'], uv_runtime=uv,
+                                         owner_only_pr_target=True, complete_wakeups=complete,
+                                         retain_pending=True)
+                    api.files[CALLER] = self.queue_mode(text, 'first_retained')
+                    report = audit.inspect(api, NAME, 12, SHA)
+                    self.assertEqual(report['direct_pr_target'], 'owner_only')
+                    self.assert_not_qualified(report)
+
+    def test_unrecognized_group_or_queue_does_not_verify_direct_route(self):
+        for group, queue in (('merge-conflict-reconciliation-other', 'max'),
+                             ('merge-conflict-reconciliation-pending-v1', 'single'),
+                             ('merge-conflict-reconciliation-pending-v1', None)):
+            with self.subTest(group=group, queue=queue):
+                api = self.split_fixture(uv=False, primary_pending=True, target_pending=True)
+                for path in (CALLER, PR_CALLER):
+                    text = api.files[path].replace(
+                        'group: merge-conflict-reconciliation-pending-v1\n', f'group: {group}\n')
+                    api.files[path] = text.replace('  queue: max\n',
+                                                   f'  queue: {queue}\n' if queue else '')
+                api.target_files[CALLER] = api.files[CALLER]
+                report = audit.inspect(api, NAME, 12, SHA)
+                self.assertEqual(report['pr_target_caller']['status'], 'unverified')
+                self.assertEqual(report['direct_pr_target'], 'absent')
+                self.assert_not_qualified(report)
 
     def test_plain_and_combined_pending_callers_retain_subscription_recognition(self):
         for uv in (False, True):

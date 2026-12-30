@@ -80,7 +80,7 @@ class DigitalEquityReviewTests(unittest.TestCase):
         actual = {row for row in scanner.load_reviewed_merge_copies(scanner.load_reviewed_findings())
                   if row[0][0] in {entry[0] for entry in KNOWN}}
         self.assertEqual(actual, expected)
-        self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 16 * 1024)
+        self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 560 * 1024)
 
     def test_unavailable_original_log_and_runtime_boundary_remain_explicit(self) -> None:
         records = json.loads(scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes())["findings"]

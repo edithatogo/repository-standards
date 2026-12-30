@@ -11,6 +11,93 @@ repositories, gates, citation identities and release decisions with their owners
 The pilot is a single-operator qualification of open-source Unity Catalog 0.8.0.
 It does not provide production multi-user isolation or shared object storage.
 
+## Owner catalogue
+
+The [operator launcher](../scripts/catalogue_owner.sh) runs an independent,
+authenticated Unity Catalog on loopback port 18081. Use it on a trusted
+single-owner Linux host. Its named Docker volume `estate-owner-database`
+holds the metadata database. Keep the private work directory, immutable
+Parquet directories, plans and database together across restarts. A deleted
+Cloud workspace or Docker volume requires recovery from backup or a rebuild.
+Filesystem and Docker administrators can access the data. Do not expose this
+instance to other users or attach it to the public workflow.
+
+### Scope and inputs
+
+- Inventory all repositories owned by the account and all Hub dataset repositories.
+  Classify archived repositories and forks, scan active original GitHub trees,
+  and compare authenticated and anonymous listings. This excludes organisations,
+  collaborator projects, release attachments, models, Spaces and buckets.
+- Record file candidates from the existing path classifier. Never follow
+  symlinks, execute stored examples or fetch gated or private dataset contents.
+  Repository licence labels are descriptive. They do not authorise a file.
+- Keep the [public pilot](../profiles/dataset-catalogue.json) and the
+  [additional file decisions](../profiles/catalogue-extensions.json) separate.
+  Match Hub projections and revisions or public GitHub paths and blob IDs.
+  Check every digest and part count. Keep CSV values as strings to preserve
+  geography codes. JSONL fields are text, including serialised nested values.
+  Consult the source files for the original types and null semantics.
+- An addition requires a review of attribution, release notices and scope,
+  a pinned revision and the exact files, row counts and digests. New listings
+  can enter discovery without any payload grant. New or changed analytical
+  inputs need review. A failed refresh blocks the owner query wrapper.
+
+### Refresh and query
+
+Use the locked catalogue environment above and a GitHub owner session with
+read-only access to repository metadata and source trees. Supply its standard
+`GH_TOKEN` or `GITHUB_TOKEN` through the credential provider in the operator
+process. Do not persist credentials in the service. Select an absolute,
+operator-owned directory outside version control with mode 0700.
+
+Page the authenticated Hub dataset search for the owner until the cursor is
+exhausted. Atomically write `owner-hub.json` with mode 0600 in that directory.
+Supply UTC ISO `observed_at` and a `datasets` array with one row per identity
+containing `id`, `visibility` (public or private), `sha`, boolean `gated`,
+`lastModified` and `license` (licence tags or unknown). Keep all listings,
+receipts, logs and reports local. The feed expires after 30 minutes. The
+installed owner schedule requests a fresh feed and runs both commands every
+six hours. This polls for changes. The public daily Action remains separate.
+
+```sh
+scripts/catalogue_owner.sh "$OWNER_ROOT" refresh
+scripts/catalogue_owner.sh "$OWNER_ROOT" verify
+scripts/catalogue_owner.sh "$OWNER_ROOT" query \
+  'SELECT provider, access, decision, count(*) FROM estate.governance.assets GROUP BY ALL'
+```
+
+Only submit trusted local SQL. Each refresh compares the estate with the
+last accepted asset list, checks for access drift, registers versioned tables,
+compares direct and UC-resolved reads, and repeats registration with zero
+creates. A single writer publishes `receipt.json` last. Inspect its coverage,
+change counts and verification time and the corresponding private
+`reports/<plan_digest>.json`. The wrapper rejects snapshots over 36 hours old.
+Investigate incomplete credentials or source removals before rebuilding a
+smaller inventory in a fresh directory and service. Retain the previous pair
+offline until the replacement passes. To suspend access, pause the schedule
+and use `scripts/catalogue_owner.sh "$OWNER_ROOT" stop`. This preserves state.
+
+The seven governance tables include the four public pilot tables and three
+owner tables under `estate.governance`. Query `assets` for access, source
+revision, modification time, licence, rights and analytical eligibility,
+`candidates` for GitHub paths and blobs, and `sources` for reviewed per-file
+lineage and notices. Only pinned inputs appear in analytical tables.
+
+### Additional releases
+
+| Schema under estate | Scope | Tables |
+|---|---|---:|
+| `foi_synthetic` | [Synthetic fixture manifest](https://huggingface.co/datasets/edithatogo/foi-process-event-logs/blob/48f51455b76e9686011417efe89215613a3ad439/manifest.json), excluding real logs | 17 |
+| `toolcall_synthetic` | Repository-authored Apache-2.0 examples in separate train, validation and test splits | 3 |
+| `digital_equity` | Nonempty tables from the CC BY 4.0 DigitalEquity release, grouping the national crosswalk parts | 9 |
+| `voiage_synthetic` | [Synthetic worked example](https://github.com/edithatogo/voiage/blob/cbe2af5bf092d0a2e03dba7b49dcdce0bb7d3c58/paper/health-example-methods.md) for local calculation only | 4 |
+
+Credit the Australian Bureau of Statistics, ASGS Edition 3 (2021), 2021 Census
+Mesh Block Counts and SEIFA 2021, derived and reorganised by DigitalEquity.
+See the pinned release licence for exclusions. The operator only changes
+storage representation and groups parts. No clinical use, broader distribution
+or scientific acceptance follows from registration.
+
 ## Discover public metadata
 
 From the repository root with CPython 3.15.1, run

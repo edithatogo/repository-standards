@@ -1,6 +1,12 @@
 name: Conductor runtime
 on:
   pull_request:
+    paths:
+      - 'conductor/**'
+      - '.repo-tools/conductor'
+      - 'scripts/*conductor*.py'
+      - 'tests/test_*conductor*.py'
+      - '.github/workflows/conductor.yml'
   push:
     branches: [main]
   workflow_dispatch:

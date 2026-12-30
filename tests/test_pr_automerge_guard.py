@@ -1149,7 +1149,7 @@ class AutoMergeWorkflowContractTests(unittest.TestCase):
         raw = WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertNotIn("pull_request_target", raw)
         self.assertNotIn("workflow_run", raw)
-        self.assertIn("cron: '27 * * * *'", raw)
+        self.assertIn("cron: '27 */2 * * *'", raw)
         self.assertIn("permissions: {}", raw)
         self.assertIn("persist-credentials: false", raw)
         self.assertIn("retention-days: 14", raw)

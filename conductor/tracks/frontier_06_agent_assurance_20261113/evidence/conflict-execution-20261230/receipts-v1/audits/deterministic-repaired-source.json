@@ -1,0 +1,163 @@
+{
+  "derived_projection": true,
+  "deterministic_git": {
+    "assembled_tree_sha": "2c55d2f8d6a5fb4d89795f1ffd501a14eeae26b0",
+    "candidate_commit_sha": "7309cc48d19a38b1fbb45f1bd23865eeb121a0e5",
+    "candidate_sha256": "d9833d5c84b4d5a0d80f6b270fca805691d78b4cfadbbdcfc9bd32321d5d2b6b",
+    "checks": {
+      "batch_assembly_tree_bound": true,
+      "batch_both_intents_preserved": true,
+      "batch_full_tree_verified": true,
+      "batch_grants_no_authority": true,
+      "batch_mixed_hold_accounted": true,
+      "batch_refs_unchanged": true,
+      "batch_repeat_output_refused": true,
+      "batch_two_candidates": true,
+      "batch_two_trees_assembled": true,
+      "batch_verification_grants_no_authority": true,
+      "both_intents_preserved": true,
+      "candidate_input_binding": true,
+      "candidate_parents_bound": true,
+      "candidate_uses_verified_tree": true,
+      "main_unchanged": true,
+      "native_conflict_observed": true,
+      "preview_did_not_mutate_refs": true,
+      "proposal_grants_no_authority": true,
+      "repeat_apply_refused": true,
+      "rollback_restored_tree": true,
+      "stale_base_refused": true,
+      "stale_compensation_refused": true,
+      "transaction_applied": true,
+      "transaction_preserves_nonconflicting_files": true
+    },
+    "fixture_sha256": "753b4a6664e88e4e20306168034b9e28f202a75da22c4a26ffda93ee32400836",
+    "installation_git_version": "2.56.1",
+    "installation_python_version": "3.15.1",
+    "installation_released": true,
+    "installed_assembly_invocations": 2,
+    "installed_batch_invocations": 3,
+    "installed_form_verified": true,
+    "merge_authorized": false,
+    "model_inference_executed": false,
+    "passed": true,
+    "remote_canary_verified": false,
+    "scope": "synthetic_disposable_local_git",
+    "write_authorized": false
+  },
+  "external_checker": {
+    "all_observed_containers_removed": true,
+    "correct_candidates_accepted": 2,
+    "deadline_cutoff_observed": true,
+    "wrong_candidate_checks": {
+      "exact_inventory": true,
+      "nonconflicting_files": true,
+      "state_intents": false
+    },
+    "wrong_candidate_rejected": true
+  },
+  "limitations": {
+    "git_fixture_objects_retained": false,
+    "missing_original_object_ids": [
+      "ancestor_commit",
+      "head_commit",
+      "base_commit",
+      "rollback_compensation_commit"
+    ],
+    "model_inference_proven": false,
+    "native_attestation_independently_verified": false,
+    "production_consumer_conflict_or_remote_publication_proven": false,
+    "source_binding_uses_equal_tree_not_local_original_merge_object": true
+  },
+  "native_attestation_verified": false,
+  "npm": {
+    "checks": {
+      "frozen_install_verified": true,
+      "frozen_lock_unchanged": true,
+      "independent_test_passed": true,
+      "lifecycle_scripts_suppressed": true,
+      "missing_dependency_rejected": true,
+      "negative_test_rejected": true,
+      "regeneration_repeatable": true,
+      "regeneration_succeeded": true,
+      "seed_lock_valid": true,
+      "stale_frozen_rejected": true
+    },
+    "checks_passed": 10,
+    "container_removed": true,
+    "scope": "fixed_synthetic_npm_lockfile",
+    "toolchain": {
+      "node": "v24.22.3",
+      "npm": "11.19.1"
+    }
+  },
+  "original_audit_sha256": "d1fb4faca01b5937364aaabbff009f7ebb0da4743e9eb9a23032084b917ad743",
+  "original_index_sha256": "299e30879532c77cae1e2b22dc0140c83d497f94f60c87517c56bb1cf347d5a7",
+  "policy": {
+    "denominators_independently_summed": true,
+    "job_id": 163275151787,
+    "python_version": "3.15.1",
+    "run_id": 52753220906,
+    "source_binding": "original job log and provider artifact metadata; policy JSON has no source_revision field",
+    "static_checks_passed": 11,
+    "status": "pass",
+    "test_summary": {
+      "cpu_sum_duration_s": 446.4982,
+      "crashes": 0,
+      "errors": 0,
+      "failures": 0,
+      "modules_failed": 0,
+      "modules_passed": 389,
+      "modules_total": 389,
+      "skipped": 154,
+      "tests_run": 5149,
+      "timeouts": 0,
+      "wall_duration_s": 112.2115
+    },
+    "total_duration_s": 114.3449
+  },
+  "received_main_proven_by_this_PR_execution": false,
+  "remote_publication_proven": false,
+  "reviewer": "receipt_audit",
+  "run": {
+    "attempt": 1,
+    "event": "pull_request",
+    "job_id": 163275139148,
+    "provider_head_sha": "9e6e2ce1ee17ff7f506679d4e45541fb172f5d73",
+    "provider_merge_parents": [
+      "5f2baa65d7381ad7fcd704a4079bbf461850bfd1",
+      "9e6e2ce1ee17ff7f506679d4e45541fb172f5d73"
+    ],
+    "provider_merge_tree": "4e57cac574a6d39884226ce2d14375b550fd3de7",
+    "run_id": 52753220491,
+    "source_revision": "126399f59d6225d11464808798abe74ff656b5ee"
+  },
+  "schema_version": 1,
+  "scope": "selected_fields_of_independent_original_receipt_audit",
+  "source_binding": {
+    "distinct_source_paths_verified": 27,
+    "source_binding_method": "provider merge commit tree equals locally verified PR head tree",
+    "source_blob_revision_used": "9e6e2ce1ee17ff7f506679d4e45541fb172f5d73",
+    "source_blob_tree": "4e57cac574a6d39884226ce2d14375b550fd3de7",
+    "source_hash_declarations_verified": 81
+  },
+  "uv": {
+    "checks": {
+      "independent_test_passed": true,
+      "lock_unchanged": true,
+      "locked_install_verified": true,
+      "missing_dependency_rejected": true,
+      "negative_test_rejected": true,
+      "regeneration_repeatable": true,
+      "regeneration_succeeded": true,
+      "seed_lock_valid": true,
+      "stale_locked_rejected": true
+    },
+    "checks_passed": 9,
+    "container_removed": true,
+    "scope": "fixed_synthetic_uv_lockfile",
+    "toolchain": {
+      "python": "3.15.2",
+      "uv": "0.10.0"
+    }
+  }
+}

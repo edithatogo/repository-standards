@@ -619,7 +619,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         workflow = self.workflow
         self.assertEqual(workflow['name'], 'Auto-Update PR Branches')
         self.assertEqual(set(workflow['on']), {'schedule', 'workflow_dispatch'})
-        self.assertEqual(workflow['on']['schedule'], [{'cron': '7,37 * * * *'}])
+        self.assertEqual(workflow['on']['schedule'], [{'cron': '7 */2 * * *'}])
         self.assertEqual(workflow['permissions'], {})
         self.assertEqual(workflow['concurrency'], {
             'group': 'auto-update-prs', 'cancel-in-progress': 'false'})

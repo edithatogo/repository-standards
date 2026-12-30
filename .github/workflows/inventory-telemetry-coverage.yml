@@ -2,7 +2,7 @@ name: Inventory telemetry coverage
 
 on:
   schedule:
-    - cron: '47 */6 * * *'
+    - cron: '47 5 * * *'
   workflow_dispatch:
     inputs:
       start:
