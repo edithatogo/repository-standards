@@ -4,6 +4,14 @@ Current D03 prompt work follows the
 [shared F03/F06/QS-03 qualification increment](prompt-qualification-20261230.md),
 preserving historical evidence and the existing scientific admission gates.
 
+## 31 December — narrow issue prompts
+
+- [x] Render matched intent and ranking inputs from the v2 registry for the
+  [shared estate increment](../frontier_03_managed_remediation_20261113/estate-autonomy-20261231.md).
+  Preserve the four deterministic controls and the unknown-category refusal.
+- [ ] Evaluate independently labelled groups with measured runtime, calibration
+  and false acceptance. Logical input generation is not model execution.
+
 ## 30 December — reconcile received source and queue receiving
 
 The shared record now records protected-received #843 at

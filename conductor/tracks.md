@@ -47,6 +47,9 @@
 
 ## Frontier control-plane programme (13 November 2026)
 
+[Estate automation delivery sequence](tracks/frontier_03_managed_remediation_20261113/estate-autonomy-20261231.md) — active F03/F06
+increment: shared intake, native recipes, narrow residuals and measured rollout.
+
 The [16 December issue-lifecycle increment](tracks/frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
 has received its source through #506 under F03/#192, with F04 verification,
 F06 agent review and F07 outcome evidence. Operational commissioning and the

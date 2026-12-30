@@ -1,0 +1,77 @@
+# Estate automation: one intake, existing delivery paths
+
+31 December 2026 · F03 (#192) with F06/D03 verification. Extend the
+[issue lifecycle](issue-lifecycle-20261216.md) and [cumulative service](../../../docs/cumulative-maintenance.md);
+don't create another queue, credential, scheduler, updater or model registry.
+This is the implementation checklist. #192 owns mutable commissioning state.
+
+## Rollout order and acceptance
+
+- [~] **Intake.** Reuse the public inventory rotation and existing GitHub client.
+  Route open issues to native recipes, Conductor, explicit hold or residual
+  assessment. Project only numeric IDs, source bindings, fixed vocabulary
+  and counts. Account for skipped, changed and incomplete reads. Test against
+  public observations; no issue body, comment or arbitrary label in logs.
+- [ ] **Decision and ranking.** Pair a single current-issue intent question
+  against an isolated control; compare same-scope duplicate ranking on fixed
+  candidates. Reuse [D03](../frontier_06_agent_assurance_20261113/d03-prompt-panels-20261229.md).
+  Freeze development prompts, preserve abstentions and native zero-call controls.
+  Require independent family splits, accuracy/coverage, calibration, rank quality,
+  latency and cost before promotion. Never infer permission from a score.
+- [ ] **Receive and fan out.** Run independent review, protected PR checks and
+  a natural main observation. Compare enrolled and public previews, exercise
+  one actual consumer, then expand healthy reversible batches under the existing
+  rollout contract. Verify actual head, resulting tree, native checks and
+  rollback. Preserve failed originals. A preview isn't an installation.
+- [ ] **Progress autonomously.** Reobserve the selected issue and all comments,
+  current base, overlapping PRs and exact acceptance. Reuse the private claim,
+  one bounded worker, independent check, same-branch repair and verified closure.
+  Link partial criteria as sub-issues/dependencies where available; don't close
+  dashboards, parents or held items. Prove stale, duplicate and lost-response
+  handling before commissioning a new writer. Keep #24 separate.
+- [ ] **Improve the producer.** Group recurring defects by capability and
+  failure signature. Turn each repeat into a minimal failing fixture, compare
+  the shared fix against the unchanged baseline with maintenance_metrics and
+  maintenance_followup, then propagate the received pin. Track eligible,
+  attempted, verified, repeated and regressed changes, time and interventions
+  per acceptance. Pause or roll back the failing capability, not unrelated work.
+
+## Local implementation evidence (not commissioning)
+
+On the first 31 December local rotation, inventory and intake ran in 66 and 58
+seconds respectively on `3bca44e`. The 23 observed repositories included one
+disabled tracker. Of 481 open issues, 113 routed to Conductor, 98 to package
+review, 32 to quality, 20 to dashboards, five to holds, four to taxonomy,
+one to test acceleration and 208 to residual assessment. None triggered a
+model or write. These are routing counts, not accuracy or resolved issues.
+
+The [runbook](../../../docs/cumulative-maintenance.md#roll-out-centrally-first)
+maps the artifact to existing verification and rollout commands. The received
+`ef77d78` observer preview rendered two PelicanBench files against `7c74c23`;
+it did not verify native checks or deploy. Re-render at the chosen received pin.
+
+Run `python -B scripts/issue_prompt_pairs.py` offline. The v2 P12 comparison
+holds the single intent question fixed with and without candidate context.
+The P08/R03 scope instruction and an unregistered word-overlap control see
+the same IDs and documents in the same order. The frozen development input
+produces 16 intent and 64 ranking pairs without inference. These comparisons
+are separate experiments, not permission to rank after abstention.
+
+## Routing contract
+
+Use repository defaults, shared Renovate presets, pinned reusable workflows,
+native check suites, CodeQL/dependency alerts, rulesets and protected merge
+queues where supported. Check availability, provider scope and cost, rather
+than installing duplicate bots. Use issue forms, labels and linked work for
+triage; Projects or milestones may display state, never authorize it. Use
+Actions summaries and retained artifacts for diagnosis. Don't coalesce
+same-head observations unless their complete decision inputs still match.
+
+A lead is not a claim. Use existing CI recovery for failed runs, conformance
+and adoption previews for checklist work, the conflict controller for PRs,
+and the trusted issue coordinator only for enrolled packages. One residual
+question or one bounded edit per model invocation; treat text as inert data,
+never commands. Keep stable refusals and ambiguous remote writes out of the
+model/retry path. Record the blocker, next check, owner, remaining budget and
+independent evidence needed to resume. Derive retry budgets from the durable
+controller, not the daily observation. No new private access, spend or self-approval.
