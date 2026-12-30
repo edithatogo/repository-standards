@@ -24,8 +24,9 @@ fixture evaluation, independent agent review and ordinary protected receiving.
   and the same two failures/one error as baseline, all from this environment's
   refusal to create Unix sockets. Preserve those failures; hosted validation
   remains required and no test is weakened or newly skipped.
-- [ ] Receive the reviewed candidate through ordinary protected checks after
-  verifying that automatic reviews cannot spend paid credits.
+- [x] Observe source received through [#807](https://github.com/edithatogo/repository-standards/pull/807)
+  at `7f761945fca4401f03e264dc352e58d8cafe0cb4`; operational commissioning
+  remains separate from this source-receiving result.
 - [ ] Qualify the actual task, runtime image, retained evidence storage and
   private-state prerequisite before commissioning unattended residual calls.
 
@@ -143,10 +144,17 @@ Keep the existing model and consumer owners, with one implementation integrator.
   repetition, with zero appropriate abstentions. Independent Python 3.15.1
   replay reproduces every recomputed evaluation field; separate receipt checks
   verify the runtime and cleanup fields. Neither grants operational admission.
-- [ ] Prespecify the admission protocol and adequate independent sample. The
-  six authored evaluation cases form one source group; they are not an
-  independently sampled holdout, and authored oracle responses provide no
-  model-performance credit.
+- [x] Connect the exact residual handoff, consumed private-journal attempt and
+  retained candidate receiver to `local_agent_maintenance.run_agent` through
+  `merge_conflict_coding_executor.execute_handoff`. Qualify source behavior and
+  independently review the complete candidate before protected receiving.
+- [x] Provide the explicit owner/manual/main integration fixture and original
+  claim/runtime/candidate evidence contract. The [#806 receiving record](https://github.com/edithatogo/repository-standards/pull/806)
+  maintains actual execution and authentication outcomes. Offline substitutions
+  are not native model execution or operational admission.
+- [ ] Prespecify task admission and an adequate independently sampled holdout.
+  The six evaluation cases still form one authored source group; actual model
+  responses do not make it an independently sampled cohort.
 - [ ] CF-D: qualify an independent task holdout and
   authenticated operational admission after task-quality requirements pass.
   The existing synthetic role registry still rejects non-null champions.
