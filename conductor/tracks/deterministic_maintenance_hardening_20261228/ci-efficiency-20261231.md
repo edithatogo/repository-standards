@@ -4,9 +4,9 @@
 
 This continuation implements the owner's six requested CI improvements, starting
 at `cfa1392c7939bc201b591684a1ce7d2a63f7f770` and integrating receiving main
-`fa616623d9a2eb556326e57357ffe44c7640568c`. The existing deterministic maintenance
-track owns integration and receiving; the template consolidation owner retains
-the tar compatibility and advisory qualification boundary. Root is the single
+`aab55d632a2eabe9bb2f4235b5ba31151261b28f`. The existing deterministic maintenance
+track owns integration and receiving; the template consolidation compatibility
+and advisory qualification requirements remain acceptance gates. Root is the single
 receiving integrator on `work/ci-optimisation-20261231`.
 
 Separate worktrees own the estate checker and its tests, the existing CI attempt
@@ -28,10 +28,10 @@ conflict-resolution, prompt-model and dependency-bot branches are not modified.
 - [x] A frozen public CI cohort reports queue waits, execution, named setup steps,
   cache evidence, cancellations and occupied runner minutes with missing data
   explicit. No billing or speedup claim is inferred from this descriptive sample.
-- [ ] Rust dependency/build/tool cache keys bind the compiler, platform and
+- [x] Rust dependency/build/tool cache keys bind the compiler, platform and
   dependency lock. Cache writers are trusted; OIDC coverage publication runs in
-  a separate job with no restored executable cache. Cold/warm observations must
-  precede a hosted performance qualification claim.
+  a separate job with no restored executable cache. One exact cold/save/warm
+  pair is retained below; it does not establish a general performance effect.
 - [x] Shared job summaries identify the actual checkout, named checks, explicit
   skips, separate check/test counts, raw cache observations and retained receipts.
 - [x] Deep checkout remains justified where ancestry/history is required.
@@ -180,3 +180,141 @@ This is a two-snapshot configuration observation, not estate-wide execution,
 least-privilege suitability or live branch-enforcement qualification. Its full
 source inventories and observations are retained separately from the later
 save-isolation source; they are not relabelled as current-head results.
+
+## Maintained tar7 source and final distribution
+
+The original eleven-record monitor hold now has a coordinated implementation
+candidate. An isolated writer produced three production patches for eight of
+the thirty tar7 source files. Independent review identified a reader/append
+stopping-boundary inconsistency in the first version. The corrected r02 source
+passed the final review, which binds all eleven maintained corrections, all
+thirty candidate sources, forty-one official source observations and the
+inspected existing safeguards. The source-review receipt is
+`dc557a014d16bf8ab69a66c9dbd2cd73ef3bd4a8fbbdb1fcff01c84ec7eec189`.
+
+The new private distribution is `7.5.24-debian.2.2`, while original advisory
+identity remains `tar@7.5.24`. Its archive SHA-256 is
+`781c0ca63f87e8aa5c0a9d03a8eed6fa78f70694f9cdb13c41505015039bad07`.
+A fresh production rebuild matches all thirty sources, all 246 compiled files
+and the complete archive bytes. The installed distribution matches all 256
+archive files. Native npm changes only the root tar reference and tar lock entry;
+the other 144 lock entries and all 416 npm source files remain unchanged.
+Both native dependency audits report zero findings. The package receipt is
+`efcbdaa043782fca8f073bf07581d6a5d72d40c901e7725746ef6723cdf7b75f`.
+
+Both source and installed-package phases pass eighty ordinary case executions:
+fourteen metadata/command and eighteen stream cases per module format, plus the
+unchanged sixteen-check npm harness. This is Node 26.15.0/Linux x64 evidence.
+No native Windows, exhaustive security execution or whole-program equivalence
+is claimed. Historical 85 security cases and 21,271 assertions remain bound to
+their previous exact source bytes. The initial runtime-layout failure and the
+pack-result receipt-parser failure remain retained with their successful
+continuations; neither was a reason to alter a production guard.
+
+The final manifest binds the new distribution, fifty-seven evidence files and
+all thirty-three complete registry records. The twenty-two prior record hashes
+are unchanged. Each of the eleven additional records has an explicit maintained
+fix, independent source review and current package evidence. The monitor and
+reconstruction verifier are byte-identical to the previous implementation.
+Unknown or changed records and altered installed/evidence bytes still fail.
+The complete archive/admission review passed for this exact manifest; its
+receipt is `00ef62498109ecbc0e73e82e7c7cd2d4f0ed57052e14a755f1ca8664de14f0f0`.
+Root and freshly generated Node/Docs consumers each pass the unchanged original-
+identity monitor against all 33 live records. Node passes its inherited one-test
+smoke scaffold; Docs checks 18 Markdown files with zero issues. Conductor
+initialization and context checks pass. All project/runtime/build audits report
+zero findings. Initial Git CA-selection failures remain retained; process-scoped
+selection of the environment-provided CA bundle enabled fresh complete runs
+without disabling certificate verification. Consumer evidence is indexed by
+`753509e0049e9c4e6437a74530d72a91807ea9d64a51388b5e04db0796feb41d`.
+The paired URL-review prerequisite renewal and protected receiving remain open.
+
+The npm workflow now exercises both module formats, retains ordinary/advisory
+JSON evidence for thirty days and uses the same pinned summary producer as the
+language workflows. It reports actual check outcomes and leaves unavailable
+individual test counts unknown. Independent workflow review and the six
+existing summary tests pass. Hosted evidence must bind the published source.
+
+## Historical privacy ownership handoff
+
+The current native privacy failure reports an unchanged public Git identifier
+in the merge-copy commit `61a8ddcb6804f1cbf0a3d5f6b37d7b379092f2c9`,
+`pending-isolation.json` line 79. Exact scanner coordinates, matched-value hash
+and complete source blob were independently verified. A one-entry proposal
+for existing PR #826 preserves all 453 current entries and stays within the
+unchanged registry limit. It is an unsubmitted ownership handoff until the
+receiving integrator is designated. No scanner rule, registry limit, source
+history or failed native result is changed to avoid this finding.
+
+## Reconciliation with received main
+
+PR #838 received the non-npm CI efficiency changes at
+`df3b5b84294ae60b335ee0bc41d8e2fd9e0fe16d` and advanced security/privacy
+callers to the already received `ef77d78a2c0b9fd2b9c009972914d49e698fbea3`.
+This candidate preserves those received pins, all incoming privacy/catalogue
+records and the Power Platform profile. The summary test retains the additional
+npm call site (twelve total). The remaining source changes are npm distribution,
+workflow receipt integration and this work-package record. No received scanner
+or privacy policy is reverted. PR #826 is closed following consolidation; the
+earlier unsubmitted handoff above is preserved as an historical observation.
+
+The preceding native candidate `c1e44e81e805dc0f72f505e0e0dd25642d11ad1e`
+passed policy (5,239 tests, 154 skips; 393 modules), source quality and both
+Rust test/upload jobs. Its Node/Docs/npm monitor failures, one inactive Python
+admission and privacy finding remain retained against actual merge commit
+`e2b607ede7839ed9882b0fc231086c87a8c0f45f`. Its 24 artifact ZIPs have verified
+provider digests, and ten job summaries bind that actual tested merge. These
+results do not qualify the newly composed source before hosted execution.
+
+## Native repaired npm and warm Rust results
+
+The repaired candidate `681fea4bc8062c9ea6bb1fa492d1c0e375cbc84f` passed
+Starter catalogue run `52798492292` and npm security run `52798492538`.
+All eleven executed logs identify actual tested merge
+`164ae52b8863c40d701881061e0d0a7c7097194f`, whose tree is byte-identical
+to the published head. Node passes its one inherited smoke test and three
+audits; Docs checks eighteen Markdown files with zero issues and passes all
+three audits. Each monitor accepts all thirty-three exact current records.
+The npm job passes all eighty ordinary case executions. The ninety-eight-file
+index is `52c35879403e989811ac0ac5e1dd0036d61ad81d21dbf29dd099553850f7cbe9`;
+all nineteen retained artifact ZIPs match provider digests. A partial storage-
+exhaustion snapshot is preserved beside its separately completed continuation.
+
+Received main `df3b5b84294ae60b335ee0bc41d8e2fd9e0fe16d` ran the trusted
+Rust writer in run `52796842846`, job `163424019894`: both cold restores
+missed and both exact keys were saved after successful checks. The later PR
+test restored those exact Cargo and coverage-tool keys, skipped installation,
+verified `cargo-llvm-cov 0.8.7` and the unchanged lock, and passed its test.
+It performed no save. The separate OIDC uploader also succeeded. Cold and warm
+job durations were respectively eighty and thirty-nine seconds; the cold tool
+installation took thirty-nine seconds. This is one pair on different runners.
+The warm receipt is `450658a8ee5f8de207b5471abfcd73e5cf8912b7834424164eb4d70a77ece4cc`.
+No population speedup, billing reduction or final dashboard ingestion is inferred.
+
+Policy validation for the same tested merge passes 5,339 tests across 401
+modules, with 170 skips and zero failures/errors. The received Python catalogue
+scans all 755 files but retains one inactive npm prerequisite admission. The
+proposed catalogue in PR #828 passes all 755 files locally, with 95 reviewed
+occurrences and zero inactive admissions. It is still an unreceived producer.
+
+The existing dependency-review job independently fails for thirty-four
+advisory IDs while rendering the already honestly named private distribution
+as `tar@7.5.24-debian.2.2`. The thirty-three-record npm monitor and this provider
+classification are separate scopes; their outputs cannot be treated as
+interchangeable. A capture-only follow-up retains the action outputs and exact
+comparison context while preserving its existing failure and criteria. There
+is no global advisory allowance, warning-only mode or candidate self-admission.
+The additional provider record and any graph correction require their own
+evidence. The current privacy gate also retains one finding in the unchanged
+public-identifier source; the reconciled data-only handoff remains unsubmitted.
+Protected receiving and a subsequent all-applicable-check result remain open.
+
+The receiving-main documentation update
+`bdcafc8cb67e79e6d052a546cd4d59d63856537c` is incorporated unchanged in
+this capture-only continuation. Its two plan-file edits record earlier Python
+verification; they do not replace the source-bound native results above.
+
+The subsequent received conflict-executor change
+`aab55d632a2eabe9bb2f4235b5ba31151261b28f` is also preserved unchanged
+across its six owned paths. Existing CI/npm inputs remain byte-identical;
+new hosted results must identify this final composed source.

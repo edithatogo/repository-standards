@@ -1,6 +1,6 @@
 # Repository Standards tar7 security backport
 
-Private downstream distribution of tar7.5.24 with Debian security patches and a reviewed stream-state correction. See security-backport/provenance.json for original identity, sources, patches and advisory coverage.
+Private downstream distribution of tar7.5.24 with Debian patches, a reviewed stream-state correction, and three maintained production adaptations. See security-backport/provenance.json for original identity, exact source bindings, scoped source review and ordinary compatibility evidence. Historical security execution counts apply to earlier source bytes.
 
 # node-tar
 

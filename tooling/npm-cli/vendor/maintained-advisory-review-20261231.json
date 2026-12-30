@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "review_scope": "Explicit record-by-record implementation and package admission review",
+  "original_identity": {
+    "name": "tar",
+    "version": "7.5.24"
+  },
+  "registry_response": {
+    "path": "vendor/upstream-advisories-20261231.json",
+    "sha256": "442790bd978c02e02ff20b3b1defa6b6abe0ebcc7685207415836063d611fc2f",
+    "record_count": 33,
+    "observed_at_utc": "2026-12-30T16:40:45.103686+00:00"
+  },
+  "distribution": {
+    "name": "@repository-standards/tar7-backport",
+    "version": "7.5.24-debian.2.2",
+    "archive": "vendor/repository-standards-tar7-backport-7.5.24-debian.2.2-maintained-20261231.tgz",
+    "sha256": "781c0ca63f87e8aa5c0a9d03a8eed6fa78f70694f9cdb13c41505015039bad07"
+  },
+  "prior_manifest_sha256": "ff36e130866f48912e9e28ee4849c47cc3eee54618887d0cb3a95f014d580037",
+  "prior_records_unchanged": 22,
+  "new_records_independently_source_reviewed": 11,
+  "source_review": {
+    "path": "vendor/maintained-source-review-20261231.json",
+    "sha256": "dc557a014d16bf8ab69a66c9dbd2cd73ef3bd4a8fbbdb1fcff01c84ec7eec189"
+  },
+  "native_distribution_verification": {
+    "path": "vendor/maintained-distribution-verification-20261231.json",
+    "sha256": "efcbdaa043782fca8f073bf07581d6a5d72d40c901e7725746ef6723cdf7b75f"
+  },
+  "unchanged_monitor_sha256": "9715ff08414db8e1cb1e52d6b6bd50bbce13a2cc1d2974b4007842dba7828cab",
+  "unchanged_rebuild_verifier_sha256": "8b3d0b46671f4b33bf49fed1710118c6ae915a8edbf7e8d226fee1f4e37297ab",
+  "record_reviews": [
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-25mm-r35j-6hgm",
+      "upstream_record_sha256": "a937d269cb035b244101824aafae695cee6703797428f4cc2fc97ab687bd8d77",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-2h56-6pjq-xv8m",
+      "upstream_record_sha256": "6dd0915354b80835e645ecbdb93d40b9836fd017f642a0e16730d846720e35dd",
+      "disposition": "maintained_production_fix_applied_and_independently_reviewed",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/90043850f2c033da6c7b6e7b621ebdb2415d6283",
+      "patch": "vendor/patches/maintained-header-helpers-20261231.patch",
+      "patch_sha256": "e8cf7b87bc1926026635c38b89c1a7de5773e8efc9c80a8a60ff1c878585af9a",
+      "source_equivalence_scope": "Bounded checksum decoder is copied exactly after Uint8Array-to-Buffer spelling.",
+      "existing_guard_preservation": "established_for_inspected_production_paths",
+      "validation_scope": "Bounded independent production-source review, deterministic reconstruction, exact installed bytes and ordinary Linux x64/Node26.15.0 compatibility; no new security-target execution claim."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-343g-5v7x-x325",
+      "upstream_record_sha256": "c9a95f69a2877553811aabaeecf3edbbd8ec74ac9a0bfc5343f213421073f063",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-3wwj-8j6r-q339",
+      "upstream_record_sha256": "47da01f84f2db45c277997e902ccd09d51684653cbccaea02c7abe8dd2573bbc",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6",
+      "upstream_record_sha256": "9be0bb466c76b69738e38b0dade3675f2ac6c491f1bf16f635d4cc175d994d1b",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-5mp5-f8vr-fwgg",
+      "upstream_record_sha256": "32524e8bc2cf096e952952ae8001bd1fb15ce4d9f25041f8fca5e74324c015ae",
+      "disposition": "maintained_production_fix_applied_and_independently_reviewed",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/116372cfb226216bb90f9f45295910a0774f4633",
+      "patch": "vendor/patches/maintained-metadata-framing-20261231.patch",
+      "patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "source_equivalence_scope": "Strict size/PAX interpretation and terminal uncertain-header refusal are carried through the event parser; append now uses that parser.",
+      "existing_guard_preservation": "established_for_inspected_production_paths",
+      "validation_scope": "Bounded independent production-source review, deterministic reconstruction, exact installed bytes and ordinary Linux x64/Node26.15.0 compatibility; no new security-target execution claim."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-5qxq-cgm8-6j7r",
+      "upstream_record_sha256": "8117d712c5539328b57f78ee345ae96581895f6c3439cfee78d1e68c3c3d4ae9",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-5vw7-xqq4-x9hg",
+      "upstream_record_sha256": "5947e47ff367ade84a349c70138bbd84763401bb9e297faed805d35b259e4d30",
+      "disposition": "maintained_production_fix_applied_and_independently_reviewed",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/ca6aded152eedd3958e1055ef8cfc34a6f29d6a7",
+      "patch": "vendor/patches/maintained-header-helpers-20261231.patch",
+      "patch_sha256": "e8cf7b87bc1926026635c38b89c1a7de5773e8efc9c80a8a60ff1c878585af9a",
+      "source_equivalence_scope": "Maintained prefix splitter is identical after Buffer.byteLength and node:path.posix substitutions.",
+      "existing_guard_preservation": "established_for_inspected_production_paths",
+      "validation_scope": "Bounded independent production-source review, deterministic reconstruction, exact installed bytes and ordinary Linux x64/Node26.15.0 compatibility; no new security-target execution claim."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-6wwr-g865-f46r",
+      "upstream_record_sha256": "d384dcdd1e8a88558e5d20ccc53a6e19a6e1d6ce519edb1777fed34f2131a9a7",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-72fp-85cc-g945",
+      "upstream_record_sha256": "03a9bb2fd19ebee8487b96699f6636c04d28f63207a2432c6a23230543f10481",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-7c32-79xj-j3jp",
+      "upstream_record_sha256": "c047fd2e2fab98ef44d83825dc2a76018af611d8f4bfe72b936591145129d59f",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch",
+        "vendor/patches/security-path-reservation-memory.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-8282-h5g3-523j",
+      "upstream_record_sha256": "d547b75dfbb48f2d0da33145d704ecad24b937ffede045a096dc9eb4a254f64e",
+      "disposition": "maintained_production_fix_applied_and_independently_reviewed",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/ae52dc727711560b556a7508bd22ea939517347f",
+      "patch": "vendor/patches/maintained-metadata-framing-20261231.patch",
+      "patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "source_equivalence_scope": "Header recognises ustar magic independently of version and Parser rejects an uncertain prefix interpretation.",
+      "existing_guard_preservation": "established_for_inspected_production_paths",
+      "validation_scope": "Bounded independent production-source review, deterministic reconstruction, exact installed bytes and ordinary Linux x64/Node26.15.0 compatibility; no new security-target execution claim."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-844h-fxvq-x544",
+      "upstream_record_sha256": "cb89f5a73b30b702160b1df4a734e6f9b3be511f0ac817a118645d68ccc90674",
+      "disposition": "maintained_production_fix_applied_and_independently_reviewed",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/2f14a9ec121900a14d90cd82af78296bf24fbcab",
+      "patch": "vendor/patches/maintained-metadata-framing-20261231.patch",
+      "patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "source_equivalence_scope": "Local PAX, GNU long path and GNU long link are tracked separately; duplicate/conflicting pending metadata is refused.",
+      "existing_guard_preservation": "established_for_inspected_production_paths",
+      "validation_scope": "Bounded independent production-source review, deterministic reconstruction, exact installed bytes and ordinary Linux x64/Node26.15.0 compatibility; no new security-target execution claim."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-9239-v992-p74f",
+      "upstream_record_sha256": "7ef0a5f4a319c4acb011f7d0c9db21e7af54c0ef41cb47beee11ba59f1a15b9c",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch",
+        "vendor/patches/security-decompression-ratio-backpressure.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-98v3-7xjr-fg83",
+      "upstream_record_sha256": "1316419dc29bb97ca604b421cb5e03c0b9e2a2c1a9efcda8435108dac245fd0f",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-9hmx-4f52-v64x",
+      "upstream_record_sha256": "fa576eaa3293237694ab7903fae3a016a425aaca064201597219ef0d1de763b4",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-decompression-ratio-backpressure.patch",
+        "vendor/patches/ordinary-end-backpressure.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-9pfw-68pj-348w",
+      "upstream_record_sha256": "73948ab2cd78df466cf398ed509935d4dcafc0c0682cba956ff71c0fde3a4bab",
+      "disposition": "maintained_production_fix_applied_and_independently_reviewed",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/cbc130e40e2774c1ee66feb6eea27e2fb784f52a",
+      "patch": "vendor/patches/maintained-metadata-framing-20261231.patch",
+      "patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "source_equivalence_scope": "Maintained byte-counted PAX parsing, including key-space/tab handling, is copied after UTF-8 Buffer adapters.",
+      "existing_guard_preservation": "established_for_inspected_production_paths",
+      "validation_scope": "Bounded independent production-source review, deterministic reconstruction, exact installed bytes and ordinary Linux x64/Node26.15.0 compatibility; no new security-target execution claim."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv",
+      "upstream_record_sha256": "e814a8770808f999debe378514e2406995006d50244f98e31c98dff8c9d27c11",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-fv35-hr65-fh5c",
+      "upstream_record_sha256": "f1b2ed1cdd09964a59630d128b532174173b0a7bb49536fc6932320c8410c159",
+      "disposition": "maintained_production_fix_applied_and_independently_reviewed",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/8a0ce7a7a90bcc65bb7fdadc0fafbf526793f091",
+      "patch": "vendor/patches/maintained-path-helpers-20261231.patch",
+      "patch_sha256": "0c2d4e22f5ee0a29fe35485afc0138ac2c26d03dc15f9e440ba64e3f44a9f2d6",
+      "source_equivalence_scope": "The maintained pure root scanner and its Windows root helpers are identical; existing tuple return API remains.",
+      "existing_guard_preservation": "established_for_inspected_production_paths",
+      "validation_scope": "Bounded independent production-source review, deterministic reconstruction, exact installed bytes and ordinary Linux x64/Node26.15.0 compatibility; no new security-target execution claim."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-gvrf-jx37-rjv5",
+      "upstream_record_sha256": "3a041a14372aad46627a703d3ca57c3e20dfddd2bca90b5b456e1636c0de1d62",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-hjrx-998g-jwmr",
+      "upstream_record_sha256": "2d213edc5009d27ee89e8cc3013308a6689dc174580bc2acd037351fe5353421",
+      "disposition": "maintained_production_fix_applied_and_independently_reviewed",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/daae9495dbd45adde342f7a5910e966a1ab6b9b7",
+      "patch": "vendor/patches/maintained-metadata-framing-20261231.patch",
+      "patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "source_equivalence_scope": "GNU sparse header/continuation framing, sparse PAX classification and repack refusal are all represented in the event parser, ReadEntry and Pack.",
+      "existing_guard_preservation": "established_for_inspected_production_paths",
+      "validation_scope": "Bounded independent production-source review, deterministic reconstruction, exact installed bytes and ordinary Linux x64/Node26.15.0 compatibility; no new security-target execution claim."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg",
+      "upstream_record_sha256": "29108045e4130f5ff13b74ba2887297c8d5afb1cbdf5a3b88f487a27cb88556e",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-jmj2-9c5q-vw73",
+      "upstream_record_sha256": "76344b9a81591ba1df2322962073c85b037be76f31800a469c3b321f8d78a63f",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4",
+      "upstream_record_sha256": "c4f7517b1f7d1f916890b7875d64ee213cab7f23b2f1faa762172560208dd6c6",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m",
+      "upstream_record_sha256": "31da781dce1258d69da24982c1111b38d2003311d4495834065c2840dae28274",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-p4w4-63wp-74wq",
+      "upstream_record_sha256": "86b4627490b9367fef4e3cfd65cd6725a0bebbd2ca4b7b60e61302734a15714b",
+      "disposition": "maintained_production_fix_applied_and_independently_reviewed",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/55ad345be42e4db2c164a2b9beab3b0332132710",
+      "patch": "vendor/patches/maintained-metadata-framing-20261231.patch",
+      "patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "source_equivalence_scope": "Stored size is retained before old trailing-slash directory coercion; Parser validates the resulting body/type/name combination.",
+      "existing_guard_preservation": "established_for_inspected_production_paths",
+      "validation_scope": "Bounded independent production-source review, deterministic reconstruction, exact installed bytes and ordinary Linux x64/Node26.15.0 compatibility; no new security-target execution claim."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-p96f-8xj2-g85p",
+      "upstream_record_sha256": "8577bffadf486efd717153de2023c5c6842210b43937ad36bd920756f0ad6481",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-q375-c72j-q2hj",
+      "upstream_record_sha256": "cf568d565e6bce8ab6dbaca5192c000d40a6ff1bd4c8503c5749fbe958915c18",
+      "disposition": "maintained_production_fix_applied_and_independently_reviewed",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/2ab0302044bf1496570fd2f79fe27e924e018f1e",
+      "patch": "vendor/patches/maintained-path-helpers-20261231.patch",
+      "patch_sha256": "0c2d4e22f5ee0a29fe35485afc0138ac2c26d03dc15f9e440ba64e3f44a9f2d6",
+      "source_equivalence_scope": "Existing Windows archive-name decoding is moved unchanged before absolute-root removal.",
+      "existing_guard_preservation": "established_for_inspected_production_paths",
+      "validation_scope": "Bounded independent production-source review, deterministic reconstruction, exact installed bytes and ordinary Linux x64/Node26.15.0 compatibility; no new security-target execution claim."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-qm2x-gh7j-rqqf",
+      "upstream_record_sha256": "0634f48758cd16dedc38a66eb9e76df53f062c3cec71e589934004ccf4aa4aac",
+      "disposition": "maintained_production_fix_applied_and_independently_reviewed",
+      "official_fix_url": "https://github.com/isaacs/node-tar/commit/816f9468c7e38f81a9d3a6542c751366f236bd3a",
+      "patch": "vendor/patches/maintained-metadata-framing-20261231.patch",
+      "patch_sha256": "fc157622d259daba6262356f3a25b5f185973efcea32a254577b4095c2deedf1",
+      "source_equivalence_scope": "Refusal clears consumed local metadata and consumes a known padded body extent; intermediary metadata does not receive pending file overrides.",
+      "existing_guard_preservation": "established_for_inspected_production_paths",
+      "validation_scope": "Bounded independent production-source review, deterministic reconstruction, exact installed bytes and ordinary Linux x64/Node26.15.0 compatibility; no new security-target execution claim."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-qv2w-fc3h-pm27",
+      "upstream_record_sha256": "cfd51114c3c9cfe1a61069a8159d1b53ea5c4c893bd1e3e5a56ceda6d2b05ad0",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-rgjp-p5j7-w36x",
+      "upstream_record_sha256": "a113827f0fc5fe3d7dcb9a872dc5bd8bd4f57a4991b7ad60df96ed20f1a49771",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-wpwg-r92p-fjjh",
+      "upstream_record_sha256": "6796b5b52fcee340d032358037b74f12512172a33645ebcc7cf5127fda29b263",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    },
+    {
+      "advisory_url": "https://github.com/advisories/GHSA-xm6h-2993-3ch9",
+      "upstream_record_sha256": "e9b6754f8de0047b2162f5e5156a63bf28253f8747f1032490dafa17a95e2b24",
+      "disposition": "existing_admission_retained_with_current_guard_and_package_evidence",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "prior_execution_scope": "Historical receipts are not newly executed; current source review and installed-byte compatibility evidence are separately bound."
+    }
+  ],
+  "limitations": [
+    "Bounded source correspondence and inspected-guard preservation, not formal whole-program equivalence.",
+    "Historical 85 security cases and 21271 assertions apply only to earlier source bytes.",
+    "No native Windows execution, sparse extraction support or broad runtime/platform claim.",
+    "Protected receiving and original-identity monitoring remain required."
+  ],
+  "policy": "Every returned record must match its reviewed complete hash. Unknown, changed, duplicated, missing or unreviewed records still fail. Installed distribution files and all evidence hashes remain mandatory."
+}
