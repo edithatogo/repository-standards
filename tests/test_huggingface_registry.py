@@ -42,9 +42,15 @@ class DeliveryTests(unittest.TestCase):
 
     def test_reviewed_additions(self):
         rows = bridge.additions()
-        self.assertEqual(len(rows), 31)
-        self.assertEqual(sum(r["access"] == "gated" for r in rows), 1)
+        self.assertEqual(
+            [r["repo_id"] for r in rows], ["edithatogo/physiology-medallion"]
+        )
+        self.assertEqual(rows[0]["canonical_repo_id"], rows[0]["repo_id"])
+        self.assertEqual(rows[0]["access"], "public")
         self.assertTrue(all(r["status"] == "discovery_only" for r in rows))
+        self.assertTrue(
+            all(r["rights_status"] == "source_specific_review_required" for r in rows)
+        )
 
     def test_corrupt_or_extra_files_cannot_be_proposed(self):
         for files in ({}, {"catalog.json": b"changed"}, {"other.py": b"x"}):

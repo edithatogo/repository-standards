@@ -1,0 +1,7 @@
+agent_preflight (changed-only, base=ca34515e7ba3a6902568c966f43b73e7326f8a18): PASS in 4.0337s
+  changed_files: 10
+  [PASS] clean_stdlib_tests     (0.933s) - 2/2 isolated test module(s) passed
+  [PASS] blob_pin_integrity     (1.1168s) - 17/17 blob-pin/integrity check(s) passed
+  [N/A ] workflow_hygiene       (0.0s) - No workflows or action manifests touched
+  [PASS] conductor_coherence    (1.7565s) - 4/4 Conductor coherence check(s) passed
+  [PASS] compileall_and_diff    (0.1838s) - 4/4 compileall/diff check(s) passed
