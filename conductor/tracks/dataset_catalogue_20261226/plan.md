@@ -1,5 +1,37 @@
 # Implementation plan
 
+## Phase 7. CKAN discovery
+
+The catalogue integrator owns the publisher, reviewed public selection,
+deployment, offline tests, runbook and this track. Retain the separate
+owner and public contracts. Keep live state outside source control.
+
+- [x] Verify the receiving revision of phase 6 and review the metadata boundary.
+- [x] Implement one-way projection, drift checks, withdrawal and replay.
+- [x] Deploy CKAN and its database and index locally with isolated credentials.
+- [x] Connect publication to successful owner refreshes and verify anonymous
+  search, links, exclusions, restart, recovery and source immutability.
+- [x] Record the [operator qualification](qualification.md#ckan-discovery)
+  and run the native repository checks.
+
+## Phase 6. Owner catalogue
+
+The same work package owns the [operator deployment](../../../docs/dataset-catalogue.md#owner-catalogue).
+Only the source implementation and public file decisions enter Git.
+The operator retains private evidence. The public pilot remains independently
+reversible and its historical receipts retain their original counts.
+
+- [x] Compare authenticated discovery with both public listings. Classify
+  archived and forked projects and scan active original trees.
+- [x] Extend local analysis with reviewed Hub configurations and a pinned
+  GitHub worked example. Verify exact inputs and exclude restricted payloads.
+- [x] Start a separate authenticated service with a persistent database,
+  reject anonymous access and verify every logical table after restart.
+- [x] Install recurring owner reconciliation using fresh provider listings,
+  bounded feed age, one writer, drift checks and an atomic receipt.
+- [x] Check coverage, access, licence labels, lineage, freshness, queryability
+  and holds with the [operator qualification](qualification.md#owner-verification).
+
 ## Phase 5. Physiology archive registry refresh — 30 December 2026
 
 The existing catalogue work package owns this metadata-only refresh. The root
@@ -90,6 +122,9 @@ successfully. Hub pins stayed unchanged. The local query returned the new entry
 as listed, with source-specific review required. All 31 pilot tables matched
 on both passes, with zero new objects on replay. This verifies local discovery
 and leaves the physiological payload outside the analytical pilot.
+
+- [x] Verify the [hosted refresh on the merged scanner](qualification.md#hosted-physiology-refresh)
+  and reproduce the receipt from its recorded inputs.
 
 ## Phase 1. Discovery
 - [x] Reconcile paged public metadata and inventory repository manifests.

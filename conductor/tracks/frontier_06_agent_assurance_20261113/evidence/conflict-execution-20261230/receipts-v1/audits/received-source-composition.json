@@ -1,0 +1,63 @@
+{
+  "scope": "independent_received_tree_and_blob_verification",
+  "received_main": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+  "tree": "4e57cac574a6d39884226ce2d14375b550fd3de7",
+  "expected_tree": "4e57cac574a6d39884226ce2d14375b550fd3de7",
+  "all_seven_files_match": true,
+  "files": [
+    {
+      "path": "scripts/merge_conflict_candidate.py",
+      "git_blob": "9a0d99e5ef182992f210a5eb9047619ecba65729",
+      "sha256": "ef8424bc047656b421704a2e057de40f9dfff40e843ddc6602fb0584cdeaf0e8",
+      "matches_reviewed_bytes": true
+    },
+    {
+      "path": "tests/test_merge_conflict_candidate.py",
+      "git_blob": "0f4dd18c0330bc1a7fd1f4d8b512201053f1e74c",
+      "sha256": "53ed844d67b797185c45f8932e42c470b6ecec0b664943d562c88d1ea36dfa1b",
+      "matches_reviewed_bytes": true
+    },
+    {
+      "path": ".github/workflows/conflict-coding-development.yml",
+      "git_blob": "5583a05092fbecacca1cd220f01e8c5c2c659e12",
+      "sha256": "156299bbd59371045905126c291e1e5f5d7b938e7be21f5de687a2c74f755f62",
+      "matches_reviewed_bytes": true
+    },
+    {
+      "path": "scripts/conflict_coding_native.py",
+      "git_blob": "83ac5107fe83d3dc67e978539c9440d6288b37e3",
+      "sha256": "630716b5d34684dbe94f3726027f7ca6d641b15dbe095a33051c0123e2a45800",
+      "matches_reviewed_bytes": true
+    },
+    {
+      "path": "tests/test_conflict_coding_native.py",
+      "git_blob": "26d4525b797b21899d6a8caa289c8eff82fb5439",
+      "sha256": "a2e2e93cae5110f1819aa22c6dc6ea2c983178a3af4916c06a4b52ae755fe86a",
+      "matches_reviewed_bytes": true
+    },
+    {
+      "path": "conductor/tracks/frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md",
+      "git_blob": "bdce6262c5930637b0afb3b1fe70dd2d7c02ef69",
+      "sha256": "7f7074dcdf0b76af2098d776fb9b6cb5374b822ae9c678fbd9411343502e9703",
+      "matches_reviewed_bytes": true
+    },
+    {
+      "path": "docs/merge-conflict-automation.md",
+      "git_blob": "521be6eed31e5a0e4babc35650591c4adc6277ad",
+      "sha256": "6fc2b1909e2c0beff515ca4ae22383ae6ed1d70775ec839be933f306c2889e0e",
+      "matches_reviewed_bytes": true
+    }
+  ],
+  "diff_from_received_812_main": [
+    ".github/workflows/conflict-coding-development.yml",
+    "conductor/tracks/frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md",
+    "scripts/conflict_coding_native.py",
+    "scripts/merge_conflict_candidate.py",
+    "tests/test_conflict_coding_native.py",
+    "tests/test_merge_conflict_candidate.py"
+  ],
+  "diff_from_six_path_candidate": [
+    "docs/merge-conflict-automation.md"
+  ],
+  "passed": true
+}

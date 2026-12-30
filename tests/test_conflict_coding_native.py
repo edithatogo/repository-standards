@@ -67,6 +67,37 @@ class NativeDevelopmentTests(unittest.TestCase):
         self.assertEqual(collection['rows'][0]['reason'], 'request_timeout')
         self.assertFalse(report['collection_complete'])
 
+    def test_cli_collect_propagates_abort_after_retaining_original_evidence(self):
+        identity = {'pid': 42, 'executable': '/fixture/llama-server', 'start_time_ticks': 100}
+        for outcome, expected_code, expected_calls, stop_reason in (
+                ('complete', 0, 12, None), ('timeout', 2, 1, 'request_timeout'),
+                ('budget', 2, 0, 'run_budget')):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as temporary:
+                self.calls = []
+                directory = Path(temporary) / 'evidence'
+
+                def respond(payload, timeout):
+                    if outcome == 'timeout':
+                        self.calls.append(payload)
+                        raise ProcessTimeout('fixture timeout')
+                    return self.response(payload, timeout)
+
+                with patch.object(native, '_runtime', return_value={'server_process': identity}), \
+                        patch.object(native, '_process_identity', return_value=identity), \
+                        patch.object(native, '_resources', return_value={'fixture': True}), \
+                        patch.object(native, 'RUN_SECONDS', 0 if outcome == 'budget' else 600), \
+                        patch.object(native, 'post_local', side_effect=respond):
+                    code = native.main(['collect', '--output-directory', str(directory),
+                                        '--model-path', str(Path(temporary) / 'model'), '--server-pid', '42'])
+                collection = json.loads((directory / 'collection.json').read_bytes())
+                self.assertEqual(len(self.calls), expected_calls)
+                self.assertEqual(len(collection['rows']), expected_calls)
+                self.assertEqual(collection['stop_reason'], stop_reason)
+                self.assertEqual(json.loads((directory / 'requests.json').read_bytes()), self.bundle)
+                self.assertEqual(json.loads((directory / 'resources-after.json').read_bytes()),
+                                 {'server_process': identity, 'resources': {'fixture': True}})
+                self.assertEqual(code, expected_code)
+
     def test_changed_fixture_bundle_never_reaches_transport(self):
         self.bundle['requests']['features']['request'] = 'unrelated repository source'
         with self.assertRaisesRegex(native.DevelopmentRunError, '^frozen_development_bundle_changed$'):
@@ -442,6 +473,145 @@ class NativeCohortWorkflowTests(unittest.TestCase):
         offline = self.workflow.split('  native-development:\n', 1)[0]
         self.assertIn('test_conflict_coding_evaluation', offline)
         self.assertIn('test_conflict_coding_native ', offline)
+
+
+class NativeOutputContractTests(unittest.TestCase):
+    """Generic envelope fixtures; no native or task-quality evidence is supplied."""
+
+    CONTRACT = 'envelope-json-schema-v1'
+    FORMAT = {'type': 'json_schema', 'schema': {
+        'type': 'object', 'properties': {'replacement': {'type': ['string', 'null']}},
+        'required': ['replacement'], 'additionalProperties': False}}
+
+    def setUp(self):
+        self.bundle = native.plan()
+        self.request = {'request': '{"fixture":"generic-output-contract"}'}
+        self.calls = []
+        self.binding = {'id': self.CONTRACT, 'response_format': copy.deepcopy(self.FORMAT),
+                        'sha256': native._sha(native._wire(self.FORMAT))}
+
+    def response(self, payload, timeout):
+        self.calls.append(payload)
+        return 200, json.dumps({'model': native.MODEL_ALIAS, 'choices': [{
+            'message': {'content': '{"replacement":null}'}, 'finish_reason': 'stop'}]}).encode(), False
+
+    def test_default_and_explicit_legacy_wire_are_byte_identical(self):
+        expected = '9cf85aea0a2678845015e7b1859e089cd04859fd67e152ff3454c38abca1d656'
+        for kwargs in ({}, {'output_contract': 'legacy-v1'}):
+            raw = native.payload(self.request, **kwargs)
+            self.assertEqual(native._sha(raw), expected)
+            self.assertNotIn('response_format', json.loads(raw))
+
+    def test_opt_in_adds_only_the_generic_object_string_or_null_schema(self):
+        raw = native.payload(self.request, output_contract=self.CONTRACT)
+        body = json.loads(raw)
+        self.assertEqual(body.pop('response_format'), self.FORMAT)
+        self.assertEqual(native._wire(body), native.payload(self.request))
+        for contract in ('arbitrary', '../../schema.json', None, {}, True):
+            with self.subTest(contract=contract), self.assertRaisesRegex(
+                    native.DevelopmentRunError, '^unsupported_output_contract$'):
+                native.collect(self.bundle, self.response, output_contract=contract)
+        self.assertEqual(self.calls, [])
+
+    def test_new_condition_and_exact_wire_hashes_are_required_for_replay(self):
+        collection = native.collect(self.bundle, self.response, output_contract=self.CONTRACT)
+        self.assertEqual(collection['output_contract'], self.binding)
+        self.assertEqual(len(self.calls), 12)
+        self.assertEqual([row['payload_sha256'] for row in collection['rows']],
+                         [native._sha(raw) for raw in self.calls])
+        report = native.summarize(self.bundle, collection, setup_outcome='success',
+                                 cleanup_verified=True, output_contract=self.CONTRACT)
+        self.assertEqual(report['output_contract'], self.binding)
+        self.assertTrue(all(report[key] is False for key in native.AUTHORITY))
+        for mode in ('missing', 'schema_changed', 'legacy_selection'):
+            altered = copy.deepcopy(collection)
+            contract = self.CONTRACT
+            if mode == 'missing':
+                del altered['output_contract']
+            elif mode == 'schema_changed':
+                altered['output_contract']['response_format']['schema']['additionalProperties'] = True
+            else:
+                contract = 'legacy-v1'
+            with self.subTest(mode=mode), self.assertRaisesRegex(native.DevelopmentRunError, '^collection_binding$'):
+                native.summarize(self.bundle, altered, setup_outcome='success',
+                                 cleanup_verified=True, output_contract=contract)
+
+    def test_bare_null_remains_invalid_even_when_schema_was_requested(self):
+        def nonconforming(payload, timeout):
+            status, raw, truncated = self.response(payload, timeout)
+            body = json.loads(raw)
+            body['choices'][0]['message']['content'] = 'null'
+            return status, json.dumps(body).encode(), truncated
+        collection = native.collect(self.bundle, nonconforming, output_contract=self.CONTRACT)
+        report = native.summarize(self.bundle, collection, setup_outcome='success',
+                                 cleanup_verified=True, output_contract=self.CONTRACT)
+        self.assertEqual([row['response'] for row in collection['rows']], ['null'] * 12)
+        self.assertEqual([r['counts']['invalid'] for r in report['evaluations']], [6, 6])
+        self.assertEqual([r['counts']['abstained'] for r in report['evaluations']], [0, 0])
+        self.assertTrue(all(report[key] is False for key in native.AUTHORITY))
+
+    def test_opt_in_requires_owner_manual_main_context_before_runtime(self):
+        with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {}, clear=True):
+            directory = Path(temporary) / 'evidence'
+            with patch.object(native, '_runtime') as runtime:
+                code = native.main(['collect', '--output-contract', self.CONTRACT,
+                                    '--output-directory', str(directory), '--model-path', 'missing',
+                                    '--server-pid', '42'])
+            self.assertEqual(code, 2)
+            runtime.assert_not_called()
+            failure = json.loads((directory / 'collect-failure.json').read_bytes())
+            self.assertEqual(failure['reason'], 'output_contract_context_refused')
+            self.assertEqual(failure['output_contract'], self.binding)
+            self.assertTrue(all(failure[key] is False for key in native.AUTHORITY))
+        context = {'GITHUB_REPOSITORY': 'edithatogo/repository-standards',
+                   'GITHUB_REPOSITORY_ID': '1318044577', 'GITHUB_EVENT_NAME': 'workflow_dispatch',
+                   'GITHUB_REF': 'refs/heads/main', 'GITHUB_RUN_ATTEMPT': '1',
+                   'GITHUB_ACTOR': 'edithatogo', 'GITHUB_TRIGGERING_ACTOR': 'edithatogo',
+                   'GITHUB_JOB': 'native-development', 'EXECUTE_DEVELOPMENT': 'true',
+                   'OUTPUT_CONTRACT': self.CONTRACT, 'GITHUB_SHA': 'a' * 40,
+                   'GITHUB_WORKFLOW_REF': 'edithatogo/repository-standards/.github/workflows/'
+                                          'conflict-coding-development.yml@refs/heads/main'}
+        with patch.dict(os.environ, context, clear=True), patch.object(native, 'run_bounded', return_value=b'a' * 40 + b'\n'):
+            native.check_collection_context('development-v1', output_contract=self.CONTRACT)
+        for key, value in (('GITHUB_ACTOR', 'other'), ('GITHUB_REF', 'refs/heads/feature'),
+                           ('OUTPUT_CONTRACT', 'legacy-v1'), ('GITHUB_RUN_ATTEMPT', '2')):
+            with (self.subTest(key=key), patch.dict(os.environ, dict(context, **{key: value}), clear=True),
+                  self.assertRaisesRegex(native.DevelopmentRunError, '^output_contract_context_refused$')):
+                native.check_collection_context('development-v1', output_contract=self.CONTRACT)
+
+    def test_cli_report_and_evaluation_configuration_bind_selected_contract(self):
+        configuration = native.configuration('evaluation-v1', output_contract=self.CONTRACT)
+        self.assertEqual(configuration.pop('output_contract'), self.binding)
+        self.assertEqual(configuration, native.configuration('evaluation-v1'))
+        collection = native.collect(self.bundle, self.response, output_contract=self.CONTRACT)
+        for mode in ('matched', 'missing', 'changed'):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                identity = {'pid': 42, 'start_time_ticks': 100, 'executable': '/fixture/llama-server'}
+                runtime = {'server_process': identity, 'output_contract': copy.deepcopy(self.binding)}
+                if mode == 'missing':
+                    del runtime['output_contract']
+                elif mode == 'changed':
+                    runtime['output_contract']['id'] = 'legacy-v1'
+                for name, value in (('requests.json', self.bundle), ('collection.json', collection),
+                                    ('runtime.json', runtime), ('resources-after.json', {'server_process': identity}),
+                                    ('cleanup.json', {'verified': True, 'server_process': identity,
+                                                      'runtime_identity_bound': True})):
+                    native._save(directory, name, value)
+                code = native.main(['report', '--output-contract', self.CONTRACT,
+                                    '--output-directory', str(directory), '--setup-outcome', 'success'])
+                report = json.loads((directory / 'report.json').read_bytes())
+                self.assertEqual(report['output_contract_runtime_bound'], mode == 'matched')
+                self.assertEqual(code, 0 if mode == 'matched' else 2)
+                self.assertTrue(all(report[key] is False for key in native.AUTHORITY))
+
+    def test_workflow_defaults_to_legacy_and_passes_contract_before_model_start(self):
+        workflow = (native.ROOT / '.github/workflows/conflict-coding-development.yml').read_text()
+        self.assertIn('        default: legacy-v1\n        options: [legacy-v1, envelope-json-schema-v1]', workflow)
+        self.assertIn("OUTPUT_CONTRACT: ${{ github.event_name == 'workflow_dispatch' && inputs.output_contract || 'legacy-v1' }}", workflow)
+        before_model = workflow.split('        id: local-llm', 1)[0]
+        self.assertIn('output_contract=os.environ["OUTPUT_CONTRACT"]', before_model)
+        self.assertEqual(workflow.count('--output-contract "$OUTPUT_CONTRACT"'), 2)
 
 
 if __name__ == '__main__':

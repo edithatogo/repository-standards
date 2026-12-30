@@ -1,4 +1,4 @@
-# Pilot qualification and reception, 26–27 December 2026
+# Catalogue qualification and reception, 26–30 December 2026
 
 ## Local verification
 
@@ -216,3 +216,71 @@ reported 1,784 matches on the merged revision, the same count as on the
 base and candidate. The nine changed files introduced no new or changed
 matches. Those findings remained unresolved at this observation. Discovery
 acceptance covers neither privacy clearance nor wider rollout.
+
+## Hosted physiology refresh
+
+On 30 December 2026, [#825](https://github.com/edithatogo/repository-standards/pull/825)
+merged at `6e36c6625f44`. The [hosted refresh](https://github.com/edithatogo/repository-standards/actions/runs/52778304348)
+scanned both physiology projects, including the one with 64-character Git
+object IDs. All **109 public listings** matched the [accepted registry](https://huggingface.co/datasets/edithatogo/dataset-estate-registry/commit/2bf1c047ecaa60c7ad9aa39f871678c2067cceac).
+Of these, 106 were open and three gated. None were missing or held.
+The physiology archive remains discoverable with source-specific rights review.
+
+The isolated Unity Catalog instance denied anonymous access and matched all
+31 pilot tables twice. Replay created no objects. Rebuilding from the hosted
+inputs reproduced every table hash. The [current registry batch](metadata.json)
+records the run, archive digest and table plan under `hosted_catalogue`.
+
+All three required checks passed. The optional [Enrolled Python security job](https://github.com/edithatogo/repository-standards/actions/runs/52775157458/job/163349691096)
+reported the same findings as the [base](https://github.com/edithatogo/repository-standards/actions/runs/52774945342/job/163348965868).
+Track that work separately in [#822](https://github.com/edithatogo/repository-standards/pull/822)
+and [#826](https://github.com/edithatogo/repository-standards/pull/826).
+
+## Owner verification
+
+On 30 December 2026 the isolated owner service compared **67 tables** twice.
+The 60 analytical tables came from 138 pinned files across seven reviewed
+sources. Seven governance tables provide discovery and lineage. Replay
+created zero objects. Anonymous requests were denied. After a stop and
+restart all tables retained their expected registrations, hashes and counts.
+An access-group query found zero private or gated payload tables.
+
+The separate owner schedule polls at six-hour intervals. Private inventories
+and detailed receipts remain with the operator. Verification covers the
+single-owner installation. No public portal, organisation-wide access,
+clinical approval or publication licence is implied.
+
+## CKAN discovery
+
+[PR #836](https://github.com/edithatogo/repository-standards/pull/836)
+received the owner catalogue at `ef77d78a2c0b`. Its
+[hosted pilot](https://github.com/edithatogo/repository-standards/actions/runs/52794113051)
+passed. The following checks exercised the separate single-operator host.
+
+On 30 December 2026 the [paired launcher](../../../scripts/catalogue_with_portal.sh)
+refreshed and verified all 67 Unity Catalog tables. The public registry
+matched all 109 Hub listings. CKAN 2.12.2 indexed the 106 open distributions
+and one separately reviewed GitHub example. The three gated listings stayed
+out. Comparing the selected fields with authenticated discovery found no
+private or gated identities. The portal stores external references only.
+
+- The anonymous list, search results and detail API matched all **107**
+  records and **179** links. Each of the 121 distinct destinations returned
+  HTTP 200 on its original host. All six collection filters, pagination and
+  every detail page worked. Browser tests covered desktop and mobile search.
+- With the website closed, removing a listing made it private. Search and
+  listing APIs returned 106 entries. After stopping and starting the pair,
+  health returned 200 and catalogue requests returned 503 until publication.
+  Reinstatement preserved all dataset and resource IDs. A replay made zero
+  writes. The owner receipt and input metadata digests were unchanged.
+- Unity Catalog rejected anonymous requests. CKAN rejected HTTP writes and
+  the local publisher verified its organisation editor role. The web process
+  mounted the code and lease directories read-only. No database or search
+  engine port was published.
+- The offline catalogue and CKAN contracts ran 40 tests. Another 34 registry
+  and Conductor tests passed. The [runbook](../../../docs/catalogue-ckan.md)
+  describes the expiry, review and rollback procedure.
+
+The checks exercised the installed refresh path directly. The existing owner
+schedule uses that path. This evidence covers the local installation and
+grants no internet hosting or new source release authority.

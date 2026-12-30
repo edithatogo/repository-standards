@@ -98,6 +98,30 @@ def _private_file(root, name, raw):
         stream.write(raw)
 
 
+def _response(root, inputs):
+    """Read the bounded output contract; this does not assess conflict intent."""
+    descriptor = batch._directory(root)
+    try:
+        _require(set(os.listdir(descriptor)) == set(inputs) | {'result.json'}
+                 and all(batch._read(descriptor, name, max(MAX_CONFIG_BYTES, repair.MAX_BYTES),
+                                     private=True) == raw for name, raw in inputs.items()),
+                 'executor_workspace_changed')
+        response = batch._json(batch._read(descriptor, 'result.json', MAX_OUTPUT_BYTES,
+                                           private=False))
+    finally:
+        os.close(descriptor)
+    _require(type(response) is dict and set(response) == {'schema_version', 'status', 'content'}
+             and type(response['schema_version']) is int and response['schema_version'] == 1
+             and response['status'] in ('candidate', 'abstain'), 'executor_response_invalid')
+    content = response['content']
+    _require(content is None if response['status'] == 'abstain' else
+             type(content) is str and 0 < len(content.encode('utf-8')) <= repair.MAX_BYTES,
+             'executor_response_invalid')
+    if content is not None:
+        repair._json(repair._text(content.encode('utf-8')))
+    return response
+
+
 def _run_proposal(request, *, identity, config, config_path, model_sha256,
                    evidence_directory, sequence):
     """Called only inside execute_candidate's consumed, read-back proposal stage."""
@@ -105,6 +129,7 @@ def _run_proposal(request, *, identity, config, config_path, model_sha256,
                   reason='executor_unavailable', model_sha256=model_sha256,
                   executor_sha256=digest(identity), request_sha256=None,
                   response_sha256=None, steps_used=None, temporary_directory_removed=False,
+                  submission_rejection_count=None,
                   model_execution_verified=False, runtime_qualified=False,
                   admission_authorized=False, write_authorized=False, merge_authorized=False)
     root = None
@@ -138,39 +163,35 @@ def _run_proposal(request, *, identity, config, config_path, model_sha256,
             root = Path(temporary).resolve()
             for name, raw in inputs.items():
                 _private_file(root, name, raw)
+            def submission_check():
+                _response(root, inputs)
+                return True
             result = maintenance.run_agent(config_path=root / 'executor.json',
                 endpoint=identity['endpoint'], model_alias=identity['model_alias'],
                 max_steps=identity['max_steps'], repo_name='isolated-json-conflict',
-                cwd=root, task=TASK)
-            _require(type(result) is dict and result.get('status') == 'Submitted'
-                     and result.get('completed_cleanly') is True
+                cwd=root, task=TASK, submission_check=submission_check)
+            _require(type(result) is dict
                      and result.get('model_alias') == identity['model_alias']
                      and result.get('endpoint') == identity['endpoint']
-                     and result.get('max_steps') == identity['max_steps']
-                     and type(result.get('steps_used')) is int
-                     and 0 < result['steps_used'] <= identity['max_steps']
+                     and result.get('max_steps') == identity['max_steps'],
+                     'executor_not_completed_cleanly')
+            steps, rejections = result.get('steps_used'), result.get('submission_rejection_count')
+            bounded_counts = (type(steps) is int and 0 <= steps <= identity['max_steps']
+                              and type(rejections) is int and 0 <= rejections <= steps)
+            if bounded_counts:
+                report.update(steps_used=steps, submission_rejection_count=rejections)
+            _require(result.get('status') == 'Submitted'
+                     and result.get('completed_cleanly') is True
+                     and bounded_counts and steps > 0
                      and type(result.get('guardrail_block_count')) is int
                      and result['guardrail_block_count'] == 0
-                     and result.get('guardrail_blocks') == [], 'executor_not_completed_cleanly')
-            report['steps_used'] = result['steps_used']
-            descriptor = batch._directory(root)
-            try:
-                _require(set(os.listdir(descriptor)) == set(inputs) | {'result.json'}
-                         and all(batch._read(descriptor, name, max(MAX_CONFIG_BYTES, repair.MAX_BYTES),
-                                             private=True) == raw for name, raw in inputs.items()),
-                         'executor_workspace_changed')
-                response = batch._json(batch._read(descriptor, 'result.json', MAX_OUTPUT_BYTES,
-                                                   private=False))
-            finally:
-                os.close(descriptor)
+                     and result.get('guardrail_blocks') == []
+                     and result.get('submission_check_enabled') is True
+                     and result.get('submission_check_passed') is True,
+                     'executor_not_completed_cleanly')
+            response = _response(root, inputs)
             _require(executor_identity(config_path) == identity, 'executor_identity_changed')
-            _require(type(response) is dict and set(response) == {'schema_version', 'status', 'content'}
-                     and type(response['schema_version']) is int and response['schema_version'] == 1
-                     and response['status'] in ('candidate', 'abstain'), 'executor_response_invalid')
             content = response['content']
-            _require(content is None if response['status'] == 'abstain' else
-                     type(content) is str and 0 < len(content.encode('utf-8')) <= repair.MAX_BYTES,
-                     'executor_response_invalid')
             report.update(status=response['status'], reason=None,
                           response_sha256=hashlib.sha256(content.encode('utf-8')).hexdigest()
                           if content is not None else None)

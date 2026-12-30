@@ -12,9 +12,9 @@
     "@hono/node-server": "2.1.11",
     "basic-ftp": "6.2.6",
     "cross-spawn": "7.1.2",
-    "glob": "14.0.6",
-    "minimatch": "11.0.10",
-    "ws": "8.23.0",
-    "mongoose": "9.13.2"
+    "glob": "15.0.20",
+    "minimatch": "11.0.31",
+    "ws": "8.23.4",
+    "mongoose": "9.13.5"
   }
 }

@@ -63,6 +63,10 @@ and [concurrency documentation](https://docs.github.com/en/actions/how-tos/write
 
 ## Phase 2: Core Hygiene & Supply-Chain Hardening
 
+The owner's current CI efficiency and consumer assurance continuation is recorded
+in [CI efficiency and receiving](ci-efficiency-20261231.md), including bounded
+ownership, failed-attempt retention and the remaining hosted acceptance gates.
+
 - [x] Task: Write failing policy tests for stale lifecycle, `delete_branch_on_merge` alignment, and `renovate.json` validation.
 - [x] Task: Add conservative stale issue/PR workflow (`actions/stale` SHA-pinned or deterministic `gh` CLI script).
 - [x] Task: Resolve `delete_branch_on_merge: False` coupling between `scripts/f02_apply_settings.py` and `scripts/pr_cron_pilot.py` and update tests.

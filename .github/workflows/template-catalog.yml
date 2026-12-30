@@ -45,6 +45,7 @@ jobs:
         with:
           python-version: '3.15.3'
       - name: Generate a standalone project and verify its Conductor installation
+        id: generate
         env:
           STARTER_PROFILE: ${{ matrix.profile }}
         run: |
@@ -59,7 +60,8 @@ jobs:
           "$STARTER_PROJECT_DIR/.tooling/bin/python" -m pip install \
             --require-hashes -r "$STARTER_PROJECT_DIR/requirements-tools.txt"
           echo "$STARTER_PROJECT_DIR/.tooling/bin" >> "$GITHUB_PATH"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - id: node-setup
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: matrix.profile == 'node' || matrix.profile == 'docs'
         with:
           node-version: '26.15.0'
@@ -109,8 +111,10 @@ jobs:
           "$tools_dir/bin/typstyle" --version
           "$tools_dir/qpdf/bin/qpdf" --version
       - name: Run the generated project's native harness
+        id: harness
         run: make -C "$STARTER_PROJECT_DIR" verify
       - name: Audit the generated npm distribution
+        id: npm-audit
         if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
         run: |
           "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/.bin/npm" audit \
@@ -118,6 +122,7 @@ jobs:
           "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/.bin/npm" audit \
             --prefix "$STARTER_PROJECT_DIR/tooling/npm-cli/build-tools" --package-lock-only --audit-level=low
       - name: Check the original upstream identity for new advisories
+        id: upstream-monitor
         if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
         run: |
           python "$STARTER_PROJECT_DIR/tooling/npm-cli/audit_upstream_backport.py" \
@@ -125,6 +130,7 @@ jobs:
             --installed "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/tar" \
             --response-evidence "$RUNNER_TEMP/npm-upstream-advisories.json"
       - name: Retain public advisory review input
+        id: advisories
         if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -133,6 +139,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Preserve qualified Python build and coverage artifacts
+        id: python-artifact
         if: matrix.profile == 'python' || matrix.profile == 'data'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -144,6 +151,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Preserve the qualified Typst document
+        id: typst-artifact
         if: matrix.profile == 'typst'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -151,6 +159,24 @@ jobs:
           path: ${{ env.STARTER_PROJECT_DIR }}/build/main.pdf
           if-no-files-found: error
           retention-days: 14
+
+      - name: Summarize checks and retain observations
+        if: ${{ always() }}
+        uses: edithatogo/repository-standards/.github/actions/job-summary@77d314db4b489f0416680890aebcc72514046a18 # reviewed CI summary producer
+        with:
+          name: starter-${{ matrix.profile }}
+          outcome: ${{ job.status }}
+          checks: |
+            [
+              {"name": "Generate project and verify Conductor", "outcome": "${{ steps.generate.outcome || 'not_run' }}", "skip_reason": "Checkout and Python setup must succeed."},
+              {"name": "Native verification", "outcome": "${{ steps.harness.outcome || 'not_run' }}", "skip_reason": "Project generation and profile tool setup must succeed."},
+              {"name": "Runtime and build-tool dependency audit", "outcome": "${{ steps.npm-audit.outcome || 'not_run' }}", "skip_reason": "${{ (matrix.profile == 'node' || matrix.profile == 'docs') && 'Requires successful npm installation and a non-cancelled job.' || 'Not applicable to this starter profile.' }}"},
+              {"name": "Original tar identity monitor", "outcome": "${{ steps.upstream-monitor.outcome || 'not_run' }}", "skip_reason": "${{ (matrix.profile == 'node' || matrix.profile == 'docs') && 'Requires successful npm installation and a non-cancelled job.' || 'Not applicable to this starter profile.' }}"}
+            ]
+          receipts: >-
+            ${{ steps.advisories.outputs.artifact-url && format('[{{"name":"Advisory records","url":"{0}"}}]', steps.advisories.outputs.artifact-url) || steps.python-artifact.outputs.artifact-url && format('[{{"name":"Python qualification","url":"{0}"}}]', steps.python-artifact.outputs.artifact-url) || steps.typst-artifact.outputs.artifact-url && format('[{{"name":"Typst PDF","url":"{0}"}}]', steps.typst-artifact.outputs.artifact-url) || '[]' }}
+          caches: |
+            [{"name": "actions/setup-node", "outcome": "${{ steps.node-setup.outcome || 'not_run' }}", "hit": "${{ steps.node-setup.outputs.cache-hit }}"}]
 
   latex:
     name: Native starter (latex)
@@ -165,6 +191,7 @@ jobs:
         with:
           python-version: '3.15.3'
       - name: Generate a standalone project and stage the container mount
+        id: generate
         run: |
           project_dir="$RUNNER_TEMP/generated-latex"
           python scripts/create_project.py latex "$project_dir" --init-conductor
@@ -174,6 +201,7 @@ jobs:
           cp -a "$project_dir" .generated/latex
           python .generated/latex/scripts/conductor_runtime.py check --track bootstrap
       - name: Run the generated native harness in the pinned TeX Live 2026 image
+        id: harness
         uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # 4.1.0
         with:
           docker_image: ghcr.io/xu-cheng/texlive-debian@sha256:78ac2204b8df113aca0561e8f173ad5b89ee51e90795173d2fe9bcf0fbce162e
@@ -196,16 +224,34 @@ jobs:
             lualatex --version
             qpdf --version
       - name: Restore artifact ownership and require the actual PDF
+        id: validate
         run: |
           sudo chown -R "$(id -u):$(id -g)" .generated/latex/build
           test -s .generated/latex/build/main.pdf
       - name: Preserve the qualified LaTeX document
+        id: document
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: starter-latex-qualification-${{ github.run_id }}
           path: .generated/latex/build/main.pdf
           if-no-files-found: error
           retention-days: 14
+
+      - name: Summarize checks and retain observations
+        if: ${{ always() }}
+        uses: edithatogo/repository-standards/.github/actions/job-summary@77d314db4b489f0416680890aebcc72514046a18 # reviewed CI summary producer
+        with:
+          name: starter-latex
+          outcome: ${{ job.status }}
+          checks: |
+            [
+              {"name": "Generate LaTeX starter", "outcome": "${{ steps.generate.outcome || 'not_run' }}", "skip_reason": "Checkout and Python setup must succeed."},
+              {"name": "Native LaTeX verification", "outcome": "${{ steps.harness.outcome || 'not_run' }}", "skip_reason": "Project generation must succeed."},
+              {"name": "Require generated PDF", "outcome": "${{ steps.validate.outcome || 'not_run' }}", "skip_reason": "Native harness must succeed."},
+              {"name": "Retain PDF", "outcome": "${{ steps.document.outcome || 'not_run' }}", "skip_reason": "A nonempty generated PDF must exist."}
+            ]
+          receipts: >-
+            ${{ steps.document.outputs.artifact-url && format('[{{"name":"LaTeX PDF","url":"{0}"}}]', steps.document.outputs.artifact-url) || '[]' }}
 
   shared-typst:
     name: Shared Typst workflow qualification
@@ -214,3 +260,13 @@ jobs:
       root-file: templates/typst/main.typ
       output-file: build/catalogue-shared-typst.pdf
       artifact-name: shared-typst-workflow-qualification
+
+  shared-rust:
+    name: Shared Rust workflow qualification
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/rust-ci.yml
+    with:
+      working-directory: templates/rust
+      coverage-artifact-name: shared-rust-workflow-qualification

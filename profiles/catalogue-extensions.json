@@ -1,0 +1,424 @@
+[
+  {
+    "provider": "hub",
+    "repo_id": "edithatogo/foi-process-event-logs",
+    "revision": "48f51455b76e9686011417efe89215613a3ad439",
+    "registry_binding": "ceadc85b284880ee991ec8fe137b746e9d33ec7ae1ee7b80f133415807966b68",
+    "schema": "foi_synthetic",
+    "terms": "Reviewed synthetic fixtures only, release v0.1.0. Excludes bounded real logs.",
+    "notice": "manifest.json",
+    "configurations": [
+      {
+        "name": "conformance_findings",
+        "files": [
+          {
+            "path": "data/conformance_findings/demo-00000-of-00001.jsonl",
+            "sha256": "e216a369dd0993b7f3b4c4659256d4dde79bb66421e619c937931fb0c81a92fa",
+            "rows": 1
+          }
+        ]
+      },
+      {
+        "name": "event_log",
+        "files": [
+          {
+            "path": "data/event_log/demo-00000-of-00001.jsonl",
+            "sha256": "b0c088f0acbc28cf0cfb71b792143716b5c450a1dfb7111d348f0042f9fa7f38",
+            "rows": 4
+          }
+        ]
+      },
+      {
+        "name": "event_revisions",
+        "files": [
+          {
+            "path": "data/event_revisions/demo-00000-of-00001.jsonl",
+            "sha256": "a72b3bfaa52c7beb0201aea1271da7906e131c80216efeb7f4e73f44ebb08da8",
+            "rows": 5
+          }
+        ]
+      },
+      {
+        "name": "evidence_deltas",
+        "files": [
+          {
+            "path": "data/evidence_deltas/demo-00000-of-00001.jsonl",
+            "sha256": "cde64f420cad76c38658474a217a3ebc0519fb1920859afccfb66e5a25ec4eba",
+            "rows": 5
+          }
+        ]
+      },
+      {
+        "name": "ocel_event_object_links",
+        "files": [
+          {
+            "path": "data/ocel_event_object_links/demo-00000-of-00001.jsonl",
+            "sha256": "1b7b48de9c1094c8cce8c0ff730ee9bdb1e1e427191ce427398e56af5170cf7d",
+            "rows": 4
+          }
+        ]
+      },
+      {
+        "name": "ocel_events",
+        "files": [
+          {
+            "path": "data/ocel_events/demo-00000-of-00001.jsonl",
+            "sha256": "bdcd5b3233a21b8f4b72d2086e554e356644961f211fcd42b992f13466b83ae8",
+            "rows": 4
+          }
+        ]
+      },
+      {
+        "name": "ocel_objects",
+        "files": [
+          {
+            "path": "data/ocel_objects/demo-00000-of-00001.jsonl",
+            "sha256": "028d1d353a8b8c03e5f0c67b94424477bb9a9ba1a4e73d312fa97ae948ddd03d",
+            "rows": 1
+          }
+        ]
+      },
+      {
+        "name": "process_edges",
+        "files": [
+          {
+            "path": "data/process_edges/demo-00000-of-00001.jsonl",
+            "sha256": "4600bb1a1e7ae1e7bfb860606c3eaf3a955408f7d8375f882947216a145dfaf4",
+            "rows": 3
+          }
+        ]
+      },
+      {
+        "name": "process_variants",
+        "files": [
+          {
+            "path": "data/process_variants/demo-00000-of-00001.jsonl",
+            "sha256": "6b7ab6bbb5a55d439165b51555d48ced1dd0b0a461228261101f9ba6a70d2038",
+            "rows": 1
+          }
+        ]
+      },
+      {
+        "name": "simulation_cases",
+        "files": [
+          {
+            "path": "data/simulation_cases/demo-00000-of-00001.jsonl",
+            "sha256": "6ab8aac5e209c217b80ba3dd26505db4ceccf87b0a6f374fd822497ed8df38c6",
+            "rows": 252
+          }
+        ]
+      },
+      {
+        "name": "simulation_daily_metrics",
+        "files": [
+          {
+            "path": "data/simulation_daily_metrics/demo-00000-of-00001.jsonl",
+            "sha256": "bcc7cefdc6d3e9460559cedd84f02945b9b923cda5531f5e4e1898e1213c4627",
+            "rows": 164
+          }
+        ]
+      },
+      {
+        "name": "simulation_event_log",
+        "files": [
+          {
+            "path": "data/simulation_event_log/demo-00000-of-00001.jsonl",
+            "sha256": "955ad0d5add9e56cf126098d5d45bef2003e3fec22d32de00bb0305b1edf3e9e",
+            "rows": 1039
+          }
+        ]
+      },
+      {
+        "name": "simulation_event_revisions",
+        "files": [
+          {
+            "path": "data/simulation_event_revisions/demo-00000-of-00001.jsonl",
+            "sha256": "d672d11e14426568dfd88ff5a49a208bf506cea24bd0a75955523c27429ddbc8",
+            "rows": 1075
+          }
+        ]
+      },
+      {
+        "name": "simulation_ocel_event_object_links",
+        "files": [
+          {
+            "path": "data/simulation_ocel_event_object_links/demo-00000-of-00001.jsonl",
+            "sha256": "baa48b05e886757dd88fd7c16ebfb54ed26b59b4c196a58b61633ac0d26decfb",
+            "rows": 1039
+          }
+        ]
+      },
+      {
+        "name": "simulation_ocel_events",
+        "files": [
+          {
+            "path": "data/simulation_ocel_events/demo-00000-of-00001.jsonl",
+            "sha256": "5844ab288ea9b5c77ea896beeb08ea1bc0f4fe17d3eafa0d73486465750e0d38",
+            "rows": 1039
+          }
+        ]
+      },
+      {
+        "name": "simulation_ocel_objects",
+        "files": [
+          {
+            "path": "data/simulation_ocel_objects/demo-00000-of-00001.jsonl",
+            "sha256": "7a1261a20c7bca2362bbf2aa0fa1e22fd74d71af65cbc85ce1ccebe421e6d428",
+            "rows": 252
+          }
+        ]
+      },
+      {
+        "name": "simulation_summaries",
+        "files": [
+          {
+            "path": "data/simulation_summaries/demo-00000-of-00001.jsonl",
+            "sha256": "d11db81a721cdcba0f5ead912c455cc5a890882be5db6cb0d32d5869552fcee7",
+            "rows": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "provider": "hub",
+    "repo_id": "edithatogo/qwen3-hermes-strict-toolcall-synthetic-v4",
+    "revision": "d0ca621414c811c2ec6096393e2e61f1a5cc5335",
+    "registry_binding": "78a10de9363b01d36ea8fed0f69e96d6357d0f053ca96d272dcd3fe13fd5fc98",
+    "schema": "toolcall_synthetic",
+    "terms": "Apache-2.0, repository-authored synthetic examples. Preserve split boundaries.",
+    "notice": "README.md",
+    "configurations": [
+      {
+        "name": "test",
+        "files": [
+          {
+            "path": "test.jsonl",
+            "sha256": "2cd2cacf3161205a39e576740c1f7c0fc0aa1c33e81b01748cf27fa4a0d967fc",
+            "rows": 5
+          }
+        ]
+      },
+      {
+        "name": "train",
+        "files": [
+          {
+            "path": "train.jsonl",
+            "sha256": "bd9ce4f1e09a1cc7320e7080adf08524a040290a72aa0a2cbe5b4eee9fd46a0a",
+            "rows": 72
+          }
+        ]
+      },
+      {
+        "name": "validation",
+        "files": [
+          {
+            "path": "validation.jsonl",
+            "sha256": "cdfd00056b40a6bf168dd5e6ed378b63a39e67167e5d093ea002d3b8b63304bc",
+            "rows": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "provider": "hub",
+    "repo_id": "edithatogo/digitalequity-public-data",
+    "revision": "0e3afd440712aeb7a9f2091f8e4ed07abf3caceb",
+    "registry_binding": "8a3e63d2100fb83c9863a5fdf04923ed4fd84313ab9ade36ba0538b75e38af4e",
+    "schema": "digital_equity",
+    "terms": "CC BY 4.0. Australian Bureau of Statistics, ASGS Edition 3 (2021), 2021 Census Mesh Block Counts and SEIFA 2021. Derived and reorganised by DigitalEquity. See release licence for exclusions.",
+    "notice": "manifest.json",
+    "configurations": [
+      {
+        "name": "data_jurisdiction_reconciliation_2021",
+        "files": [
+          {
+            "path": "data/jurisdiction_reconciliation_2021.csv",
+            "sha256": "ffc1ce4d3385e248813f8a8cb0650823d6058400c8cb62f45a9b5461393b7de5",
+            "rows": 9
+          }
+        ]
+      },
+      {
+        "name": "data_sa3_meshblock_population_2021",
+        "files": [
+          {
+            "path": "data/sa3_meshblock_population_2021.csv",
+            "sha256": "ccdd7978011702a56e98a8ce17cd2caff2760c1c9471cf8d25e166a1a3ade7f5",
+            "rows": 340
+          }
+        ]
+      },
+      {
+        "name": "geography_fnq_meshblock_native_crosswalk_2021",
+        "files": [
+          {
+            "path": "geography/fnq/meshblock_native_crosswalk_2021.csv.gz",
+            "sha256": "9eff0a8a85e70e630b609e9e3dece19754990718031e077af302c06cd32cee7d",
+            "rows": 5085
+          }
+        ]
+      },
+      {
+        "name": "geography_fnq_sa3_meshblock_population_2021",
+        "files": [
+          {
+            "path": "geography/fnq/sa3_meshblock_population_2021.csv",
+            "sha256": "5c13909369ddf63d9481c5cfd1d60261d67653d95f6e40ca72128dc50783762d",
+            "rows": 6
+          }
+        ]
+      },
+      {
+        "name": "national_crosswalk",
+        "files": [
+          {
+            "path": "geography/national/crosswalk/part-01.csv.gz",
+            "sha256": "f594c6b75cc3c22cb62d9d158f4b224ebdee178b59aecdaf76a3e37f10f587f6",
+            "rows": 40000
+          },
+          {
+            "path": "geography/national/crosswalk/part-02.csv.gz",
+            "sha256": "6e164a2bac5600fc806b224660ea793594a7406673d09343c02244fc880defd7",
+            "rows": 40000
+          },
+          {
+            "path": "geography/national/crosswalk/part-03.csv.gz",
+            "sha256": "e81efe61c24606bbf83c02bf4842c1ff04d086c9babaa0d96c3609c3e2c18f58",
+            "rows": 40000
+          },
+          {
+            "path": "geography/national/crosswalk/part-04.csv.gz",
+            "sha256": "5671df56030ac665fbb79f53b240d2c888b5b83b8fbc6d3704733c9aa5eebe02",
+            "rows": 40000
+          },
+          {
+            "path": "geography/national/crosswalk/part-05.csv.gz",
+            "sha256": "de2f8182eae0875dca3ba8e13edb11310845c6ff69cc8e2c9723fb864388b102",
+            "rows": 40000
+          },
+          {
+            "path": "geography/national/crosswalk/part-06.csv.gz",
+            "sha256": "597ac14da33aa5a28abae5adae60f4be089446e0c4ba5a3d9beb514aa1a74f57",
+            "rows": 40000
+          },
+          {
+            "path": "geography/national/crosswalk/part-07.csv.gz",
+            "sha256": "807e2c373f5072e1df5ff0b9f360f0e77c6f6918391ace32ccb6d6ec2b0abdb2",
+            "rows": 40000
+          },
+          {
+            "path": "geography/national/crosswalk/part-08.csv.gz",
+            "sha256": "b2589d49e65a581feea66667e4e35d63feffc5380eac0b1527e60a897d2534b0",
+            "rows": 40000
+          },
+          {
+            "path": "geography/national/crosswalk/part-09.csv.gz",
+            "sha256": "c7f92990a998e004eb20e92f192078b12ad39dd11a1a8ab18d1fa2568dfa108d",
+            "rows": 40000
+          },
+          {
+            "path": "geography/national/crosswalk/part-10.csv.gz",
+            "sha256": "c143850802277b67b28ebb54145824758ca2ee9f772e758ed5ee353bbecf7ac3",
+            "rows": 8286
+          }
+        ]
+      },
+      {
+        "name": "geography_national_sa3_meshblock_population_2021",
+        "files": [
+          {
+            "path": "geography/national/sa3_meshblock_population_2021.csv",
+            "sha256": "ccdd7978011702a56e98a8ce17cd2caff2760c1c9471cf8d25e166a1a3ade7f5",
+            "rows": 340
+          }
+        ]
+      },
+      {
+        "name": "geography_national_special_purpose_population_2021",
+        "files": [
+          {
+            "path": "geography/national/special_purpose_population_2021.csv",
+            "sha256": "24ac76251a582a7ab50616ad6dc610d2c736595283777cec5f780d8ebe1a9233",
+            "rows": 33
+          }
+        ]
+      },
+      {
+        "name": "seifa_fnq_seifa_profiles",
+        "files": [
+          {
+            "path": "seifa/fnq/seifa_profiles.csv",
+            "sha256": "4d6bfae3d3272bbd2eb99571250cff50851c239231c0129a6c792030910c4fe9",
+            "rows": 6
+          }
+        ]
+      },
+      {
+        "name": "seifa_national_seifa_profiles",
+        "files": [
+          {
+            "path": "seifa/national/seifa_profiles.csv",
+            "sha256": "b86edc03ea3e64331442f8a0eb2b6165d20e12413ecefa7175025d196be8b28b",
+            "rows": 340
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "provider": "github",
+    "repo_id": "edithatogo/voiage",
+    "revision": "cbe2af5bf092d0a2e03dba7b49dcdce0bb7d3c58",
+    "schema": "voiage_synthetic",
+    "terms": "Author-generated synthetic worked example. Local calculation only. No clinical inference or redistribution.",
+    "notice": "paper/health-example-methods.md",
+    "configurations": [
+      {
+        "name": "curve",
+        "files": [
+          {
+            "path": "paper/data/synthetic_health_example_curve.csv",
+            "blob": "423727f4f9971229552597620b2bd9358ba1aa2f",
+            "sha256": "b84f90627f2a7a01d0c6cc37bd974f3a38bcb6a35403c4707f52a398b8a31b4f",
+            "rows": 41
+          }
+        ]
+      },
+      {
+        "name": "results",
+        "files": [
+          {
+            "path": "paper/data/synthetic_health_example_results.csv",
+            "blob": "c15d43c5f8091ff038442e1567743f0359b7bc5e",
+            "sha256": "8f51af70ef30a6f9468363aafa9c0a9297062f3dad29ca3a241a62c393f5bf73",
+            "rows": 6
+          }
+        ]
+      },
+      {
+        "name": "sensitivity",
+        "files": [
+          {
+            "path": "paper/data/synthetic_health_example_sensitivity.csv",
+            "blob": "da79d076e392d923a2eccd631e1456effbaf1d63",
+            "sha256": "7dcc98435e3214a8bd55dad3fc65bccfd807877bd90f6cea7b19a2b0eb440a5f",
+            "rows": 54
+          }
+        ]
+      },
+      {
+        "name": "summary",
+        "files": [
+          {
+            "path": "paper/data/synthetic_health_example_summary.csv",
+            "blob": "1da4cf0739fbaed4ef5a76b6b522285fd13e5b74",
+            "sha256": "840bfbd15ef5f63673214c8ddbdd9618737f87e7c8e2d46c4fa39d8c52b1b030",
+            "rows": 4
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -28,7 +28,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # 4.1.0
+      - id: compile
+        uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # 4.1.0
         with:
           texlive_version: "2026"
           os: debian
@@ -36,6 +37,7 @@ jobs:
           working_directory: ${{ inputs.working-directory }}
           latexmk_use_lualatex: true
       - name: Validate PDF
+        id: validate
         env:
           PDF_FILE: ${{ inputs.pdf-file }}
         run: |
@@ -49,9 +51,37 @@ jobs:
           qpdf --check "$PDF_FILE"
           pdfinfo "$PDF_FILE"
           pdftotext "$PDF_FILE" - | grep '[^[:space:]]' >/dev/null
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - id: document
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs.artifact-name }}
           path: ${{ inputs.pdf-file }}
           if-no-files-found: error
           retention-days: 14
+
+      - name: Summarize checks and retain observations
+        if: ${{ always() }}
+        uses: edithatogo/repository-standards/.github/actions/job-summary@77d314db4b489f0416680890aebcc72514046a18 # reviewed CI summary producer
+        with:
+          name: ${{ inputs.artifact-name }}-build
+          outcome: ${{ job.status }}
+          checks: |
+            [
+              {
+                "name": "Compile LaTeX",
+                "outcome": "${{ steps.compile.outcome || 'not_run' }}",
+                "skip_reason": "Checkout must succeed."
+              },
+              {
+                "name": "Validate PDF and extract text",
+                "outcome": "${{ steps.validate.outcome || 'not_run' }}",
+                "skip_reason": "Compilation must succeed."
+              },
+              {
+                "name": "Retain PDF",
+                "outcome": "${{ steps.document.outcome || 'not_run' }}",
+                "skip_reason": "PDF validation must succeed."
+              }
+            ]
+          receipts: >-
+            ${{ steps.document.outputs.artifact-url && format('[{{"name":"Validated PDF","url":"{0}"}}]', steps.document.outputs.artifact-url) || '[]' }}

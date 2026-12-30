@@ -1,0 +1,92 @@
+{
+  "attempts": [
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632254
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632255
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632256
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632264
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632308
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632320
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632326
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632352
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632372
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632385
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632396
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632425
+    },
+    {
+      "head_sha": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+      "run_attempt": 1,
+      "run_id": 52756632511
+    }
+  ],
+  "cache_rule": "Only explicit native cache action log messages or source-bound cache output receipts; missing observations remain unknown.",
+  "cohort_size": 13,
+  "comparison_claim": "Descriptive baseline only; no speedup, representativeness, causal or billing claim.",
+  "frozen_at": "2026-12-30T14:06:34Z",
+  "input_provenance_verified": false,
+  "provider_observations_replayed": 52,
+  "repository": "edithatogo/repository-standards",
+  "repository_id": 1318044577,
+  "retained_inputs": {
+    "manifest-with-observed-caches.json": "9a927ea9ba00107e94ca889ba090b4acbb6a2a7efb83c420f2c01e96c23fd885",
+    "provider-observations.json": "b75befbe3acb8eafcffa669ae7558f4ef3905baf459823988f116384c8c34df7",
+    "runtime-report-v3.json": "2628d562a16fbde6c32e45839867790ab01082f1575e125881784e151ce135b5",
+    "runtime-report-v4.json": "0e763e71ef542bf929c5a00e06ce04c39e90e4dd24590a8bdee66cb339c6affe"
+  },
+  "review_correction": "Recheck attempt start and public visibility; rename update interval to disclose provider updated_at endpoint. All baseline measurements unchanged.",
+  "schema_version": 1,
+  "selection": "Every observed push workflow run for the specified commit, page size 100; no outcome exclusion. Exact attempt 1 for each listed run.",
+  "setup_rule": "Exact dependency/tool setup step names selected from the source workflow before extracting metrics; composite-internal installation time is outside the selected-step scope.",
+  "source_commit": "ed43062e03f87d1dfbbdd1e438d08a4a352d4350",
+  "source_files": {
+    "scripts/ci_attempt_history.py": "db4c9c0b583c6dfb1cc6b8120fac2b386517d8caba45aeb2fdeefdb56ab5ee3a",
+    "tests/test_ci_attempt_history.py": "7c23af7117318cbd9f1189d118b6ba80e3127aed6c9501a441f60ca5bf501850"
+  }
+}

@@ -240,6 +240,14 @@ responses are refused. The model does not receive the provider client or native
 Git store. Private `coding-N.json` receipts bind input, output, model and executor
 identities without retaining raw commands.
 
+The adapter supplies a trusted submission check to the existing executor. An
+attempt to finish before the result satisfies the workspace and JSON contract
+returns a fixed correction message to the same agent invocation. Such a
+rejection uses the original six-step budget and is recorded separately from
+command-guardrail blocks. Exhaustion remains a failed consumed attempt. The
+adapter repeats the output check after return; successful submission does not
+establish semantic correctness or authorize a retry, publication or merge.
+
 The existing proposal component assembles and retains the complete candidate
 bundle. A separate trusted verifier checks the reconstructed tree, behavioral
 requirements, unrelated changes and fresh provider state. A duplicate or

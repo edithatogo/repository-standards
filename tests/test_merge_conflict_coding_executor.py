@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -91,10 +92,13 @@ class CodingExecutorTests(unittest.TestCase):
         self.assertIn('result.json', kwargs['task'])
         self.assertEqual(record['binding']['model_sha256'], digest(self.model))
         (root / 'result.json').write_text(json.dumps(self.response))
+        self.assertIs(kwargs['submission_check'](), True)
         return dict(schema_version=1, status='Submitted', completed_cleanly=True,
                     model_alias=kwargs['model_alias'], endpoint=kwargs['endpoint'],
                     max_steps=kwargs['max_steps'], steps_used=2,
-                    guardrail_block_count=0, guardrail_blocks=[])
+                    guardrail_block_count=0, guardrail_blocks=[],
+                    submission_check_enabled=True, submission_check_passed=True,
+                    submission_rejection_count=0)
 
     def verify(self, tree, files, read_blob):
         self.consumed()
@@ -186,11 +190,43 @@ class CodingExecutorTests(unittest.TestCase):
         self.assertEqual(self.database().reservation()[0]['outcome'], 'failed')
 
     def test_invalid_output_is_not_accepted_even_after_submission(self):
-        self.response = {'schema_version': 1, 'status': 'candidate', 'content': 'not json'}
-        result = self.execute()
+        def changed(**kwargs):
+            result = self.agent(**kwargs)
+            (kwargs['cwd'] / 'result.json').write_text(json.dumps(
+                {'schema_version': 1, 'status': 'candidate', 'content': 'not json'}))
+            return result
+        result = self.execute(callback=changed)
         self.assertEqual(result['status'], 'failed')
         self.assertFalse(result['receiving_callback_invoked'])
         self.assertEqual(list(self.candidate.iterdir()), [])
+
+    def test_missing_and_malformed_result_can_be_corrected_inside_consumed_attempt(self):
+        def corrected(**kwargs):
+            self.consumed()
+            with self.assertRaises(ValueError):
+                kwargs['submission_check']()
+            (kwargs['cwd'] / 'result.json').write_text('{"schema_version":1}')
+            with self.assertRaises(ValueError):
+                kwargs['submission_check']()
+            result = self.agent(**kwargs)
+            return dict(result, steps_used=4, submission_rejection_count=2)
+        result = self.execute(callback=corrected)
+        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(len(self.journal.store().read().events), 3)
+        receipt = json.loads((self.evidence / 'coding-1.json').read_bytes())
+        self.assertEqual(receipt['submission_rejection_count'], 2)
+        self.args['evidence_directory'] = self.producer.destination('corrected-duplicate')
+        self.assertEqual(self.execute()['reason'], 'existing_claim')
+        self.assertEqual(len(self.calls), 1)
+
+    def test_submission_without_enforced_output_check_is_refused(self):
+        def unchecked(**kwargs):
+            return dict(self.agent(**kwargs), submission_check_passed=False)
+        result = self.execute(callback=unchecked)
+        self.assertEqual(result['status'], 'failed')
+        self.assertFalse(result['receiving_callback_invoked'])
+        self.assertIn('executor_not_completed_cleanly', (self.evidence / 'coding-1.json').read_text())
 
     def test_guardrail_blocks_reject_valid_output(self):
         def blocked(**kwargs):
@@ -204,10 +240,67 @@ class CodingExecutorTests(unittest.TestCase):
 
     def test_incomplete_executor_refuses_even_well_formed_response(self):
         def unfinished(**kwargs):
-            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False)
+            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False,
+                        steps_used=6, submission_rejection_count=6)
         result = self.execute(callback=unfinished)
         self.assertEqual(result['status'], 'failed')
-        self.assertIn('executor_not_completed_cleanly', (self.evidence / 'coding-1.json').read_text())
+        self.assertFalse(result['receiving_callback_invoked'])
+        self.assertEqual(list(self.candidate.iterdir()), [])
+        receipt = json.loads((self.evidence / 'coding-1.json').read_bytes())
+        self.assertEqual(receipt['reason'], 'executor_not_completed_cleanly')
+        self.assertEqual(receipt['steps_used'], 6)
+        self.assertEqual(receipt['submission_rejection_count'], 6)
+        self.assertTrue(receipt['temporary_directory_removed'])
+        self.assertEqual(self.database().reservation()[0]['outcome'], 'failed')
+        self.assertEqual(len(self.journal.store().read().events), 3)
+        self.args['evidence_directory'] = self.producer.destination('exhausted-duplicate')
+        self.assertEqual(self.execute()['reason'], 'existing_claim')
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(len(self.journal.store().read().events), 3)
+
+    def test_inconsistent_terminal_counters_remain_unknown(self):
+        def inconsistent(**kwargs):
+            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False,
+                        steps_used=6, submission_rejection_count=7)
+        result = self.execute(callback=inconsistent)
+        self.assertEqual(result['status'], 'failed')
+        self.assertFalse(result['receiving_callback_invoked'])
+        receipt = json.loads((self.evidence / 'coding-1.json').read_bytes())
+        self.assertIsNone(receipt['steps_used'])
+        self.assertIsNone(receipt['submission_rejection_count'])
+
+    def test_observed_zero_terminal_counters_remain_zero(self):
+        def stopped(**kwargs):
+            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False,
+                        steps_used=0, submission_rejection_count=0)
+        result = self.execute(callback=stopped)
+        self.assertEqual(result['status'], 'failed')
+        self.assertFalse(result['receiving_callback_invoked'])
+        receipt = json.loads((self.evidence / 'coding-1.json').read_bytes())
+        self.assertEqual(receipt['steps_used'], 0)
+        self.assertEqual(receipt['submission_rejection_count'], 0)
+
+    def test_boolean_terminal_counters_remain_unknown(self):
+        def invalid(**kwargs):
+            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False,
+                        steps_used=True, submission_rejection_count=False)
+        result = self.execute(callback=invalid)
+        self.assertEqual(result['status'], 'failed')
+        self.assertFalse(result['receiving_callback_invoked'])
+        receipt = json.loads((self.evidence / 'coding-1.json').read_bytes())
+        self.assertIsNone(receipt['steps_used'])
+        self.assertIsNone(receipt['submission_rejection_count'])
+
+    def test_terminal_counters_require_matching_executor_identity(self):
+        def changed(**kwargs):
+            return dict(self.agent(**kwargs), status='LimitsExceeded', completed_cleanly=False,
+                        model_alias='another-model', steps_used=6, submission_rejection_count=6)
+        result = self.execute(callback=changed)
+        self.assertEqual(result['status'], 'failed')
+        self.assertFalse(result['receiving_callback_invoked'])
+        receipt = json.loads((self.evidence / 'coding-1.json').read_bytes())
+        self.assertIsNone(receipt['steps_used'])
+        self.assertIsNone(receipt['submission_rejection_count'])
 
     def test_oversized_output_refuses_before_native_assembly(self):
         def oversized(**kwargs):
@@ -336,6 +429,128 @@ class JSONInputScopeTests(unittest.TestCase):
 
     def test_protected_json_path_is_not_forwarded(self):
         self.refuse('profiles/options.json', {})
+
+
+class LocalSubmissionContractTests(unittest.TestCase):
+    """Real wrapper, benign shell commands and explicit upstream API fixtures.
+
+    The local/agent fixtures implement the pinned 3.1.0 interfaces. They do not
+    provide native-model or installed-package qualification credit.
+    """
+    def run_commands(self, commands, check=None, *, max_steps=6):
+        observations, agent_configs = [], []
+
+        class Submitted(Exception):
+            pass
+
+        class LocalEnvironment:
+            def __init__(self, **kwargs):
+                self.config = SimpleNamespace(**kwargs)
+
+            def _check_finished(self, output):
+                lines = output.get('output', '').lstrip().splitlines()
+                if lines and lines[0].strip() == 'COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT' \
+                        and output['returncode'] == 0:
+                    raise Submitted()
+
+        class DefaultAgent:
+            def __init__(self, model, env, **kwargs):
+                self.env = env
+                self.limit = kwargs['step_limit']
+                self.n_calls = 0
+                agent_configs.append(kwargs)
+
+            def run(self, task, **kwargs):
+                for command in commands[:self.limit]:
+                    self.n_calls += 1
+                    try:
+                        observations.append(self.env.execute({'command': command}))
+                    except Submitted:
+                        return {'exit_status': 'Submitted'}
+                return {'exit_status': 'LimitsExceeded'}
+
+        modules = {
+            'minisweagent.environments.local': SimpleNamespace(LocalEnvironment=LocalEnvironment),
+            'minisweagent.models.litellm_textbased_model': SimpleNamespace(
+                LitellmTextbasedModel=lambda **kwargs: None),
+            'minisweagent.agents.default': SimpleNamespace(DefaultAgent=DefaultAgent),
+            'minisweagent.exceptions': SimpleNamespace(Submitted=Submitted),
+        }
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.object(maintenance, '_load_yaml_config', return_value={'agent': {}}), \
+                patch.object(maintenance.importlib, 'import_module', side_effect=modules.__getitem__):
+            root = Path(temporary)
+            receipt = maintenance.run_agent(config_path=root / 'unused.yaml',
+                endpoint=maintenance.DEFAULT_LOOPBACK_ENDPOINT, model_alias='fixture-only',
+                max_steps=max_steps, repo_name='fixture-only', cwd=root, task='fixture-only',
+                submission_check=(lambda: check(root)) if check is not None else None)
+        self.assertEqual(len(agent_configs), 1)
+        self.assertEqual(agent_configs[0]['step_limit'], max_steps)
+        return receipt, observations
+
+    def test_bare_and_echo_submission_continue_after_missing_result(self):
+        for submit in ('COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT',
+                       'echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT'):
+            with self.subTest(submit=submit):
+                receipt, observations = self.run_commands(
+                    [submit, 'printf completed > result.json', submit],
+                    lambda root: (root / 'result.json').is_file())
+                self.assertEqual(receipt['status'], 'Submitted')
+                self.assertTrue(receipt['submission_check_passed'])
+                self.assertEqual(receipt['steps_used'], 3)
+                self.assertEqual(receipt['submission_rejection_count'], 1)
+                self.assertEqual(receipt['guardrail_block_count'], 0)
+                self.assertEqual(observations[0]['returncode'], 1)
+                self.assertIn('remaining steps', observations[0]['output'])
+
+    def test_rejected_submission_uses_original_six_step_budget(self):
+        receipt, observations = self.run_commands(
+            ['echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT'] * 7, lambda root: False)
+        self.assertEqual(receipt['status'], 'LimitsExceeded')
+        self.assertFalse(receipt['completed_cleanly'])
+        self.assertFalse(receipt['submission_check_passed'])
+        self.assertEqual(receipt['steps_used'], 6)
+        self.assertEqual(receipt['submission_rejection_count'], 6)
+        self.assertEqual(len(observations), 6)
+        self.assertEqual(receipt['guardrail_block_count'], 0)
+
+    def test_check_exception_and_non_boolean_result_fail_closed_without_content(self):
+        def failed(root):
+            raise OSError('private validator detail')
+        for check in (failed, lambda root: 1, lambda root: 'yes', lambda root: None):
+            with self.subTest(check=check):
+                receipt, observations = self.run_commands(
+                    ['COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT'], check, max_steps=1)
+                self.assertEqual(receipt['status'], 'LimitsExceeded')
+                self.assertEqual(receipt['submission_rejection_count'], 1)
+                self.assertNotIn('private validator detail', repr(observations))
+                self.assertNotIn('private validator detail', repr(receipt))
+
+    def test_valid_contract_allows_submission_in_same_command(self):
+        receipt, observations = self.run_commands(
+            ['printf completed > result.json\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT'],
+            lambda root: (root / 'result.json').is_file())
+        self.assertEqual(receipt['status'], 'Submitted')
+        self.assertEqual(receipt['steps_used'], 1)
+        self.assertEqual(receipt['submission_rejection_count'], 0)
+        self.assertEqual(observations, [])
+
+    def test_ordinary_output_and_failed_command_do_not_invoke_submission_check(self):
+        calls = []
+        receipt, observations = self.run_commands(
+            ['printf ordinary', 'echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT; exit 1'],
+            lambda root: calls.append(root))
+        self.assertEqual(receipt['status'], 'LimitsExceeded')
+        self.assertEqual(calls, [])
+        self.assertEqual(receipt['submission_rejection_count'], 0)
+        self.assertEqual(observations[-1]['returncode'], 1)
+
+    def test_existing_callers_without_submission_check_keep_original_behavior(self):
+        receipt, observations = self.run_commands(['echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT'])
+        self.assertEqual(receipt['status'], 'Submitted')
+        self.assertFalse(receipt['submission_check_enabled'])
+        self.assertEqual(receipt['submission_rejection_count'], 0)
+        self.assertEqual(observations, [])
 
 
 if __name__ == '__main__':

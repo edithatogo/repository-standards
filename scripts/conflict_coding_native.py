@@ -30,6 +30,7 @@ MODEL_ALIAS = 'qwen3.5-9b-mtp'
 BUNDLE_SHA256 = '08e0fbf81bdaaf4249e8a3b82c5676c03c7c4e677b1a090c67599cf7ee7f25c7'
 EVALUATION_BUNDLE_SHA256 = '4d6ef01e8830c3e32473e24aa4fea10f5b4b10003a8822c0e64001afe18642be'
 COHORTS = ('development-v1', 'evaluation-v1')
+OUTPUT_CONTRACTS = ('legacy-v1', 'envelope-json-schema-v1')
 MAX_WIRE_BYTES = 64 * 1024
 REQUEST_SECONDS = 60
 RUN_SECONDS = 600
@@ -66,6 +67,17 @@ def _sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def _output_contract(name):
+    """Version a transport constraint, never normalize or regrade model output."""
+    _require(type(name) is str and name in OUTPUT_CONTRACTS, 'unsupported_output_contract')
+    if name == 'legacy-v1':
+        return None
+    response_format = {'type': 'json_schema', 'schema': {
+        'type': 'object', 'properties': {'replacement': {'type': ['string', 'null']}},
+        'required': ['replacement'], 'additionalProperties': False}}
+    return dict(id=name, response_format=response_format, sha256=_sha(_wire(response_format)))
+
+
 def _file_sha(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -88,48 +100,60 @@ def plan(cohort='development-v1'):
     return bundle
 
 
-def configuration(cohort):
+def configuration(cohort, *, output_contract='legacy-v1'):
     """Freeze an explicit evaluation recipe, without scientific acceptance."""
     _require(cohort == 'evaluation-v1', 'unsupported_cohort')
     bundle = plan(cohort)
     spec = json.loads((ROOT / 'managed-files/manifest.json').read_bytes())['local_agentic_maintenance']
-    return dict(schema_version=1, cohort_id=cohort, cohort_sha256=bundle['cohort_sha256'],
+    result = dict(schema_version=1, cohort_id=cohort, cohort_sha256=bundle['cohort_sha256'],
                 bundle_sha256=bundle['bundle_sha256'], preparation_status=bundle['preparation_status'],
                 model=spec['tiers']['accurate'], llama_cpp_release=spec['llama_cpp_release'],
                 sampling=SAMPLING, request_seconds=REQUEST_SECONDS, run_seconds=RUN_SECONDS, repeats=2,
                 hardware_backend_scope='per_run_observed_only',
                 source_sha256={path: _file_sha(ROOT / path) for path in EVALUATION_SOURCE_PATHS},
                 **dict.fromkeys(AUTHORITY, False))
+    contract = _output_contract(output_contract)
+    if contract is not None:
+        result['output_contract'] = contract
+    return result
 
 
-def check_collection_context(cohort):
+def check_collection_context(cohort, *, output_contract='legacy-v1'):
     """Refuse the new cohort outside its fixed hosted context; this is not authentication."""
     _require(cohort in COHORTS, 'unsupported_cohort')
-    if cohort == 'development-v1':
+    contract = _output_contract(output_contract)
+    if cohort == 'development-v1' and contract is None:
         return
+    reason = 'evaluation_context_refused' if contract is None else 'output_contract_context_refused'
     expected = dict(GITHUB_REPOSITORY='edithatogo/repository-standards', GITHUB_REPOSITORY_ID='1318044577',
                     GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REF='refs/heads/main',
                     GITHUB_RUN_ATTEMPT='1', GITHUB_ACTOR='edithatogo', GITHUB_TRIGGERING_ACTOR='edithatogo',
                     GITHUB_JOB='native-development', EXECUTE_DEVELOPMENT='true',
                     GITHUB_WORKFLOW_REF=('edithatogo/repository-standards/.github/workflows/'
                                          'conflict-coding-development.yml@refs/heads/main'))
-    _require(all(os.environ.get(key) == value for key, value in expected.items()), 'evaluation_context_refused')
+    if contract is not None:
+        expected['OUTPUT_CONTRACT'] = output_contract
+    _require(all(os.environ.get(key) == value for key, value in expected.items()), reason)
     revision = os.environ.get('GITHUB_SHA', '')
-    _require(len(revision) == 40 and set(revision) <= set('0123456789abcdef'), 'evaluation_context_refused')
+    _require(len(revision) == 40 and set(revision) <= set('0123456789abcdef'), reason)
     environment = dict(PATH='/usr/bin:/bin', GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
                        GIT_TERMINAL_PROMPT='0')
     command = ['git', '-C', str(ROOT)]
     try:
         observed = run_bounded(command + ['rev-parse', 'HEAD'], env=environment, limit=128, timeout=10)
-        _require(observed == (revision + '\n').encode('ascii'), 'evaluation_context_refused')
+        _require(observed == (revision + '\n').encode('ascii'), reason)
         run_bounded(command + ['diff', '--quiet', 'HEAD', '--', *EVALUATION_SOURCE_PATHS],
                     env=environment, limit=128, timeout=10)
     except ProcessError:
-        raise DevelopmentRunError('evaluation_context_refused') from None
+        raise DevelopmentRunError(reason) from None
 
 
-def payload(request):
-    raw = _wire(dict(model=MODEL_ALIAS, messages=[{'role': 'user', 'content': request['request']}], **SAMPLING))
+def payload(request, *, output_contract='legacy-v1'):
+    body = dict(model=MODEL_ALIAS, messages=[{'role': 'user', 'content': request['request']}], **SAMPLING)
+    contract = _output_contract(output_contract)
+    if contract is not None:
+        body['response_format'] = contract['response_format']
+    raw = _wire(body)
     _require(len(raw) <= 16 * 1024, 'request_budget')
     return raw
 
@@ -195,9 +219,12 @@ def _response(status, raw, truncated):
         return dict(row, http_status=status)
 
 
-def collect(bundle, post, *, checkpoint=None, cohort='development-v1'):
+def collect(bundle, post, *, checkpoint=None, cohort='development-v1', output_contract='legacy-v1'):
     _require(bundle == plan(cohort), 'frozen_development_bundle_changed')
+    contract = _output_contract(output_contract)
     result = dict(schema_version=1, bundle_sha256=bundle['bundle_sha256'], rows=[], stop_reason=None)
+    if contract is not None:
+        result['output_contract'] = contract
     if cohort == 'evaluation-v1':
         result['cohort_id'] = cohort
     deadline = time.monotonic() + RUN_SECONDS
@@ -209,7 +236,7 @@ def collect(bundle, post, *, checkpoint=None, cohort='development-v1'):
                 result['stop_reason'] = 'run_budget'
                 return result
             request = bundle['requests'][case]
-            body = payload(request)
+            body = payload(request, output_contract=output_contract)
             start = time.monotonic()
             try:
                 status, raw, truncated = post(body, min(REQUEST_SECONDS, remaining))
@@ -231,21 +258,25 @@ def collect(bundle, post, *, checkpoint=None, cohort='development-v1'):
     return result
 
 
-def summarize(bundle, collection, *, setup_outcome, cleanup_verified, cohort='development-v1'):
+def summarize(bundle, collection, *, setup_outcome, cleanup_verified, cohort='development-v1',
+              output_contract='legacy-v1'):
     _require(bundle == plan(cohort), 'frozen_development_bundle_changed')
+    contract = _output_contract(output_contract)
     rows = [] if collection is None else collection['rows']
     _require(type(rows) is list and len(rows) <= 12
              and (collection is None or collection['bundle_sha256'] == bundle['bundle_sha256']),
              'collection_binding')
     _require(cohort == 'development-v1' or collection is None or collection.get('cohort_id') == cohort,
              'collection_binding')
+    _require(collection is None or collection.get('output_contract') == contract, 'collection_binding')
     records, observations = [{}, {}], {}
     for row in rows:
         repeat, case = row['repeat'], row['case']
         _require(type(repeat) is int and repeat in (0, 1) and case in bundle['requests']
                  and case not in records[repeat]
                  and row['request_sha256'] == bundle['requests'][case]['request_sha256']
-                 and row['payload_sha256'] == _sha(payload(bundle['requests'][case])), 'collection_binding')
+                 and row['payload_sha256'] == _sha(payload(bundle['requests'][case],
+                                                          output_contract=output_contract)), 'collection_binding')
         try:
             encoded = row['wire_response_b64']
             if encoded is None:
@@ -288,7 +319,9 @@ def summarize(bundle, collection, *, setup_outcome, cleanup_verified, cohort='de
     if cohort == 'evaluation-v1':
         report.update(cohort_id=cohort, cohort_sha256=bundle['cohort_sha256'],
                       preparation_status=bundle['preparation_status'],
-                      configuration_sha256=_sha(_wire(configuration(cohort))))
+                      configuration_sha256=_sha(_wire(configuration(cohort, output_contract=output_contract))))
+    if contract is not None:
+        report['output_contract'] = contract
     return report
 
 
@@ -315,7 +348,8 @@ def _resources(pid):
         return None
 
 
-def _runtime(model_path, pid, *, cohort='development-v1'):
+def _runtime(model_path, pid, *, cohort='development-v1', output_contract='legacy-v1'):
+    contract = _output_contract(output_contract)
     spec = json.loads((ROOT / 'managed-files/manifest.json').read_bytes())['local_agentic_maintenance']
     model = spec['tiers']['accurate']
     path = Path(model_path).absolute()
@@ -356,7 +390,10 @@ def _runtime(model_path, pid, *, cohort='development-v1'):
                 resources_before=_resources(pid), runtime_qualified=False,
                 network_namespace_isolation_verified=False, server_memory_limit_verified=False)
     if cohort == 'evaluation-v1':
-        result.update(cohort_id=cohort, configuration_sha256=_sha(_wire(configuration(cohort))))
+        result.update(cohort_id=cohort,
+                      configuration_sha256=_sha(_wire(configuration(cohort, output_contract=output_contract))))
+    if contract is not None:
+        result['output_contract'] = contract
     return result
 
 
@@ -379,6 +416,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=('collect', 'report'))
     parser.add_argument('--cohort', choices=COHORTS, default='development-v1')
+    parser.add_argument('--output-contract', choices=OUTPUT_CONTRACTS, default='legacy-v1')
     parser.add_argument('--output-directory', type=Path, required=True)
     parser.add_argument('--model-path', type=Path)
     parser.add_argument('--server-pid', type=int)
@@ -398,26 +436,28 @@ def main(argv=None):
             _require(not any(directory.iterdir()), 'evidence_already_exists')
             _save(directory, 'requests.json', bundle)
             if args.cohort == 'evaluation-v1':
-                _save(directory, 'configuration.json', configuration(args.cohort))
-            check_collection_context(args.cohort)
-            runtime = _runtime(args.model_path, args.server_pid, cohort=args.cohort)
+                _save(directory, 'configuration.json', configuration(args.cohort, output_contract=args.output_contract))
+            check_collection_context(args.cohort, output_contract=args.output_contract)
+            runtime = _runtime(args.model_path, args.server_pid, cohort=args.cohort,
+                               output_contract=args.output_contract)
             _save(directory, 'runtime.json', runtime)
             try:
                 _require(_process_identity(args.server_pid) == runtime['server_process'], 'server_process_changed')
                 collection = collect(bundle, post_local, checkpoint=lambda value:
-                                     _save(directory, 'collection.json', value, replace=True), cohort=args.cohort)
+                                     _save(directory, 'collection.json', value, replace=True), cohort=args.cohort,
+                                     output_contract=args.output_contract)
                 _save(directory, 'collection.json', collection, replace=True)
             finally:
                 _save(directory, 'resources-after.json',
                       dict(server_process=_process_identity(args.server_pid), resources=_resources(args.server_pid)))
-            return 0
+            return 0 if collection['stop_reason'] is None else 2
         request_path = directory / 'requests.json'
         if request_path.exists():
             _require(json.loads(request_path.read_bytes()) == bundle, 'retained_request_binding')
         else:
             _save(directory, 'requests.json', bundle)
         if args.cohort == 'evaluation-v1':
-            expected_configuration = configuration(args.cohort)
+            expected_configuration = configuration(args.cohort, output_contract=args.output_contract)
             configuration_path = directory / 'configuration.json'
             if configuration_path.exists():
                 _require(json.loads(configuration_path.read_bytes()) == expected_configuration,
@@ -429,7 +469,8 @@ def main(argv=None):
         cleanup_path = directory / 'cleanup.json'
         cleanup = json.loads(cleanup_path.read_bytes()) if cleanup_path.is_file() else {}
         report = summarize(bundle, collection, setup_outcome=args.setup_outcome,
-                           cleanup_verified=cleanup.get('verified') is True, cohort=args.cohort)
+                           cleanup_verified=cleanup.get('verified') is True, cohort=args.cohort,
+                           output_contract=args.output_contract)
         report['runtime_receipt_retained'] = (directory / 'runtime.json').is_file()
         runtime = json.loads((directory / 'runtime.json').read_bytes()) if report['runtime_receipt_retained'] else {}
         after_path = directory / 'resources-after.json'
@@ -443,6 +484,10 @@ def main(argv=None):
                                           and report['server_process_continuity_verified']
                                           and report['cleanup_runtime_identity_bound']
                                           and not (directory / 'collect-failure.json').exists())
+        contract = _output_contract(args.output_contract)
+        if contract is not None:
+            report['output_contract_runtime_bound'] = runtime.get('output_contract') == contract
+            report['collection_complete'] &= report['output_contract_runtime_bound']
         if args.cohort == 'evaluation-v1':
             report['configuration_runtime_bound'] = (runtime.get('cohort_id') == args.cohort
                 and runtime.get('configuration_sha256') == report['configuration_sha256']
@@ -464,6 +509,9 @@ def main(argv=None):
                        **dict.fromkeys(AUTHORITY, False))
         if args.cohort == 'evaluation-v1':
             failure['cohort_id'] = args.cohort
+        contract = _output_contract(args.output_contract)
+        if contract is not None:
+            failure['output_contract'] = contract
         if directory_trusted:
             try:
                 _save(directory, args.mode + '-failure.json', failure)

@@ -28,6 +28,6 @@ jobs:
       (github.event.workflow_run.name != 'Merge conflict reconciliation' &&
        github.event.workflow_run.name != 'Estate merge conflict reconciliation' &&
        github.event.workflow_run.name != 'Reusable merge conflict reconciliation')
-    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@47d11100b2be3174c9f00d2031e532e3171eb304
+    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@97f1709129954c437e6cef88f910c3bdaafc3465
     with:
-      standards_revision: 47d11100b2be3174c9f00d2031e532e3171eb304
+      standards_revision: 97f1709129954c437e6cef88f910c3bdaafc3465

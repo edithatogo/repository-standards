@@ -2,7 +2,7 @@ name: PR Auto-Merge Guard (Solo Maintainer)
 
 on:
   schedule:
-    - cron: '27 * * * *'
+    - cron: '27 */2 * * *'
   workflow_dispatch:
     inputs:
       pr_number:

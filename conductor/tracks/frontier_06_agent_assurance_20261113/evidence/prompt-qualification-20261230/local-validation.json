@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "software_validation_not_native_model_execution",
+  "base_commit": "6874349bd7089e488f40b107d9d3417fb01d1788",
+  "runtime": "CPython 3.15.1",
+  "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+  "tests_run": 5122,
+  "failures": 2,
+  "errors": 1,
+  "skips": 155,
+  "success": false,
+  "elapsed_seconds": 317.911,
+  "full_log_sha256": "16f2254e1a508f482ce73b4232e01f988568a5211dd3d64ed1378a9431a6442f",
+  "failure_excerpt": "local-full-suite-failure.txt",
+  "observed_cause": "AF_UNIX socket creation denied by this executor with EPERM before test server binding",
+  "source_changes_to_affected_tests": false,
+  "hosted_validation_required": true,
+  "note": "Concurrent focused repairs require current-source focused retest. This first full run is retained as a failed observation."
+}

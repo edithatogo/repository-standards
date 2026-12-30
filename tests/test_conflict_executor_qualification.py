@@ -45,10 +45,13 @@ class QualificationTests(unittest.TestCase):
                          ('conflict_consumed', 2, 2))
         self.assertTrue(before['sealed_readback_verified'])
         (cwd / 'result.json').write_text(json.dumps(self.response))
+        self.assertIs(kwargs['submission_check'](), True)
         return dict(schema_version=1, status='Submitted', completed_cleanly=True,
                     model_alias=kwargs['model_alias'], endpoint=kwargs['endpoint'],
                     max_steps=kwargs['max_steps'], steps_used=2,
-                    guardrail_block_count=0, guardrail_blocks=[])
+                    guardrail_block_count=0, guardrail_blocks=[],
+                    submission_check_enabled=True, submission_check_passed=True,
+                    submission_rejection_count=0)
 
     def run_fixture(self, callback=None):
         with patch.object(maintenance, 'run_agent', side_effect=callback or self.agent):
