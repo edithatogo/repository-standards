@@ -16,16 +16,19 @@
     "vendor/patches/security-resource-limits.patch",
     "vendor/patches/security-path-reservation-memory.patch",
     "vendor/patches/security-decompression-ratio-backpressure.patch",
-    "vendor/patches/ordinary-end-backpressure.patch"
+    "vendor/patches/ordinary-end-backpressure.patch",
+    "vendor/patches/maintained-header-helpers-20261231.patch",
+    "vendor/patches/maintained-path-helpers-20261231.patch",
+    "vendor/patches/maintained-metadata-framing-20261231.patch"
   ],
   "tar_overlay": {
     "README.md": "vendor/tar-distribution-README.md",
-    "security-backport/provenance.json": "vendor/tar-build-tools-20261230-provenance.json",
-    "security-backport/patches/security-parser-match-other-tar-programs.patch": "vendor/patches/security-parser-match-other-tar-programs.patch",
-    "security-backport/patches/security-path-reservation-memory.patch": "vendor/patches/security-path-reservation-memory.patch",
-    "security-backport/patches/security-decompression-ratio-backpressure.patch": "vendor/patches/security-decompression-ratio-backpressure.patch",
-    "security-backport/patches/security-resource-limits.patch": "vendor/patches/security-resource-limits.patch",
-    "security-backport/patches/ordinary-end-backpressure.patch": "vendor/patches/ordinary-end-backpressure.patch",
-    "security-backport/patches/security-symlink-linkpath-containment.patch": "vendor/patches/security-symlink-linkpath-containment.patch"
+    "security-backport/provenance.json": "vendor/tar-maintained-20261231-provenance.json",
+    "security-backport/source-bindings.json": "vendor/maintained-source-bindings-20261231.json",
+    "security-backport/source-review.json": "vendor/maintained-source-review-20261231.json",
+    "security-backport/native-source-verification.json": "vendor/maintained-native-source-20261231.json",
+    "security-backport/patches/maintained-header-helpers-20261231.patch": "vendor/patches/maintained-header-helpers-20261231.patch",
+    "security-backport/patches/maintained-path-helpers-20261231.patch": "vendor/patches/maintained-path-helpers-20261231.patch",
+    "security-backport/patches/maintained-metadata-framing-20261231.patch": "vendor/patches/maintained-metadata-framing-20261231.patch"
   }
 }

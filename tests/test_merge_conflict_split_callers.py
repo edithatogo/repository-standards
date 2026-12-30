@@ -123,7 +123,7 @@ class SplitCallers(unittest.TestCase):
             self.assertEqual((primary.read_bytes(), target.read_bytes()), before)
 
     def test_central_pair_exactly_matches_reviewed_renderer(self):
-        revision = '47d11100b2be3174c9f00d2031e532e3171eb304'
+        revision = '97f1709129954c437e6cef88f910c3bdaafc3465'
         self.assertEqual((REPOSITORY / CALLER).read_text(), enroll.render(revision, 'main',
             ['Policy gate', 'Pull request integration plan'], owner_only_pr_target=True,
             complete_wakeups=True, separate_pr_target=True, retain_pending=True))

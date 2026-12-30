@@ -1,8 +1,12 @@
 # Execution plan — Agent harness, context and change safety
 
+Current D03 prompt work follows the
+[shared F03/F06/QS-03 qualification increment](prompt-qualification-20261230.md),
+preserving historical evidence and the existing scientific admission gates.
+
 ## 30 December — reconcile received source and queue receiving
 
-Current received main is `cfa1392c7939bc201b591684a1ce7d2a63f7f770`, tree
+The #817 baseline was `cfa1392c7939bc201b591684a1ce7d2a63f7f770`, tree
 `cdcadc213b38a2f4bc249738683fe185522fbf95`, after #807, disjoint #804,
 #806, disjoint #812, #813, the reusable-concurrency repair #809 and the bounded
 pending-wakeup/CF-F record #815, followed by #817's separate launcher-admission
@@ -35,12 +39,22 @@ runtime, private-state or publication admission follows.
   the separate failed evaluation cohort remains negative evidence.
 - [x] Observe protected source receiving of the existing #817 launcher producer
   at `cfa1392c`; preserve its catalogue, digest and evidence leaf exactly.
-- [ ] Receive the complementary six reviewed queue source bindings through the
-  producer-first policy boundary, preserving #817's rationale and review URL.
-  Adopt a received
-  immutable producer in both consumer workflow and its pinned contract test.
-  Actual current-source hosted policy, required strict checks and the enforced
-  consumer scanner remain required; preserve every older immutable-pin failure.
+- [x] Receive the six queue source bindings in [#822](https://github.com/edithatogo/repository-standards/pull/822).
+  Its merged commit `a7ae05f69be87f20512536073cd023bfe6f8671f` retains
+  the launcher review from #817.
+- [x] Reconcile the enrolled Python caller with the received catalogue.
+  The [#817 push](https://github.com/edithatogo/repository-standards/actions/runs/52765378348/job/163316315014)
+  and [#832 push](https://github.com/edithatogo/repository-standards/actions/runs/52787306275/job/163391220464)
+  used `e95df80`, which predates both renewals. The [first #837 check](https://github.com/edithatogo/repository-standards/actions/runs/52793078302/job/163411089867)
+  passed with the #822 pin on the #832 base.
+  [#836](https://github.com/edithatogo/repository-standards/pull/836) then received
+  that pin together with #824's updated executor and reviewed catalogue.
+  Only `scripts/local_agent_maintenance.py` differed from #822's recorded inputs.
+  The workflow and contract test now select the received #836 commit
+  `ef77d78a2c0b9fd2b9c009972914d49e698fbea3`. Its 95 review records
+  match all 106 distinct source and prerequisite paths.
+- [ ] Verify the protected checks and enrolled job on the received main commit.
+  Recheck the immutable consumer pin after any later producer change.
 
 ## 30 December — execute the commissioned residual worker
 

@@ -53,7 +53,8 @@ SOURCE_PATHS = tuple(sorted(set(native.EVALUATION_SOURCE_PATHS) | {
     'scripts/maintenance_profile.py', 'scripts/remediation_ledger.py',
     'scripts/remediation_plan_contract.py', 'config/mini_swe_agent.yaml',
     'tooling/local-agent/requirements.in', 'tooling/local-agent/requirements.txt',
-    'tests/test_conflict_executor_qualification.py', 'tests/test_maintenance_state.py',
+    'tests/test_conflict_executor_qualification.py', 'tests/test_conflict_executor_installed.py',
+    'tests/test_maintenance_state.py',
     'tests/test_merge_conflict_controller.py', 'tests/test_merge_conflict_github.py',
     'tests/test_merge_conflict_tree.py', 'tests/test_merge_conflict_proposal.py',
 }))

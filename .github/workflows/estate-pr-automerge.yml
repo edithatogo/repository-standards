@@ -66,7 +66,7 @@ jobs:
           GH_TOKEN: ${{ ((github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply') || (github.event_name == 'workflow_dispatch' && inputs.apply == true)) && secrets.GH_PAT || '' }}
           READ_TOKEN: ${{ github.token }}
           APPLY_MODE: ${{ (github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply') || (github.event_name == 'workflow_dispatch' && inputs.apply == true) }}
-          MAX_ACTIONS_PER_RUN: '10'
+          MAX_ACTIONS_PER_RUN: '25'
           SWEEP_REPORT: ${{ runner.temp }}/public-pr-sweep.json
         run: |
           if [[ "$APPLY_MODE" == false ]]; then export GH_TOKEN="$READ_TOKEN"; unset READ_TOKEN; fi

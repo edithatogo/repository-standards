@@ -118,6 +118,10 @@ security tests, passing preflight and retained full-suite socket failures.
 
 ### Current receiving increment — 28 December 2026
 
+The [F06 receiving record](../frontier_06_agent_assurance_20261113/plan.md#30-december--reconcile-received-source-and-queue-receiving)
+tracks the 30 December root Python caller update through #817, #822 and #836.
+The existing SEC-11 review scope and enforcement settings are unchanged.
+
 The owner's instruction to proceed with the remaining work continues the same
 package. Main `7cdbc4c4f70373f30a456c1395487bf3a6c62e47` contains received #730
 and #731. A native three-way merge into the published Phase 1 candidate preserves

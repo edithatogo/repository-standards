@@ -37,11 +37,13 @@ jobs:
         with:
           python-version: '3.15.3'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        id: node-setup
         with:
           node-version: '26.15.0'
           cache: npm
           cache-dependency-path: tooling/npm-cli/package-lock.json
       - name: Verify the distribution archives and evidence before installation
+        id: distribution
         env:
           PYTHONPATH: scripts
         run: |
@@ -53,35 +55,91 @@ jobs:
           node --version
           node tooling/npm-cli/node_modules/npm/bin/npm-cli.js --version
       - name: Test original upstream advisory monitoring
+        id: monitor-tests
         if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
         run: python -m unittest discover -s tooling/npm-cli -p test_backport_monitor.py -v
       - name: Exercise ordinary npm CLI operations
+        id: npm-cli
         if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
         run: |
           python tooling/npm-cli/verify_npm_cli.py \
             --npm tooling/npm-cli/node_modules/npm/bin/npm-cli.js --label ci \
             --report "$RUNNER_TEMP/npm-cli-verification.json"
-      - name: Retain ordinary npm verification evidence
-        if: ${{ always() && steps.npm_install.outcome == 'success' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: npm-cli-verification
-          path: ${{ runner.temp }}/npm-cli-verification.json
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Exercise ordinary installed archive streams
+      - name: Exercise ordinary CommonJS archive streams
+        id: streams-commonjs
         if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
-        run: node tooling/npm-cli/ordinary_stream_matrix.mjs tooling/npm-cli/node_modules/tar
+        run: |
+          node tooling/npm-cli/ordinary_stream_matrix.mjs tooling/npm-cli/node_modules/tar \
+            > "$RUNNER_TEMP/npm-streams-commonjs.json"
+      - name: Exercise ordinary ESM archive streams
+        id: streams-esm
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        run: |
+          node tooling/npm-cli/ordinary_stream_matrix.mjs tooling/npm-cli/node_modules/tar --esm \
+            > "$RUNNER_TEMP/npm-streams-esm.json"
+      - name: Exercise ordinary CommonJS metadata and commands
+        id: metadata-commonjs
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        run: |
+          node tooling/npm-cli/ordinary_metadata_compatibility.mjs tooling/npm-cli/node_modules/tar \
+            > "$RUNNER_TEMP/npm-metadata-commonjs.json"
+      - name: Exercise ordinary ESM metadata and commands
+        id: metadata-esm
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        run: |
+          node tooling/npm-cli/ordinary_metadata_compatibility.mjs tooling/npm-cli/node_modules/tar --esm \
+            > "$RUNNER_TEMP/npm-metadata-esm.json"
       - name: Audit the installed npm dependency graph
+        id: runtime-audit
         if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
         run: node tooling/npm-cli/node_modules/npm/bin/npm-cli.js audit --prefix tooling/npm-cli
       - name: Audit the minimal reconstruction toolchain
+        id: build-audit
         if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
         run: |
           node tooling/npm-cli/node_modules/npm/bin/npm-cli.js audit \
             --prefix tooling/npm-cli/build-tools --package-lock-only --audit-level=low
       - name: Check the original upstream identity for new advisories
+        id: upstream-monitor
         if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
         run: |
           python tooling/npm-cli/audit_upstream_backport.py tooling/npm-cli/backport-manifest.json \
-            --installed tooling/npm-cli/node_modules/tar
+            --installed tooling/npm-cli/node_modules/tar \
+            --response-evidence "$RUNNER_TEMP/npm-upstream-advisories.json"
+      - name: Retain ordinary verification and advisory evidence
+        id: evidence
+        if: ${{ always() && steps.npm_install.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-tooling-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/npm-cli-verification.json
+            ${{ runner.temp }}/npm-streams-*.json
+            ${{ runner.temp }}/npm-metadata-*.json
+            ${{ runner.temp }}/npm-upstream-advisories.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Summarize checks and retain observations
+        if: ${{ always() }}
+        uses: edithatogo/repository-standards/.github/actions/job-summary@77d314db4b489f0416680890aebcc72514046a18 # reviewed CI summary producer
+        with:
+          name: npm-tooling
+          outcome: ${{ job.status }}
+          checks: |
+            [
+              {"name": "Verify frozen distribution inputs", "outcome": "${{ steps.distribution.outcome || 'not_run' }}", "skip_reason": "Checkout and runtime setup must succeed."},
+              {"name": "Install frozen npm without lifecycle scripts", "outcome": "${{ steps.npm_install.outcome || 'not_run' }}", "skip_reason": "Distribution verification must succeed."},
+              {"name": "Advisory monitor checks", "outcome": "${{ steps.monitor-tests.outcome || 'not_run' }}", "skip_reason": "Requires successful npm installation and a non-cancelled job."},
+              {"name": "Ordinary npm CLI operations", "outcome": "${{ steps.npm-cli.outcome || 'not_run' }}", "skip_reason": "Requires successful npm installation and a non-cancelled job."},
+              {"name": "CommonJS archive streams", "outcome": "${{ steps.streams-commonjs.outcome || 'not_run' }}", "skip_reason": "Requires successful npm installation and a non-cancelled job."},
+              {"name": "ESM archive streams", "outcome": "${{ steps.streams-esm.outcome || 'not_run' }}", "skip_reason": "Requires successful npm installation and a non-cancelled job."},
+              {"name": "CommonJS metadata and commands", "outcome": "${{ steps.metadata-commonjs.outcome || 'not_run' }}", "skip_reason": "Requires successful npm installation and a non-cancelled job."},
+              {"name": "ESM metadata and commands", "outcome": "${{ steps.metadata-esm.outcome || 'not_run' }}", "skip_reason": "Requires successful npm installation and a non-cancelled job."},
+              {"name": "Runtime dependency audit", "outcome": "${{ steps.runtime-audit.outcome || 'not_run' }}", "skip_reason": "Requires successful npm installation and a non-cancelled job."},
+              {"name": "Build-tool dependency audit", "outcome": "${{ steps.build-audit.outcome || 'not_run' }}", "skip_reason": "Requires successful npm installation and a non-cancelled job."},
+              {"name": "Original tar identity monitor", "outcome": "${{ steps.upstream-monitor.outcome || 'not_run' }}", "skip_reason": "Requires successful npm installation and a non-cancelled job."}
+            ]
+          receipts: >-
+            ${{ steps.evidence.outputs.artifact-url && format('[{{"name":"npm verification and advisory records","url":"{0}"}}]', steps.evidence.outputs.artifact-url) || '[]' }}
+          caches: |
+            [{"name": "actions/setup-node", "outcome": "${{ steps.node-setup.outcome || 'not_run' }}", "hit": "${{ steps.node-setup.outputs.cache-hit }}"}]

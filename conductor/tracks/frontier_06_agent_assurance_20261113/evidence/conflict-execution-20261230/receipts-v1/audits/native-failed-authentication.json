@@ -1,0 +1,78 @@
+{
+  "all_operational_qualification_and_authority_fields_false": true,
+  "artifact_id": 18242274237,
+  "artifact_sha256": "b8eb82c4a61d6b83e9c1a86059c95eb9ca65e34d046943cf5eaded05e06e3daa",
+  "artifact_size_bytes": 39114,
+  "audit_scope": "Retained original hosted authentication receipt, provider source identity and nested original-byte equality; no local signature-verifier rerun",
+  "failed_payload_promoted_to_success": false,
+  "hosted_producer_attestation_verified": true,
+  "hosted_producer_run_verified": true,
+  "local_signature_verifier_rerun": false,
+  "members": [
+    {
+      "name": "original.zip",
+      "sha256": "b19e539d7385fdc991f022e36b86f45d45ae8519778cab5f9fd8adad6364f660",
+      "size_bytes": 39428
+    },
+    {
+      "name": "verification.json",
+      "sha256": "b0f7695c1bfda76f38cb9be078dcee2c6f4e8f53256554abfeeec0cfac79abbb",
+      "size_bytes": 1171
+    }
+  ],
+  "native_job_conclusion": "failure",
+  "native_job_id": 163262681377,
+  "nested_original_equal_independently_downloaded_original": true,
+  "nested_original_sha256": "b19e539d7385fdc991f022e36b86f45d45ae8519778cab5f9fd8adad6364f660",
+  "original_payload_evaluation_is_separate": true,
+  "original_verification_report": {
+    "admission_authorized": false,
+    "archive_bytes": 39428,
+    "archive_sha256": "b19e539d7385fdc991f022e36b86f45d45ae8519778cab5f9fd8adad6364f660",
+    "artifact_id": 18241810477,
+    "expected_archive_sha256": "b19e539d7385fdc991f022e36b86f45d45ae8519778cab5f9fd8adad6364f660",
+    "independent_labels_verified": false,
+    "live_execution_authorized": false,
+    "merge_authorized": false,
+    "native_job_conclusion": "failure",
+    "native_job_id": 163262681377,
+    "payload_evaluated": false,
+    "producer_attestation_verified": true,
+    "producer_repository": "edithatogo/repository-standards",
+    "producer_repository_id": 1318044577,
+    "producer_revision": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+    "producer_run_attempt": 1,
+    "producer_run_id": 52747322668,
+    "producer_run_verified": true,
+    "reason": null,
+    "retained_original": {
+      "bytes": 39428,
+      "sha256": "b19e539d7385fdc991f022e36b86f45d45ae8519778cab5f9fd8adad6364f660"
+    },
+    "runtime_qualified": false,
+    "schema_version": 1,
+    "scope": "authenticated_conflict_development_archive",
+    "snapshot_verified": false,
+    "status": "archive_authenticated",
+    "task_qualified": false,
+    "write_authorized": false
+  },
+  "producer_revision": "720d04ed5258714d9c1e2dbcf206f346a33157ab",
+  "producer_run_attempt": 1,
+  "producer_run_id": 52747322668,
+  "provider_size_and_digest_matched": true,
+  "schema_version": 1,
+  "signed_download_urls_retained": false,
+  "source_hashes_at_verifier_checkout": {
+    ".github/workflows/conflict-coding-development.yml": "a50347a37b2db2471e9ae6155a75b3f58129092b17e948c84a3398ee13a4f19f",
+    "scripts/attested_evidence.py": "1595d42195c217f49d89e935a455db763b40ebcdd4e432d3e305c28cdc407ed5",
+    "scripts/conflict_coding_evidence.py": "280289a9b4b4139bd4387ba6c709405ae1d40ba7cdd0e7ef04e664d5bd1d36e4",
+    "scripts/inventory_coverage.py": "83e33a0686b9c24a611a2deb33e9707a7a7052b089ade1cca45dac3c45ce914a"
+  },
+  "verification_job_conclusion": "success",
+  "verification_job_id": 163280403100,
+  "verified": true,
+  "whole_run_conclusion": "failure",
+  "zip_crc_verified": true,
+  "zip_unique_members_verified": true
+}

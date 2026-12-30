@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "checkpoint": "local_source_preparation_for_existing_nonpublishing_canary",
+  "prepared_at_utc": "2026-12-30T14:24:38.102067+00:00",
+  "track": "frontier_05_release_supplychain_20261113",
+  "related_security_track": "security_stack_alignment_20261228 / SEC-11",
+  "pull_request": 808,
+  "baseline": {
+    "received_source": "cfa1392c7939bc201b591684a1ce7d2a63f7f770",
+    "prior_candidate_head": "63a46e37870183772d4196a92d088e2fd781d1ab",
+    "original_seven_file_integrated_tree": "71f6f01dbe0141c8cb1759dd0ccb3a5f06d6cb2c",
+    "latest_observed_main": "527fa9a17e1fcc6a8b6616e815ba49d4d57b78a3",
+    "latest_main_integration_pending": true
+  },
+  "scope": {
+    "existing_canary": ".github/workflows/f05-supply-chain-canary.yml",
+    "complete_lock": "tooling/release-evidence-requirements.txt",
+    "complete_lock_sha256": "6689b212d1ade7bff561cb6dd3187ec69e498d6cb7c604ab30483049df7a8d3f",
+    "installation": "python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/release-evidence-requirements.txt",
+    "private_copied_python": "3.15.1",
+    "explicit_imports": [
+      "release_supply_chain",
+      "native_release_profile"
+    ],
+    "existing_unit_tests": 43,
+    "existing_inert_cli_cases": 8,
+    "inline_cli_bytes_unchanged": true,
+    "inline_cli_sha256": "4e96927309a2f3ec724ecc071bf50d3fb01d2e5d1d0ec42583aad19130d3fccb",
+    "new_pr_trigger_paths": [
+      "scripts/native_release_profile.py",
+      "tooling/release-evidence-requirements.txt",
+      "tooling/estate-evidence-requirements.txt"
+    ],
+    "new_workflow_created": false,
+    "permissions": {
+      "contents": "read"
+    },
+    "manual_dispatch_inputs": {},
+    "manual_dispatch_performed": false
+  },
+  "admission_dependency": {
+    "producer_pull_request": 817,
+    "producer_received_commit": "cfa1392c7939bc201b591684a1ce7d2a63f7f770",
+    "received_catalogue_sha256": "8800458843a49db1c9d47ac24499450c914b83e1f2f586ab41948098d638dfb8",
+    "active_consumer_adoption_pull_request": 821,
+    "observed_adoption_head": "3442a906c76eb3b9bd58d4714a9b2aff8eb720a6",
+    "current_received_caller_pin": "e95df800eaa89dfe6962b955f3e6448e056d9493",
+    "consumer_adoption_received": false,
+    "local_duplicate_pin_proposal": "superseded and both paths restored exactly to received source; no publication",
+    "original_failed_enrolled_job": "https://github.com/edithatogo/repository-standards/actions/runs/52757123820/job/163288285604",
+    "pr808_receiving_held": true
+  },
+  "local_validation": {
+    "baseline_two_tests": "pass",
+    "test_first_original_pin_and_canary_trigger_failure": "2 failures retained",
+    "intermediate_exact_complete_lock_route_failure": "1 failure retained",
+    "proposed_two_test_green": "2 pass; pin proposal subsequently superseded",
+    "preliminary_four_module_tests": "65 pass, no failures/errors/skips; source receipt includes the superseded local pin proposal",
+    "actual_existing_canary_unit_step": "both real imports succeed, then 43 tests pass with strict warnings; canary and complete-lock bytes remain unchanged by pin restoration",
+    "initial_preflight": "52 isolated methods and workflow/compile checks pass; Conductor origin metadata check failed for a local cached clone",
+    "conductor_setup_correction": "exact original pinned commit/tree verified against authenticated local checkout; canonical official origin restored, with prior failure retained",
+    "final_retained_scope_preflight": {
+      "status": "pass",
+      "changed_paths": 9,
+      "isolated_modules": 2,
+      "isolated_methods": 45,
+      "workflow_hygiene_checks": 4,
+      "conductor_checks": 4,
+      "compile_and_diff_checks": 4,
+      "blob_pin_integrity": "not applicable: no producer scripts, policy catalogue or pinned blobs changed",
+      "receipt": "adoption-retained-preflight.json",
+      "receipt_sha256": "9d44efbed448f48d45d28f7c2b4062f710e6fb3d6167e868ed69749d2e6428c3",
+      "tested_handoff_sha256": "557b736230d5404ba4ef0b72b703700e503fe15793240dab869bf6e18938cf27",
+      "later_change": "Only this handoff metadata was updated to record the outcome and clarify private receipt locations; final metadata-only validation is retained separately."
+    }
+  },
+  "evidence_bindings": [
+    {
+      "path": "adoption-baseline.json",
+      "sha256": "290efeca5a4082f9a2e7bdc720fd57d7ccb30cd38016d81d4db577f77e62cc2a"
+    },
+    {
+      "path": "adoption-red.json",
+      "sha256": "4b701f60238f5f9fea976757816d07dfd451d83cc367bc778b74ff03b02309cf"
+    },
+    {
+      "path": "adoption-release-route-red.json",
+      "sha256": "123af67f5ac14c4728eb3c9bc3827c08fb6267e0b3aad1e714f112820893c72d"
+    },
+    {
+      "path": "adoption-green.json",
+      "sha256": "3f6e4eeb2ad360e84e030831ded5db0004a1519739bb86e04adc3f6c52d54a82"
+    },
+    {
+      "path": "adoption-focused.json",
+      "sha256": "9f881a0667c480b20d067c896e80ad101f437958bbf8e2d2837cebbeba7ebca2"
+    },
+    {
+      "path": "adoption-canary-unit-step.json",
+      "sha256": "92a8b5aa3bcab25fc7937ebc47fd04b61aaec2ed46714b0da3efa7b5a8c5c410"
+    },
+    {
+      "path": "adoption-source-preflight.json",
+      "sha256": "30153ca1dbeea98fe55f6d47a7e3a9faacd3da84d5e7565d82f61dee60c4c09f"
+    },
+    {
+      "path": "adoption-conductor-origin-correction.json",
+      "sha256": "fcafe669dc3502b6e172180785c43bceb025e3fedbcb19b907548ca04ba41b67"
+    },
+    {
+      "path": "adoption-pin-proposal-superseded.json",
+      "sha256": "10e733547bedbc8e918ff0affd1f44477f4fd26a3568361fb67457c0767320e2"
+    },
+    {
+      "path": "hosted-pr808-63-terminal-assessment.json",
+      "sha256": "cf55ab188a3c7a364ebe40f82fe668a72c07ee13953efe743cb74962d7e1951b"
+    },
+    {
+      "path": "hosted-pr817-receiving-observation.json",
+      "sha256": "f3c5d41c429322990ca05f5a016accbc55b7bd8c56dadec4fdde27c18bc929cd"
+    },
+    {
+      "path": "adoption-retained-preflight.json",
+      "sha256": "9d44efbed448f48d45d28f7c2b4062f710e6fb3d6167e868ed69749d2e6428c3"
+    },
+    {
+      "path": "adoption-retained-preflight-command.json",
+      "sha256": "12ed17c55bb62dde8d46fe60dc722951d1553a5bb87d8a5853195e90f498cc0a"
+    }
+  ],
+  "unchanged_controls": [
+    {
+      "path": ".github/workflows/security-python.yml",
+      "sha256": "95c76534d6ff4651a7163c56b275a774c3e8318dc1170c82ea6318c26099e058"
+    },
+    {
+      "path": "tests/test_security_static_workflows.py",
+      "sha256": "e1a883dc611d1a1b808460bf014947603180b0c0768104fa4e2badbcbf907db8"
+    },
+    {
+      "path": "profiles/opengrep-frozen-admissions.json",
+      "sha256": "8800458843a49db1c9d47ac24499450c914b83e1f2f586ab41948098d638dfb8"
+    },
+    {
+      "path": "profiles/security-scanners.json",
+      "sha256": "b1fe7e3a0accb8891ff243ee6160500cc136d2bb0e7b63c214da87782ae6fb45"
+    },
+    {
+      "path": ".github/actions/security-static/action.yml",
+      "sha256": "8368cf681b10fac5b88770a7f3b7771e6b8b6b2a02859ae18f4ad9040425de3d"
+    },
+    {
+      "path": "scripts/security_scanners.py",
+      "sha256": "9601e7c0292106419e5cf8c9a0f4270533e4a790eaef4b966d325ef4ecd45d25"
+    },
+    {
+      "path": "scripts/security_opengrep_admissions.py",
+      "sha256": "deb5f4910563d8b0c2547ca6b47dc40589216ddb35039f5c2cf3b10056007c5f"
+    },
+    {
+      "path": "scripts/release_supply_chain.py",
+      "sha256": "bdc8a0d623a8cd383bc81862e209349653b3cfb28d09c95cf644c4f4d17330a8"
+    },
+    {
+      "path": "scripts/native_release_profile.py",
+      "sha256": "1113589713d4b9b6d8bcf0a097a55f6296fabdc0ba86dfd86d9085f97752826c"
+    },
+    {
+      "path": "tooling/estate-evidence-requirements.txt",
+      "sha256": "3e66e34227e918ef76e97f9b3494b526e11abb049a9d884c6e85146bbd9f70b4"
+    },
+    {
+      "path": "tooling/community-bootstrap-build-requirements.txt",
+      "sha256": "68f5893ed45f4269f070b169a2f1326e2bfd34bcc4a877dfd340a2528bb3c8c6"
+    },
+    {
+      "path": "tooling/community-bootstrap-requirements.txt",
+      "sha256": "9fc8a7681f0176877282b10720e1daedb0263c24362dabdc40a7a7b290a19bb0"
+    },
+    {
+      "path": ".github/workflows/f02-enforcement-canary.yml",
+      "sha256": "5c1b595bb4cb8ba0d177be13f101a31591e96828fbd7b34cc684494f139c5406"
+    }
+  ],
+  "remaining_acceptance": [
+    "Independent actual-diff review of this retained canary increment.",
+    "Exact-candidate hosted canary must show the clean complete-lock installation, both imports, all 43 unit tests and all eight inert CLI cases.",
+    "Receive the incumbent #821 caller adoption and integrate current received main before fresh final PR808 qualification and ordinary protected receiving.",
+    "Retain separately observed node/npm advisory failures with their incumbent maintenance owners.",
+    "Complete native inventory, provenance, reproducibility, minimum runtime, package lifecycle, production support and release/publication acceptance remain outside this tooling correction."
+  ],
+  "authority": {
+    "write_authorized": false,
+    "publish_authorized": false,
+    "hosted_attestation_verified": false,
+    "production_support_approved": false,
+    "slsa_level_claim": "none"
+  },
+  "qualification_stage": {
+    "implemented": true,
+    "locally_tested": true,
+    "independently_reviewed": false,
+    "hosted_tested_for_new_route": false,
+    "received_into_protected_branch": false
+  },
+  "executor_packet": {
+    "path": "evidence/upstream-estate-lock",
+    "storage": "Private retained local execution packet held by the integrator; not a directory in the public repository tree.",
+    "binding_resolution": "All evidence_bindings paths below are relative to this private packet, not this Conductor directory."
+  }
+}

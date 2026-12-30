@@ -123,7 +123,7 @@ no formatting gate was weakened. No native development push run occurred.
 | CF-D native development evaluation | The twelve development collections and 144 responses remain unchanged. New owner/main run 52735526844 executes twelve responses on the separate six-case evaluation cohort: each repetition has three correct, two incorrect and one invalid answer, with zero appropriate abstentions. The native job fails; isolated attestation and original-byte authentication pass. Independent deterministic replay reproduces all recomputed evaluation fields; separate receipts verify runtime and cleanup. This authored source group is not an independent holdout and grants no task, runtime or operational admission. |
 | CF-D hosted residual supervisor | Source received through #807 at `7f761945`, tree `7e31bd5d`, connects residual selection to the existing agent entry point and isolated replacement protocol, with private claim consumption before inference and independent retained-candidate receiving. All 76 focused/adjacent tests and exact-source preflight pass; two independent reviews find no remaining source blocker. The original full 5,114-test local suite preserves three existing socket-capability failures. The combined queue candidate still requires current source-policy and full native/hosted validation. Commissioned worker/checker images, task/runtime/retention qualification and the private-state prerequisite remain open. The current rollout stays disabled. |
 | CF-D local coding executor integration | Received #806 connects the existing executor, claims and retained receiving; received #813 repairs its pinned Python 3.12 Git guard without changing evaluation requests. Independently authenticated run 52757120472 makes two actual native model calls in one executor invocation and retains an independently correct candidate, exact inputs and unrelated paths. The provider and claim journal are authored/in-memory; no durable live claim, contained runtime, independent task holdout or publication admission is established. All admission flags remain false. The authored fixture and hosted image supervisor own separate claim transitions and must not be nested. |
-| CF-E publication | The authored owned-branch repair lifecycle is witnessed: original first-attempt preparation 52748452767 retains correct and wrong candidates; stale run 52751069809 refuses the superseded source; advanced preparation 52753980725 is independently verified and owner-completed protected pilot #13 receives its exact tree at `44239cd8`. All three received behavioral checks and 28 consumer tests pass before and after receiving. Source #10 is closed unmerged. This demonstrates the authored maintainer-reviewed route; no model, durable execution claim or unattended writer ran. Provider #24 atomic stale-base refusal and operational admission remain unqualified. |
+| CF-E publication | [The 30 December native evidence](../frontier_03_managed_remediation_20261113/conflict-candidate-receiving-20261230.md) witnesses the authored owned-branch repair lifecycle: original first-attempt preparation 52748452767 retains correct and wrong candidates; stale run 52751069809 refuses the superseded source; advanced preparation 52753980725 is independently verified and owner-completed protected pilot #13 receives its exact tree at `44239cd8`. All three received behavioral checks and 28 consumer tests pass before and after receiving. Source #10 is closed unmerged. This demonstrates the authored maintainer-reviewed route; no model, durable execution claim or unattended writer ran. Provider #24 atomic stale-base refusal and operational admission remain unqualified. The owner-approved provider follow-up was submitted and verified; it is not provider resolution. This is verified-snapshot receiving, not an atomic assertion over an unrelated source branch. |
 | CF-F backlog service | Preserve earlier samples and the original scheduled queue failure/authorized retry. Two later first-attempt public jobs add four preparations and 70 controller requests while their completion jobs refuse stale main. Received-main push 52756632511 adds four preparations across four repositories and 36 requests, preserving all 331 prior charges at 335; its completion observes three current source-change holds and produces no patch. No new deterministic candidate or model runs. Retained ticket 45 gets a preparation, but the bounded observations do not establish sustained fairness, automatic recovery or execution of the unreceived queue correction. |
 | CF-F wakeups | Received #815 adds bounded pending-run retention to the central split callers and an opt-in renderer while preserving legacy defaults, guards and pins. Its versioned CF-F record separates declared configuration, original witnesses and open coverage. The dated immutable-source census covers 110 public repositories and 84 nonarchived private repositories: 91 recognized, two partial and eight missing public subscriptions among 101 nonarchived sources; one recognized and 83 partial private subscriptions. Complete generated configuration exists only in central Repository Standards and no audited private repository. Earlier bounded public event witnesses retain their exact source limits; source receiving and configuration recognition do not qualify every event, private execution, pending-run behavior or sustained service. |
 
@@ -762,9 +762,9 @@ depends on provider semantics and consumer protections. F07 depends on original
 execution artifacts and complete observed denominators; a green workflow with a
 skipped model/writer step is insufficient.
 
-### Received supervisor and current execution prerequisites
+### Historical readiness before native preparation
 
-The latest read-only pilot readiness receipt is
+The earlier read-only pilot readiness receipt is
 `66d2f37fe8103480ea0ea12a021b5eb0f3426d5bd761962528168458518d6e37`.
 It rehashes the original public handoff ZIP
 `b23c1d08d71f1ad98c56e471cddb134a9e7462d532c83bb72957efefaf9c06df`
@@ -775,11 +775,12 @@ records with all 324 preceding charges unchanged. Pilot source remains
 `24789d2d449c5ea54a24ae73355fc52c817e6b2c`. The PR's reported common ancestor
 `ff7f887b608fcc15cd84dd0054e61474612a72e3` is not the live target observation.
 
-The first `qualify_pilot=true`, `pilot_mode=prepare` manual workflow execution
-has not occurred. The connector has no dispatch operation, `gh` has no signed-in
-account, and the available browser services failed startup. Restoring one
-authorized dispatch route is an access prerequisite, not a new request for
-ordinary implementation approval. Preserve the owner/manual/main guards and
+At that observation, the first `qualify_pilot=true`, `pilot_mode=prepare`
+manual execution had not occurred: the connector had no dispatch operation,
+`gh` had no signed-in account, and browser services failed startup. The
+[30 December evidence](../frontier_03_managed_remediation_20261113/conflict-candidate-receiving-20261230.md)
+records the later original native preparation and independent receiving.
+Preserve the owner/manual/main guards and
 the same central commit/tree between actual preparation and stale receiving.
 The source must remain unchanged until the original prepare artifact is retained
 and independently verified. No claim, model call or writer is commissioned.

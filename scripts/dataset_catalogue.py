@@ -219,13 +219,13 @@ def kind(path):
     return None
 
 
-def scan_project(row):
+def scan_project(row, *, private=False):
     name = row["full_name"]
     require(
         NAME.fullmatch(name)
-        and row["private"] is False
-        and row["visibility"] == "public",
-        "unknown or non-public GitHub identity",
+        and row["private"] is private
+        and row["visibility"] == ("private" if private else "public"),
+        "unknown or non-public GitHub identity" if not private else "invalid private identity",
     )
     record = {"project": name, "commit": "", "status": "", "candidates": 0}
     for flag in ("fork", "archived", "disabled"):
