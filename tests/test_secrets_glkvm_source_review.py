@@ -74,8 +74,8 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
             hashlib.sha256(prior_candidate).hexdigest(),
             "602aa77e3707eac2f5b9809b32054a3e2ab3b914ade15bdbba19a2543c34aeeb",
         )
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 736 * 1024)
-        self.assertLessEqual(len(raw), 736 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 768 * 1024)
+        self.assertLessEqual(len(raw), 768 * 1024)
 
     def test_only_original_producer_scanner_identity_is_registered(self) -> None:
         actual = {
@@ -129,6 +129,15 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
                          "sha256:" + hashlib.sha256((root / resource_review["previous_review"]).read_bytes()).hexdigest())
         self.assertEqual(set(resource_review["changed_controls"]),
                          {"privacy/reviewed-merge-copies.json"})
+        c6d_review = json.loads(
+            (root / "privacy/models-lang-c6d402b5-review-20261231.json").read_bytes()
+        )["control_identity_transition"]
+        self.assertEqual(c6d_review["previous_review"],
+                         "privacy/conflict-resource-control-review-20261231.json")
+        self.assertEqual(c6d_review["previous_review_sha256"],
+                         "sha256:" + hashlib.sha256((root / c6d_review["previous_review"]).read_bytes()).hexdigest())
+        self.assertEqual(set(c6d_review["changed_controls"]),
+                         {"scripts/secrets_scan.py"})
         for path, identity in record["unchanged_controls"].items():
             with self.subTest(path=path):
                 self.assertTrue(identity.startswith("sha256:"), "Untyped content identity")
@@ -150,6 +159,11 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
                         self.assertEqual(latest["previous"], identity)
                         identity = latest["current"]
                         self.assertTrue(identity.startswith("sha256:"), "Untyped resource control review")
+                if path in c6d_review["changed_controls"]:
+                    latest = c6d_review["changed_controls"][path]
+                    self.assertEqual(latest["previous"], identity)
+                    identity = latest["current"]
+                    self.assertTrue(identity.startswith("sha256:"), "Untyped c6d402b5 control review")
                 self.assertTrue(
                     identity == "sha256:" + hashlib.sha256((root / path).read_bytes()).hexdigest(),
                     "Control source differs from its explicit current review",

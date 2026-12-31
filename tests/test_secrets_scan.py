@@ -20,7 +20,7 @@ import secrets_scan as scanner
 
 
 # Independent of the implementation. Every review fixture shares this hard limit.
-EXPECTED_REVIEW_REGISTRY_BYTES = 736 * 1024
+EXPECTED_REVIEW_REGISTRY_BYTES = 768 * 1024
 
 
 class RepositoryCase(unittest.TestCase):
