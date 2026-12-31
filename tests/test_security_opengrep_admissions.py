@@ -1,6 +1,7 @@
 """Received policy applicability using inert observations and ordinary files."""
 from __future__ import annotations
 
+import ast
 import copy
 import hashlib
 import json
@@ -224,6 +225,61 @@ class AdmissionTests(unittest.TestCase):
         self.put("new_caller.py", "value = 8\n")
         with self.assertRaises(ValueError):
             reader.recheck()
+
+
+class OsDownloadDiagnosticAdmissionTests(unittest.TestCase):
+    """Bind retained native evidence without granting changed-source reuse."""
+
+    def setUp(self):
+        self.root = Path(__file__).resolve().parents[1]
+        self.evidence = json.loads((self.root / "profiles" /
+            "opengrep-os-download-diagnostics-review-20261231.json").read_bytes())
+        catalogue = self.root / "profiles/opengrep-frozen-admissions.json"
+        document = json.loads(catalogue.read_bytes())
+        policy = json.loads((self.root / "profiles/security-scanners.json").read_bytes())
+        self.consumer = admissions.load_catalogue(
+            catalogue, policy["python_admissions"]["sha256"], expected=document["qualification"],
+            repository="edithatogo/repository-standards", repository_id=1318044577, source=".")
+        self.entry = next(entry for entry in self.consumer["findings"]
+                          if entry["path"] == self.evidence["source"]["path"])
+
+    def test_retained_native_observation_binds_exact_candidate_bytes(self):
+        fingerprint = admissions.review.native_finding_sha256(self.evidence["native_finding"])
+        self.assertEqual(fingerprint, self.evidence["native_finding_sha256"])
+        for field, expected in (("finding_sha256", fingerprint),
+                                ("source_sha256", self.evidence["source"]["source_sha256"])):
+            with self.subTest(field=field):
+                self.assertEqual(self.entry[field], expected)
+        for field in ("path", "rule_id", "severity", "reason", "prerequisites",
+                      "inventory_prerequisites"):
+            self.assertEqual(self.entry[field], self.evidence["previous_entry"][field])
+
+
+    def test_existing_callee_context_remains_exact(self):
+        source = (self.root / self.entry["path"]).read_bytes()
+        function = next(node for node in ast.parse(source).body
+                        if isinstance(node, ast.FunctionDef) and node.name == "download")
+        segment = ast.get_source_segment(source.decode(), function).encode()
+        self.assertEqual(hashlib.sha256(segment).hexdigest(),
+                         self.evidence["source"]["callee_source_sha256"])
+        self.assertEqual(self.entry["prerequisites"], [])
+        self.assertEqual(self.entry["inventory_prerequisites"], [])
+
+    def test_same_native_observation_cannot_admit_different_file_bytes(self):
+        with tempfile.TemporaryDirectory(prefix="os-admission-context-") as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", str(root)], check=True, capture_output=True)
+            path = root / self.entry["path"]
+            path.parent.mkdir(parents=True)
+            path.write_text("value = 1\n")
+            subprocess.run(["git", "-C", str(root), "add", "--", self.entry["path"]],
+                           check=True, capture_output=True)
+            counts, receipt = admissions.match_admissions(
+                root, dict(self.consumer, findings=[self.entry]),
+                {"results": [self.evidence["native_finding"]]}, targets=[self.entry["path"]],
+                run_process=opengrep.run_bounded, deadline=time.monotonic() + 10)
+            self.assertEqual(counts, [0])
+            self.assertEqual(receipt, {"applied_admissions": 0, "inactive_admissions": 1})
 
 
 if __name__ == "__main__":

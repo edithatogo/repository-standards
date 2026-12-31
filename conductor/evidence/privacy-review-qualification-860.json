@@ -1,0 +1,29 @@
+{
+  "observed_on": "2026-12-31",
+  "timezone": "Australia/Brisbane",
+  "scanner_action": "7d5d0d663e6daaa0c18745991eafc2fc5a97f9d8",
+  "status": "received_producer_selected_for_root_and_template",
+  "previous_qualification_evidence": "conductor/evidence/privacy-review-qualification-846.json",
+  "previous_scanner_action": "e9b341b86b2d592f71b5a9250ed368666257019c",
+  "source_receiving": {
+    "pull_request": 860,
+    "received_commit": "7d5d0d663e6daaa0c18745991eafc2fc5a97f9d8",
+    "received_tree": "0cde5131b857c86ef95562343a0748ad2f84b31d",
+    "received_at_utc": "2026-12-31T00:35:50Z",
+    "scope": "Exact conflict-resource metadata reviews. Scanner code, rules and admission limits are unchanged."
+  },
+  "source_canary": "https://github.com/edithatogo/repository-standards/actions/runs/52871700923/job/163678488167",
+  "source_canary_artifact": {
+    "run_attempt": 1,
+    "artifact_id": 18291465817,
+    "size_bytes": 1483,
+    "sha256": "9bf003d5f47f6c8ed00809933cad5cff090770dbedc6509989dd3cc29f5860fe"
+  },
+  "historical_range": {
+    "base": "ca779132aaa13c706ee470397e0da12e96fc245e",
+    "head": "9dbde1a621b477c9a824820d1cf9095bac1db3da",
+    "original_failed_privacy_run": "https://github.com/edithatogo/repository-standards/actions/runs/52867530591/attempts/1",
+    "source_canary_result": "The one finding blocks without its exact review and clears with it. Staged and modified controls still block."
+  },
+  "notes": "Verify the pinned caller on its own revision. The original failed receipt is unchanged. This selection does not assert rollout to other repositories or qualify execution or writing."
+}
