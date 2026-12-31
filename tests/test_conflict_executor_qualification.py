@@ -4,7 +4,9 @@ from contextlib import redirect_stdout
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -108,6 +110,37 @@ class QualificationTests(unittest.TestCase):
         self.assertTrue((self.output / 'candidate/candidate.bundle').is_file())
         self.assertEqual(json.loads((self.output / 'agent-1/result.json').read_bytes()), self.response)
 
+    def test_executor_claim_is_retained_and_reopened_by_an_independent_process(self):
+        result = self.run_fixture()
+        self.assertTrue(result['local_journal_reopened'])
+        journal = json.loads((self.output / 'journal.json').read_bytes())
+        self.assertEqual(journal['scope'], 'authored_local_git_provider')
+        self.assertIs(journal['off_host_durability_verified'], False)
+        snapshot = json.loads((self.output / 'snapshot.json').read_bytes())
+        program = '''import json, sys
+from pathlib import Path
+sys.path[:0] = [str(Path(sys.argv[1]) / name) for name in ('scripts', 'tests')]
+from conflict_journal_qualification import NativeJournal
+from maintenance_state import Hosted
+api = NativeJournal(Path(sys.argv[2]), target=int(sys.argv[3]))
+checkpoint = api.store().read()
+api.git.required('fsck', '--full', '--strict')
+print(json.dumps(dict(head=checkpoint.head, events=checkpoint.events,
+                     record=Hosted(api.store()).reservation()[0], seal_tags=api.tags)))
+'''
+        raw = qualification.run_bounded(
+            [sys.executable, '-I', '-S', '-B', '-c', program, str(qualification.ROOT),
+             str(self.output / 'journal.git'), str(snapshot['repository_id'])],
+            env={name: os.environ[name] for name in ('PATH', 'SYSTEMROOT', 'WINDIR') if name in os.environ},
+            limit=qualification.MAX_EVIDENCE_BYTES, timeout=20)
+        reopened = json.loads(raw)
+        self.assertEqual(reopened, {name: journal[name] for name in reopened})
+        self.assertEqual(reopened['record']['state'], 'conflict_finished')
+        self.assertEqual(sum(row['arguments']['state'] == 'conflict_consumed'
+                             for row in reopened['events']), 1)
+        self.assertEqual(qualification.seal_output(self.output),
+                         json.loads((self.output / 'file-manifest.json').read_bytes()))
+
     def test_abstention_is_negative_evidence_and_consumed_once(self):
         self.response = {'schema_version': 1, 'status': 'abstain', 'content': None}
         result = self.run_fixture()
@@ -148,6 +181,20 @@ class QualificationTests(unittest.TestCase):
                 runtime_receipt=self.runtime, config_path=self.config)
         agent.assert_not_called()
         self.assertEqual(marker.read_text(), 'original')
+
+    def test_loaded_maintenance_profile_changes_invalidate_source_manifest(self):
+        original_read = qualification.batch._read_path
+        baseline = qualification.source_hashes()
+        for name in ('profiles/maintenance-capabilities.json', 'profiles/cumulative-maintenance.json',
+                     'profiles/maintenance-sources.json'):
+            with self.subTest(profile=name):
+                def read(path, *args, **kwargs):
+                    raw = original_read(path, *args, **kwargs)
+                    return raw + b'\n' if path == qualification.ROOT / name else raw
+                with patch.object(qualification.batch, '_read_path', side_effect=read):
+                    changed = qualification.source_hashes()
+                self.assertNotEqual(qualification.digest(baseline), qualification.digest(changed))
+                self.assertEqual({key for key in changed if changed[key] != baseline[key]}, {name})
 
     def test_cli_preserves_preexisting_output_and_source_directory(self):
         self.output.mkdir(mode=0o700)

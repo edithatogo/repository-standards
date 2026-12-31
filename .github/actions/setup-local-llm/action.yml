@@ -1,9 +1,9 @@
-name: Setup local LLM (llama.cpp MTP)
-description: Restore or download, verify, and start a local llama-server with Multi-Token Prediction (MTP) on CPU runners
+name: Setup local LLM (pinned llama.cpp condition)
+description: Verify and start the selected local decoder on CPU runners; accurate MTP remains the default
 
 inputs:
   model_repo:
-    description: Hugging Face repository containing the MTP-enabled GGUF weights
+    description: Hugging Face repository containing the pinned GGUF weights
     required: false
     default: 'unsloth/Qwen3.5-9B-MTP-GGUF'
   model_file:
@@ -22,6 +22,10 @@ inputs:
     description: Expected SHA-256 for a custom GGUF. Built-in models use the managed manifest.
     required: false
     default: ''
+  runtime_condition:
+    description: Frozen decoder condition; accurate MTP is unchanged, plain is the explicit existing 1.5B candidate
+    required: false
+    default: 'accurate-mtp-v1'
   llama_cpp_release:
     description: Pinned ggml-org/llama.cpp release tag (post-May 2026 with draft-mtp support)
     required: false
@@ -63,12 +67,18 @@ runs:
         MODEL_ALIAS: ${{ inputs.model_alias }}
         MODEL_REV: ${{ inputs.model_revision }}
         MODEL_SHA256: ${{ inputs.model_sha256 }}
+        RUNTIME_CONDITION: ${{ inputs.runtime_condition }}
         LLAMA_RELEASE: ${{ inputs.llama_cpp_release }}
         LLAMA_SHA256: ${{ inputs.llama_cpp_sha256 }}
         RUNNER_TEMP_DIR: ${{ runner.temp }}
       run: |
         set -euo pipefail
         LC_ALL=C
+
+        case "${RUNTIME_CONDITION-accurate-mtp-v1}" in
+          accurate-mtp-v1|qwen-coder-15b-plain-v1) ;;
+          *) echo "::error::Unsupported runtime condition."; exit 2 ;;
+        esac
 
         [[ "$MODEL_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && "$MODEL_REPO" != *..* ]] || {
           echo "::error::Invalid model_repo format."
@@ -93,6 +103,23 @@ runs:
           echo "::error::Require a pinned model revision and SHA-256."
           exit 2
         }
+
+        if [[ "${RUNTIME_CONDITION-accurate-mtp-v1}" == "qwen-coder-15b-plain-v1" ]]; then
+          read -r EXPECTED_REPO EXPECTED_FILE EXPECTED_REV EXPECTED_MODEL_SHA < <(
+            jq -er '[.candidates[] | select(.id == "qwen_coder_15b")] |
+              if length == 1 and .[0].context_tokens == 8192 and .[0].output_tokens == 2048 then
+                .[0].artifact | [.model_id, .filename, .revision, .sha256] | @tsv
+              else error("frozen plain candidate unavailable") end' \
+              "$GITHUB_ACTION_PATH/../../../profiles/merge-conflict-models.json"
+          )
+          [[ "$MODEL_REPO" == "$EXPECTED_REPO" && "$MODEL_FILE" == "$EXPECTED_FILE" &&
+             "$MODEL_REV" == "$EXPECTED_REV" && "$MODEL_SHA256" == "$EXPECTED_MODEL_SHA" &&
+             "$MODEL_ALIAS" == "qwen2.5-coder-1.5b-plain" && "$LLAMA_RELEASE" == "b11960" &&
+             -z "$LLAMA_SHA256" ]] || {
+            echo "::error::Plain condition requires the existing exact candidate and runtime pins."
+            exit 2
+          }
+        fi
 
         [[ "$LLAMA_RELEASE" =~ ^b[0-9]+$ ]] || {
           echo "::error::Invalid llama_cpp_release; expected pinned build tag like b11960."
@@ -208,13 +235,14 @@ runs:
           exit 1
         fi
 
-    - name: Start local llama-server with MTP speculative decoding
+    - name: Start local llama-server with the selected decoder
       id: start-server
       shell: bash
       env:
         CACHE_DIR: ${{ steps.resolve.outputs.cache_dir }}
         MODEL_PATH: ${{ steps.resolve.outputs.model_path }}
         MODEL_ALIAS: ${{ inputs.model_alias }}
+        RUNTIME_CONDITION: ${{ inputs.runtime_condition }}
         LOG_FILE: ${{ runner.temp }}/llama-server.log
         PID_FILE: ${{ runner.temp }}/llama-server.pid
         # llama.cpp b11960 logs 'adding speculative implementation draft-mtp' at trace level (4).
@@ -225,21 +253,31 @@ runs:
         SERVER_BIN="${CACHE_DIR}/llama-bin/llama-server"
         rm -f "$LOG_FILE" "$PID_FILE"
 
+        case "${RUNTIME_CONDITION-accurate-mtp-v1}" in
+          accurate-mtp-v1)
+            CONTEXT_ARGS=(--ctx-size 16384)
+            DECODER_ARGS=(--spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-p-min 0.65)
+            ;;
+          qwen-coder-15b-plain-v1)
+            CONTEXT_ARGS=(--ctx-size 8192)
+            DECODER_ARGS=(--spec-type none --n-predict 2048 --no-context-shift)
+            ;;
+          *) echo "::error::Unsupported runtime condition."; exit 2 ;;
+        esac
+
         "$SERVER_BIN" \
           --model "$MODEL_PATH" \
           --alias "$MODEL_ALIAS" \
           --host 127.0.0.1 \
           --port 8080 \
-          --ctx-size 16384 \
+          "${CONTEXT_ARGS[@]}" \
           --threads 4 \
           --threads-batch 4 \
           --batch-size 1024 \
           --ubatch-size 256 \
           --parallel 1 \
           --jinja \
-          --spec-type draft-mtp \
-          --spec-draft-n-max 3 \
-          --spec-draft-p-min 0.65 \
+          "${DECODER_ARGS[@]}" \
           --cache-type-k q8_0 \
           --cache-type-v q8_0 \
           --temp 0.6 \
@@ -263,6 +301,7 @@ runs:
       env:
         LOG_FILE: ${{ runner.temp }}/llama-server.log
         MODEL_ALIAS: ${{ inputs.model_alias }}
+        RUNTIME_CONDITION: ${{ inputs.runtime_condition }}
       run: |
         set -euo pipefail
 
@@ -279,7 +318,8 @@ runs:
           sleep 2
         done
 
-        if ! grep -Eqi "(draft-mtp|speculative.*mtp|n_draft.*=.*3)" "$LOG_FILE"; then
+        if [[ "${RUNTIME_CONDITION-accurate-mtp-v1}" == "accurate-mtp-v1" ]] &&
+           ! grep -Eqi "(draft-mtp|speculative.*mtp|n_draft.*=.*3)" "$LOG_FILE"; then
           echo "::error::MTP speculative decoding did not initialize. Check GGUF metadata and llama.cpp version."
           cat "$LOG_FILE"
           exit 1
@@ -301,4 +341,8 @@ runs:
           echo "$RESPONSE"
           exit 1
         }
-        echo "Verified: llama-server active with draft-mtp enabled."
+        if [[ "${RUNTIME_CONDITION-accurate-mtp-v1}" == "accurate-mtp-v1" ]]; then
+          echo "Verified: llama-server active with draft-mtp enabled."
+        else
+          echo "Verified: llama-server health and smoke for the explicit plain decoder; no runtime admission."
+        fi

@@ -1,5 +1,17 @@
 # Execution plan — Continuous assurance scorecard and frontier certification
 
+## 31 December — scheduled recovery and remaining event witnesses
+
+Continue the [existing shared package](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md#31-december-continuation-exact-inputs-and-persistent-qualification)
+without changing the dated census or claiming coverage from configuration.
+
+- [x] Authenticate later scheduled estate run 52828025221 and compare its original
+  queue, source and observation interval with the preserved lost wake-ups.
+- [x] Verify remaining owner PR/eligibility and target-push transitions using one
+  separate benign nondefault-target fixture; preserve external #839 unchanged.
+- [ ] Retain per-event evidence, failed or coalesced starts, API/latency/attempt
+  counts and actual scope; keep sustained fairness and private execution separate.
+
 ## 30 December — manual recovery and current configuration gaps
 
 - [x] Verify original run 52701651528 artifacts and retain failed queue receiving
