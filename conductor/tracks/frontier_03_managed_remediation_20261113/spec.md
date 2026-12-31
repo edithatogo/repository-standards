@@ -46,10 +46,13 @@ evidence for those exact changes. It does not qualify an unattended repair-PR
 writer or the failed dual-ref transaction. Adopt only the actual received
 policy producer revision, then validate the complete combined consumer source.
 
-Keep owner PR-target execution in its separately scoped caller when the provider
-requires an event-policy decision. Preserve all-branch push, named CI completion,
-schedule and dispatch behavior. Source receiving, provider policy readback and
-actual event execution are separate requirements; no broad exception is implied.
+Evaluate caller coverage within its actual policy epoch. Received #856 retires
+the central direct PR-target caller; preserve that decision and record immediate
+PR-event coverage as incomplete until an allowed replacement actually executes.
+Historical PR-target witnesses cannot certify the new configuration. Preserve
+all-branch push, named CI completion, schedule and dispatch behavior. Source
+receiving, provider policy readback and actual execution remain separate; a
+queued or cancelled zero-job observer supplies no detection evidence.
 
 Use a genuine eligible consumer fixture for the repair-PR alternative. Preserve
 its required gate and independently frozen behavioral command, exact source and

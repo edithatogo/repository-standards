@@ -16,14 +16,25 @@ Source, native task qualification and natural advisory delivery remain separate.
 ## 31 December — persistent qualification continuation
 
 Use the [existing shared package](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md#31-december-continuation-exact-inputs-and-persistent-qualification)
-on received #844. Preserve the source-received #843/#844 work and prior failures.
+as the current receiving record; historical source and failed receipts remain linked.
 
-- [x] Exercise consumed-attempt and candidate-retention transitions across actual
-  separate processes and an on-disk Git journal, including ambiguous receiving.
-- [ ] Independently verify original hosted persistence/receiver evidence and the
-  exact source package before ordinary protected receiving.
-- [ ] Retain authenticated operational private-state, #24 transaction, model,
-  runtime and unattended publication acceptance as separate open conditions.
+- [x] Exercise consumed-attempt and retained-candidate transitions across separate
+  processes and native Git, including ambiguous acknowledgements and stale input.
+- [x] Independently authenticate original hosted persistence/receiving evidence
+  and protected #848 at `9dbde1a6`, tree `41ce85ce`; 5,414 tests/173 skips pass.
+- [x] Authenticate native trial 52867918900: complete first-call input, two actual
+  model calls, sealed consumption, retained wrong candidate, independent behavior
+  refusal, reopened terminal journal and duplicate refusal without callbacks.
+- [x] Receive exact privacy producer #860 at `7d5d0d66`, tree `0cde5131`;
+  original PR/main 5,430-test policy and eight-observation native canary reproduce.
+  Preserve #857's superseded history and separate #866 consumer ownership.
+- [x] Receive exact OS source-policy producer #868 at `dbcc9853`, preserving
+  separately received #866 privacy adoption and #873's context restoration.
+- [ ] Receive its immutable consumer pin, diagnostic and schema-v2 corrections
+  in the existing held #867 package, then authenticate the separate native trial.
+- [ ] Qualify authenticated operational private-state and publication separately.
+  #24 retains its failed atomic predicate; the protected owned-repair snapshot
+  witness does not commission an unattended writer or qualify that transaction.
 
 ## 30 December — queue receiving continuation
 

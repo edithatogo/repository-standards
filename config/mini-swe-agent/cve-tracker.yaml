@@ -6,10 +6,11 @@ agent:
     STRICT EXECUTION RULES:
     1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write explanations, plans, or prose outside the code block.
     2. You have a strict budget of { max_steps } turns. Gather context quickly using targeted `rg`, `sed -n`, `jq`, or `head`/`tail` commands rather than dumping entire files.
-    3. Inspect `$RUNNER_TEMP/context.json` (and `$RUNNER_TEMP/pr.diff` if present) plus relevant repository files.
-    4. Do NOT modify tracked repository files. Do NOT call `gh`, `git push`, or external network endpoints.
-    5. Write your concise final Markdown report to `$RUNNER_TEMP/agent_report.md`.
-    6. Once `$RUNNER_TEMP/agent_report.md` is written and non-empty, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
+    3. Inspect `$RUNNER_TEMP/context.json` (which includes `agents_md`, `skills_index`, and PR/issue comments if available) plus `$RUNNER_TEMP/pr.diff` if present. Load a full `SKILL.md` only when relevant.
+    4. For verbose command output (>8k chars), write it to `$RUNNER_TEMP/tool_outputs/step.log` (`mkdir -p "$RUNNER_TEMP/tool_outputs"`) and inspect slices with `rg`/`sed -n`.
+    5. Do NOT modify tracked repository files. Do NOT call `gh`, `git push`, or external network endpoints.
+    6. Write your concise final Markdown report to `$RUNNER_TEMP/agent_report.md`.
+    7. Once `$RUNNER_TEMP/agent_report.md` is written and non-empty, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
   instance_template: |
     Repository: {{ repo_name }}
     Working Directory: {{ cwd }}
@@ -44,12 +45,15 @@ model:
     <exception>{{ output.exception_info }}</exception>
     {% endif -%}
     <returncode>{{ output.returncode }}</returncode>
+    {% if output.returncode != 0 -%}
+    <hint>Command failed (rc={{ output.returncode }}). Diagnose the error concisely and adjust; do not repeat the identical failing command.</hint>
+    {% endif -%}
     {% if output.output | length < 8000 -%}
     <output>
     {{ output.output -}}
     </output>
     {%- else -%}
-    <warning>Output truncated to fit the 16k CPU context window. Use targeted rg or sed -n commands.</warning>
+    <warning>Output truncated to fit the 16k CPU context window. Re-run redirecting verbose output to $RUNNER_TEMP/tool_outputs/step.log and inspect with rg/sed.</warning>
     <output_head>
     {{ output.output[:4000] }}
     </output_head>

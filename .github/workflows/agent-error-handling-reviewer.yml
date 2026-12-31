@@ -65,30 +65,51 @@ jobs:
         ISSUE_NUMBER: ''
       run: |
         set -euo pipefail
+        mkdir -p "$RUNNER_TEMP_DIR/tool_outputs"
         python3 - "$CONFIG_PATH" "$TASK_FILE" "$RUNNER_TEMP_DIR/context.json" <<'PY'
         from pathlib import Path
-        import json, os, sys, yaml
+        import json, os, re, sys, yaml
         cfg = yaml.safe_load(Path(sys.argv[1]).read_text(encoding='utf-8'))
         prompt = str(cfg['aw_template']['task_prompt']).strip()
         Path(sys.argv[2]).write_text(prompt + '\n', encoding='utf-8')
+        agents_path = Path('AGENTS.md')
+        agents_md = agents_path.read_text(encoding='utf-8')[:3000] if agents_path.is_file() else ''
+        skills_index = []
+        for skill_file in sorted(Path('.agents/skills').glob('*/SKILL.md')):
+            raw = skill_file.read_text(encoding='utf-8', errors='replace')
+            m = re.match(r'\A---\r?\n(.*?)\r?\n---', raw, re.DOTALL)
+            if not m:
+                continue
+            fm = yaml.safe_load(m.group(1)) or {}
+            if isinstance(fm, dict) and fm.get('name'):
+                skills_index.append({
+                    'name': str(fm.get('name', '')),
+                    'description': str(fm.get('description', '')).strip()[:200],
+                    'path': str(skill_file),
+                })
         ctx = {
             'repository': os.environ.get('REPO_NAME', ''),
             'event_name': os.environ.get('EVENT_NAME', ''),
             'pr_number': os.environ.get('PR_NUMBER', '').strip(),
             'issue_number': os.environ.get('ISSUE_NUMBER', '').strip(),
+            'agents_md': agents_md,
+            'skills_index': skills_index,
         }
         Path(sys.argv[3]).write_text(json.dumps(ctx, indent=2) + '\n', encoding='utf-8')
         PY
         rm -f "$RUNNER_TEMP_DIR/agent_report.md" "$RUNNER_TEMP_DIR/agent_labels.json" "$RUNNER_TEMP_DIR/pr.diff"
         if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
-          gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels > "$RUNNER_TEMP_DIR/pr.json"
+          gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels,comments,reviews > "$RUNNER_TEMP_DIR/pr.json"
           gh pr diff "$PR_NUMBER" -R "$REPO_NAME" > "$RUNNER_TEMP_DIR/pr.diff"
           python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/pr.json" <<'PY'
         import json, sys
         from pathlib import Path
         ctx_path = Path(sys.argv[1])
         ctx = json.loads(ctx_path.read_text(encoding='utf-8'))
-        ctx['pull_request'] = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))
+        pr = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))
+        pr['comments'] = (pr.get('comments') or [])[-15:]
+        pr['reviews'] = (pr.get('reviews') or [])[-10:]
+        ctx['pull_request'] = pr
         ctx_path.write_text(json.dumps(ctx, indent=2) + '\n', encoding='utf-8')
         PY
           rm -f "$RUNNER_TEMP_DIR/pr.json"
@@ -171,18 +192,35 @@ jobs:
           echo "Dry run enabled; report written to step summary only."
           exit 0
         fi
+        if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then THREAD_ID="agent-error-handling-reviewer-pr-${PR_NUMBER}"; elif [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then THREAD_ID="agent-error-handling-reviewer-issue-${ISSUE_NUMBER}"; else THREAD_ID="agent-error-handling-reviewer-repo"; fi
+        MARKER="<!-- agent-thread:${THREAD_ID} -->"
+        MARKER_REPORT="$RUNNER_TEMP_DIR/agent_report_marked.md"
+        { printf "%s\n\n" "$MARKER"; cat "$REPORT_FILE"; } > "$MARKER_REPORT"
+        upsert_comment() {
+          local target_num="$1"
+          local existing_id
+          existing_id="$(gh api "repos/${REPO_NAME}/issues/${target_num}/comments?per_page=100" --jq "[.[] | select(.body | contains(\"${MARKER}\"))] | .[0].id // empty" || true)"
+          if [[ -n "$existing_id" ]]; then
+            gh api -X PATCH "repos/${REPO_NAME}/issues/comments/${existing_id}" -F body=@"$MARKER_REPORT" >/dev/null
+          else
+            gh api -X POST "repos/${REPO_NAME}/issues/${target_num}/comments" -F body=@"$MARKER_REPORT" >/dev/null
+          fi
+        }
         if [[ -n "$(git status --porcelain)" ]]; then
           python3 scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"
-          BRANCH="agent/error-handling-reviewer-${GITHUB_RUN_ID}"
+          BRANCH="$THREAD_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           gh auth setup-git
-          git checkout -b "$BRANCH"
+          git checkout -B "$BRANCH"
           git add -A
           git commit -m "chore(agent): error-handling-reviewer"
-          git push origin "$BRANCH"
-          gh pr create -R "$REPO_NAME" --head "$BRANCH" --title "Error Handling Reviewer" --body-file "$REPORT_FILE"
+          EXISTING_PR="$(gh pr list -R "$REPO_NAME" --state open --head "$BRANCH" --json url --jq ".[0].url // empty")"
+          git push --force-with-lease origin "$BRANCH"
+          if [[ -z "$EXISTING_PR" ]]; then
+            gh pr create -R "$REPO_NAME" --head "$BRANCH" --title "Error Handling Reviewer" --body-file "$MARKER_REPORT"
+          fi
         fi
         if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
-          gh pr comment "$PR_NUMBER" -R "$REPO_NAME" --body-file "$REPORT_FILE"
+          upsert_comment "$PR_NUMBER"
         fi
