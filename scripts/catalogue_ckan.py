@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlencode
@@ -189,11 +189,14 @@ def verify(cards):
     }
 
 
+def expiry(observed, issued):
+    return int(min(issued + 8 * 3600, observed.timestamp() + 36 * 3600))
+
+
 def lease(state, owner):
     """A crash or missed owner refresh cannot leave the catalogue open indefinitely."""
     source = json.loads((owner / "receipt.json").read_bytes())
-    cutoff = datetime.fromisoformat(source["hub_observed"]).timestamp() + 36 * 3600
-    expires = int(min(time.time() + 8 * 3600, cutoff))
+    expires = expiry(datetime.fromisoformat(source["hub_observed"]), time.time())
     require(expires > time.time(), "expired owner snapshot")
     with tempfile.NamedTemporaryFile(mode="w", dir=state / "public", delete=False) as f:
         f.write(str(expires))
@@ -218,7 +221,62 @@ def project(owner):
         os.environ.pop("UC_TOKEN", None)
 
 
-def operate(owner, state, mode):
+def refresh_status(owner, state, since):
+    """Check local evidence for one interval. Never publish or revoke a lease here."""
+    start = datetime.fromisoformat(since)
+    require(start.tzinfo is not None and start <= datetime.now(UTC), "invalid interval start")
+    with (state / "sync.lock").open("r") as sync, (owner / "refresh.lock").open("r") as source:
+        for lock in (sync, source):
+            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        publication.plans(owner)
+        raw = (owner / "receipt.json").read_bytes()
+        receipt = json.loads(raw)
+        portal = json.loads((state / "receipt.json").read_bytes())
+        require(
+            portal.get("owner_receipt_sha256") == sha256(raw).hexdigest(),
+            "different owner receipt",
+        )
+        observed = datetime.fromisoformat(receipt["hub_observed"])
+        verified = datetime.fromisoformat(receipt["verified_at"])
+        published = portal["verified_at"]
+        until = portal["valid_until"]
+        now = time.time()
+        require(
+            type(published) is int
+            and type(until) is int
+            and 0 <= (verified - observed).total_seconds() <= 1800
+            and int(verified.timestamp()) <= published <= now < until <= expiry(observed, published)
+            and int((state / "public/until").read_text()) == until,
+            "unverified publication window",
+        )
+        counts = portal["counts"]
+        total = portal["records"]
+        require(
+            isinstance(counts, dict)
+            and set(counts) == {"created", "updated", "unchanged", "withdrawn"},
+            "invalid CKAN counts",
+        )
+        require(
+            all(
+                type(n) is int and n >= 0
+                for n in (total, portal["compared"], portal["replay_writes"], *counts.values())
+            )
+            and portal["replay_writes"] == 0
+            and total == portal["compared"] == sum(counts.values()) - counts["withdrawn"]
+            and re.fullmatch("[0-9a-f]{64}", portal["projection_sha256"]),
+            "incomplete CKAN comparison",
+        )
+        return {
+            "fresh": observed >= start,
+            "hub_observed": observed.astimezone(UTC).isoformat(),
+            "owner_verified": verified.astimezone(UTC).isoformat(),
+            "ckan_verified": datetime.fromtimestamp(published, UTC).isoformat(),
+            "valid_until": datetime.fromtimestamp(until, UTC).isoformat(),
+            "records": total,
+        }
+
+
+def operate(owner, state, mode, since=None):
     private(owner)
     if mode == "start":
         setup(state)
@@ -230,6 +288,8 @@ def operate(owner, state, mode):
         and not (state / "public").is_symlink(),
         "keep CKAN and UC state separate",
     )
+    if mode == "status":
+        return refresh_status(owner, state, since)
     until = state / "public" / "until"
     with (state / "sync.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -259,7 +319,8 @@ def operate(owner, state, mode):
                 result.update(verify(cards))
                 if mode == "sync":
                     result["verified_at"] = int(time.time())
-                    dc.save(state / "receipt.json", result)
+                    digest = sha256((owner / "receipt.json").read_bytes()).hexdigest()
+                    dc.save(state / "receipt.json", {**result, "owner_receipt_sha256": digest})
                 return result
         except BaseException:
             until.unlink(missing_ok=True)
@@ -272,6 +333,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner", type=Path)
     parser.add_argument("state", type=Path)
-    parser.add_argument("mode", choices=("start", "sync", "verify", "suspend", "stop"))
+    parser.add_argument("mode", choices=("start", "sync", "verify", "status", "suspend", "stop"))
+    parser.add_argument("--since", help="Earliest acceptable feed timestamp, including UTC offset")
     args = parser.parse_args()
+    if (args.mode == "status") != (args.since is not None):
+        parser.error("use --since with status only")
+    if args.mode == "status":
+        try:
+            result = operate(args.owner, args.state, args.mode, args.since)
+        except (OSError, ValueError, LookupError, TypeError, AttributeError, OverflowError):
+            print(json.dumps({"fresh": False, "error": "unverified receipts"}))
+            raise SystemExit(1) from None
+        print(json.dumps(result))
+        raise SystemExit(0 if result["fresh"] else 2)
     print(json.dumps(operate(args.owner, args.state, args.mode)))

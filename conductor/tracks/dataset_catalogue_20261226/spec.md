@@ -36,6 +36,15 @@ Require safe withdrawal on eligibility loss, stable IDs, no changes on replay,
 preservation of unrelated records, anonymous search and detail readback, and
 durable operation after restart. Hold publication when verification fails.
 
+## Refresh evidence
+
+Treat service availability, verified contents and timely execution as
+separate observations. A successful local interval check requires a new
+authenticated inventory, verified owner receipt, matching CKAN receipt
+and live publication lease. Checking timeliness must leave the service and
+lease unchanged. Only an independent execution record can attribute a
+refresh to the owner schedule. The hosted GitHub pilot runs separately.
+
 ## Registry delivery
 
 The owner authorised GitHub to send the reviewed public registry additions

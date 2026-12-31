@@ -95,6 +95,35 @@ curl --noproxy '*' -fsS 'http://127.0.0.1:5080/api/3/action/package_search?q=phy
 curl --noproxy '*' -fsS 'http://127.0.0.1:5080/api/3/action/package_show?id=hf-physiology-medallion'
 ```
 
+## Check a refresh interval
+
+Use the expected interval start in UTC. For a direct test, capture the
+time **before** collecting the authenticated Hub inventory. For example,
+to check the interval beginning at midnight on 31 December, run
+
+```sh
+pair status 2026-12-31T00:00:00Z
+```
+
+The command reads local evidence only. It checks the owner plan and both
+receipts under shared locks. A successful sync stores the SHA-256 of the
+exact owner receipt in the private CKAN receipt. The check verifies this
+binding, the order of observations, the replay counts and the lease.
+An installation upgraded from an older version needs one full paired
+refresh to create the first bound receipt. Never reconstruct an old receipt.
+
+| Exit | Meaning | Next step |
+| --- | --- | --- |
+| 0 | The feed was observed at or after the supplied start. Both receipts agree and the lease is current. | Match the timestamps to the scheduler's run record. Use `pair verify` for live content checks. |
+| 2 with `fresh` false | The last verified pair predates the interval. | Record the missed observation before a direct retry. |
+| 1 | A writer holds a lock, the pair is incomplete or invalid, or the lease expired. | Wait for any active writer, then check the operator logs privately. |
+
+This check leaves publication and expiry unchanged. A direct run can also
+produce fresh receipts. Service health, a future schedule entry and a
+successful GitHub pilot cannot establish that an unattended owner run
+completed. After recording a missed interval, follow the normal paired
+refresh procedure with a new feed. Do not edit the lease.
+
 ## Review, withdraw and recover
 
 1. Review public visibility, source rights, canonical identity, title and

@@ -284,3 +284,39 @@ private or gated identities. The portal stores external references only.
 The checks exercised the installed refresh path directly. The existing owner
 schedule uses that path. This evidence covers the local installation and
 grants no internet hosting or new source release authority.
+
+## Refresh evidence
+
+[#842](https://github.com/edithatogo/repository-standards/pull/842) landed at
+`9e0dd5fb4b27`. The receiving tree matched the reviewed candidate and all
+three required checks passed. The [hosted refresh](https://github.com/edithatogo/repository-standards/actions/runs/52805906584)
+matched 109 public listings and reproduced all 31 public tables. The optional
+Node and Docs starter jobs reported the same findings on the base, candidate
+and merge. Both [subsequently passed](https://github.com/edithatogo/repository-standards/actions/runs/52889285804)
+after the [separate repair](../template_consolidation_20261212/plan.md).
+
+On 30 December the [scheduled registry job](https://github.com/edithatogo/repository-standards/actions/runs/52853849518)
+found the reviewed files on Hub main. The direct owner refresh picked up
+two public release revisions. CKAN updated two links, retained all 107
+dataset and 179 resource identifiers, and made zero writes on replay.
+All 121 distinct URLs returned HTTP 200. The next
+[scheduled GitHub refresh](https://github.com/edithatogo/repository-standards/actions/runs/52856275372)
+matched all 109 public identities with zero missing or held. Rebuilding
+from its artifact reproduced all 31 table hashes and counts. They matched
+the owner snapshot taken just before that run.
+
+The separate six-hour owner schedule advanced twice without a fresh local
+feed or receipt pair within 30 minutes of either expected start. Available
+task history did not establish a cause. Direct retries verified both
+services. Leave unattended execution unconfirmed. For the next interval,
+check the [paired receipts](../../../docs/catalogue-ckan.md#check-a-refresh-interval)
+before manual recovery and correlate them with the scheduler's run record.
+Keep timestamps, operator paths, raw receipts and private inventory local.
+
+On 31 December the installed interval check rejected the previous unbound
+receipt. A fresh direct run then verified all 67 owner tables and 107 CKAN
+records. Both replays made zero changes. Checking from the beginning of that
+run returned 0. Moving the requested start beyond the observation returned
+2. The receipt and lease hashes were identical before and after the checks.
+The offline catalogue suite passed 45 tests and the registry and Conductor
+suites passed 34, including the regression for a missed polling interval.
