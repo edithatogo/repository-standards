@@ -25,10 +25,10 @@
 
 ## Research data discovery (26 December 2026)
 
-- [!] **Dataset catalogue, Unity Catalog and CKAN** —
+- [x] **Dataset catalogue, Unity Catalog and CKAN** —
   [Track](tracks/dataset_catalogue_20261226/index.md). The public registry,
-  hosted refresh and direct owner refresh passed. Unattended owner execution
-  still needs a recorded run and matching local receipts.
+  hosted pilot and [unattended owner refresh](tracks/dataset_catalogue_20261226/qualification.md#unattended-owner-refresh)
+  passed verification.
 
 ## Continuous publication (26 December 2026)
 
