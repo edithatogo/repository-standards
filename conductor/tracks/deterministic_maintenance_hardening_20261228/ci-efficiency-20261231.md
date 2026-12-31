@@ -1,5 +1,7 @@
 # CI efficiency and consumer assurance — 31 December 2026
 
+> **Receiving update.** The [maintenance plan](plan.md#npm-and-privacy-receiving-for-prs-827-and-828) records the subsequent merges and the [starter results](../template_consolidation_20261212/plan.md#npm-distribution-and-generated-starters-after-pr-854). The observations below describe the earlier candidate.
+
 ## Work package and ownership
 
 This continuation implements the owner's six requested CI improvements, starting

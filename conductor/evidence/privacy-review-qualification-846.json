@@ -1,0 +1,16 @@
+{
+  "observed_on": "2026-12-31",
+  "timezone": "Australia/Brisbane",
+  "scanner_action": "e9b341b86b2d592f71b5a9250ed368666257019c",
+  "status": "received_producer_selected_for_root_and_template",
+  "previous_qualification_evidence": "conductor/evidence/privacy-review-qualification-20261231.json",
+  "previous_scanner_action": "ef77d78a2c0b9fd2b9c009972914d49e698fbea3",
+  "source_receiving": {
+    "pull_request": 846,
+    "received_commit": "e9b341b86b2d592f71b5a9250ed368666257019c",
+    "received_at_utc": "2026-12-30T23:05:51Z",
+    "scope": "#843 already received the public identifier review from 16751f50. #846 kept all 1,010 reviews and added only the 61a8ddcb occurrence from #828. The scanner code is unchanged."
+  },
+  "source_canary": "https://github.com/edithatogo/repository-standards/actions/runs/52858785306/job/163634701177",
+  "notes": "The canary tested the received source. Verify the pinned caller on its own revision. This selection does not assert rollout to other repositories."
+}
