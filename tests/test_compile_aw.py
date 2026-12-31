@@ -170,6 +170,7 @@ class CompileAwTests(unittest.TestCase):
         name: str,
         tier: str = "auto",
         trigger: str = "live",
+        write_pr: bool = False,
     ) -> tuple[str, dict, dict, str]:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / f"{name}.md"
@@ -178,6 +179,7 @@ class CompileAwTests(unittest.TestCase):
                 path,
                 tier_override=tier,
                 trigger_mode=trigger,
+                write_pr=write_pr,
             )
             wf_raw = compile_aw._dump_yaml(wf)
             return slug, cfg, wf, wf_raw
@@ -259,6 +261,25 @@ class CompileAwTests(unittest.TestCase):
             guardrails = local_agent_maintenance._extract_guardrails(loaded)
             self.assertIn("GH_TOKEN", guardrails["stripped_env_vars"])
             self.assertTrue(guardrails["blocked_command_patterns"])
+
+    def test_write_pr_flag_and_merge_conflict_resolver(self):
+        slug, cfg, wf, raw = self._compile_text(
+            PR_COMMENT_TEMPLATE,
+            name="merge-conflict-helper",
+            write_pr=True,
+        )
+        self.assertEqual(slug, "merge-conflict-helper")
+        self.assertEqual(cfg["aw_template"]["tier"], "accurate")
+        self.assertEqual(cfg["aw_template"]["mode"], "edit")
+        self.assertEqual(cfg["agent"]["mode"], "yolo")
+        self.assertIs(cfg["agent"]["confirm_exit"], False)
+        self.assertEqual(wf["jobs"]["run-agent"]["permissions"]["contents"], "write")
+        self.assertIn("agent:resolve-conflicts", wf["jobs"]["run-agent"]["if"])
+        self.assertIn("has_conflicts", raw)
+        self.assertIn("Unresolved conflict markers", raw)
+        self.assertIn("check-diff", raw)
+        self.assertIn("gh auth setup-git", raw)
+        _assert_workflow_hygiene(self, wf, raw)
 
     def test_validate_prompt_rejects_forbidden_tokens(self):
         with self.assertRaises(ValueError):
