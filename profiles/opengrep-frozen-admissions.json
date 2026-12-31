@@ -747,14 +747,14 @@
         },
         {
           "path": "security/offline-ai/provision/prepare_os_packages.py",
-          "finding_sha256": "2ea15553310c0dae6f4415fff28c2c4f5ca9be1e678468aa42e4adb762e911ab",
+          "finding_sha256": "15e5b7d14782d7f2291221d4c56a3c595162fd4c34b663e7158b9b9509d97ff5",
           "rule_id": "python_urlopen_rule-urllib-urlopen",
           "severity": "WARNING",
-          "source_sha256": "c57407c9bb553d273c5111c507783efdb11185967d47cf7da0f9a04009a8230c",
+          "source_sha256": "cf885b9328039f97d250451b9a0dd73c0687ccfc27695ca8d1f75875e0191cc9",
           "prerequisites": [],
           "inventory_prerequisites": [],
           "reason": "download now rejects package[\"url\"] unless urlsplit reports the initial scheme https, before Request/urlopen or any destination creation. This removes the matched arbitrary initial-scheme possibility within the callee without relying on the caller inventory or the catalog reader. Existing destination preservation, streaming size/digest verification and final-response HTTPS checks remain intact. The decision does not validate arbitrary HTTPS hosts, establish pre-contact redirect confinement, or qualify package installation or an image release.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/867#top"
         },
         {
           "path": "security/offline-ai/provision/prepare_vendor.py",
