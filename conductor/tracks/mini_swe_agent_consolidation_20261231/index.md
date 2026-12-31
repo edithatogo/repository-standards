@@ -4,7 +4,7 @@
 - [Sequenced delivery plan (Phases 0–4)](plan.md)
 - [Track metadata](metadata.json)
 - [Local Agentic Maintenance Standard](../../../docs/local-agentic-maintenance-standard.md)
-- [Interface Reference](../../../docs/interface-reference.md)
+- [Agent workflow fleet](../../../docs/interface-reference.md#agent-workflow-fleet)
 
 Tracks the owner-approved YOLO read-and-write `mini-swe-agent` workflow fleet
 (39 Tier 1 + Tier 2 templates compiled via `scripts/compile_aw.py`),
