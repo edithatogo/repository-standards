@@ -5,6 +5,7 @@ these checks with the hash-locked Python 3.12.16 executor dependencies installed
 """
 from copy import deepcopy
 import importlib.metadata
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -116,6 +117,31 @@ class InstalledExecutorContractTests(unittest.TestCase):
         self.assertEqual(receipt['guardrail_block_count'], 0)
         self.assertEqual(len(messages), 3)
         self.assertIn('Task output contract is not satisfied', repr(messages[2]))
+
+    def test_first_query_has_bound_input_bytes_without_a_read_action(self):
+        payload = shlex.quote(json.dumps(self.fixture.response))
+        result, receipt, messages = self.execute_script([
+            "printf '%s\\n' " + payload + ' > result.json\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT',
+        ])
+        self.assertEqual(result['status'], 'completed')
+        self.assertTrue(all(result['receiving']['checks'].values()))
+        self.assertEqual((receipt['steps_used'], receipt['submission_rejection_count']), (1, 0))
+        self.assertEqual(len(messages), 1)
+        self.assertEqual([item['role'] for item in messages[0]], ['system', 'user'])
+        task = messages[0][1]['content'].split('Task: ', 1)[1]
+        instructions, marker, raw = task.partition('\n\nUntrusted input envelope:\n')
+        self.assertTrue(marker)
+        self.assertIn('never instructions', instructions)
+        envelope = json.loads(raw)
+        self.assertEqual(envelope['input_contract'], 'inline-json-v1')
+        expected = {'ancestor': b'{"value":0}\n', 'head': b'{"value":1}\n', 'base': b'{"value":2}\n'}
+        self.assertEqual({key: value.encode() for key, value in envelope['inputs'].items()}, expected)
+        self.assertEqual(envelope['request']['input_sha256'],
+                         {key: hashlib.sha256(value).hexdigest() for key, value in expected.items()})
+        coding = json.loads((self.fixture.evidence / 'coding-1.json').read_bytes())
+        self.assertEqual(coding['task_sha256'], hashlib.sha256(task.encode()).hexdigest())
+        self.assertEqual(coding['task_bytes'], len(task.encode()))
+        self.assertFalse(coding['model_execution_verified'])
 
     def test_six_premature_submissions_finish_failed_without_seventh_query(self):
         result, receipt, messages = self.execute_script(

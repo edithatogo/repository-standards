@@ -15,6 +15,17 @@ Central standards controls and evidence contracts only; consumer repositories re
 
 ## Conflict detection and residual handoff
 
+The 31 December increment must prove local journal persistence using the existing
+`PrivateRef`/`Hosted` transitions and native Git, with separate producer and
+receiving processes. A consumed attempt must survive process loss; ambiguous
+acknowledgements must use readback; an unsealed checkpoint must refuse execution;
+reopening missing or rolled-back state must never provision an empty ledger.
+Retained candidates require independent behavior and freshness checks after the
+producer exits. This component qualification depends on F06's exact-input
+executor and F04's receiving contract. Authored provider metadata and local
+filesystem persistence do not satisfy commissioned private transport, off-host
+durability, the failed #24 predicate or writer activation.
+
 The [29 December F03/F06 requirements](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md)
 define MoSCoW acceptance and the intended workflow. Observe the declared scope
 on every conflict-controller run before durable retry-state dependencies; keep

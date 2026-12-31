@@ -191,7 +191,8 @@ class NativeDevelopmentTests(unittest.TestCase):
 
     def test_workflow_cleanup_binds_runtime_and_handles_failed_setup_without_outputs(self):
         workflow = (native.ROOT / '.github/workflows/conflict-coding-development.yml').read_text()
-        cleanup = workflow.split("          python -B - <<'PY'\n", 1)[1].split('\n          PY', 1)[0]
+        cleanup_step = workflow.split('      - name: Stop only the observed local server', 1)[1]
+        cleanup = cleanup_step.split("          python -B - <<'PY'\n", 1)[1].split('\n          PY', 1)[0]
         cleanup = textwrap.dedent(cleanup)
         for state in ('runtime', 'setup_only', 'replaced_identity'):
             with self.subTest(state=state), tempfile.TemporaryDirectory() as temporary:
@@ -612,6 +613,238 @@ class NativeOutputContractTests(unittest.TestCase):
         before_model = workflow.split('        id: local-llm', 1)[0]
         self.assertIn('output_contract=os.environ["OUTPUT_CONTRACT"]', before_model)
         self.assertEqual(workflow.count('--output-contract "$OUTPUT_CONTRACT"'), 2)
+
+
+class NativePlainDecoderTests(unittest.TestCase):
+    """Authored transport/runtime contracts, never native inference evidence."""
+
+    CONDITION = 'qwen-coder-15b-plain-v1'
+    ALIAS = 'qwen2.5-coder-1.5b-plain'
+
+    def setUp(self):
+        self.bundle = native.plan('evaluation-v1')
+        self.calls = []
+        self.context = {'GITHUB_REPOSITORY': 'edithatogo/repository-standards',
+            'GITHUB_REPOSITORY_ID': '1318044577', 'GITHUB_EVENT_NAME': 'workflow_dispatch',
+            'GITHUB_REF': 'refs/heads/main', 'GITHUB_RUN_ATTEMPT': '1',
+            'GITHUB_ACTOR': 'edithatogo', 'GITHUB_TRIGGERING_ACTOR': 'edithatogo',
+            'GITHUB_JOB': 'native-development', 'EXECUTE_DEVELOPMENT': 'true',
+            'EXECUTE_EXECUTOR': 'false', 'RUNTIME_CONDITION': self.CONDITION,
+            'GITHUB_SHA': 'a' * 40,
+            'GITHUB_WORKFLOW_REF': 'edithatogo/repository-standards/.github/workflows/'
+                                   'conflict-coding-development.yml@refs/heads/main'}
+
+    def response(self, body, timeout):
+        self.calls.append(body)
+        return 200, json.dumps({'model': self.ALIAS, 'choices': [{
+            'message': {'content': '{"replacement":null}'}, 'finish_reason': 'stop'}],
+            'usage': {'prompt_tokens': 120, 'completion_tokens': 6, 'total_tokens': 126}}).encode(), False
+
+    def test_default_wire_and_explicit_default_remain_identical(self):
+        request = {'request': '{"fixture":"generic-output-contract"}'}
+        for arguments in ({}, {'runtime_condition': 'accurate-mtp-v1'}):
+            self.assertEqual(native._sha(native.payload(request, **arguments)),
+                             '9cf85aea0a2678845015e7b1859e089cd04859fd67e152ff3454c38abca1d656')
+        self.assertEqual(native.setup_inputs()['model_alias'], native.MODEL_ALIAS)
+
+    def test_condition_reuses_exact_candidate_and_binds_distinct_runtime_and_sampling(self):
+        configuration = native.configuration('evaluation-v1', runtime_condition=self.CONDITION)
+        condition = configuration['runtime_condition']
+        self.assertEqual(condition['id'], self.CONDITION)
+        self.assertEqual(condition['candidate_id'], 'qwen_coder_15b')
+        self.assertEqual(condition['candidate_sha256'],
+                         '3279c1d4be1ca1f39b579f7ea833b254faa17a9677d9d7730fb95b07f1fc2a7c')
+        self.assertEqual((condition['context_tokens'], condition['output_tokens']), (8192, 2048))
+        self.assertEqual(condition['memory_budget_bytes'], 4 * 1024 ** 3)
+        self.assertEqual(condition['model_bytes'], 1117320768)
+        self.assertEqual(configuration['model']['model_alias'], self.ALIAS)
+        self.assertEqual(configuration['model']['model_sha256'],
+                         'cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046')
+        self.assertEqual(configuration['sampling'], dict(native.SAMPLING, max_tokens=2048))
+        self.assertEqual(configuration['source_sha256']['profiles/merge-conflict-models.json'],
+                         native._file_sha(native.ROOT / 'profiles/merge-conflict-models.json'))
+        self.assertTrue(all(configuration[k] is False for k in native.AUTHORITY))
+
+    def test_changed_registry_candidate_and_unknown_condition_refuse_before_transport(self):
+        for condition in ('arbitrary', None, True, {}):
+            with self.subTest(condition=condition), self.assertRaisesRegex(
+                    native.DevelopmentRunError, '^unsupported_runtime_condition$'):
+                native.collect(self.bundle, self.response, cohort='evaluation-v1', runtime_condition=condition)
+        original = json.loads((native.ROOT / 'profiles/merge-conflict-models.json').read_bytes())
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            root.joinpath('profiles').mkdir()
+            for alteration in ('artifact', 'duplicate', 'context'):
+                profile = copy.deepcopy(original)
+                candidate = next(r for r in profile['candidates'] if r['id'] == 'qwen_coder_15b')
+                if alteration == 'artifact':
+                    candidate['artifact']['sha256'] = '0' * 64
+                elif alteration == 'context':
+                    candidate['context_tokens'] = 16384
+                else:
+                    profile['candidates'].append(copy.deepcopy(candidate))
+                root.joinpath('profiles/merge-conflict-models.json').write_text(json.dumps(profile))
+                with self.subTest(alteration=alteration), patch.object(native, 'ROOT', root), \
+                        self.assertRaisesRegex(native.DevelopmentRunError, '^frozen_runtime_candidate_changed$'):
+                    native.setup_inputs(runtime_condition=self.CONDITION)
+        self.assertEqual(self.calls, [])
+
+    def test_plain_wire_response_and_replay_cannot_be_relabelled_as_accurate(self):
+        collection = native.collect(self.bundle, self.response, cohort='evaluation-v1',
+                                    runtime_condition=self.CONDITION)
+        self.assertEqual(len(self.calls), 12)
+        for body in map(json.loads, self.calls):
+            self.assertEqual(body['model'], self.ALIAS)
+            self.assertEqual(body['max_tokens'], 2048)
+            self.assertEqual(body['temperature'], 0)
+        report = native.summarize(self.bundle, collection, setup_outcome='success', cleanup_verified=True,
+                                  cohort='evaluation-v1', runtime_condition=self.CONDITION)
+        self.assertEqual(report['actual_model_responses'], 12)
+        self.assertEqual(report['runtime_condition'], collection['runtime_condition'])
+        self.assertTrue(all(report[k] is False for k in native.AUTHORITY))
+        for mode in ('missing', 'changed', 'default_selection'):
+            altered = copy.deepcopy(collection)
+            condition = self.CONDITION
+            if mode == 'missing':
+                del altered['runtime_condition']
+            elif mode == 'changed':
+                altered['runtime_condition']['context_tokens'] = 16384
+            else:
+                condition = 'accurate-mtp-v1'
+            with self.subTest(mode=mode), self.assertRaisesRegex(native.DevelopmentRunError, '^collection_binding$'):
+                native.summarize(self.bundle, altered, setup_outcome='success', cleanup_verified=True,
+                                 cohort='evaluation-v1', runtime_condition=condition)
+
+        def wrong_model(body, timeout):
+            status, raw, truncated = self.response(body, timeout)
+            response = json.loads(raw)
+            response['model'] = native.MODEL_ALIAS
+            return status, json.dumps(response).encode(), truncated
+        self.calls = []
+        result = native.collect(self.bundle, wrong_model, cohort='evaluation-v1', runtime_condition=self.CONDITION)
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(result['rows'][0]['status'], 'unavailable')
+
+    def test_plain_condition_requires_owner_manual_main_and_no_executor_before_runtime(self):
+        with patch.dict(os.environ, self.context, clear=True), patch.object(
+                native, 'run_bounded', return_value=b'a' * 40 + b'\n') as git:
+            native.check_collection_context('development-v1', runtime_condition=self.CONDITION)
+            self.assertIn('profiles/merge-conflict-models.json', git.call_args_list[-1].args[0])
+        for key, value in (('GITHUB_EVENT_NAME', 'pull_request'), ('GITHUB_REF', 'refs/heads/feature'),
+                           ('GITHUB_ACTOR', 'other'), ('GITHUB_TRIGGERING_ACTOR', 'other'),
+                           ('GITHUB_RUN_ATTEMPT', '2'), ('EXECUTE_EXECUTOR', 'true'),
+                           ('RUNTIME_CONDITION', 'accurate-mtp-v1')):
+            with (self.subTest(key=key), tempfile.TemporaryDirectory() as temporary,
+                  patch.dict(os.environ, dict(self.context, **{key: value}), clear=True),
+                  patch.object(native, '_runtime') as runtime):
+                code = native.main(['collect', '--runtime-condition', self.CONDITION,
+                                    '--output-directory', str(Path(temporary) / 'evidence'),
+                                    '--model-path', 'missing', '--server-pid', '42'])
+                self.assertEqual(code, 2)
+                runtime.assert_not_called()
+                failure = json.loads(Path(temporary, 'evidence/collect-failure.json').read_bytes())
+                self.assertEqual(failure['reason'], 'runtime_condition_context_refused')
+                self.assertEqual(failure['runtime_condition']['id'], self.CONDITION)
+
+    def command(self, model):
+        return ['/fixture/llama-bin/llama-server', '--model', '/fixture/' + model['model_file'], '--alias', self.ALIAS,
+            '--host', '127.0.0.1', '--port', '8080', '--ctx-size', '8192', '--threads', '4',
+            '--threads-batch', '4', '--batch-size', '1024', '--ubatch-size', '256', '--parallel', '1',
+            '--jinja', '--spec-type', 'none', '--n-predict', '2048', '--no-context-shift',
+            '--cache-type-k', 'q8_0', '--cache-type-v', 'q8_0', '--temp', '0.6', '--top-p', '0.95',
+            '--top-k', '20', '--min-p', '0.00', '--chat-template-kwargs', '{"enable_thinking":false}']
+
+    def test_plain_runtime_command_rejects_context_decoder_and_extra_draft_changes(self):
+        configuration = native.configuration('evaluation-v1', runtime_condition=self.CONDITION)
+        model = configuration['model']
+        path = Path('/fixture') / model['model_file']
+        command = self.command(model)
+        native.check_server_command([v.encode() for v in command], path, model,
+                                    configuration['runtime_condition'])
+        for key, value in (('--ctx-size', '16384'), ('--spec-type', 'draft-mtp'),
+                           ('--threads', '8'), ('--n-predict', '4096'), ('extra', 'draft.gguf')):
+            altered = command.copy()
+            if key == 'extra':
+                altered += ['--model-draft', value]
+            else:
+                altered[altered.index(key) + 1] = value
+            with self.subTest(key=key), self.assertRaisesRegex(
+                    native.DevelopmentRunError, '^server_identity_mismatch$'):
+                native.check_server_command([v.encode() for v in altered], path, model,
+                                            configuration['runtime_condition'])
+
+    def test_resource_screen_needs_complete_process_and_token_measurements_but_grants_no_admission(self):
+        condition = native.configuration('evaluation-v1', runtime_condition=self.CONDITION)['runtime_condition']
+        collection = native.collect(self.bundle, self.response, cohort='evaluation-v1', runtime_condition=self.CONDITION)
+        before = {'resources_before': {'process_high_water_bytes': 2 * 1024 ** 3}}
+        after = {'resources': {'process_high_water_bytes': 3 * 1024 ** 3}}
+        screen = native.resource_screen(before, after, collection, condition)
+        self.assertTrue(screen['observed_within_budget'])
+        self.assertFalse(screen['server_memory_limit_verified'])
+        self.assertEqual(screen['measurement_scope'], 'server_process_including_setup_smoke')
+        for state in ('over_memory', 'missing_memory', 'missing_usage', 'context_exceeded', 'output_exceeded'):
+            changed = copy.deepcopy(collection)
+            end = copy.deepcopy(after)
+            if state == 'over_memory':
+                end['resources']['process_high_water_bytes'] = 4 * 1024 ** 3 + 1
+            elif state == 'missing_memory':
+                end['resources'] = None
+            elif state == 'missing_usage':
+                changed['rows'][0]['usage'] = None
+            elif state == 'context_exceeded':
+                changed['rows'][0]['usage'] = {'prompt_tokens': 8190, 'completion_tokens': 6, 'total_tokens': 8196}
+            else:
+                changed['rows'][0]['usage'] = {'prompt_tokens': 120, 'completion_tokens': 2049, 'total_tokens': 2169}
+            with self.subTest(state=state):
+                self.assertFalse(native.resource_screen(before, end, changed, condition)['observed_within_budget'])
+
+    def test_cli_report_keeps_all_responses_but_refuses_changed_runtime_or_missing_resource_evidence(self):
+        configuration = native.configuration('evaluation-v1', runtime_condition=self.CONDITION)
+        collection = native.collect(self.bundle, self.response, cohort='evaluation-v1', runtime_condition=self.CONDITION)
+        identity = {'pid': 42, 'start_time_ticks': 100, 'executable': '/fixture/llama-bin/llama-server'}
+        for state in ('matched', 'missing_condition', 'changed_decoder', 'missing_memory', 'over_budget'):
+            with self.subTest(state=state), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                command = self.command(configuration['model'])
+                runtime = {k: copy.deepcopy(configuration[k]) for k in
+                           ('model', 'llama_cpp_release', 'sampling', 'source_sha256', 'runtime_condition')}
+                runtime.update(server_process=identity, cohort_id='evaluation-v1', model_bytes_verified=True,
+                    model_bytes=1117320768, configuration_sha256=native._sha(native._wire(configuration)),
+                    server_command=command, server_command_sha256=native._sha(b'\0'.join(v.encode() for v in command) + b'\0'),
+                    sampling_sha256=native._sha(native._wire(configuration['sampling'])),
+                    resources_before={'process_high_water_bytes': 2 * 1024 ** 3})
+                after = {'server_process': identity, 'resources': {'process_high_water_bytes': 3 * 1024 ** 3}}
+                if state == 'missing_condition':
+                    del runtime['runtime_condition']
+                elif state == 'changed_decoder':
+                    runtime['server_command'][runtime['server_command'].index('--spec-type') + 1] = 'draft-mtp'
+                elif state == 'missing_memory':
+                    after['resources'] = None
+                elif state == 'over_budget':
+                    after['resources']['process_high_water_bytes'] = 4 * 1024 ** 3 + 1
+                for name, value in (('requests.json', self.bundle), ('configuration.json', configuration),
+                                    ('collection.json', collection), ('runtime.json', runtime),
+                                    ('resources-after.json', after), ('cleanup.json', {'verified': True,
+                                     'server_process': identity, 'runtime_identity_bound': True})):
+                    native._save(directory, name, value)
+                code = native.main(['report', '--cohort', 'evaluation-v1', '--runtime-condition', self.CONDITION,
+                                    '--output-directory', str(directory), '--setup-outcome', 'success'])
+                report = json.loads((directory / 'report.json').read_bytes())
+                self.assertEqual(code, 0 if state == 'matched' else 2)
+                self.assertEqual(report['actual_model_responses'], 12)
+                self.assertEqual(report['collection_complete'], state == 'matched')
+                self.assertTrue(all(report[k] is False for k in native.AUTHORITY))
+                self.assertFalse(report['resource_screen']['server_memory_limit_verified'])
+
+    def test_workflow_freezes_condition_before_startup_and_forwards_it_to_report(self):
+        workflow = (native.ROOT / '.github/workflows/conflict-coding-development.yml').read_text()
+        self.assertIn('        default: accurate-mtp-v1\n        options: [accurate-mtp-v1, qwen-coder-15b-plain-v1]', workflow)
+        self.assertIn("RUNTIME_CONDITION: ${{ github.event_name == 'workflow_dispatch' && inputs.runtime_condition || 'accurate-mtp-v1' }}", workflow)
+        before = workflow.split('        id: local-llm', 1)[0]
+        self.assertIn('runtime_condition=os.environ["RUNTIME_CONDITION"]', before)
+        self.assertIn('setup_inputs(', before)
+        self.assertEqual(workflow.count('--runtime-condition "$RUNTIME_CONDITION"'), 2)
+        self.assertIn("inputs.runtime_condition == 'accurate-mtp-v1'", workflow)
 
 
 if __name__ == '__main__':
