@@ -312,25 +312,20 @@ these declarations separately from general PR CI coverage and actual execution.
 Bot/fork and missed-event coverage still rely on the other declared routes and
 the complete catch-up inventory.
 
-The central installation uses the split pair. Received
-[#776](https://github.com/edithatogo/repository-standards/pull/776) introduced the
-combined event configuration; received
-[#778](https://github.com/edithatogo/repository-standards/pull/778) moved all eight
-PR-target activities and their owner/same-repository guards into
-`merge-conflict-pr-target.yml`. Both callers pin received #776 implementation
-`47d11100b2be3174c9f00d2031e532e3171eb304`. The
-[split-caller receiving record](../conductor/tracks/frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md#separately-scoped-pr-target-caller)
-explains why an owner-only provider policy needs its own workflow path: applying
-it to the combined caller would also restrict bot-origin push and CI wakeups.
-The absence of `pull_request_target` from the ordinary caller therefore reflects
-the received split. Restoring it there would duplicate the separate subscription,
-which the existing audit rejects.
+The central installation retains only the ordinary caller. It watches branch
+pushes and completions of `Policy gate` and `Pull request integration plan`.
+The daily scan and manual dispatch cover missed events, including PRs that
+cannot start ordinary CI. A metadata edit alone no longer requests a scan.
+Keep the existing revision pin, read-only permissions, disabled cache and
+pending queue on this path.
 
-The [PR-target policy observations](../conductor/tracks/frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md#additional-pr-target-policy-observations--30-december-2026)
-retain the original startup refusals and `actions_policy_verified: false`.
-Provider-policy readback and an actual permitted PR-event execution remain
-separate acceptance requirements; neither source receiving nor active workflow
-registration satisfies them. The F03/F06 record remains the readiness authority.
+The [earlier split](../conductor/tracks/frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md#separately-scoped-pr-target-caller)
+isolated the owner-only PR-target policy from ordinary events. GitHub still
+refused Renovate's direct events before the job condition could run. The
+separate PR-target caller is therefore absent here. Its existing path policy
+remains restrictive. Do not move the subscription back into the ordinary
+caller or grant Renovate access to the privileged event. Other installations
+can still render and audit the optional pair independently.
 
 Current token semantics also matter for a future writer: ordinary token-authored
 pushes do not trigger normal CI, while some token-authored PR events require run

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-31",
+  "time_zone": "Australia/Brisbane",
+  "observed_at_utc": "2026-12-30T23:38:24Z",
+  "owning_track": "template_consolidation_20261212",
+  "source_commit": "f136eaedbb8fd46b53afa6798f35213c9a8f6f45",
+  "source_tree": "0ef4287aefaed4601687f52e5190ac0af0e3363f",
+  "received_pull_request": 854,
+  "previous_observation": "starter-advisory-pr799-receiving-20261230.json",
+  "distribution_inputs_verified": 60,
+  "native_audits_without_findings": 2,
+  "upstream_identity": "tar@7.5.24",
+  "upstream_records_matched": 33,
+  "checks": {
+    "node": {
+      "name": "Native starter (node)",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52862543976/job/163647472748",
+      "conclusion": "success"
+    },
+    "docs": {
+      "name": "Native starter (docs)",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52862543976/job/163647471814",
+      "conclusion": "success"
+    },
+    "npm": {
+      "name": "Reviewed npm distribution and upstream advisories",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52862543877/job/163647466795",
+      "conclusion": "success"
+    },
+    "skills": {
+      "name": "skill-updates",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52862543895/job/163647466820",
+      "conclusion": "success"
+    },
+    "security": {
+      "name": "Enrolled Python security",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52862543983/job/163647466811",
+      "conclusion": "success"
+    },
+    "offline": {
+      "name": "Offline Python security",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52862543983/job/163647467028",
+      "conclusion": "success"
+    },
+    "policy": {
+      "name": "policy-gate",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52862543934/job/163647466504",
+      "conclusion": "success"
+    },
+    "privacy": {
+      "name": "privacy-and-secrets",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52862543836/job/163647466010",
+      "conclusion": "success"
+    },
+    "conductor": {
+      "name": "conductor",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52862543895/job/163647466503",
+      "conclusion": "success"
+    },
+    "actions": {
+      "name": "Analyze (actions)",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52862542197/job/163647467458",
+      "conclusion": "success"
+    },
+    "python": {
+      "name": "Analyze (python)",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/52862542197/job/163647467714",
+      "conclusion": "success"
+    }
+  }
+}

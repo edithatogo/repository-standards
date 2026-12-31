@@ -1,5 +1,7 @@
 # Exact privacy findings and receiving continuation — 31 December 2026
 
+> **Receiving update.** The [maintenance plan](plan.md#npm-and-privacy-receiving-for-prs-827-and-828) records the subsequent merges and the [starter results](../template_consolidation_20261212/plan.md#npm-distribution-and-generated-starters-after-pr-854). The observations below describe the earlier candidate.
+
 The original privacy producer PR #826 is closed. Inspection of the remaining
 open candidates found no active writer for `privacy/reviewed-findings.json`.
 The work-package integrator therefore owns this narrow follow-up under the

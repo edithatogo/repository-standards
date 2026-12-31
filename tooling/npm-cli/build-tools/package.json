@@ -16,5 +16,8 @@
     "tshy": "4.1.4",
     "typescript": "6.0.3",
     "yallist": "5.0.0"
+  },
+  "overrides": {
+    "glob": "15.0.20"
   }
 }

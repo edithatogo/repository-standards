@@ -1,5 +1,25 @@
 # Implementation plan
 
+## npm distribution and generated starters after PR 854
+
+[The receiving record](npm-receiving-854.json) covers [main `f136eaed`](https://github.com/edithatogo/repository-standards/commit/f136eaedbb8fd46b53afa6798f35213c9a8f6f45).
+The historical failures below remain evidence for their original revisions.
+
+- [x] Receive the maintained tar 7 correction from [#827](https://github.com/edithatogo/repository-standards/pull/827) through
+  [#846](https://github.com/edithatogo/repository-standards/pull/846). Keep the tar 8 compatibility decision and no-init restriction.
+- [x] Resolve the later [glob failure](https://github.com/edithatogo/repository-standards/actions/runs/52859516771) through
+  [#854](https://github.com/edithatogo/repository-standards/pull/854), which retained all 11 files from [#851](https://github.com/edithatogo/repository-standards/pull/851).
+  npm, reconstruction and Renovate now resolve glob 15.0.20.
+  The rebuild limits each package to its expected HTTPS location, refuses redirects,
+  caps downloads at 32 MiB and verifies the digest before extraction. Both archives
+  reproduced byte for byte. The [#851 enrolled job](https://github.com/edithatogo/repository-standards/actions/runs/52860753722/job/163641372233)
+  passed before #854 updated the manifest and catalogue digests. The earlier
+  review remains bound to the old downloader source and cannot match this version.
+- [x] Verify [Node](https://github.com/edithatogo/repository-standards/actions/runs/52862543976/job/163647472748), [Docs](https://github.com/edithatogo/repository-standards/actions/runs/52862543976/job/163647471814) and
+  [the locked distribution](https://github.com/edithatogo/repository-standards/actions/runs/52862543877/job/163647466795) on the received commit. Both npm
+  audits returned zero and the original tar monitor matched all 33 records.
+  This result covers the observed graph and advisory set. The monitor stays active.
+
 ## CI-only npm distribution repair, 26 December 2026
 
 One integrator owns the [locked distribution](../../../tooling/npm-cli/README.md),
@@ -108,17 +128,17 @@ paths remain separate. See the
   both received 18-case stream matrices pass, while both tar8 entry points fail
   before codec cases. The same ordinary offline npm pack succeeds with received
   tar and fails with tar8 (`source.once is not a function`). Keep these failures.
-- [ ] Qualify a maintained npm/pacote graph supporting tar8, or a separately
+- [x] Qualify a maintained npm/pacote graph supporting tar8, or a separately
   reviewed compatible correction through the existing reconstruction owner.
-  No dependency, archive, monitor, admission or test weakening is implemented.
-- [ ] After an actual supported correction, complete the unchanged graph audit,
+  See the [compatible correction and qualification](#npm-distribution-and-generated-starters-after-pr-854).
+- [x] After an actual supported correction, complete the unchanged graph audit,
   original-identity monitoring, ordinary CLI/stream/generated Starter checks,
   independent review, exact hosted qualification and protected receiving.
 
 Generated Starter qualification with tar8 was not attempted after the failed
 dependency gate. No vulnerability reproductions, security-target fixtures,
 upstream defect submissions or package publication were performed. Both new
-advisory records and the separate no-init retirement prerequisite remain open.
+advisory records were open at that point. The no-init retirement prerequisite remains open.
 
 ## Additional receiving observation, 30 December 2026
 
@@ -128,7 +148,7 @@ response: all 24 previous records are unchanged, two additional records appear,
 and four remain unreviewed. Both ordinary npm audits still report zero before
 the separate monitor fails. All 22 reviewed record hashes and the entire npm CLI
 source subtree remain unchanged. The supported-correction and qualification
-tasks above stay open; no dependency, monitor, admission, workflow or test changes
+tasks were open at this checkpoint. No dependency, monitor, admission, workflow or test changes
 are part of this Conductor-only reconciliation. Independent review accepted the
 original four-file compatibility assessment; this combined documentation
 candidate retains its own review, hosted-check and protected-receiving gates.
@@ -147,10 +167,10 @@ records are preserved. Ordinary npm audit zero still does not clear this monitor
 - [x] Verify provider artifact IDs, sizes, digests, run/source bindings and both
   original failed logs; read the small JSON members without extraction or
   execution. No package or audit campaign was repeated for this observation.
-- [ ] Complete the existing supported-correction and exact qualification gates
+- [x] Complete the existing supported-correction and exact qualification gates
   above for all six unreviewed records. The failed tar8 compatibility experiment,
   disabled init path, private donor and owner-operated retirement requirements
-  remain open; no new admission or dependency fix is claimed.
+  remain separate. The [later result](npm-receiving-854.json) covers the compatible correction.
 
 
 ## PR #799 receiving observation — 30 December 2026
@@ -164,8 +184,7 @@ Both 2,661-byte provider archives and their identical 9,802-byte JSON member
 are independently bound to the original run/source/digests; all 22 reviewed
 canonical hashes still match. The original two/four/six-ID files are unchanged.
 
-The current metadata points to this later dated observation and keeps the
-monitor unresolved. The existing source/correction and ordinary qualification
-gates remain open for all observed records; no permanently current advisory
+At this checkpoint the monitor was unresolved. The source correction and
+ordinary qualification gates remained open for all observed records. No fixed advisory
 total, private-backport fix, new admission, new package execution or F05
 transport-receiving conclusion follows from this documentation observation.

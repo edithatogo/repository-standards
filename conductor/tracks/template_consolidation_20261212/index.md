@@ -1,9 +1,10 @@
 # Agentic templates and publication consolidation
 
-Status: in progress. Started 12 December 2026; updated 15 December 2026 (Australia/Brisbane).
+Status: in progress. Started 12 December 2026; updated 31 December 2026 (Australia/Brisbane).
 
 - [Specification](spec.md)
 - [Implementation plan](plan.md)
+- [npm and starter verification on main](npm-receiving-854.json)
 - [Metadata](metadata.json)
 - [Offline security handoff](offline-security-handoff.md)
 - [Source PR receipts](source-pr-receipts.json)

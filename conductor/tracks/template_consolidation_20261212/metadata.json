@@ -3,11 +3,11 @@
   "type": "feature",
   "status": "in_progress",
   "created_at": "2026-12-12",
-  "updated_at": "2026-12-30",
+  "updated_at": "2026-12-31",
   "description": "Receive template work into agentic sole-maintainer standards and publication successors; reserve eligible donor retirement for the owner",
   "related_issues": [18, 22, 23, 5, 7],
   "offline_donor_disposition": "owner_authorized_supersession_after_receiving_handoff",
   "offline_deployment_accepted": false,
-  "latest_starter_advisory_observation": "starter-advisory-pr799-receiving-20261230.json",
-  "starter_monitor_resolved": false
+  "latest_starter_advisory_observation": "npm-receiving-854.json",
+  "starter_monitor_resolved": true
 }

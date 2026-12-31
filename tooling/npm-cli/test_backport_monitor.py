@@ -9,6 +9,35 @@ from unittest.mock import patch
 from urllib.error import URLError
 
 import audit_upstream_backport as monitor
+import rebuild_distributions as rebuild
+
+
+class SourceDownloadTests(unittest.TestCase):
+    def setUp(self):
+        self.source = {"url": "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz",
+                       "sha256": monitor.digest(b"archive")}
+
+    def test_only_the_expected_https_source_can_be_requested(self):
+        with patch("urllib.request.build_opener") as factory:
+            for url in ("http://registry.npmjs.org/npm/-/npm.tgz",
+                        "https://registry.npmjs.org.example.org/npm/-/npm.tgz",
+                        "https://deb.debian.org/debian/pool/main/n/node-tar/node-tar_1.tgz"):
+                with self.subTest(url=url), self.assertRaises(ValueError):
+                    rebuild.download("npm", self.source | {"url": url})
+            factory.assert_not_called()
+
+    def test_bounded_read_checksum_and_no_redirects(self):
+        with patch("urllib.request.build_opener") as factory, patch.object(rebuild, "MAX_SOURCE_BYTES", 7):
+            fetch = factory.return_value.open
+            fetch.return_value = io.BytesIO(b"archive")
+            self.assertEqual(rebuild.download("npm", self.source), b"archive")
+            fetch.assert_called_once_with(self.source["url"], timeout=60)
+            handler, = factory.call_args.args
+            self.assertIsNone(handler.redirect_request(None, None, 302, "", {}, self.source["url"]))
+            for data, message in ((b"archive!", "too large"), (b"changed", "checksum")):
+                fetch.return_value = io.BytesIO(data)
+                with self.subTest(data=data), self.assertRaisesRegex(ValueError, message):
+                    rebuild.download("npm", self.source)
 
 
 class MonitorTests(unittest.TestCase):

@@ -1,5 +1,14 @@
 # Plan and evidence
 
+## Central review selection for PR 828
+
+- [x] Verify [the received #846 source](../../evidence/privacy-review-qualification-846.json)
+  and its [canary](https://github.com/edithatogo/repository-standards/actions/runs/52858785306/job/163634701177).
+  The [maintenance plan](../deterministic_maintenance_hardening_20261228/plan.md#npm-and-privacy-receiving-for-prs-827-and-828)
+  records which exact reviews were retained.
+- [x] Select that action in the root workflow, template, manifest and assurance
+  registry. This change leaves the reviewed findings and rollout counts intact.
+
 ## models_lang D03 actual receiving prerequisite — 30 December 2026
 
 The root integrator owns publication and receiving; `/root/standards_privacy`

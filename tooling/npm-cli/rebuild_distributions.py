@@ -13,6 +13,31 @@ import urllib.request
 from audit_upstream_backport import checked_path, digest
 
 
+MAX_SOURCE_BYTES = 32 * 1024 * 1024
+SOURCE_PREFIXES = {
+    "tar": "https://deb.debian.org/debian/pool/main/n/node-tar/node-tar_",
+    "npm": "https://registry.npmjs.org/npm/-/npm-",
+}
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def download(key, item):
+    url = item["url"]
+    if key not in SOURCE_PREFIXES or not url.startswith(SOURCE_PREFIXES[key]):
+        raise ValueError("Unexpected reconstruction source: " + key)
+    with urllib.request.build_opener(NoRedirect()).open(url, timeout=60) as response:
+        data = response.read(MAX_SOURCE_BYTES + 1)
+    if len(data) > MAX_SOURCE_BYTES:
+        raise ValueError("Source archive too large: " + key)
+    if digest(data) != item["sha256"]:
+        raise ValueError("Source checksum mismatch: " + key)
+    return data
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--npm-cli", type=Path, default=Path(__file__).parent / "node_modules/npm/bin/npm-cli.js")
@@ -39,10 +64,7 @@ def main():
         work = Path(directory)
         downloads = {}
         for key, item in config["sources"].items():
-            with urllib.request.urlopen(item["url"], timeout=60) as response:
-                data = response.read()
-            if digest(data) != item["sha256"]:
-                raise ValueError("Source checksum mismatch: " + key)
+            data = download(key, item)
             path = work / (key + ".archive")
             path.write_bytes(data)
             downloads[key] = path
