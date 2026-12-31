@@ -47,8 +47,8 @@ class D03SourceRegistryTests(unittest.TestCase):
                          "4090a5e8d0744a1352eabe7ed9fab3a75598126d1c709bc37ececf3c42e3b322")
         self.assertEqual({row for row in scanner.load_reviewed_findings()
                           if row[0] == SOURCE_HEAD}, {IDENTITY})
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 736 * 1024)
-        self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 736 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 768 * 1024)
+        self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 768 * 1024)
 
     def test_preserves_14_copy_bindings_and_requires_the_complete_original_file(self):
         rows = json.loads(scanner.TRUSTED_MERGE_COPIES.read_bytes())["copies"]

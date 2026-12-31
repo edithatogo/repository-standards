@@ -48,7 +48,7 @@ on:
         type: choice
         required: true
         default: legacy-v1
-        options: [legacy-v1, envelope-json-schema-v1]
+        options: [legacy-v1, envelope-json-schema-v1, envelope-json-schema-v2]
       runtime_condition:
         description: Explicit collector experiment; plain decoder requires owner/manual/main and excludes executor use
         type: choice

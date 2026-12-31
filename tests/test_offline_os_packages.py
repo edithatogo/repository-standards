@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -286,6 +287,157 @@ class OSPackageTests(unittest.TestCase):
         with self.assertRaises(MODULE.PreparationError):
             MODULE.download(self.catalog["packages"][0], target)
         self.assertEqual(target.read_bytes(), b"preserved")
+
+    def http_failure(self, status):
+        error = urllib.error.HTTPError(
+            "https://fixture.invalid/" + PRIVATE, status, PRIVATE, {}, None)
+        # This authored exception has no transport body to own or consume.
+        error.close()
+        return error
+
+    def test_failed_download_receipt_binds_asset_without_private_exception(self):
+        failed = self.catalog["packages"][1]
+        original_response = self.fake_response
+        requests = []
+
+        def response(request, timeout):
+            requests.append(request.full_url)
+            if request.full_url == failed["url"]:
+                raise self.http_failure(503)
+            return original_response(request, timeout)
+
+        with patch.object(self, "fake_response", side_effect=response):
+            status, receipt = self.invoke()
+        self.assertEqual((status, receipt["status"], receipt["last_stage"]),
+                         (2, "failed", "downloads"))
+        self.assertEqual(receipt.get("download_failure"), {
+            "asset_index": 1, "asset_sha256": failed["sha256"],
+            "category": "http_error", "http_status": 503,
+        })
+        self.assertEqual(requests, [p["url"] for p in self.catalog["packages"][:2]])
+        self.assertNotIn(PRIVATE, json.dumps(receipt))
+        self.assertFalse((self.root / "prepared/debs" / failed["filename"]).exists())
+        self.assertFalse(any(c[:2] == ["dpkg-deb", "--field"] for c in self.calls))
+        self.assertFalse(self.installed)
+
+    def test_download_failure_categories_never_copy_exception_text(self):
+        cases = (
+            (urllib.error.URLError(PRIVATE), "transport_error"),
+            (TimeoutError(PRIVATE), "timeout"),
+            (PermissionError(PRIVATE), "local_io_error"),
+            (RuntimeError(PRIVATE), "unexpected_error"),
+            (KeyboardInterrupt(PRIVATE), "interrupted"),
+            (MODULE.PreparationError(PRIVATE), "unexpected_error"),
+            (self.http_failure(PRIVATE), "http_error"),
+        )
+        failed = self.catalog["packages"][0]
+        for exception, category in cases:
+            with self.subTest(category=category, exception=type(exception).__name__):
+                with patch.object(self, "fake_response", side_effect=exception) as request:
+                    status, receipt = self.invoke()
+                self.assertEqual(status, 2)
+                self.assertEqual(receipt.get("download_failure"), {
+                    "asset_index": 0, "asset_sha256": failed["sha256"],
+                    "category": category,
+                })
+                request.assert_called_once()
+                self.assertNotIn(PRIVATE, json.dumps(receipt))
+                self.assertFalse((self.root / "prepared/debs" / failed["filename"]).exists())
+                (self.root / "receipt.json").unlink()
+                shutil.rmtree(self.root / "prepared")
+
+    def test_download_refusal_receipts_keep_size_hash_redirect_and_cleanup_controls(self):
+        failed = self.catalog["packages"][0]
+        good = self.payloads[failed["name"]]
+        cases = ((good[:-1], failed["url"], "integrity_error"),
+                 (good + b"x", failed["url"], "size_limit"),
+                 (b"x" * len(good), failed["url"], "integrity_error"),
+                 (good, "http://fixture.invalid/" + PRIVATE, "transport_refused"))
+        for payload, redirect, category in cases:
+            with self.subTest(category=category, payload=payload):
+                response = io.BytesIO(payload)
+                response.geturl = lambda: redirect
+                with patch.object(self, "fake_response", return_value=response) as request:
+                    status, receipt = self.invoke()
+                self.assertEqual(status, 2)
+                self.assertEqual(receipt.get("download_failure"), {
+                    "asset_index": 0, "asset_sha256": failed["sha256"],
+                    "category": category,
+                })
+                request.assert_called_once()
+                self.assertNotIn(PRIVATE, json.dumps(receipt))
+                self.assertFalse((self.root / "prepared/debs" / failed["filename"]).exists())
+                self.assertFalse(self.installed)
+                (self.root / "receipt.json").unlink()
+                shutil.rmtree(self.root / "prepared")
+
+    def test_stream_failure_removes_partial_file_before_recording_failure(self):
+        failed = self.catalog["packages"][0]
+
+        class InterruptedBody(io.BytesIO):
+            def read(self, size):
+                if self.tell():
+                    raise TimeoutError(PRIVATE)
+                return super().read(1)
+
+        response = InterruptedBody(self.payloads[failed["name"]])
+        response.geturl = lambda: failed["url"]
+        with patch.object(self, "fake_response", return_value=response) as request:
+            status, receipt = self.invoke()
+        self.assertEqual(status, 2)
+        self.assertEqual(receipt.get("download_failure"), {
+            "asset_index": 0, "asset_sha256": failed["sha256"], "category": "timeout",
+        })
+        request.assert_called_once()
+        self.assertFalse((self.root / "prepared/debs" / failed["filename"]).exists())
+        self.assertNotIn(PRIVATE, json.dumps(receipt))
+
+    def test_upstream_git_download_failure_uses_final_validated_asset_index(self):
+        self.upgrade_fixture()
+        source = self.catalog["git_source"]
+        original_response = self.fake_response
+        requests = []
+
+        def response(request, timeout):
+            requests.append(request.full_url)
+            if request.full_url == source["url"]:
+                raise self.http_failure(404)
+            return original_response(request, timeout)
+
+        with patch.object(self, "fake_response", side_effect=response):
+            status, receipt = self.invoke()
+        self.assertEqual(status, 2)
+        self.assertEqual(receipt.get("download_failure"), {
+            "asset_index": len(self.catalog["packages"]), "asset_sha256": source["sha256"],
+            "category": "http_error", "http_status": 404,
+        })
+        self.assertEqual(requests, [p["url"] for p in self.catalog["packages"]] + [source["url"]])
+        self.assertNotIn(PRIVATE, json.dumps(receipt))
+        self.assertFalse((self.root / "prepared" / source["filename"]).exists())
+
+    def test_invalid_catalog_cannot_publish_untrusted_download_identity(self):
+        self.catalog["packages"][0]["sha256"] = PRIVATE
+        self.write_catalog()
+        with patch.object(self, "fake_response") as request:
+            status, receipt = self.invoke()
+        self.assertEqual((status, receipt["last_stage"]), (2, "catalog"))
+        self.assertNotIn("download_failure", receipt)
+        self.assertNotIn(PRIVATE, json.dumps(receipt))
+        request.assert_not_called()
+
+    def test_successful_preparation_does_not_change_receipt_shape_or_repeat_downloads(self):
+        original_response = self.fake_response
+        with patch.object(self, "fake_response", side_effect=original_response) as request:
+            status, receipt = self.invoke()
+        self.assertEqual((status, receipt["status"], receipt["last_stage"]),
+                         (0, "prepared", "complete"))
+        self.assertEqual(set(receipt), {
+            "schema_version", "kind", "status", "last_stage", "release_qualified",
+            "runner_registration_qualified", "base_image", "base_status_sha256",
+            "catalog_sha256", "preparer_sha256", "base_upgrades", "package_count",
+        })
+        self.assertEqual(request.call_count, len(self.catalog["packages"]))
+        self.assertFalse(self.installed)
 
     def test_command_failure_does_not_publish_subprocess_output(self):
         output, error = io.StringIO(), io.StringIO()

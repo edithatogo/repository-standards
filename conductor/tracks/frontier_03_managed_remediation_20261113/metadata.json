@@ -55,15 +55,15 @@
     ]
   },
   "conflict_source_receipt": {
-    "pull_request": 793,
-    "commit": "9668b9383fb2b6af8d76bbddc5c285ff2e686305",
-    "tree": "739baba89966818c3ef6f789db11e2f8bade2a05",
-    "scope": "received_source_components; live model, publication and estate qualification remain separate"
+    "pull_request": 848,
+    "commit": "9dbde1a621b477c9a824820d1cf9095bac1db3da",
+    "tree": "41ce85ce6547548c3c888cc94f956eab9acd41d8",
+    "scope": "protected received exact-input executor, native fixture journal and plain collection source; actual native failures retained; task, operational private state, publication and estate qualification remain open"
   },
   "conflict_policy_receipt": {
-    "pull_request": 795,
-    "commit": "e95df800eaa89dfe6962b955f3e6448e056d9493",
-    "tree": "9c709be3d41d0cec7ab06fd6415170be42bbec53",
-    "scope": "received exact-source telemetry policy prerequisite; no model, writer or estate admission"
+    "pull_request": 860,
+    "commit": "7d5d0d663e6daaa0c18745991eafc2fc5a97f9d8",
+    "tree": "0cde5131b857c86ef95562343a0748ad2f84b31d",
+    "scope": "protected received exact privacy producer; original PR/main policy and native canary verified; consumer adoption, runtime and publication qualification remain separate"
   }
 }

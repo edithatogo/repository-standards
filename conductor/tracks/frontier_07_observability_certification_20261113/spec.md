@@ -39,11 +39,15 @@ Qualify missed/coalesced-event recovery and repeated schema-3 queue persistence,
 backlog age, preparation latency, repository fairness, duplicate suppression,
 attempts and API consumption before claiming sustained estate service.
 
-Audit separately scoped PR-target callers against active registration and exact
-immutable default-branch bytes, requiring coherent pins and runtime with the
-ordinary caller. Preserve scoped missing/unavailable evidence and reject duplicate
-PR-event configuration. Provider policy acceptance needs its own readback; workflow
-success without an actual reconciliation step gives no execution credit.
+Audit each policy epoch against active registration and exact immutable caller
+bytes. Where a separately scoped PR-target caller is permitted, require coherent
+pins/runtime with the ordinary caller and reject duplicate PR configuration.
+Received #856 removes the central direct caller: retain its earlier execution
+receipts as historical and report the resulting current coverage gap. An old
+queued caller that starts after retirement does not restore the subscription.
+Preserve missing/unavailable evidence, cancelled zero-job starts and their unknown
+attribution. Policy readback and an actually executed reconciliation step are
+separate requirements; workflow success alone gives no event-execution credit.
 
 For a newly enrolled consumer, retain its original native receiving checks,
 resulting default tree, exact installed caller and active registration separately
