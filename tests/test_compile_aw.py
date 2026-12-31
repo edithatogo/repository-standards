@@ -281,6 +281,19 @@ class CompileAwTests(unittest.TestCase):
         self.assertIn("gh auth setup-git", raw)
         _assert_workflow_hygiene(self, wf, raw)
 
+    def test_phase1_phase2_hooks_emitted(self):
+        _, cfg, _, raw = self._compile_text(PR_COMMENT_TEMPLATE, name="documentation-checker", write_pr=True)
+        self.assertIn("tool_outputs", cfg["agent"]["system_template"])
+        self.assertIn("skills_index", cfg["agent"]["system_template"])
+        self.assertIn("Command failed (rc={{ output.returncode }})", cfg["model"]["observation_template"])
+        self.assertIn("agents_md", raw)
+        self.assertIn("skills_index", raw)
+        self.assertIn("comments,reviews", raw)
+        self.assertIn("agent-thread:", raw)
+        self.assertIn("upsert_comment", raw)
+        self.assertIn("EXISTING_PR=", raw)
+        self.assertIn("force-with-lease", raw)
+
     def test_validate_prompt_rejects_forbidden_tokens(self):
         with self.assertRaises(ValueError):
             compile_aw.validate_prompt("Use gh-aw to post comments")
