@@ -1,0 +1,160 @@
+name: 'Agent: Migration Guide Generator'
+'on':
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview only: write step summary without posting comments, labels, issues, or PRs'
+        required: false
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      dry_run:
+        description: 'Preview only: write step summary without posting comments, labels, issues, or PRs'
+        required: false
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: agent-migration-guide-generator-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  run-agent:
+    name: Migration Guide Generator
+    if: github.repository_owner == 'edithatogo' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - name: Set up Python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.12'
+    - name: Prepare context and task prompt
+      id: prepare
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO_NAME: ${{ github.repository }}
+        EVENT_NAME: ${{ github.event_name }}
+        CONFIG_PATH: config/mini-swe-agent/migration-guide-generator.yaml
+        TASK_FILE: ${{ runner.temp }}/agent-task.txt
+        RUNNER_TEMP_DIR: ${{ runner.temp }}
+        PR_NUMBER: ''
+        ISSUE_NUMBER: ''
+      run: |
+        set -euo pipefail
+        python3 - "$CONFIG_PATH" "$TASK_FILE" "$RUNNER_TEMP_DIR/context.json" <<'PY'
+        from pathlib import Path
+        import json, os, sys, yaml
+        cfg = yaml.safe_load(Path(sys.argv[1]).read_text(encoding='utf-8'))
+        prompt = str(cfg['aw_template']['task_prompt']).strip()
+        Path(sys.argv[2]).write_text(prompt + '\n', encoding='utf-8')
+        ctx = {
+            'repository': os.environ.get('REPO_NAME', ''),
+            'event_name': os.environ.get('EVENT_NAME', ''),
+            'pr_number': os.environ.get('PR_NUMBER', '').strip(),
+            'issue_number': os.environ.get('ISSUE_NUMBER', '').strip(),
+        }
+        Path(sys.argv[3]).write_text(json.dumps(ctx, indent=2) + '\n', encoding='utf-8')
+        PY
+        rm -f "$RUNNER_TEMP_DIR/agent_report.md" "$RUNNER_TEMP_DIR/agent_labels.json" "$RUNNER_TEMP_DIR/pr.diff"
+    - name: Start local llama-server (MTP)
+      id: local-llm
+      uses: ./.github/actions/setup-local-llm
+      with:
+        model_repo: unsloth/Qwen3.5-9B-MTP-GGUF
+        model_file: Qwen3.5-9B-Q4_K_M.gguf
+        model_alias: qwen3.5-9b-mtp
+    - name: Run bounded mini-swe-agent loop
+      id: run-agent
+      shell: bash
+      env:
+        LITELLM_LOCAL_MODEL_COST_MAP: 'True'
+        ENDPOINT: ${{ steps.local-llm.outputs.endpoint }}
+        MODEL_ALIAS: qwen3.5-9b-mtp
+        MAX_STEPS: '6'
+        REPO_NAME: ${{ github.repository }}
+        CONFIG_PATH: config/mini-swe-agent/migration-guide-generator.yaml
+        TASK_FILE: ${{ runner.temp }}/agent-task.txt
+        RUNNER_TEMP_DIR: ${{ runner.temp }}
+      run: |
+        set -euo pipefail
+        VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
+        python3 -I -m venv "$VENV_DIR"
+        "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \
+          --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt
+        "$VENV_DIR/bin/python" -m pip check
+        env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \
+          -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
+          -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \
+          "$VENV_DIR/bin/python" scripts/local_agent_maintenance.py run \
+          --config "$CONFIG_PATH" \
+          --endpoint "$ENDPOINT" \
+          --model-alias "$MODEL_ALIAS" \
+          --max-steps "$MAX_STEPS" \
+          --repo-name "$REPO_NAME" \
+          --cwd "." \
+          --task-file "$TASK_FILE" \
+          --receipt-out "${RUNNER_TEMP_DIR}/agent-receipt.json"
+    - name: Stop local llama-server process
+      if: always()
+      shell: bash
+      env:
+        PID_FILE: ${{ runner.temp }}/llama-server.pid
+      run: |
+        set -euo pipefail
+        if [[ -f "$PID_FILE" ]]; then
+          SERVER_PID="$(cat "$PID_FILE")"
+          if [[ "$SERVER_PID" =~ ^[0-9]+$ ]] && kill -0 "$SERVER_PID" 2>/dev/null; then
+            kill "$SERVER_PID" 2>/dev/null || true
+            sleep 1
+            kill -9 "$SERVER_PID" 2>/dev/null || true
+          fi
+        fi
+    - name: Publish deterministic outputs
+      if: success()
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO_NAME: ${{ github.repository }}
+        CONFIG_PATH: config/mini-swe-agent/migration-guide-generator.yaml
+        RUNNER_TEMP_DIR: ${{ runner.temp }}
+        DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+        PR_NUMBER: ''
+        ISSUE_NUMBER: ''
+      run: |
+        set -euo pipefail
+        REPORT_FILE="$RUNNER_TEMP_DIR/agent_report.md"
+        LABELS_FILE="$RUNNER_TEMP_DIR/agent_labels.json"
+        if [[ -s "$REPORT_FILE" ]]; then
+          cat "$REPORT_FILE" >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "No agent_report.md produced." >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        if [[ "$DRY_RUN" != "false" ]]; then
+          echo "Dry run enabled; report written to step summary only."
+          exit 0
+        fi
+        if [[ -n "$(git status --porcelain)" ]]; then
+          python3 scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"
+          BRANCH="agent/migration-guide-generator-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          git checkout -b "$BRANCH"
+          git add -A
+          git commit -m "chore(agent): migration-guide-generator"
+          git push origin "$BRANCH"
+          gh pr create -R "$REPO_NAME" --head "$BRANCH" --title "Migration Guide Generator" --body-file "$REPORT_FILE"
+        fi
+        gh issue create -R "$REPO_NAME" --title "Migration Guide Generator" --body-file "$REPORT_FILE"
