@@ -1,9 +1,12 @@
 {
   "track_id": "dataset_catalogue_20261226",
   "type": "feature",
-  "status": "completed",
+  "status": "blocked",
+  "open_external_gates": [
+    "Confirm unattended execution of the paired owner refresh."
+  ],
   "created_at": "2026-12-26",
-  "updated_at": "2026-12-30",
+  "updated_at": "2026-12-31",
   "description": "Reconcile dataset discovery, verify analytical tables and expose approved metadata through CKAN",
   "related_tracks": [
     "continuous_publication_20261226",
@@ -197,6 +200,9 @@
     "hosted_pilot": "https://github.com/edithatogo/repository-standards/actions/runs/52794113051"
   },
   "ckan": {
+    "receiving_pull_request": "https://github.com/edithatogo/repository-standards/pull/842",
+    "receiving_commit": "9e0dd5fb4b2784dcd2038389c679059342f1e63c",
+    "hosted_pilot": "https://github.com/edithatogo/repository-standards/actions/runs/52805906584",
     "scope": "reviewed_public_metadata_on_loopback",
     "record": "qualification.md#ckan-discovery",
     "verified_on": "2026-12-30",
@@ -217,5 +223,17 @@
     "restart_verified": true,
     "payload_copies": 0,
     "external_hosting": false
+  },
+  "refresh_evidence": {
+    "record": "qualification.md#refresh-evidence",
+    "hosted_registry": "https://github.com/edithatogo/repository-standards/actions/runs/52853849518",
+    "hosted_catalogue": "https://github.com/edithatogo/repository-standards/actions/runs/52856275372",
+    "hosted_archive_sha256": "4081f0c6df9b86f25f276b720fcf0094a33e5cb3cffdc45f586afea8930c12f2",
+    "hosted_tables_reproduced": 31,
+    "owner_tables_matched_at_observation": 31,
+    "direct_refresh_verified": true,
+    "unattended_owner_execution": "unconfirmed",
+    "intervals_without_new_receipts": 2,
+    "next_check": "Match an independent scheduled execution record to a fresh pair before a direct retry."
   }
 }

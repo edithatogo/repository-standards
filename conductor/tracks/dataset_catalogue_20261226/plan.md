@@ -1,5 +1,20 @@
 # Implementation plan
 
+## Phase 8. Refresh evidence
+
+The catalogue integrator owns the paired launcher, local receipts, contract
+tests and runbook. Keep the hosted pilot and the private schedule separate.
+
+- [x] Reconcile [#842](https://github.com/edithatogo/repository-standards/pull/842)
+  with its receiving tree, the next hosted refresh and live metadata changes.
+- [x] Bind the CKAN receipt to the exact owner receipt. Check an explicit
+  observation window without publishing, extending access or modifying state.
+- [x] Reproduce the missed interval with a valid older pair. Test stale,
+  mixed, held and busy states and exercise the checked operator path.
+- [ ] Confirm an unattended owner refresh using a recorded execution and
+  fresh matching receipts from the same interval. Keep this check open
+  while only direct execution has been observed.
+
 ## Phase 7. CKAN discovery
 
 The catalogue integrator owns the publisher, reviewed public selection,

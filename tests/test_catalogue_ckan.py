@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import json
 import runpy
 import tempfile
@@ -261,6 +262,117 @@ class Source(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "not verified"):
                     portal.operate(owner, state, mode)
                 self.assertFalse(expiry.exists())
+
+    def paired(self, age=timedelta(minutes=3)):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        state = Path(directory.name)
+        (state / "public").mkdir()
+        (state / "sync.lock").touch()
+        (self.root / "refresh.lock").touch()
+        start = datetime.now(UTC).replace(microsecond=0) - age
+        self.receipt.update(
+            hub_observed=start.isoformat(),
+            verified_at=(start + timedelta(seconds=90)).isoformat(),
+        )
+        owner = self.root / "receipt.json"
+        save(owner, self.receipt)
+        published = int(start.timestamp()) + 120
+        until = published + 8 * 3600 - 5
+        (state / "public/until").write_text(str(until))
+        record = {
+            "owner_receipt_sha256": sha256(owner.read_bytes()).hexdigest(),
+            "verified_at": published,
+            "valid_until": until,
+            "records": 2,
+            "compared": 2,
+            "counts": {"unchanged": 1, "created": 0, "updated": 1, "withdrawn": 1},
+            "replay_writes": 0,
+            "projection_sha256": "f" * 64,
+        }
+        save(state / "receipt.json", record)
+        return start, state, record
+
+    def test_interval_starts_at_the_provider_observation(self):
+        start, state, _ = self.paired()
+        result = portal.operate(self.root, state, "status", start.isoformat())
+        self.assertTrue(result["fresh"])
+        self.assertNotIn("owner_receipt_sha256", result)
+        # A new portal verification cannot renew an earlier feed.
+        late = (start + timedelta(seconds=30)).isoformat()
+        self.assertFalse(portal.operate(self.root, state, "status", late)["fresh"])
+        for invalid in ("invalid", "2026-01-01", "2999-01-01T00:00:00Z"):
+            with self.assertRaises(ValueError):
+                portal.operate(self.root, state, "status", invalid)
+
+    def test_missed_interval_leaves_previous_publication_untouched(self):
+        _, state, _ = self.paired(timedelta(hours=6, minutes=30))
+        since = (datetime.now(UTC) - timedelta(minutes=30)).isoformat()
+        paths = [state / "receipt.json", state / "public/until", self.root / "receipt.json"]
+        before = [p.read_bytes() for p in paths]
+        with patch.object(portal, "worker") as worker, patch.object(portal, "project") as project:
+            result = portal.operate(self.root, state, "status", since)
+            self.assertFalse(result["fresh"])
+            worker.assert_not_called()
+            project.assert_not_called()
+        self.assertEqual(before, [p.read_bytes() for p in paths])
+
+    def test_held_busy_and_mixed_receipts_never_confirm_a_refresh(self):
+        start, state, _ = self.paired()
+
+        def status():
+            portal.operate(self.root, state, "status", start.isoformat())
+
+        for path in (state / "sync.lock", self.root / "refresh.lock"):
+            with path.open("r") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                self.assertRaises(BlockingIOError, status)
+        pending = self.root / "refresh.pending"
+        pending.touch()
+        self.assertRaises(ValueError, status)
+        pending.unlink()
+        save(self.root / "receipt.json", {**self.receipt, "new_observation": True})
+        self.assertRaises(ValueError, status)
+
+    def test_receipt_and_lease_must_agree(self):
+        start, state, record = self.paired()
+        since = start.isoformat()
+        for replacement in [
+            {"verified_at": int(start.timestamp())},
+            {"verified_at": int(start.timestamp()) + 999},
+            {"compared": 1},
+            {"records": True, "compared": True},
+            {"replay_writes": 1},
+            {"counts": {**record["counts"], "created": 4}},
+            {"owner_receipt_sha256": None},
+            {"valid_until": record["valid_until"] - 1},
+        ]:
+            save(state / "receipt.json", {**record, **replacement})
+            with self.subTest(change=replacement), self.assertRaises(ValueError):
+                portal.operate(self.root, state, "status", since)
+        save(state / "receipt.json", record)
+        for expiry in (record["valid_until"] + 600, int(start.timestamp()) + 125):
+            save(state / "receipt.json", {**record, "valid_until": expiry})
+            (state / "public/until").write_text(str(expiry))
+            with self.assertRaises(ValueError):
+                portal.operate(self.root, state, "status", since)
+        save(state / "receipt.json", record)
+        (state / "public/until").unlink()
+        with self.assertRaises(OSError):
+            portal.operate(self.root, state, "status", since)
+
+    def test_sync_binds_the_private_receipt_without_exporting_it(self):
+        start, state, record = self.paired()
+        verified = {k: record[k] for k in ("records", "projection_sha256")}
+        synced = {k: record[k] for k in ("compared", "counts", "replay_writes")}
+        with (
+            patch.object(portal, "project", return_value=[{}, {}]),
+            patch.object(portal, "worker", return_value=synced),
+            patch.object(portal, "verify", return_value=verified),
+        ):
+            response = portal.operate(self.root, state, "sync")
+        self.assertNotIn("owner_receipt_sha256", response)
+        self.assertTrue(portal.operate(self.root, state, "status", start.isoformat())["fresh"])
 
 
 def published(card):
