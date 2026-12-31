@@ -35,6 +35,16 @@ source/command bindings and refusals. A measured server-process high-water value
 below 4 GiB is a resource screen; kernel-enforced memory and isolation admission
 remain false. No fixture result supplies an independently adjudicated holdout.
 
+A native transport defect requires a new versioned condition, bound to the
+actual pinned server's field-selection semantics. Preserve old requests and
+failed evaluations; never reinterpret an ignored schema as enforced decoding.
+For llama.cpp b11960, JSON-schema type selects the nested
+`response_format.json_schema.schema` wrapper. The v2 condition must keep the
+same evaluator, reject object-valued replacements without coercion or candidate
+assembly, and refuse relabelled v1/v2 collection evidence. Source tests do not
+prove native schema behavior or semantic correctness; receive the source and
+authenticate a new first-attempt main execution before assessing either.
+
 The [29 December F03/F06 requirements](conflict-detection-first-20261229.md)
 define MoSCoW acceptance and the intended workflow. Only canonical unresolved
 semantic holds may request an agent. Infrastructure, resource, protected-path

@@ -17,21 +17,25 @@ preserving historical evidence and the existing scientific admission gates.
 ## 31 December — bounded first-call input delivery
 
 Continue the [existing package](conflict-detection-first-20261229.md#31-december-continuation-exact-inputs-and-persistent-qualification)
-from received #844; do not duplicate #841's submitted/failure accounting repair.
+from protected-received #848; preserve the preceding accounting and source work.
 
-- [x] Reproduce the absent first-call input envelope, provide the complete bounded
-  exact data through the existing executor interface and retain its identity.
-- [x] Verify over-budget refusal without truncation, unchanged input/output
-  guards, abstention, consumed claims and installed executor behavior.
-- [ ] Receive the reviewed source and collect a separately identified original
-  native comparison through the existing owner/manual/main workflow.
-- [x] Independently review the existing pinned 1.5B candidate's explicit plain
-  collection condition, preserving the accurate default and all admission holds.
-- [ ] Receive that source in the same package and retain one separate authored
-  evaluation/envelope-schema trial without executor execution; a process-memory
-  screen does not establish containment or independent task qualification.
+- [x] Reproduce absent first-call input, deliver complete bounded exact bytes,
+  retain identity and refuse oversized input without truncation.
+- [x] Receive the coherent source and authenticate native main trial 52867918900.
+  The actual executor retains a wrong combined candidate and independent receiving
+  refuses it; sealed private-fixture accounting survives reopen and duplicates.
+- [x] Authenticate separate plain/evaluation/v1 trial 52868007220: twelve actual
+  responses, five invalid/one appropriate abstention per pass, no candidates.
+  The 1,998,925,824-byte process peak is a screen, not containment qualification.
+- [x] Trace the v1 wrapper mismatch to the exact pinned llama.cpp parser and
+  implement versioned v2 test-first. Preserve all old wire bodies and raw results;
+  147 focused/adjacent tests pass without claiming native v2 execution.
+- [x] Independently receive canonical OS source-policy producer #868 at
+  `dbcc9853`; preserve all failed and superseded source-specific evidence.
+- [ ] Receive the v2 consumer with that actual immutable pin, then authenticate
+  one new main trial through the existing collector/evaluator.
 - [ ] Keep independent conflict holdout, task/resource/containment qualification,
-  authenticated private storage and live execution admission open.
+  authenticated operational private storage and live execution admission open.
 
 ## 30 December — reconcile received source and queue receiving
 

@@ -30,7 +30,7 @@ class ModelsLangNativeReceivingRegistryTests(unittest.TestCase):
                          "358b9afc47d29994806b6f17e18e66ec07f17cf327637f6b96ef93963092d3e2")
         copies = scanner.load_reviewed_merge_copies(reviews)
         self.assertFalse(any(row[0][0] == RECEIVED for row in copies))
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 736 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 768 * 1024)
         self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 560 * 1024)
 
 

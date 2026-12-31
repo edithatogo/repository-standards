@@ -10,18 +10,26 @@ F04 retains independent candidate and consumer verification.
 
 ## 31 December continuation: exact inputs and persistent qualification
 
-This owner-authorized continuation starts from received #844 at
-`9bc1e36eebf139b5a69576d6100c921a64aec5ce`, tree
-`c41976dbd90221d78cf9d92d8fd69975405619d5`. The existing F03/F06 integrator
-receives one coherent source package. The CF-D writer owns only the existing
-coding executor and its adapter/installed-framework tests. The CF-E writer owns
-the native journal qualification command, its tests and the existing controller
-qualification workflow. The CF-F reviewer verifies original service/event
-evidence and a separate, explicitly non-merging benign event fixture. The
-integrator alone owns these shared Conductor records. The separate #827/#828
-workstream was subsequently received through #846 at `e9b341b8`, followed by
-#849's enrolled-caller pin at `44802870`. Their 39 nonoverlapping paths are
-preserved. External fixture #839 and consumer rollout lanes retain their owners.
+This is the existing F03/F06 integrator's mutable CF-D/E/F receiving record.
+F03 owns observation, durable state and publication; F06 owns exact inputs,
+runtime and task admission; F04 supplies independent receiving; F07 owns dated
+service evidence. The integrator alone writes these shared records. The
+[preceding received version](https://github.com/edithatogo/repository-standards/blob/7d5d0d663e6daaa0c18745991eafc2fc5a97f9d8/conductor/tracks/frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md)
+retains intermediate source reviews and tests. Historical failures below and
+original archives remain evidence, not current admission.
+
+Original #777 at `94445d2a57309b687f87f47b3b8565c1ccc7cca9` and #776 at
+`47d11100b2be3174c9f00d2031e532e3171eb304` are received ancestors. Later queue
+receipts supersede their dated counts without discarding charged history.
+Concurrent #847, #849, #852–#856, #858–#859, #861–#865, #869 and #873 changes are preserved. External
+fixture #839, privacy consumer #866 and separate agent-workflow batches retain
+their existing owners; do not duplicate those packages or infer their authority.
+
+| Lane | Established capability | Remaining acceptance |
+| --- | --- | --- |
+| CF-D | Exact first-call input, native persistent fixture journal, retained candidates and independent refusal are received and witnessed in isolated trials. | Independent task holdout, correct native proposals within budget, containment and authenticated private transport. |
+| CF-E | Exact snapshot receiving and an ordinary protected owned-repair pilot are witnessed. | #24 atomic stale-base refusal remains failed; no unattended writer is commissioned by this package. |
+| CF-F | Repeated schema-3 checkpoints and bounded historical event witnesses are authenticated. | Current immediate PR-event coverage after #856, sustained automatic catch-up qualification, private execution and sustained service qualification. |
 
 | Priority | Acceptance in this continuation |
 | --- | --- |
@@ -29,13 +37,14 @@ preserved. External fixture #839 and consumer rollout lanes retain their owners.
 | Must | Exercise existing private-journal transitions against an actual on-disk Git store across separate processes; preserve consumed attempts, ambiguous acknowledgements, terminal results and independently received candidate bytes. |
 | Must | Verify original hosted outputs for the exact reviewed source; keep fixture persistence separate from authenticated operational private storage, model admission and publication. |
 | Should | Authenticate the later scheduled catch-up and remaining owner PR/eligibility/nondefault-target event witnesses, preserving exact sources, timing and coverage denominators. |
-| Should | Measure the existing pinned 1.5B coding candidate under an explicit plain-decoder condition using the current collector; retain the accurate-MTP default and separate native experiments. |
+| Must | Correct the pinned server schema transport as an explicit v2 condition; preserve v1 bytes/scores and authenticate a separately identified native trial after source receiving. |
 | Won't | Remove the #24 transaction prerequisite, substitute a supplied admission flag, expand the 4 GiB runtime, activate an unattended writer, spend private Actions funds or alter another writer's fixture. |
 
 The latest received generic coding and authored benchmark evidence still grants
 no conflict-task admission. Existing model/runtime/evaluation infrastructure is
-reused. The scoped changes and hosted results must be independently reviewed
-before ordinary protected receiving. Historical failures below remain intact.
+reused. The scoped changes and original hosted results receive independent review.
+Ordinary protected source receiving grants no operational admission. Historical
+failures below remain intact.
 
 ### Implemented source and local assurance
 
@@ -70,7 +79,7 @@ The pre-follow-up full local run remains failed: 5,387 tests/405 modules, 173
 capability skips, two failures and one error in the unchanged Unix-socket module.
 A direct probe confirms `AF_UNIX` construction is denied with `EPERM` here. The
 other 404 modules and 11 static checks pass; no test is disabled. Changed-path
-preflight passes five groups. Exact final hosted validation remains required.
+preflight passes five groups. The original hosted receiving results below bind the later exact reviewed trees.
 
 Independent SHA-256 receipts: journal implementation
 `601d6efbb57b0d2cac93b7e5597817e9154a695b546975412c10f89e49305d01`;
@@ -87,48 +96,205 @@ remains failed and `Session.verify` is unchanged. The received owned-repair pilo
 qualifies a protected verified snapshot without unattended writer credit. #192,
 the 4 GiB operational runtime and independent conflict holdout remain open.
 
-### Protected receiving and bounded smaller-model condition
+### Protected receiving and current privacy prerequisite
 
-The coherent candidate is [#848](https://github.com/edithatogo/repository-standards/pull/848).
-Its initial original full-policy run `52858668358` tests merge `d92d0d66`, tree
-`077dffdc`, with 5,388 tests/405 modules, 173 capability skips, no failures/errors
-and 11 static checks. Native journal artifact `18285431203` retains 194 files
-and 76 source bindings. Independent replay reopens/fscks all six stores and
-reconstructs all four candidate outcomes; receipt SHA-256
-`34680522ff36e55e04d9b27558d93d8bfb5659b602f6d9785bb955a07c639c36`.
-These originals qualify their initial source, not subsequent combined bytes.
+[#848](https://github.com/edithatogo/repository-standards/pull/848) is
+protected-received at `9dbde1a621b477c9a824820d1cf9095bac1db3da`, tree
+`41ce85ce6547548c3c888cc94f956eab9acd41d8`, sole parent
+`ca779132aaa13c706ee470397e0da12e96fc245e`. Final reviewed head
+`e933903a570b3bd8afab6977a6eddb598352bbe1` has an original full-policy result
+of 5,414 tests, 173 capability skips and zero failures/errors; all 259 coverage
+source bindings reproduce. Independent review reopens all six original journal
+stores and replays four retained receiving outcomes. Required checks completed
+before the observed protected merge. Receiving receipt SHA-256:
+`b211627fff4acf0ce8addebee80499d1ece1b88166366829c5aaf057d5aca307`.
 
-The initial hosted Ruff failure is preserved. Moving the journal's ROOT
-assignment below imports fixes its isolated bootstrap without changing rules;
-25 existing focused tests and pinned Ruff pass. Independent follow-up review
-`856121d091d733e62c9844620236b8dae88032b6ae84f5fadccb9b920ca8d212`
-verifies the correction and #846 integration. The inherited enrolled-security
-failure is addressed by adopting received #849; the existing #851 workstream
-owns the remaining Renovate audit and reconstruction-binding correction.
+The exact input, native journal and explicit `qwen-coder-15b-plain-v1`
+condition are received in that coherent package. The latter reuses existing
+`qwen_coder_15b` weights and llama.cpp `b11960`, with an 8,192-token context,
+2,048-token output bound and owner/manual/main/first-attempt/no-executor guard.
+Original default wire bytes and launch arguments are retained. Source tests
+and scripted responses do not supply native inference evidence.
 
-The separately reviewed five-path source `3e87165e`, tree `04703fe2`, extends
-the existing setup action, collector and workflow with
-`qwen-coder-15b-plain-v1`. It reuses registry candidate `qwen_coder_15b`, exact
-first-party Q4_K_M bytes/SHA, llama.cpp `b11960`, an 8,192-token context and
-2,048-token output bound. It requires owner/manual/main, attempt one and
-`execute_executor=false`; ordinary PRs retain the accurate-MTP condition.
-The default 24 wire bodies and launch arguments are byte-identical. All 104
-focused tests pass; independent reviews repeat 14 and 11 contract checks.
-Source receipt: `353bed7ac638709d670ed1303adbc75bc30968c308342817acaae76b484b7fde`;
-reliability: `1bbcc9c093c618ec559e59dcbdafe089ae39206b479a2b7f7090e8fbe15de292`;
-integration: `bb8cc5241a36f9dcf03c57b56794d6a224addeb053ea2254a8ae1cf089b4916c`.
+The original #848 PR/main privacy failures remain retained. Their exact
+18-byte Python metadata keyword prefix is not a credential. Its actual ordinary
+receiving squash is a distinct occurrence, refused by the unchanged two-parent
+copy predicate. [#860](https://github.com/edithatogo/repository-standards/pull/860)
+receives the reviewed exact producer at
+`7d5d0d663e6daaa0c18745991eafc2fc5a97f9d8`, tree
+`0cde5131b857c86ef95562343a0748ad2f84b31d`, sole parent
+`933ca1999304960ece8b93544145398365e84c54`. Original policy
+[52870211970](https://github.com/edithatogo/repository-standards/actions/runs/52870211970)
+passes 5,430 tests, 179 explicit skips, zero failures/errors and 11 static
+checks; all 260 coverage bindings reproduce. Both CodeQL analyses pass on the
+same reviewed tree. Independent policy receipt:
+`d10ad77a426626a017352388d697c849562db454b18b6d01d604d5062723d66c`;
+protected resulting-state receipt:
+`c2052e5f98ceda65e174f1d3f22a996866924389206f596a5d91d98ae3e4f243`.
 
-This source is integrated into the same receiving package. Native execution
-still awaits protected receiving. Prespecify two separate main dispatches:
-accurate-MTP/development/legacy plus the existing executor; then
-plain/evaluation/envelope-schema without the executor. A measured process
-high-water result below 4 GiB is only a resource screen: no enforced memory,
-network containment or operational runtime admission follows. Different output
-budgets define distinct frozen conditions, not an identical-sampling comparison.
-No new model registry, scheduler, framework, inference receipt or qualified
-holdout is introduced by these source tests.
+All 1,012 preceding exact privacy records are preserved; 1,013 records leave
+695 bytes under the unchanged cap. The unchanged 570-record copy registry has
+61 bytes spare. Post-merge originals on exact `7d5d0d66` independently reproduce
+5,430 tests and 260 bindings. The new native canary executes nine tests/eight
+actual scanner observations with zero skips, preserving exact positive and
+staged/modified negative cases. Historical range counts remain 1/1/7 and all 23
+prompt cases pass. Post-merge receipt:
+`66cbb9d1e57cef9179b89ceb56b4efe6a297ce7595127a97df2cab6a4a9262a4`.
+#857 is closed unmerged with history retained; normal successor receiving
+avoids force push after concurrent branch updates. Separately received
+[#866](https://github.com/edithatogo/repository-standards/pull/866) adopts that
+producer for the central privacy caller and managed template at
+`0214fa3c192278790bd4a82ea9772d434138c307`, tree
+`2acf0b307451d3420b4db16508fb0baa0cda9f51`. Its six source/evidence leaves are
+preserved in this integration. The original #868 checks on `928a2187` actually
+invoke received `7d5d0d66`: Gitleaks reports zero findings and Presidio scans all
+four changed files with zero blocking or advisory findings; independent receipt
+`70ee093747fc3ff601fee984fd5b48c04f8426351edefea66bb3c413bbe2b70e`.
+This does not prove every consumer's executed result or image/runtime qualification.
+
+The completed full local attempt on frozen `b42a6b68` remains negative:
+5,423 tests, 179 skips, two failures and one error in the unchanged Unix-socket
+module where this environment denies `AF_UNIX` with `EPERM`. No skip or gate
+is added. Receipt `fd52d34ffe0ebe085d1841d296324477374b73b493878c10751e6b7419c1dcb6`
+retains that distinct environment/source; later hosted success does not erase it.
+The later frozen integration `e0843f74`, tree `0a9e873d`, executes all 5,451
+tests in 481.374 seconds with 179 skips and the same two failures/one error.
+Both affected source files are byte-identical to the hosted passing producer
+source. The original log is retained at SHA-256
+`74bd890add241b6802a94225460ff2709bdd95ed853cfbee2dda80f993a1b6f9`;
+this local attempt predates final immutable-pin adoption and supplies no final
+consumer hosted-pass claim.
+
+### Authenticated native main trials and transport correction
+
+Both first-attempt owner/manual trials execute received `9dbde1a6`, tree
+`41ce85ce`. Original authentication preserves native failure and false admission
+flags. Setup smoke is separate from task calls; neither authored cohort is an
+independently adjudicated holdout.
+
+`evaluation-v1` has now been executed and its responses observed. Its unchanged
+`holdout` and `model_outputs_observed=false` metadata is a frozen authored
+declaration, not evidence that the cohort remains unseen. Retain the corpus and
+original failures without relabelling later trials as fresh holdout evidence.
+
+| Trial | Actual execution and outcome | Measured resource scope |
+| --- | --- | --- |
+| [A: 52867918900](https://github.com/edithatogo/repository-standards/actions/runs/52867918900), accurate-MTP/development/legacy | Twelve collector responses, five correct/one incorrect per pass; one executor invocation makes two actual model calls. A structurally valid candidate loses the base-side `Bravo` edit and receives `behavioral_check_failed`. | Executor 46.981644 s, 1,322 prompt/160 completion tokens; server peak 10,810,019,840 bytes exceeds 4 GiB. |
+| [B: 52868007220](https://github.com/edithatogo/repository-standards/actions/runs/52868007220), 1.5B plain/evaluation/envelope-v1 | Twelve collector responses, zero executor calls. Each pass has zero correct, five invalid envelopes and one appropriate abstention; all six repeated answers are byte-identical. No candidate assembled. | 73.800796 s total, 6.2494885 s median, 9.515233 s maximum; 2,504 prompt/774 completion tokens; 1,998,925,824-byte peak passes only the process-memory screen. |
+
+A retains candidate `d64f22b442644aebcfe8812fbd4aaaa89beb0c74`, tree
+`6822fca365145f484ffbae2e78e3da3c2b280a56`, bundle SHA-256
+`daa07e045ce74d2999faae6d57abed919cee3ea48abe32b03ebccca7745f2430`.
+All three exact inputs reach the first call. Consumption is sealed before
+inference; the terminal failed result survives reopen and native `fsck`; the
+duplicate invokes no callbacks. Complete inventory and unrelated-side
+preservation pass, but combined intended behavior fails. This witnesses the
+nonpublishing lifecycle and independent refusal, not successful semantic
+resolution or an operational private service. Independent receipt:
+`c272448fa5afbfb348c33eaab1ced1ea55f56df51c6b92f7a1ece85656fdbc4e`.
+
+B's original native artifact `18289869751` has SHA-256
+`067710317394fc9be0750f7ba5a0e66c297e84c9162c0c652d18d23278c5d191`.
+Its authenticated inner archive is identical. Independent replay reproduces all
+33 report fields, 15 source bindings and 26 replay files; receipt
+`c02993b76dcd1e745502e62c4743027c040ef96265570874f37a75f68b169609`.
+Process high-water measurement supplies no kernel-enforced memory or network
+containment. Original failures and inappropriate outputs are never regraded.
+
+Pinned llama.cpp `b11960` is `8642541b255bfb5dc39cd351a178be09013a55d6`.
+Its [API parser](https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/server-common.cpp)
+selects `response_format.json_schema.schema` for `type=json_schema`; v1 sent
+`response_format.schema`. All twelve original payloads reproduce this shape.
+The absent wrapper selects a general object schema, so B does not demonstrate
+violation of an enforced `replacement: string|null` constraint. The invalid
+outputs and failed collection remain unchanged. Inspection receipt:
+`3e428dc96a1e76bd899b10795692a7616bcad7036e0aa68cb1684a8c9014cd92`.
+
+The versioned `envelope-json-schema-v2` correction uses the pinned nested
+wrapper. It preserves old wire bodies, cohorts, weights, launch recipes,
+evaluator and owner/main/first-attempt/no-executor conditions. Tests verify the
+selected property constraint, rejection of object replacement without coercion,
+refusal of relabelled collections and pre-start guard failures. Local source
+`3a7737d8`, tree `e07fdc33`, passes 147 focused/adjacent tests with zero skips;
+source receipt `a5850cd513851dcb17927baa2bc40a717d2a569ad344cb13f57aaab53b30064a`.
+This is not native v2 evidence. Receive required source-policy bindings and the
+consumer before one separately authenticated main trial. Reuse `models_lang`
+and the existing executor, registry, scheduler and evaluator; generic coding
+or D03 qualification does not establish conflict-task admission.
+The bounded 31 December upstream refresh still observes `models_lang` main
+`c6d402b580f96a949b4a62878dbe2927dfba2fbf` and unchanged drafts #93/#94.
+The 22 received functional records remain nine pass/eight fail/five blocked,
+with zero conflict-task admissions. Latest successful qualification-looking
+workflows have skipped native jobs and receive no execution credit. Census
+receipt: `fcf38f69b34b7d4c38d65b00c7f6a0300b5dd4fc1c766318514f94a221da1b63`.
+
+
+### Bounded image diagnosis
+
+Original image runs [52865304259](https://github.com/edithatogo/repository-standards/actions/runs/52865304259)
+and [52869905083](https://github.com/edithatogo/repository-standards/actions/runs/52869905083)
+fail during preparation before inventory/vulnerability checks and omit the
+asset/category. An unchanged-source local native preparation verifies all nine
+hashes and eight Debian identities; it cannot identify the hosted failure cause.
+Draft [#867](https://github.com/edithatogo/repository-standards/pull/867) adds
+validated asset identity and allowlisted failure taxonomy, preserving download
+order, bounds, hashes, cleanup, public error and success receipts. Thirty-five
+focused tests pass. Its `agent:hold` remains while original hosted results and
+separately received policy bindings are checked. Do not guess URLs, relax caps
+or self-admit source. Subsequent successful preparation must retain these older
+failures rather than silently reclassifying them.
+
+Actual [#867 image run 52872394277](https://github.com/edithatogo/repository-standards/actions/runs/52872394277)
+now passes the candidate image job on exact `849fe7ed`: original artifact
+`18290669937`, SHA-256
+`f93763ddf9c29cc452a6be44a3b31cb53d69396eee346559d821b4dcceba811a`.
+Independent verification binds all 15 policy inputs, the reviewed preparer and
+catalogue, complete preparation and all eight image controls. The new failure
+branch is not exercised; the earlier unretained download cause remains unknown.
+The separate fixed-601 image job fails on three unreviewed advisories after its
+eight controls pass. Neither whole-workflow success nor release/runtime admission
+is claimed. Receipt:
+`555e7a13dfde3c3e20f469f890f319e8c357e2e1dfaf4818c6aa69471263db27`.
+Protected-received [#868](https://github.com/edithatogo/repository-standards/pull/868)
+supplies the one-entry canonical OS source-binding prerequisite at
+`dbcc9853e7e1479e3e4909b2e9ecfb243a52166f`, tree
+`13ecad7cc13aa0415805569bf9b5ecb88d92095e`, sole parent `0214fa3c`.
+Its four blobs are unchanged from reviewed producer `947129f2`. Original policy
+[52880018202](https://github.com/edithatogo/repository-standards/actions/runs/52880018202)
+passes 5,433 tests/179 skips with zero failures/errors and 11 static checks;
+260 source bindings reproduce and both required CodeQL analyses pass. The final
+34 successful/10 intentionally skipped check rollup, strict source/base/ruleset
+observations and ordinary squash are distinct from consumer qualification.
+Independent full-policy receipt:
+`f3327b9bf7eee0924445b75c6ee43f9993c1dbe656433e577fea63d6378fd80c`;
+actual protected-receiving receipt:
+`486c05cc899fcf3391a6c92a2f490ab595cd53b74ee2fe7460e37ff5d708128c`.
+#867 now adopts that actually received immutable revision in the existing
+enrolled caller and its contract assertion. Its new combined source still
+requires independent native and hosted receiving checks.
+The native scan of consumer `fe1952a6` with
+proposed producer `947129f2` covers 768/768 files and 147 observations, with
+94 reviewed/one inactive and zero skips/errors. Its
+old 93-reviewed/two-inactive refusal is retained; no collector binding is added
+where none existed. Historical source-policy results do not grant model or
+publication admission.
+
 
 ### New service and event witnesses
+
+Direct native reconciliation binds the supplied queue `525a08a8` to its
+schema-2 parent `02e91620` and the authenticated later `9185f6cd` checkpoint.
+The parent has 316 charged records; the supplied schema-3 baseline has 318,
+including the two historical archive/pilot preparations. All 318 remain
+field-for-field unchanged across all 18 intervening queue commits and at the
+later 349-charge checkpoint. Nine removed baseline rows were all uncharged.
+The preserved old holds do not establish present eligibility. Absolute backlog
+age is not encoded by schema-3 ordering tickets; the separate continuation
+cursor timestamp is not an enqueue timestamp. Checkpoint intervals cannot be
+relabelled as absolute wait or an SLO. Original native comparison and independent
+replay receipts are respectively
+`1e5500e463495678ac4472598dbcbc4190bffc12bbe88ca0192b8bf01ee396a8`
+and `1224c9cb7d7078c5f86380579f93881e179a0600a24f8e575fa8aeac76838a78`.
 
 Original scheduled [52828025221](https://github.com/edithatogo/repository-standards/actions/runs/52828025221)
 on `9bc1e36e` observes 110 public/101 active repositories and 53 PRs, using 34 API
@@ -180,7 +346,8 @@ state: seven repeats, zero durable charges/candidates/handoffs/model calls.
 Discovery totals 12.659 seconds, preparation 10.804 seconds; run-created to
 job-start ranges 2–27 seconds under serialized low load. Aggregate receipt:
 `2dbbc34563689cc01bcc27606c170018a31e8874007a35ceddbc18836befe4bc`.
-The `edited` subtype and primary per-repository schedule remain newly unwitnessed.
+The later actual `edited` event is retained below; the primary per-repository
+schedule remains newly unwitnessed.
 Fixture #845 is closed unmerged and its two exact refs are pruned. Native bundle
 `751a8e395f69d1f6f0d8a91fe01d4ceb19e868b0aa47743ed6780e3b1ba9025c`
 retains all four fixture commits and requires the received `9bc1e36e` base.
@@ -189,6 +356,91 @@ Original [CI completion 52818459027](https://github.com/edithatogo/repository-st
 witnesses `workflow_run/completed`, six PRs, three requests and one ephemeral
 preparation. Its upstream CI ID is absent from the log; only the event class is
 credited. Installed/private coverage retains the dated denominators below.
+
+The actual edited event [52859811606](https://github.com/edithatogo/repository-standards/actions/runs/52859811606)
+observes fresh #848 inputs separately from its older event payload; receipt
+`c9b18aebe50485ff878023317a38c2f0e8c01314c42f5cfe351776868a9c3e98`.
+
+Received [#856](https://github.com/edithatogo/repository-standards/pull/856) at
+`00135a1fe10582647b8ea58be62ff6a4120e6182` retires the central PR-target caller.
+Historical event witnesses do not qualify current immediate PR-event coverage.
+All-branch push, two named CI completion events, daily/manual primary
+reconciliation and six-hour/manual estate catch-up remain configured. Conflicted
+PRs cannot rely on ordinary PR CI to substitute for all eligibility events.
+Four replacement observers (`52865881216`, `52865943576`, `52866058134`,
+`52866113667`) are cancelled with zero jobs, steps or artifacts. Cancellation
+attribution is unverified; receipt
+`0a7d971471358ec83ec3a740d0d235ee1ef16a86ba1eee08a2f926b9404046f6`.
+Older queued PR-target run `52864645663` executes after retirement on its
+pre-retirement caller; it does not restore the current subscription.
+
+Later original primary push [52871701066](https://github.com/edithatogo/repository-standards/actions/runs/52871701066)
+actually executes caller `7d5d0d66` and reusable/check-out
+`97f1709129954c437e6cef88f910c3bdaafc3465`, observing later main `c5ea658a`.
+Artifact `18292241102` is 2,327 bytes, SHA-256
+`2bdd71f1cf729958b30a80a6e15f54563f35a8aae312ac8e30b5c96557ee93fa`.
+It observes one repository/six PRs, makes four API requests and two ephemeral
+preparations; #863/#864 hold attributes, #865 is preparation-budget deferred and
+#867 remains draft. There are no durable charges, candidates, handoffs, models
+or writes. Created-to-job-start is 721 seconds, without attribution to a specific
+queue cause. This establishes current primary-push execution, not immediate
+PR, named-CI or durable estate qualification. #848 observer `52867530899` is
+cancelled with zero jobs/artifacts. Exact source and original receipt:
+`08d72ce7fa63ab6cab735a0de447fe49b32676ea3d0838ff578be43f1dcca2e7`.
+
+Received #861 independently adds `agent-merge-conflict-helper.yml`: manual,
+reusable and two label-triggered ordinary PR paths, write permissions and
+`dry_run=false` by default. Its publisher can create a branch/PR/comment; it
+does not use this package's qualified admission and independent receiving path.
+The bounded inventory establishes source configuration only, with no helper
+execution or qualification credit. It does not repair the immediate detector
+coverage gap. Statements that live execution/publication remain held in this
+record apply to the detection-first package; they do not certify that separate
+helper or any other concurrently received writer. Do not activate or use it as
+a substitute for these unmet acceptance criteria.
+
+Received [#869](https://github.com/edithatogo/repository-standards/pull/869),
+`2736f225`, tree `cb8199a5`, adds a separate generated-workflow consolidation
+plan. Its performance and replacement claims are planning claims, not CF-D
+task/runtime or receiving evidence. All 109 source-manifest files authenticated
+for native trial A remain byte-identical on that received main. Pending
+[#872](https://github.com/edithatogo/repository-standards/pull/872) at
+`6c786c58` proposes retirement using static caller counts; those counts omit
+live Python imports and cannot establish that the contracts are unused.
+Preserve native source closure, durable claim/attempt/refusal history, exact
+candidate retention, independent behavioral receiving and enrollment, coverage
+and recovery contracts until an independently verified replacement satisfies
+their existing acceptance criteria. No scaffold retirement or authority
+promotion is established by these documents. The separate #871 compiler and
+generated-helper changes do not replace the core executor's underscore-named
+`config/mini_swe_agent.yaml` or its authenticated source closure.
+
+Received [#873](https://github.com/edithatogo/repository-standards/pull/873),
+`63be9e65`, tree `102f6ea3`, restores the reviewed maintenance standard
+byte-for-byte and relocates the separate fleet guide to the interface reference.
+It changes no CF executor, admission, receiving or detection subscription and
+confers no operational qualification. The #869/#872 replacement obligations
+and #856 trigger gap remain. This restores the original security prerequisite
+instead of requiring another catalogue renewal: the unpublished local
+`57daa745` alternative, its three red regressions, 19 passes and actual native
+results are retained as superseded evidence, without receiving credit.
+The previous exact-head enrolled failure is preserved; only fresh hosted checks
+on the newly combined producer establish its current result. Independent
+source-preservation receipt:
+`c62a4c54bdda17f1f07a3b033c0eece0ae303a86f54748ffe43cab7c0f961e5a`.
+
+
+The immutable dated census is 237 repositories: 110 public and 127 private.
+Among 101 active public repositories it found 91 recognized, two partial and
+eight missing subscriptions; among 84 active private repositories it found one
+recognized and 83 partial. No repository was unavailable in those bounded reads.
+The central complete configuration recorded then is superseded by #856; there
+is no current universal coverage claim. Private read-only observation is
+authorized, but private Actions remain unfunded and unqualified. The eight-gap
+refresh finds unchanged tips and no newly unblocked installation: disabled
+tracker/Actions, out-of-policy forks, unsupported SHA-256 identity, consumer
+prerequisites and strict pilot purpose remain explicit constraints. Keep private
+identities and details restricted. External #839 retains its existing owner.
 
 The native large-tree assessment confirms 4,096 leaves pass, 4,097 refuse
 `tree_budget`, and 4,096 long-name leaves refuse `git_output_budget`. An authored
@@ -209,7 +461,8 @@ flowchart TD
     receiving -->|"Pass"| snapshot["Verified snapshot"]
     receiving -->|"Refuse"| retained["Retained failure or supersession"]
     snapshot --> admission{"Separate operational admission"}
-    admission -->|"Not qualified"| held["Live execution and writer held"]
+    admission -->|"Qualified"| protected["Separately authorized protected receiving"]
+    admission -->|"Open"| held["Detection-first execution and writer held"]
 ```
 
 ## 30 December receiving and repeated service checkpoint
