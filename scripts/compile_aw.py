@@ -65,10 +65,11 @@ You have ONE tool: executing bash commands inside a `bash` code block.
 STRICT EXECUTION RULES:
 1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write explanations, plans, or prose outside the code block.
 2. You have a strict budget of {{ max_steps }} turns. Gather context quickly using targeted `rg`, `sed -n`, `jq`, or `head`/`tail` commands rather than dumping entire files.
-3. Inspect `$RUNNER_TEMP/context.json` (and `$RUNNER_TEMP/pr.diff` if present) plus relevant repository files.
-4. Do NOT modify tracked repository files. Do NOT call `gh`, `git push`, or external network endpoints.
-5. Write your concise final Markdown report to `$RUNNER_TEMP/agent_report.md`{labels_rule}.
-6. Once `$RUNNER_TEMP/agent_report.md` is written and non-empty, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
+3. Inspect `$RUNNER_TEMP/context.json` (which includes `agents_md`, `skills_index`, and PR/issue comments if available) plus `$RUNNER_TEMP/pr.diff` if present. Load a full `SKILL.md` only when relevant.
+4. For verbose command output (>8k chars), write it to `$RUNNER_TEMP/tool_outputs/step.log` (`mkdir -p "$RUNNER_TEMP/tool_outputs"`) and inspect slices with `rg`/`sed -n`.
+5. Do NOT modify tracked repository files. Do NOT call `gh`, `git push`, or external network endpoints.
+6. Write your concise final Markdown report to `$RUNNER_TEMP/agent_report.md`{labels_rule}.
+7. Once `$RUNNER_TEMP/agent_report.md` is written and non-empty, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
 """
 
 EDIT_SYSTEM_TEMPLATE = """You are an autonomous software maintenance agent running in a headless CI runner.
@@ -77,10 +78,35 @@ You have ONE tool: executing bash commands inside a `bash` code block.
 STRICT EXECUTION RULES:
 1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write explanations, plans, or prose outside the code block.
 2. You have a strict budget of {{ max_steps }} turns. Gather context quickly using targeted `rg`, `sed -n`, or `git diff` commands rather than dumping entire files.
-3. Make minimal, surgical edits using Python one-liners or `git apply`—never rewrite whole files unless they are under 50 lines.
-4. Do NOT call `gh`, `git push`, or external network endpoints.
-5. Run the relevant local validation command immediately after editing, then write a concise PR summary to `$RUNNER_TEMP/agent_report.md`.
-6. Once validation passes and `$RUNNER_TEMP/agent_report.md` is written, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
+3. Inspect `$RUNNER_TEMP/context.json` (which includes `agents_md`, `skills_index`, and PR/issue comments if available) before editing. Load a full `SKILL.md` only when relevant.
+4. For verbose command output (>8k chars), write it to `$RUNNER_TEMP/tool_outputs/step.log` (`mkdir -p "$RUNNER_TEMP/tool_outputs"`) and inspect slices with `rg`/`sed -n`.
+5. Make minimal, surgical edits using Python one-liners or `git apply`—never rewrite whole files unless they are under 50 lines.
+6. Do NOT call `gh`, `git push`, or external network endpoints.
+7. Run the relevant local validation command immediately after editing, then write a concise PR summary to `$RUNNER_TEMP/agent_report.md`.
+8. Once validation passes and `$RUNNER_TEMP/agent_report.md` is written, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
+"""
+
+OBSERVATION_TEMPLATE_WITH_ERROR_HOOK = """{% if output.exception_info -%}
+<exception>{{ output.exception_info }}</exception>
+{% endif -%}
+<returncode>{{ output.returncode }}</returncode>
+{% if output.returncode != 0 -%}
+<hint>Command failed (rc={{ output.returncode }}). Diagnose the error concisely and adjust; do not repeat the identical failing command.</hint>
+{% endif -%}
+{% if output.output | length < 8000 -%}
+<output>
+{{ output.output -}}
+</output>
+{%- else -%}
+<warning>Output truncated to fit the 16k CPU context window. Re-run redirecting verbose output to $RUNNER_TEMP/tool_outputs/step.log and inspect with rg/sed.</warning>
+<output_head>
+{{ output.output[:4000] }}
+</output_head>
+<elided_chars>{{ output.output | length - 8000 }}</elided_chars>
+<output_tail>
+{{ output.output[-4000:] }}
+</output_tail>
+{%- endif -%}
 """
 
 
@@ -328,8 +354,7 @@ def build_agent_config(
 
     model = dict(cfg.get("model") or {})
     model["model_name"] = f"openai/{tier_spec['model_alias']}"
-    if "observation_template" in model:
-        model["observation_template"] = _LiteralStr(str(model["observation_template"]).strip() + "\n")
+    model["observation_template"] = _LiteralStr(OBSERVATION_TEMPLATE_WITH_ERROR_HOOK.strip() + "\n")
     if "format_error_template" in model:
         model["format_error_template"] = _LiteralStr(str(model["format_error_template"]).strip() + "\n")
     cfg["model"] = model
@@ -447,17 +472,35 @@ def _build_job_if(*, slug: str, context_kind: str, trigger_mode: str) -> str:
 def _build_precheck_script(*, config_rel: str, context_kind: str, conflict_resolver: bool = False) -> str:
     lines = [
         "set -euo pipefail",
+        'mkdir -p "$RUNNER_TEMP_DIR/tool_outputs"',
         'python3 - "$CONFIG_PATH" "$TASK_FILE" "$RUNNER_TEMP_DIR/context.json" <<\'PY\'',
         "from pathlib import Path",
-        "import json, os, sys, yaml",
+        "import json, os, re, sys, yaml",
         "cfg = yaml.safe_load(Path(sys.argv[1]).read_text(encoding='utf-8'))",
         "prompt = str(cfg['aw_template']['task_prompt']).strip()",
         "Path(sys.argv[2]).write_text(prompt + '\\n', encoding='utf-8')",
+        "agents_path = Path('AGENTS.md')",
+        "agents_md = agents_path.read_text(encoding='utf-8')[:3000] if agents_path.is_file() else ''",
+        "skills_index = []",
+        "for skill_file in sorted(Path('.agents/skills').glob('*/SKILL.md')):",
+        "    raw = skill_file.read_text(encoding='utf-8', errors='replace')",
+        "    m = re.match(r'\\A---\\r?\\n(.*?)\\r?\\n---', raw, re.DOTALL)",
+        "    if not m:",
+        "        continue",
+        "    fm = yaml.safe_load(m.group(1)) or {}",
+        "    if isinstance(fm, dict) and fm.get('name'):",
+        "        skills_index.append({",
+        "            'name': str(fm.get('name', '')),",
+        "            'description': str(fm.get('description', '')).strip()[:200],",
+        "            'path': str(skill_file),",
+        "        })",
         "ctx = {",
         "    'repository': os.environ.get('REPO_NAME', ''),",
         "    'event_name': os.environ.get('EVENT_NAME', ''),",
         "    'pr_number': os.environ.get('PR_NUMBER', '').strip(),",
         "    'issue_number': os.environ.get('ISSUE_NUMBER', '').strip(),",
+        "    'agents_md': agents_md,",
+        "    'skills_index': skills_index,",
         "}",
         "Path(sys.argv[3]).write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
         "PY",
@@ -469,7 +512,7 @@ def _build_precheck_script(*, config_rel: str, context_kind: str, conflict_resol
             'BASE_REF=""',
             'HEAD_REF=""',
             'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels > "$RUNNER_TEMP_DIR/pr.json"',
+            '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels,comments,reviews > "$RUNNER_TEMP_DIR/pr.json"',
             '  BASE_REF="$(python3 -c \'import json,sys; print(json.load(open(sys.argv[1]))["baseRefName"])\' "$RUNNER_TEMP_DIR/pr.json")"',
             '  HEAD_REF="$(python3 -c \'import json,sys; print(json.load(open(sys.argv[1]))["headRefName"])\' "$RUNNER_TEMP_DIR/pr.json")"',
             '  git fetch origin "$BASE_REF" "$HEAD_REF"',
@@ -484,7 +527,10 @@ def _build_precheck_script(*, config_rel: str, context_kind: str, conflict_resol
             "from pathlib import Path",
             "ctx_path = Path(sys.argv[1])",
             "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
-            "ctx['pull_request'] = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+            "pr = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+            "pr['comments'] = (pr.get('comments') or [])[-15:]",
+            "pr['reviews'] = (pr.get('reviews') or [])[-10:]",
+            "ctx['pull_request'] = pr",
             "ctx['conflicted_files'] = [line for line in sys.argv[3].splitlines() if line.strip()]",
             "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
             "PY",
@@ -497,14 +543,17 @@ def _build_precheck_script(*, config_rel: str, context_kind: str, conflict_resol
     elif context_kind == "pr":
         lines.extend([
             'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels > "$RUNNER_TEMP_DIR/pr.json"',
+            '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels,comments,reviews > "$RUNNER_TEMP_DIR/pr.json"',
             '  gh pr diff "$PR_NUMBER" -R "$REPO_NAME" > "$RUNNER_TEMP_DIR/pr.diff"',
             '  python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/pr.json" <<\'PY\'',
             "import json, sys",
             "from pathlib import Path",
             "ctx_path = Path(sys.argv[1])",
             "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
-            "ctx['pull_request'] = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+            "pr = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+            "pr['comments'] = (pr.get('comments') or [])[-15:]",
+            "pr['reviews'] = (pr.get('reviews') or [])[-10:]",
+            "ctx['pull_request'] = pr",
             "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
             "PY",
             '  rm -f "$RUNNER_TEMP_DIR/pr.json"',
@@ -513,13 +562,15 @@ def _build_precheck_script(*, config_rel: str, context_kind: str, conflict_resol
     elif context_kind == "issue":
         lines.extend([
             'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  gh issue view "$ISSUE_NUMBER" -R "$REPO_NAME" --json number,title,body,author,labels,state > "$RUNNER_TEMP_DIR/issue.json"',
+            '  gh issue view "$ISSUE_NUMBER" -R "$REPO_NAME" --json number,title,body,author,labels,state,comments > "$RUNNER_TEMP_DIR/issue.json"',
             '  python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/issue.json" <<\'PY\'',
             "import json, sys",
             "from pathlib import Path",
             "ctx_path = Path(sys.argv[1])",
             "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
-            "ctx['issue'] = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+            "issue = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+            "issue['comments'] = (issue.get('comments') or [])[-15:]",
+            "ctx['issue'] = issue",
             "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
             "PY",
             '  rm -f "$RUNNER_TEMP_DIR/issue.json"',
@@ -551,6 +602,22 @@ def _build_publish_script(
         '  echo "Dry run enabled; report written to step summary only."',
         '  exit 0',
         'fi',
+        f'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then THREAD_ID="agent-{slug}-pr-${{PR_NUMBER}}"; '
+        f'elif [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then THREAD_ID="agent-{slug}-issue-${{ISSUE_NUMBER}}"; '
+        f'else THREAD_ID="agent-{slug}-repo"; fi',
+        'MARKER="<!-- agent-thread:${THREAD_ID} -->"',
+        'MARKER_REPORT="$RUNNER_TEMP_DIR/agent_report_marked.md"',
+        '{ printf "%s\\n\\n" "$MARKER"; cat "$REPORT_FILE"; } > "$MARKER_REPORT"',
+        'upsert_comment() {',
+        '  local target_num="$1"',
+        '  local existing_id',
+        '  existing_id="$(gh api "repos/${REPO_NAME}/issues/${target_num}/comments?per_page=100" --jq "[.[] | select(.body | contains(\\"${MARKER}\\"))] | .[0].id // empty" || true)"',
+        '  if [[ -n "$existing_id" ]]; then',
+        '    gh api -X PATCH "repos/${REPO_NAME}/issues/comments/${existing_id}" -F body=@"$MARKER_REPORT" >/dev/null',
+        '  else',
+        '    gh api -X POST "repos/${REPO_NAME}/issues/${target_num}/comments" -F body=@"$MARKER_REPORT" >/dev/null',
+        '  fi',
+        '}',
     ]
     if conflict_resolver:
         lines.extend([
@@ -560,50 +627,58 @@ def _build_publish_script(
             '    exit 1',
             '  fi',
             '  python3 scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"',
-            '  BRANCH="agent/conflict-fix-pr-${PR_NUMBER}-${GITHUB_RUN_ID}"',
+            '  BRANCH="agent/conflict-fix-pr-${PR_NUMBER}"',
             '  git config user.name "github-actions[bot]"',
             '  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
             '  gh auth setup-git',
-            '  git checkout -b "$BRANCH"',
+            '  git checkout -B "$BRANCH"',
             '  git add -A',
             '  git commit -m "chore(agent): resolve merge conflicts for PR #${PR_NUMBER}"',
-            '  git push origin "$BRANCH"',
-            '  CANDIDATE_URL="$(gh pr create -R "$REPO_NAME" --base "$BASE_REF" --head "$BRANCH" --title "chore(agent): resolve conflicts for PR #${PR_NUMBER}" --body-file "$REPORT_FILE")"',
-            '  printf "\\n\\nCandidate conflict-resolution PR: %s\\n" "$CANDIDATE_URL" >> "$REPORT_FILE"',
+            '  EXISTING_PR="$(gh pr list -R "$REPO_NAME" --state open --head "$BRANCH" --json url --jq ".[0].url // empty")"',
+            '  git push --force-with-lease origin "$BRANCH"',
+            '  if [[ -n "$EXISTING_PR" ]]; then',
+            '    CANDIDATE_URL="$EXISTING_PR"',
+            '  else',
+            '    CANDIDATE_URL="$(gh pr create -R "$REPO_NAME" --base "$BASE_REF" --head "$BRANCH" --title "chore(agent): resolve conflicts for PR #${PR_NUMBER}" --body-file "$MARKER_REPORT")"',
+            '  fi',
+            '  printf "\\n\\nCandidate conflict-resolution PR: %s\\n" "$CANDIDATE_URL" >> "$MARKER_REPORT"',
             'fi',
         ])
     elif "create-pull-request" in safe_outputs:
         lines.extend([
             'if [[ -n "$(git status --porcelain)" ]]; then',
             '  python3 scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"',
-            f'  BRANCH="agent/{slug}-${{GITHUB_RUN_ID}}"',
+            '  BRANCH="$THREAD_ID"',
             '  git config user.name "github-actions[bot]"',
             '  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
             '  gh auth setup-git',
-            '  git checkout -b "$BRANCH"',
+            '  git checkout -B "$BRANCH"',
             '  git add -A',
             f'  git commit -m "chore(agent): {slug}"',
-            '  git push origin "$BRANCH"',
-            f'  gh pr create -R "$REPO_NAME" --head "$BRANCH" --title "{title}" --body-file "$REPORT_FILE"',
+            '  EXISTING_PR="$(gh pr list -R "$REPO_NAME" --state open --head "$BRANCH" --json url --jq ".[0].url // empty")"',
+            '  git push --force-with-lease origin "$BRANCH"',
+            '  if [[ -z "$EXISTING_PR" ]]; then',
+            f'    gh pr create -R "$REPO_NAME" --head "$BRANCH" --title "{title}" --body-file "$MARKER_REPORT"',
+            '  fi',
             'fi',
         ])
     if "add-comment" in safe_outputs:
         if context_kind == "pr":
             lines.extend([
                 'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
-                '  gh pr comment "$PR_NUMBER" -R "$REPO_NAME" --body-file "$REPORT_FILE"',
+                '  upsert_comment "$PR_NUMBER"',
                 'fi',
             ])
         elif context_kind == "issue":
             lines.extend([
                 'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-                '  gh issue comment "$ISSUE_NUMBER" -R "$REPO_NAME" --body-file "$REPORT_FILE"',
+                '  upsert_comment "$ISSUE_NUMBER"',
                 'fi',
             ])
     elif "update-issue" in safe_outputs:
         lines.extend([
             'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  gh issue comment "$ISSUE_NUMBER" -R "$REPO_NAME" --body-file "$REPORT_FILE"',
+            '  upsert_comment "$ISSUE_NUMBER"',
             'fi',
         ])
     if "add-labels" in safe_outputs:
@@ -638,7 +713,7 @@ def _build_publish_script(
         ])
     if "create-issue" in safe_outputs:
         lines.append(
-            f'gh issue create -R "$REPO_NAME" --title "{title}" --body-file "$REPORT_FILE"'
+            f'gh issue create -R "$REPO_NAME" --title "{title}" --body-file "$MARKER_REPORT"'
         )
     return "\n".join(lines) + "\n"
 
