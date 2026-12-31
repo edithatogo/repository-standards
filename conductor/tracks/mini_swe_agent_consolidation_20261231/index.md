@@ -1,0 +1,21 @@
+# Mini-SWE-Agent Workflows & Custom-Code Consolidation
+
+- [Scope, hook cherry-picks, and upstream-OSS replacements](spec.md)
+- [Sequenced delivery plan (Phases 0–4)](plan.md)
+- [Track metadata](metadata.json)
+- [Local Agentic Maintenance Standard](../../../docs/local-agentic-maintenance-standard.md)
+- [Interface Reference](../../../docs/interface-reference.md)
+
+Tracks the owner-approved YOLO read-and-write `mini-swe-agent` workflow fleet
+(39 Tier 1 + Tier 2 templates compiled via `scripts/compile_aw.py`),
+zero-dependency hook/middleware cherry-picks from Open SWE, Deep Agents, and
+LangGraph, Layer B state-machine consolidation, and `ponytail` replacements of
+bespoke maintenance scripts with maintained upstream OSS.
+
+This track is explicitly distinct from:
+
+- [`deterministic_maintenance_gap_remediation_20261228`](../deterministic_maintenance_gap_remediation_20261228/index.md),
+  which remains strictly model-free.
+- F03's scheduled preview cadence in
+  [`local-semantic-maintenance-20261228.md`](../frontier_03_managed_remediation_20261113/local-semantic-maintenance-20261228.md),
+  whose SHA-pinned files remain untouched.
