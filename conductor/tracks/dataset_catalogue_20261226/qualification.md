@@ -1,4 +1,4 @@
-# Catalogue qualification and reception, 26–30 December 2026
+# Catalogue qualification and reception, 26–31 December 2026
 
 ## Local verification
 
@@ -308,10 +308,7 @@ the owner snapshot taken just before that run.
 The separate six-hour owner schedule advanced twice without a fresh local
 feed or receipt pair within 30 minutes of either expected start. Available
 task history did not establish a cause. Direct retries verified both
-services. Leave unattended execution unconfirmed. For the next interval,
-check the [paired receipts](../../../docs/catalogue-ckan.md#check-a-refresh-interval)
-before manual recovery and correlate them with the scheduler's run record.
-Keep timestamps, operator paths, raw receipts and private inventory local.
+services but left unattended execution unconfirmed at that point.
 
 On 31 December the installed interval check rejected the previous unbound
 receipt. A fresh direct run then verified all 67 owner tables and 107 CKAN
@@ -320,3 +317,25 @@ run returned 0. Moving the requested start beyond the observation returned
 2. The receipt and lease hashes were identical before and after the checks.
 The offline catalogue suite passed 45 tests and the registry and Conductor
 suites passed 34, including the regression for a missed polling interval.
+
+## Unattended owner refresh
+
+On 31 December 2026 the scheduler recorded and delivered the owner task.
+The authenticated inventory, Unity Catalog receipt and CKAN receipt followed
+in that order within the same interval. The task verified both services
+before any manual retry. The CKAN receipt matched the SHA-256 of the exact
+owner receipt. The [interval check](../../../docs/catalogue-ckan.md#check-a-refresh-interval)
+returned exit code 0 with `fresh` true for both the scheduler start and the
+operator start. Rechecking left both receipts and the lease unchanged.
+
+All 109 public Hub listings matched the registry with zero missing or held.
+Both passes compared 67 Unity Catalog tables and replay created no objects.
+CKAN verified 107 listings and 179 links. One listing changed, 106 stayed
+the same and replay made zero writes. No access or approval decisions changed.
+This confirms one unattended run. The two earlier missed intervals remain
+unexplained. The operator retains the timestamps and raw evidence privately.
+
+Separately, [#875](https://github.com/edithatogo/repository-standards/pull/875)
+landed at `3241a614ab18`. Its [hosted pilot](https://github.com/edithatogo/repository-standards/actions/runs/52907054920)
+matched all 109 public listings and compared all 31 pilot tables twice
+with zero creates on replay.

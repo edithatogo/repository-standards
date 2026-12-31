@@ -7,11 +7,11 @@
 - [F01 inventory](../frontier_01_evidence_inventory_20261113/index.md)
 - [F04 verification](../frontier_04_verification_harness_20261113/index.md)
 
-**Open check.** [Phase 8](plan.md#phase-8-refresh-evidence) tracks unattended
-owner execution. The [hosted runs and direct local refresh](qualification.md#refresh-evidence)
-passed. Two owner intervals elapsed without new receipts. Use the
-[interval check](../../../docs/catalogue-ckan.md#check-a-refresh-interval)
-before a manual retry and compare the result with the recorded task execution.
+[Phase 8](plan.md#phase-8-refresh-evidence) verified an
+[unattended owner refresh](qualification.md#unattended-owner-refresh) on
+31 December 2026. The scheduler record and both local receipts matched.
+For later runs, use the [interval check](../../../docs/catalogue-ckan.md#check-a-refresh-interval)
+before any manual retry.
 
 [Phase 7](plan.md#phase-7-ckan-discovery) connects the verified public
 metadata in Unity Catalog to a [local CKAN search portal](../../../docs/catalogue-ckan.md).
