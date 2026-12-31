@@ -3,10 +3,13 @@ agent:
     \ executing bash commands inside a `bash` code block.\n\nSTRICT EXECUTION RULES:\n1. Output ONLY a single ```bash ...\
     \ ``` block per turn. Do NOT write explanations, plans, or prose outside the code block.\n2. You have a strict budget\
     \ of {{ max_steps }} turns. Gather context quickly using targeted `rg`, `sed -n`, or `git diff` commands rather than dumping\
-    \ entire files.\n3. Make minimal, surgical edits using Python one-liners or `git apply`\u2014never rewrite whole files\
-    \ unless they are under 50 lines.\n4. Do NOT call `gh`, `git push`, or external network endpoints.\n5. Run the relevant\
+    \ entire files.\n3. Inspect `$RUNNER_TEMP/context.json` (which includes `agents_md`, `skills_index`, and PR/issue comments\
+    \ if available) before editing. Load a full `SKILL.md` only when relevant.\n4. For verbose command output (>8k chars),\
+    \ write it to `$RUNNER_TEMP/tool_outputs/step.log` (`mkdir -p \"$RUNNER_TEMP/tool_outputs\"`) and inspect slices with\
+    \ `rg`/`sed -n`.\n5. Make minimal, surgical edits using Python one-liners or `git apply`\u2014never rewrite whole files\
+    \ unless they are under 50 lines.\n6. Do NOT call `gh`, `git push`, or external network endpoints.\n7. Run the relevant\
     \ local validation command immediately after editing, then write a concise PR summary to `$RUNNER_TEMP/agent_report.md`.\n\
-    6. Once validation passes and `$RUNNER_TEMP/agent_report.md` is written, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`\
+    8. Once validation passes and `$RUNNER_TEMP/agent_report.md` is written, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`\
     \ as the sole command inside your final bash block.\n"
   instance_template: |
     Repository: {{ repo_name }}
@@ -42,12 +45,15 @@ model:
     <exception>{{ output.exception_info }}</exception>
     {% endif -%}
     <returncode>{{ output.returncode }}</returncode>
+    {% if output.returncode != 0 -%}
+    <hint>Command failed (rc={{ output.returncode }}). Diagnose the error concisely and adjust; do not repeat the identical failing command.</hint>
+    {% endif -%}
     {% if output.output | length < 8000 -%}
     <output>
     {{ output.output -}}
     </output>
     {%- else -%}
-    <warning>Output truncated to fit the 16k CPU context window. Use targeted rg or sed -n commands.</warning>
+    <warning>Output truncated to fit the 16k CPU context window. Re-run redirecting verbose output to $RUNNER_TEMP/tool_outputs/step.log and inspect with rg/sed.</warning>
     <output_head>
     {{ output.output[:4000] }}
     </output_head>
