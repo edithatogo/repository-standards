@@ -465,3 +465,30 @@ To adopt in a public downstream repository:
    does not qualify another repository or runner by itself.
 5. Follow [public candidate publication](#publish-a-public-candidate). Do not
    enable a paid model, expand token permissions or disable existing gates.
+
+## YOLO Read-and-Write Agentic Workflow Fleet (`scripts/compile_aw.py`)
+
+Alongside the SHA-pinned scheduled preview workflow above, this repository
+operates **39 YOLO read-and-write `agent-*.yml` workflows** (plus matching
+`config/mini-swe-agent/*.yaml` configs) compiled from
+`OneRose328/awesome-agentic-workflows@00f7e9d076c6b157fc0ffba75f95696094f32a2d`
+via `scripts/compile_aw.py`:
+
+- **Engine:** Reuses `./.github/actions/setup-local-llm` (`Qwen3.5-9B/4B` MTP),
+  hash-locked `tooling/local-agent/requirements.txt`, and
+  `scripts/local_agent_maintenance.py run` with zero cloud LLMs and zero edits
+  to SHA-pinned core files.
+- **Operational lane:** Owner-approved `mode: yolo`, `confirm_exit: false`, and
+  `dry_run: false` by default. All GitHub mutations remain decoupled in
+  deterministic post-steps (`gh pr comment`, repo-label-filtered
+  `gh pr/issue edit --add-label`, `gh issue create`, and `check-diff`-gated
+  candidate PR creation including the deterministic-first
+  `agent-merge-conflict-helper.yml` conflict resolver).
+- **Triggers:** `workflow_dispatch` and reusable `workflow_call` on all 39
+  workflows; scoped live triggers (`agent:<slug>` labels,
+  `documentation-checker` on `ready_for_review` + path filter, `auto-triage` on
+  `issues: [opened]`).
+- **Governance separation:** Distinct from F03's scheduled preview cadence and
+  strictly separate from the model-free
+  `deterministic_maintenance_gap_remediation_20261228` track. See the
+  [consolidation track](../conductor/tracks/mini_swe_agent_consolidation_20261231/index.md).
