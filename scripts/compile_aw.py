@@ -322,6 +322,8 @@ def build_agent_config(
     agent["system_template"] = _LiteralStr(sys_tmpl.strip() + "\n")
     agent["instance_template"] = _LiteralStr(str(agent.get("instance_template", "")).strip() + "\n")
     agent["step_limit"] = int(tier_spec["max_steps"])
+    agent["mode"] = "yolo"
+    agent["confirm_exit"] = False
     cfg["agent"] = agent
 
     model = dict(cfg.get("model") or {})
@@ -418,6 +420,13 @@ def _build_job_if(*, slug: str, context_kind: str, trigger_mode: str) -> str:
                 "(github.event.pull_request.head.repo.fork == false && "
                 f"(github.event.action == 'ready_for_review' || github.event.label.name == 'agent:{slug}')))"
             )
+        if slug == "merge-conflict-helper":
+            return (
+                f"{base} && (github.event_name != 'pull_request' || "
+                "(github.event.pull_request.head.repo.fork == false && "
+                "(github.event.label.name == 'agent:merge-conflict-helper' || "
+                "github.event.label.name == 'agent:resolve-conflicts')))"
+            )
         if context_kind == "pr":
             return (
                 f"{base} && (github.event_name != 'pull_request' || "
@@ -435,7 +444,7 @@ def _build_job_if(*, slug: str, context_kind: str, trigger_mode: str) -> str:
     )
 
 
-def _build_precheck_script(*, config_rel: str, context_kind: str) -> str:
+def _build_precheck_script(*, config_rel: str, context_kind: str, conflict_resolver: bool = False) -> str:
     lines = [
         "set -euo pipefail",
         'python3 - "$CONFIG_PATH" "$TASK_FILE" "$RUNNER_TEMP_DIR/context.json" <<\'PY\'',
@@ -454,7 +463,38 @@ def _build_precheck_script(*, config_rel: str, context_kind: str) -> str:
         "PY",
         'rm -f "$RUNNER_TEMP_DIR/agent_report.md" "$RUNNER_TEMP_DIR/agent_labels.json" "$RUNNER_TEMP_DIR/pr.diff"',
     ]
-    if context_kind == "pr":
+    if conflict_resolver:
+        lines.extend([
+            'HAS_CONFLICTS="false"',
+            'BASE_REF=""',
+            'HEAD_REF=""',
+            'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
+            '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels > "$RUNNER_TEMP_DIR/pr.json"',
+            '  BASE_REF="$(python3 -c \'import json,sys; print(json.load(open(sys.argv[1]))["baseRefName"])\' "$RUNNER_TEMP_DIR/pr.json")"',
+            '  HEAD_REF="$(python3 -c \'import json,sys; print(json.load(open(sys.argv[1]))["headRefName"])\' "$RUNNER_TEMP_DIR/pr.json")"',
+            '  git fetch origin "$BASE_REF" "$HEAD_REF"',
+            '  git checkout --detach "origin/${HEAD_REF}"',
+            '  git merge --no-commit --no-ff "origin/${BASE_REF}" || true',
+            '  CONFLICT_FILES="$(git diff --name-only --diff-filter=U)"',
+            '  if [[ -n "$CONFLICT_FILES" ]]; then',
+            '    HAS_CONFLICTS="true"',
+            '  fi',
+            '  python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/pr.json" "$CONFLICT_FILES" <<\'PY\'',
+            "import json, sys",
+            "from pathlib import Path",
+            "ctx_path = Path(sys.argv[1])",
+            "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
+            "ctx['pull_request'] = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+            "ctx['conflicted_files'] = [line for line in sys.argv[3].splitlines() if line.strip()]",
+            "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
+            "PY",
+            '  rm -f "$RUNNER_TEMP_DIR/pr.json"',
+            'fi',
+            'printf "has_conflicts=%s\\n" "$HAS_CONFLICTS" >> "$GITHUB_OUTPUT"',
+            'printf "base_ref=%s\\n" "$BASE_REF" >> "$GITHUB_OUTPUT"',
+            'printf "head_ref=%s\\n" "$HEAD_REF" >> "$GITHUB_OUTPUT"',
+        ])
+    elif context_kind == "pr":
         lines.extend([
             'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
             '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels > "$RUNNER_TEMP_DIR/pr.json"',
@@ -494,6 +534,7 @@ def _build_publish_script(
     title: str,
     context_kind: str,
     safe_outputs: dict[str, Any],
+    conflict_resolver: bool = False,
 ) -> str:
     max_labels = _safe_label_limit(safe_outputs)
     lines = [
@@ -511,7 +552,27 @@ def _build_publish_script(
         '  exit 0',
         'fi',
     ]
-    if "create-pull-request" in safe_outputs:
+    if conflict_resolver:
+        lines.extend([
+            'if [[ -n "$(git status --porcelain)" && "$PR_NUMBER" =~ ^[0-9]+$ && -n "$BASE_REF" ]]; then',
+            '  if git grep -nE \'^(<<<<<<<|=======|>>>>>>>)\' -- .; then',
+            '    echo "::error::Unresolved conflict markers remain; refusing to publish candidate PR."',
+            '    exit 1',
+            '  fi',
+            '  python3 scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"',
+            '  BRANCH="agent/conflict-fix-pr-${PR_NUMBER}-${GITHUB_RUN_ID}"',
+            '  git config user.name "github-actions[bot]"',
+            '  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
+            '  gh auth setup-git',
+            '  git checkout -b "$BRANCH"',
+            '  git add -A',
+            '  git commit -m "chore(agent): resolve merge conflicts for PR #${PR_NUMBER}"',
+            '  git push origin "$BRANCH"',
+            '  CANDIDATE_URL="$(gh pr create -R "$REPO_NAME" --base "$BASE_REF" --head "$BRANCH" --title "chore(agent): resolve conflicts for PR #${PR_NUMBER}" --body-file "$REPORT_FILE")"',
+            '  printf "\\n\\nCandidate conflict-resolution PR: %s\\n" "$CANDIDATE_URL" >> "$REPORT_FILE"',
+            'fi',
+        ])
+    elif "create-pull-request" in safe_outputs:
         lines.extend([
             'if [[ -n "$(git status --porcelain)" ]]; then',
             '  python3 scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"',
@@ -614,6 +675,95 @@ def build_workflow(
         else ""
     )
 
+    conflict_resolver = slug == "merge-conflict-helper" and "create-pull-request" in safe_outputs
+    llm_if = "steps.prepare.outputs.has_conflicts != 'false'" if conflict_resolver else None
+
+    prepare_step: dict[str, Any] = {
+        "name": "Prepare context and task prompt",
+        "id": "prepare",
+        "shell": "bash",
+        "env": {
+            "GH_TOKEN": "${{ github.token }}",
+            "REPO_NAME": "${{ github.repository }}",
+            "EVENT_NAME": "${{ github.event_name }}",
+            "CONFIG_PATH": config_rel,
+            "TASK_FILE": "${{ runner.temp }}/agent-task.txt",
+            "RUNNER_TEMP_DIR": "${{ runner.temp }}",
+            "PR_NUMBER": pr_number_expr,
+            "ISSUE_NUMBER": issue_number_expr,
+        },
+        "run": _LiteralStr(
+            _build_precheck_script(
+                config_rel=config_rel,
+                context_kind=context_kind,
+                conflict_resolver=conflict_resolver,
+            )
+        ),
+    }
+
+    local_llm_step: dict[str, Any] = {
+        "name": "Start local llama-server (MTP)",
+        "id": "local-llm",
+        "uses": "./.github/actions/setup-local-llm",
+        "with": {
+            "model_repo": str(tier_spec["model_repo"]),
+            "model_file": str(tier_spec["model_file"]),
+            "model_alias": str(tier_spec["model_alias"]),
+        },
+    }
+    run_agent_step: dict[str, Any] = {
+        "name": "Run bounded mini-swe-agent loop",
+        "id": "run-agent",
+        "shell": "bash",
+        "env": {
+            "LITELLM_LOCAL_MODEL_COST_MAP": "True",
+            "ENDPOINT": "${{ steps.local-llm.outputs.endpoint }}",
+            "MODEL_ALIAS": str(tier_spec["model_alias"]),
+            "MAX_STEPS": str(tier_spec["max_steps"]),
+            "REPO_NAME": "${{ github.repository }}",
+            "CONFIG_PATH": config_rel,
+            "TASK_FILE": "${{ runner.temp }}/agent-task.txt",
+            "RUNNER_TEMP_DIR": "${{ runner.temp }}",
+        },
+        "run": _LiteralStr(
+            "\n".join([
+                "set -euo pipefail",
+                'VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"',
+                'python3 -I -m venv "$VENV_DIR"',
+                '"$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \\',
+                "  --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt",
+                '"$VENV_DIR/bin/python" -m pip check',
+                "env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \\",
+                "  -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \\",
+                "  -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \\",
+                '  "$VENV_DIR/bin/python" scripts/local_agent_maintenance.py run \\',
+                '  --config "$CONFIG_PATH" \\',
+                '  --endpoint "$ENDPOINT" \\',
+                '  --model-alias "$MODEL_ALIAS" \\',
+                '  --max-steps "$MAX_STEPS" \\',
+                '  --repo-name "$REPO_NAME" \\',
+                '  --cwd "." \\',
+                '  --task-file "$TASK_FILE" \\',
+                '  --receipt-out "${RUNNER_TEMP_DIR}/agent-receipt.json"',
+            ]) + "\n"
+        ),
+    }
+    if llm_if:
+        local_llm_step["if"] = llm_if
+        run_agent_step["if"] = llm_if
+
+    publish_env: dict[str, str] = {
+        "GH_TOKEN": "${{ github.token }}",
+        "REPO_NAME": "${{ github.repository }}",
+        "CONFIG_PATH": config_rel,
+        "RUNNER_TEMP_DIR": "${{ runner.temp }}",
+        "DRY_RUN": "${{ inputs.dry_run == true && 'true' || 'false' }}",
+        "PR_NUMBER": pr_number_expr,
+        "ISSUE_NUMBER": issue_number_expr,
+    }
+    if conflict_resolver:
+        publish_env["BASE_REF"] = "${{ steps.prepare.outputs.base_ref }}"
+
     steps: list[dict[str, Any]] = [
         {
             "name": "Checkout repository",
@@ -625,69 +775,9 @@ def build_workflow(
             "uses": PINNED_SETUP_PYTHON,
             "with": {"python-version": "3.12"},
         },
-        {
-            "name": "Prepare context and task prompt",
-            "id": "prepare",
-            "shell": "bash",
-            "env": {
-                "GH_TOKEN": "${{ github.token }}",
-                "REPO_NAME": "${{ github.repository }}",
-                "EVENT_NAME": "${{ github.event_name }}",
-                "CONFIG_PATH": config_rel,
-                "TASK_FILE": "${{ runner.temp }}/agent-task.txt",
-                "RUNNER_TEMP_DIR": "${{ runner.temp }}",
-                "PR_NUMBER": pr_number_expr,
-                "ISSUE_NUMBER": issue_number_expr,
-            },
-            "run": _LiteralStr(_build_precheck_script(config_rel=config_rel, context_kind=context_kind)),
-        },
-        {
-            "name": "Start local llama-server (MTP)",
-            "id": "local-llm",
-            "uses": "./.github/actions/setup-local-llm",
-            "with": {
-                "model_repo": str(tier_spec["model_repo"]),
-                "model_file": str(tier_spec["model_file"]),
-                "model_alias": str(tier_spec["model_alias"]),
-            },
-        },
-        {
-            "name": "Run bounded mini-swe-agent loop",
-            "id": "run-agent",
-            "shell": "bash",
-            "env": {
-                "LITELLM_LOCAL_MODEL_COST_MAP": "True",
-                "ENDPOINT": "${{ steps.local-llm.outputs.endpoint }}",
-                "MODEL_ALIAS": str(tier_spec["model_alias"]),
-                "MAX_STEPS": str(tier_spec["max_steps"]),
-                "REPO_NAME": "${{ github.repository }}",
-                "CONFIG_PATH": config_rel,
-                "TASK_FILE": "${{ runner.temp }}/agent-task.txt",
-                "RUNNER_TEMP_DIR": "${{ runner.temp }}",
-            },
-            "run": _LiteralStr(
-                "\n".join([
-                    "set -euo pipefail",
-                    'VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"',
-                    'python3 -I -m venv "$VENV_DIR"',
-                    '"$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \\',
-                    "  --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt",
-                    '"$VENV_DIR/bin/python" -m pip check',
-                    "env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \\",
-                    "  -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \\",
-                    "  -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \\",
-                    '  "$VENV_DIR/bin/python" scripts/local_agent_maintenance.py run \\',
-                    '  --config "$CONFIG_PATH" \\',
-                    '  --endpoint "$ENDPOINT" \\',
-                    '  --model-alias "$MODEL_ALIAS" \\',
-                    '  --max-steps "$MAX_STEPS" \\',
-                    '  --repo-name "$REPO_NAME" \\',
-                    '  --cwd "." \\',
-                    '  --task-file "$TASK_FILE" \\',
-                    '  --receipt-out "${RUNNER_TEMP_DIR}/agent-receipt.json"',
-                ]) + "\n"
-            ),
-        },
+        prepare_step,
+        local_llm_step,
+        run_agent_step,
         {
             "name": "Stop local llama-server process",
             "if": "always()",
@@ -711,21 +801,14 @@ def build_workflow(
             "name": "Publish deterministic outputs",
             "if": "success()",
             "shell": "bash",
-            "env": {
-                "GH_TOKEN": "${{ github.token }}",
-                "REPO_NAME": "${{ github.repository }}",
-                "CONFIG_PATH": config_rel,
-                "RUNNER_TEMP_DIR": "${{ runner.temp }}",
-                "DRY_RUN": "${{ inputs.dry_run == true && 'true' || 'false' }}",
-                "PR_NUMBER": pr_number_expr,
-                "ISSUE_NUMBER": issue_number_expr,
-            },
+            "env": publish_env,
             "run": _LiteralStr(
                 _build_publish_script(
                     slug=slug,
                     title=title,
                     context_kind=context_kind,
                     safe_outputs=safe_outputs,
+                    conflict_resolver=conflict_resolver,
                 )
             ),
         },
@@ -758,6 +841,7 @@ def compile_template(
     name: str | None = None,
     tier_override: str = "auto",
     trigger_mode: str = "live",
+    write_pr: bool = False,
     manifest_path: Path = MANIFEST_PATH,
     base_config_path: Path = BASE_CONFIG_PATH,
 ) -> tuple[str, dict[str, Any], dict[str, Any]]:
@@ -768,7 +852,9 @@ def compile_template(
     markdown = input_path.read_text(encoding="utf-8")
     fm, title, sections = parse_template(markdown)
     on_block = extract_on_block(fm)
-    safe_outputs = fm.get("safe-outputs") if isinstance(fm.get("safe-outputs"), dict) else {}
+    safe_outputs = dict(fm.get("safe-outputs")) if isinstance(fm.get("safe-outputs"), dict) else {}
+    if write_pr and "create-pull-request" not in safe_outputs:
+        safe_outputs["create-pull-request"] = {"max": 1}
     tier = select_tier(slug, safe_outputs, tier_override)
     tiers = load_manifest_tiers(manifest_path)
     tier_spec = tiers[tier]
@@ -814,6 +900,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--name", default=None, help="Output slug (defaults to input filename stem)")
     parser.add_argument("--tier", choices=("auto", "fast", "accurate"), default="auto")
     parser.add_argument("--trigger", choices=("live", "dispatch-only", "upstream"), default="live")
+    parser.add_argument("--write-pr", action="store_true", help="Enable edit mode with check-diff and candidate PR creation")
     parser.add_argument("--config-out", type=Path, default=None)
     parser.add_argument("--workflow-out", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true", help="Print compiled output summary without writing files")
@@ -827,6 +914,7 @@ def main(argv: list[str] | None = None) -> int:
         name=args.name,
         tier_override=args.tier,
         trigger_mode=args.trigger,
+        write_pr=args.write_pr,
     )
     config_out = args.config_out or (ROOT / "config" / "mini-swe-agent" / f"{slug}.yaml")
     workflow_out = args.workflow_out or (ROOT / ".github" / "workflows" / f"agent-{slug}.yml")
