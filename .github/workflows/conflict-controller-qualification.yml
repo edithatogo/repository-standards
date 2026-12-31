@@ -12,6 +12,10 @@ on:
       - '.github/actions/observer-uv-runtime/action.yml'
       - 'scripts/merge_conflict_*.py'
       - 'tests/test_merge_conflict_*.py'
+      - 'scripts/conflict_journal_qualification.py'
+      - 'tests/test_conflict_journal_qualification.py'
+      - 'scripts/maintenance_state.py'
+      - 'tests/test_maintenance_state.py'
   workflow_dispatch:
     inputs:
       qualify_advisories:
@@ -49,6 +53,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  persistent-journal-qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Qualify persistent authored proposal lifecycle
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          umask 077
+          python -I -S -B scripts/conflict_journal_qualification.py \
+            --output-directory "$RUNNER_TEMP/conflict-journal-qualification"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: conflict-journal-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/conflict-journal-qualification/
+          if-no-files-found: error
+          retention-days: 30
+
   live-public-discovery:
     name: live-public-discovery
     runs-on: ubuntu-24.04

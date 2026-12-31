@@ -2,8 +2,9 @@
 
 The CLI requires the received owner/manual workflow and explicit opt-in. It uses
 the already running pinned loopback model; it never downloads or starts one.
-Source/provider/journal inputs are fixtures; handoff, native Git, sealed claims,
-run_agent, candidate retention and independent receiving use real implementations.
+Source/provider/admission inputs are fixtures; handoff, native Git, persisted
+sealed claims, run_agent, candidate retention and independent receiving use real
+implementations. Local journal persistence grants no off-host durability credit.
 
 Only this qualification harness imports existing test fixture builders, avoiding
 a second provider/journal simulator. The production executor does not depend on
@@ -24,6 +25,7 @@ import time
 from unittest.mock import patch
 
 import conflict_coding_native as native
+import conflict_journal_qualification as journal_qualification
 import local_agent_maintenance as maintenance
 import maintenance_state as state
 import merge_conflict_batch as batch
@@ -39,7 +41,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / 'config/mini_swe_agent.yaml'
 NOW = '2026-12-18T00:00:00Z'  # Authored journal clock, separate from runtime time.
 MAX_EVIDENCE_BYTES = 2 * 1024 * 1024
-AUTHORITY = tuple(sorted(executor.execution.AUTHORITY_FLAGS | frozenset(native.AUTHORITY)))
+AUTHORITY = tuple(sorted(executor.execution.AUTHORITY_FLAGS | frozenset(native.AUTHORITY)
+                         | journal_qualification.AUTHORITY_FLAGS))
 SOURCE_PATHS = tuple(sorted(set(native.EVALUATION_SOURCE_PATHS) | {
     'scripts/conflict_executor_qualification.py', 'scripts/local_agent_maintenance.py',
     'scripts/merge_conflict_coding_executor.py', 'scripts/merge_conflict_execution.py',
@@ -53,6 +56,8 @@ SOURCE_PATHS = tuple(sorted(set(native.EVALUATION_SOURCE_PATHS) | {
     'scripts/maintenance_profile.py', 'scripts/remediation_ledger.py',
     'scripts/remediation_plan_contract.py', 'config/mini_swe_agent.yaml',
     'tooling/local-agent/requirements.in', 'tooling/local-agent/requirements.txt',
+    'profiles/maintenance-capabilities.json', 'profiles/cumulative-maintenance.json',
+    'profiles/maintenance-sources.json',
     'tests/test_conflict_executor_qualification.py', 'tests/test_conflict_executor_installed.py',
     'tests/test_maintenance_state.py',
     'tests/test_merge_conflict_controller.py', 'tests/test_merge_conflict_github.py',
@@ -292,7 +297,6 @@ def run_fixture(*, output_directory, runtime_receipt, config_path, observation=N
     Offline tests explicitly substitute run_agent. Native CLI never substitutes
     its result and requires observed completion calls for native credit.
     """
-    from test_maintenance_state import Git
     from test_merge_conflict_proposal import ProposalAdapterTests
 
     output = _new_output(output_directory)
@@ -318,7 +322,9 @@ def run_fixture(*, output_directory, runtime_receipt, config_path, observation=N
         fixture.base_files[fixture.path] = FIXTURE['base'].encode()
         fixture.build()
         refs = fixture.fixture.git('show-ref')
-        api, journal = _FixtureAPI(fixture), Git(target=fixture.snapshot['repository_id'])
+        api = _FixtureAPI(fixture)
+        journal = journal_qualification.NativeJournal.create(
+            output / 'journal.git', target=fixture.snapshot['repository_id'])
         database = state.Hosted(journal.store())
         original_agent = maintenance.run_agent
         _save(output, 'provider-fixture.json', dict(scope='authored_read_only_transport',
@@ -376,15 +382,24 @@ def run_fixture(*, output_directory, runtime_receipt, config_path, observation=N
             first = executor.execute_handoff(database, api, **args,
                 retention_directory=output / 'candidate', evidence_directory=output / 'execution')
             _save(output, 'first-execution.json', first)
+            checkpoint = journal.store().read()
+            reopened = journal_qualification.NativeJournal(
+                output / 'journal.git', target=fixture.snapshot['repository_id'])
+            local_journal_reopened = (reopened.store().read() == checkpoint
+                                      and reopened.tags == journal.tags)
+            _require(local_journal_reopened, 'persisted_journal_changed')
+            journal = reopened
+            database = state.Hosted(journal.store())
             before_duplicate = len(calls)
             duplicate = executor.execute_handoff(database, api, **args,
                 retention_directory=output / 'duplicate-candidate', evidence_directory=output / 'duplicate-execution')
             _save(output, 'duplicate-execution.json', duplicate)
 
         checkpoint = journal.store().read()
-        _save(output, 'journal.json', dict(scope='authored_in_memory_provider', head=checkpoint.head,
+        journal.git.required('fsck', '--full', '--strict')
+        _save(output, 'journal.json', dict(scope='authored_local_git_provider', head=checkpoint.head,
               events=checkpoint.events, record=database.reservation()[0], tag_count=len(journal.tags),
-              seal_tags=journal.tags))
+              seal_tags=journal.tags, **dict.fromkeys(journal_qualification.AUTHORITY_FLAGS, False)))
         receiving = first.get('receiving') or {}
         receipts = [row['receipt'] for row in calls if type(row['receipt']) is dict]
         reported = sum(r['steps_used'] for r in receipts if type(r.get('steps_used')) is int)
@@ -404,7 +419,8 @@ def run_fixture(*, output_directory, runtime_receipt, config_path, observation=N
         unchanged = source == source_hashes() and refs == fixture.fixture.git('show-ref')
         passed = (first['status'] == 'completed' and first['terminal_persisted'] is True
                   and first['consumption_verified'] is True and consumed and excluded and accounting
-                  and unchanged and stable_runtime and receiving.get('status') == 'verified_snapshot'
+                  and unchanged and stable_runtime and local_journal_reopened
+                  and receiving.get('status') == 'verified_snapshot'
                   and bool(receiving.get('checks')) and all(receiving['checks'].values())
                   and all(first.get(flag) is False for flag in executor.execution.AUTHORITY_FLAGS))
         summary = dict(schema_version=1, qualification_scope='authored_fixture_executor_integration',
@@ -418,6 +434,7 @@ def run_fixture(*, output_directory, runtime_receipt, config_path, observation=N
             native_call_accounting_passed=accounting if native_mode else None,
             server_identity_unchanged=stable_runtime if native_mode else None,
             consumption_verified_before_executor=consumed, duplicate_excluded=excluded,
+            local_journal_reopened=local_journal_reopened,
             source_and_refs_unchanged=unchanged, synthetic_provider_reads=api.reads,
             independent_checks=receiving.get('checks', {}),
             candidate_manifest_sha256=(first.get('candidate') or {}).get('manifest_sha256'),

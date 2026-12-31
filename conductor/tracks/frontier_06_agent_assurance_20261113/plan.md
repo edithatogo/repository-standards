@@ -14,6 +14,25 @@ Current D03 prompt work follows the
 [shared F03/F06/QS-03 qualification increment](prompt-qualification-20261230.md),
 preserving historical evidence and the existing scientific admission gates.
 
+## 31 December — bounded first-call input delivery
+
+Continue the [existing package](conflict-detection-first-20261229.md#31-december-continuation-exact-inputs-and-persistent-qualification)
+from received #844; do not duplicate #841's submitted/failure accounting repair.
+
+- [x] Reproduce the absent first-call input envelope, provide the complete bounded
+  exact data through the existing executor interface and retain its identity.
+- [x] Verify over-budget refusal without truncation, unchanged input/output
+  guards, abstention, consumed claims and installed executor behavior.
+- [ ] Receive the reviewed source and collect a separately identified original
+  native comparison through the existing owner/manual/main workflow.
+- [x] Independently review the existing pinned 1.5B candidate's explicit plain
+  collection condition, preserving the accurate default and all admission holds.
+- [ ] Receive that source in the same package and retain one separate authored
+  evaluation/envelope-schema trial without executor execution; a process-memory
+  screen does not establish containment or independent task qualification.
+- [ ] Keep independent conflict holdout, task/resource/containment qualification,
+  authenticated private storage and live execution admission open.
+
 ## 30 December — reconcile received source and queue receiving
 
 The shared record now records protected-received #843 at
