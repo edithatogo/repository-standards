@@ -1,5 +1,21 @@
 # Implementation Plan: Deterministic GitHub Maintenance Hardening & Local Hermes Variation
 
+## npm and privacy receiving for PRs 827 and 828
+
+- [x] Confirm [#846](https://github.com/edithatogo/repository-standards/pull/846) received all 29 #827 files and the #828
+  catalogue, configuration and evidence. Its privacy registry kept the 1,010
+  received records and added the unique `61a8ddcb` occurrence. #843 already
+  covered `16751f50`. The maintainer closed both drafts in favor of #846.
+- [x] Verify [#849's enrolled caller](https://github.com/edithatogo/repository-standards/actions/runs/52859516636/job/163637167493)
+  and [the later enrolled run](https://github.com/edithatogo/repository-standards/actions/runs/52862543983/job/163647466811).
+  [#854](https://github.com/edithatogo/repository-standards/pull/854) received the bounded downloader and its own digest update.
+- [x] Confirm the [distribution and starter checks](../template_consolidation_20261212/plan.md#npm-distribution-and-generated-starters-after-pr-854) and
+  [full policy gate](https://github.com/edithatogo/repository-standards/actions/runs/52862543934/job/163647466504) on `f136eaed`.
+
+The [privacy selection](../../evidence/privacy-review-qualification-846.json)
+pins the received #846 action for the root workflow and matching managed template.
+Downstream rollout remains separate.
+
 Follows [workflow.md](../../workflow.md): isolated branch, failing behavioral
 tests before implementation, focused validation plus full policy suite at each
 milestone, and explicit phase checkpoints.

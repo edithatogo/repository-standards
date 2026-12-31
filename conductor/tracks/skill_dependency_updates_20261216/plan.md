@@ -517,8 +517,9 @@ failures, initial Conductor status failure, skips and two zero-job refusals.
 - [x] Retain both candidate and main 27-case Renovate passes and zero findings
   from the unchanged low-threshold audit. Each policy execution selects 5,060
   tests with 154 capability skips; these executions are not added together.
-- [ ] Continue the separately owned Starter source/correction and qualification
-  work. The [PR #794 six-ID observation](../template_consolidation_20261212/starter-advisory-pr794-receiving-20261230.md)
+- [x] Complete the separately owned Starter source correction and qualification
+  work through [the later main verification](#renovate-and-starter-follow-up-after-pr-854).
+  The [PR #794 six-ID observation](../template_consolidation_20261212/starter-advisory-pr794-receiving-20261230.md)
   preserves the earlier two/four-ID failures and does not admit new records.
 
 The bounded dependency adoption is received. Ongoing maintenance, separate
@@ -531,3 +532,10 @@ The later [PR #799 Starter observation](../template_consolidation_20261212/start
 records nine unreviewed IDs at its own source and collection time. It preserves
 all two/four/six-ID snapshots and leaves the separate monitor and supported-
 correction gate open. This count is a dated observation, not a permanent total.
+
+## Renovate and starter follow-up after PR 854
+
+- [x] Verify the [native skill-update job](https://github.com/edithatogo/repository-standards/actions/runs/52862543895/job/163647466820) on `f136eaed`.
+  The Renovate and cacache paths now use the same glob version as the build tools.
+- [x] Confirm the [starter monitor and generated projects](../template_consolidation_20261212/plan.md#npm-distribution-and-generated-starters-after-pr-854) on that revision.
+  This resolves the dated starter follow-up without changing the hosted Renovate service.
