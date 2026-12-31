@@ -3,14 +3,31 @@
 ## 31 December — scheduled recovery and remaining event witnesses
 
 Continue the [existing shared package](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md#31-december-continuation-exact-inputs-and-persistent-qualification)
-without changing the dated census or claiming coverage from configuration.
+without changing dated denominators or claiming execution from configuration.
 
-- [x] Authenticate later scheduled estate run 52828025221 and compare its original
-  queue, source and observation interval with the preserved lost wake-ups.
-- [x] Verify remaining owner PR/eligibility and target-push transitions using one
-  separate benign nondefault-target fixture; preserve external #839 unchanged.
-- [ ] Retain per-event evidence, failed or coalesced starts, API/latency/attempt
-  counts and actual scope; keep sustained fairness and private execution separate.
+- [x] Authenticate scheduled 52828025221 and manual 52856956479, preserving all
+  prior schema-3 charges (346 to 348 to 349), five deduplicated results, timing,
+  API scope and resource refusals. Checkpoint intervals are not absolute age.
+- [x] Reconcile supplied baseline `525a08a8` directly: all 316 historical
+  charges and its two additional charges remain unchanged through 18 descendant
+  queue commits to `9185f6cd`. Preserve historical holds without current-eligibility
+  credit; ticket-only state does not encode absolute backlog age.
+- [x] Verify eight owner PR/eligibility/nondefault-target transitions using benign
+  #845, the later edited event 52859811606 and the bounded CI-completion witness.
+  Retain seven repeated ephemeral preparations and the target-cache unknown.
+- [x] Preserve fixture bundle, close #845 unmerged and prune its two exact refs;
+  external #839 remains separately owned and unchanged.
+- [x] Reconcile received #856's central PR-target retirement. Four subsequent
+  replacement observers cancel with zero jobs/artifacts; historical witnesses
+  and a delayed old-caller execution do not restore current immediate coverage.
+- [x] Recheck eight public installation gaps against current immutable tips;
+  preserve consumer prerequisites, disabled scopes and unsupported identities.
+- [x] Authenticate actual post-retirement primary push 52871701066: one repo,
+  six PRs, four requests, two ephemeral preparations and no model/write/queue
+  publication. Keep the separate #861 helper source-only and unqualified.
+- [ ] Establish current immediate PR-event coverage under received policy,
+  sustained automatic catch-up, private execution and fairness separately.
+  Keep private observation distinct from unfunded private Actions execution.
 
 ## 30 December — manual recovery and current configuration gaps
 
@@ -20,8 +37,9 @@ without changing the dated census or claiming coverage from configuration.
   Preserve the dated installed-caller census and private details separately.
 - [x] Audit all 110 immutable public default sources. Among 101 nonarchived
   repositories, 91 subscriptions are recognized, two partial and eight missing;
-  none is unavailable. Only central Repository Standards has complete generated
-  configuration. This is not new active-registration or event-execution evidence.
+  none is unavailable. Only central Repository Standards had complete generated
+  configuration in that dated census; #856 later retires its direct PR caller.
+  This is not current complete configuration or event-execution evidence.
 - [x] Audit all 84 nonarchived private default sources and active primary workflow
   registrations. One subscription is recognized and 83 partial; none is missing
   or unavailable, and none has complete CF-F configuration. Keep private details

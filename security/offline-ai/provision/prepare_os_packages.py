@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -209,6 +210,32 @@ def download(package, path):
         raise
 
 
+def download_failure(asset, index, error):
+    """Retain validated identity; index is packages order then Git, from zero."""
+    failure = {"asset_index": index, "asset_sha256": asset["sha256"],
+               "category": "unexpected_error"}
+    if isinstance(error, urllib.error.HTTPError):
+        failure["category"] = "http_error"
+        if type(error.code) is int and 100 <= error.code <= 599:
+            failure["http_status"] = error.code
+    elif isinstance(error, TimeoutError):
+        failure["category"] = "timeout"
+    elif isinstance(error, urllib.error.URLError):
+        failure["category"] = "transport_error"
+    elif isinstance(error, PreparationError):
+        reason = error.args[0] if len(error.args) == 1 else None
+        if type(reason) is str:
+            failure["category"] = {
+                "destination": "destination_exists", "download-transport": "transport_refused",
+                "download-size": "size_limit", "download-integrity": "integrity_error",
+            }.get(reason, "unexpected_error")
+    elif isinstance(error, OSError):
+        failure["category"] = "local_io_error"
+    elif isinstance(error, KeyboardInterrupt):
+        failure["category"] = "interrupted"
+    return failure
+
+
 def verify_packages(directory, catalog):
     debs = directory / "debs"
     if debs.is_symlink() or not debs.is_dir():
@@ -383,10 +410,16 @@ def main(argv=None):
                 (destination / name).write_bytes((HERE / name).read_bytes())
                 (destination / name).chmod(0o644)
             record["last_stage"] = "downloads"
-            for package in catalog["packages"]:
-                download(package, destination / "debs" / package["filename"])
+            downloads = [(package, destination / "debs" / package["filename"])
+                         for package in catalog["packages"]]
             if git_source:
-                download(git_source, destination / git_source["filename"])
+                downloads.append((git_source, destination / git_source["filename"]))
+            for index, (asset, path) in enumerate(downloads):
+                try:
+                    download(asset, path)
+                except (Exception, KeyboardInterrupt) as error:
+                    record["download_failure"] = download_failure(asset, index, error)
+                    raise
             record["last_stage"] = "package-verification"
             verify_packages(destination, catalog)
             record["status"] = "prepared"

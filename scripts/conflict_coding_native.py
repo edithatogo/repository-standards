@@ -32,7 +32,7 @@ MODEL_ALIAS = 'qwen3.5-9b-mtp'
 BUNDLE_SHA256 = '08e0fbf81bdaaf4249e8a3b82c5676c03c7c4e677b1a090c67599cf7ee7f25c7'
 EVALUATION_BUNDLE_SHA256 = '4d6ef01e8830c3e32473e24aa4fea10f5b4b10003a8822c0e64001afe18642be'
 COHORTS = ('development-v1', 'evaluation-v1')
-OUTPUT_CONTRACTS = ('legacy-v1', 'envelope-json-schema-v1')
+OUTPUT_CONTRACTS = ('legacy-v1', 'envelope-json-schema-v1', 'envelope-json-schema-v2')
 RUNTIME_CONDITIONS = ('accurate-mtp-v1', 'qwen-coder-15b-plain-v1')
 MODEL_PROFILE = 'profiles/merge-conflict-models.json'
 PLAIN_CANDIDATE_SHA256 = '3279c1d4be1ca1f39b579f7ea833b254faa17a9677d9d7730fb95b07f1fc2a7c'
@@ -80,6 +80,9 @@ def _output_contract(name):
     response_format = {'type': 'json_schema', 'schema': {
         'type': 'object', 'properties': {'replacement': {'type': ['string', 'null']}},
         'required': ['replacement'], 'additionalProperties': False}}
+    if name == 'envelope-json-schema-v2':
+        # b11960 selects json_schema.schema for this response-format type.
+        response_format = {'type': 'json_schema', 'json_schema': {'schema': response_format['schema']}}
     return dict(id=name, response_format=response_format, sha256=_sha(_wire(response_format)))
 
 

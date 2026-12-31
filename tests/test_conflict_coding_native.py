@@ -530,7 +530,8 @@ class NativeOutputContractTests(unittest.TestCase):
             if mode == 'missing':
                 del altered['output_contract']
             elif mode == 'schema_changed':
-                altered['output_contract']['response_format']['schema']['additionalProperties'] = True
+                response_format = altered['output_contract']['response_format']
+                response_format.get('json_schema', response_format)['schema']['additionalProperties'] = True
             else:
                 contract = 'legacy-v1'
             with self.subTest(mode=mode), self.assertRaisesRegex(native.DevelopmentRunError, '^collection_binding$'):
@@ -608,11 +609,106 @@ class NativeOutputContractTests(unittest.TestCase):
 
     def test_workflow_defaults_to_legacy_and_passes_contract_before_model_start(self):
         workflow = (native.ROOT / '.github/workflows/conflict-coding-development.yml').read_text()
-        self.assertIn('        default: legacy-v1\n        options: [legacy-v1, envelope-json-schema-v1]', workflow)
+        self.assertIn('        default: legacy-v1\n        options: '
+                      '[legacy-v1, envelope-json-schema-v1, envelope-json-schema-v2]', workflow)
         self.assertIn("OUTPUT_CONTRACT: ${{ github.event_name == 'workflow_dispatch' && inputs.output_contract || 'legacy-v1' }}", workflow)
         before_model = workflow.split('        id: local-llm', 1)[0]
         self.assertIn('output_contract=os.environ["OUTPUT_CONTRACT"]', before_model)
         self.assertEqual(workflow.count('--output-contract "$OUTPUT_CONTRACT"'), 2)
+
+
+class NativeOutputContractV2Tests(NativeOutputContractTests):
+    """Pinned consumer field selection and unchanged evaluation, without inference."""
+
+    CONTRACT = 'envelope-json-schema-v2'
+    FORMAT = {'type': 'json_schema', 'json_schema': {'schema': NativeOutputContractTests.FORMAT['schema']}}
+
+    def test_pinned_consumer_selects_the_property_constraint_from_v2(self):
+        def selected_schema(raw):
+            # b11960 oaicompat_chat_params_parse selects json_schema.schema for
+            # this type; an absent wrapper becomes a general object schema.
+            response_format = json.loads(raw)['response_format']
+            self.assertEqual(response_format['type'], 'json_schema')
+            return response_format.get('json_schema', {}).get('schema', {}) or {'type': 'object'}
+
+        old = native.payload(self.request, output_contract='envelope-json-schema-v1')
+        self.assertEqual(native._sha(old), 'fbe23ff9709555c736df7f4374bc6569af4ffeb499571f366f67d5de5ad3ee67')
+        self.assertEqual(selected_schema(old), {'type': 'object'})
+        current = selected_schema(native.payload(self.request, output_contract=self.CONTRACT))
+        self.assertEqual(current['type'], 'object')
+        self.assertEqual(current['required'], ['replacement'])
+        self.assertFalse(current['additionalProperties'])
+        self.assertEqual(current['properties']['replacement']['type'], ['string', 'null'])
+
+    def test_object_replacements_stay_invalid_without_coercion_or_candidate_assembly(self):
+        condition = 'qwen-coder-15b-plain-v1'
+        bundle = native.plan('evaluation-v1')
+
+        def nonconforming(body, timeout):
+            self.calls.append(body)
+            return 200, json.dumps({'model': 'qwen2.5-coder-1.5b-plain', 'choices': [{
+                'message': {'content': '{"replacement":{"authored":"object"}}'},
+                'finish_reason': 'stop'}]}).encode(), False
+
+        collection = native.collect(bundle, nonconforming, cohort='evaluation-v1',
+                                    output_contract=self.CONTRACT, runtime_condition=condition)
+        report = native.summarize(bundle, collection, setup_outcome='success', cleanup_verified=True,
+                                  cohort='evaluation-v1', output_contract=self.CONTRACT,
+                                  runtime_condition=condition)
+        self.assertEqual(len(self.calls), 12)
+        self.assertEqual([row['response'] for row in collection['rows']],
+                         ['{"replacement":{"authored":"object"}}'] * 12)
+        self.assertEqual([result['counts']['invalid'] for result in report['evaluations']], [6, 6])
+        self.assertEqual([result['counts']['abstained'] for result in report['evaluations']], [0, 0])
+        self.assertTrue(all(case['candidate'] is None and case['verification'] is None
+                            for result in report['evaluations'] for case in result['cases'].values()))
+        self.assertFalse(report['collection_complete'])
+        self.assertTrue(all(report[key] is False for key in native.AUTHORITY))
+
+    def test_v1_and_v2_collections_cannot_be_relabelled(self):
+        for original, selected in (('envelope-json-schema-v1', self.CONTRACT),
+                                   (self.CONTRACT, 'envelope-json-schema-v1')):
+            collection = native.collect(self.bundle, self.response, output_contract=original)
+            for rewrite_binding in (False, True):
+                changed = copy.deepcopy(collection)
+                if rewrite_binding:
+                    changed['output_contract'] = native.configuration(
+                        'evaluation-v1', output_contract=selected)['output_contract']
+                with self.subTest(original=original, rewrite_binding=rewrite_binding), self.assertRaisesRegex(
+                        native.DevelopmentRunError, '^collection_binding$'):
+                    native.summarize(self.bundle, changed, setup_outcome='success',
+                                     cleanup_verified=True, output_contract=selected)
+
+    def test_v2_plain_context_still_requires_owner_main_first_attempt_and_no_executor(self):
+        condition = 'qwen-coder-15b-plain-v1'
+        context = {'GITHUB_REPOSITORY': 'edithatogo/repository-standards',
+            'GITHUB_REPOSITORY_ID': '1318044577', 'GITHUB_EVENT_NAME': 'workflow_dispatch',
+            'GITHUB_REF': 'refs/heads/main', 'GITHUB_RUN_ATTEMPT': '1',
+            'GITHUB_ACTOR': 'edithatogo', 'GITHUB_TRIGGERING_ACTOR': 'edithatogo',
+            'GITHUB_JOB': 'native-development', 'EXECUTE_DEVELOPMENT': 'true',
+            'EXECUTE_EXECUTOR': 'false', 'RUNTIME_CONDITION': condition,
+            'OUTPUT_CONTRACT': self.CONTRACT, 'GITHUB_SHA': 'a' * 40,
+            'GITHUB_WORKFLOW_REF': 'edithatogo/repository-standards/.github/workflows/'
+                                   'conflict-coding-development.yml@refs/heads/main'}
+        with patch.dict(os.environ, context, clear=True), patch.object(
+                native, 'run_bounded', return_value=b'a' * 40 + b'\n'):
+            native.check_collection_context('evaluation-v1', output_contract=self.CONTRACT,
+                                            runtime_condition=condition)
+        for key, value in (('GITHUB_EVENT_NAME', 'pull_request'), ('GITHUB_REF', 'refs/heads/feature'),
+                           ('GITHUB_ACTOR', 'other'), ('GITHUB_TRIGGERING_ACTOR', 'other'),
+                           ('GITHUB_RUN_ATTEMPT', '2'), ('EXECUTE_EXECUTOR', 'true'),
+                           ('OUTPUT_CONTRACT', 'envelope-json-schema-v1')):
+            with (self.subTest(key=key), tempfile.TemporaryDirectory() as temporary,
+                  patch.dict(os.environ, dict(context, **{key: value}), clear=True),
+                  patch.object(native, '_runtime') as runtime):
+                code = native.main(['collect', '--cohort', 'evaluation-v1', '--output-contract', self.CONTRACT,
+                    '--runtime-condition', condition, '--output-directory', str(Path(temporary) / 'evidence'),
+                    '--model-path', 'missing', '--server-pid', '42'])
+                self.assertEqual(code, 2)
+                runtime.assert_not_called()
+                failure = json.loads(Path(temporary, 'evidence/collect-failure.json').read_bytes())
+                self.assertEqual(failure['reason'], 'runtime_condition_context_refused')
+                self.assertTrue(all(failure[key] is False for key in native.AUTHORITY))
 
 
 class NativePlainDecoderTests(unittest.TestCase):
