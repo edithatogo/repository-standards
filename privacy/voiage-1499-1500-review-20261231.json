@@ -1,0 +1,23 @@
+{
+  "classification_basis": "Append 16 exact verified non-identifier Presidio PHONE_NUMBER false-positive entries for edithatogo/voiage#1500 (blob 107dee57acc9396c81e350d37c9c75ee1cdee015, tests/fixtures/evpi_common_offset/source_finite_family_v1.json, synthetic decimal EVPI/joint values 1.35575 and 1.38875) to privacy/reviewed-privacy-findings.json. Also appends 2 exact Gitleaks generic-api-key false-positive entries for edithatogo/voiage#1499 to privacy/reviewed-findings.json (not tracked in unchanged_controls).",
+  "control_identity_transition": {
+    "changed_controls": {
+      "privacy/reviewed-privacy-findings.json": {
+        "current": "sha256:6437872384063d8213d9fed20bf1e5695e37c7b0a2501e6fcc6ae48752b192ed",
+        "previous": "sha256:621c96f5d099ebb5110422f6422d76878638ffb0eda2f1580ab1ca3e2d352a16",
+        "reason": "Append 16 exact blob-scoped PHONE_NUMBER false positives for synthetic EVPI/joint decimal values in edithatogo/voiage#1500; scanner logic, thresholds, and existing entries remain unchanged."
+      }
+    },
+    "previous_review": "privacy/models-lang-c6d402b5-review-20261231.json",
+    "previous_review_sha256": "sha256:dc04e5c788f2bfd744552d483ed7f5dccf98efba49a1cd78c9f986468dfaa563"
+  },
+  "evidence_kind": "exact_nonidentifier_fixture_review",
+  "source_commits": [
+    "5c85795843f36910cd7a085a8e252ad96174afa2",
+    "1d30e5381ed7a812910cc4d9172525e5be8fa791"
+  ],
+  "voiage_prs": [
+    1499,
+    1500
+  ]
+}

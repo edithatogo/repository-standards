@@ -138,6 +138,15 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
                          "sha256:" + hashlib.sha256((root / c6d_review["previous_review"]).read_bytes()).hexdigest())
         self.assertEqual(set(c6d_review["changed_controls"]),
                          {"scripts/secrets_scan.py"})
+        voiage_review = json.loads(
+            (root / "privacy/voiage-1499-1500-review-20261231.json").read_bytes()
+        )["control_identity_transition"]
+        self.assertEqual(voiage_review["previous_review"],
+                         "privacy/models-lang-c6d402b5-review-20261231.json")
+        self.assertEqual(voiage_review["previous_review_sha256"],
+                         "sha256:" + hashlib.sha256((root / voiage_review["previous_review"]).read_bytes()).hexdigest())
+        self.assertEqual(set(voiage_review["changed_controls"]),
+                         {"privacy/reviewed-privacy-findings.json"})
         for path, identity in record["unchanged_controls"].items():
             with self.subTest(path=path):
                 self.assertTrue(identity.startswith("sha256:"), "Untyped content identity")
@@ -164,6 +173,11 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
                     self.assertEqual(latest["previous"], identity)
                     identity = latest["current"]
                     self.assertTrue(identity.startswith("sha256:"), "Untyped c6d402b5 control review")
+                if path in voiage_review["changed_controls"]:
+                    latest = voiage_review["changed_controls"][path]
+                    self.assertEqual(latest["previous"], identity)
+                    identity = latest["current"]
+                    self.assertTrue(identity.startswith("sha256:"), "Untyped voiage control review")
                 self.assertTrue(
                     identity == "sha256:" + hashlib.sha256((root / path).read_bytes()).hexdigest(),
                     "Control source differs from its explicit current review",
