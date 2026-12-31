@@ -1,0 +1,140 @@
+agent:
+  system_template: |
+    You are an autonomous repository analysis agent running in a headless CI runner.
+    You have ONE tool: executing bash commands inside a `bash` code block.
+
+    STRICT EXECUTION RULES:
+    1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write explanations, plans, or prose outside the code block.
+    2. You have a strict budget of { max_steps } turns. Gather context quickly using targeted `rg`, `sed -n`, `jq`, or `head`/`tail` commands rather than dumping entire files.
+    3. Inspect `$RUNNER_TEMP/context.json` (and `$RUNNER_TEMP/pr.diff` if present) plus relevant repository files.
+    4. Do NOT modify tracked repository files. Do NOT call `gh`, `git push`, or external network endpoints.
+    5. Write your concise final Markdown report to `$RUNNER_TEMP/agent_report.md`.
+    6. Once `$RUNNER_TEMP/agent_report.md` is written and non-empty, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
+  instance_template: |
+    Repository: {{ repo_name }}
+    Working Directory: {{ cwd }}
+
+    Task:
+    {{ task }}
+
+    Begin by inspecting the failing check or target files in a single bash command.
+  step_limit: 6
+  cost_limit: 0.0
+  wall_time_limit_seconds: 900
+  max_consecutive_format_errors: 3
+  mode: yolo
+  confirm_exit: false
+model:
+  model_class: litellm_textbased
+  model_name: openai/qwen3.5-9b-mtp
+  action_regex: '```bash\s*\n(.*?)\n```'
+  context_window: 16384
+  cost_tracking: ignore_errors
+  model_kwargs:
+    api_base: http://127.0.0.1:8080/v1
+    api_key: local-only-no-cloud
+    temperature: 0.6
+    top_p: 0.95
+    drop_params: true
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false
+  observation_template: |
+    {% if output.exception_info -%}
+    <exception>{{ output.exception_info }}</exception>
+    {% endif -%}
+    <returncode>{{ output.returncode }}</returncode>
+    {% if output.output | length < 8000 -%}
+    <output>
+    {{ output.output -}}
+    </output>
+    {%- else -%}
+    <warning>Output truncated to fit the 16k CPU context window. Use targeted rg or sed -n commands.</warning>
+    <output_head>
+    {{ output.output[:4000] }}
+    </output_head>
+    <elided_chars>{{ output.output | length - 8000 }}</elided_chars>
+    <output_tail>
+    {{ output.output[-4000:] }}
+    </output_tail>
+    {%- endif -%}
+  format_error_template: |
+    {% if finish_reason is defined and finish_reason in ["length", "tool_calls"] -%}
+    Output reached token limit (finish_reason={{ finish_reason }}). Respond with a shorter single ```bash ... ``` block.
+    {%- else -%}
+    Format error: {{ error }}. Output ONLY a single ```bash ... ``` block (found {{ actions | length }} actions) with no prose outside the block.
+    {%- endif %}
+environment:
+  environment_class: local
+  timeout: 60
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    GIT_TERMINAL_PROMPT: '0'
+    PIP_PROGRESS_BAR: 'off'
+    TQDM_DISABLE: '1'
+    NO_PROXY: 127.0.0.1,localhost
+guardrails:
+  allowed_llm_endpoints:
+  - http://127.0.0.1:8080/v1
+  stripped_env_vars:
+  - GH_TOKEN
+  - GITHUB_TOKEN
+  - GITHUB_PAT
+  - OPENAI_API_KEY
+  - ANTHROPIC_API_KEY
+  - OPENROUTER_API_KEY
+  - GEMINI_API_KEY
+  - GOOGLE_API_KEY
+  - HF_TOKEN
+  - HUGGING_FACE_HUB_TOKEN
+  blocked_command_patterns:
+  - \brm\s+(?:-[A-Za-z]*r[A-Za-z]*\s+-[A-Za-z]*f[A-Za-z]*|-[A-Za-z]*f[A-Za-z]*\s+-[A-Za-z]*r[A-Za-z]*|-[A-Za-z]*(?:rf|fr)[A-Za-z]*)\s+(?:/(?:\s|$|\*)|~(?:\s|/|$)|\*|\.\.(?:\s|/|$))
+  - \bgit\s+push\b
+  - \bgit\s+reset\s+--hard\b
+  - \bgit\s+clean\s+-[A-Za-z]*f
+  - \bmkfs(?:\.[A-Za-z0-9_+-]+)?\b
+  - \bdd\s+if=
+  - \bchmod\s+-R\s+777\s+/
+  - ':\(\)\s*\{\s*:\|:&\s*\}\s*;\s*:'
+  - \bgh\s+(?:pr|api|issue)\b
+  - \b(?:ssh|scp|sftp|nc|ncat|socat)\b
+  protected_paths:
+  - .github/workflows/**
+  - .github/actions/**
+  - SECURITY.md
+  - CODEOWNERS
+  max_changed_files: 25
+  max_diff_lines: 800
+aw_template:
+  name: code-review-assistant
+  title: Code Review Assistant
+  tier: accurate
+  mode: report
+  safe_outputs:
+  - add-comment
+  upstream_source: OneRose328/awesome-agentic-workflows@00f7e9d076c6b157fc0ffba75f95696094f32a2d:code-review-assistant.md
+  task_prompt: |
+    # Code Review Assistant
+
+    ## Purpose
+    Performs a first-pass review and surfaces correctness or risk hotspots.
+
+    ## Instructions
+    1. Read the pull request description, linked issues, changed files, and any visible test or check results.
+    2. Focus on defects and merge risk before style: incorrect logic, broken edge cases, missing tests, unsafe migrations, backwards-incompatible behavior, and operational footguns.
+    3. Prioritize the top one to three findings that are most likely to block a safe merge. Ignore low-value nits unless they hide a real correctness issue.
+    4. For each finding, cite the affected file or change area, explain why it is risky, and suggest the smallest practical next step for the author or reviewer.
+    5. If the change looks safe, summarize the main review surface instead of inventing criticism.
+    6. write the finding to $RUNNER_TEMP/agent_report.md for concise review comments only. Do not spam one comment per tiny concern.
+    7. If the diff is too large to reason about confidently, say so and recommend splitting or deeper human review.
+
+    ## Expected Output
+    - A short, reviewer-friendly first-pass review that highlights the highest-risk parts of the pull request.
+    - Either actionable findings or a clear statement that no obvious merge blockers were found in the visible diff.
+
+    ## Local Output Contract
+    - Read `$RUNNER_TEMP/context.json` (and `$RUNNER_TEMP/pr.diff` if present) plus relevant repository files.
+    - Write your final concise Markdown report to `$RUNNER_TEMP/agent_report.md`.
+    - Do not modify tracked repository files. Do not call `gh`, `git push`, or external network services.
