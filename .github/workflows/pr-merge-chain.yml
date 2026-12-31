@@ -1,0 +1,44 @@
+name: Sequential PR Merge Chain
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: pr-merge-chain
+  cancel-in-progress: false
+
+jobs:
+  advance:
+    name: Advance next BEHIND auto-merge PR
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.event.repository.private == false &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Update lowest-numbered BEHIND auto-merge PR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          REPO_NAME: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          NEXT_PR="$(
+            gh pr list -R "$REPO_NAME" --state open --limit 50 \
+              --json number,isDraft,mergeStateStatus,autoMergeRequest \
+              --jq '[.[] | select(.isDraft == false and .autoMergeRequest != null and .mergeStateStatus == "BEHIND")] | sort_by(.number) | .[0].number // empty'
+          )"
+          if [[ -z "$NEXT_PR" ]]; then
+            echo "No BEHIND auto-merge PR waiting."
+            exit 0
+          fi
+          echo "Advancing PR #${NEXT_PR} onto main."
+          gh pr update-branch "$NEXT_PR" -R "$REPO_NAME"
