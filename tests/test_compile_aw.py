@@ -149,6 +149,15 @@ def _assert_workflow_hygiene(testcase: unittest.TestCase, workflow: dict, raw: s
         testcase.assertNotIn("${{ github.event.", run_script)
         testcase.assertNotIn("${{ inputs.", run_script)
 
+    checkout = next(s for s in steps if str(s.get("uses", "")).startswith("actions/checkout@"))
+    testcase.assertIs(checkout["with"]["persist-credentials"], False)
+
+    declared_inputs = set((on_block.get("workflow_dispatch") or {}).get("inputs", {}).keys())
+    call_inputs = set((on_block.get("workflow_call") or {}).get("inputs", {}).keys())
+    testcase.assertEqual(declared_inputs, call_inputs, "workflow_dispatch and workflow_call inputs must match")
+    for inp_ref in re.findall(r"\binputs\.([A-Za-z0-9_]+)", raw):
+        testcase.assertIn(inp_ref, declared_inputs, f"Undeclared input reference: inputs.{inp_ref}")
+
     testcase.assertIn("env -u GH_TOKEN", raw)
     testcase.assertNotIn("safe-outputs", raw.lower())
 
@@ -160,7 +169,7 @@ class CompileAwTests(unittest.TestCase):
         *,
         name: str,
         tier: str = "auto",
-        trigger: str = "dispatch-only",
+        trigger: str = "live",
     ) -> tuple[str, dict, dict, str]:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / f"{name}.md"
@@ -192,9 +201,13 @@ class CompileAwTests(unittest.TestCase):
         self.assertLessEqual(len(prompt), compile_aw.PROMPT_CHAR_LIMIT)
 
         _assert_workflow_hygiene(self, wf, raw)
-        self.assertEqual(list(wf["on"].keys()), ["workflow_dispatch"])
+        self.assertIn("workflow_dispatch", wf["on"])
+        self.assertIn("workflow_call", wf["on"])
+        self.assertIn("pull_request", wf["on"])
         self.assertIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
-        self.assertTrue(wf["on"]["workflow_dispatch"]["inputs"]["dry_run"]["default"])
+        self.assertFalse(wf["on"]["workflow_dispatch"]["inputs"]["dry_run"]["default"])
+        self.assertIn("agent:documentation-checker", wf["jobs"]["run-agent"]["if"])
+        self.assertIn("ready_for_review", wf["jobs"]["run-agent"]["if"])
 
         checkout = wf["jobs"]["run-agent"]["steps"][0]
         self.assertIs(checkout["with"]["persist-credentials"], False)
@@ -212,6 +225,7 @@ class CompileAwTests(unittest.TestCase):
         self.assertIn("workflow_dispatch", wf["on"])
         _assert_workflow_hygiene(self, wf, raw)
         self.assertIn("add-label", raw)
+        self.assertIn("gh label list", raw)
 
     def test_tier_routing_and_override(self):
         _, heavy_cfg, _, _ = self._compile_text(PR_COMMENT_TEMPLATE, name="error-handling-reviewer")
@@ -232,6 +246,10 @@ class CompileAwTests(unittest.TestCase):
         self.assertEqual(cfg["aw_template"]["tier"], "accurate")
         self.assertEqual(cfg["aw_template"]["mode"], "edit")
         self.assertEqual(wf["jobs"]["run-agent"]["permissions"]["contents"], "write")
+        self.assertIn("check-diff", raw)
+        self.assertIn("gh auth setup-git", raw)
+        self.assertNotIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
+        self.assertNotIn("issue_number", wf["on"]["workflow_dispatch"]["inputs"])
         _assert_workflow_hygiene(self, wf, raw)
 
         with tempfile.TemporaryDirectory() as tmp:

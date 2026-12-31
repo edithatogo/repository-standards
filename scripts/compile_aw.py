@@ -357,35 +357,82 @@ def _build_permissions(safe_outputs: dict[str, Any]) -> dict[str, str]:
     return perms
 
 
-def _build_triggers(on_block: dict[str, Any], *, context_kind: str, trigger_mode: str) -> dict[str, Any]:
+def _build_triggers(
+    on_block: dict[str, Any],
+    *,
+    slug: str,
+    context_kind: str,
+    trigger_mode: str,
+) -> dict[str, Any]:
     inputs: dict[str, Any] = {}
     if context_kind == "pr":
         inputs["pr_number"] = {
-            "description": "Pull request number to analyze (optional for manual dry runs)",
+            "description": "Pull request number to analyze (optional for manual or live runs)",
             "required": False,
             "type": "string",
             "default": "",
         }
     elif context_kind == "issue":
         inputs["issue_number"] = {
-            "description": "Issue number to analyze (optional for manual dry runs)",
+            "description": "Issue number to analyze (optional for manual or live runs)",
             "required": False,
             "type": "string",
             "default": "",
         }
     inputs["dry_run"] = {
-        "description": "Write summary only without posting comments, labels, issues, or PRs",
+        "description": "Preview only: write step summary without posting comments, labels, issues, or PRs",
         "required": False,
         "type": "boolean",
-        "default": True,
+        "default": False,
     }
 
-    triggers: dict[str, Any] = {"workflow_dispatch": {"inputs": inputs}}
-    if trigger_mode == "upstream":
+    triggers: dict[str, Any] = {
+        "workflow_dispatch": {"inputs": copy.deepcopy(inputs)},
+        "workflow_call": {"inputs": copy.deepcopy(inputs)},
+    }
+    if trigger_mode == "live":
+        if slug == "documentation-checker":
+            triggers["pull_request"] = {
+                "types": ["ready_for_review", "labeled"],
+                "paths": ["docs/**", "README.md", "scripts/**"],
+            }
+        elif context_kind == "pr":
+            triggers["pull_request"] = {"types": ["labeled"]}
+        elif slug == "auto-triage":
+            triggers["issues"] = {"types": ["opened"]}
+        elif context_kind == "issue":
+            triggers["issues"] = {"types": ["labeled"]}
+    elif trigger_mode == "upstream":
         for event_name in ("pull_request", "issues", "schedule"):
             if event_name in on_block:
                 triggers[event_name] = copy.deepcopy(on_block[event_name])
     return triggers
+
+
+def _build_job_if(*, slug: str, context_kind: str, trigger_mode: str) -> str:
+    base = "github.repository_owner == 'edithatogo' && github.event.repository.private == false"
+    if trigger_mode == "live":
+        if slug == "documentation-checker":
+            return (
+                f"{base} && (github.event_name != 'pull_request' || "
+                "(github.event.pull_request.head.repo.fork == false && "
+                f"(github.event.action == 'ready_for_review' || github.event.label.name == 'agent:{slug}')))"
+            )
+        if context_kind == "pr":
+            return (
+                f"{base} && (github.event_name != 'pull_request' || "
+                "(github.event.pull_request.head.repo.fork == false && "
+                f"github.event.label.name == 'agent:{slug}'))"
+            )
+        if slug == "auto-triage":
+            return base
+        if context_kind == "issue":
+            return f"{base} && (github.event_name != 'issues' || github.event.label.name == 'agent:{slug}')"
+        return base
+    return (
+        f"{base} && (github.event_name != 'pull_request' || "
+        "github.event.pull_request.head.repo.fork == false)"
+    )
 
 
 def _build_precheck_script(*, config_rel: str, context_kind: str) -> str:
@@ -467,9 +514,11 @@ def _build_publish_script(
     if "create-pull-request" in safe_outputs:
         lines.extend([
             'if [[ -n "$(git status --porcelain)" ]]; then',
+            '  python3 scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"',
             f'  BRANCH="agent/{slug}-${{GITHUB_RUN_ID}}"',
             '  git config user.name "github-actions[bot]"',
             '  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
+            '  gh auth setup-git',
             '  git checkout -b "$BRANCH"',
             '  git add -A',
             f'  git commit -m "chore(agent): {slug}"',
@@ -490,21 +539,35 @@ def _build_publish_script(
                 '  gh issue comment "$ISSUE_NUMBER" -R "$REPO_NAME" --body-file "$REPORT_FILE"',
                 'fi',
             ])
+    elif "update-issue" in safe_outputs:
+        lines.extend([
+            'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
+            '  gh issue comment "$ISSUE_NUMBER" -R "$REPO_NAME" --body-file "$REPORT_FILE"',
+            'fi',
+        ])
     if "add-labels" in safe_outputs:
         target_cmd = "pr" if context_kind == "pr" else "issue"
         num_var = "PR_NUMBER" if context_kind == "pr" else "ISSUE_NUMBER"
         lines.extend([
             f'if [[ -s "$LABELS_FILE" && "${num_var}" =~ ^[0-9]+$ ]]; then',
             f'  MAX_LABELS={max_labels}',
-            '  mapfile -t LABELS < <(python3 - "$MAX_LABELS" "$LABELS_FILE" <<\'PY\'',
+            '  EXISTING_LABELS_FILE="$RUNNER_TEMP_DIR/existing_labels.json"',
+            '  gh label list -R "$REPO_NAME" --limit 200 --json name --jq \'[.[].name]\' > "$EXISTING_LABELS_FILE"',
+            '  mapfile -t LABELS < <(python3 - "$MAX_LABELS" "$LABELS_FILE" "$EXISTING_LABELS_FILE" <<\'PY\'',
             "import json, sys",
             "from pathlib import Path",
             "max_n = int(sys.argv[1])",
             "data = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+            "existing = set(json.loads(Path(sys.argv[3]).read_text(encoding='utf-8')))",
             "if isinstance(data, list):",
-            "    for item in data[:max_n]:",
-            "        if isinstance(item, str) and item.strip():",
-            "            print(item.strip())",
+            "    emitted = []",
+            "    for item in data:",
+            "        if isinstance(item, str) and item.strip() in existing and item.strip() not in emitted:",
+            "            emitted.append(item.strip())",
+            "        if len(emitted) >= max_n:",
+            "            break",
+            "    for label in emitted:",
+            "        print(label)",
             "PY",
             '  )',
             '  for lbl in "${LABELS[@]}"; do',
@@ -531,15 +594,25 @@ def build_workflow(
 ) -> dict[str, Any]:
     context_kind = detect_context_kind(on_block)
     permissions = _build_permissions(safe_outputs)
-    triggers = _build_triggers(on_block, context_kind=context_kind, trigger_mode=trigger_mode)
+    triggers = _build_triggers(on_block, slug=slug, context_kind=context_kind, trigger_mode=trigger_mode)
+    job_if = _build_job_if(slug=slug, context_kind=context_kind, trigger_mode=trigger_mode)
     fetch_depth = 0 if context_kind == "pr" else 1
 
     checkout_with: dict[str, Any] = {
         "persist-credentials": False,
         "fetch-depth": fetch_depth,
     }
-    if "create-pull-request" in safe_outputs:
-        checkout_with["persist-credentials"] = True
+
+    pr_number_expr = (
+        "${{ github.event.pull_request.number || inputs.pr_number || '' }}"
+        if context_kind == "pr"
+        else ""
+    )
+    issue_number_expr = (
+        "${{ github.event.issue.number || inputs.issue_number || '' }}"
+        if context_kind == "issue"
+        else ""
+    )
 
     steps: list[dict[str, Any]] = [
         {
@@ -563,8 +636,8 @@ def build_workflow(
                 "CONFIG_PATH": config_rel,
                 "TASK_FILE": "${{ runner.temp }}/agent-task.txt",
                 "RUNNER_TEMP_DIR": "${{ runner.temp }}",
-                "PR_NUMBER": "${{ github.event.pull_request.number || inputs.pr_number || '' }}",
-                "ISSUE_NUMBER": "${{ github.event.issue.number || inputs.issue_number || '' }}",
+                "PR_NUMBER": pr_number_expr,
+                "ISSUE_NUMBER": issue_number_expr,
             },
             "run": _LiteralStr(_build_precheck_script(config_rel=config_rel, context_kind=context_kind)),
         },
@@ -641,10 +714,11 @@ def build_workflow(
             "env": {
                 "GH_TOKEN": "${{ github.token }}",
                 "REPO_NAME": "${{ github.repository }}",
+                "CONFIG_PATH": config_rel,
                 "RUNNER_TEMP_DIR": "${{ runner.temp }}",
-                "DRY_RUN": "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run != false && 'true' || 'false' }}",
-                "PR_NUMBER": "${{ github.event.pull_request.number || inputs.pr_number || '' }}",
-                "ISSUE_NUMBER": "${{ github.event.issue.number || inputs.issue_number || '' }}",
+                "DRY_RUN": "${{ inputs.dry_run == true && 'true' || 'false' }}",
+                "PR_NUMBER": pr_number_expr,
+                "ISSUE_NUMBER": issue_number_expr,
             },
             "run": _LiteralStr(
                 _build_publish_script(
@@ -668,11 +742,7 @@ def build_workflow(
         "jobs": {
             "run-agent": {
                 "name": title,
-                "if": (
-                    "github.repository_owner == 'edithatogo' && "
-                    "github.event.repository.private == false && "
-                    "(github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false)"
-                ),
+                "if": job_if,
                 "runs-on": "ubuntu-latest",
                 "timeout-minutes": 25,
                 "permissions": permissions,
@@ -687,7 +757,7 @@ def compile_template(
     *,
     name: str | None = None,
     tier_override: str = "auto",
-    trigger_mode: str = "dispatch-only",
+    trigger_mode: str = "live",
     manifest_path: Path = MANIFEST_PATH,
     base_config_path: Path = BASE_CONFIG_PATH,
 ) -> tuple[str, dict[str, Any], dict[str, Any]]:
@@ -743,7 +813,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("input", type=Path, help="Path to upstream gh-aw Markdown template")
     parser.add_argument("--name", default=None, help="Output slug (defaults to input filename stem)")
     parser.add_argument("--tier", choices=("auto", "fast", "accurate"), default="auto")
-    parser.add_argument("--trigger", choices=("dispatch-only", "upstream"), default="dispatch-only")
+    parser.add_argument("--trigger", choices=("live", "dispatch-only", "upstream"), default="live")
     parser.add_argument("--config-out", type=Path, default=None)
     parser.add_argument("--workflow-out", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true", help="Print compiled output summary without writing files")
