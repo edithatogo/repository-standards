@@ -49,7 +49,7 @@ class ConflictResourceRegistryTests(unittest.TestCase):
     def test_prior_ordered_records_and_limits_are_preserved(self):
         for path, key, length, digest, limit in (
             ("reviewed-findings.json", "findings", 1011,
-             "e84462b421f18d64597df9dcbd7017105ae00fd840115f1fb917eaa0b08b59c3", 736 * 1024),
+             "e84462b421f18d64597df9dcbd7017105ae00fd840115f1fb917eaa0b08b59c3", 768 * 1024),
             ("reviewed-merge-copies.json", "copies", 569,
              "0eee1626fa791293dd8a7170b8f761f3286d9b71bfcaf694739be0381a62cec8", 560 * 1024),
         ):
@@ -59,7 +59,7 @@ class ConflictResourceRegistryTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(canonical(records[:length])).hexdigest(), digest)
                 self.assertGreaterEqual(len(records), length + 1)
                 self.assertLessEqual(len(raw), limit)
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 736 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 768 * 1024)
         self.assertEqual(scanner.MAX_MERGE_COPY_REGISTRY_BYTES, 560 * 1024)
 
     def test_only_exact_source_and_explicit_whole_file_copy_are_registered(self):

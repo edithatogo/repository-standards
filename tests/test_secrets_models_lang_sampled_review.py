@@ -55,8 +55,8 @@ class SampledReviewRegistryTests(unittest.TestCase):
         actual = {row for row in scanner.load_reviewed_findings()
                   if row[0] in (ORIGINAL, RECEIVED)}
         self.assertEqual(actual, IDENTITIES)
-        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 736 * 1024)
-        self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 736 * 1024)
+        self.assertEqual(scanner.MAX_REVIEW_REGISTRY_BYTES, 768 * 1024)
+        self.assertLessEqual(scanner.TRUSTED_REVIEWED_FINDINGS.stat().st_size, 768 * 1024)
 
     def test_preserves_13_copy_bindings_and_adds_only_exact_received_file_copy(self):
         rows = json.loads(scanner.TRUSTED_MERGE_COPIES.read_bytes())["copies"]

@@ -1,0 +1,34 @@
+{
+  "classification_basis": "Byte-identical receiving squash of previously reviewed edithatogo/models_lang commit bfa080443d75666719fc586b7cc2e08e61aedd5d into main commit c6d402b580f96a949b4a62878dbe2927dfba2fbf (identical Git blob SHAs for all three receipt files). All 8 noncredential content-integrity entries are appended verbatim with updated commit SHA and evidence URLs.",
+  "consumer_base": "c6d402b580f96a949b4a62878dbe2927dfba2fbf",
+  "control_identity_transition": {
+    "changed_controls": {
+      "scripts/secrets_scan.py": {
+        "current": "sha256:b291971a3942d24d865193f5f6930ede1d8807bb8ce81045c4fde1ddfbb43470",
+        "previous": "sha256:f8180c51858fce762caab095f2471827319cbd660382a57ab4be533f5e40d4d7",
+        "reason": "Increase MAX_REVIEW_REGISTRY_BYTES from 736 * 1024 to 768 * 1024 to accommodate the 8 appended c6d402b580f96a949b4a62878dbe2927dfba2fbf entries; detector configuration, match logic, source-preimage and report limits remain unchanged."
+      }
+    },
+    "previous_review": "privacy/conflict-resource-control-review-20261231.json",
+    "previous_review_sha256": "sha256:ed60931faa023e5f96236171551b358f0b9a30984441476f23b0b9a0e2ad6c4e"
+  },
+  "evidence_kind": "exact_noncredential_squash_identity_review",
+  "source_commit": "bfa080443d75666719fc586b7cc2e08e61aedd5d",
+  "files": [
+    {
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261230/run-52737469376/dflash2-receipt.json",
+      "blob_sha1": "64f7c295da1414a5afba170ce21eff1b8016d1c5",
+      "entry_count": 4
+    },
+    {
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261230/run-52737469376/dspark-receipt.json",
+      "blob_sha1": "5bcf6708f84c4f9a6b2d30e5e0411fa821b4d88a",
+      "entry_count": 1
+    },
+    {
+      "path": "conductor/tracks/qualification-system_20261229/evidence/native-greedy-20261230/run-52737469376/native-summary.json",
+      "blob_sha1": "c37fa6c8a66fae0ecd1fd8e2b7ed05540896f24e",
+      "entry_count": 3
+    }
+  ]
+}
