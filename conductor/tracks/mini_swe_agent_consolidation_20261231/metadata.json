@@ -7,7 +7,20 @@
   "updated_at": "2026-12-31",
   "description": "Integrate mini-swe-agent workflows (39 Tier 1+2), cherry-pick Open SWE/Deep Agents/LangGraph hooks with zero new dependencies, consolidate Layer B state machines, and replace custom maintenance scripts with maintained upstream OSS",
   "upstream_template_source": "OneRose328/awesome-agentic-workflows@00f7e9d076c6b157fc0ffba75f95696094f32a2d",
-  "delivered_pull_requests": [855, 858, 859, 861, 862, 863, 864, 865],
+  "delivered_pull_requests": [
+    855,
+    858,
+    859,
+    861,
+    862,
+    863,
+    864,
+    865,
+    869,
+    870,
+    871,
+    872
+  ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
     "frontier_06_agent_assurance_20261113",
@@ -17,8 +30,8 @@
   "active_agent_workflows": 39,
   "deferred_tier3_templates": 17,
   "phase0_complete": true,
-  "phase1_complete": false,
-  "phase2_complete": false,
+  "phase1_complete": true,
+  "phase2_complete": true,
   "phase3_complete": false,
   "phase4_complete": false
 }
