@@ -1,5 +1,13 @@
 # Tracks
 
+## Mini-SWE-Agent Workflows & Custom-Code Consolidation (31 December 2026)
+
+- [~] **Mini-SWE-Agent YOLO workflow fleet and custom-code consolidation** —
+  [Track](tracks/mini_swe_agent_consolidation_20261231/index.md). 39 Tier 1+2
+  workflows compiled via `scripts/compile_aw.py`, zero-dependency Open SWE /
+  Deep Agents / LangGraph hook cherry-picks, Layer B state consolidation, and
+  upstream-OSS replacements of bespoke maintenance scripts.
+
 ## Security stack alignment (28 December 2026)
 
 - [~] **Deterministic security coverage and phased adoption** —

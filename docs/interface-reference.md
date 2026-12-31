@@ -106,6 +106,7 @@ specify the associated contract, blocker, exception, rollback and action records
 
 | Command | Inputs | Outputs and behavior |
 | --- | --- | --- |
+| `scripts/compile_aw.py` | `<template.md>` plus optional `--name`, `--tier auto\|fast\|accurate`, `--trigger live\|dispatch-only\|upstream`, `--write-pr`, `--dry-run`. | Compiles `awesome-agentic-workflows` templates into `config/mini-swe-agent/<slug>.yaml` and `.github/workflows/agent-<slug>.yml` reusing `setup-local-llm` and `local_agent_maintenance.py`. Enforces prompt budget, zero cloud API keys, and zero `safe-outputs` residue. [Fleet docs](#agent-workflow-fleet). |
 | `scripts/conductor_runtime.py` | `check`, `status`, `prompt` or `prepare-update`; optional `--track ID`; `prompt` also takes `setup`, `newTrack`, `implement`, `status`, `review` or `revert`; `prepare-update` accepts `--release TAG`. | Validates the installed lock/context, displays status or an upstream prompt, or prepares the existing update route. Ordinary success is 0; failed checks are nonzero. Printing a prompt does not invoke a model. [Agentic workflow](agentic-development.md). |
 | `scripts/conductor_cycle.py` | `plan`, `run` or `status`; required `--root DIR --config RELPATH`; `--state-dir DIR` for run/status; `--execute` explicitly requests configured inference/local edits. | JSON readiness/held results and private durable attempt state. Exit 0 for `ready`, `candidate_ready`, `awaiting_receiving` or `not_started`; 2 for held/error states. The [cycle contract](conductor-cycle.md) defines state ownership, resumable units, receiving evidence and required runtime configuration. |
 | `scripts/issue_lifecycle.py` | Action plus selectors described below. | JSON outcome and the private coordinator ledger where applicable. Exit 2 for held/unknown closure or unavailable operation; 0 for other completed outcomes. The [lifecycle contract](issue-lifecycle.md) defines action-specific requirements, request/result envelopes and native evidence. |
@@ -580,6 +581,35 @@ separate upload job are described in the [CI security contract](reusable-ci-secu
 | `allow_write_pr` | boolean | `false` | Explicit owner dispatch for the separately configured PR-writer App. Requires branch mode and preview off. |
 | `enabled` | boolean | `false` | Opt in to read-only PR and schedule events |
 | `verify_pr_writer_app` | boolean | `false` on manual dispatch | Check App configuration without starting the agent or publishing |
+
+#### Agent workflow fleet
+
+The 39 reusable `agent-*.yml` workflows run in YOLO read-and-write mode.
+They are separate from the [scheduled maintenance preview](local-agentic-maintenance-standard.md).
+`scripts/compile_aw.py` generates the workflows and their
+`config/mini-swe-agent/*.yaml` files from
+`OneRose328/awesome-agentic-workflows@00f7e9d076c6b157fc0ffba75f95696094f32a2d`.
+Each `workflow_call` accepts `dry_run` (boolean, default `false`) and either
+`pr_number` for PR workflows or `issue_number` for issue workflows.
+
+- **Engine:** Reuses `./.github/actions/setup-local-llm` (`Qwen3.5-9B/4B` MTP),
+  hash-locked `tooling/local-agent/requirements.txt`, and
+  `scripts/local_agent_maintenance.py run` with zero cloud LLMs and zero edits
+  to SHA-pinned core files.
+- **Operational lane:** Owner-approved `mode: yolo`, `confirm_exit: false`, and
+  `dry_run: false` by default. All GitHub mutations remain decoupled in
+  deterministic post-steps (`gh pr comment`, repo-label-filtered
+  `gh pr/issue edit --add-label`, `gh issue create`, and `check-diff`-gated
+  candidate PR creation including the deterministic-first
+  `agent-merge-conflict-helper.yml` conflict resolver).
+- **Triggers:** `workflow_dispatch` and reusable `workflow_call` on all 39
+  workflows; scoped live triggers (`agent:<slug>` labels,
+  `documentation-checker` on `ready_for_review` + path filter, `auto-triage` on
+  `issues: [opened]`).
+- **Governance separation:** Distinct from F03's scheduled preview cadence and
+  strictly separate from the model-free
+  `deterministic_maintenance_gap_remediation_20261228` track. See the
+  [consolidation track](../conductor/tracks/mini_swe_agent_consolidation_20261231/index.md).
 
 #### node-ci
 

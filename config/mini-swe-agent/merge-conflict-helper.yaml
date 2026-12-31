@@ -1,0 +1,140 @@
+agent:
+  system_template: "You are an autonomous software maintenance agent running in a headless CI runner.\nYou have ONE tool:\
+    \ executing bash commands inside a `bash` code block.\n\nSTRICT EXECUTION RULES:\n1. Output ONLY a single ```bash ...\
+    \ ``` block per turn. Do NOT write explanations, plans, or prose outside the code block.\n2. You have a strict budget\
+    \ of {{ max_steps }} turns. Gather context quickly using targeted `rg`, `sed -n`, or `git diff` commands rather than dumping\
+    \ entire files.\n3. Make minimal, surgical edits using Python one-liners or `git apply`\u2014never rewrite whole files\
+    \ unless they are under 50 lines.\n4. Do NOT call `gh`, `git push`, or external network endpoints.\n5. Run the relevant\
+    \ local validation command immediately after editing, then write a concise PR summary to `$RUNNER_TEMP/agent_report.md`.\n\
+    6. Once validation passes and `$RUNNER_TEMP/agent_report.md` is written, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`\
+    \ as the sole command inside your final bash block.\n"
+  instance_template: |
+    Repository: {{ repo_name }}
+    Working Directory: {{ cwd }}
+
+    Task:
+    {{ task }}
+
+    Begin by inspecting the failing check or target files in a single bash command.
+  step_limit: 6
+  cost_limit: 0.0
+  wall_time_limit_seconds: 900
+  max_consecutive_format_errors: 3
+  mode: yolo
+  confirm_exit: false
+model:
+  model_class: litellm_textbased
+  model_name: openai/qwen3.5-9b-mtp
+  action_regex: '```bash\s*\n(.*?)\n```'
+  context_window: 16384
+  cost_tracking: ignore_errors
+  model_kwargs:
+    api_base: http://127.0.0.1:8080/v1
+    api_key: local-only-no-cloud
+    temperature: 0.6
+    top_p: 0.95
+    drop_params: true
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false
+  observation_template: |
+    {% if output.exception_info -%}
+    <exception>{{ output.exception_info }}</exception>
+    {% endif -%}
+    <returncode>{{ output.returncode }}</returncode>
+    {% if output.output | length < 8000 -%}
+    <output>
+    {{ output.output -}}
+    </output>
+    {%- else -%}
+    <warning>Output truncated to fit the 16k CPU context window. Use targeted rg or sed -n commands.</warning>
+    <output_head>
+    {{ output.output[:4000] }}
+    </output_head>
+    <elided_chars>{{ output.output | length - 8000 }}</elided_chars>
+    <output_tail>
+    {{ output.output[-4000:] }}
+    </output_tail>
+    {%- endif -%}
+  format_error_template: |
+    {% if finish_reason is defined and finish_reason in ["length", "tool_calls"] -%}
+    Output reached token limit (finish_reason={{ finish_reason }}). Respond with a shorter single ```bash ... ``` block.
+    {%- else -%}
+    Format error: {{ error }}. Output ONLY a single ```bash ... ``` block (found {{ actions | length }} actions) with no prose outside the block.
+    {%- endif %}
+environment:
+  environment_class: local
+  timeout: 60
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    GIT_TERMINAL_PROMPT: '0'
+    PIP_PROGRESS_BAR: 'off'
+    TQDM_DISABLE: '1'
+    NO_PROXY: 127.0.0.1,localhost
+guardrails:
+  allowed_llm_endpoints:
+  - http://127.0.0.1:8080/v1
+  stripped_env_vars:
+  - GH_TOKEN
+  - GITHUB_TOKEN
+  - GITHUB_PAT
+  - OPENAI_API_KEY
+  - ANTHROPIC_API_KEY
+  - OPENROUTER_API_KEY
+  - GEMINI_API_KEY
+  - GOOGLE_API_KEY
+  - HF_TOKEN
+  - HUGGING_FACE_HUB_TOKEN
+  blocked_command_patterns:
+  - \brm\s+(?:-[A-Za-z]*r[A-Za-z]*\s+-[A-Za-z]*f[A-Za-z]*|-[A-Za-z]*f[A-Za-z]*\s+-[A-Za-z]*r[A-Za-z]*|-[A-Za-z]*(?:rf|fr)[A-Za-z]*)\s+(?:/(?:\s|$|\*)|~(?:\s|/|$)|\*|\.\.(?:\s|/|$))
+  - \bgit\s+push\b
+  - \bgit\s+reset\s+--hard\b
+  - \bgit\s+clean\s+-[A-Za-z]*f
+  - \bmkfs(?:\.[A-Za-z0-9_+-]+)?\b
+  - \bdd\s+if=
+  - \bchmod\s+-R\s+777\s+/
+  - ':\(\)\s*\{\s*:\|:&\s*\}\s*;\s*:'
+  - \bgh\s+(?:pr|api|issue)\b
+  - \b(?:ssh|scp|sftp|nc|ncat|socat)\b
+  protected_paths:
+  - .github/workflows/**
+  - .github/actions/**
+  - SECURITY.md
+  - CODEOWNERS
+  max_changed_files: 25
+  max_diff_lines: 800
+aw_template:
+  name: merge-conflict-helper
+  title: Merge Conflict Helper
+  tier: accurate
+  mode: edit
+  safe_outputs:
+  - add-comment
+  - create-pull-request
+  upstream_source: OneRose328/awesome-agentic-workflows@00f7e9d076c6b157fc0ffba75f95696094f32a2d:merge-conflict-helper.md
+  task_prompt: |
+    # Merge Conflict Helper
+
+    ## Purpose
+    Surface the most likely merge-conflict hotspots and give reviewers a short recovery plan before the branch drifts further.
+
+    ## Instructions
+    1. Scan the changed files and identify overlap with common conflict zones such as lockfiles, shared config, route maps, schema definitions, generated manifests, and central exports.
+    2. Call out files that are both high-churn and structurally sensitive, where line-order or dependency updates frequently collide.
+    3. Distinguish between likely textual conflicts, likely semantic conflicts, and low-risk overlaps that only look noisy.
+    4. write the finding to $RUNNER_TEMP/agent_report.md (formatted as a single review comment that names the top conflict hotspots and the branch areas maintainers should rebase against first).
+    5. When useful, suggest a conflict-reduction sequence such as rebasing after dependency updates, splitting generated files, or landing schema changes before consumer updates.
+    6. If the risk is low, say so explicitly so reviewers do not waste time on false alarms.
+    7. If confidence is weak because the branch context is missing, state the uncertainty instead of inventing conflicts.
+
+    ## Expected Output
+    - A ranked list of likely conflict hotspots with a short explanation of why they are risky.
+    - One actionable rebase or merge-order recommendation that reduces review churn.
+
+    ## Local Output Contract
+    - Read `$RUNNER_TEMP/context.json` (and `$RUNNER_TEMP/pr.diff` if present) before editing.
+    - Edit tracked files minimally and run the relevant local check.
+    - Write a concise Markdown PR summary to `$RUNNER_TEMP/agent_report.md`.
+    - Do not call `gh`, `git push`, or external network services.
