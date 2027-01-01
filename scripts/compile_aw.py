@@ -553,6 +553,7 @@ def _build_precheck_script(
     conflict_resolver: bool = False,
     accept_pr_target: bool = False,
     include_failed_checks: bool = False,
+    slug: str = "",
 ) -> str:
     lines = [
         "set -euo pipefail",
@@ -586,6 +587,7 @@ def _build_precheck_script(
         "    'issue_number': os.environ.get('ISSUE_NUMBER', '').strip(),",
         "    'agents_md': agents_md,",
         "    'skills_index': skills_index,",
+        "    'preceding_deterministic_workflow': (json.loads(Path('config/workflow-pairing-registry.json').read_text(encoding='utf-8')).get('agent_to_deterministic', {}).get('agent-" + slug + ".yml', '') if Path('config/workflow-pairing-registry.json').is_file() else ''),",
         "}",
         "Path(sys.argv[3]).write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
         "PY",
@@ -624,6 +626,7 @@ def _build_precheck_script(
             'printf "has_conflicts=%s\\n" "$HAS_CONFLICTS" >> "$GITHUB_OUTPUT"',
             'printf "base_ref=%s\\n" "$BASE_REF" >> "$GITHUB_OUTPUT"',
             'printf "head_ref=%s\\n" "$HEAD_REF" >> "$GITHUB_OUTPUT"',
+            'printf "needs_agent=%s\\n" "$HAS_CONFLICTS" >> "$GITHUB_OUTPUT"',
         ])
     elif context_kind == "pr" or accept_pr_target:
         lines.extend([
@@ -676,6 +679,33 @@ def _build_precheck_script(
             "PY",
             '  rm -f "$RUNNER_TEMP_DIR/issue.json"',
             'fi',
+        ])
+    if not conflict_resolver:
+        lines.extend([
+            'NEEDS_AGENT="true"',
+            'if [[ "$EVENT_NAME" != "workflow_dispatch" && "$EVENT_NAME" != "workflow_call" ]]; then',
+        ])
+        if include_failed_checks:
+            lines.extend([
+                '  if ! python3 -c "import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get(\'failed_checks\') else 1)" "$RUNNER_TEMP_DIR/context.json"; then',
+                '    NEEDS_AGENT="false"',
+                '  fi',
+            ])
+        elif context_kind == "pr" or accept_pr_target:
+            lines.extend([
+                '  if [[ ! -s "$RUNNER_TEMP_DIR/pr.diff" ]]; then',
+                '    NEEDS_AGENT="false"',
+                '  fi',
+            ])
+        elif context_kind == "issue":
+            lines.extend([
+                '  if [[ ! "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
+                '    NEEDS_AGENT="false"',
+                '  fi',
+            ])
+        lines.extend([
+            'fi',
+            'printf "needs_agent=%s\\n" "$NEEDS_AGENT" >> "$GITHUB_OUTPUT"',
         ])
     return "\n".join(lines) + "\n"
 
@@ -957,7 +987,7 @@ def build_workflow(
     )
 
     conflict_resolver = slug == "merge-conflict-helper" and "create-pull-request" in safe_outputs
-    llm_if = "steps.prepare.outputs.has_conflicts != 'false'" if conflict_resolver else None
+    llm_if = "steps.prepare.outputs.needs_agent != 'false'"
 
     prepare_step: dict[str, Any] = {
         "name": "Prepare context and task prompt",
@@ -980,6 +1010,7 @@ def build_workflow(
                 conflict_resolver=conflict_resolver,
                 accept_pr_target=accept_pr_target,
                 include_failed_checks=(slug == "ci-failure-fixer"),
+                slug=slug,
             )
         ),
     }
@@ -1097,7 +1128,7 @@ def build_workflow(
         },
         {
             "name": "Publish deterministic outputs",
-            "if": "success()",
+            "if": "success() && steps.prepare.outputs.needs_agent != 'false'",
             "shell": "bash",
             "env": publish_env,
             "run": _LiteralStr(

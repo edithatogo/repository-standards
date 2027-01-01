@@ -1,0 +1,106 @@
+name: Deterministic Agent Escalation Router
+'on':
+  workflow_run:
+    types:
+    - completed
+    workflows:
+    - CodeQL
+    - Privacy and secrets
+    - Estate conformance
+    - Estate dependency graph
+    - Stale branch audit
+    - Deterministic issue label triage
+    - Scorecard supply-chain security
+    - Align privacy review qualification
+    - Auto-Update PR Branches
+    - Colab public wheel lock candidate
+    - Conductor runtime
+    - Conflict coding native development
+    - Conflict controller qualification
+    - Conflict transaction qualification
+    - Consolidated Drift Report
+    - Continuous publication canary
+    - CTW privacy review qualification
+    - Dataset catalogue
+    - Decision runtime archive canary
+    - Dependency snapshot replay
+    - Digital Equity privacy review qualification
+    - Documentation link check
+    - Estate merge conflict reconciliation
+    - Estate PR Auto-Merge
+    - Evidence gate
+    - External hold re-check
+    - F02 enforcement canary
+    - F05 supply-chain canary
+    - Grype policy controls
+    - Hugging Face registry
+    - Inventory coverage receipt canary
+    - Inventory telemetry coverage
+    - Local agent maintenance
+    - Local integration model benchmark
+    - Merge conflict qualification
+    - Merge conflict reconciliation
+    - Model catalogue readiness
+    - Model catalogue surveillance
+    - NLI exact asset snapshot canary
+    - NLI isolated model load canary
+  workflow_dispatch:
+    inputs:
+      source_workflow:
+        description: Deterministic workflow filename (e.g. policy-gate.yml)
+        required: false
+        type: string
+        default: ''
+      pr_number:
+        description: Optional pull request number to pass to the contingent agent
+        required: false
+        type: string
+        default: ''
+      dry_run:
+        description: Print escalation decision without dispatching the agent workflow
+        required: false
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: deterministic-agent-escalation
+  cancel-in-progress: false
+jobs:
+  route:
+    name: Escalate failed deterministic workflow to paired agent
+    if: github.repository == 'edithatogo/repository-standards' && github.event.repository.private == false && (github.event_name
+      == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_repository.full_name
+      == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - name: Dispatch contingent agentic workflow
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GH_PAT }}
+        REPO_NAME: ${{ github.repository }}
+        EVENT_NAME: ${{ github.event_name }}
+        INPUT_SOURCE_WF: ${{ inputs.source_workflow || '' }}
+        INPUT_PR_NUMBER: ${{ inputs.pr_number || '' }}
+        INPUT_DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+        RUN_PATH: ${{ github.event.workflow_run.path || '' }}
+        RUN_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number || '' }}
+      run: "set -euo pipefail\nACTIVE_COUNT=\"$(gh run list -R \"$REPO_NAME\" --limit 50 --json status --jq '[.[] | select(.status\
+        \ == \"in_progress\" or .status == \"queued\")] | length' || echo 0)\"\nif [[ \"$ACTIVE_COUNT\" -ge 12 ]]; then\n\
+        \  echo \"Active run count (${ACTIVE_COUNT}) >= 12; deferring escalation to protect 20-job cap.\"\n  exit 0\nfi\n\
+        if [[ -n \"$INPUT_SOURCE_WF\" ]]; then\n  SOURCE_WF=\"$(basename \"$INPUT_SOURCE_WF\")\"\nelif [[ -n \"$RUN_PATH\"\
+        \ ]]; then\n  SOURCE_WF=\"$(basename \"$RUN_PATH\")\"\nelse\n  echo \"No source workflow provided; exiting.\"\n  exit\
+        \ 0\nfi\nAGENT_WF=\"$(jq -r --arg k \"$SOURCE_WF\" '.deterministic_to_agent[$k] // empty' config/workflow-pairing-registry.json)\"\
+        \nif [[ -z \"$AGENT_WF\" ]]; then\n  echo \"No contingent agent mapped for ${SOURCE_WF}; exiting.\"\n  exit 0\nfi\n\
+        PR_NUM=\"${INPUT_PR_NUMBER:-$RUN_PR_NUMBER}\"\necho \"Escalating ${SOURCE_WF} -> ${AGENT_WF} (pr_number=${PR_NUM:-none},\
+        \ dry_run=${INPUT_DRY_RUN})\"\nif [[ \"$INPUT_DRY_RUN\" == \"true\" ]]; then\n  exit 0\nfi\nARGS=(-R \"$REPO_NAME\"\
+        \ --ref main -f dry_run=false)\nif [[ \"$PR_NUM\" =~ ^[0-9]+$ ]] && grep -q '^ *pr_number:' \".github/workflows/${AGENT_WF}\"\
+        ; then\n  ARGS+=(-f \"pr_number=${PR_NUM}\")\nfi\ngh workflow run \"$AGENT_WF\" \"${ARGS[@]}\"\n"

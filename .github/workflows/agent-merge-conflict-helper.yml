@@ -110,6 +110,7 @@ jobs:
             'issue_number': os.environ.get('ISSUE_NUMBER', '').strip(),
             'agents_md': agents_md,
             'skills_index': skills_index,
+            'preceding_deterministic_workflow': (json.loads(Path('config/workflow-pairing-registry.json').read_text(encoding='utf-8')).get('agent_to_deterministic', {}).get('agent-merge-conflict-helper.yml', '') if Path('config/workflow-pairing-registry.json').is_file() else ''),
         }
         Path(sys.argv[3]).write_text(json.dumps(ctx, indent=2) + '\n', encoding='utf-8')
         PY
@@ -145,6 +146,7 @@ jobs:
         printf "has_conflicts=%s\n" "$HAS_CONFLICTS" >> "$GITHUB_OUTPUT"
         printf "base_ref=%s\n" "$BASE_REF" >> "$GITHUB_OUTPUT"
         printf "head_ref=%s\n" "$HEAD_REF" >> "$GITHUB_OUTPUT"
+        printf "needs_agent=%s\n" "$HAS_CONFLICTS" >> "$GITHUB_OUTPUT"
     - name: Start local llama-server (MTP)
       id: local-llm
       uses: ./.github/actions/setup-local-llm
@@ -152,7 +154,7 @@ jobs:
         model_repo: unsloth/Qwen3.5-9B-MTP-GGUF
         model_file: Qwen3.5-9B-Q4_K_M.gguf
         model_alias: qwen3.5-9b-mtp
-      if: steps.prepare.outputs.has_conflicts != 'false'
+      if: steps.prepare.outputs.needs_agent != 'false'
     - name: Run bounded mini-swe-agent loop
       id: run-agent
       shell: bash
@@ -180,7 +182,7 @@ jobs:
           --cwd "." \
           --task-file "$TASK_FILE" \
           --receipt-out "${RUNNER_TEMP_DIR}/agent-receipt.json"
-      if: steps.prepare.outputs.has_conflicts != 'false'
+      if: steps.prepare.outputs.needs_agent != 'false'
     - name: Stop local llama-server process
       if: always()
       shell: bash
@@ -197,7 +199,7 @@ jobs:
           fi
         fi
     - name: Publish deterministic outputs
-      if: success()
+      if: success() && steps.prepare.outputs.needs_agent != 'false'
       shell: bash
       env:
         GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
