@@ -1,8 +1,10 @@
 # Library replacement decisions for autonomous maintenance
 
 Assessed 1 January 2027 against
-`cfc230326350d48b10c40c628dcfc8adede6af64`. These are scoped evaluation decisions,
-not installed dependencies or completed migrations. They implement the owner's
+`cfc230326350d48b10c40c628dcfc8adede6af64`. The 2 January LIB01 record below
+updates the first decision with implementation evidence. Other entries remain
+scoped evaluation decisions, not installed dependencies or completed migrations.
+They implement the owner's
 request to reduce custom code and increase demonstrated effectiveness using
 Ponytail. The [qualification record](autonomous-maintenance-qualification-20270101.md)
 defines AM-WP1–AM-WP4, ownership, receiving and comparative acceptance. Track
@@ -29,7 +31,7 @@ or service entitlement.
 
 | ID | Decision | Concrete replacement boundary | Package |
 | --- | --- | --- | --- |
-| LIB01 | Priority correctness repair; qualify existing parser first | Replace `build_dependency_graph.py::_strip_jsonc_and_normalize_json5` and its parse adapter with the JSON5 parser in the existing Renovate/Node lane; consider isolated Python `json5` only if that runtime boundary is unsuitable. | AM-WP1/4 |
+| LIB01 | Implemented and independently qualified; protected receiving tracked below | Replaced the 83-line normalizer with pinned Python `json5==0.18.0` and a 23-line policy adapter. The graph lane is Python-only. | AM-WP1/4 |
 | LIB02 | Highest-value new action canary | Use SHA-pinned `peter-evans/create-pull-request` for ordinary branch/commit/create-or-update/signing mechanics in `_build_publish_script`. Preserve admission and receiving outside the action. | AM-WP3 |
 | LIB03 | Existing PyYAML/stdlib reuse | Move substantial executable strings in `compile_aw.py` into tested static Python/shell helpers; retain structural YAML generation. Do not add Jinja2 or another workflow DSL merely to change interpolation syntax. | AM-WP1/2 |
 | LIB04 | Selective alternative, not a blanket SDK migration | Use `actions/github-script`/Octokit for workflow-native API payloads and pagination where it replaces repeated shell; reuse `_github_api.py` for Python paths when cheaper. Pick one boundary per lane. | AM-WP2/3 |
@@ -65,6 +67,37 @@ limits. Define strict duplicate/nonfinite policy separately from syntax support.
 Keep `audit_community_bootstrap.py`'s unsupported-JSON5 result unknown until the
 parser and callers are qualified. A parser change must not silently broaden the
 accepted privileged configuration contract.
+
+### LIB01 implementation — 2 January 2027
+
+The owner selected LIB01 first. The receiving base is
+`1f4a2d766ebe606ac191fb8dc6d0993a50caa627`; one integrator owns the graph parser,
+its tests, central tooling lock, graph workflow, preflight dependency allowlists,
+graph documentation and these Conductor records. Independent reviewers are
+read-only. Scope includes the exact preflight finding admission and its producer
+receiving prerequisite; it does not activate other replacement candidates.
+
+Selected `json5==0.18.0` from `dpranke/pyjson5`: Apache-2.0, a pure-Python wheel
+with no runtime dependencies. Its wheel SHA-256 is
+`7f79a2e2a37c4745dda5441f3b5fdee4eab6b127535a77878948921717c594ce`.
+The graph workflow is Python-only; a Node bridge would add a runtime and couple
+it to the isolated Renovate installation. The direct pin belongs in the existing
+`tooling/estate-evidence-requirements.txt`, already installed by full-suite lanes,
+with a hash-verified install added to the graph workflow.
+
+Acceptance preserves literal content and structured preset extraction. Both
+JSON and JSON5 reject duplicate keys and nonfinite values, including overflow.
+Supported inputs are complete objects up to 64 KiB UTF-8 and 32 containers deep.
+Oversize, recursion, syntax and unsupported-input outcomes remain explicit
+`renovate_parse_error` observations; absent text is not a clean result. The
+library has no per-call timeout; the existing workflow timeout remains the
+wall-clock boundary. Bootstrap JSON5 remains unknown.
+
+The exact comma-preservation regression failed twice against the base before
+implementation. Candidate, native review and receiving evidence are recorded
+as they complete in `metadata.json`; the broader AM-WP1–AM-WP4 gates stay open.
+Rollback restores the previously received parser, lock and caller setup through
+ordinary protected reception, retaining the historical failure evidence.
 
 ### LIB02–LIB04 — publisher and workflow generation
 
@@ -203,3 +236,38 @@ Use the [paired qualification protocol](autonomous-maintenance-qualification-202
 to test capability gains. A benchmark claim needs independently accepted repair
 yield and resource/recovery evidence against a named pinned baseline; library
 choice and generic repository-health scores cannot establish superiority.
+
+### LIB01 qualification evidence
+
+[Parser PR #901](https://github.com/edithatogo/repository-standards/pull/901)
+contains the implementation; [producer PR #902](https://github.com/edithatogo/repository-standards/pull/902)
+is its exact-source admission prerequisite. The prior 83-line normalizer and
+9-line parse adapter became one 23-line adapter: 69 fewer custom parser lines.
+Tests, input policy and the one direct dependency remain maintained surface.
+
+All 33 graph tests passed on Python 3.15.1 and the scheduled graph runtime
+3.15.2; 99 focused integration tests and the corrected preflight passed. Two
+independent reviews accepted the parser and unchanged preflight helper/caller.
+The complete proposed-producer native enforcement passed over 772 selected and
+scanned Python files with zero skips and zero unresolved WARNING/ERROR
+observations. All 147 observations remain retained, including 53 INFO.
+
+The initial hosted parser policy run
+[53209360186](https://github.com/edithatogo/repository-standards/actions/runs/53209360186)
+passed. Its earlier local full suite ran 5,437 tests and retained two failures
+and one error in the existing Unix-socket contract, where this executor denies
+socket creation. The initial preflight YAML-scalar quoting failure was repaired
+and its passing rerun retained. The initial hosted enrolled-security failure
+[53209360232](https://github.com/edithatogo/repository-standards/actions/runs/53209360232)
+is preserved as evidence that the old immutable producer rejected the changed
+source. Final producer adoption requires fresh hosted enforcement and ordinary
+protected receiving. PR merge records are the authority for received revisions.
+
+The admission producer was received through
+[PR #902](https://github.com/edithatogo/repository-standards/pull/902) as
+`5fbecb61ddd3ab28bde58043415e6d74619f944e`. Its hosted policy run
+[53209804019](https://github.com/edithatogo/repository-standards/actions/runs/53209804019)
+passed all 413 modules: 5,431 tests, 179 skips, no failures, errors, crashes or
+timeouts. The parser candidate adopts that exact received action revision.
+The plan checkbox credits implementation and qualification only; the protected
+merge result of PR #901 supplies parser reception and its immutable revision.
