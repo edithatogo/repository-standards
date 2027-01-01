@@ -216,7 +216,7 @@ jobs:
         upsert_comment() {
           local target_num="$1"
           local existing_id
-          existing_id="$(gh api "repos/${REPO_NAME}/issues/${target_num}/comments?per_page=100" --jq "[.[] | select(.body | contains(\"${MARKER}\"))] | .[0].id // empty" || true)"
+          existing_id="$(gh api "repos/${REPO_NAME}/issues/${target_num}/comments?per_page=100" | jq -r --arg marker "$MARKER" '[.[] | select((.body // "") | contains($marker))] | .[0].id // empty' || true)"
           if [[ -n "$existing_id" ]]; then
             gh api -X PATCH "repos/${REPO_NAME}/issues/comments/${existing_id}" -F body=@"$MARKER_REPORT" >/dev/null
           else

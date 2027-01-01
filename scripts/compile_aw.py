@@ -663,6 +663,37 @@ def _build_precheck_script(
                 '  rm -f "$RUNNER_TEMP_DIR/pr_checks.json"',
                 'fi',
             ])
+    elif slug in ("cve-tracker", "dependency-vulnerability-alert", "dependency-update-summary"):
+        lines.extend([
+            'gh api "repos/${REPO_NAME}/dependabot/alerts?state=open&per_page=15" --jq "[.[] | {number, state, package: .dependency.package.name, severity: .security_advisory.severity, ghsa: .security_advisory.ghsa_id, summary: .security_advisory.summary}]" > "$RUNNER_TEMP_DIR/dep_alerts.json" 2>/dev/null || echo "[]" > "$RUNNER_TEMP_DIR/dep_alerts.json"',
+            'gh api "repos/${REPO_NAME}/code-scanning/alerts?state=open&per_page=15" --jq "[.[] | {number, rule: .rule.id, severity: .rule.security_severity_level, path: .most_recent_instance.location.path}]" > "$RUNNER_TEMP_DIR/cs_alerts.json" 2>/dev/null || echo "[]" > "$RUNNER_TEMP_DIR/cs_alerts.json"',
+            'python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/dep_alerts.json" "$RUNNER_TEMP_DIR/cs_alerts.json" <<\'PY\'',
+            "import json, sys",
+            "from pathlib import Path",
+            "ctx_path = Path(sys.argv[1])",
+            "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
+            "dep = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8')) if Path(sys.argv[2]).is_file() else []",
+            "cs = json.loads(Path(sys.argv[3]).read_text(encoding='utf-8')) if Path(sys.argv[3]).is_file() else []",
+            "manifests = sorted(str(p) for pat in ('requirements*.txt', 'pyproject.toml', 'package.json', 'Cargo.toml', '**/requirements*.txt') for p in Path('.').glob(pat) if '.git' not in p.parts)[:30]",
+            "ctx['deterministic_scan'] = {'dependabot_alerts': dep, 'code_scanning_alerts': cs, 'manifests': manifests}",
+            "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
+            "PY",
+            'rm -f "$RUNNER_TEMP_DIR/dep_alerts.json" "$RUNNER_TEMP_DIR/cs_alerts.json"',
+        ])
+    elif slug == "setup-validator":
+        lines.extend([
+            'python3 - "$RUNNER_TEMP_DIR/context.json" <<\'PY\'',
+            "import json, sys",
+            "from pathlib import Path",
+            "ctx_path = Path(sys.argv[1])",
+            "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
+            "readme = Path('README.md')",
+            "top_files = sorted(p.name for p in Path('.').iterdir() if p.name != '.git')[:40]",
+            "tooling = sorted(str(p) for p in Path('tooling').glob('*') if p.is_file())[:25] if Path('tooling').is_dir() else []",
+            "ctx['deterministic_scan'] = {'top_level': top_files, 'tooling_files': tooling, 'has_pyproject': Path('pyproject.toml').is_file(), 'readme_head': readme.read_text(encoding='utf-8').splitlines()[:120] if readme.is_file() else []}",
+            "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
+            "PY",
+        ])
     elif context_kind == "issue":
         lines.extend([
             'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
@@ -742,7 +773,7 @@ def _build_publish_script(
         'upsert_comment() {',
         '  local target_num="$1"',
         '  local existing_id',
-        '  existing_id="$(gh api "repos/${REPO_NAME}/issues/${target_num}/comments?per_page=100" --jq "[.[] | select(.body | contains(\\"${MARKER}\\"))] | .[0].id // empty" || true)"',
+        '  existing_id="$(gh api "repos/${REPO_NAME}/issues/${target_num}/comments?per_page=100" | jq -r --arg marker "$MARKER" \'[.[] | select((.body // "") | contains($marker))] | .[0].id // empty\' || true)"',
         '  if [[ -n "$existing_id" ]]; then',
         '    gh api -X PATCH "repos/${REPO_NAME}/issues/comments/${existing_id}" -F body=@"$MARKER_REPORT" >/dev/null',
         '  else',

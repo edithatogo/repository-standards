@@ -112,6 +112,17 @@ jobs:
         Path(sys.argv[3]).write_text(json.dumps(ctx, indent=2) + '\n', encoding='utf-8')
         PY
         rm -f "$RUNNER_TEMP_DIR/agent_report.md" "$RUNNER_TEMP_DIR/agent_labels.json" "$RUNNER_TEMP_DIR/pr.diff"
+        python3 - "$RUNNER_TEMP_DIR/context.json" <<'PY'
+        import json, sys
+        from pathlib import Path
+        ctx_path = Path(sys.argv[1])
+        ctx = json.loads(ctx_path.read_text(encoding='utf-8'))
+        readme = Path('README.md')
+        top_files = sorted(p.name for p in Path('.').iterdir() if p.name != '.git')[:40]
+        tooling = sorted(str(p) for p in Path('tooling').glob('*') if p.is_file())[:25] if Path('tooling').is_dir() else []
+        ctx['deterministic_scan'] = {'top_level': top_files, 'tooling_files': tooling, 'has_pyproject': Path('pyproject.toml').is_file(), 'readme_head': readme.read_text(encoding='utf-8').splitlines()[:120] if readme.is_file() else []}
+        ctx_path.write_text(json.dumps(ctx, indent=2) + '\n', encoding='utf-8')
+        PY
         NEEDS_AGENT="true"
         if [[ "$EVENT_NAME" != "workflow_dispatch" && "$EVENT_NAME" != "workflow_call" ]]; then
         fi
@@ -200,7 +211,7 @@ jobs:
         upsert_comment() {
           local target_num="$1"
           local existing_id
-          existing_id="$(gh api "repos/${REPO_NAME}/issues/${target_num}/comments?per_page=100" --jq "[.[] | select(.body | contains(\"${MARKER}\"))] | .[0].id // empty" || true)"
+          existing_id="$(gh api "repos/${REPO_NAME}/issues/${target_num}/comments?per_page=100" | jq -r --arg marker "$MARKER" '[.[] | select((.body // "") | contains($marker))] | .[0].id // empty' || true)"
           if [[ -n "$existing_id" ]]; then
             gh api -X PATCH "repos/${REPO_NAME}/issues/comments/${existing_id}" -F body=@"$MARKER_REPORT" >/dev/null
           else

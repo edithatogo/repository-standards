@@ -455,5 +455,17 @@ Draft release notes.
         self.assertNotIn("sign_commits", mch)
 
 
+
+    def test_phase6_prescan_and_upsert_comment_arg_hardening(self):
+        cve = (WORKFLOWS_DIR / "agent-cve-tracker.yml").read_text(encoding="utf-8")
+        self.assertIn("deterministic_scan", cve)
+        self.assertIn("dependabot/alerts", cve)
+        self.assertIn('--arg marker "$MARKER"', cve)
+        sv = (WORKFLOWS_DIR / "agent-setup-validator.yml").read_text(encoding="utf-8")
+        self.assertIn("deterministic_scan", sv)
+        self.assertIn("tooling_files", sv)
+        self.assertIn('--arg marker "$MARKER"', sv)
+
+
 if __name__ == "__main__":
     unittest.main()
