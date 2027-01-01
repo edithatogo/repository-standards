@@ -216,7 +216,7 @@ jobs:
           fi
         }
         if [[ -n "$(git status --porcelain)" ]]; then
-          python3 scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"
+          "$RUNNER_TEMP_DIR/mswea-venv/bin/python" scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"
           BRANCH="$THREAD_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

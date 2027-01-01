@@ -296,6 +296,7 @@ class CompileAwTests(unittest.TestCase):
         self.assertIn("# v7.0.1", raw)
         self.assertIn("# v7.1.0", raw)
         self.assertIn("$RUNNER_TEMP_DIR/mswea-venv/bin/python", raw)
+        self.assertIn('"$RUNNER_TEMP_DIR/mswea-venv/bin/python" scripts/local_agent_maintenance.py check-diff', raw)
         self.assertLess(
             raw.index("Install pinned local-agent venv"),
             raw.index("Prepare context and task prompt"),

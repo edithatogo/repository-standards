@@ -640,7 +640,7 @@ def _build_publish_script(
             '    echo "::error::Unresolved conflict markers remain; refusing to publish candidate PR."',
             '    exit 1',
             '  fi',
-            '  python3 scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"',
+            '  "$RUNNER_TEMP_DIR/mswea-venv/bin/python" scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"',
             '  BRANCH="agent/conflict-fix-pr-${PR_NUMBER}"',
             '  git config user.name "github-actions[bot]"',
             '  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
@@ -661,7 +661,7 @@ def _build_publish_script(
     elif "create-pull-request" in safe_outputs:
         lines.extend([
             'if [[ -n "$(git status --porcelain)" ]]; then',
-            '  python3 scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"',
+            '  "$RUNNER_TEMP_DIR/mswea-venv/bin/python" scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"',
             '  BRANCH="$THREAD_ID"',
             '  git config user.name "github-actions[bot]"',
             '  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
