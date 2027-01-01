@@ -26,7 +26,8 @@
     882,
     883,
     884,
-    886
+    886,
+    890
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -47,5 +48,6 @@
     "live_write_cve_tracker": 53140494764,
     "live_write_setup_validator": 53140497597
   },
-  "phase5_complete": true
+  "phase5_complete": true,
+  "phase6_complete": false
 }

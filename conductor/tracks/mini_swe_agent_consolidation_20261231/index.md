@@ -1,7 +1,7 @@
 # Mini-SWE-Agent Workflows & Custom-Code Consolidation
 
 - [Scope, hook cherry-picks, and upstream-OSS replacements](spec.md)
-- [Sequenced delivery plan (Phases 0–5)](plan.md)
+- [Sequenced delivery plan (Phases 0–6)](plan.md)
 - [Track metadata](metadata.json)
 - [Local Agentic Maintenance Standard](../../../docs/local-agentic-maintenance-standard.md)
 - [Agent workflow fleet](../../../docs/interface-reference.md#agent-workflow-fleet)

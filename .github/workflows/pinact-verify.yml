@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/agent-*.yml'
       - '.github/workflows/pinact-verify.yml'
+      - '.github/workflows/deterministic-agent-escalation.yml'
+      - '.github/workflows/deterministic-health-suite.yml'
+      - '.github/workflows/opentofu-validate.yml'
+      - '.github/workflows/changelog-preview.yml'
   workflow_dispatch: {}
 
 permissions: {}
@@ -43,5 +47,5 @@ jobs:
             "${PINACT_DIR}/pinact.tar.gz" | sha256sum --check --status
           tar -xzf "${PINACT_DIR}/pinact.tar.gz" -C "$PINACT_DIR"
           shopt -s nullglob
-          WORKFLOW_FILES=(.github/workflows/agent-*.yml .github/workflows/pinact-verify.yml)
+          WORKFLOW_FILES=(.github/workflows/agent-*.yml .github/workflows/pinact-verify.yml .github/workflows/deterministic-agent-escalation.yml .github/workflows/deterministic-health-suite.yml .github/workflows/opentofu-validate.yml .github/workflows/changelog-preview.yml)
           "${PINACT_DIR}/pinact" run --fix=false --no-api "${WORKFLOW_FILES[@]}"
