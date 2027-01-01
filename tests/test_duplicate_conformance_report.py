@@ -39,6 +39,14 @@ class DuplicateConformanceReportTests(unittest.TestCase):
         self.assertEqual(report["total_issues_scanned"], 0)
         self.assertEqual(report["duplicate_group_count"], 0)
 
+    def test_excludes_closed_issues(self) -> None:
+        issues = [
+            {"number": 10, "title": "[Conformance] Standardise citation metadata", "state": "open"},
+            {"number": 11, "title": "[Conformance] Standardise citation metadata", "state": "closed"},
+        ]
+        report = dcr.find_duplicate_groups(issues)
+        self.assertEqual(report["duplicate_group_count"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

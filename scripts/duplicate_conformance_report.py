@@ -39,7 +39,7 @@ def find_duplicate_groups(issues: list[dict[str, Any]]) -> dict[str, Any]:
     for issue in issues:
         num = issue.get("number")
         title = str(issue.get("title", "")).strip()
-        if not title or num is None:
+        if not title or num is None or str(issue.get("state", "open")).lower() != "open":
             continue
         key = canonical_intent_key(title)
         if not key:
