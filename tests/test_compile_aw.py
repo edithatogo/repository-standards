@@ -321,10 +321,93 @@ class CompileAwTests(unittest.TestCase):
             local_agent_maintenance._extract_guardrails(loaded)
 
         workflows = sorted(WORKFLOWS_DIR.glob("agent-*.yml"))
+        self.assertEqual(len(workflows), 39)
         for wf_path in workflows:
             raw = wf_path.read_text(encoding="utf-8")
             wf = yaml.safe_load(raw)
             _assert_workflow_hygiene(self, wf, raw)
+            on_block = wf["on"] if "on" in wf else wf.get(True)
+            self.assertFalse(on_block["workflow_dispatch"]["inputs"]["dry_run"]["default"], wf_path.name)
+            live_triggers = set(on_block.keys()) - {"workflow_dispatch", "workflow_call"}
+            self.assertTrue(
+                live_triggers & {"pull_request", "issues", "release", "schedule"},
+                f"{wf_path.name} missing live trigger: {sorted(on_block.keys())}",
+            )
+            self.assertTrue(
+                any(
+                    marker in raw
+                    for marker in ("upsert_comment ", "upsert_issue ", "gh pr create", "--add-label")
+                ),
+                f"{wf_path.name} has no reachable GitHub write invocation",
+            )
+
+    def test_repo_context_live_triggers_and_idempotent_writes(self):
+        repo_comment_tmpl = """---
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+safe-outputs:
+  add-comment:
+    max: 1
+---
+
+# Secret Leak Detector
+
+## Purpose
+Scan diffs or repo for leaked secrets.
+
+## Instructions
+1. Inspect diff or repo and report findings.
+
+## Expected Output
+- Findings list.
+"""
+        _, _, wf, raw = self._compile_text(repo_comment_tmpl, name="secret-leak-detector")
+        _assert_workflow_hygiene(self, wf, raw)
+        self.assertEqual(wf["on"]["pull_request"], {"types": ["labeled"]})
+        self.assertIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
+        self.assertIn("agent:secret-leak-detector", wf["jobs"]["run-agent"]["if"])
+        self.assertIn("head.repo.fork == false", wf["jobs"]["run-agent"]["if"])
+        self.assertIn('upsert_comment "$PR_NUMBER"', raw)
+        self.assertIn('upsert_issue "Secret Leak Detector"', raw)
+
+        repo_issue_tmpl = """---
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+safe-outputs:
+  create-issue:
+    max: 1
+---
+
+# Release Notes Generator
+
+## Purpose
+Draft release notes.
+
+## Instructions
+1. Summarize changes since previous release.
+
+## Expected Output
+- Draft release notes.
+"""
+        _, _, wf, raw = self._compile_text(repo_issue_tmpl, name="release-notes-generator")
+        _assert_workflow_hygiene(self, wf, raw)
+        self.assertEqual(wf["on"]["release"], {"types": ["published"]})
+        self.assertIn('upsert_issue "Release Notes Generator"', raw)
+        self.assertNotIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
+
+        _, _, wf, raw = self._compile_text(repo_issue_tmpl, name="cve-tracker")
+        _assert_workflow_hygiene(self, wf, raw)
+        self.assertEqual(wf["on"]["schedule"], [{"cron": "13 7 * * 2"}])
+
+        _, _, wf, raw = self._compile_text(FILE_EDIT_TEMPLATE, name="setup-validator", write_pr=True)
+        _assert_workflow_hygiene(self, wf, raw)
+        self.assertEqual(wf["on"]["schedule"], [{"cron": "11 8 * * 5"}])
+        self.assertNotIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
+        self.assertNotIn("issue_number", wf["on"]["workflow_dispatch"]["inputs"])
 
 
 if __name__ == "__main__":
