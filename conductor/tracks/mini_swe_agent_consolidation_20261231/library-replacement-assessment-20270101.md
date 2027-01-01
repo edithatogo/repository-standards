@@ -32,7 +32,7 @@ or service entitlement.
 | ID | Decision | Concrete replacement boundary | Package |
 | --- | --- | --- | --- |
 | LIB01 | Implemented and independently qualified; protected receiving tracked below | Replaced the 83-line normalizer with pinned Python `json5==0.18.0` and a 23-line policy adapter. The graph lane is Python-only. | AM-WP1/4 |
-| LIB02 | Highest-value new action canary | Use SHA-pinned `peter-evans/create-pull-request` for ordinary branch/commit/create-or-update/signing mechanics in `_build_publish_script`. Preserve admission and receiving outside the action. | AM-WP3 |
+| LIB02 | Bounded canary qualified; production migration gated | SHA-pinned `peter-evans/create-pull-request` passed signed create/update/replay, exact tree readback, protected receiving and post-receiving no-change. Zero ordinary publishers replaced; retain admission and receiving outside the action. | AM-WP3 |
 | LIB03 | Existing PyYAML/stdlib reuse | Move substantial executable strings in `compile_aw.py` into tested static Python/shell helpers; retain structural YAML generation. Do not add Jinja2 or another workflow DSL merely to change interpolation syntax. | AM-WP1/2 |
 | LIB04 | Selective alternative, not a blanket SDK migration | Use `actions/github-script`/Octokit for workflow-native API payloads and pagination where it replaces repeated shell; reuse `_github_api.py` for Python paths when cheaper. Pick one boundary per lane. | AM-WP2/3 |
 | LIB05 | Existing validator reuse with dialect qualification | Consolidate matching schema compilation around already pinned `fastjsonschema`; retain semantic and provenance checks. Qualify direct `jsonschema` only if actual newer-dialect features require it. | AM-WP2/3 |
@@ -114,10 +114,13 @@ still do not trigger runs. Token identity and actual autonomous required-check
 execution must therefore be qualified together. Conflict-resolution
 publication needs its own base/head fixtures rather than assumed equivalence.
 
-The owner-authorized [LIB02 canary](pr-publisher-canary-20270102.md) uses pinned
-v8.1.6 in the existing Setup Validator, with fixed documentation revisions and
-explicit receiving. This does not yet replace the eight ordinary publishers or
-qualify the action's force-update path as compare-and-swap equivalent.
+The owner-authorized [LIB02 canary](pr-publisher-canary-20270102.md) qualified
+pinned v8.1.6 in the existing Setup Validator through implementation PR #903,
+fixture PR #904 and hosted create/update/replay/no-change receipts. GitHub's
+approval-required behavior was observed and the owner explicitly approved the
+reviewed fixture's checks. Unattended checks remain unqualified. This does not
+yet replace the eight ordinary publishers or qualify the action's force-update
+path as compare-and-swap equivalent.
 
 Required canary: repeated delivery updates only the owned target; source/base
 movement invalidates stale validation; published head/tree readback matches the

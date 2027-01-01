@@ -89,6 +89,100 @@ Local tests and final hosted results are recorded under LIB02 in metadata.
 The local sandbox's known Unix-socket failures must not be relabelled as passes;
 the full hosted policy gate remains the authoritative full-suite result.
 
+## Observed execution
+
+Implementation [PR #903](https://github.com/edithatogo/repository-standards/pull/903)
+was received by normal protected squash at
+`6d9664f42130e5a86fd80bf2deef98a0c3ebe670`. Final candidate
+`6ef88e9ece967fa6864ea698fba4cfa56b508cf2`, tested merge ref
+`f060f7ae017ea92cb8fd50d3376602dce4d90524` and received main all have tree
+`bcd219764cc6f4d8e17dd3e21fcd0fa279fbc4fb`. No bypass was used.
+
+- [Full policy run 53216006547](https://github.com/edithatogo/repository-standards/actions/runs/53216006547):
+  Python 3.15.1, 5,454 tests across 414 passing modules, 179 skips, zero failures,
+  errors, crashes or timeouts. Artifact `18432076441` has SHA256
+  `b7905f78e4e0045e61ae5797fb22eed38d155ecc7620d03589162071d0aae21b`.
+- [Enrolled security run 53216006559](https://github.com/edithatogo/repository-standards/actions/runs/53216006559):
+  774 selected/scanned sources, zero skips or unresolved blocking findings;
+  94 reviewed admissions. The catalogue remains
+  `921625e3d2d591ba4ffff529c0d357f5857b9ad802572f7788e1ebf36c14c0ae`.
+- [CodeQL run 53216001985](https://github.com/edithatogo/repository-standards/actions/runs/53216001985):
+  both required actions/Python checks passed at the final candidate.
+
+Both publication runs used owner dispatch from that received main, signing
+enabled and dry-run false. All model and legacy publication steps were skipped;
+each run passed the 15 independent admission/readback tests. A separate reviewer
+checked the downloaded archive digest, fixture bytes, action outputs and fresh
+GitHub PR/commit/tree/signature observations for each revision.
+
+| Revision | Hosted run | First operation | Replay | PR | Published head | Candidate/published tree |
+| --- | --- | --- | --- | --- | --- | --- |
+| v1 | [53216916047](https://github.com/edithatogo/repository-standards/actions/runs/53216916047) | `created` | `none`, same head | [904](https://github.com/edithatogo/repository-standards/pull/904) | `e95a3a7f567739d4cd5fdf3f18282d9035655b69` | `b2f5a38870f8f3c08367c72e5f5f5a1c1e8f5c53` |
+| v2 | [53217067168](https://github.com/edithatogo/repository-standards/actions/runs/53217067168) | `updated` | `none`, same head | [904](https://github.com/edithatogo/repository-standards/pull/904) | `05671ec68017866422f6ee4210c796440ff307ba` | `88d7d0418c30dc94e688effefc6531ae8f33c76a` |
+
+Archive `18432775797` (v1) has verified SHA256
+`019e1f16564cadc1243bc458d72f4a409b7c38f56798a2fb5188ed97578c3b79`;
+archive `18430824980` (v2) has verified SHA256
+`8dec9c9566a1ec1f0acc1271ce538ff97144a188f3acad3519e94412a251fd9c`.
+Each contains `prepared.json`, `first.json`, `replay.json` and the marked PR body.
+Both published commits have valid verified signatures and bot authorship. Each
+changes only the ten-line fixture; v2 identifies the exact previous v1 head/PR.
+In both observed replays, the published head and PR number were unchanged.
+The action may still update PR
+metadata, so operation `none` does not mean zero remote API writes.
+
+The observed repository-token PR workflows entered `action_required`. After the
+reviewed final candidate was marked ready, the signed-in owner explicitly
+selected **Approve workflows to run**. Eight workflows then entered attempt 2
+with `triggering_actor=edithatogo`. This is explicit workflow approval, and
+`automatic_checks_verified` remains false. The originally blocked attempts are
+retained as evidence; no close/reopen workaround or access-policy change was used.
+
+### Protected receiving and received no-change
+
+Fixture [PR #904](https://github.com/edithatogo/repository-standards/pull/904)
+was received by normal protected squash at
+`44f846f489d77cc899aa9412c50812a7988591dc`. The admitted/published candidate,
+tested merge ref `645c5e0a658b96a38742eefd02ed3ac9c6587d47` and received main
+have the same tree `88d7d0418c30dc94e688effefc6531ae8f33c76a`.
+The base was unchanged, all applicable checks passed or were intentionally
+skipped, and there were no unresolved review threads. Required checks remained
+strict and bound to the GitHub Actions integration; the active ruleset had no
+bypass actors. The merge used the exact expected head, without a bypass.
+
+- [Policy run 53217119910, attempt 2](https://github.com/edithatogo/repository-standards/actions/runs/53217119910):
+  Python 3.15.1, 5,454 tests, 414 passing modules, 179 skips, zero failures/errors.
+  Artifact `18431518662`, verified SHA256
+  `20516d2abde9030638de0c1271093d8730b8ec0d0be3a26c820e18e1cf50f76f`.
+- [Enrolled security run 53217119977, attempt 2](https://github.com/edithatogo/repository-standards/actions/runs/53217119977):
+  774 selected/scanned sources, zero skips, 94 reviewed admissions and no
+  unresolved blocking findings. Enforced artifact `18432861874`, verified SHA256
+  `36a9f71b5416076b4fdbf523f08d2d93d9fe9d59d4ef78495578336f1652d765`.
+  Its source is the tested merge reference above. The unfiltered 147 observations
+  remain in artifact `18431603285`, SHA256
+  `5b9daec1d34c53a75f8cba1e94d21a43e3df162cebeed4611aba952045f753bb`.
+- [CodeQL run 53217115079](https://github.com/edithatogo/repository-standards/actions/runs/53217115079):
+  required actions/Python checks passed on the final candidate.
+
+The repository's normal post-merge cleanup removed the canary branch. A fresh
+owner dispatch of `v2`, signing enabled and dry-run false, completed successfully
+in [run 53217918055](https://github.com/edithatogo/repository-standards/actions/runs/53217918055).
+Its `prepared.json` reports `status=no_change`, `publish=false`, an empty patch,
+the received source/tree above, no prior branch and no open owned PR. Both action
+invocations and their publication readbacks were skipped. The 15 adapter tests
+still ran successfully. Fresh GitHub readback found zero open canary PRs and main
+unchanged. Artifact `18433240186` has verified SHA256
+`cd2481036246981772fdeec7839d4bf2d2bbee8229facb8185dc3722c9887d36`.
+
+The scoped LIB02 canary is therefore qualified. The raw publication receipts
+retain their original false receiving/automatic-check flags: they cannot attest
+to later events. Conductor's receiving flag is established by the separate
+protected-merge and receiving readbacks above. The global track flags remain
+false. This result closes the canary item only; it does not replace ordinary
+publishers, commission an App or establish unattended triggering, CAS equivalence,
+agent repair correctness, conflict publication, consumer rollout or frontier
+performance.
+
 ## Rollback and remaining gates
 
 Empty `publisher_canary` immediately selects the existing ordinary workflow.
