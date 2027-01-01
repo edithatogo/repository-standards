@@ -31,7 +31,9 @@
     892,
     893,
     894,
-    895
+    895,
+    896,
+    897
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -59,7 +61,7 @@
   },
   "phase5_complete": false,
   "phase6_complete": false,
-  "phase7_complete": false,
+  "phase7_complete": true,
   "implementation_complete": false,
   "hosted_canary_verified": false,
   "estate_rollout_verified": false,
@@ -71,5 +73,12 @@
     "AM-WP2: complete workflow/job dispositions, source-bound durable delivery and retained outcomes",
     "AM-WP3: independent native validation, protected receiving and one qualified public consumer before rollout",
     "AM-WP4: settings/signing commissioning, durable-state migration, producer repair and measured replacement acceptance"
-  ]
+  ],
+  "openssf_scorecard": {
+    "score": 8.3,
+    "signed_releases": 10,
+    "run_id": 53150733546,
+    "release_tag": "v2027.01.02",
+    "date": "2027-01-01"
+  }
 }
