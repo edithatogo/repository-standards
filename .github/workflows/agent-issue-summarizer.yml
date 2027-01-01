@@ -222,4 +222,8 @@ jobs:
             gh issue create -R "$REPO_NAME" --title "$issue_title" --body-file "$MARKER_REPORT" >/dev/null
           fi
         }
-        upsert_issue "Issue Summarizer"
+        if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then
+          upsert_comment "$ISSUE_NUMBER"
+        else
+          upsert_issue "Issue Summarizer"
+        fi

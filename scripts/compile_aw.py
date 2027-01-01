@@ -791,7 +791,16 @@ def _build_publish_script(
             'fi',
         ])
     if "create-issue" in safe_outputs:
-        lines.append(f'upsert_issue "{title}"')
+        if context_kind == "issue":
+            lines.extend([
+                'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
+                '  upsert_comment "$ISSUE_NUMBER"',
+                'else',
+                f'  upsert_issue "{title}"',
+                'fi',
+            ])
+        else:
+            lines.append(f'upsert_issue "{title}"')
     return "\n".join(lines) + "\n"
 
 

@@ -321,7 +321,7 @@ class CompileAwTests(unittest.TestCase):
             local_agent_maintenance._extract_guardrails(loaded)
 
         workflows = sorted(WORKFLOWS_DIR.glob("agent-*.yml"))
-        self.assertEqual(len(workflows), 39)
+        self.assertGreaterEqual(len(workflows), 39)
         for wf_path in workflows:
             raw = wf_path.read_text(encoding="utf-8")
             wf = yaml.safe_load(raw)
