@@ -1,0 +1,17 @@
+{
+  "classification_basis": "Append 3 exact verified non-credential Gitleaks generic-api-key false-positive entries for edithatogo/digitalequity PRs #339 and #345 to privacy/reviewed-findings.json (not tracked in unchanged_controls). No scanner logic, limits, or existing entries were changed.",
+  "control_identity_transition": {
+    "changed_controls": {},
+    "previous_review": "privacy/voiage-1499-1500-review-20261231.json",
+    "previous_review_sha256": "sha256:7d5120fc16ac005c7f9661e9356e3d8e1959bf9fef4eef1065f54eb27ba98c37"
+  },
+  "evidence_kind": "exact_noncredential_digest_review",
+  "source_commits": [
+    "6069c9a742c6e33a9b8752cd783b408cddd9a3b0",
+    "37b8baebbd0a93e03aadf48a743db4333f6c5e27"
+  ],
+  "digitalequity_prs": [
+    339,
+    345
+  ]
+}
