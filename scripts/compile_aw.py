@@ -13,7 +13,6 @@ import copy
 import json
 from pathlib import Path
 import re
-import subprocess
 from typing import Any
 
 import yaml
@@ -1103,41 +1102,10 @@ def collect_trigger_labels(workflows_dir: Path) -> list[tuple[str, str]]:
     return sorted(seen.items())
 
 
-def sync_trigger_labels(
-    workflows_dir: Path,
-    repo: str,
-    *,
-    apply: bool = False,
-) -> list[str]:
-    """List (and with apply=True create) missing agent:* trigger labels on repo."""
-    required = collect_trigger_labels(workflows_dir)
-    out = subprocess.check_output(
-        ["gh", "label", "list", "-R", repo, "--limit", "200", "--json", "name"],
-        text=True,
-    )
-    existing = {item["name"] for item in json.loads(out) if isinstance(item, dict) and "name" in item}
-    missing = [(label, wf_name) for label, wf_name in required if label not in existing]
-    for label, wf_name in missing:
-        if apply:
-            subprocess.check_call([
-                "gh", "label", "create", label,
-                "-R", repo,
-                "--color", "5319e7",
-                "--description", f"Trigger {wf_name}",
-                "--force",
-            ])
-            print(f"Created label {label} ({wf_name})")
-        else:
-            print(f"Missing label {label} ({wf_name})")
-    return [label for label, _ in missing]
-
-
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Compile awesome-agentic-workflows templates for mini-swe-agent.")
     parser.add_argument("input", type=Path, nargs="?", default=None, help="Path to upstream gh-aw Markdown template")
-    parser.add_argument("--sync-labels", action="store_true", help="List or create missing agent:* trigger labels on --repo")
-    parser.add_argument("--repo", default="", help="Target owner/repo for --sync-labels")
-    parser.add_argument("--apply", action="store_true", help="Create missing labels when used with --sync-labels")
+    parser.add_argument("--list-labels", action="store_true", help="Print required agent:* trigger labels (label<TAB>workflow)")
     parser.add_argument("--name", default=None, help="Output slug (defaults to input filename stem)")
     parser.add_argument("--tier", choices=("auto", "fast", "accurate"), default="auto")
     parser.add_argument("--trigger", choices=("live", "dispatch-only", "upstream"), default="live")
@@ -1150,14 +1118,12 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
-    if args.sync_labels:
-        if not args.repo.strip():
-            raise SystemExit("--sync-labels requires --repo <owner/repo>")
-        missing = sync_trigger_labels(ROOT / ".github" / "workflows", args.repo.strip(), apply=args.apply)
-        print(f"Total missing labels: {len(missing)} (apply={args.apply})")
+    if args.list_labels:
+        for label, wf_name in collect_trigger_labels(ROOT / ".github" / "workflows"):
+            print(f"{label}\t{wf_name}")
         return 0
     if args.input is None:
-        raise SystemExit("input template path is required unless --sync-labels is specified")
+        raise SystemExit("input template path is required unless --list-labels is specified")
     slug, agent_cfg, workflow = compile_template(
         args.input,
         name=args.name,

@@ -65,7 +65,7 @@ LLM loop, decoupled deterministic post-steps):
 
 | Gap | Finding (`origin/main` at `d662ffd9`) | `mini-swe-agent` Design Remediation | Phase |
 | --- | --- | --- | --- |
-| `G1` | 30/39 workflows gated on missing `agent:*` trigger labels (only `agent:hold` exists live) | `scripts/compile_aw.py --sync-labels --repo <owner/repo> [--apply]` extracts all `agent:*` trigger labels and creates them idempotently via `gh label create --force` | 5a |
+| `G1` | 30/39 workflows gated on missing `agent:*` trigger labels (only `agent:hold` exists live) | `scripts/compile_aw.py --list-labels` prints all required `agent:*` trigger labels (pure Python, zero subprocesses) for idempotent seeding via `gh label create --force` | 5a |
 | `G2` | `GITHUB_TOKEN`-created candidate PRs suppress `pull_request` CI checks and deadlock `required_status_checks` | Declare `workflow_call.secrets.GH_PAT: {required: false}` and use `GH_TOKEN: ${{ secrets.GH_PAT || github.token }}` only in the `Publish deterministic outputs` step of PR-creating workflows; keep `env -u GH_TOKEN` inside `run-agent` | 5a |
 | `G3` | `fetch-depth: 1` truncates git history and tags on 5 release/dependency workflows | Set `fetch-depth: 0` for `REPO_HISTORY_SLUGS` (`release-notes-generator`, `migration-guide-generator`, `release-checklist`, `dependency-update-summary`, `dependency-vulnerability-alert`) | 5a |
 | `G4` | 0/39 workflows have recorded live `dry_run: false` end-to-end write runs | Run and record 1 comment+label canary and 1 PR-creating canary proving CI triggers and feeds `pr-merge-chain.yml` | 5b |
