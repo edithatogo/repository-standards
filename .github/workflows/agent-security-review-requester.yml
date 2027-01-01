@@ -232,3 +232,28 @@ jobs:
         else
           upsert_issue "Security Review Requester"
         fi
+        if [[ -s "$LABELS_FILE" && "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then
+          MAX_LABELS=2
+          EXISTING_LABELS_FILE="$RUNNER_TEMP_DIR/existing_labels.json"
+          gh label list -R "$REPO_NAME" --limit 200 --json name --jq '[.[].name]' > "$EXISTING_LABELS_FILE"
+          mapfile -t LABELS < <(python3 - "$MAX_LABELS" "$LABELS_FILE" "$EXISTING_LABELS_FILE" <<'PY'
+        import json, sys
+        from pathlib import Path
+        max_n = int(sys.argv[1])
+        data = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))
+        existing = set(json.loads(Path(sys.argv[3]).read_text(encoding='utf-8')))
+        if isinstance(data, list):
+            emitted = []
+            for item in data:
+                if isinstance(item, str) and item.strip() in existing and item.strip() not in emitted:
+                    emitted.append(item.strip())
+                if len(emitted) >= max_n:
+                    break
+            for label in emitted:
+                print(label)
+        PY
+          )
+          for lbl in "${LABELS[@]}"; do
+            gh issue edit "$ISSUE_NUMBER" -R "$REPO_NAME" --add-label "$lbl"
+          done
+        fi

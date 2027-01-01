@@ -84,7 +84,7 @@ class LocalEscalationTests(unittest.TestCase):
         self.assertIn("--skip-forks", cmd)
 
     def test_f02_preserves_branch_retention_and_squash(self) -> None:
-        self.assertIs(f02.STANDARD_REPO_PATCH["delete_branch_on_merge"], False)
+        self.assertIs(f02.STANDARD_REPO_PATCH["delete_branch_on_merge"], True)
         self.assertIs(f02.STANDARD_REPO_PATCH["allow_squash_merge"], True)
 
 

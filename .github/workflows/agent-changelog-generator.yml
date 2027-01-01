@@ -12,6 +12,11 @@ name: 'Agent: Changelog Generator'
         required: false
         type: boolean
         default: false
+      sign_commits:
+        description: Create candidate PR commits via signed GraphQL createCommitOnBranch API
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       pr_number:
@@ -21,6 +26,11 @@ name: 'Agent: Changelog Generator'
         default: ''
       dry_run:
         description: 'Preview only: write step summary without posting comments, labels, issues, or PRs'
+        required: false
+        type: boolean
+        default: false
+      sign_commits:
+        description: Create candidate PR commits via signed GraphQL createCommitOnBranch API
         required: false
         type: boolean
         default: false
@@ -189,6 +199,7 @@ jobs:
         DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
         PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number || '' }}
         ISSUE_NUMBER: ''
+        SIGN_COMMITS: ${{ inputs.sign_commits == true && 'true' || 'false' }}
       run: |
         set -euo pipefail
         REPORT_FILE="$RUNNER_TEMP_DIR/agent_report.md"
@@ -227,7 +238,24 @@ jobs:
           git add -A
           git commit -m "chore(agent): changelog-generator"
           EXISTING_PR="$(gh pr list -R "$REPO_NAME" --state open --head "$BRANCH" --json url --jq ".[0].url // empty")"
-          git push --force-with-lease origin "$BRANCH"
+          if [[ "${SIGN_COMMITS:-false}" == "true" ]]; then
+            REMOTE_OID="$(git ls-remote origin "refs/heads/${BRANCH}" | awk '{print $1}')"
+            if [[ -z "$REMOTE_OID" ]]; then
+              BASE_OID="$(git rev-parse HEAD~1)"
+              REPO_NODE_ID="$(gh repo view "$REPO_NAME" --json id --jq .id)"
+              gh api graphql -f query="mutation($o:ID!,$r:String!,$oid:GitObjectID!){createRef(input:{repositoryId:$o,name:$r,oid:$oid}){ref{id}}}" -f o="$REPO_NODE_ID" -f r="refs/heads/${BRANCH}" -f oid="$BASE_OID" >/dev/null
+              EXPECTED_OID="$BASE_OID"
+            else
+              EXPECTED_OID="$REMOTE_OID"
+            fi
+            ADD_JSON="$(python3 -c "import base64,json,pathlib,subprocess; files=[f for f in subprocess.check_output(['git','diff','--name-only','--diff-filter=AM','HEAD~1','HEAD'],text=True).splitlines() if f]; print(json.dumps([{'path':f,'contents':base64.b64encode(pathlib.Path(f).read_bytes()).decode()} for f in files]))")"
+            DEL_JSON="$(python3 -c "import json,subprocess; files=[f for f in subprocess.check_output(['git','diff','--name-only','--diff-filter=D','HEAD~1','HEAD'],text=True).splitlines() if f]; print(json.dumps([{'path':f} for f in files]))")"
+            gh api graphql --input - <<EOF >/dev/null
+        {"query":"mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}","variables":{"input":{"branch":{"repositoryNameWithOwner":"${REPO_NAME}","branchName":"${BRANCH}"},"expectedHeadOid":"${EXPECTED_OID}","message":{"headline":"chore(agent): changelog-generator"},"fileChanges":{"additions":${ADD_JSON},"deletions":${DEL_JSON}}}}}
+        EOF
+          else
+            git push --force-with-lease origin "$BRANCH"
+          fi
           if [[ -z "$EXISTING_PR" ]]; then
             gh pr create -R "$REPO_NAME" --head "$BRANCH" --title "Changelog Generator" --body-file "$MARKER_REPORT"
           fi

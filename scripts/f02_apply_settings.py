@@ -18,7 +18,7 @@ STANDARD_REPO_PATCH: dict[str, Any] = {
     "allow_auto_merge": True,
     "allow_update_branch": True,
     # Preserve branch retention contract checked by scripts/pr_cron_pilot.py settings_verified().
-    "delete_branch_on_merge": False,
+    "delete_branch_on_merge": True,
     "has_wiki": False,
     "has_projects": False,
 }

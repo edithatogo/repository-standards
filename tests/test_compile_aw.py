@@ -351,6 +351,8 @@ class CompileAwTests(unittest.TestCase):
             slug = wf_path.stem.removeprefix("agent-")
             if slug in compile_aw.REPO_HISTORY_SLUGS:
                 self.assertIn("fetch-depth: 0", raw, f"{wf_path.name} must use fetch-depth: 0")
+            if "sign_commits" in (on_block["workflow_dispatch"]["inputs"] or {}):
+                self.assertIn("createCommitOnBranch", raw, f"{wf_path.name} declares sign_commits without createCommitOnBranch")
 
     def test_repo_context_live_triggers_and_idempotent_writes(self):
         repo_comment_tmpl = """---
@@ -431,6 +433,26 @@ Draft release notes.
         self.assertGreaterEqual(len(labels), 25)
         self.assertIn("release-notes-generator", compile_aw.REPO_HISTORY_SLUGS)
         self.assertIn("dependency-update-summary", compile_aw.REPO_HISTORY_SLUGS)
+
+
+
+    def test_phase5d_mutations_ci_fixer_and_sign_commits(self):
+        aar = (WORKFLOWS_DIR / "agent-auto-assign-reviewer.yml").read_text(encoding="utf-8")
+        self.assertIn("--add-reviewer", aar)
+        ma = (WORKFLOWS_DIR / "agent-milestone-assigner.yml").read_text(encoding="utf-8")
+        self.assertIn("--milestone", ma)
+        dd = (WORKFLOWS_DIR / "agent-duplicate-detector.yml").read_text(encoding="utf-8")
+        self.assertIn("--add-label", dd)
+        srr = (WORKFLOWS_DIR / "agent-security-review-requester.yml").read_text(encoding="utf-8")
+        self.assertIn("--add-label", srr)
+        cff = (WORKFLOWS_DIR / "agent-ci-failure-fixer.yml").read_text(encoding="utf-8")
+        self.assertIn("failed_checks", cff)
+        self.assertIn("actions: read", cff)
+        self.assertIn("gh pr create", cff)
+        self.assertIn("sign_commits", cff)
+        self.assertIn("createCommitOnBranch", cff)
+        mch = (WORKFLOWS_DIR / "agent-merge-conflict-helper.yml").read_text(encoding="utf-8")
+        self.assertNotIn("sign_commits", mch)
 
 
 if __name__ == "__main__":
