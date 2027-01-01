@@ -14,6 +14,9 @@ name: 'Agent: Migration Guide Generator'
         required: false
         type: boolean
         default: false
+    secrets:
+      GH_PAT:
+        required: false
   release:
     types:
     - published
@@ -36,7 +39,7 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-        fetch-depth: 1
+        fetch-depth: 0
     - name: Set up Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
@@ -153,7 +156,7 @@ jobs:
       if: success()
       shell: bash
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
         REPO_NAME: ${{ github.repository }}
         CONFIG_PATH: config/mini-swe-agent/migration-guide-generator.yaml
         RUNNER_TEMP_DIR: ${{ runner.temp }}
