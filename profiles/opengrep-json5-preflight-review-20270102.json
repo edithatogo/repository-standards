@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "kind": "source_specific_json5_preflight_review",
+  "source": {
+    "base_commit": "1f4a2d766ebe606ac191fb8dc6d0993a50caa627",
+    "path": "scripts/agent_preflight.py",
+    "base_source_sha256": "745267c562b459568dc1cc65bf3bff379ecf949c7675cf5409e678d569609f32",
+    "source_sha256": "a8f272e63d2390bd7be407c22b17890705e88a773c73de04a4a32cce00a9bcc7",
+    "source_bytes": 61813,
+    "all_function_and_class_sources_unchanged": true,
+    "unchanged_definitions": 39,
+    "git_blob_sha1_source_sha256": "1b2ee14f2c91c62cb29955eb28fdbad132957ec22b4f4eff7f311831a57f284f",
+    "verify_producer_blob_pins_source_sha256": "7348cc4d252f9fe1cdda9e5f7c66dbc3387e82e533b2c750fdbeeaeb75fba258",
+    "scope": "single copied tracked file; no repository-wide qualification",
+    "review": "Three lines changed: approved dependency documentation and two allowlists add json5. The import guard still rejects unapproved third-party modules. git_blob_sha1 constructs the Git blob header and computes the Git object ID for PRODUCER_PINS comparison; its body and sole runtime caller are unchanged.",
+    "commit": "6d4933a85aed09da3725d43c1121784238fc334b",
+    "tree": "52be27aaaf50787c153648fad0f56fe5b24b0a69"
+  },
+  "source_review": {
+    "schema_version": 1,
+    "kind": "independent_json5_preflight_admission_review",
+    "source_path": "scripts/agent_preflight.py",
+    "source_sha256": "a8f272e63d2390bd7be407c22b17890705e88a773c73de04a4a32cce00a9bcc7",
+    "native_finding_sha256": "3b1e9443dd4ab69aad5e3748592756129342f4292f33b6df648da465b760f6f6",
+    "review_outcome": "existing Git-object interoperability rationale remains applicable to this exact unchanged helper",
+    "material_findings": [],
+    "reviewer_role": "independent read-only reviewer",
+    "tested_runtime": "Python 3.15.1",
+    "focused_tests": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "elapsed_seconds": 2.051
+    },
+    "limitations": [
+      "Single copied tracked-file native qualification; not repository-wide scanning.",
+      "Candidate source is bound by whole-file digest; no committed consumer revision exists yet.",
+      "Separate producer review, ordinary protected receiving, immutable consumer adoption and full receiving checks remain necessary.",
+      "INFO remains visible and is not eligible for admission."
+    ],
+    "files": {
+      "baseline-native-findings.json": "61ee51ca573eae89410ca57c957384982a9b8c899c6f94b9148598ab95cfebfc",
+      "baseline-native-receipt.json": "a6d51a9f0a5cdde55c4c84e419e41c0560ed3b983faf240ac428a3bbf5126586",
+      "independent-source-review.json": "c1b2731dfa224e7ba776fd13f773298b8f07a1c68658737fd48a37547fd79836",
+      "native-capture.json": "ae02902f0812149517d7273784df4bd94c8240e47de281dabe2d8d726a09f237",
+      "native-comparison.json": "0ac8f618b8dca773972e068085d7fe42f74e6636760ed5a873a18c63a089af91",
+      "native-findings.json": "3e213be0e3e7796d0f747d728fcfc5cfb551acbf37e6a5be9c059b4f26b92b31",
+      "native-receipt.json": "bdc2cf83456aadb6cfc3582cdcef7063d85633b174db848d775529da94516322",
+      "reviewed-native-finding.json": "99315891e86cfa0d8c49eccefaffbd5881e8a9d3a8c73731e9a1e18271932660",
+      "focused-guard-tests.log": "998cabb1a999dbdcc192e8c3a4be0b948eebf52b73bb4bcc27e76d3081a8cea5"
+    }
+  },
+  "native_capture": {
+    "effective_rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+    "elapsed_seconds": 13.887331759999938,
+    "files": {
+      "independent-source-review.json": "c1b2731dfa224e7ba776fd13f773298b8f07a1c68658737fd48a37547fd79836",
+      "native-findings.json": "3e213be0e3e7796d0f747d728fcfc5cfb551acbf37e6a5be9c059b4f26b92b31",
+      "native-receipt.json": "bdc2cf83456aadb6cfc3582cdcef7063d85633b174db848d775529da94516322"
+    },
+    "findings": [
+      {
+        "end": {
+          "col": 61,
+          "line": 174,
+          "offset": 6585
+        },
+        "finding_sha256": "3b1e9443dd4ab69aad5e3748592756129342f4292f33b6df648da465b760f6f6",
+        "path": "scripts/agent_preflight.py",
+        "rule_id": "python_crypto_rule-hash-sha1",
+        "severity": "WARNING",
+        "start": {
+          "col": 12,
+          "line": 174,
+          "offset": 6536
+        }
+      },
+      {
+        "end": {
+          "col": 39,
+          "line": 1644,
+          "offset": 58556
+        },
+        "finding_sha256": "f27b07eb259d45fcc3a732b15b900515b5703cffe86122833b6abd7bd8163161",
+        "path": "scripts/agent_preflight.py",
+        "rule_id": "python_assert_rule-assert-used",
+        "severity": "INFO",
+        "start": {
+          "col": 9,
+          "line": 1644,
+          "offset": 58526
+        }
+      }
+    ],
+    "maximum_single_child_rss_kib": 272304,
+    "producer_base_commit": "1f4a2d766ebe606ac191fb8dc6d0993a50caa627",
+    "producer_config_sha256": "6e3b8baee5759ff8645a4d0649383473a7c7a8b16e46a40aad1b9ed14a9bb542",
+    "receipt": {
+      "accepted_option_notices": 1,
+      "advisory_findings": 2,
+      "analysis_errors": 0,
+      "compatibility_transforms": [
+        {
+          "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+          "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e",
+          "name": "python-wildcard-call-selector",
+          "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+          "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+          "rule_id": "python_exec_rule-linux-command-wildcard-injection"
+        }
+      ],
+      "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+      "engine_version": "1.33.1",
+      "historical_registry_parity": "unavailable",
+      "inventory_sha256": "2d6e840c2d471242977c88a13fd47992df71e50d0111eeaafcdf5d3759075354",
+      "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+      "mode": "offline-python-advisory",
+      "rules_license": "MIT",
+      "rules_loaded": 68,
+      "rules_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+      "scanned_python_files": 1,
+      "skipped_files": 0,
+      "source_bytes": 61813,
+      "source_kind": "tracked-worktree",
+      "tracked_python_files": 1
+    }
+  },
+  "native_comparison": {
+    "baseline_warning_matches_existing_admission": true,
+    "native_observations_unchanged_except_offsets": true,
+    "offset_shift_bytes": 24,
+    "differences": [
+      {
+        "path": "/0/end/offset",
+        "old": 6561,
+        "new": 6585
+      },
+      {
+        "path": "/0/start/offset",
+        "old": 6512,
+        "new": 6536
+      },
+      {
+        "path": "/1/end/offset",
+        "old": 58532,
+        "new": 58556
+      },
+      {
+        "path": "/1/start/offset",
+        "old": 58502,
+        "new": 58526
+      }
+    ],
+    "baseline_files": {
+      "baseline-native-findings.json": "61ee51ca573eae89410ca57c957384982a9b8c899c6f94b9148598ab95cfebfc",
+      "baseline-native-receipt.json": "a6d51a9f0a5cdde55c4c84e419e41c0560ed3b983faf240ac428a3bbf5126586"
+    }
+  },
+  "native_finding": {
+    "check_id": "python_crypto_rule-hash-sha1",
+    "end": {
+      "col": 61,
+      "line": 174,
+      "offset": 6585
+    },
+    "extra": {
+      "engine_kind": "OSS",
+      "fingerprint": "528d2434cd56f0ead3575d61b176726083201cf077ac1ae87e9eae0eaaa78e7d184fa861221c319137bf7291d4e21838c39df2edc669069f260a76f25572c022_0",
+      "is_ignored": false,
+      "lines": "    return hashlib.sha1(header + raw, usedforsecurity=False).hexdigest()",
+      "message": "The application was found using an insecure or risky digest or signature algorithm. MD2, MD4,\n MD5  and SHA1 hash algorithms have been found to be vulnerable to producing collisions.\n\nThis means\nthat two different values, when hashed, can lead to the same hash value. If the application is\ntrying\nto use these hash methods for storing passwords, then it is recommended to switch to a\npassword hashing\nalgorithm such as Argon2id or PBKDF2.\n\nNote that the `Crypto` and `Cryptodome` Python packages are no longer recommended for\nnew applications, instead consider using the [cryptography](https://cryptography.io/) package.\n\nExample of creating a SHA-384 hash using the `cryptography` package:\n```\nfrom cryptography.hazmat.primitives import hashes\n# Create a SHA384 digest\ndigest = hashes.Hash(hashes.SHA384())\n# Update the digest with some initial data\ndigest.update(b\"some data to hash\")\n# Add more data to the digest\ndigest.update(b\"some more data\")\n# Finalize the digest as bytes\nresult = digest.finalize()\n```\n\nFor more information on secure password storage see OWASP:\n- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html\n\nFor more information on the cryptography module see:\n- https://cryptography.io/en/latest/\n",
+      "metadata": {
+        "category": "security",
+        "cwe": "CWE-327",
+        "owasp": [
+          "A3:2017-Sensitive Data Exposure",
+          "A02:2021-Cryptographic Failures"
+        ],
+        "security-severity": "Medium",
+        "shortDescription": "Use of a broken or risky cryptographic algorithm"
+      },
+      "metavars": {},
+      "severity": "WARNING",
+      "validation_state": "NO_VALIDATOR"
+    },
+    "path": "scripts/agent_preflight.py",
+    "start": {
+      "col": 12,
+      "line": 174,
+      "offset": 6536
+    }
+  },
+  "native_finding_sha256": "3b1e9443dd4ab69aad5e3748592756129342f4292f33b6df648da465b760f6f6",
+  "previous_entry": {
+    "path": "scripts/agent_preflight.py",
+    "finding_sha256": "398525dc9c6318f78466c1bb56dc6ea56d99902bc6885bf6d32e111009710654",
+    "rule_id": "python_crypto_rule-hash-sha1",
+    "severity": "WARNING",
+    "source_sha256": "745267c562b459568dc1cc65bf3bff379ecf949c7675cf5409e678d569609f32",
+    "prerequisites": [],
+    "inventory_prerequisites": [],
+    "reason": "git_blob_sha1 explicitly constructs a Git blob header. The preflight uses its result to compare actual producer-file bytes with PRODUCER_PINS. This is the Git object identity required by that pin contract, not an application authentication or password digest.",
+    "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+  },
+  "review_url": "https://github.com/edithatogo/repository-standards/pull/901#top",
+  "catalogue_sha256": "921625e3d2d591ba4ffff529c0d357f5857b9ad802572f7788e1ebf36c14c0ae",
+  "limits": [
+    "One exact WARNING renewal; all other entries, prerequisites and original rationale remain unchanged.",
+    "Independent single-file native/source review only; full consumer enforcement remains a separate receiving gate.",
+    "The source commit binds the subsequently published tree; independent source review and native capture preceded publication and match its file digest.",
+    "No scanner, matcher, engine, rule, threshold, workflow permission or protection change.",
+    "Receive this producer before the parser consumer adopts its immutable pin; no new unattended-writer or paid-provider authority."
+  ],
+  "consumer_native_enforcement": {
+    "source": {
+      "commit": "6d4933a85aed09da3725d43c1121784238fc334b",
+      "config_sha256": "2e174c85f9f59c61bb40b05bc3b3a43c301c70af0bc6e3a5eb5ed6355a783d8e",
+      "inventory_sha256": "c324ee6954240f2c9d0f018875570c9a81acd2160423b6199d4c7368429c32d0"
+    },
+    "coverage": {
+      "scanned": 772,
+      "selected": 772,
+      "skipped": 0
+    },
+    "policy": {
+      "mode": "blocking",
+      "threshold": "warning",
+      "verdict": "pass"
+    },
+    "invocation": {
+      "error_code": null,
+      "exit_code": 0,
+      "status": "completed"
+    },
+    "admission": {
+      "catalogue_sha256": "921625e3d2d591ba4ffff529c0d357f5857b9ad802572f7788e1ebf36c14c0ae",
+      "inactive_count": 1,
+      "kind": "producer_catalogue"
+    },
+    "reviewed_count": 94,
+    "observation_count": 147,
+    "metrics": {
+      "elapsed_seconds": 56.942,
+      "peak_child_rss_kib": 284848,
+      "profile": "python-security",
+      "rss_scope": "maximum single child; not aggregate job memory"
+    },
+    "artifacts": {
+      "reports.json": "ac1160f53dde64b42075173b3c1560e723a1460afc8bb0761dca6bd80a4ea96e",
+      "results.sarif": "a2dcb8c4549d4a4a693898662178fe34fb155f784faf080b297f705f14bacd16",
+      "metrics.json": "612d597ba6d1f86539d734182b3dc6b7e258c139f3054a0338a6c2d31050743d"
+    }
+  }
+}
