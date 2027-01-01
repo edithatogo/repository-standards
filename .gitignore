@@ -6,3 +6,8 @@ __pycache__/
 node_modules/
 
 .generated/
+
+# OpenTofu / Terraform local state and cache
+.terraform/
+*.tfstate
+*.tfstate.*
