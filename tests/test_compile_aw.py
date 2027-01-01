@@ -473,5 +473,28 @@ Draft release notes.
         self.assertIn('--arg marker "$MARKER"', sv)
 
 
+    def test_no_empty_if_fi_in_agent_workflows(self):
+        import re as _re
+        for wf_path in sorted(WORKFLOWS_DIR.glob("agent-*.yml")):
+            doc = yaml.safe_load(wf_path.read_text(encoding="utf-8")) or {}
+            for job in (doc.get("jobs") or {}).values():
+                for step in (job.get("steps") or []):
+                    run_script = str(step.get("run", ""))
+                    if not run_script:
+                        continue
+                    self.assertIsNone(
+                        _re.search(r"\bthen\s*\n\s*fi\b", run_script),
+                        f"{wf_path.name} step {step.get('name')!r} has an empty if/then/fi block",
+                    )
+                    shell_only = _re.sub(r"<<-?['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?\n.*?\n[ \t]*\1\b", "", run_script, flags=_re.S)
+                    if_count = len(_re.findall(r"(?m)^\s*if\b", shell_only))
+                    fi_count = len(_re.findall(r"(?m)(?:^\s*|;\s*)fi\b", shell_only))
+                    self.assertEqual(
+                        if_count,
+                        fi_count,
+                        f"{wf_path.name} step {step.get('name')!r} has unbalanced if ({if_count}) vs fi ({fi_count})",
+                    )
+
+
 if __name__ == "__main__":
     unittest.main()
