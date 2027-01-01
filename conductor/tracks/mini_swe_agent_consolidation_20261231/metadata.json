@@ -35,7 +35,9 @@
     896,
     897,
     902,
-    901
+    901,
+    903,
+    904
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -149,24 +151,21 @@
       }
     },
     "LIB02": {
-      "status": "canary_source_reviewed",
+      "status": "bounded_canary_qualified",
       "base_sha": "43703238b11770da4c82a49525fe6802ffa8aa40",
       "action": "peter-evans/create-pull-request@9f65713476493cc4f5e5936bffc153e912e103d6",
       "record": "pr-publisher-canary-20270102.md",
       "ordinary_publishers_replaced": 0,
       "token_kind": "GITHUB_TOKEN",
-      "hosted_canary_verified": false,
-      "protected_receiving_verified": false,
+      "hosted_canary_verified": true,
+      "protected_receiving_verified": true,
       "automatic_checks_verified": false,
       "compare_and_swap_equivalent": false,
       "estate_rollout_verified": false,
       "remaining_gates": [
-        "implementation receiving",
-        "hosted create/replay/update/signature readback",
-        "explicitly triggered protected receiving",
-        "received no-change",
         "dedicated App and unattended required checks",
-        "ordinary publisher concurrency decision and migration"
+        "ordinary publisher concurrency decision and migration",
+        "independent ordinary repair fixtures and one public consumer before estate expansion"
       ],
       "qualification": {
         "adapter_tests": 15,
@@ -175,7 +174,7 @@
         "conductor": "pass",
         "native_python_security": "pass",
         "independent_reviews": 2,
-        "hosted_results": "pending",
+        "hosted_results": "pass within qualified_scope",
         "initial_local_full_policy": {
           "tests_run": 5452,
           "modules_total": 414,
@@ -187,6 +186,98 @@
           "timeouts": 0,
           "failed_module": "test_offline_dlp_socket_contract.py",
           "limitation": "Local environment denies Unix socket creation; hosted full qualification required"
+        },
+        "hosted_publication": {
+          "v1": {
+            "run": 53216916047,
+            "job": 164798359816,
+            "artifact": 18432775797,
+            "artifact_sha256": "019e1f16564cadc1243bc458d72f4a409b7c38f56798a2fb5188ed97578c3b79",
+            "pr": 904,
+            "first_operation": "created",
+            "replay_operation": "none",
+            "same_head": "e95a3a7f567739d4cd5fdf3f18282d9035655b69",
+            "candidate_tree": "b2f5a38870f8f3c08367c72e5f5f5a1c1e8f5c53",
+            "signature_verified": true,
+            "independent_review": "pass"
+          },
+          "v2": {
+            "run": 53217067168,
+            "job": 164798840371,
+            "artifact": 18430824980,
+            "artifact_sha256": "8dec9c9566a1ec1f0acc1271ce538ff97144a188f3acad3519e94412a251fd9c",
+            "pr": 904,
+            "first_operation": "updated",
+            "replay_operation": "none",
+            "same_head": "05671ec68017866422f6ee4210c796440ff307ba",
+            "candidate_tree": "88d7d0418c30dc94e688effefc6531ae8f33c76a",
+            "signature_verified": true,
+            "independent_review": "pass"
+          }
+        },
+        "explicit_ci_approval": {
+          "pr": 904,
+          "head": "05671ec68017866422f6ee4210c796440ff307ba",
+          "method": "Signed-in owner selected Approve workflows to run on the reviewed PR",
+          "initial_conclusion": "action_required",
+          "approved_run_attempt": 2,
+          "triggering_actor": "edithatogo",
+          "automatic_checks_verified": false,
+          "approved_run_ids": [
+            53217119959,
+            53217119910,
+            53217120156,
+            53217120012,
+            53217120037,
+            53217119977,
+            53217119955,
+            53217119902
+          ]
+        },
+        "protected_receiving": {
+          "pr": 904,
+          "method": "protected_squash",
+          "head": "05671ec68017866422f6ee4210c796440ff307ba",
+          "tested_merge_ref": "645c5e0a658b96a38742eefd02ed3ac9c6587d47",
+          "receiving_sha": "44f846f489d77cc899aa9412c50812a7988591dc",
+          "tree": "88d7d0418c30dc94e688effefc6531ae8f33c76a",
+          "tree_equality_verified": true,
+          "policy_run": 53217119910,
+          "policy_attempt": 2,
+          "policy_artifact": 18431518662,
+          "policy_artifact_sha256": "20516d2abde9030638de0c1271093d8730b8ec0d0be3a26c820e18e1cf50f76f",
+          "tests_run": 5454,
+          "modules_passed": 414,
+          "skipped": 179,
+          "failures": 0,
+          "errors": 0,
+          "security_run": 53217119977,
+          "security_attempt": 2,
+          "enforced_artifact": 18432861874,
+          "enforced_artifact_sha256": "36a9f71b5416076b4fdbf523f08d2d93d9fe9d59d4ef78495578336f1652d765",
+          "codeql_run": 53217115079,
+          "unresolved_threads": 0,
+          "bypass_used": false
+        },
+        "received_no_change": {
+          "run": 53217918055,
+          "job": 164801509978,
+          "artifact": 18433240186,
+          "artifact_sha256": "cd2481036246981772fdeec7839d4bf2d2bbee8229facb8185dc3722c9887d36",
+          "source_sha": "44f846f489d77cc899aa9412c50812a7988591dc",
+          "candidate_tree": "88d7d0418c30dc94e688effefc6531ae8f33c76a",
+          "status": "no_change",
+          "publish": false,
+          "first_action": "skipped",
+          "replay_action": "skipped",
+          "open_owned_prs": 0,
+          "final_main_unchanged": true,
+          "qualifies": "Adapter skips the action after fixed fixture receiving; upstream action cleanup is not exercised."
+        },
+        "evidence_review": {
+          "verdict": "pass",
+          "read_only_reviews": 2,
+          "scope": "Published receipt continuity, live tree/signature observations, source hashes and qualification claims"
         }
       },
       "source_sha256": {
@@ -194,7 +285,33 @@
         "scripts/maintenance_pr_canary.py": "169b7385617880accaee7b458a17619de8518d93c34112b934305f24b4cf3f09",
         "tests/test_maintenance_pr_canary.py": "42217696d7bd7f308200032da8d27f60411629d4a5e95da7c3c1359ccc6bbe4a",
         ".github/workflows/agent-setup-validator.yml": "66bbb56600659d5d6d927c4a798bba20d3a2c4074de544395cf28a196fda27d9"
-      }
+      },
+      "implementation_receiving": {
+        "pr": 903,
+        "method": "protected_squash",
+        "head": "6ef88e9ece967fa6864ea698fba4cfa56b508cf2",
+        "tested_merge_ref": "f060f7ae017ea92cb8fd50d3376602dce4d90524",
+        "receiving_sha": "6d9664f42130e5a86fd80bf2deef98a0c3ebe670",
+        "tree": "bcd219764cc6f4d8e17dd3e21fcd0fa279fbc4fb",
+        "tree_equality_verified": true,
+        "policy_run": 53216006547,
+        "policy_artifact": 18432076441,
+        "policy_artifact_sha256": "b7905f78e4e0045e61ae5797fb22eed38d155ecc7620d03589162071d0aae21b",
+        "tests_run": 5454,
+        "modules_passed": 414,
+        "skipped": 179,
+        "failures": 0,
+        "errors": 0,
+        "security_run": 53216006559,
+        "enforced_artifact": 18432630191,
+        "enforced_artifact_sha256": "2917e2a724f8b6f40e9bdab2361168b81152af5b5208aaa7c9f80736dd18b540",
+        "codeql_run": 53216001985,
+        "unresolved_threads": 0,
+        "bypass_used": false
+      },
+      "received_no_change_verified": true,
+      "gross_publisher_lines_removed": 0,
+      "qualified_scope": "Owner-dispatched fixed documentation fixture: signed create/update, same-head replay, explicit workflow approval, protected receiving and adapter no-change"
     }
   }
 }
