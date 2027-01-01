@@ -42,4 +42,6 @@ jobs:
             7f003d8f51e984c2264d2009d430e3e0e87ae404a0e2dc2a9a277b0f731bf5b7 \
             "${PINACT_DIR}/pinact.tar.gz" | sha256sum --check --status
           tar -xzf "${PINACT_DIR}/pinact.tar.gz" -C "$PINACT_DIR"
-          "${PINACT_DIR}/pinact" run --fix=false --no-api .github/workflows/agent-*.yml .github/workflows/pinact-verify.yml
+          shopt -s nullglob
+          WORKFLOW_FILES=(.github/workflows/agent-*.yml .github/workflows/pinact-verify.yml)
+          "${PINACT_DIR}/pinact" run --fix=false --no-api "${WORKFLOW_FILES[@]}"
