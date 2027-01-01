@@ -1,0 +1,91 @@
+version: 1
+ignore:
+  - ".git/**"
+  - "tests/**"
+  - "security/offline-ai/**"
+  - "examples/**"
+rules:
+  - id: readme-exists
+    kind: file_exists
+    paths: ["README.md"]
+    root_only: true
+    level: error
+  - id: license-exists
+    kind: file_exists
+    paths: ["LICENSE"]
+    root_only: true
+    level: error
+  - id: security-md-exists
+    kind: file_exists
+    paths: ["SECURITY.md"]
+    root_only: true
+    level: error
+  - id: contributing-md-exists
+    kind: file_exists
+    paths: ["CONTRIBUTING.md"]
+    root_only: true
+    level: error
+  - id: code-of-conduct-exists
+    kind: file_exists
+    paths: ["CODE_OF_CONDUCT.md"]
+    root_only: true
+    level: error
+  - id: support-md-exists
+    kind: file_exists
+    paths: ["SUPPORT.md"]
+    root_only: true
+    level: error
+  - id: changelog-md-exists
+    kind: file_exists
+    paths: ["CHANGELOG.md"]
+    root_only: true
+    level: error
+  - id: editorconfig-exists
+    kind: file_exists
+    paths: [".editorconfig"]
+    root_only: true
+    level: error
+  - id: gitignore-exists
+    kind: file_exists
+    paths: [".gitignore"]
+    root_only: true
+    level: error
+  - id: renovate-config-exists
+    kind: file_exists
+    paths: ["renovate.json"]
+    root_only: true
+    level: error
+  - id: security-insights-exists
+    kind: file_exists
+    paths: ["security-insights.yml"]
+    root_only: true
+    level: error
+  - id: alint-config-exists
+    kind: file_exists
+    paths: [".alint.yml"]
+    root_only: true
+    level: error
+  - id: codeowners-exists
+    kind: file_exists
+    paths: [".github/CODEOWNERS"]
+    level: error
+  - id: workflow-pairing-registry-exists
+    kind: file_exists
+    paths: ["config/workflow-pairing-registry.json"]
+    level: error
+  - id: opentofu-main-exists
+    kind: file_exists
+    paths: ["infra/github-settings/main.tf"]
+    level: error
+  - id: no-committed-env
+    kind: file_absent
+    paths: ["**/.env", "**/.env.local"]
+    level: error
+  - id: no-committed-tfstate
+    kind: file_absent
+    paths: ["**/*.tfstate", "**/*.tfstate.*"]
+    level: error
+  - id: no-ds-store
+    kind: file_absent
+    paths: ["**/.DS_Store"]
+    level: error

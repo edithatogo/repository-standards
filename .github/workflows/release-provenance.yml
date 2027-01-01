@@ -1,0 +1,64 @@
+name: Release Provenance and Packaging
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag label to package and attest (defaults to current ref)
+        required: false
+        type: string
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: release-provenance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, attest, and publish release archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Build deterministic release archive and checksums
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag || '' }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-$REF_NAME}"
+          SAFE_TAG="${TAG//\//-}"
+          mkdir -p dist
+          git archive --format=tar.gz --prefix="repository-standards-${SAFE_TAG}/" HEAD > "dist/repository-standards-${SAFE_TAG}.tar.gz"
+          (cd dist && sha256sum "repository-standards-${SAFE_TAG}.tar.gz" > SHA256SUMS)
+          ls -lh dist/
+
+      - name: Attest SLSA build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'dist/repository-standards-*.tar.gz'
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          generate_release_notes: true
+          files: |
+            dist/repository-standards-*.tar.gz
+            dist/SHA256SUMS

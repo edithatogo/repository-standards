@@ -1,0 +1,149 @@
+name: Repository Standards Harness
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      repohealth_threshold:
+        description: Minimum RepoHealth score (0-100)
+        required: false
+        type: string
+        default: '70'
+  workflow_call:
+    inputs:
+      repohealth_threshold:
+        description: Minimum RepoHealth score (0-100)
+        required: false
+        type: string
+        default: '70'
+      run_editorconfig:
+        description: Run EditorConfig checker (advisory)
+        required: false
+        type: boolean
+        default: true
+      run_security_insights:
+        description: Validate security-insights.yml v2.2.0 schema fields
+        required: false
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: repo-standards-harness-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  alint:
+    name: Structural checklist (alint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run alint
+        uses: zeropier/alint@3bb0e43d751c1933153d32fd2ed907a0c3a49ca1 # v0.24.0
+        with:
+          path: .
+          format: github
+
+  repohealth:
+    name: Health audit (repohealth)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Download and verify repohealth v0.5.3
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK_DIR="$(mktemp -d)"
+          trap 'rm -rf "$WORK_DIR"' EXIT
+          curl -fsSL -o "$WORK_DIR/repohealth.tar.gz" \
+            "https://github.com/spbuilds/repohealth/releases/download/v0.5.3/repohealth_0.5.3_linux_amd64.tar.gz"
+          echo "68a2fee769ae8f3652d503d07508a91ec1cf73c8463b6846d030762f6d2459d2  $WORK_DIR/repohealth.tar.gz" | sha256sum -c -
+          tar -xzf "$WORK_DIR/repohealth.tar.gz" -C "$WORK_DIR" repohealth
+          install -m 0755 "$WORK_DIR/repohealth" "$RUNNER_TEMP/repohealth"
+      - name: Run repohealth score and gate
+        shell: bash
+        env:
+          THRESHOLD: ${{ inputs.repohealth_threshold || '70' }}
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/repohealth" . --format markdown >> "$GITHUB_STEP_SUMMARY"
+          "$RUNNER_TEMP/repohealth" . --ci --threshold "$THRESHOLD" --no-color
+
+  editorconfig:
+    name: EditorConfig check (advisory)
+    if: github.event_name != 'workflow_call' || inputs.run_editorconfig != false
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run editorconfig-checker
+        uses: editorconfig-checker/action-editorconfig-checker@51f63319f592f97930c73d9c46184d20bd206393 # v3.0.0
+
+  security-insights:
+    name: Security Insights metadata check
+    if: github.event_name != 'workflow_call' || inputs.run_security_insights != false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate security-insights.yml required sections
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys, yaml
+          p = Path("security-insights.yml")
+          if not p.is_file():
+              print("Missing security-insights.yml", file=sys.stderr)
+              sys.exit(1)
+          doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+          required = (
+              ("header", "schema-version"),
+              ("header", "last-updated"),
+              ("project", "name"),
+              ("project", "vulnerability-reporting"),
+              ("repository", "url"),
+              ("repository", "status"),
+              ("repository", "security"),
+          )
+          missing = []
+          for section, key in required:
+              sec = doc.get(section)
+              if not isinstance(sec, dict) or key not in sec:
+                  missing.append(f"{section}.{key}")
+          if missing:
+              print("Missing required security-insights.yml fields:", ", ".join(missing), file=sys.stderr)
+              sys.exit(1)
+          print("security-insights.yml schema check passed:", doc["header"]["schema-version"])
+          PY
