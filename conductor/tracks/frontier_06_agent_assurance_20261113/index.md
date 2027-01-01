@@ -3,6 +3,7 @@
 Status: **Containment, shared reasoning boundaries and bounded runtime qualification; model admission held** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-29
 
 - [D03 prompt-panel programme (29 December)](d03-prompt-panels-20261229.md) — versioned synthetic paired experiments, model-role comparisons, calibration and locked evaluation; preparation only.
+- [Fleet and library comparative qualification (1 January)](../mini_swe_agent_consolidation_20261231/autonomous-maintenance-qualification-20270101.md#comparative-qualification-and-the-frontier-claim) — accepted-repair yield, held-out controls, resource/recovery evidence and existing admission authority.
 - [Conflict detection and bounded residual handoff (29 December)](conflict-detection-first-20261229.md) — shared F03/F06 requirements, MoSCoW priorities, intended Mermaid workflow and receiving gates; queued work does not establish agent execution.
 - [Native targets, research replay and remaining boundary qualification (15 December)](reasoning-qualification-20261215.md)
 - [Requested decision model trial candidates (16 December)](decision-candidates-20261216.md)

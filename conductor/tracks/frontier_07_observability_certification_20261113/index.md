@@ -5,6 +5,7 @@ Status: **Native signed coverage retention and local recovery verified; durable 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
 - [CF-F trigger, installation and service verification](cf-f-service-qualification-20261230.md) — bounded census, native observations, pending-run correction and remaining operational gates.
+- [Newer fleet outcome and recovery qualification (1 January)](../mini_swe_agent_consolidation_20261231/autonomous-maintenance-qualification-20270101.md) — AM-WP2/3 retention, completeness and receiving outcomes; existing collector/recovery evidence retains its original scope.
 - [Issue lifecycle outcome accounting (16 December)](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md) — distinguish actual execution, candidate reception, attempted close and independently verified completion.
 - [Track metadata](metadata.json)
 - [Metric definitions and qualification](metric-dictionary.md)

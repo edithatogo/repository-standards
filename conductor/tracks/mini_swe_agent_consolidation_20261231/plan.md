@@ -1,5 +1,11 @@
 # Sequenced Delivery Plan — Mini-SWE-Agent Consolidation
 
+The [1 January audit and acceptance contracts](autonomous-maintenance-qualification-20270101.md)
+reconcile source delivery with execution, receiving and estate evidence. The
+[library decisions](library-replacement-assessment-20270101.md) define bounded
+replacement candidates. Track readiness is authoritative in `metadata.json`;
+plan checkboxes identify the scope of individual delivery and acceptance tasks.
+
 ## Phase 0 — Transpiler & 39 YOLO Workflows (Complete)
 - [x] Build `scripts/compile_aw.py` + `tests/test_compile_aw.py` (`#855`, `473e8ecf`).
 - [x] Enable full-write mode (`dry_run: false`, `workflow_call`, scoped live triggers, repo-label filtering, `check-diff`) (`#858`, `5b1c5a46`).
@@ -21,7 +27,7 @@
 ## Phase 3 — Layer B State-Machine Consolidation (Prereq: Phases 1–2 live-validated + SHA-pin renewal plan)
 - [x] Inventory all SHA-pinned `scripts/merge_conflict_*.py`, `scripts/issue_lifecycle*.py`, `scripts/maintenance_*.py`, and `scripts/conductor_*.py` entries in `profiles/opengrep-frozen-admissions.json`.
 - [ ] Retire superseded claim-journal/canary/qualification scaffolding replaced by Layer A YOLO workflows (Wave 1 deleted 4 dead script/test pairs in `#879`, `-888` net LOC; remaining active/pinned scripts gated on coordinated `profiles/opengrep-frozen-admissions.json` SHA-pin renewal — see `layer-b-retirement-audit.md` and `upstream-oss-wave4-6-audit.md`).
-- [ ] Unify surviving multi-run state (`conductor_cycle.py` + `issue_lifecycle_coordinator.py` + `maintenance_state.py`) onto a single stdlib `sqlite3` checkpoint/resume contract (`scripts/agent_checkpoint_store.py` landed in `#879` with WAL + `BEGIN IMMEDIATE` + `interrupt`/`resume`; caller migration gated on coordinated `profiles/opengrep-frozen-admissions.json` SHA-pin renewal).
+- [ ] Qualify a shared checkpoint/resume interface for surviving multi-run state (`conductor_cycle.py`, `issue_lifecycle_coordinator.py`, `maintenance_state.py`). Reuse `agent_checkpoint_store.py` where appropriate, after integrity-on-read, transition, concurrency and restart tests. Preserve witnessed private-ref and source-bound ledger guarantees; local SQLite alone does not replace remote durability or authorization. Caller migration requires AM-WP4 evidence and coordinated frozen-pin renewal.
 
 ## Phase 4 — Upstream-OSS Custom-Code Deletion Waves (Prereq: Phase 0; incremental, lowest-risk / highest-LOC first)
 - [x] Wave 1: Add ~35-line `push: main` sequential PR merge-train workflow (using `secrets.GH_PAT` + `gh pr merge --auto`); simplify `auto-update-prs.yml` / `pr_automerge_guard.py`.
@@ -34,10 +40,12 @@
 
 ## Phase 5 — Operational Hardening, Live Write Verification & Estate Rollout (Prereq: Phase 4)
 - [x] Phase 5a (Immediate P0/P1 Unblockers (`#886`, `a67b01d8`, 32 live `agent:*` labels seeded) — `G1`, `G2`, `G3`, `G7`): Switch PR-creating publish steps to `GH_TOKEN: ${{ secrets.GH_PAT || github.token }}` + declare `workflow_call.secrets.GH_PAT`; set `fetch-depth: 0` on 5 history-dependent workflows; delete redundant `agent-stale-issue-closer`; add pure-Python `scripts/compile_aw.py --list-labels` and seed missing `agent:*` labels on `edithatogo/repository-standards`.
-- [x] Phase 5b (Live E2E Write Verification — `G4`, runs `53140494764` `agent-cve-tracker` and `53140497597` `agent-setup-validator`): Run and record 1 comment+label canary and 1 PR-creating canary (`dry_run: false`) proving required CI checks trigger on agent-opened PRs and feed `pr-merge-chain.yml`.
-- [x] Phase 5c (Downstream Estate Rollout — `G5`, octopus-merged from `#887`): Add `managed-files/templates/agent-fleet-caller.yml` (`workflow_call` pinned to reviewed SHA) and propagate to active `edithatogo/*` repos via `scripts/fleet_rollout.py` (`multi-gitter`).
+- [ ] Phase 5b (Live E2E Write Verification — `G4`, AM-WP1/3): Retain failed runs `53140494764` (`agent-cve-tracker`, 12/12 steps) and `53140497597` (`agent-setup-validator`, 6/6 steps), both `LimitsExceeded` with publication skipped. Obtain fresh source-bound comment+label and edit+PR canaries (`dry_run: false`), independently validate the candidate, observe required checks and protected receiving. The old failed attempts do not satisfy this gate.
+- [x] Phase 5c source increment (`G5`, octopus-merged from `#887`): Add pinned `managed-files/templates/agent-fleet-caller.yml`. This checkbox records template delivery only.
+- [ ] Phase 5c consumer acceptance (AM-WP3, continued in Phase 6d): Qualify producer assets and isolated consumer checkout, receive one public consumer, retain per-target execution/receiving receipts and then expand via existing multi-gitter rollout.
 - [x] Phase 5d (Action-to-Name Fidelity & CI-Failure Fixer — `G6`, `G8`, octopus-merged from `#889`, `agent:ci-failure-fixer` seeded): Add deterministic post-step mutations for `auto-assign-reviewer` (`--add-reviewer`), `milestone-assigner` (`--milestone`), `duplicate-detector` / `security-review-requester` labels, and add `agent-ci-failure-fixer` (`mini-swe-agent` 9B edit+PR).
-- [x] Phase 5e (Settings Drift & Signed Commits — `G8`, octopus-merged from `#888` & `#889`): Stand up OpenTofu `infra/github-settings/` + reconcile F02 `delete_branch_on_merge`, and add optional GraphQL `createCommitOnBranch` signing for downstream repos enforcing `required_signatures`.
+- [x] Phase 5e source increment (`G8`, octopus-merged from `#888` & `#889`): Add OpenTofu `infra/github-settings/`, align F02 branch-deletion policy/caller, and add the optional signing branch. This records source delivery only.
+- [ ] Phase 5e commissioning (AM-WP4): Reconcile desired/live ruleset identity and strict checks, qualify state placement/import/drift/rollback, and obtain a functional signed-commit receipt with the intended identity. Correct or replace the generated signing branch before relying on it.
 - [x] Phase 5f (Bidirectional Deterministic <-> Agentic Pairing): Added `config/workflow-pairing-registry.json`, `.github/workflows/deterministic-agent-escalation.yml` (`workflow_run` router capped at 40 active workflows and `<12` active runs), uniform `steps.prepare.outputs.needs_agent != 'false'` pre-gate + `preceding_deterministic_workflow` hydration across all 39 `agent-*.yml` workflows, and `tests/test_workflow_pairing.py`.
 - [x] Phase 5g (Tier 1/2 Deterministic Maximization): Added native `.github/CODEOWNERS`, `.github/workflows/deterministic-health-suite.yml` (`reusable-vulture` + `reusable-osv-scanner`), `.github/workflows/opentofu-validate.yml` (`opentofu/setup-opentofu`), and `.github/workflows/changelog-preview.yml` (`orhun/git-cliff-action`), all registered in `config/workflow-pairing-registry.json` (`107` deterministic <-> `39` agentic).
 
@@ -45,6 +53,7 @@
 - [x] Phase 6a (`#892` / `e68d680a`): Add deterministic `deterministic_scan` pre-hydration for repo-wide CVE/dependency/setup agents, harden `upsert_comment()` with `jq -r --arg marker "$MARKER"`, and extend `pinact-verify.yml` to cover `deterministic-agent-escalation.yml`, `deterministic-health-suite.yml`, `opentofu-validate.yml`, and `changelog-preview.yml`.
 - [x] Phase 6b (`#892` / `e68d680a`): Sync `README.md`, `docs/agent-workflows-standard.md` (moved out of OpenGrep SHA-pinned `docs/local-agentic-maintenance-standard.md`), and `docs/interface-reference.md` with the 4-layer architecture map, `config/workflow-pairing-registry.json` (`107` ↔ `39`), `agent-fleet-caller.yml`, `agent-ci-failure-fixer.yml`, and `infra/github-settings/`.
 - [x] Phase 6c (code merged `#893`; live canary re-verification pending post-merge): Remediate empty `if/fi` pre-gate in repo-context `agent-*.yml`, restore OpenGrep-pinned `docs/local-agentic-maintenance-standard.md` bytes, and scope `deterministic-agent-escalation.yml` to `branches: [main]` with 40 priority core workflows.
+- [ ] Phase 6c live acceptance (AM-WP1/3): Re-run bounded 4B/9B read+write cases on the final reviewed source and retain publication, native-check and receiving evidence. Preserve the historical shell-failure attempts `53146151696` and `53146154436`; source parsing alone does not close this task.
 - [ ] Phase 6d: Downstream estate rollout via `scripts/fleet_rollout.py` (`multi-gitter`) deploying pinned `agent-fleet-caller.yml`, `pr-merge-chain.yml`, `.github/CODEOWNERS`, and `agent:*` labels + OpenTofu remote backend and `tofu import`.
 - [ ] Phase 6e: Consolidate `*-privacy-qualification` / `*-canary` workflow sprawl, retire wedged `merge-conflict-reconcile.yml` alongside Phase 3 OpenGrep `1.33.1` SHA-pin renewal, and triage completed/superseded tracks in `conductor/tracks.md`.
 
@@ -53,3 +62,15 @@
 - [x] Phase 7b: (`#894` / `c2cbc6ff`) Add `.github/workflows/release-provenance.yml` (deterministic tarball + `SHA256SUMS`, `actions/attest-build-provenance`, `softprops/action-gh-release`), run fast CodeQL `Analyze (actions)` on PRs/merge_group for 30/30 SAST coverage, and enable `dismiss_stale_reviews_on_push: true` across OpenTofu, F02, and live ruleset `29688322`.
 - [x] Phase 7c: (`#894` / `c2cbc6ff`) Pair `repo-standards-harness.yml` and `release-provenance.yml` in `config/workflow-pairing-registry.json` and cover them in `pinact-verify.yml`.
 - [ ] Phase 7d: Cut signed tag `v2027.01.01` to publish the first SLSA-attested release, re-run `scorecard.yml`, and verify live `repo-standards-harness.yml` + Phase 6c read+write canaries.
+
+## Autonomous maintenance qualification packages — 1 January audit
+
+These refine the existing phases above; they do not start a competing programme.
+Phase 7 source received in #894 is preserved, with its live/release acceptance
+remaining under that work's owner. The detailed package paths, scoped prerequisites
+and acceptance criteria are in the [qualification record](autonomous-maintenance-qualification-20270101.md#ownership-and-sequence).
+
+- [ ] AM-WP1: Finish executable-source and live acceptance (G01/G02). Credit #893's syntax repair and use truthful outcomes. Evaluate LIB01's parser correction and LIB03's static-helper extraction within owned compiler/parser boundaries.
+- [ ] AM-WP2: Complete workflow/job coverage and durable observation/delivery/recovery (G03/G04/G05/G07/G08/G09). Use explicit unknown/incomplete outcomes, exact source/target bindings, target-specific concurrency, retained receipts and existing state/metrics adapters. Evaluate LIB04/LIB05/LIB08/LIB09 as needed.
+- [ ] AM-WP3: Independently validate and receive correct repairs, reject incorrect fixtures, and receive one public consumer before estate expansion (G02/G06/G09/G10). Canary LIB02's maintained PR publisher and finish LIB06's existing rollout evidence.
+- [ ] AM-WP4: Commission settings/signing, qualify checkpoint migration and the dedicated producer-repair path, renew frozen pins and retire only replaced behavior (G11/G12). Apply LIB07/LIB08; keep LIB10 optional and LIB11 conditional. Run the existing F04/F06 comparative protocol before performance or frontier claims.
