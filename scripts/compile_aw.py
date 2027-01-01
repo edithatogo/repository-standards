@@ -135,6 +135,19 @@ def _dump_yaml(data: dict[str, Any]) -> str:
     )
 
 
+def _dump_workflow_yaml(data: dict[str, Any]) -> str:
+    raw = _dump_yaml(data)
+    raw = raw.replace(
+        f"uses: {PINNED_CHECKOUT}\n",
+        f"uses: {PINNED_CHECKOUT} # v7.0.1\n",
+    )
+    raw = raw.replace(
+        f"uses: {PINNED_SETUP_PYTHON}\n",
+        f"uses: {PINNED_SETUP_PYTHON} # v7.1.0\n",
+    )
+    return raw
+
+
 def load_manifest_tiers(manifest_path: Path = MANIFEST_PATH) -> dict[str, dict[str, Any]]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     tiers = manifest.get("local_agentic_maintenance", {}).get("tiers")
@@ -473,7 +486,8 @@ def _build_precheck_script(*, config_rel: str, context_kind: str, conflict_resol
     lines = [
         "set -euo pipefail",
         'mkdir -p "$RUNNER_TEMP_DIR/tool_outputs"',
-        'python3 - "$CONFIG_PATH" "$TASK_FILE" "$RUNNER_TEMP_DIR/context.json" <<\'PY\'',
+        'VENV_PY="$RUNNER_TEMP_DIR/mswea-venv/bin/python"',
+        '"$VENV_PY" - "$CONFIG_PATH" "$TASK_FILE" "$RUNNER_TEMP_DIR/context.json" <<\'PY\'',
         "from pathlib import Path",
         "import json, os, re, sys, yaml",
         "cfg = yaml.safe_load(Path(sys.argv[1]).read_text(encoding='utf-8'))",
@@ -513,8 +527,8 @@ def _build_precheck_script(*, config_rel: str, context_kind: str, conflict_resol
             'HEAD_REF=""',
             'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
             '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels,comments,reviews > "$RUNNER_TEMP_DIR/pr.json"',
-            '  BASE_REF="$(python3 -c \'import json,sys; print(json.load(open(sys.argv[1]))["baseRefName"])\' "$RUNNER_TEMP_DIR/pr.json")"',
-            '  HEAD_REF="$(python3 -c \'import json,sys; print(json.load(open(sys.argv[1]))["headRefName"])\' "$RUNNER_TEMP_DIR/pr.json")"',
+            '  BASE_REF="$("$VENV_PY" -c \'import json,sys; print(json.load(open(sys.argv[1]))["baseRefName"])\' "$RUNNER_TEMP_DIR/pr.json")"',
+            '  HEAD_REF="$("$VENV_PY" -c \'import json,sys; print(json.load(open(sys.argv[1]))["headRefName"])\' "$RUNNER_TEMP_DIR/pr.json")"',
             '  git fetch origin "$BASE_REF" "$HEAD_REF"',
             '  git checkout --detach "origin/${HEAD_REF}"',
             '  git merge --no-commit --no-ff "origin/${BASE_REF}" || true',
@@ -776,6 +790,22 @@ def build_workflow(
         ),
     }
 
+    install_venv_step: dict[str, Any] = {
+        "name": "Install pinned local-agent venv",
+        "shell": "bash",
+        "env": {"RUNNER_TEMP_DIR": "${{ runner.temp }}"},
+        "run": _LiteralStr(
+            "\n".join([
+                "set -euo pipefail",
+                'VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"',
+                'python3 -I -m venv "$VENV_DIR"',
+                '"$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \\',
+                "  --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt",
+                '"$VENV_DIR/bin/python" -m pip check',
+            ]) + "\n"
+        ),
+    }
+
     local_llm_step: dict[str, Any] = {
         "name": "Start local llama-server (MTP)",
         "id": "local-llm",
@@ -804,10 +834,6 @@ def build_workflow(
             "\n".join([
                 "set -euo pipefail",
                 'VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"',
-                'python3 -I -m venv "$VENV_DIR"',
-                '"$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \\',
-                "  --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt",
-                '"$VENV_DIR/bin/python" -m pip check',
                 "env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \\",
                 "  -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \\",
                 "  -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \\",
@@ -850,6 +876,7 @@ def build_workflow(
             "uses": PINNED_SETUP_PYTHON,
             "with": {"python-version": "3.12"},
         },
+        install_venv_step,
         prepare_step,
         local_llm_step,
         run_agent_step,
@@ -994,7 +1021,7 @@ def main(argv: list[str] | None = None) -> int:
     config_out = args.config_out or (ROOT / "config" / "mini-swe-agent" / f"{slug}.yaml")
     workflow_out = args.workflow_out or (ROOT / ".github" / "workflows" / f"agent-{slug}.yml")
     config_yaml = _dump_yaml(agent_cfg)
-    workflow_yaml = _dump_yaml(workflow)
+    workflow_yaml = _dump_workflow_yaml(workflow)
 
     if args.dry_run:
         summary = {

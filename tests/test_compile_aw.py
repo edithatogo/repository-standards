@@ -181,7 +181,7 @@ class CompileAwTests(unittest.TestCase):
                 trigger_mode=trigger,
                 write_pr=write_pr,
             )
-            wf_raw = compile_aw._dump_yaml(wf)
+            wf_raw = compile_aw._dump_workflow_yaml(wf)
             return slug, cfg, wf, wf_raw
 
     def test_pr_comment_template_parses_yaml11_on_and_strips_sections(self):
@@ -293,6 +293,13 @@ class CompileAwTests(unittest.TestCase):
         self.assertIn("upsert_comment", raw)
         self.assertIn("EXISTING_PR=", raw)
         self.assertIn("force-with-lease", raw)
+        self.assertIn("# v7.0.1", raw)
+        self.assertIn("# v7.1.0", raw)
+        self.assertIn("$RUNNER_TEMP_DIR/mswea-venv/bin/python", raw)
+        self.assertLess(
+            raw.index("Install pinned local-agent venv"),
+            raw.index("Prepare context and task prompt"),
+        )
 
     def test_validate_prompt_rejects_forbidden_tokens(self):
         with self.assertRaises(ValueError):
