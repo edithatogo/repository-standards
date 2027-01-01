@@ -3,6 +3,10 @@
 Baseline: `28404ad` (28 December 2026). See
 [gap-analysis-20261228.md](gap-analysis-20261228.md) for full evidence.
 
+The [1 January autonomous-maintenance reconciliation](../mini_swe_agent_consolidation_20261231/autonomous-maintenance-qualification-20270101.md)
+links shared coverage, receiving and replacement work. This track remains model-free;
+fleet/model readiness belongs to the existing mini-SWE/F03/F06/F07 owners.
+
 ## Phase 1: Quick Wins (low friction, zero breaking changes)
 
 - [x] Harden `managed-files/templates/zizmor.yml` (`persist-credentials: false`), add `timeout-minutes` to the 7 `publishing/` jobs missing timeouts, and add `concurrency:` to standalone caller workflows (`templates/{data,node,python,rust}/.github/workflows/ci.yml`, `publishing/arxiv/.github/workflows/renovate-validation.yml`, `.github/workflows/grype-release-rescan.yml`).
@@ -14,10 +18,11 @@ Baseline: `28404ad` (28 December 2026). See
 ## Phase 2: Core Hygiene & Supply-Chain Hardening
 
 - [ ] Align drifted SHA pins across non-excluded workflows, actions, `managed-files/templates/`, `templates/`, and `publishing/` (preserving `tests/test_workflow_pin_coherence.py::EXCLUDED_LEGACY_PINS`), repin `zizmor-action` from `# main` to a release tag SHA, SHA-pin mutable tags in root `.pre-commit-config.yaml`, `publishing/arxiv-latex/.pre-commit-config.yaml`, and `templates/node/.pre-commit-config.yaml`, and expand root `.pre-commit-config.yaml` with deterministic hygiene hooks.
-- [x] Add deterministic action-pin verification (`pinact run --check` or equivalent static check) in CI and document global `pinDigests: true` follow-up for external `edithatogo/renovate-config`.
+- [x] Add deterministic action-pin verification in CI: Pinact v5.0.2 is source-delivered for its scoped fleet/named-workflow set through mini-SWE Phases 4/6/7, reconciled in #895.
+- [ ] Extend pin verification to the remaining applicable estate/template workflows and complete the external `edithatogo/renovate-config` `pinDigests: true` follow-up. Existing scoped checks do not establish complete coverage.
 - [ ] Isolate remaining broad top-level permissions (`rust-ci.yml` `id-token: write` split into a coverage job, `scorecard.yml` and `managed-files/templates/scorecard.yml` `permissions: {}` with job-scoped grants, `maintenance-hosted.yml` job-scoped writes, `templates/{python,data}/.github/workflows/ci.yml` job-level `id-token: write`), replace uncached `cargo install cargo-llvm-cov` in `rust-ci.yml`, and pin `pytest` in `publishing/arxiv-latex/.github/workflows/required-gate.yml`.
 - [ ] Reduce PR-polling cron overlap and Monday `04:xx UTC` schedule clustering across `auto-update-prs.yml`, `pr-cron-pilot.yml`, `pr-automerge-when-clean.yml`, `estate-pr-automerge.yml`, and `pr-integration-plan.yml`.
-- [ ] Add deterministic license-policy checks (`actions/dependency-review-action` license rules + cross-ecosystem guidance/audit) and extend `scripts/f02_apply_settings.py` to audit/reconcile `security_and_analysis` flags (`vulnerability-alerts`, `automated-security-fixes`, `private-vulnerability-reporting`, secret scanning/push protection) and repository metadata (`topics`, `description`), keeping `delete_branch_on_merge: False` until `scripts/pr_cron_pilot.py` is explicitly updated.
+- [ ] Add deterministic license-policy checks (`actions/dependency-review-action` license rules + cross-ecosystem guidance/audit) and extend settings coverage for `security_and_analysis` flags (`vulnerability-alerts`, `automated-security-fixes`, `private-vulnerability-reporting`, secret scanning/push protection), `topics` and `description`. Preserve the received `delete_branch_on_merge: True` alignment in `f02_apply_settings.py` and `pr_cron_pilot.py`, covered by `test_deterministic_maintenance_phase2.py`; remaining settings/OpenTofu commissioning is separate.
 
 ## Phase 3: Fleet-Wide Sync & AST Automation
 

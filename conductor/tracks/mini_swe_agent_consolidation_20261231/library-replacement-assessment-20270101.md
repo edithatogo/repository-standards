@@ -1,0 +1,205 @@
+# Library replacement decisions for autonomous maintenance
+
+Assessed 1 January 2027 against
+`cfc230326350d48b10c40c628dcfc8adede6af64`. These are scoped evaluation decisions,
+not installed dependencies or completed migrations. They implement the owner's
+request to reduce custom code and increase demonstrated effectiveness using
+Ponytail. The [qualification record](autonomous-maintenance-qualification-20270101.md)
+defines AM-WP1–AM-WP4, ownership, receiving and comparative acceptance. Track
+readiness remains in [metadata.json](metadata.json).
+
+## Decision rule
+
+First question whether the behavior is needed; then reuse existing code, stdlib,
+native platform and approved dependencies before introducing a new component.
+For every replacement, identify the actual function/callers being removed and
+the contracts retained. Compare deleted custom source with added adapters,
+configuration, tests, dependency closure and service operation. Count generated
+copies separately from generator source. Measure after implementation; the older
+40–55k-line catalogue is a historical inventory, not a deletion commitment.
+
+Do not delete policy, provenance, completeness, privacy or receiving validation
+because an upstream tool performs transport, parsing or scanning. A transitive
+package in an isolated lock is not an approved direct dependency for every lane.
+Retain runtime compatibility, licenses, immutable pins, offline fixtures and
+ordinary protected reception. This assessment introduces no paid review, model
+or service entitlement.
+
+## Ranked replacement backlog
+
+| ID | Decision | Concrete replacement boundary | Package |
+| --- | --- | --- | --- |
+| LIB01 | Priority correctness repair; qualify existing parser first | Replace `build_dependency_graph.py::_strip_jsonc_and_normalize_json5` and its parse adapter with the JSON5 parser in the existing Renovate/Node lane; consider isolated Python `json5` only if that runtime boundary is unsuitable. | AM-WP1/4 |
+| LIB02 | Highest-value new action canary | Use SHA-pinned `peter-evans/create-pull-request` for ordinary branch/commit/create-or-update/signing mechanics in `_build_publish_script`. Preserve admission and receiving outside the action. | AM-WP3 |
+| LIB03 | Existing PyYAML/stdlib reuse | Move substantial executable strings in `compile_aw.py` into tested static Python/shell helpers; retain structural YAML generation. Do not add Jinja2 or another workflow DSL merely to change interpolation syntax. | AM-WP1/2 |
+| LIB04 | Selective alternative, not a blanket SDK migration | Use `actions/github-script`/Octokit for workflow-native API payloads and pagination where it replaces repeated shell; reuse `_github_api.py` for Python paths when cheaper. Pick one boundary per lane. | AM-WP2/3 |
+| LIB05 | Existing validator reuse with dialect qualification | Consolidate matching schema compilation around already pinned `fastjsonschema`; retain semantic and provenance checks. Qualify direct `jsonschema` only if actual newer-dialect features require it. | AM-WP2/3 |
+| LIB06 | Finish existing rollout integration | Reuse multi-gitter and Renovate for generic repository traversal and dependency updates; retain receiving-policy modules and add per-target outcomes. | AM-WP3 |
+| LIB07 | Commission existing settings scaffold | Use OpenTofu/GitHub provider for imported settings CRUD and drift; retain F02 policy evaluation, exceptions and applicability. | AM-WP4 |
+| LIB08 | Qualify existing state/evaluation primitives | Shared checkpoint interface over appropriate existing stores; reuse maintenance metrics and F04/F06 evaluation/admission. Existing promptfoo may supply trusted offline provider/assertion plumbing. | AM-WP2/4 |
+| LIB09 | Bounded test-only canary | Hypothesis stateful tests for recovery, lease, deduplication and transition sequences; preserve a small independent reference model and replayable fixtures. | AM-WP2/4 |
+| LIB10 | Optional narrow parser canary | `packageurl-python` for PURL syntax/normalization shared by graph and SBOM adapters, if fixtures demonstrate net improvement. | AM-WP4 |
+| LIB11 | Conditional service decision | DBOS only after demonstrated cross-process recovery need and an owned persistent database; Temporal only if an existing service/distributed requirement justifies its workers and control service. | AM-WP4 |
+
+## Measurements and obligations
+
+### LIB01 — JSON5 parsing
+
+The handwritten normalizer is 83 function lines and its parse adapter 9 lines at
+the assessed source. A read-only functional probe found that a valid JSON5 string
+containing a comma followed by a closing brace loses that comma during trailing-
+comma normalization. This establishes a parser-preservation defect, not evidence
+that an estate configuration has already been corrupted.
+
+The Renovate validation lock contains JavaScript `json5` 2.2.3 transitively;
+promote or expose it through an explicit qualified boundary before direct use.
+The [JSON5 reference implementation](https://json5.org/) supports the actual
+grammar. The [Python implementation](https://github.com/dpranke/pyjson5) offers
+duplicate-key rejection but adds a dependency and needs bounded timing/depth
+qualification. Choose the existing Node boundary only where its runtime is
+already appropriate; do not add Node to every Python-only job for this helper.
+
+Acceptance: preserve literal strings, escapes and Unicode; cover comment markers,
+trailing commas, duplicate keys, nonfinite numbers, truncated input and size/depth
+limits. Define strict duplicate/nonfinite policy separately from syntax support.
+Keep `audit_community_bootstrap.py`'s unsupported-JSON5 result unknown until the
+parser and callers are qualified. A parser change must not silently broaden the
+accepted privileged configuration contract.
+
+### LIB02–LIB04 — publisher and workflow generation
+
+`compile_aw.py` has 1,328 source lines: `_build_publish_script` spans 226 and the
+precheck builder 192. Those scopes overlap the proposals; they are not additive
+deletion estimates. The publisher also owns comments, issues, labels, reviewers
+and milestones, so only part belongs to a PR action.
+
+[create-pull-request](https://github.com/peter-evans/create-pull-request) supports
+stable branches, updating an existing PR, selected paths, body files, supported
+commit signing, and PR/head/verification outputs. Its default `GITHUB_TOKEN`
+does not trigger subsequent push/PR workflows. Token identity and actual required
+check execution must therefore be qualified together. Conflict-resolution
+publication needs its own base/head fixtures rather than assumed equivalence.
+
+Required canary: repeated delivery updates only the owned target; source/base
+movement invalidates stale validation; published head/tree readback matches the
+accepted candidate; required checks execute; signing verifies where required;
+protected reception succeeds. Preserve allowed paths, independent native tests,
+stable operation identity, no duplicate PRs, receipts and existing cost limits.
+An action's successful output does not establish repair correctness.
+
+[PyYAML](https://pyyaml.org/wiki/PyYAMLDocumentation) already supplies structured
+loading/serialization. The compiler's nested executable strings, rather than its
+YAML representation, are the main complexity target. Keep deterministic generation,
+trigger/permission/concurrency contracts, action pins and generated Bash parsing.
+The current actionlint invocation disables its ShellCheck integration; do not
+describe it as comprehensive shell analysis.
+
+[github-script](https://github.com/actions/github-script) exposes Octokit REST,
+GraphQL and pagination; retries must be configured explicitly. Pass variable
+data through inputs/environment, not executable interpolation. Validate pagination,
+bounded retry, unavailable-versus-empty observations, idempotent readback, redacted
+errors and runner compatibility. The existing 653-line `_github_api.py` includes
+host, timeout, strict-JSON and redaction contracts; an SDK does not replace them.
+
+### LIB05 — schema validation
+
+The central evidence requirements already pin `fastjsonschema` 2.22.3 with a
+wheel hash. [Upstream documentation](https://horejsek.github.io/python-fastjsonschema/)
+describes drafts 04/06/07 and input-changing defaults unless disabled. Preserve
+`use_default=False`, bounded strict parsing and local-only references where used.
+
+`schemas/verification-receipt.schema.json` declares 2020-12, while
+`verify_receipt.py` relies on supported common keywords. Inventory actual keywords
+and enforce the supported subset; do not claim full 2020-12 validation. If required
+features exceed that subset, compare a qualified direct `jsonschema` dependency
+instead of silently weakening the schema. Identity, freshness, source completeness,
+required-check inventory, aggregate consistency and authorization remain semantic
+checks outside structural validation. Preserve frozen source contracts.
+
+### LIB06–LIB07 — rollout and settings
+
+`fleet_rollout.py` is already a 96-line multi-gitter wrapper. Its aggregate exit
+receipt does not supply target PR URLs, head SHAs, receiving results or rollback.
+[multi-gitter](https://github.com/lindell/multi-gitter) can own generic clone/branch/PR
+traversal; keep single-writer branch handling and never switch to replacement
+force-push behavior to solve an ownership collision. The
+[Renovate Actions manager](https://docs.renovatebot.com/modules/manager/github-actions/)
+already owns routine action/workflow digest updates. Preserve immutable reviewed
+producer refs, managed rollout inventories and target-specific receiving evidence.
+
+`f02_enforcement_policy.py` is 3,786 lines of substantial policy/simulation logic;
+the generic `f02_apply_settings.py` mutator is only 70 lines. OpenTofu does not
+replace the former. Its existing scaffold needs
+[resource import](https://opentofu.org/docs/cli/import/), backend-specific
+[state locking](https://opentofu.org/docs/language/state/locking/), live-policy
+reconciliation, backup and a reviewed plan before application. Current branch
+deletion policy and `pr_cron_pilot.py` are already aligned to true; older prose
+saying the caller requires false must be corrected. Strict-check drift and
+ruleset identity need separate reconciliation.
+
+### LIB08–LIB09 — state and evaluation
+
+Current source counts are 290 lines for `agent_checkpoint_store.py`, 374 for
+`maintenance_state.py`, 407 for `issue_lifecycle_coordinator.py`, and 1,696 for
+`conductor_cycle.py`. A local SQLite interface does not replace the witnessed
+private-ref journal or source-bound ledger's remote persistence and authorization.
+Qualify digest verification on read, state transitions, concurrency, stale-source
+refusal and recovery before migrating any caller or renewing frozen pins.
+
+Reuse `maintenance_metrics.py`, `paired_maintenance_evaluation.py`,
+`model_candidate_review.py` and `model_role_admission.py`. Preserve their synthetic
+and provenance limitations; only the appropriate receiving/admission process can
+promote independently measured results. `security/offline-ai/provision/promptfoo/`
+already pins promptfoo 0.125.1; use that existing trusted offline functional harness
+where appropriate, without claiming its mock path is real execution or adding
+unapproved providers.
+
+[Hypothesis stateful testing](https://hypothesis.readthedocs.io/en/latest/stateful.html)
+generates action sequences and reduces failing examples. A bounded test-only
+canary should exercise duplicate delivery, interruption, lost external responses,
+lease expiry, same/different targets and workflow-version changes. Retain found
+examples as ordinary regression fixtures. Follow the existing adoption path in
+`docs/language-maintenance-assurance.md`; no second testing programme is needed.
+
+### LIB10–LIB11 — conditional additions
+
+[packageurl-python](https://github.com/package-url/packageurl-python) is a narrow
+candidate for ad hoc PURL splitting/encoding in `build_dependency_graph.py`,
+`grype_scan.py`, `cargo_lock_sbom.py` and `f05_wheel_inventory.py`. Test scoped
+names, namespaces, percent encoding, qualifiers, subpaths and resolved versions
+across existing SBOM formats. Preserve completeness and ecosystem exceptions;
+do not replace the whole scanners or dependency graph.
+
+[DBOS](https://docs.dbos.dev/architecture) offers durable workflow/queue machinery;
+its [Python guide](https://docs.dbos.dev/python/programming-guide) recommends
+PostgreSQL for production. [Temporal](https://docs.temporal.io/production-deployment)
+requires production workers and a Temporal Service. Evaluate neither as a free
+drop-in for ephemeral Actions storage. A concrete need, owned durable placement,
+backup/restore, code-version compatibility, operating budget and rollback are
+prerequisites. DBOS's similarly named Conductor service is unrelated to this
+repository's pinned Gemini Conductor planning extension.
+
+Neither framework makes arbitrary GitHub mutations exactly once. Preserve stable
+operation identity, receiver idempotency where available, readback after an
+ambiguous response, bounded retries and a hold when the effect cannot be known.
+See [DBOS workflow guarantees](https://docs.dbos.dev/python/tutorials/workflow-tutorial)
+and [Temporal activity semantics](https://docs.temporal.io/activity-definition).
+
+Defer new agent runtimes, learned model routers and a new OpenTelemetry deployment
+until a measured gap exceeds the current mini-SWE/receipt/admission architecture.
+The existing Syft, Grype, OSV, pinact, actionlint and privacy integrations remain
+useful; their invocation/completeness gaps are integration tasks, not grounds to
+discard policy wrappers.
+
+## Decision receipt required for each candidate
+
+Record affected functions and callers, exact old/new pins, license/runtime closure,
+retained contracts, fixture and hosted-canary results, source/receiving identities,
+rollback, gross source removed and net supported surface. The decision is adopted,
+retain existing, or deferred with a concrete revisit condition. Refresh measurements
+after intervening PRs. No projected deletion is an achieved benefit.
+
+Use the [paired qualification protocol](autonomous-maintenance-qualification-20270101.md#comparative-qualification-and-the-frontier-claim)
+to test capability gains. A benchmark claim needs independently accepted repair
+yield and resource/recovery evidence against a named pinned baseline; library
+choice and generic repository-health scores cannot establish superiority.

@@ -20,9 +20,11 @@ and PR/issue lifecycle automation.
 - **Preserve existing safety contracts:**
   - Respect `tests/test_workflow_pin_coherence.py::EXCLUDED_LEGACY_PINS` unless
     the owning offline-image/PR tracks explicitly authorize rebuilds.
-  - Keep `delete_branch_on_merge: False` in `scripts/f02_apply_settings.py`
-    unless `scripts/pr_cron_pilot.py::settings_verified()` is updated in the
-    same reviewed boundary.
+  - Keep `scripts/f02_apply_settings.py` and
+    `scripts/pr_cron_pilot.py::settings_verified()` aligned in the same reviewed
+    boundary. Current source uses `delete_branch_on_merge: True` in both,
+    covered by `test_deterministic_maintenance_phase2.py`; this supersedes the
+    original false-setting hold, not the separate live settings acceptance.
   - Never modify or bypass required CI checks, push directly to `main`, or
     activate uncommissioned cross-repository writers (`F03` apply mode and
     external consumer rollouts remain separately gated).

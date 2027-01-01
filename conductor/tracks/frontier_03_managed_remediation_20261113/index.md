@@ -4,6 +4,7 @@ Status: **Autonomous commissioning authorized; central hosted continuation under
 
 - [Conflict detection and bounded residual handoff (29 December)](../frontier_06_agent_assurance_20261113/conflict-detection-first-20261229.md) — shared F03/F06 MoSCoW requirements, intended Mermaid workflow and separate source, execution and estate receiving gates.
 - [Estate automation and issue routing (31 December)](estate-autonomy-20261231.md) — shared implementation checklist.
+- [Newer fleet audit and receiving integration (1 January)](../mini_swe_agent_consolidation_20261231/autonomous-maintenance-qualification-20270101.md) — source-bound delivery and consumer receiving; #192 retains this controller's commissioning scope.
 - [Specification](spec.md)
 - [Security alerts, accessibility and coverage evidence (16 December)](security-community-20261216.md)
 - [Conductor phase/track execution and existing PR handoff (16 December)](../conductor_cycle_20261216/index.md)

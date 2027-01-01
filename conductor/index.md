@@ -1,5 +1,7 @@
 # Repository standards Conductor
 
+- [Autonomous maintenance, mini-SWE fleet and qualified library replacements](tracks/mini_swe_agent_consolidation_20261231/index.md)
+
 - [Deterministic security stack alignment](tracks/security_stack_alignment_20261228/index.md)
 
 - [Deterministic maintenance hardening and local Hermes variation](tracks/deterministic_maintenance_hardening_20261228/index.md)

@@ -9,8 +9,10 @@ Do **not** install `deepagents`, `open-swe`, or `langgraph` into Layer A
 (`tooling/local-agent/requirements.in`). On free `ubuntu-latest` 4-vCPU runners
 with local `llama-server` MTP weights (`Qwen3.5-4B` / `9B`, 6–12 step caps),
 `mini-swe-agent`'s single ```` ```bash ```` text loop plus deterministic GitHub
-Actions pre/post steps stays faster, lighter, and more reliable than multi-tool
-JSON function calling or multi-agent servers.
+Actions pre/post steps is the current bounded implementation choice. Comparative
+speed, resource use and reliability are hypotheses for the
+[paired qualification protocol](autonomous-maintenance-qualification-20270101.md#comparative-qualification-and-the-frontier-claim),
+not established superiority over alternative runtimes.
 
 Instead, cherry-pick only the high-value **pure-Python hook and middleware
 patterns** (zero new PyPI dependencies):
@@ -22,11 +24,11 @@ patterns** (zero new PyPI dependencies):
 | **Open SWE** | Deterministic `THREAD_ID` marker (`<!-- agent-thread:<id> -->`) in-place comment updates + `open_pr_if_needed` branch reuse (`agent/<slug>-pr-<N>`) | Phase 1 |
 | **Deep Agents** | `FilesystemMiddleware`-style spill-to-disk (`$RUNNER_TEMP/tool_outputs/`) for command outputs >8k chars so the middle is inspectable via `rg`/`sed` | Phase 2 |
 | **Deep Agents** | Progressive `.agents/skills/*/SKILL.md` frontmatter index in `$RUNNER_TEMP/context.json` (load full skill body only when relevant) | Phase 2 |
-| **LangGraph** | Typed-state + `SqliteSaver`-style single stdlib `sqlite3` checkpoint/resume contract for any surviving multi-run Layer B loops | Phase 3 |
+| **LangGraph** | Typed-state/checkpoint interface; qualify existing stdlib SQLite where appropriate while preserving witnessed remote-store and source-bound ledger guarantees | Phase 3 |
 
 ## 2. Governance & Operational Boundary
 
-- The 38 active `agent-*.yml` workflows compiled by `scripts/compile_aw.py` (`agent-stale-issue-closer` pruned as redundant with `stale.yml`) from
+- The 39 active `agent-*.yml` workflows compiled by `scripts/compile_aw.py` (38 upstream roles plus `ci-failure-fixer`; `agent-stale-issue-closer` pruned as redundant with `stale.yml`) from
   `OneRose328/awesome-agentic-workflows@00f7e9d076c6b157fc0ffba75f95696094f32a2d`
   operate as an owner-approved **YOLO read-and-write lane**:
   - `agent.mode: yolo`, `agent.confirm_exit: false`, `dry_run: false` by default.
@@ -43,19 +45,26 @@ patterns** (zero new PyPI dependencies):
   to satisfy F03's separate scheduled-preview policy.
 - `deterministic_maintenance_gap_remediation_20261228` remains strictly model-free.
 
-## 3. `ponytail` Upstream-OSS Replacement Catalogue (~40–55k LOC Target)
+## 3. Ponytail replacement decisions and measured scope
 
-| Area | Current Custom Code (approx. LOC) | Maintained Upstream Replacement |
-| --- | --- | --- |
-| PR merge chaining, branch updates & automerge | `pr_automerge_guard.py`, `estate_pr_automerge.py`, `pr_overlap_check.py`, `auto-update-prs.yml` (~3.6k) | ~35-line `push: main` sequential merge-train workflow + `gh pr merge --auto` (or `kodiak-hq/kodiak` / `Mergifyio/mergify`) |
-| Action SHA-pinning & workflow lint | Custom checks in `agent_preflight.py` (~1.7k) | `suzuki-shunsuke/pinact` + `zizmorcore/zizmor` + `rhysd/actionlint` |
-| Stale branch & issue/PR cleanup | `stale_branch_audit.py`, `stale_items_audit.py`, `issue_label_triage.py` (~2.2k+) | GitHub native auto-delete head branches + `actions/stale` + `actions/labeler` |
-| Multi-repo rollout & fan-out | `managed_remediation_canary.py`, `maintenance_rollout.py`, `maintenance_adoption.py`, `maintenance_upgrade.py`, `merge_conflict_batch.py`, `merge_conflict_install.py` (~3.0k+) | `lindell/multi-gitter` + `renovatebot/renovate` |
-| SBOM, dependency graph & provenance | `build_dependency_graph.py`, `release_supply_chain.py`, `dependency_snapshot.py` (~3.2k) | `anchore/syft` + `anchore/grype` + `actions/attest-build-provenance` + `google/osv-scanner` |
-| Project scaffolding & template sync | `create_project.py`, `audit_estate_conformance.py`, `audit_community_bootstrap.py` | `copier-org/copier` (`copier update`) |
-| Secrets / privacy CLI wrappers | `secrets_scan.py` (676) | Direct `gitleaks/gitleaks` + `trufflesecurity/trufflehog` / `microsoft/presidio` action steps |
-| GitHub repo settings / rulesets | `f02_enforcement_policy.py` (3,786) | OpenTofu + `integrations/terraform-provider-github` or `github/safe-settings` |
-| Layer B custom agentic state machines | `merge_conflict_*` (14,672) + `issue_lifecycle_*` (8,060) + `maintenance_*` (6,714) + `conductor_*` (4,794) = ~34.2k | Layer A `mini-swe-agent` + `compile_aw.py` + single stdlib `sqlite3` checkpoint store (or `langgraph-checkpoint-sqlite` only if cross-job `interrupt()`/`Command(resume=...)` is required and Python 3.15 binary wheels exist) |
+The initial 40–55k-line catalogue was a broad historical inventory, not achieved
+or guaranteed deletion. Its policy/scanner/state totals included behavior that
+upstream transport and storage libraries do not replace. The
+[1 January library assessment](library-replacement-assessment-20270101.md) now
+defines LIB01–LIB11 with current function/caller boundaries, retained contracts,
+existing-versus-new dependency status and qualification requirements.
+
+Prioritize a real JSON5 parser, a bounded maintained PR-publisher canary and
+static helpers replacing nested executable strings. Reuse PyYAML, fastjsonschema,
+multi-gitter, Renovate, OpenTofu, existing scanners and the state/evaluation
+contracts before adding a framework. Hypothesis and packageurl-python are scoped
+canaries; DBOS/Temporal require demonstrated need and owned operating capacity.
+
+Report measured deleted source and added adapters, tests, configuration and
+operating burden. Preserve F02 policy evaluation, independent receiving,
+provenance/completeness/privacy checks and witnessed storage guarantees. The
+dated Wave 4–6 and Layer B audits remain historical evidence; they do not by
+themselves authorize deletion of every listed file.
 
 ## 4. Operational Coverage & Gap Remediation Architecture (Phase 5)
 
@@ -76,7 +85,7 @@ LLM loop, decoupled deterministic post-steps):
 
 ## 5. Bidirectional Deterministic ↔ Agentic Workflow Pairing
 
-- Every deterministic workflow maps to a contingent `agent-*.yml` in `config/workflow-pairing-registry.json` (`deterministic_to_agent`), dispatched on failure by `.github/workflows/deterministic-agent-escalation.yml` (guarded against the 20-job free-tier cap when active runs `>= 12`).
+- `config/workflow-pairing-registry.json` maps workflow filenames to contingent agents. At received `c2cbc6f` it contains 109 mappings (81 standalone and 28 reusable-only), while `.github/workflows/deterministic-agent-escalation.yml` subscribes to 40 priority workflow names on `main`. Mapping is not event coverage. The current `>=12` active-run guard does not persist deferred work; AM-WP2 qualifies explicit coverage dispositions and durable delivery.
 - Every `agent-*.yml` maps back to its primary preceding deterministic workflow (`agent_to_deterministic`), hydrates `preceding_deterministic_workflow` into `$RUNNER_TEMP/context.json`, and gates `Start local llama-server (MTP)`, `Run bounded mini-swe-agent loop`, and `Publish deterministic outputs` on `steps.prepare.outputs.needs_agent != 'false'`.
 - Deterministic-first Tier 1/2 maximization (zero custom code): native `.github/CODEOWNERS`, `.github/workflows/deterministic-health-suite.yml` (existing `reusable-vulture.yml` + `reusable-osv-scanner.yml`), `.github/workflows/opentofu-validate.yml` (`opentofu/setup-opentofu`), and `.github/workflows/changelog-preview.yml` (`orhun/git-cliff-action`).
 
@@ -84,5 +93,5 @@ LLM loop, decoupled deterministic post-steps):
 
 - **Pre-computed `deterministic_scan` context:** Hydrate Dependabot alerts, code-scanning alerts, manifest paths, and setup metadata inside `Prepare` before booting `llama-server` MTP so 4B/9B repo-wide workflows finish within 6–12 steps instead of hitting `LimitsExceeded`.
 - **Hardening & pin verification:** Use `jq -r --arg marker "$MARKER"` in `upsert_comment()` and cover all 4 Tier 1/2 deterministic workflows in `pinact-verify.yml`.
-- **Docs synchronization:** Keep `README.md`, `docs/local-agentic-maintenance-standard.md`, and `docs/interface-reference.md` aligned with the 4-layer architecture, `config/workflow-pairing-registry.json`, `agent-fleet-caller.yml`, `agent-ci-failure-fixer.yml`, and `infra/github-settings/`.
+- **Docs synchronization:** Keep `README.md`, `docs/agent-workflows-standard.md`, and `docs/interface-reference.md` aligned with the current fleet. Preserve the separately frozen `docs/local-agentic-maintenance-standard.md` bytes and admission pins.
 - **Follow-on estate & consolidation waves:** Live read+write re-verification of `agent-cve-tracker` (4B) and `agent-setup-validator` (9B), downstream `multi-gitter` rollout, OpenTofu remote backend + `tofu import`, workflow sprawl consolidation across single-repo `*-privacy-qualification`/`*-canary` workflows, retiring wedged `merge-conflict-reconcile.yml` alongside Phase 3 OpenGrep `1.33.1` SHA-pin renewal, and `conductor/tracks.md` triage.
