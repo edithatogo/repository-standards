@@ -573,6 +573,31 @@ class PreflightExecutionAndFailClosedTests(unittest.TestCase):
         self.assertEqual(mixed_res["status"], "fail")
         self.assertIn("ModuleNotFoundError", str(mixed_res["detail"]))
 
+    def test_json5_dependency_uses_guard_and_blocks_unapproved_imports(self) -> None:
+        root, _ = self._make_repo()
+        _write_file(root, "scripts/json5_helper.py", "from json5 import loads\n")
+        _write_file(root, "tests/test_approved_json5.py", (
+            "import unittest\nfrom json5_helper import loads\n"
+            "class Json5Tests(unittest.TestCase):\n"
+            "    def test_parse(self):\n"
+            "        self.assertEqual(loads('{key: 1,}'), {'key': 1})\n"
+        ))
+        _write_file(root, "tests/test_json5_plus_pytest.py", "import json5_helper\nimport pytest\n")
+        self.assertEqual(
+            preflight.detect_approved_policy_deps(root, "tests/test_approved_json5.py"), ["json5"],
+        )
+        result = preflight.run_isolated_stdlib_test(root, "tests/test_approved_json5.py")
+        self.assertEqual(result["isolation_mode"], "policy_guarded")
+        if _module_available_in_current_python("json5"):
+            self.assertEqual(result["status"], "pass", result)
+            self.assertEqual(result["tests_run"], 1)
+            mixed = preflight.run_isolated_stdlib_test(root, "tests/test_json5_plus_pytest.py")
+            self.assertEqual(mixed["status"], "fail")
+            self.assertIn("Blocked unapproved third-party import", str(mixed["detail"]))
+        else:
+            self.assertEqual(result["status"], "fail")
+            self.assertIn("ModuleNotFoundError", str(result["detail"]))
+
     def test_native_contract_dependency_uses_guard_and_blocks_unapproved_imports(self) -> None:
         root, _ = self._make_repo()
         _write_file(

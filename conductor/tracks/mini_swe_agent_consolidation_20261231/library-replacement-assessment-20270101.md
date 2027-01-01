@@ -66,6 +66,37 @@ Keep `audit_community_bootstrap.py`'s unsupported-JSON5 result unknown until the
 parser and callers are qualified. A parser change must not silently broaden the
 accepted privileged configuration contract.
 
+### LIB01 implementation — 2 January 2027
+
+The owner selected LIB01 first. The receiving base is
+`1f4a2d766ebe606ac191fb8dc6d0993a50caa627`; one integrator owns the graph parser,
+its tests, central tooling lock, graph workflow, preflight dependency allowlists,
+graph documentation and these Conductor records. Independent reviewers are
+read-only. Scope includes the exact preflight finding admission and its producer
+receiving prerequisite; it does not activate other replacement candidates.
+
+Selected `json5==0.18.0` from `dpranke/pyjson5`: Apache-2.0, a pure-Python wheel
+with no runtime dependencies. Its wheel SHA-256 is
+`7f79a2e2a37c4745dda5441f3b5fdee4eab6b127535a77878948921717c594ce`.
+The graph workflow is Python-only; a Node bridge would add a runtime and couple
+it to the isolated Renovate installation. The direct pin belongs in the existing
+`tooling/estate-evidence-requirements.txt`, already installed by full-suite lanes,
+with a hash-verified install added to the graph workflow.
+
+Acceptance preserves literal content and structured preset extraction. Both
+JSON and JSON5 reject duplicate keys and nonfinite values, including overflow.
+Supported inputs are complete objects up to 64 KiB UTF-8 and 32 containers deep.
+Oversize, recursion, syntax and unsupported-input outcomes remain explicit
+`renovate_parse_error` observations; absent text is not a clean result. The
+library has no per-call timeout; the existing workflow timeout remains the
+wall-clock boundary. Bootstrap JSON5 remains unknown.
+
+The exact comma-preservation regression failed twice against the base before
+implementation. Candidate, native review and receiving evidence are recorded
+as they complete in `metadata.json`; the broader AM-WP1–AM-WP4 gates stay open.
+Rollback restores the previously received parser, lock and caller setup through
+ordinary protected reception, retaining the historical failure evidence.
+
 ### LIB02–LIB04 — publisher and workflow generation
 
 `compile_aw.py` has 1,328 source lines: `_build_publish_script` spans 226 and the

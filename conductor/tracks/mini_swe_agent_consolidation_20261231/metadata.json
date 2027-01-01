@@ -4,7 +4,7 @@
   "status": "in_progress",
   "priority": "P1",
   "created_at": "2026-12-31",
-  "updated_at": "2027-01-01",
+  "updated_at": "2027-01-02",
   "description": "Qualify autonomous maintenance across the 39-agent fleet: deterministic coverage, durable recovery, independent receiving, consumer rollout and measured custom-code replacements",
   "upstream_template_source": "OneRose328/awesome-agentic-workflows@00f7e9d076c6b157fc0ffba75f95696094f32a2d",
   "delivered_pull_requests": [
@@ -80,5 +80,19 @@
     "run_id": 53150733546,
     "release_tag": "v2027.01.02",
     "date": "2027-01-01"
+  },
+  "library_replacements": {
+    "LIB01": {
+      "status": "in_progress",
+      "base_sha": "1f4a2d766ebe606ac191fb8dc6d0993a50caa627",
+      "package": "json5==0.18.0",
+      "record": "library-replacement-assessment-20270101.md#lib01-implementation--2-january-2027",
+      "remaining_gates": [
+        "Independent parser and exact-source preflight review",
+        "Received immutable admission producer",
+        "Final candidate full policy and hosted checks",
+        "Protected parser receiving and main readback"
+      ]
+    }
   }
 }

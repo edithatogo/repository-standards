@@ -149,6 +149,79 @@ class DependencyGraphTests(unittest.TestCase):
             [{"from": "edithatogo/alpha", "to": "edithatogo/renovate-config", "kind": "renovate_preset"}],
         )
 
+    def test_json5_does_not_normalize_string_contents(self) -> None:
+        for text in (
+            '{extends: ["local>edithatogo/sample,}"], // comment\n}',
+            "{extends: ['local>edithatogo/sample,}'],}",
+            '{"extends": ["local>edithatogo/sample,}"]}',
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(bdg._parse_renovate_config(text), {"extends": ["local>edithatogo/sample,}"]})
+
+    def test_json5_preserves_literals_and_full_grammar(self) -> None:
+        text = r'''{
+            // Comments and trailing commas must not rewrite string contents.
+            extends: ["local>edithatogo/sample,}",],
+            literal: ',] // /* */',
+            escaped: 'can\'t "quote" \\path',
+            café: '\u2603',
+            \u006bey: 'value',
+            continued: 'line\
+break',
+            /* JSON5 numeric syntax */ numbers: [0x10, +2, .5, 1.,],
+        }'''
+        self.assertEqual(bdg._parse_renovate_config(text), {
+            "extends": ["local>edithatogo/sample,}"],
+            "literal": ",] // /* */",
+            "escaped": 'can\'t "quote" \\path',
+            "café": "☃",
+            "key": "value",
+            "continued": "linebreak",
+            "numbers": [16, 2, 0.5, 1.0],
+        })
+
+    def test_renovate_parser_rejects_ambiguous_nonfinite_and_incomplete_input(self) -> None:
+        for text in (
+            '{"extends": [], "extends": ["local>edithatogo/beta"]}',
+            r'{nested: {key: 1, \u006bey: 2}}',
+            '{value: NaN}', '{"value": Infinity}', '{value: -Infinity}',
+            '{nested: [1e9999]}', '{nested: [-1e9999]}',
+            '{extends: [', '{} /* unclosed', '{} trailing', '{} {}',
+            '', 'null', '[]', '"string"',
+        ):
+            with self.subTest(text=text):
+                self.assertIsNone(bdg._parse_renovate_config(text))
+
+    def test_renovate_parse_failure_remains_observable(self) -> None:
+        for blob in ({"text": "{extends: ["}, {"text": ""}, {"text": None}, {}):
+            with self.subTest(blob=blob):
+                graph = bdg.build_graph(
+                    {"schema_version": 1, "standards": {}, "variations": []},
+                    raw_repos=[{"name": name, "visibility": "PUBLIC"} for name in ("alpha", "beta")],
+                    repo_details=[
+                        {
+                            "name": "alpha", "visibility": "PUBLIC", "renovate_json5": blob,
+                            "merge_reconcile": {"text": "uses: edithatogo/beta/.github/workflows/check.yml@deadbeef"},
+                            "dependencyGraphManifests": {"nodes": [{"dependencies": {"nodes": [
+                                {"packageName": "edithatogo/beta"},
+                            ]}}]},
+                        },
+                        {"name": "beta", "visibility": "PUBLIC"},
+                    ],
+                )
+                self.assertTrue(graph["repositories"][0]["controls"]["renovate"])
+                self.assertIn("renovate_parse_error", {item["issue"] for item in graph["unannotated_drift"]})
+                self.assertEqual({edge["kind"] for edge in graph["edges"]}, {"manifest_dependency", "workflow_reuse"})
+
+    def test_renovate_parser_size_and_depth_limits(self) -> None:
+        at_limit = '{"value":"' + 'a' * (64 * 1024 - len('{"value":""}')) + '"}'
+        self.assertIsNotNone(bdg._parse_renovate_config(at_limit))
+        self.assertIsNone(bdg._parse_renovate_config(at_limit + ' '))
+        self.assertIsNone(bdg._parse_renovate_config(at_limit.replace('a', 'é')))
+        self.assertIsNotNone(bdg._parse_renovate_config('{value:' + '[' * 31 + '0' + ']' * 31 + '}'))
+        self.assertIsNone(bdg._parse_renovate_config('{value:' + '[' * 32 + '0' + ']' * 32 + '}'))
+        self.assertIsNone(bdg._parse_renovate_config('{value:' + '[' * 2000 + '0' + ']' * 2000 + '}'))
+
     def test_managed_caller_satisfies_merge_conflict_and_workflow_edge(self) -> None:
         standards = {"schema_version": 1, "standards": {}, "variations": []}
         raw_repos = [

@@ -1,6 +1,7 @@
 """Query and validate the estate dependency & toolchain graph.
 
-Uses only the Python standard library. Live queries run batched GitHub GraphQL
+Uses the hash-pinned JSON5 parser in tooling/estate-evidence-requirements.txt.
+Live queries run batched GitHub GraphQL
 requests for repository metadata and `dependencyGraphManifests` completeness
 headers, paired with GitHub's Dependency Graph SBOM API
 (`/dependency-graph/sbom`) for resolved package dependencies via `gh api` on
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -27,6 +29,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import json5
+
 OWNER = "edithatogo"
 DEFAULT_WORKERS = 4
 MAX_WORKERS = 6
@@ -35,6 +39,8 @@ MANIFEST_HEADER_PAGE_SIZE = 100
 MANIFEST_PAGE_SIZE = 10
 MANIFEST_INITIAL_DEPS_PAGE_SIZE = 50
 MANIFEST_EXTRA_DEPS_PAGE_SIZE = 100
+MAX_RENOVATE_CONFIG_BYTES = 64 * 1024
+MAX_RENOVATE_CONFIG_DEPTH = 32
 
 PURL_TYPE_TO_MANAGER = {
     "cargo": "CARGO",
@@ -410,100 +416,29 @@ def detect_ecosystems(node: dict[str, Any]) -> list[str]:
     return sorted(found)
 
 
-def _strip_jsonc_and_normalize_json5(text: str) -> str:
-    """Normalize common JSON5 (comments, single quotes, unquoted keys, trailing commas) to strict JSON."""
-    out: list[str] = []
-    i = 0
-    n = len(text)
-    while i < n:
-        ch = text[i]
-        # Line comment
-        if ch == "/" and i + 1 < n and text[i + 1] == "/":
-            i += 2
-            while i < n and text[i] != "\n":
-                i += 1
-            continue
-        # Block comment
-        if ch == "/" and i + 1 < n and text[i + 1] == "*":
-            i += 2
-            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
-                i += 1
-            i += 2
-            continue
-        # Double-quoted string (preserve verbatim)
-        if ch == '"':
-            out.append(ch)
-            i += 1
-            while i < n:
-                c = text[i]
-                out.append(c)
-                if c == "\\" and i + 1 < n:
-                    i += 1
-                    out.append(text[i])
-                elif c == '"':
-                    i += 1
-                    break
-                i += 1
-            continue
-        # Single-quoted string -> double-quoted JSON string
-        if ch == "'":
-            out.append('"')
-            i += 1
-            while i < n:
-                c = text[i]
-                if c == "\\" and i + 1 < n:
-                    nxt = text[i + 1]
-                    if nxt == "'":
-                        out.append("'")
-                    elif nxt == '"':
-                        out.append('\\"')
-                    else:
-                        out.append("\\" + nxt)
-                    i += 2
-                elif c == '"':
-                    out.append('\\"')
-                    i += 1
-                elif c == "'":
-                    out.append('"')
-                    i += 1
-                    break
-                else:
-                    out.append(c)
-                    i += 1
-            continue
-        # Unquoted object key: identifier followed by ':'
-        if ch.isalpha() or ch in ("_", "$"):
-            start = i
-            i += 1
-            while i < n and (text[i].isalnum() or text[i] in ("_", "$")):
-                i += 1
-            ident = text[start:i]
-            j = i
-            while j < n and text[j] in (" ", "\t", "\r", "\n"):
-                j += 1
-            if j < n and text[j] == ":" and ident not in ("true", "false", "null"):
-                prev_chars = "".join(out).rstrip()
-                if not prev_chars or prev_chars[-1] in ("{", ","):
-                    out.append(f'"{ident}"')
-                    continue
-            out.append(ident)
-            continue
-        out.append(ch)
-        i += 1
-    normalized = "".join(out)
-    normalized = re.sub(r",(\s*[}\]])", r"\1", normalized)
-    return normalized
-
-
 def _parse_renovate_config(text: str) -> dict[str, Any] | None:
+    """Parse one bounded JSON5 object; ambiguous or unsupported input stays unknown."""
+    if len(text) > MAX_RENOVATE_CONFIG_BYTES:
+        return None
     try:
-        parsed = json.loads(text)
-    except json.JSONDecodeError:
-        try:
-            parsed = json.loads(_strip_jsonc_and_normalize_json5(text))
-        except json.JSONDecodeError:
+        if len(text.encode("utf-8")) > MAX_RENOVATE_CONFIG_BYTES:
             return None
-    return parsed if isinstance(parsed, dict) else None
+        parsed = json5.loads(text, allow_duplicate_keys=False, consume_trailing=True)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(parsed, dict):
+        return None
+    pending: list[tuple[Any, int]] = [(parsed, 1)]
+    while pending:
+        value, depth = pending.pop()
+        if isinstance(value, (dict, list)):
+            if depth > MAX_RENOVATE_CONFIG_DEPTH:
+                return None
+            children = value.values() if isinstance(value, dict) else value
+            pending.extend((child, depth + 1) for child in children)
+        elif isinstance(value, float) and not math.isfinite(value):
+            return None
+    return parsed
 
 
 def extract_renovate_extends_edges(repo_name: str, text: str, known_repos: set[str]) -> list[dict[str, str]]:
@@ -1118,8 +1053,8 @@ def build_graph(
             blob = node.get(alias)
             if blob is not None:
                 has_renovate = True
-                if isinstance(blob, dict) and blob.get("text"):
-                    ren_texts.append(blob["text"])
+                text = blob.get("text") if isinstance(blob, dict) else None
+                ren_texts.append(text if isinstance(text, str) else "")
 
         has_dependabot = any(node.get(alias) is not None for alias, _ in DEPENDABOT_CONFIG_FILES)
         wf_texts = [

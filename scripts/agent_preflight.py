@@ -9,7 +9,7 @@ failures before pushing:
                             (-I -S -W error) for pure-stdlib modules, or under
                             isolated Python (-I -W error) with an allowlist
                             import guard (stdlib + repo-local + hash-verified
-                            policy deps yaml/fastjsonschema and the pinned
+                            policy deps yaml/json5/fastjsonschema and the pinned
                             first-party models_lang_decisions) for dependency-
                             backed tests, always blocking unapproved imports
                             such as pytest.
@@ -49,7 +49,7 @@ DEFAULT_BASE_REF = "origin/main"
 DEFAULT_TIMEOUT_S = 120.0
 
 APPROVED_POLICY_THIRD_PARTY_MODULES: frozenset[str] = frozenset(
-    {"yaml", "_yaml", "fastjsonschema", "models_lang_decisions"}
+    {"yaml", "_yaml", "json5", "fastjsonschema", "models_lang_decisions"}
 )
 
 PIN_PRODUCER_SCRIPTS: tuple[str, ...] = (
@@ -111,7 +111,7 @@ _POLICY_GUARDED_RUNNER = (
     "from pathlib import Path\n"
     "scripts_dir, tests_dir, module_name = sys.argv[1], sys.argv[2], sys.argv[3]\n"
     "sys.path[:0] = [scripts_dir, tests_dir]\n"
-    "APPROVED = frozenset({'yaml', '_yaml', 'fastjsonschema', 'models_lang_decisions'})\n"
+    "APPROVED = frozenset({'yaml', '_yaml', 'json5', 'fastjsonschema', 'models_lang_decisions'})\n"
     "STDLIB = frozenset(sys.stdlib_module_names) | frozenset(sys.builtin_module_names)\n"
     "LOCAL_ROOTS = (Path(scripts_dir).resolve(), Path(tests_dir).resolve())\n"
     "REPO_ROOT = LOCAL_ROOTS[0].parent\n"

@@ -1,3 +1,6 @@
-# Isolated evidence-schema tooling; no consumer product dependency.
+# Isolated evidence-schema and dependency-graph tooling; no consumer product dependency.
 # Verified wheel: https://pypi.org/project/fastjsonschema/2.22.3/
 fastjsonschema==2.22.3 --hash=sha256:f670b443830b75aca3f00b75949efa20f4b2a80302ec7a21505c28dd54cffd43
+# JSON5 grammar, Apache-2.0; pure-Python wheel with no runtime dependencies.
+# Verified wheel: https://pypi.org/project/json5/0.18.0/
+json5==0.18.0 --hash=sha256:7f79a2e2a37c4745dda5441f3b5fdee4eab6b127535a77878948921717c594ce
