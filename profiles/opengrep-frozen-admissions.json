@@ -137,14 +137,14 @@
         },
         {
           "path": "scripts/agent_preflight.py",
-          "finding_sha256": "398525dc9c6318f78466c1bb56dc6ea56d99902bc6885bf6d32e111009710654",
+          "finding_sha256": "3b1e9443dd4ab69aad5e3748592756129342f4292f33b6df648da465b760f6f6",
           "rule_id": "python_crypto_rule-hash-sha1",
           "severity": "WARNING",
-          "source_sha256": "745267c562b459568dc1cc65bf3bff379ecf949c7675cf5409e678d569609f32",
+          "source_sha256": "a8f272e63d2390bd7be407c22b17890705e88a773c73de04a4a32cce00a9bcc7",
           "prerequisites": [],
           "inventory_prerequisites": [],
           "reason": "git_blob_sha1 explicitly constructs a Git blob header. The preflight uses its result to compare actual producer-file bytes with PRODUCER_PINS. This is the Git object identity required by that pin contract, not an application authentication or password digest.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/901#top"
         },
         {
           "path": "scripts/build_privacy_guard_wheels.py",
