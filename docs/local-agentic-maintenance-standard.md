@@ -465,19 +465,3 @@ To adopt in a public downstream repository:
    does not qualify another repository or runner by itself.
 5. Follow [public candidate publication](#publish-a-public-candidate). Do not
    enable a paid model, expand token permissions or disable existing gates.
-
-### YOLO Fleet Caller (`agent-fleet-caller.yml`)
-
-For downstream repositories opting into the 39-workflow live read+write fleet
-(instead of the legacy scheduled preview template):
-
-1. Copy [`managed-files/templates/agent-fleet-caller.yml`](../managed-files/templates/agent-fleet-caller.yml)
-   into `.github/workflows/` and replace `<REVIEWED_STANDARDS_COMMIT_SHA>` with
-   a reviewed 40-character SHA of `edithatogo/repository-standards`.
-2. Configure `GH_PAT` on the receiving repository so PR-creating jobs trigger
-   required CI checks. Pass `sign_commits: true` on non-conflict PR workflows
-   if the target branch enforces `required_signatures`.
-3. Seed required trigger labels with:
-   `python3 scripts/compile_aw.py --list-labels` piped to `gh label create --force`.
-4. All workflows honor `steps.prepare.outputs.needs_agent != 'false'` pre-gates
-   and bidirectional pairing in [`config/workflow-pairing-registry.json`](../config/workflow-pairing-registry.json).

@@ -124,8 +124,6 @@ jobs:
         ctx_path.write_text(json.dumps(ctx, indent=2) + '\n', encoding='utf-8')
         PY
         NEEDS_AGENT="true"
-        if [[ "$EVENT_NAME" != "workflow_dispatch" && "$EVENT_NAME" != "workflow_call" ]]; then
-        fi
         printf "needs_agent=%s\n" "$NEEDS_AGENT" >> "$GITHUB_OUTPUT"
     - name: Start local llama-server (MTP)
       id: local-llm
