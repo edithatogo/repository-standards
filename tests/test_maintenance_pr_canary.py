@@ -214,6 +214,12 @@ class MaintenancePRCanaryTests(unittest.TestCase):
         with self.assertRaisesRegex(canary.CanaryError, "receipt_digest_mismatch"):
             canary.read_receipt(path, digest)
 
+    def test_invalid_revision_in_validation_receipt_fails_with_receipt_reason(self):
+        receipt = self.prepare()
+        for revision in (None, "v99", [], {}):
+            with self.subTest(revision=revision), self.assertRaisesRegex(canary.CanaryError, "^validation_receipt$"):
+                canary.validate_receipt({**receipt, "revision": revision, "fixture_sha256": ""})
+
     def test_only_owner_dispatch_on_received_main_admits_the_canary(self):
         env = {"GITHUB_REPOSITORY": "edithatogo/repository-standards", "GITHUB_REPOSITORY_ID": "1318044577",
                "GITHUB_ACTOR_ID": "15080672", "GITHUB_TRIGGERING_ACTOR": "edithatogo",

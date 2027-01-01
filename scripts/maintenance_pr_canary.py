@@ -156,6 +156,7 @@ def validate_receipt(receipt: dict[str, Any]) -> None:
         and receipt.get("repository") == REPOSITORY and receipt.get("repository_id") == REPOSITORY_ID
         and receipt.get("action") == ACTION and receipt.get("branch") == BRANCH
         and receipt.get("allowed_paths") == [DOC_PATH]
+        and receipt.get("revision") in ("v1", "v2")
         and receipt.get("fixture_sha256") == hashlib.sha256(fixture_bytes(receipt.get("revision", ""))).hexdigest(),
         "validation_receipt",
     )

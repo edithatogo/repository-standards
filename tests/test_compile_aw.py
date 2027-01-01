@@ -292,6 +292,19 @@ class CompileAwTests(unittest.TestCase):
         _, _, other, _ = self._compile_text(FILE_EDIT_TEMPLATE, name="documentation-checker")
         self.assertNotIn("publisher_canary", other["on"]["workflow_dispatch"]["inputs"])
 
+    def test_committed_setup_validator_matches_the_generator(self):
+        cfg = yaml.safe_load((CONFIG_DIR / "setup-validator.yaml").read_text(encoding="utf-8"))
+        metadata = cfg["aw_template"]
+        expected = compile_aw.build_workflow(
+            slug=metadata["name"], title=metadata["title"],
+            tier_spec=compile_aw.load_manifest_tiers(compile_aw.MANIFEST_PATH)[metadata["tier"]],
+            on_block={"workflow_dispatch": {}},
+            safe_outputs={key: {} for key in metadata["safe_outputs"]},
+            config_rel="config/mini-swe-agent/setup-validator.yaml", trigger_mode="live",
+        )
+        self.assertEqual((WORKFLOWS_DIR / "agent-setup-validator.yml").read_text(encoding="utf-8"),
+                         compile_aw._dump_workflow_yaml(expected))
+
     def test_write_pr_flag_and_merge_conflict_resolver(self):
         slug, cfg, wf, raw = self._compile_text(
             PR_COMMENT_TEMPLATE,
