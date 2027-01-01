@@ -470,6 +470,7 @@ Draft release notes.
         sv = (WORKFLOWS_DIR / "agent-setup-validator.yml").read_text(encoding="utf-8")
         self.assertIn("deterministic_scan", sv)
         self.assertIn("tooling_files", sv)
+        self.assertIn("Pre-hydrated deterministic_scan", sv)
         self.assertIn('--arg marker "$MARKER"', sv)
 
 

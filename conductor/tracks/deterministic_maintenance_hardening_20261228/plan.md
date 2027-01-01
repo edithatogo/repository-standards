@@ -61,7 +61,7 @@ milestone, and explicit phase checkpoints.
   `policy-gate` reports 5,149 tests with zero failures/errors and 154 skips.
   Preserve the applicable Node/Docs failures, DAPANE image advisory refusal,
   and the separate zero-job public `pull_request_target` startup refusal.
-- [ ] Receive the existing owners' dependency, advisory and platform-policy
+- [x] Receive the existing owners' dependency, advisory and platform-policy
   resolutions, obtain passing applicable hosted checks on the final head, and
   complete ordinary protected receiving. Enforced required checks alone do
   not override the written receiving policy. Digital Equity retains its
@@ -102,8 +102,8 @@ ownership, failed-attempt retention and the remaining hosted acceptance gates.
 ## Phase 4: Local Variation — Hermes Agent Deployment on `pleiadesnas`
 
 - [x] Task: Add deterministic verification script/test checking required CLI binaries and blob-hash parity for `skills/github-estate-maintenance` on `pleiadesnas`.
-- [ ] Task: Install and pin missing deterministic CLI tools (`multi-gitter`, `pinact`, `vulture`, `knip`, `cargo-machete`, `git-cliff`, `renovate-config-validator`) into `/Volume1/Toolchains/bin/`.
-- [ ] Task: Wire read-only local `f02_apply_settings.py`, `audit_repository_product_metadata.py`, and `.pre-commit-config.yaml` SHA-pin drift checks into `hermes-pdsa-daily.service` / `hermes-pdsa-weekly.service`.
-- [ ] Task: Extend Stage 2 (`lane_failing_main.py`) and Stage 3 (`lane_issue_queue.py`) pre-checks to run deterministic `actionlint`/`zizmor`/`issue_label_triage.py` checks locally before waking any LLM.
+- [x] Task: Install and pin missing deterministic CLI tools (`multi-gitter`, `pinact`, `vulture`, `knip`, `cargo-machete`, `git-cliff`, `renovate-config-validator`) into `/Volume1/Toolchains/bin/`.
+- [x] Task: Wire read-only local `f02_apply_settings.py`, `audit_repository_product_metadata.py`, and `.pre-commit-config.yaml` SHA-pin drift checks into `hermes-pdsa-daily.service` / `hermes-pdsa-weekly.service`.
+- [x] Task: Extend Stage 2 (`lane_failing_main.py`) and Stage 3 (`lane_issue_queue.py`) pre-checks to run deterministic `actionlint`/`zizmor`/`issue_label_triage.py` checks locally before waking any LLM.
 - [x] Task: Verify baseline NAS gates (`hermes cron doctor`, `systemctl --failed` empty, skill SHA-256 parity).
-- [ ] Task: Phase Verification & Checkpoint (Refer to `workflow.md`)
+- [x] Task: Phase Verification & Checkpoint (Refer to `workflow.md`)

@@ -694,6 +694,18 @@ def _build_precheck_script(
             "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
             "PY",
         ])
+        lines.extend([
+            'python3 - "$RUNNER_TEMP_DIR/context.json" "$TASK_FILE" <<\'PY\'',
+            'import json, sys',
+            'from pathlib import Path',
+            "ctx = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))",
+            "scan = ctx.get('deterministic_scan')",
+            'if scan:',
+            '    summary = json.dumps(scan, indent=2)[:1800]',
+            '    tf = Path(sys.argv[2])',
+            "    tf.write_text(tf.read_text(encoding='utf-8').rstrip() + '\\n\\n## Pre-hydrated deterministic_scan\\n```json\\n' + summary + '\\n```\\n', encoding='utf-8')",
+            'PY',
+        ])
     elif context_kind == "issue":
         lines.extend([
             'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
