@@ -712,32 +712,31 @@ def _build_precheck_script(
             'fi',
         ])
     if not conflict_resolver:
-        lines.extend([
-            'NEEDS_AGENT="true"',
-            'if [[ "$EVENT_NAME" != "workflow_dispatch" && "$EVENT_NAME" != "workflow_call" ]]; then',
-        ])
+        gate_lines: list[str] = []
         if include_failed_checks:
-            lines.extend([
+            gate_lines.extend([
                 '  if ! python3 -c "import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get(\'failed_checks\') else 1)" "$RUNNER_TEMP_DIR/context.json"; then',
                 '    NEEDS_AGENT="false"',
                 '  fi',
             ])
         elif context_kind == "pr" or accept_pr_target:
-            lines.extend([
+            gate_lines.extend([
                 '  if [[ ! -s "$RUNNER_TEMP_DIR/pr.diff" ]]; then',
                 '    NEEDS_AGENT="false"',
                 '  fi',
             ])
         elif context_kind == "issue":
-            lines.extend([
+            gate_lines.extend([
                 '  if [[ ! "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
                 '    NEEDS_AGENT="false"',
                 '  fi',
             ])
-        lines.extend([
-            'fi',
-            'printf "needs_agent=%s\\n" "$NEEDS_AGENT" >> "$GITHUB_OUTPUT"',
-        ])
+        lines.append('NEEDS_AGENT="true"')
+        if gate_lines:
+            lines.append('if [[ "$EVENT_NAME" != "workflow_dispatch" && "$EVENT_NAME" != "workflow_call" ]]; then')
+            lines.extend(gate_lines)
+            lines.append('fi')
+        lines.append('printf "needs_agent=%s\\n" "$NEEDS_AGENT" >> "$GITHUB_OUTPUT"')
     return "\n".join(lines) + "\n"
 
 

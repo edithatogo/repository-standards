@@ -3,47 +3,49 @@ name: Deterministic Agent Escalation Router
   workflow_run:
     types:
     - completed
+    branches:
+    - main
     workflows:
+    - Policy gate
+    - Source quality
+    - Offline Python security
     - CodeQL
     - Privacy and secrets
+    - GitHub Actions security lint
+    - Pinact SHA-Pin Verification
+    - OpenTofu Validate
+    - Scorecard supply-chain security
+    - Grype policy controls
+    - Deterministic Health Suite
+    - Changelog Preview (git-cliff)
+    - Conductor runtime
+    - Documentation link check
+    - Starter catalogue
+    - Evidence gate
+    - Privacy guard tests
+    - Renovate Config Validator
+    - npm tooling security
+    - Publication tools
+    - Receipt boundary fuzzing
     - Estate conformance
     - Estate dependency graph
-    - Stale branch audit
-    - Deterministic issue label triage
-    - Scorecard supply-chain security
-    - Align privacy review qualification
-    - Auto-Update PR Branches
-    - Colab public wheel lock candidate
-    - Conductor runtime
-    - Conflict coding native development
-    - Conflict controller qualification
-    - Conflict transaction qualification
-    - Consolidated Drift Report
-    - Continuous publication canary
-    - CTW privacy review qualification
-    - Dataset catalogue
-    - Decision runtime archive canary
-    - Dependency snapshot replay
-    - Digital Equity privacy review qualification
-    - Documentation link check
     - Estate merge conflict reconciliation
     - Estate PR Auto-Merge
-    - Evidence gate
+    - Auto-Update PR Branches
+    - Stale branch audit
+    - Stale Lifecycle
+    - Deterministic issue label triage
+    - Consolidated Drift Report
     - External hold re-check
-    - F02 enforcement canary
-    - F05 supply-chain canary
-    - Grype policy controls
+    - Pull request integration plan
+    - PR Auto-Merge Guard (Solo Maintainer)
+    - Read-only PR cron pilot
+    - Repository product metadata audit
+    - Dataset catalogue
     - Hugging Face registry
-    - Inventory coverage receipt canary
-    - Inventory telemetry coverage
-    - Local agent maintenance
-    - Local integration model benchmark
-    - Merge conflict qualification
-    - Merge conflict reconciliation
     - Model catalogue readiness
     - Model catalogue surveillance
-    - NLI exact asset snapshot canary
-    - NLI isolated model load canary
+    - Inventory telemetry coverage
   workflow_dispatch:
     inputs:
       source_workflow:
