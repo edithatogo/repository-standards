@@ -33,7 +33,8 @@
     894,
     895,
     896,
-    897
+    897,
+    902
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -83,16 +84,68 @@
   },
   "library_replacements": {
     "LIB01": {
-      "status": "in_progress",
+      "status": "implementation_qualified",
       "base_sha": "1f4a2d766ebe606ac191fb8dc6d0993a50caa627",
       "package": "json5==0.18.0",
       "record": "library-replacement-assessment-20270101.md#lib01-implementation--2-january-2027",
-      "remaining_gates": [
-        "Independent parser and exact-source preflight review",
-        "Received immutable admission producer",
-        "Final candidate full policy and hosted checks",
-        "Protected parser receiving and main readback"
-      ]
+      "implementation_complete": true,
+      "source_review": {
+        "build_dependency_graph_sha256": "282095031c1d66b99b156e1bad9bb10f50899c0174f4150a595e42814c558ed3",
+        "agent_preflight_sha256": "a8f272e63d2390bd7be407c22b17890705e88a773c73de04a4a32cce00a9bcc7",
+        "handwritten_normalizer_lines_removed": 83,
+        "previous_parse_adapter_lines": 9,
+        "replacement_policy_adapter_lines": 23,
+        "independent_reviews": 2
+      },
+      "qualification": {
+        "candidate_commit": "6d4933a85aed09da3725d43c1121784238fc334b",
+        "graph_tests": {
+          "3.15.1": 33,
+          "3.15.2": 33
+        },
+        "focused_integration_tests": 99,
+        "preflight": "pass",
+        "native_enforcement": {
+          "selected": 772,
+          "scanned": 772,
+          "skipped": 0,
+          "observations": 147,
+          "reviewed": 94,
+          "unresolved": 0,
+          "catalogue_sha256": "921625e3d2d591ba4ffff529c0d357f5857b9ad802572f7788e1ebf36c14c0ae"
+        },
+        "initial_hosted_policy_run": 53209360186,
+        "retained_failed_runs": [
+          53209360232
+        ],
+        "local_full_policy": "5437 tests; existing Unix-socket environment failure (2 failures, 1 error); hosted qualification required",
+        "hosted_policy": {
+          "run_id": 53209360186,
+          "artifact_id": 18429366669,
+          "artifact_sha256": "a4e370f4361848ff76db719d681c2e769d0159c90fe011d52f5ead828e244441",
+          "runtime": "3.15.1",
+          "modules": 413,
+          "tests_run": 5437,
+          "skipped": 179,
+          "failures": 0,
+          "errors": 0,
+          "crashes": 0,
+          "timeouts": 0
+        }
+      },
+      "receiving_pull_request": 901,
+      "admission_producer_pull_request": 902,
+      "admission_producer_commit": "5fbecb61ddd3ab28bde58043415e6d74619f944e",
+      "receiving_gate": {
+        "pull_request": 901,
+        "authority": "GitHub protected merge result for the final candidate",
+        "requires": [
+          "Fresh required checks",
+          "Enrolled Python security with the received producer",
+          "Unresolved review threads cleared"
+        ],
+        "does_not_grant": "estate rollout or frontier certification"
+      }
     }
   }
 }
