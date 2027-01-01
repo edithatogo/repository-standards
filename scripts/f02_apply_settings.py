@@ -68,3 +68,21 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def audit_security_and_analysis(repo_metadata: dict) -> dict:
+    """Read-only audit of repository security_and_analysis flags and basic metadata."""
+    sa = repo_metadata.get("security_and_analysis") or {}
+    enabled = {}
+    for key in (
+        "secret_scanning",
+        "secret_scanning_push_protection",
+        "dependabot_security_updates",
+    ):
+        val = sa.get(key)
+        enabled[key] = isinstance(val, dict) and val.get("status") == "enabled"
+    return {
+        "has_description": bool(str(repo_metadata.get("description") or "").strip()),
+        "topic_count": len(repo_metadata.get("topics") or []),
+        "security_and_analysis": enabled,
+    }
