@@ -61,7 +61,7 @@ plan checkboxes identify the scope of individual delivery and acceptance tasks.
 - [x] Phase 7a: (`#894` / `c2cbc6ff`) Add `.alint.yml` + reusable `.github/workflows/repo-standards-harness.yml` (`zeropier/alint`, SHA-verified `spbuilds/repohealth` v0.5.3 with threshold `70`, `editorconfig-checker`, and OpenSSF `security-insights.yml` v2.2.0 check).
 - [x] Phase 7b: (`#894` / `c2cbc6ff`) Add `.github/workflows/release-provenance.yml` (deterministic tarball + `SHA256SUMS`, `actions/attest-build-provenance`, `softprops/action-gh-release`), run fast CodeQL `Analyze (actions)` on PRs/merge_group for 30/30 SAST coverage, and enable `dismiss_stale_reviews_on_push: true` across OpenTofu, F02, and live ruleset `29688322`.
 - [x] Phase 7c: (`#894` / `c2cbc6ff`) Pair `repo-standards-harness.yml` and `release-provenance.yml` in `config/workflow-pairing-registry.json` and cover them in `pinact-verify.yml`.
-- [ ] Phase 7d: Cut signed tag `v2027.01.01` to publish the first SLSA-attested release, re-run `scorecard.yml`, and verify live `repo-standards-harness.yml` + Phase 6c read+write canaries.
+- [x] Phase 7d (`#896` / `v2027.01.02` / Scorecard `53150733546`): Published SLSA-attested release `v2027.01.02` with `dist/provenance.intoto.jsonl` asset (`Signed-Releases: 10/10`, overall OpenSSF Scorecard `8.3 / 10`), verified live `repo-standards-harness.yml` (`alint`, `repohealth`, `editorconfig`, `security-insights`, `typos` clean via `_typos.toml`).
 
 ## Autonomous maintenance qualification packages — 1 January audit
 
