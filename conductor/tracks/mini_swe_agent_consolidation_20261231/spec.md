@@ -26,7 +26,7 @@ patterns** (zero new PyPI dependencies):
 
 ## 2. Governance & Operational Boundary
 
-- The 39 `agent-*.yml` workflows compiled by `scripts/compile_aw.py` from
+- The 38 active `agent-*.yml` workflows compiled by `scripts/compile_aw.py` (`agent-stale-issue-closer` pruned as redundant with `stale.yml`) from
   `OneRose328/awesome-agentic-workflows@00f7e9d076c6b157fc0ffba75f95696094f32a2d`
   operate as an owner-approved **YOLO read-and-write lane**:
   - `agent.mode: yolo`, `agent.confirm_exit: false`, `dry_run: false` by default.
@@ -56,3 +56,20 @@ patterns** (zero new PyPI dependencies):
 | Secrets / privacy CLI wrappers | `secrets_scan.py` (676) | Direct `gitleaks/gitleaks` + `trufflesecurity/trufflehog` / `microsoft/presidio` action steps |
 | GitHub repo settings / rulesets | `f02_enforcement_policy.py` (3,786) | OpenTofu + `integrations/terraform-provider-github` or `github/safe-settings` |
 | Layer B custom agentic state machines | `merge_conflict_*` (14,672) + `issue_lifecycle_*` (8,060) + `maintenance_*` (6,714) + `conductor_*` (4,794) = ~34.2k | Layer A `mini-swe-agent` + `compile_aw.py` + single stdlib `sqlite3` checkpoint store (or `langgraph-checkpoint-sqlite` only if cross-job `interrupt()`/`Command(resume=...)` is required and Python 3.15 binary wheels exist) |
+
+## 4. Operational Coverage & Gap Remediation Architecture (Phase 5)
+
+All 8 verified operational gaps (`G1`–`G8`) map directly onto the single-job
+`mini-swe-agent` architecture (zero cloud LLMs, `env -u GH_TOKEN` inside the
+LLM loop, decoupled deterministic post-steps):
+
+| Gap | Finding (`origin/main` at `d662ffd9`) | `mini-swe-agent` Design Remediation | Phase |
+| --- | --- | --- | --- |
+| `G1` | 30/39 workflows gated on missing `agent:*` trigger labels (only `agent:hold` exists live) | `scripts/compile_aw.py --list-labels` prints all required `agent:*` trigger labels (pure Python, zero subprocesses) for idempotent seeding via `gh label create --force` | 5a |
+| `G2` | `GITHUB_TOKEN`-created candidate PRs suppress `pull_request` CI checks and deadlock `required_status_checks` | Declare `workflow_call.secrets.GH_PAT: {required: false}` and use `GH_TOKEN: ${{ secrets.GH_PAT || github.token }}` only in the `Publish deterministic outputs` step of PR-creating workflows; keep `env -u GH_TOKEN` inside `run-agent` | 5a |
+| `G3` | `fetch-depth: 1` truncates git history and tags on 5 release/dependency workflows | Set `fetch-depth: 0` for `REPO_HISTORY_SLUGS` (`release-notes-generator`, `migration-guide-generator`, `release-checklist`, `dependency-update-summary`, `dependency-vulnerability-alert`) | 5a |
+| `G4` | 0/39 workflows have recorded live `dry_run: false` end-to-end write runs | Run and record 1 comment+label canary and 1 PR-creating canary proving CI triggers and feeds `pr-merge-chain.yml` | 5b |
+| `G5` | 0 downstream repos receive `agent-*.yml` (`managed-files/` references only legacy `local-agent-maintenance.yml`) | Add `managed-files/templates/agent-fleet-caller.yml` calling pinned `workflow_call` entrypoints and roll out via `scripts/fleet_rollout.py` (`multi-gitter`) | 5c |
+| `G6` | Several agents only comment instead of mutating GitHub state | Add deterministic JSON-output post-step mutations for `auto-assign-reviewer` (`gh pr edit --add-reviewer`), `milestone-assigner` (`gh issue edit --milestone`), `duplicate-detector` (`duplicate` label), and `security-review-requester` (`security-review` label) | 5d |
+| `G7` | Duplicate/overlapping workflows (`agent-stale-issue-closer` vs `stale.yml`; `auto-triage` vs `issue-label-triage`; legacy `local-agent-maintenance.yml`) | Delete `agent-stale-issue-closer`; document `auto-triage` vs `issue-label-triage` scope; retire twice-daily read-only `local-agent-maintenance.yml` alongside Phase 3 SHA-pin renewal | 5a / 3 |
+| `G8` | Uncovered tasks: CI-failure diagnosis/fix PRs, settings drift remediation, signed commits on `required_signatures` repos | Add `agent-ci-failure-fixer` (`mini-swe-agent` 9B edit+PR); stand up OpenTofu `infra/github-settings/` + reconcile F02 `delete_branch_on_merge`; support optional GraphQL `createCommitOnBranch` signing in post-step | 5d–5e |

@@ -24,6 +24,9 @@ name: 'Agent: Merge Conflict Helper'
         required: false
         type: boolean
         default: false
+    secrets:
+      GH_PAT:
+        required: false
   pull_request:
     types:
     - labeled
@@ -197,7 +200,7 @@ jobs:
       if: success()
       shell: bash
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
         REPO_NAME: ${{ github.repository }}
         CONFIG_PATH: config/mini-swe-agent/merge-conflict-helper.yaml
         RUNNER_TEMP_DIR: ${{ runner.temp }}

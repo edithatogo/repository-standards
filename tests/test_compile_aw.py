@@ -321,7 +321,8 @@ class CompileAwTests(unittest.TestCase):
             local_agent_maintenance._extract_guardrails(loaded)
 
         workflows = sorted(WORKFLOWS_DIR.glob("agent-*.yml"))
-        self.assertGreaterEqual(len(workflows), 39)
+        self.assertGreaterEqual(len(workflows), 38)
+        self.assertFalse((WORKFLOWS_DIR / "agent-stale-issue-closer.yml").exists())
         for wf_path in workflows:
             raw = wf_path.read_text(encoding="utf-8")
             wf = yaml.safe_load(raw)
@@ -340,6 +341,16 @@ class CompileAwTests(unittest.TestCase):
                 ),
                 f"{wf_path.name} has no reachable GitHub write invocation",
             )
+            if "gh pr create" in raw:
+                self.assertIn(
+                    "GH_PAT",
+                    ((on_block.get("workflow_call") or {}).get("secrets") or {}),
+                    f"{wf_path.name} must declare workflow_call.secrets.GH_PAT",
+                )
+                self.assertIn("secrets.GH_PAT || github.token", raw, wf_path.name)
+            slug = wf_path.stem.removeprefix("agent-")
+            if slug in compile_aw.REPO_HISTORY_SLUGS:
+                self.assertIn("fetch-depth: 0", raw, f"{wf_path.name} must use fetch-depth: 0")
 
     def test_repo_context_live_triggers_and_idempotent_writes(self):
         repo_comment_tmpl = """---
@@ -408,6 +419,18 @@ Draft release notes.
         self.assertEqual(wf["on"]["schedule"], [{"cron": "11 8 * * 5"}])
         self.assertNotIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
         self.assertNotIn("issue_number", wf["on"]["workflow_dispatch"]["inputs"])
+        self.assertIn("GH_PAT", wf["on"]["workflow_call"]["secrets"])
+        self.assertIn("secrets.GH_PAT || github.token", raw)
+        self.assertEqual(wf["jobs"]["run-agent"]["steps"][0]["with"]["fetch-depth"], 1)
+
+    def test_collect_trigger_labels_and_history_depth(self):
+        labels = dict(compile_aw.collect_trigger_labels(WORKFLOWS_DIR))
+        self.assertIn("agent:resolve-conflicts", labels)
+        self.assertIn("agent:secret-leak-detector", labels)
+        self.assertNotIn("agent:stale-issue-closer", labels)
+        self.assertGreaterEqual(len(labels), 25)
+        self.assertIn("release-notes-generator", compile_aw.REPO_HISTORY_SLUGS)
+        self.assertIn("dependency-update-summary", compile_aw.REPO_HISTORY_SLUGS)
 
 
 if __name__ == "__main__":
