@@ -433,5 +433,23 @@ Draft release notes.
         self.assertIn("dependency-update-summary", compile_aw.REPO_HISTORY_SLUGS)
 
 
+
+    def test_phase5d_mutations_ci_fixer_and_sign_commits(self):
+        aar = (WORKFLOWS_DIR / "agent-auto-assign-reviewer.yml").read_text(encoding="utf-8")
+        self.assertIn("--add-reviewer", aar)
+        ma = (WORKFLOWS_DIR / "agent-milestone-assigner.yml").read_text(encoding="utf-8")
+        self.assertIn("--milestone", ma)
+        dd = (WORKFLOWS_DIR / "agent-duplicate-detector.yml").read_text(encoding="utf-8")
+        self.assertIn("--add-label", dd)
+        srr = (WORKFLOWS_DIR / "agent-security-review-requester.yml").read_text(encoding="utf-8")
+        self.assertIn("--add-label", srr)
+        cff = (WORKFLOWS_DIR / "agent-ci-failure-fixer.yml").read_text(encoding="utf-8")
+        self.assertIn("failed_checks", cff)
+        self.assertIn("actions: read", cff)
+        self.assertIn("gh pr create", cff)
+        self.assertIn("sign_commits", cff)
+        self.assertIn("createCommitOnBranch", cff)
+
+
 if __name__ == "__main__":
     unittest.main()

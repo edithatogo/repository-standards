@@ -45,7 +45,13 @@ ACCURATE_SLUGS = frozenset({
     "secret-leak-detector",
     "release-notes-generator",
     "migration-guide-generator",
+    "ci-failure-fixer",
 })
+
+EXTRA_SAFE_OUTPUTS_BY_SLUG: dict[str, dict[str, Any]] = {
+    "duplicate-detector": {"add-labels": {"max": 1}},
+    "security-review-requester": {"add-labels": {"max": 2}},
+}
 
 REPO_RELEASE_SLUGS = frozenset({
     "migration-guide-generator",
@@ -303,6 +309,7 @@ def build_task_prompt(
     mode: str,
     has_labels: bool,
     max_labels: int,
+    slug: str = "",
 ) -> str:
     parts = [f"# {title}"]
     for key, heading in (
@@ -329,11 +336,16 @@ def build_task_prompt(
             if has_labels
             else ""
         )
+        extra_line = ""
+        if slug == "auto-assign-reviewer":
+            extra_line = "\n- Write a JSON array of suggested collaborator GitHub logins to `$RUNNER_TEMP/agent_reviewers.json`."
+        elif slug == "milestone-assigner":
+            extra_line = "\n- Write the exact open milestone title to `$RUNNER_TEMP/agent_milestone.txt`."
         output_contract = (
             "## Local Output Contract\n"
             "- Read `$RUNNER_TEMP/context.json` (and `$RUNNER_TEMP/pr.diff` if present) plus relevant repository files.\n"
             "- Write your final concise Markdown report to `$RUNNER_TEMP/agent_report.md`."
-            f"{label_line}\n"
+            f"{label_line}{extra_line}\n"
             "- Do not modify tracked repository files. Do not call `gh`, `git push`, or external network services."
         )
     parts.append(output_contract)
@@ -404,7 +416,7 @@ def build_agent_config(
     return cfg
 
 
-def _build_permissions(safe_outputs: dict[str, Any]) -> dict[str, str]:
+def _build_permissions(safe_outputs: dict[str, Any], *, needs_actions_read: bool = False) -> dict[str, str]:
     perms: dict[str, str] = {"contents": "read"}
     if "create-pull-request" in safe_outputs:
         perms["contents"] = "write"
@@ -414,6 +426,8 @@ def _build_permissions(safe_outputs: dict[str, Any]) -> dict[str, str]:
         perms["issues"] = "write"
     if "create-issue" in safe_outputs or "update-issue" in safe_outputs:
         perms["issues"] = "write"
+    if needs_actions_read:
+        perms["actions"] = "read"
     return perms
 
 
@@ -455,6 +469,13 @@ def _build_triggers(
         "type": "boolean",
         "default": False,
     }
+    if "create-pull-request" in safe_outputs:
+        inputs["sign_commits"] = {
+            "description": "Create candidate PR commits via signed GraphQL createCommitOnBranch API",
+            "required": False,
+            "type": "boolean",
+            "default": False,
+        }
 
     triggers: dict[str, Any] = {
         "workflow_dispatch": {"inputs": copy.deepcopy(inputs)},
@@ -531,6 +552,7 @@ def _build_precheck_script(
     context_kind: str,
     conflict_resolver: bool = False,
     accept_pr_target: bool = False,
+    include_failed_checks: bool = False,
 ) -> str:
     lines = [
         "set -euo pipefail",
@@ -622,6 +644,22 @@ def _build_precheck_script(
             '  rm -f "$RUNNER_TEMP_DIR/pr.json"',
             'fi',
         ])
+        if include_failed_checks:
+            lines.extend([
+                'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
+                '  gh pr checks "$PR_NUMBER" -R "$REPO_NAME" --json name,state,link > "$RUNNER_TEMP_DIR/pr_checks.json" || echo "[]" > "$RUNNER_TEMP_DIR/pr_checks.json"',
+                '  python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/pr_checks.json" <<\'PY\'',
+                "import json, sys",
+                "from pathlib import Path",
+                "ctx_path = Path(sys.argv[1])",
+                "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
+                "checks = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
+                "ctx['failed_checks'] = [c for c in checks if isinstance(c, dict) and str(c.get('state', '')).upper() in ('FAILURE', 'FAIL', 'ERROR', 'TIMED_OUT')][:15]",
+                "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
+                "PY",
+                '  rm -f "$RUNNER_TEMP_DIR/pr_checks.json"',
+                'fi',
+            ])
     elif context_kind == "issue":
         lines.extend([
             'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
@@ -732,7 +770,18 @@ def _build_publish_script(
             '  git add -A',
             f'  git commit -m "chore(agent): {slug}"',
             '  EXISTING_PR="$(gh pr list -R "$REPO_NAME" --state open --head "$BRANCH" --json url --jq ".[0].url // empty")"',
-            '  git push --force-with-lease origin "$BRANCH"',
+            '  if [[ "${SIGN_COMMITS:-false}" == "true" ]]; then',
+            '    BASE_OID="$(git rev-parse HEAD~1)"',
+            '    REPO_NODE_ID="$(gh repo view "$REPO_NAME" --json id --jq .id)"',
+            '    gh api graphql -f query="mutation($o:ID!,$r:String!,$oid:GitObjectID!){createRef(input:{repositoryId:$o,name:$r,oid:$oid}){ref{id}}}" -f o="$REPO_NODE_ID" -f r="refs/heads/${BRANCH}" -f oid="$BASE_OID" >/dev/null 2>&1 || true',
+            '    ADD_JSON="$(python3 -c "import base64,json,pathlib,subprocess; files=[f for f in subprocess.check_output([\x27git\x27,\x27diff\x27,\x27--name-only\x27,\x27--diff-filter=AM\x27,\x27HEAD~1\x27,\x27HEAD\x27],text=True).splitlines() if f]; print(json.dumps([{\x27path\x27:f,\x27contents\x27:base64.b64encode(pathlib.Path(f).read_bytes()).decode()} for f in files]))")"',
+            '    DEL_JSON="$(python3 -c "import json,subprocess; files=[f for f in subprocess.check_output([\x27git\x27,\x27diff\x27,\x27--name-only\x27,\x27--diff-filter=D\x27,\x27HEAD~1\x27,\x27HEAD\x27],text=True).splitlines() if f]; print(json.dumps([{\x27path\x27:f} for f in files]))")"',
+            '    gh api graphql --input - <<EOF >/dev/null',
+            '{"query":"mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}","variables":{"input":{"branch":{"repositoryNameWithOwner":"${REPO_NAME}","branchName":"${BRANCH}"},"expectedHeadOid":"${BASE_OID}","message":{"headline":"chore(agent): ' + slug + '"},"fileChanges":{"additions":${ADD_JSON},"deletions":${DEL_JSON}}}}}',
+            'EOF',
+            '  else',
+            '    git push --force-with-lease origin "$BRANCH"',
+            '  fi',
             '  if [[ -z "$EXISTING_PR" ]]; then',
             f'    gh pr create -R "$REPO_NAME" --head "$BRANCH" --title "{title}" --body-file "$MARKER_REPORT"',
             '  fi',
@@ -808,6 +857,48 @@ def _build_publish_script(
             ])
         else:
             lines.append(f'upsert_issue "{title}"')
+    if slug == "auto-assign-reviewer":
+        lines.extend([
+            'REV_FILE="$RUNNER_TEMP_DIR/agent_reviewers.json"',
+            'if [[ -s "$REV_FILE" && "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
+            '  COLLABS_FILE="$RUNNER_TEMP_DIR/collabs.json"',
+            '  gh api "repos/${REPO_NAME}/collaborators?per_page=100" --jq "[.[].login]" > "$COLLABS_FILE" || echo "[]" > "$COLLABS_FILE"',
+            '  mapfile -t REVIEWERS < <(python3 - "$REV_FILE" "$COLLABS_FILE" <<\'PY\'',
+            "import json, sys",
+            "from pathlib import Path",
+            "wanted = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))",
+            "allowed = set(json.loads(Path(sys.argv[2]).read_text(encoding='utf-8')))",
+            "if isinstance(wanted, list):",
+            "    for login in wanted[:3]:",
+            "        if isinstance(login, str) and login.strip() in allowed:",
+            "            print(login.strip())",
+            "PY",
+            '  )',
+            '  for rev in "${REVIEWERS[@]}"; do',
+            '    gh pr edit "$PR_NUMBER" -R "$REPO_NAME" --add-reviewer "$rev" || true',
+            '  done',
+            'fi',
+        ])
+    if slug == "milestone-assigner":
+        lines.extend([
+            'MS_FILE="$RUNNER_TEMP_DIR/agent_milestone.txt"',
+            'if [[ -s "$MS_FILE" && "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
+            '  MS_LIST="$RUNNER_TEMP_DIR/milestones.json"',
+            '  gh api "repos/${REPO_NAME}/milestones?state=open&per_page=100" --jq "[.[].title]" > "$MS_LIST" || echo "[]" > "$MS_LIST"',
+            '  MS_TITLE="$(python3 - "$MS_FILE" "$MS_LIST" <<\'PY\'',
+            "import json, sys",
+            "from pathlib import Path",
+            "wanted = Path(sys.argv[1]).read_text(encoding='utf-8').strip()",
+            "allowed = set(json.loads(Path(sys.argv[2]).read_text(encoding='utf-8')))",
+            "if wanted in allowed:",
+            "    print(wanted)",
+            "PY",
+            '  )"',
+            '  if [[ -n "$MS_TITLE" ]]; then',
+            '    gh issue edit "$ISSUE_NUMBER" -R "$REPO_NAME" --milestone "$MS_TITLE" || true',
+            '  fi',
+            'fi',
+        ])
     return "\n".join(lines) + "\n"
 
 
@@ -823,7 +914,8 @@ def build_workflow(
 ) -> dict[str, Any]:
     context_kind = detect_context_kind(on_block)
     accept_pr_target = _repo_accepts_pr_target(context_kind, safe_outputs)
-    permissions = _build_permissions(safe_outputs)
+    needs_actions_read = slug == "ci-failure-fixer"
+    permissions = _build_permissions(safe_outputs, needs_actions_read=needs_actions_read)
     triggers = _build_triggers(
         on_block,
         slug=slug,
@@ -881,6 +973,7 @@ def build_workflow(
                 context_kind=context_kind,
                 conflict_resolver=conflict_resolver,
                 accept_pr_target=accept_pr_target,
+                include_failed_checks=(slug == "ci-failure-fixer"),
             )
         ),
     }
@@ -959,6 +1052,8 @@ def build_workflow(
     }
     if conflict_resolver:
         publish_env["BASE_REF"] = "${{ steps.prepare.outputs.base_ref }}"
+    if creates_pr:
+        publish_env["SIGN_COMMITS"] = "${{ inputs.sign_commits == true && 'true' || 'false' }}"
 
     steps: list[dict[str, Any]] = [
         {
@@ -1050,6 +1145,8 @@ def compile_template(
     fm, title, sections = parse_template(markdown)
     on_block = extract_on_block(fm)
     safe_outputs = dict(fm.get("safe-outputs")) if isinstance(fm.get("safe-outputs"), dict) else {}
+    for k, v in EXTRA_SAFE_OUTPUTS_BY_SLUG.get(slug, {}).items():
+        safe_outputs.setdefault(k, v)
     if write_pr and "create-pull-request" not in safe_outputs:
         safe_outputs["create-pull-request"] = {"max": 1}
     tier = select_tier(slug, safe_outputs, tier_override)
@@ -1066,6 +1163,7 @@ def compile_template(
         mode=mode,
         has_labels=has_labels,
         max_labels=max_labels,
+        slug=slug,
     )
 
     config_rel = f"config/mini-swe-agent/{slug}.yaml"

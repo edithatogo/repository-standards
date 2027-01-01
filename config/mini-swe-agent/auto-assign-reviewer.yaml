@@ -142,4 +142,5 @@ aw_template:
     ## Local Output Contract
     - Read `$RUNNER_TEMP/context.json` (and `$RUNNER_TEMP/pr.diff` if present) plus relevant repository files.
     - Write your final concise Markdown report to `$RUNNER_TEMP/agent_report.md`.
+    - Write a JSON array of suggested collaborator GitHub logins to `$RUNNER_TEMP/agent_reviewers.json`.
     - Do not modify tracked repository files. Do not call `gh`, `git push`, or external network services.

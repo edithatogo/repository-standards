@@ -218,3 +218,22 @@ jobs:
         if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
           upsert_comment "$PR_NUMBER"
         fi
+        REV_FILE="$RUNNER_TEMP_DIR/agent_reviewers.json"
+        if [[ -s "$REV_FILE" && "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+          COLLABS_FILE="$RUNNER_TEMP_DIR/collabs.json"
+          gh api "repos/${REPO_NAME}/collaborators?per_page=100" --jq "[.[].login]" > "$COLLABS_FILE" || echo "[]" > "$COLLABS_FILE"
+          mapfile -t REVIEWERS < <(python3 - "$REV_FILE" "$COLLABS_FILE" <<'PY'
+        import json, sys
+        from pathlib import Path
+        wanted = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
+        allowed = set(json.loads(Path(sys.argv[2]).read_text(encoding='utf-8')))
+        if isinstance(wanted, list):
+            for login in wanted[:3]:
+                if isinstance(login, str) and login.strip() in allowed:
+                    print(login.strip())
+        PY
+          )
+          for rev in "${REVIEWERS[@]}"; do
+            gh pr edit "$PR_NUMBER" -R "$REPO_NAME" --add-reviewer "$rev" || true
+          done
+        fi

@@ -215,3 +215,20 @@ jobs:
         if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then
           upsert_comment "$ISSUE_NUMBER"
         fi
+        MS_FILE="$RUNNER_TEMP_DIR/agent_milestone.txt"
+        if [[ -s "$MS_FILE" && "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then
+          MS_LIST="$RUNNER_TEMP_DIR/milestones.json"
+          gh api "repos/${REPO_NAME}/milestones?state=open&per_page=100" --jq "[.[].title]" > "$MS_LIST" || echo "[]" > "$MS_LIST"
+          MS_TITLE="$(python3 - "$MS_FILE" "$MS_LIST" <<'PY'
+        import json, sys
+        from pathlib import Path
+        wanted = Path(sys.argv[1]).read_text(encoding='utf-8').strip()
+        allowed = set(json.loads(Path(sys.argv[2]).read_text(encoding='utf-8')))
+        if wanted in allowed:
+            print(wanted)
+        PY
+          )"
+          if [[ -n "$MS_TITLE" ]]; then
+            gh issue edit "$ISSUE_NUMBER" -R "$REPO_NAME" --milestone "$MS_TITLE" || true
+          fi
+        fi
