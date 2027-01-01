@@ -29,6 +29,6 @@ jobs:
         with:
           tectonic-version: "0.17.0"
       - name: Install test dependencies
-        run: python -m pip install pytest
+        run: python -m pip install pytest==9.2.0
       - name: Run required gate
         run: make required-gate
