@@ -108,10 +108,16 @@ and milestones, so only part belongs to a PR action.
 
 [create-pull-request](https://github.com/peter-evans/create-pull-request) supports
 stable branches, updating an existing PR, selected paths, body files, supported
-commit signing, and PR/head/verification outputs. Its default `GITHUB_TOKEN`
-does not trigger subsequent push/PR workflows. Token identity and actual required
-check execution must therefore be qualified together. Conflict-resolution
+commit signing, and PR/head/verification outputs. Current GitHub documentation
+places `GITHUB_TOKEN`-generated PR runs in an approval-required state; push events
+still do not trigger runs. Token identity and actual autonomous required-check
+execution must therefore be qualified together. Conflict-resolution
 publication needs its own base/head fixtures rather than assumed equivalence.
+
+The owner-authorized [LIB02 canary](pr-publisher-canary-20270102.md) uses pinned
+v8.1.6 in the existing Setup Validator, with fixed documentation revisions and
+explicit receiving. This does not yet replace the eight ordinary publishers or
+qualify the action's force-update path as compare-and-swap equivalent.
 
 Required canary: repeated delivery updates only the owned target; source/base
 movement invalidates stale validation; published head/tree readback matches the

@@ -17,6 +17,13 @@ from typing import Any
 
 import yaml
 
+from maintenance_pr_canary import (
+    ACTION as PINNED_CREATE_PULL_REQUEST,
+    BRANCH as CANARY_BRANCH,
+    COMMIT_MESSAGE as CANARY_COMMIT_MESSAGE,
+    DOC_PATH as CANARY_DOC_PATH,
+)
+
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "managed-files" / "manifest.json"
@@ -27,6 +34,7 @@ UPSTREAM_PINNED_REF = "00f7e9d076c6b157fc0ffba75f95696094f32a2d"
 
 PINNED_CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 PINNED_SETUP_PYTHON = "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+PINNED_UPLOAD_ARTIFACT = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 
 PROMPT_CHAR_LIMIT = 6000
 MAX_SAFE_LABEL_COUNT = 5
@@ -171,6 +179,8 @@ def _dump_workflow_yaml(data: dict[str, Any]) -> str:
         f"uses: {PINNED_SETUP_PYTHON}\n",
         f"uses: {PINNED_SETUP_PYTHON} # v7.1.0\n",
     )
+    raw = raw.replace(f"uses: {PINNED_CREATE_PULL_REQUEST}\n", f"uses: {PINNED_CREATE_PULL_REQUEST} # v8.1.6\n")
+    raw = raw.replace(f"uses: {PINNED_UPLOAD_ARTIFACT}\n", f"uses: {PINNED_UPLOAD_ARTIFACT} # v7.0.2\n")
     return raw
 
 
@@ -475,6 +485,14 @@ def _build_triggers(
             "required": False,
             "type": "boolean",
             "default": False,
+        }
+    if slug == "setup-validator" and "create-pull-request" in safe_outputs:
+        inputs["sign_commits"]["description"] = "Create verified bot-signed commits with the selected publisher"
+        inputs["publisher_canary"] = {
+            "description": "LIB02 manual publisher fixture: empty for normal agent, v1 or v2 for the bounded canary",
+            "required": False,
+            "type": "string",
+            "default": "",
         }
 
     triggers: dict[str, Any] = {
@@ -980,6 +998,73 @@ def _build_publish_script(
     return "\n".join(lines) + "\n"
 
 
+def _build_publisher_canary_steps() -> list[dict[str, Any]]:
+    selected = "inputs.publisher_canary != ''"
+    publish = "success() && " + selected + " && inputs.dry_run != true && steps.canary-prepare.outputs.publish == 'true'"
+    env = {
+        "GH_TOKEN": "${{ github.token }}",
+        "CANARY_REVISION": "${{ inputs.publisher_canary }}",
+        "CANARY_RECEIPT_SHA256": "${{ steps.canary-prepare.outputs.receipt_sha256 }}",
+        "SIGN_COMMITS": "${{ inputs.sign_commits == true && 'true' || 'false' }}",
+    }
+    steps: list[dict[str, Any]] = [
+        {
+            "name": "Prepare fixed publisher candidate", "id": "canary-prepare",
+            "if": selected, "shell": "bash",
+            "env": {key: value for key, value in env.items() if key != "CANARY_RECEIPT_SHA256"},
+            "run": "python3 scripts/maintenance_pr_canary.py prepare",
+        },
+        {
+            "name": "Test publisher admission and readback independently",
+            "if": selected, "shell": "bash", "env": {"PYTHONPATH": "scripts"},
+            "run": "python3 -m unittest discover -s tests -p test_maintenance_pr_canary.py -v",
+        },
+    ]
+    for phase in ("first", "replay"):
+        replay = phase == "replay"
+        phase_env = dict(env)
+        if replay:
+            phase_env["PREVIOUS_RECEIPT_SHA256"] = "${{ steps.canary-verify-first.outputs.receipt_sha256 }}"
+        steps.extend([
+            {
+                "name": f"Recheck source and owned branch before {phase} publication",
+                "if": publish, "shell": "bash", "env": phase_env,
+                "run": "python3 scripts/maintenance_pr_canary.py check" + (" --replay" if replay else ""),
+            },
+            {
+                "name": f"Publish fixed candidate ({phase})", "id": f"canary-publish-{phase}",
+                "if": publish, "uses": PINNED_CREATE_PULL_REQUEST,
+                "with": {
+                    "token": "${{ github.token }}", "branch": CANARY_BRANCH, "base": "main",
+                    "add-paths": CANARY_DOC_PATH, "delete-branch": False, "maintainer-can-modify": False,
+                    "commit-message": _LiteralStr(CANARY_COMMIT_MESSAGE + "\n"),
+                    "title": "chore(maintenance): qualify the LIB02 publisher",
+                    "body-path": "${{ runner.temp }}/lib02-publisher/body.md",
+                    "draft": True, "sign-commits": "${{ inputs.sign_commits }}",
+                },
+            },
+            {
+                "name": f"Verify remote candidate ({phase})", "id": f"canary-verify-{phase}",
+                "if": publish, "shell": "bash",
+                "env": {
+                    **phase_env,
+                    "PUBLISHED_HEAD": "${{ steps.canary-publish-" + phase + ".outputs.pull-request-head-sha }}",
+                    "PUBLISHED_PR": "${{ steps.canary-publish-" + phase + ".outputs.pull-request-number }}",
+                    "PUBLISHED_OPERATION": "${{ steps.canary-publish-" + phase + ".outputs.pull-request-operation }}",
+                },
+                "run": "python3 scripts/maintenance_pr_canary.py verify" + (" --replay" if replay else ""),
+            },
+        ])
+    steps.append({
+        "name": "Retain publisher canary receipts", "if": "always() && " + selected,
+        "uses": PINNED_UPLOAD_ARTIFACT,
+        "with": {"name": "lib02-publisher-${{ github.run_id }}-${{ github.run_attempt }}",
+                 "path": "${{ runner.temp }}/lib02-publisher/", "retention-days": 30,
+                 "if-no-files-found": "error"},
+    })
+    return steps
+
+
 def build_workflow(
     *,
     slug: str,
@@ -1009,6 +1094,7 @@ def build_workflow(
     )
     fetch_depth = 0 if (context_kind == "pr" or slug in REPO_HISTORY_SLUGS) else 1
     creates_pr = "create-pull-request" in safe_outputs
+    has_publisher_canary = slug == "setup-validator" and creates_pr
     if creates_pr:
         triggers["workflow_call"]["secrets"] = {"GH_PAT": {"required": False}}
 
@@ -1143,7 +1229,7 @@ def build_workflow(
         {
             "name": "Set up Python",
             "uses": PINNED_SETUP_PYTHON,
-            "with": {"python-version": "3.12"},
+            "with": {"python-version": "${{ inputs.publisher_canary != '' && '3.15.1' || '3.12' }}" if has_publisher_canary else "3.12"},
         },
         install_venv_step,
         prepare_step,
@@ -1185,13 +1271,18 @@ def build_workflow(
         },
     ]
 
+    if has_publisher_canary:
+        for step in steps[2:]:
+            step["if"] = str(step.get("if", "success()")) + " && inputs.publisher_canary == ''"
+        steps.extend(_build_publisher_canary_steps())
+
     return {
         "name": f"Agent: {title}",
         "on": triggers,
         "permissions": {},
         "concurrency": {
-            "group": f"agent-{slug}-${{{{ github.event.pull_request.number || github.event.issue.number || github.ref }}}}",
-            "cancel-in-progress": True,
+            "group": "${{ inputs.publisher_canary != '' && 'maintenance-lib02-publisher-canary' || format('agent-setup-validator-{0}', github.ref) }}" if has_publisher_canary else f"agent-{slug}-${{{{ github.event.pull_request.number || github.event.issue.number || github.ref }}}}",
+            "cancel-in-progress": "${{ inputs.publisher_canary == '' }}" if has_publisher_canary else True,
         },
         "jobs": {
             "run-agent": {

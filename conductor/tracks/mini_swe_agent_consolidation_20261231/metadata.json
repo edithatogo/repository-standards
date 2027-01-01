@@ -34,7 +34,8 @@
     895,
     896,
     897,
-    902
+    902,
+    901
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -145,6 +146,54 @@
           "Unresolved review threads cleared"
         ],
         "does_not_grant": "estate rollout or frontier certification"
+      }
+    },
+    "LIB02": {
+      "status": "canary_source_reviewed",
+      "base_sha": "43703238b11770da4c82a49525fe6802ffa8aa40",
+      "action": "peter-evans/create-pull-request@9f65713476493cc4f5e5936bffc153e912e103d6",
+      "record": "pr-publisher-canary-20270102.md",
+      "ordinary_publishers_replaced": 0,
+      "token_kind": "GITHUB_TOKEN",
+      "hosted_canary_verified": false,
+      "protected_receiving_verified": false,
+      "automatic_checks_verified": false,
+      "compare_and_swap_equivalent": false,
+      "estate_rollout_verified": false,
+      "remaining_gates": [
+        "implementation receiving",
+        "hosted create/replay/update/signature readback",
+        "explicitly triggered protected receiving",
+        "received no-change",
+        "dedicated App and unattended required checks",
+        "ordinary publisher concurrency decision and migration"
+      ],
+      "qualification": {
+        "adapter_tests": 15,
+        "compiler_and_workflow_tests": 26,
+        "preflight": "pass",
+        "conductor": "pass",
+        "native_python_security": "pass",
+        "independent_reviews": 2,
+        "hosted_results": "pending",
+        "initial_local_full_policy": {
+          "tests_run": 5452,
+          "modules_total": 414,
+          "modules_passed": 413,
+          "failures": 2,
+          "errors": 1,
+          "skipped": 179,
+          "crashes": 0,
+          "timeouts": 0,
+          "failed_module": "test_offline_dlp_socket_contract.py",
+          "limitation": "Local environment denies Unix socket creation; hosted full qualification required"
+        }
+      },
+      "source_sha256": {
+        "scripts/compile_aw.py": "c2bf50f7ed3051f5890600199386b18952bb09530228038b2a2d3b21a5f7f132",
+        "scripts/maintenance_pr_canary.py": "169b7385617880accaee7b458a17619de8518d93c34112b934305f24b4cf3f09",
+        "tests/test_maintenance_pr_canary.py": "42217696d7bd7f308200032da8d27f60411629d4a5e95da7c3c1359ccc6bbe4a",
+        ".github/workflows/agent-setup-validator.yml": "66bbb56600659d5d6d927c4a798bba20d3a2c4074de544395cf28a196fda27d9"
       }
     }
   }
