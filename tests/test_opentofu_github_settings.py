@@ -29,6 +29,10 @@ class OpenTofuGithubSettingsTests(unittest.TestCase):
             self.assertIn(pattern, gitignore)
 
     def test_audit_security_and_analysis_helper(self) -> None:
+        import sys
+        scripts_dir = str(REPO / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
         import f02_apply_settings as fas
         res = fas.audit_security_and_analysis({
             "description": "Executable repo standards",

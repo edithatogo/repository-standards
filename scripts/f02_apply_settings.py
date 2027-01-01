@@ -66,10 +66,6 @@ def main(argv: list[str] | None = None) -> int:
     return 1 if any(r["status"] in ("error", "apply_failed") for r in results) else 0
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
-
-
 def audit_security_and_analysis(repo_metadata: dict) -> dict:
     """Read-only audit of repository security_and_analysis flags and basic metadata."""
     sa = repo_metadata.get("security_and_analysis") or {}
@@ -86,3 +82,7 @@ def audit_security_and_analysis(repo_metadata: dict) -> dict:
         "topic_count": len(repo_metadata.get("topics") or []),
         "security_and_analysis": enabled,
     }
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
