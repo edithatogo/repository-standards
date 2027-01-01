@@ -13,6 +13,10 @@ resource "github_repository" "repository_standards" {
   allow_auto_merge       = true
   allow_update_branch    = true
   delete_branch_on_merge = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "github_repository_ruleset" "main" {
