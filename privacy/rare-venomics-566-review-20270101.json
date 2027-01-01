@@ -1,0 +1,15 @@
+{
+  "classification_basis": "Append 1 exact verified non-credential Gitleaks generic-api-key false-positive entry for edithatogo/rare-venomics#566 (historical commit 8752582b1f6b9456514360ae518046ef7327627c, research/qualification/t07-empirical-consumer-2026-12-30/qualification.json:171, artifact_api_sha256 for artifact 18236846804) to privacy/reviewed-findings.json (not tracked in unchanged_controls). No scanner logic, limits, or existing entries were changed.",
+  "control_identity_transition": {
+    "changed_controls": {},
+    "previous_review": "privacy/digitalequity-339-345-review-20261231.json",
+    "previous_review_sha256": "sha256:db0f621ddbf181846356e25f7fdb08ef435716e726e16250614a0c118e6b0e13"
+  },
+  "evidence_kind": "exact_noncredential_digest_review",
+  "source_commits": [
+    "8752582b1f6b9456514360ae518046ef7327627c"
+  ],
+  "rare_venomics_prs": [
+    566
+  ]
+}
