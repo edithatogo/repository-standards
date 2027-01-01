@@ -21,8 +21,12 @@ class OpenTofuGithubSettingsTests(unittest.TestCase):
             "allow_rebase_merge     = false",
             "required_linear_history = true",
             "required_review_thread_resolution = true",
+            "prevent_destroy = true",
         ):
             self.assertIn(expected, main_tf)
+        gitignore = (REPO / ".gitignore").read_text(encoding="utf-8")
+        for pattern in (".terraform/", "*.tfstate", "*.tfstate.*"):
+            self.assertIn(pattern, gitignore)
 
 
 if __name__ == "__main__":
