@@ -49,7 +49,7 @@
 - [ ] Phase 6e: Consolidate `*-privacy-qualification` / `*-canary` workflow sprawl, retire wedged `merge-conflict-reconcile.yml` alongside Phase 3 OpenGrep `1.33.1` SHA-pin renewal, and triage completed/superseded tracks in `conductor/tracks.md`.
 
 ## Phase 7 — OpenSSF Scorecard Maximization & Repository Standards Harness (Prereq: Phase 6c)
-- [ ] Phase 7a: Add `.alint.yml` + reusable `.github/workflows/repo-standards-harness.yml` (`zeropier/alint`, SHA-verified `spbuilds/repohealth` v0.5.3 with threshold `70`, `editorconfig-checker`, and OpenSSF `security-insights.yml` v2.2.0 check).
-- [ ] Phase 7b: Add `.github/workflows/release-provenance.yml` (deterministic tarball + `SHA256SUMS`, `actions/attest-build-provenance`, `softprops/action-gh-release`), run fast CodeQL `Analyze (actions)` on PRs/merge_group for 30/30 SAST coverage, and enable `dismiss_stale_reviews_on_push: true` across OpenTofu, F02, and live ruleset `29688322`.
-- [ ] Phase 7c: Pair `repo-standards-harness.yml` and `release-provenance.yml` in `config/workflow-pairing-registry.json` and cover them in `pinact-verify.yml`.
+- [x] Phase 7a: (`#894` / `c2cbc6ff`) Add `.alint.yml` + reusable `.github/workflows/repo-standards-harness.yml` (`zeropier/alint`, SHA-verified `spbuilds/repohealth` v0.5.3 with threshold `70`, `editorconfig-checker`, and OpenSSF `security-insights.yml` v2.2.0 check).
+- [x] Phase 7b: (`#894` / `c2cbc6ff`) Add `.github/workflows/release-provenance.yml` (deterministic tarball + `SHA256SUMS`, `actions/attest-build-provenance`, `softprops/action-gh-release`), run fast CodeQL `Analyze (actions)` on PRs/merge_group for 30/30 SAST coverage, and enable `dismiss_stale_reviews_on_push: true` across OpenTofu, F02, and live ruleset `29688322`.
+- [x] Phase 7c: (`#894` / `c2cbc6ff`) Pair `repo-standards-harness.yml` and `release-provenance.yml` in `config/workflow-pairing-registry.json` and cover them in `pinact-verify.yml`.
 - [ ] Phase 7d: Cut signed tag `v2027.01.01` to publish the first SLSA-attested release, re-run `scorecard.yml`, and verify live `repo-standards-harness.yml` + Phase 6c read+write canaries.
