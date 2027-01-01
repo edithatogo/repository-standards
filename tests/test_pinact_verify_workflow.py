@@ -53,6 +53,8 @@ class PinactVerifyWorkflowTests(unittest.TestCase):
             "deterministic-health-suite.yml",
             "opentofu-validate.yml",
             "changelog-preview.yml",
+            "repo-standards-harness.yml",
+            "release-provenance.yml",
         ):
             self.assertIn(name, raw)
 
