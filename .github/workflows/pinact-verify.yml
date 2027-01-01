@@ -1,0 +1,47 @@
+name: Pinact SHA-Pin Verification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/agent-*.yml'
+      - '.github/workflows/pinact-verify.yml'
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: pinact-verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-pins:
+    name: Verify action SHA pins and version comments (pinact)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download SHA-verified pinact v5.0.2 and verify workflow pins
+        shell: bash
+        env:
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          PINACT_DIR="${RUNNER_TEMP_DIR}/pinact"
+          mkdir -p "$PINACT_DIR"
+          curl --fail --silent --show-error --location --retry 2 --max-time 60 \
+            --proto '=https' --proto-redir '=https' \
+            https://github.com/suzuki-shunsuke/pinact/releases/download/v5.0.2/pinact_linux_amd64.tar.gz \
+            -o "${PINACT_DIR}/pinact.tar.gz"
+          printf '%s  %s\n' \
+            7f003d8f51e984c2264d2009d430e3e0e87ae404a0e2dc2a9a277b0f731bf5b7 \
+            "${PINACT_DIR}/pinact.tar.gz" | sha256sum --check --status
+          tar -xzf "${PINACT_DIR}/pinact.tar.gz" -C "$PINACT_DIR"
+          shopt -s nullglob
+          WORKFLOW_FILES=(.github/workflows/agent-*.yml .github/workflows/pinact-verify.yml)
+          "${PINACT_DIR}/pinact" run --fix=false --no-api "${WORKFLOW_FILES[@]}"
