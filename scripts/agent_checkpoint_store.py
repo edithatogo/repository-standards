@@ -70,7 +70,7 @@ class AgentCheckpointStore:
             conn.executescript(SCHEMA_SQL)
 
     def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path, timeout=30.0)
+        conn = sqlite3.connect(self.db_path, timeout=30.0, isolation_level=None)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA journal_mode=WAL;")
         conn.execute("PRAGMA foreign_keys=ON;")
@@ -130,7 +130,14 @@ class AgentCheckpointStore:
 
     def save(self, thread_id: str, state: dict[str, Any], *, status: str = "active") -> dict[str, Any]:
         with self._connect() as conn:
-            return self._append(conn, thread_id, state, status=status)
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                out = self._append(conn, thread_id, state, status=status)
+                conn.execute("COMMIT")
+                return out
+            except Exception:
+                conn.execute("ROLLBACK")
+                raise
 
     def load_latest(self, thread_id: str) -> dict[str, Any] | None:
         with self._connect() as conn:
@@ -173,19 +180,26 @@ class AgentCheckpointStore:
         if not reason.strip():
             raise ValueError("interrupt reason must be non-empty")
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT state_json FROM checkpoints WHERE thread_id = ? ORDER BY step DESC LIMIT 1",
-                (thread_id,),
-            ).fetchone()
-            base_state = json.loads(row["state_json"]) if row is not None else {}
-            return self._append(
-                conn,
-                thread_id,
-                base_state,
-                status="interrupted",
-                interrupt_reason=reason,
-                interrupt_payload=payload,
-            )
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                row = conn.execute(
+                    "SELECT state_json FROM checkpoints WHERE thread_id = ? ORDER BY step DESC LIMIT 1",
+                    (thread_id,),
+                ).fetchone()
+                base_state = json.loads(row["state_json"]) if row is not None else {}
+                out = self._append(
+                    conn,
+                    thread_id,
+                    base_state,
+                    status="interrupted",
+                    interrupt_reason=reason,
+                    interrupt_payload=payload,
+                )
+                conn.execute("COMMIT")
+                return out
+            except Exception:
+                conn.execute("ROLLBACK")
+                raise
 
     def resume(
         self,
@@ -193,22 +207,29 @@ class AgentCheckpointStore:
         payload: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         with self._connect() as conn:
-            row = conn.execute(
-                """
-                SELECT step, status, state_json FROM checkpoints
-                WHERE thread_id = ?
-                ORDER BY step DESC
-                LIMIT 1
-                """,
-                (thread_id,),
-            ).fetchone()
-            if row is None or row["status"] != "interrupted":
-                current = row["status"] if row is not None else "missing"
-                raise ValueError(f"Cannot resume thread {thread_id!r} from status {current!r}")
-            merged_state = dict(json.loads(row["state_json"]))
-            if payload:
-                merged_state.update(payload)
-            return self._append(conn, thread_id, merged_state, status="resumed")
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                row = conn.execute(
+                    """
+                    SELECT step, status, state_json FROM checkpoints
+                    WHERE thread_id = ?
+                    ORDER BY step DESC
+                    LIMIT 1
+                    """,
+                    (thread_id,),
+                ).fetchone()
+                if row is None or row["status"] != "interrupted":
+                    current = row["status"] if row is not None else "missing"
+                    raise ValueError(f"Cannot resume thread {thread_id!r} from status {current!r}")
+                merged_state = dict(json.loads(row["state_json"]))
+                if payload is not None:
+                    merged_state.update(payload)
+                out = self._append(conn, thread_id, merged_state, status="resumed")
+                conn.execute("COMMIT")
+                return out
+            except Exception:
+                conn.execute("ROLLBACK")
+                raise
 
 
 def _parse_json_obj(raw: str) -> dict[str, Any]:
