@@ -14,6 +14,9 @@ name: 'Agent: Setup Validator'
         required: false
         type: boolean
         default: false
+    secrets:
+      GH_PAT:
+        required: false
   schedule:
   - cron: 11 8 * * 5
 permissions: {}
@@ -151,7 +154,7 @@ jobs:
       if: success()
       shell: bash
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
         REPO_NAME: ${{ github.repository }}
         CONFIG_PATH: config/mini-swe-agent/setup-validator.yaml
         RUNNER_TEMP_DIR: ${{ runner.temp }}
