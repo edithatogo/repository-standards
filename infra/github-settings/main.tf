@@ -59,4 +59,8 @@ resource "github_repository_ruleset" "main" {
       }
     }
   }
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }

@@ -67,5 +67,24 @@ class WorkflowPairingTests(unittest.TestCase):
             self.assertNotIn("${{ inputs.", run_script)
 
 
+
+    def test_tier1_tier2_deterministic_workflows_and_codeowners(self) -> None:
+        self.assertTrue((REPO / ".github" / "CODEOWNERS").is_file(), "Missing .github/CODEOWNERS")
+        for name in (
+            "deterministic-health-suite.yml",
+            "opentofu-validate.yml",
+            "changelog-preview.yml",
+        ):
+            raw = (WF_DIR / name).read_text(encoding="utf-8")
+            doc = yaml.safe_load(raw) or {}
+            self.assertEqual(doc.get("permissions"), {}, name)
+            self.assertIn("concurrency", doc, name)
+            for job in (doc.get("jobs") or {}).values():
+                for step in (job.get("steps") or []):
+                    uses = str(step.get("uses", ""))
+                    if uses and not uses.startswith("./"):
+                        self.assertRegex(uses, r"@[0-9a-f]{40}$", f"{name}: {uses}")
+
+
 if __name__ == "__main__":
     unittest.main()
