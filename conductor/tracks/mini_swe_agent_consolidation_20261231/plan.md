@@ -20,13 +20,13 @@
 
 ## Phase 3 — Layer B State-Machine Consolidation (Prereq: Phases 1–2 live-validated + SHA-pin renewal plan)
 - [x] Inventory all SHA-pinned `scripts/merge_conflict_*.py`, `scripts/issue_lifecycle*.py`, `scripts/maintenance_*.py`, and `scripts/conductor_*.py` entries in `profiles/opengrep-frozen-admissions.json`.
-- [ ] Retire superseded claim-journal/canary/qualification scaffolding replaced by Layer A YOLO workflows (Wave 1 deleted 4 dead script/test pairs in `#879`, `-888` net LOC; remaining active/pinned scripts tracked in `layer-b-retirement-audit.md`).
-- [ ] Unify surviving multi-run state (`conductor_cycle.py` + `issue_lifecycle_coordinator.py` + `maintenance_state.py`) onto a single stdlib `sqlite3` checkpoint/resume contract (`scripts/agent_checkpoint_store.py` landed in `#879` with WAL + `BEGIN IMMEDIATE` + `interrupt`/`resume`; caller migration remains).
+- [ ] Retire superseded claim-journal/canary/qualification scaffolding replaced by Layer A YOLO workflows (Wave 1 deleted 4 dead script/test pairs in `#879`, `-888` net LOC; remaining active/pinned scripts gated on coordinated `profiles/opengrep-frozen-admissions.json` SHA-pin renewal — see `layer-b-retirement-audit.md` and `upstream-oss-wave4-6-audit.md`).
+- [ ] Unify surviving multi-run state (`conductor_cycle.py` + `issue_lifecycle_coordinator.py` + `maintenance_state.py`) onto a single stdlib `sqlite3` checkpoint/resume contract (`scripts/agent_checkpoint_store.py` landed in `#879` with WAL + `BEGIN IMMEDIATE` + `interrupt`/`resume`; caller migration gated on coordinated `profiles/opengrep-frozen-admissions.json` SHA-pin renewal).
 
 ## Phase 4 — Upstream-OSS Custom-Code Deletion Waves (Prereq: Phase 0; incremental, lowest-risk / highest-LOC first)
 - [x] Wave 1: Add ~35-line `push: main` sequential PR merge-train workflow (using `secrets.GH_PAT` + `gh pr merge --auto`); simplify `auto-update-prs.yml` / `pr_automerge_guard.py`.
-- [x] Wave 2: Add SHA-verified `suzuki-shunsuke/pinact` v5.0.2 check scoped to `agent-*.yml` and `pinact-verify.yml` (`#881`, zero legacy false positives).
-- [ ] Wave 3: Delegate stale/label cleanup to GitHub native auto-delete head branches (`delete_branch_on_merge=true` confirmed) + `actions/stale` + `actions/labeler`; retire redundant audit scripts.
-- [ ] Wave 4: Adopt `lindell/multi-gitter` + `renovate` for multi-repo fan-out; retire bespoke rollout/batch scripts.
-- [ ] Wave 5: Delegate SBOM/provenance/CVE scanning directly to `anchore/syft`, `anchore/grype`, `actions/attest-build-provenance`, `google/osv-scanner`, and `gitleaks`.
-- [ ] Wave 6: Evaluate `copier-org/copier` for downstream template sync and OpenTofu (`integrations/terraform-provider-github`) or `github/safe-settings` for repo settings/rulesets (`f02_enforcement_policy.py`).
+- [x] Wave 2: Add SHA-verified `suzuki-shunsuke/pinact` v5.0.2 check scoped to `agent-*.yml` and `pinact-verify.yml` (`#881`, `7f5747dd`, zero legacy false positives).
+- [x] Wave 3: Confirmed `actions/stale@v9.1.0`, `actions/labeler@v7.0.0`, and `delete_branch_on_merge=true` live; deleted redundant `stale-items-audit` trio (`-578` LOC). Retained `stale_branch_audit.py` and `issue_label_triage.py` until Layer B callers migrate (see `upstream-oss-wave4-6-audit.md`).
+- [x] Wave 4: Confirmed `scripts/fleet_rollout.py` (`lindell/multi-gitter`) + `renovate.json` live; documented why pinned/wired rollout scripts stay intact pending Phase 3 SHA-pin renewal (see `upstream-oss-wave4-6-audit.md`).
+- [x] Wave 5: Confirmed `anchore/syft`, `anchore/grype`, `actions/attest-build-provenance`, `google/osv-scanner`, and `gitleaks` live; documented why estate/policy scripts (`build_dependency_graph.py`, `release_supply_chain.py`, `secrets_scan.py`) remain intact (see `upstream-oss-wave4-6-audit.md`).
+- [x] Wave 6: Evaluated `copier-org/copier` (new scaffolds only) and OpenTofu `integrations/terraform-provider-github` (recommended follow-on `infra/github-settings/` track) vs `github/safe-settings` and `f02_enforcement_policy.py` (see `upstream-oss-wave4-6-audit.md`).
