@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import unittest
 
 import yaml
@@ -23,7 +24,7 @@ class AgentFleetCallerTests(unittest.TestCase):
         for job_name, job in jobs.items():
             uses = str(job.get("uses", ""))
             self.assertIn("edithatogo/repository-standards/.github/workflows/agent-", uses, job_name)
-            self.assertTrue(uses.endswith("@<REVIEWED_STANDARDS_COMMIT_SHA>"), job_name)
+            self.assertRegex(uses, re.compile(r"@(?:<REVIEWED_STANDARDS_COMMIT_SHA>|[0-9a-f]{40})$"), job_name)
             perms = job.get("permissions") or {}
             if perms.get("contents") == "write":
                 self.assertEqual(
