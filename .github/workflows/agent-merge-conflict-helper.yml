@@ -12,11 +12,6 @@ name: 'Agent: Merge Conflict Helper'
         required: false
         type: boolean
         default: false
-      sign_commits:
-        description: Create candidate PR commits via signed GraphQL createCommitOnBranch API
-        required: false
-        type: boolean
-        default: false
   workflow_call:
     inputs:
       pr_number:
@@ -26,11 +21,6 @@ name: 'Agent: Merge Conflict Helper'
         default: ''
       dry_run:
         description: 'Preview only: write step summary without posting comments, labels, issues, or PRs'
-        required: false
-        type: boolean
-        default: false
-      sign_commits:
-        description: Create candidate PR commits via signed GraphQL createCommitOnBranch API
         required: false
         type: boolean
         default: false
@@ -218,7 +208,6 @@ jobs:
         PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number || '' }}
         ISSUE_NUMBER: ''
         BASE_REF: ${{ steps.prepare.outputs.base_ref }}
-        SIGN_COMMITS: ${{ inputs.sign_commits == true && 'true' || 'false' }}
       run: |
         set -euo pipefail
         REPORT_FILE="$RUNNER_TEMP_DIR/agent_report.md"

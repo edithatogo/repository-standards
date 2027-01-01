@@ -351,6 +351,8 @@ class CompileAwTests(unittest.TestCase):
             slug = wf_path.stem.removeprefix("agent-")
             if slug in compile_aw.REPO_HISTORY_SLUGS:
                 self.assertIn("fetch-depth: 0", raw, f"{wf_path.name} must use fetch-depth: 0")
+            if "sign_commits" in (on_block["workflow_dispatch"]["inputs"] or {}):
+                self.assertIn("createCommitOnBranch", raw, f"{wf_path.name} declares sign_commits without createCommitOnBranch")
 
     def test_repo_context_live_triggers_and_idempotent_writes(self):
         repo_comment_tmpl = """---
@@ -449,6 +451,8 @@ Draft release notes.
         self.assertIn("gh pr create", cff)
         self.assertIn("sign_commits", cff)
         self.assertIn("createCommitOnBranch", cff)
+        mch = (WORKFLOWS_DIR / "agent-merge-conflict-helper.yml").read_text(encoding="utf-8")
+        self.assertNotIn("sign_commits", mch)
 
 
 if __name__ == "__main__":

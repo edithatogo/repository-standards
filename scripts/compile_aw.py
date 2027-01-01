@@ -469,7 +469,7 @@ def _build_triggers(
         "type": "boolean",
         "default": False,
     }
-    if "create-pull-request" in safe_outputs:
+    if "create-pull-request" in safe_outputs and slug != "merge-conflict-helper":
         inputs["sign_commits"] = {
             "description": "Create candidate PR commits via signed GraphQL createCommitOnBranch API",
             "required": False,
@@ -771,13 +771,19 @@ def _build_publish_script(
             f'  git commit -m "chore(agent): {slug}"',
             '  EXISTING_PR="$(gh pr list -R "$REPO_NAME" --state open --head "$BRANCH" --json url --jq ".[0].url // empty")"',
             '  if [[ "${SIGN_COMMITS:-false}" == "true" ]]; then',
-            '    BASE_OID="$(git rev-parse HEAD~1)"',
-            '    REPO_NODE_ID="$(gh repo view "$REPO_NAME" --json id --jq .id)"',
-            '    gh api graphql -f query="mutation($o:ID!,$r:String!,$oid:GitObjectID!){createRef(input:{repositoryId:$o,name:$r,oid:$oid}){ref{id}}}" -f o="$REPO_NODE_ID" -f r="refs/heads/${BRANCH}" -f oid="$BASE_OID" >/dev/null 2>&1 || true',
+            '    REMOTE_OID="$(git ls-remote origin "refs/heads/${BRANCH}" | awk \'{print $1}\')"',
+            '    if [[ -z "$REMOTE_OID" ]]; then',
+            '      BASE_OID="$(git rev-parse HEAD~1)"',
+            '      REPO_NODE_ID="$(gh repo view "$REPO_NAME" --json id --jq .id)"',
+            '      gh api graphql -f query="mutation($o:ID!,$r:String!,$oid:GitObjectID!){createRef(input:{repositoryId:$o,name:$r,oid:$oid}){ref{id}}}" -f o="$REPO_NODE_ID" -f r="refs/heads/${BRANCH}" -f oid="$BASE_OID" >/dev/null',
+            '      EXPECTED_OID="$BASE_OID"',
+            '    else',
+            '      EXPECTED_OID="$REMOTE_OID"',
+            '    fi',
             '    ADD_JSON="$(python3 -c "import base64,json,pathlib,subprocess; files=[f for f in subprocess.check_output([\x27git\x27,\x27diff\x27,\x27--name-only\x27,\x27--diff-filter=AM\x27,\x27HEAD~1\x27,\x27HEAD\x27],text=True).splitlines() if f]; print(json.dumps([{\x27path\x27:f,\x27contents\x27:base64.b64encode(pathlib.Path(f).read_bytes()).decode()} for f in files]))")"',
             '    DEL_JSON="$(python3 -c "import json,subprocess; files=[f for f in subprocess.check_output([\x27git\x27,\x27diff\x27,\x27--name-only\x27,\x27--diff-filter=D\x27,\x27HEAD~1\x27,\x27HEAD\x27],text=True).splitlines() if f]; print(json.dumps([{\x27path\x27:f} for f in files]))")"',
             '    gh api graphql --input - <<EOF >/dev/null',
-            '{"query":"mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}","variables":{"input":{"branch":{"repositoryNameWithOwner":"${REPO_NAME}","branchName":"${BRANCH}"},"expectedHeadOid":"${BASE_OID}","message":{"headline":"chore(agent): ' + slug + '"},"fileChanges":{"additions":${ADD_JSON},"deletions":${DEL_JSON}}}}}',
+            '{"query":"mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}","variables":{"input":{"branch":{"repositoryNameWithOwner":"${REPO_NAME}","branchName":"${BRANCH}"},"expectedHeadOid":"${EXPECTED_OID}","message":{"headline":"chore(agent): ' + slug + '"},"fileChanges":{"additions":${ADD_JSON},"deletions":${DEL_JSON}}}}}',
             'EOF',
             '  else',
             '    git push --force-with-lease origin "$BRANCH"',
@@ -1052,7 +1058,7 @@ def build_workflow(
     }
     if conflict_resolver:
         publish_env["BASE_REF"] = "${{ steps.prepare.outputs.base_ref }}"
-    if creates_pr:
+    if creates_pr and not conflict_resolver:
         publish_env["SIGN_COMMITS"] = "${{ inputs.sign_commits == true && 'true' || 'false' }}"
 
     steps: list[dict[str, Any]] = [
