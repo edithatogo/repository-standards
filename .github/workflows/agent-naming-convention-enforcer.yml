@@ -44,14 +44,25 @@ jobs:
       pull-requests: write
     steps:
     - name: Checkout repository
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
         fetch-depth: 0
     - name: Set up Python
-      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.12'
+    - name: Install pinned local-agent venv
+      shell: bash
+      env:
+        RUNNER_TEMP_DIR: ${{ runner.temp }}
+      run: |
+        set -euo pipefail
+        VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
+        python3 -I -m venv "$VENV_DIR"
+        "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \
+          --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt
+        "$VENV_DIR/bin/python" -m pip check
     - name: Prepare context and task prompt
       id: prepare
       shell: bash
@@ -67,7 +78,8 @@ jobs:
       run: |
         set -euo pipefail
         mkdir -p "$RUNNER_TEMP_DIR/tool_outputs"
-        python3 - "$CONFIG_PATH" "$TASK_FILE" "$RUNNER_TEMP_DIR/context.json" <<'PY'
+        VENV_PY="$RUNNER_TEMP_DIR/mswea-venv/bin/python"
+        "$VENV_PY" - "$CONFIG_PATH" "$TASK_FILE" "$RUNNER_TEMP_DIR/context.json" <<'PY'
         from pathlib import Path
         import json, os, re, sys, yaml
         cfg = yaml.safe_load(Path(sys.argv[1]).read_text(encoding='utf-8'))
@@ -137,10 +149,6 @@ jobs:
       run: |
         set -euo pipefail
         VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
-        python3 -I -m venv "$VENV_DIR"
-        "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \
-          --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt
-        "$VENV_DIR/bin/python" -m pip check
         env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \
           -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
           -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \
@@ -208,7 +216,7 @@ jobs:
           fi
         }
         if [[ -n "$(git status --porcelain)" ]]; then
-          python3 scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"
+          "$RUNNER_TEMP_DIR/mswea-venv/bin/python" scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"
           BRANCH="$THREAD_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
