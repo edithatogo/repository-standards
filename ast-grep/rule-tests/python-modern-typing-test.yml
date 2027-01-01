@@ -1,0 +1,5 @@
+id: python-legacy-typing-list
+valid:
+  - "def f(xs: list[str]) -> int: return len(xs)"
+invalid:
+  - "import typing\ndef f(xs: typing.List[str]) -> int: return len(xs)"

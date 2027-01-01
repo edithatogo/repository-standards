@@ -44,7 +44,7 @@ class RepoStandardsHarnessTests(unittest.TestCase):
         self.assertEqual(doc.get("permissions"), {})
         self.assertIn("concurrency", doc)
         jobs = doc.get("jobs") or {}
-        for jname in ("alint", "repohealth", "editorconfig", "security-insights"):
+        for jname in ("alint", "repohealth", "editorconfig", "security-insights", "typos"):
             self.assertIn(jname, jobs, f"Missing job {jname}")
         for jname, job in jobs.items():
             for step in job.get("steps") or []:

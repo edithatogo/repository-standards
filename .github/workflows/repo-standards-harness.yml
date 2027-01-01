@@ -147,3 +147,18 @@ jobs:
               sys.exit(1)
           print("security-insights.yml schema check passed:", doc["header"]["schema-version"])
           PY
+
+  typos:
+    name: Spell check (typos, advisory)
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run typos
+        uses: crate-ci/typos@83ad6785b516791a8063232fa0d4d45a9a58dabb # v1.54.0
