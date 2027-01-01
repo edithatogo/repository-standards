@@ -74,9 +74,9 @@ def get(path):
 def settings_verified(repo, meta):
     """Read missing optional settings once; unavailable observations stay held."""
     delete, squash = meta.get("delete_branch_on_merge"), meta.get("allow_squash_merge")
-    if delete is False and squash is True:
+    if delete is True and squash is True:
         return True
-    if delete is True or squash is False:
+    if delete is False or squash is False:
         return False
 
     def unique(pairs):
@@ -100,7 +100,7 @@ def settings_verified(repo, meta):
         return (type(observed) is dict and type(observed.get("nameWithOwner")) is str
                 and observed["nameWithOwner"].casefold() == repo
                 and observed.get("isPrivate") is False and observed.get("isArchived") is False
-                and observed.get("deleteBranchOnMerge") is False
+                and observed.get("deleteBranchOnMerge") is True
                 and observed.get("squashMergeAllowed") is True)
     except (subprocess.SubprocessError, ValueError, TypeError, OSError, RecursionError):
         return False

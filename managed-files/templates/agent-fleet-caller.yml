@@ -1,0 +1,78 @@
+# Opt-in reusable caller for the local-only mini-swe-agent YOLO fleet (zero cloud LLMs).
+# Standard: https://github.com/edithatogo/repository-standards/blob/main/docs/local-agentic-maintenance-standard.md
+# Pin every `uses:` reference to a reviewed 40-character commit SHA of edithatogo/repository-standards.
+# Pass repository secret GH_PAT on PR-creating jobs so agent PRs trigger required CI checks.
+name: Agent fleet caller
+
+on:
+  pull_request:
+    types: [ready_for_review, labeled]
+  issues:
+    types: [opened]
+  schedule:
+    - cron: '11 8 * * 5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview only without posting comments, labels, issues, or PRs
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: agent-fleet-caller-${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  documentation-checker:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.fork == false &&
+      (github.event.action == 'ready_for_review' || github.event.label.name == 'agent:documentation-checker')
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: edithatogo/repository-standards/.github/workflows/agent-documentation-checker.yml@<REVIEWED_STANDARDS_COMMIT_SHA>
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
+    secrets:
+      GH_PAT: ${{ secrets.GH_PAT }}
+
+  merge-conflict-helper:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.fork == false &&
+      (github.event.label.name == 'agent:merge-conflict-helper' || github.event.label.name == 'agent:resolve-conflicts')
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: edithatogo/repository-standards/.github/workflows/agent-merge-conflict-helper.yml@<REVIEWED_STANDARDS_COMMIT_SHA>
+    with:
+      pr_number: ${{ github.event.pull_request.number }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
+    secrets:
+      GH_PAT: ${{ secrets.GH_PAT }}
+
+  auto-triage:
+    if: github.event_name == 'issues' && github.event.action == 'opened'
+    permissions:
+      issues: write
+      pull-requests: write
+    uses: edithatogo/repository-standards/.github/workflows/agent-auto-triage.yml@<REVIEWED_STANDARDS_COMMIT_SHA>
+    with:
+      issue_number: ${{ github.event.issue.number }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
+
+  setup-validator:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: edithatogo/repository-standards/.github/workflows/agent-setup-validator.yml@<REVIEWED_STANDARDS_COMMIT_SHA>
+    with:
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
+    secrets:
+      GH_PAT: ${{ secrets.GH_PAT }}

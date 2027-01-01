@@ -1,0 +1,50 @@
+name: Changelog Preview (git-cliff)
+
+on:
+  release:
+    types: [published]
+  pull_request:
+    paths:
+      - 'cliff.toml'
+      - '.github/workflows/changelog-preview.yml'
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: changelog-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Generate changelog preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Generate unreleased changelog with git-cliff
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          config: cliff.toml
+          args: --unreleased --strip header
+        env:
+          OUTPUT: ${{ runner.temp }}/CHANGELOG_PREVIEW.md
+
+      - name: Publish changelog preview to step summary
+        shell: bash
+        env:
+          PREVIEW_FILE: ${{ runner.temp }}/CHANGELOG_PREVIEW.md
+        run: |
+          set -euo pipefail
+          if [[ -s "$PREVIEW_FILE" ]]; then
+            cat "$PREVIEW_FILE" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No unreleased changelog entries." >> "$GITHUB_STEP_SUMMARY"
+          fi

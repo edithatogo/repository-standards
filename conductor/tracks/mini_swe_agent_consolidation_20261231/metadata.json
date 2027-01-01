@@ -25,7 +25,8 @@
     881,
     882,
     883,
-    884
+    884,
+    886
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -33,7 +34,7 @@
     "deterministic_maintenance_gap_remediation_20261228",
     "conductor_cycle_20261216"
   ],
-  "active_agent_workflows": 38,
+  "active_agent_workflows": 39,
   "deferred_tier3_templates": 17,
   "phase0_complete": true,
   "phase1_complete": true,
@@ -42,7 +43,9 @@
   "phase4_complete": true,
   "live_verification_runs": {
     "fast_4b_pr_size_checker": 53114777347,
-    "accurate_9b_architecture_reviewer": 53114779917
+    "accurate_9b_architecture_reviewer": 53114779917,
+    "live_write_cve_tracker": 53140494764,
+    "live_write_setup_validator": 53140497597
   },
-  "phase5_complete": false
+  "phase5_complete": true
 }

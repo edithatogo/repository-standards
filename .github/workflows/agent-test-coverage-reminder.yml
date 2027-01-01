@@ -107,6 +107,7 @@ jobs:
             'issue_number': os.environ.get('ISSUE_NUMBER', '').strip(),
             'agents_md': agents_md,
             'skills_index': skills_index,
+            'preceding_deterministic_workflow': (json.loads(Path('config/workflow-pairing-registry.json').read_text(encoding='utf-8')).get('agent_to_deterministic', {}).get('agent-test-coverage-reminder.yml', '') if Path('config/workflow-pairing-registry.json').is_file() else ''),
         }
         Path(sys.argv[3]).write_text(json.dumps(ctx, indent=2) + '\n', encoding='utf-8')
         PY
@@ -127,6 +128,13 @@ jobs:
         PY
           rm -f "$RUNNER_TEMP_DIR/pr.json"
         fi
+        NEEDS_AGENT="true"
+        if [[ "$EVENT_NAME" != "workflow_dispatch" && "$EVENT_NAME" != "workflow_call" ]]; then
+          if [[ ! -s "$RUNNER_TEMP_DIR/pr.diff" ]]; then
+            NEEDS_AGENT="false"
+          fi
+        fi
+        printf "needs_agent=%s\n" "$NEEDS_AGENT" >> "$GITHUB_OUTPUT"
     - name: Start local llama-server (MTP)
       id: local-llm
       uses: ./.github/actions/setup-local-llm
@@ -134,6 +142,7 @@ jobs:
         model_repo: unsloth/Qwen3.5-4B-MTP-GGUF
         model_file: Qwen3.5-4B-Q4_K_M.gguf
         model_alias: qwen3.5-4b-mtp
+      if: steps.prepare.outputs.needs_agent != 'false'
     - name: Run bounded mini-swe-agent loop
       id: run-agent
       shell: bash
@@ -161,6 +170,7 @@ jobs:
           --cwd "." \
           --task-file "$TASK_FILE" \
           --receipt-out "${RUNNER_TEMP_DIR}/agent-receipt.json"
+      if: steps.prepare.outputs.needs_agent != 'false'
     - name: Stop local llama-server process
       if: always()
       shell: bash
@@ -177,7 +187,7 @@ jobs:
           fi
         fi
     - name: Publish deterministic outputs
-      if: success()
+      if: success() && steps.prepare.outputs.needs_agent != 'false'
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}

@@ -24,3 +24,22 @@ Pass `--apply` after inspecting the dry-run output to create PRs (`-C 4`, `--ski
 - Keep concurrency at `-C 4` or lower to respect GitHub secondary rate limits.
 - Make one atomic commit per repository to minimize Actions minute usage.
 - Pair with `ast-grep`, `pinact`, `shfmt`, and `tooling/openrewrite/` (Apache-2.0 OpenRewrite) before any local agent escalation.
+
+## Rolling Out the `mini-swe-agent` Fleet Caller (`agent-fleet-caller.yml`)
+
+Deploy `managed-files/templates/agent-fleet-caller.yml` to active downstream
+repositories (after replacing `<REVIEWED_STANDARDS_COMMIT_SHA>` with a reviewed
+40-character SHA of `edithatogo/repository-standards`):
+
+```bash
+python3 scripts/fleet_rollout.py \
+  --repo edithatogo/example-a \
+  --branch chore/add-agent-fleet-caller \
+  --commit-message "ci: add pinned agent-fleet-caller workflow" \
+  --pr-title "ci: add pinned agent-fleet-caller workflow" \
+  --script /path/to/install-agent-fleet-caller.sh
+```
+
+Ensure `GH_PAT` is configured on each receiving repository so PR-creating
+agents (`documentation-checker`, `merge-conflict-helper`, `setup-validator`)
+trigger required CI checks.

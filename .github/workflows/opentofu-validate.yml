@@ -1,0 +1,45 @@
+name: OpenTofu Validate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'infra/**'
+      - '.github/workflows/opentofu-validate.yml'
+  pull_request:
+    paths:
+      - 'infra/**'
+      - '.github/workflows/opentofu-validate.yml'
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: opentofu-validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate OpenTofu github-settings
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_wrapper: false
+
+      - name: Format and validate OpenTofu configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          tofu fmt -check -recursive infra/github-settings
+          tofu -chdir=infra/github-settings init -backend=false
+          tofu -chdir=infra/github-settings validate

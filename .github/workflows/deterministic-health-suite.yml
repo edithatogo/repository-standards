@@ -1,0 +1,31 @@
+name: Deterministic Health Suite
+
+on:
+  schedule:
+    # Tuesday 06:19 UTC — staggered off-peak outside Monday's cron cluster.
+    - cron: '19 6 * * 2'
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: deterministic-health-suite
+  cancel-in-progress: false
+
+jobs:
+  vulture:
+    name: Vulture unused Python code check
+    permissions:
+      contents: read
+    uses: ./.github/workflows/reusable-vulture.yml
+    with:
+      paths: scripts
+
+  osv-scan:
+    name: OSV-Scanner vulnerability scan
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/reusable-osv-scanner.yml
+    with:
+      scan-dir: .

@@ -30,7 +30,7 @@ class TestDeterministicMaintenancePhase2(unittest.TestCase):
         import pr_cron_pilot
 
         desired = f02_apply_settings.STANDARD_REPO_PATCH["delete_branch_on_merge"]
-        self.assertIs(desired, False)
+        self.assertIs(desired, True)
         self.assertTrue(
             pr_cron_pilot.settings_verified(
                 "edithatogo/repository-standards",

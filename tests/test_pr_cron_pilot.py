@@ -20,7 +20,7 @@ def public_metadata():
 
 def settings_response():
     return {"data": {"repository": dict(nameWithOwner=pilot.PILOT_REPOS[0],
-        isPrivate=False, isArchived=False, deleteBranchOnMerge=False,
+        isPrivate=False, isArchived=False, deleteBranchOnMerge=True,
         squashMergeAllowed=True)}}
 
 
@@ -52,7 +52,7 @@ class PilotTest(unittest.TestCase):
                     {**safe, "errors": [{"message": "private provider error"}]}]
         for field, value in (("nameWithOwner", "other/public"), ("nameWithOwner", None),
                              ("isPrivate", True), ("isPrivate", 0), ("isArchived", True),
-                             ("deleteBranchOnMerge", True), ("deleteBranchOnMerge", 0),
+                             ("deleteBranchOnMerge", False), ("deleteBranchOnMerge", 0),
                              ("deleteBranchOnMerge", None), ("deleteBranchOnMerge", "false"),
                              ("squashMergeAllowed", False), ("squashMergeAllowed", 1),
                              ("squashMergeAllowed", None), ("squashMergeAllowed", "true")):
@@ -88,8 +88,8 @@ class PilotTest(unittest.TestCase):
             inspect.assert_not_called()
 
     def test_explicit_rest_settings_are_not_overridden_by_graphql(self):
-        for changes, expected in (({"delete_branch_on_merge": False, "allow_squash_merge": True}, True),
-                                  ({"delete_branch_on_merge": True}, False),
+        for changes, expected in (({"delete_branch_on_merge": True, "allow_squash_merge": True}, True),
+                                  ({"delete_branch_on_merge": False}, False),
                                   ({"allow_squash_merge": False}, False)):
             with self.subTest(changes=changes), patch.object(pilot, "gh") as gh:
                 self.assertIs(pilot.settings_verified(pilot.PILOT_REPOS[0],
@@ -148,7 +148,7 @@ class PilotTest(unittest.TestCase):
                    labels=[], reviewDecision="", mergeable="MERGEABLE",
                    statusCheckRollup=[{"status": "COMPLETED", "conclusion": "SUCCESS"}])
         for state in ("CLEAN", "BEHIND"):
-            for settings in ({}, {"delete_branch_on_merge": False}, {"allow_squash_merge": True}):
+            for settings in ({}, {"delete_branch_on_merge": True}, {"allow_squash_merge": True}):
                 with self.subTest(state=state, settings=settings), patch.object(
                     pilot, "get", return_value={**metadata, **settings}
                 ), patch.object(pilot, "gh", return_value=json.dumps([
