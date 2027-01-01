@@ -36,6 +36,42 @@ separate from the frozen scheduled preview standard in
 
 ## YOLO Fleet Caller (`agent-fleet-caller.yml`)
 
+### LIB02 ordinary publisher canary
+
+`agent-setup-validator.yml` additionally accepts `publisher_canary: v1` or `v2`
+for a manual, deterministic trial of
+`peter-evans/create-pull-request@9f65713476493cc4f5e5936bffc153e912e103d6`
+(v8.1.6, MIT, Node 24; runner minimum 2.327.1). An empty value retains the normal
+agent. The canary requires an owner dispatch from received central `main`, the
+public repository's exact numeric identity, and a clean checkout matching the
+live base. Reusable calls and unknown nonempty revisions fail admission.
+
+The trial writes only the fixed `docs/maintenance-publisher-canary.md` fixture
+to `agent/maintenance-lib02-publisher-canary`. It skips model execution and the
+legacy publisher, reuses the complete diff guard, checks fixed bytes and paths,
+binds source/base/candidate tree and receipt digests, then reads back the actual
+PR, branch, tree and requested signature. It publishes twice to test replay,
+discarding the disposable unsigned local action branch after verified readback
+so replay fetches the actual published commit. The PR remains draft until the
+integrator observes the final revision and receiving checks. A received
+no-change fixture skips publication entirely. The existing ordinary publishers
+and conflict helper retain their current paths.
+
+Only the repository `GITHUB_TOKEN` reaches this canary; it does not use the broad
+estate `GH_PAT`. [Current GitHub behavior](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
+places PR workflows caused by this token in an approval-required state. An
+explicitly approved check run can establish protected receiving but cannot
+establish unattended triggering. Dedicated App commissioning remains separate.
+
+The action's signed path force-updates its owned ref without an expected old
+head. Stable concurrency, ownership checks and pre/post observations bound this
+experiment; they do not establish compare-and-swap equivalence or eliminate the
+race between an external writer and the action. Keep wider migration gated on
+that decision. See the [LIB02 qualification record](../conductor/tracks/mini_swe_agent_consolidation_20261231/pr-publisher-canary-20270102.md)
+for scope, native/hosted evidence, failure receipts and remaining gates.
+
+### Existing consumer caller
+
 For downstream repositories opting into the 39-workflow live read+write fleet
 (instead of the legacy scheduled preview template):
 

@@ -34,7 +34,8 @@
     895,
     896,
     897,
-    902
+    902,
+    901
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -145,6 +146,42 @@
           "Unresolved review threads cleared"
         ],
         "does_not_grant": "estate rollout or frontier certification"
+      }
+    },
+    "LIB02": {
+      "status": "canary_source_reviewed",
+      "base_sha": "43703238b11770da4c82a49525fe6802ffa8aa40",
+      "action": "peter-evans/create-pull-request@9f65713476493cc4f5e5936bffc153e912e103d6",
+      "record": "pr-publisher-canary-20270102.md",
+      "ordinary_publishers_replaced": 0,
+      "token_kind": "GITHUB_TOKEN",
+      "hosted_canary_verified": false,
+      "protected_receiving_verified": false,
+      "automatic_checks_verified": false,
+      "compare_and_swap_equivalent": false,
+      "estate_rollout_verified": false,
+      "remaining_gates": [
+        "implementation receiving",
+        "hosted create/replay/update/signature readback",
+        "explicitly triggered protected receiving",
+        "received no-change",
+        "dedicated App and unattended required checks",
+        "ordinary publisher concurrency decision and migration"
+      ],
+      "qualification": {
+        "adapter_tests": 14,
+        "compiler_and_workflow_tests": 25,
+        "preflight": "pass",
+        "conductor": "pass",
+        "native_python_security": "pass",
+        "independent_reviews": 2,
+        "hosted_results": "pending"
+      },
+      "source_sha256": {
+        "scripts/compile_aw.py": "c2bf50f7ed3051f5890600199386b18952bb09530228038b2a2d3b21a5f7f132",
+        "scripts/maintenance_pr_canary.py": "05e0afae2cb89cd3c2e299a4fd7d2567a9268af14a3fe222de1b59da49309f34",
+        "tests/test_maintenance_pr_canary.py": "343b739886f15b0d3a788f901565503e62f0d3cbdf12558b607b9239fd474a87",
+        ".github/workflows/agent-setup-validator.yml": "66bbb56600659d5d6d927c4a798bba20d3a2c4074de544395cf28a196fda27d9"
       }
     }
   }

@@ -592,6 +592,14 @@ They are separate from the [scheduled maintenance preview](local-agentic-mainten
 Each `workflow_call` accepts `dry_run` (boolean, default `false`) and either
 `pr_number` for PR workflows or `issue_number` for issue workflows.
 
+Setup Validator alone also declares `publisher_canary` (string, default empty).
+Values `v1` and `v2` select the fixed LIB02 publisher trial; nonempty values are
+admitted only for owner `workflow_dispatch` runs from central received `main`.
+`dry_run` still prevents remote writes, and `sign_commits` requests independently
+verified action signing. The canary skips the model and uses only the repository
+token, preserving the distinct automatic-CI and wider migration gates described
+in the [fleet standard](agent-workflows-standard.md#lib02-ordinary-publisher-canary).
+
 - **Engine:** Reuses `./.github/actions/setup-local-llm` (`Qwen3.5-9B/4B` MTP),
   hash-locked `tooling/local-agent/requirements.txt`, and
   `scripts/local_agent_maintenance.py run` with zero cloud LLMs and zero edits

@@ -124,7 +124,10 @@ def _assert_workflow_hygiene(testcase: unittest.TestCase, workflow: dict, raw: s
     concurrency = workflow.get("concurrency")
     testcase.assertIsInstance(concurrency, dict)
     testcase.assertTrue(str(concurrency.get("group", "")).strip())
-    testcase.assertIs(concurrency.get("cancel-in-progress"), True)
+    if "publisher_canary" in (on_block.get("workflow_dispatch") or {}).get("inputs", {}):
+        testcase.assertEqual(concurrency.get("cancel-in-progress"), "${{ inputs.publisher_canary == '' }}")
+    else:
+        testcase.assertIs(concurrency.get("cancel-in-progress"), True)
 
     jobs = workflow.get("jobs")
     testcase.assertIsInstance(jobs, dict)
@@ -261,6 +264,33 @@ class CompileAwTests(unittest.TestCase):
             guardrails = local_agent_maintenance._extract_guardrails(loaded)
             self.assertIn("GH_TOKEN", guardrails["stripped_env_vars"])
             self.assertTrue(guardrails["blocked_command_patterns"])
+
+    def test_publisher_canary_is_opt_in_and_excludes_the_agent_and_legacy_writer(self):
+        _, _, workflow, raw = self._compile_text(FILE_EDIT_TEMPLATE, name="setup-validator")
+        self.assertEqual(workflow["on"]["workflow_dispatch"]["inputs"]["publisher_canary"]["default"], "")
+        steps = workflow["jobs"]["run-agent"]["steps"]
+        for name in ("Install pinned local-agent venv", "Prepare context and task prompt",
+                     "Start local llama-server (MTP)", "Run bounded mini-swe-agent loop",
+                     "Publish deterministic outputs"):
+            self.assertIn("inputs.publisher_canary == ''", next(s for s in steps if s["name"] == name)["if"])
+        actions = [s for s in steps if str(s.get("uses", "")).startswith("peter-evans/create-pull-request@")]
+        self.assertEqual(len(actions), 2)
+        for action in actions:
+            self.assertEqual(action["uses"], compile_aw.PINNED_CREATE_PULL_REQUEST)
+            self.assertEqual(action["with"]["token"], "${{ github.token }}")
+            self.assertEqual(action["with"]["branch"], "agent/maintenance-lib02-publisher-canary")
+            self.assertEqual(action["with"]["base"], "main")
+            self.assertEqual(action["with"]["add-paths"], "docs/maintenance-publisher-canary.md")
+            self.assertIs(action["with"]["delete-branch"], False)
+            self.assertIs(action["with"]["maintainer-can-modify"], False)
+            self.assertIn("steps.canary-prepare.outputs.publish == 'true'", action["if"])
+            self.assertIn("inputs.dry_run != true", action["if"])
+            self.assertNotIn("branch-suffix", action["with"])
+        self.assertIn("inputs.publisher_canary == ''", workflow["concurrency"]["cancel-in-progress"])
+        self.assertIn("maintenance-lib02-publisher-canary", workflow["concurrency"]["group"])
+        self.assertIn("if: always() && inputs.publisher_canary != ''", raw)
+        _, _, other, _ = self._compile_text(FILE_EDIT_TEMPLATE, name="documentation-checker")
+        self.assertNotIn("publisher_canary", other["on"]["workflow_dispatch"]["inputs"])
 
     def test_write_pr_flag_and_merge_conflict_resolver(self):
         slug, cfg, wf, raw = self._compile_text(
