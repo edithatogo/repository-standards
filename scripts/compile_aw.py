@@ -47,6 +47,19 @@ ACCURATE_SLUGS = frozenset({
     "migration-guide-generator",
 })
 
+REPO_RELEASE_SLUGS = frozenset({
+    "migration-guide-generator",
+    "release-checklist",
+    "release-notes-generator",
+})
+
+REPO_WEEKLY_SCHEDULE_CRONS: dict[str, str] = {
+    "cve-tracker": "13 7 * * 2",
+    "dependency-update-summary": "29 7 * * 3",
+    "dependency-vulnerability-alert": "43 7 * * 4",
+    "setup-validator": "11 8 * * 5",
+}
+
 FORBIDDEN_PROMPT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("gh-aw directive", re.compile(r"\bgh[- ]aw\b", re.IGNORECASE)),
     ("safe-outputs directive", re.compile(r"\bsafe[- ]outputs?\b", re.IGNORECASE)),
@@ -397,15 +410,25 @@ def _build_permissions(safe_outputs: dict[str, Any]) -> dict[str, str]:
     return perms
 
 
+def _repo_accepts_pr_target(context_kind: str, safe_outputs: dict[str, Any]) -> bool:
+    return (
+        context_kind == "repo"
+        and "add-comment" in safe_outputs
+        and "create-issue" not in safe_outputs
+        and "create-pull-request" not in safe_outputs
+    )
+
+
 def _build_triggers(
     on_block: dict[str, Any],
     *,
     slug: str,
     context_kind: str,
+    safe_outputs: dict[str, Any],
     trigger_mode: str,
 ) -> dict[str, Any]:
     inputs: dict[str, Any] = {}
-    if context_kind == "pr":
+    if context_kind == "pr" or _repo_accepts_pr_target(context_kind, safe_outputs):
         inputs["pr_number"] = {
             "description": "Pull request number to analyze (optional for manual or live runs)",
             "required": False,
@@ -442,6 +465,13 @@ def _build_triggers(
             triggers["issues"] = {"types": ["opened"]}
         elif context_kind == "issue":
             triggers["issues"] = {"types": ["labeled"]}
+        elif context_kind == "repo":
+            if slug in REPO_RELEASE_SLUGS:
+                triggers["release"] = {"types": ["published"]}
+            elif slug in REPO_WEEKLY_SCHEDULE_CRONS:
+                triggers["schedule"] = [{"cron": REPO_WEEKLY_SCHEDULE_CRONS[slug]}]
+            elif _repo_accepts_pr_target(context_kind, safe_outputs):
+                triggers["pull_request"] = {"types": ["labeled"]}
     elif trigger_mode == "upstream":
         for event_name in ("pull_request", "issues", "schedule"):
             if event_name in on_block:
@@ -449,7 +479,13 @@ def _build_triggers(
     return triggers
 
 
-def _build_job_if(*, slug: str, context_kind: str, trigger_mode: str) -> str:
+def _build_job_if(
+    *,
+    slug: str,
+    context_kind: str,
+    safe_outputs: dict[str, Any],
+    trigger_mode: str,
+) -> str:
     base = "github.repository_owner == 'edithatogo' && github.event.repository.private == false"
     if trigger_mode == "live":
         if slug == "documentation-checker":
@@ -465,7 +501,7 @@ def _build_job_if(*, slug: str, context_kind: str, trigger_mode: str) -> str:
                 "(github.event.label.name == 'agent:merge-conflict-helper' || "
                 "github.event.label.name == 'agent:resolve-conflicts')))"
             )
-        if context_kind == "pr":
+        if context_kind == "pr" or _repo_accepts_pr_target(context_kind, safe_outputs):
             return (
                 f"{base} && (github.event_name != 'pull_request' || "
                 "(github.event.pull_request.head.repo.fork == false && "
@@ -482,7 +518,13 @@ def _build_job_if(*, slug: str, context_kind: str, trigger_mode: str) -> str:
     )
 
 
-def _build_precheck_script(*, config_rel: str, context_kind: str, conflict_resolver: bool = False) -> str:
+def _build_precheck_script(
+    *,
+    config_rel: str,
+    context_kind: str,
+    conflict_resolver: bool = False,
+    accept_pr_target: bool = False,
+) -> str:
     lines = [
         "set -euo pipefail",
         'mkdir -p "$RUNNER_TEMP_DIR/tool_outputs"',
@@ -554,7 +596,7 @@ def _build_precheck_script(*, config_rel: str, context_kind: str, conflict_resol
             'printf "base_ref=%s\\n" "$BASE_REF" >> "$GITHUB_OUTPUT"',
             'printf "head_ref=%s\\n" "$HEAD_REF" >> "$GITHUB_OUTPUT"',
         ])
-    elif context_kind == "pr":
+    elif context_kind == "pr" or accept_pr_target:
         lines.extend([
             'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
             '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels,comments,reviews > "$RUNNER_TEMP_DIR/pr.json"',
@@ -633,6 +675,19 @@ def _build_publish_script(
         '  fi',
         '}',
     ]
+    if "create-issue" in safe_outputs or _repo_accepts_pr_target(context_kind, safe_outputs):
+        lines.extend([
+            'upsert_issue() {',
+            '  local issue_title="$1"',
+            '  local existing_issue',
+            '  existing_issue="$(gh issue list -R "$REPO_NAME" --state open --limit 100 --json number,body | jq -r --arg marker "$MARKER" \'[.[] | select((.body // "") | contains($marker))] | .[0].number // empty\' || true)"',
+            '  if [[ -n "$existing_issue" ]]; then',
+            '    gh issue edit "$existing_issue" -R "$REPO_NAME" --body-file "$MARKER_REPORT" >/dev/null',
+            '  else',
+            '    gh issue create -R "$REPO_NAME" --title "$issue_title" --body-file "$MARKER_REPORT" >/dev/null',
+            '  fi',
+            '}',
+        ])
     if conflict_resolver:
         lines.extend([
             'if [[ -n "$(git status --porcelain)" && "$PR_NUMBER" =~ ^[0-9]+$ && -n "$BASE_REF" ]]; then',
@@ -689,6 +744,16 @@ def _build_publish_script(
                 '  upsert_comment "$ISSUE_NUMBER"',
                 'fi',
             ])
+        elif _repo_accepts_pr_target(context_kind, safe_outputs):
+            lines.extend([
+                'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
+                '  upsert_comment "$PR_NUMBER"',
+                'elif [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
+                '  upsert_comment "$ISSUE_NUMBER"',
+                'else',
+                f'  upsert_issue "{title}"',
+                'fi',
+            ])
     elif "update-issue" in safe_outputs:
         lines.extend([
             'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
@@ -726,9 +791,16 @@ def _build_publish_script(
             'fi',
         ])
     if "create-issue" in safe_outputs:
-        lines.append(
-            f'gh issue create -R "$REPO_NAME" --title "{title}" --body-file "$MARKER_REPORT"'
-        )
+        if context_kind == "issue":
+            lines.extend([
+                'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
+                '  upsert_comment "$ISSUE_NUMBER"',
+                'else',
+                f'  upsert_issue "{title}"',
+                'fi',
+            ])
+        else:
+            lines.append(f'upsert_issue "{title}"')
     return "\n".join(lines) + "\n"
 
 
@@ -743,9 +815,21 @@ def build_workflow(
     trigger_mode: str,
 ) -> dict[str, Any]:
     context_kind = detect_context_kind(on_block)
+    accept_pr_target = _repo_accepts_pr_target(context_kind, safe_outputs)
     permissions = _build_permissions(safe_outputs)
-    triggers = _build_triggers(on_block, slug=slug, context_kind=context_kind, trigger_mode=trigger_mode)
-    job_if = _build_job_if(slug=slug, context_kind=context_kind, trigger_mode=trigger_mode)
+    triggers = _build_triggers(
+        on_block,
+        slug=slug,
+        context_kind=context_kind,
+        safe_outputs=safe_outputs,
+        trigger_mode=trigger_mode,
+    )
+    job_if = _build_job_if(
+        slug=slug,
+        context_kind=context_kind,
+        safe_outputs=safe_outputs,
+        trigger_mode=trigger_mode,
+    )
     fetch_depth = 0 if context_kind == "pr" else 1
 
     checkout_with: dict[str, Any] = {
@@ -755,7 +839,7 @@ def build_workflow(
 
     pr_number_expr = (
         "${{ github.event.pull_request.number || inputs.pr_number || '' }}"
-        if context_kind == "pr"
+        if (context_kind == "pr" or accept_pr_target)
         else ""
     )
     issue_number_expr = (
@@ -786,6 +870,7 @@ def build_workflow(
                 config_rel=config_rel,
                 context_kind=context_kind,
                 conflict_resolver=conflict_resolver,
+                accept_pr_target=accept_pr_target,
             )
         ),
     }
