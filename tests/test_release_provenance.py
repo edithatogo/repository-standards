@@ -30,6 +30,7 @@ class ReleaseProvenanceTests(unittest.TestCase):
             self.assertNotIn("${{ inputs.", rs)
         self.assertIn("actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8", raw)
         self.assertIn("softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5", raw)
+        self.assertIn("dist/provenance.intoto.jsonl", raw)
 
     def test_opentofu_dismiss_stale_reviews_enabled(self) -> None:
         tftxt = TF.read_text(encoding="utf-8")
