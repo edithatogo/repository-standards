@@ -60,6 +60,13 @@ REPO_WEEKLY_SCHEDULE_CRONS: dict[str, str] = {
     "setup-validator": "11 8 * * 5",
 }
 
+REPO_HISTORY_SLUGS = REPO_RELEASE_SLUGS | frozenset({
+    "dependency-update-summary",
+    "dependency-vulnerability-alert",
+})
+
+LABEL_GUARD_RE = re.compile(r"github\.event\.label\.name\s*==\s*'(agent:[a-z0-9-]+)'")
+
 FORBIDDEN_PROMPT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("gh-aw directive", re.compile(r"\bgh[- ]aw\b", re.IGNORECASE)),
     ("safe-outputs directive", re.compile(r"\bsafe[- ]outputs?\b", re.IGNORECASE)),
@@ -830,7 +837,10 @@ def build_workflow(
         safe_outputs=safe_outputs,
         trigger_mode=trigger_mode,
     )
-    fetch_depth = 0 if context_kind == "pr" else 1
+    fetch_depth = 0 if (context_kind == "pr" or slug in REPO_HISTORY_SLUGS) else 1
+    creates_pr = "create-pull-request" in safe_outputs
+    if creates_pr:
+        triggers["workflow_call"]["secrets"] = {"GH_PAT": {"required": False}}
 
     checkout_with: dict[str, Any] = {
         "persist-credentials": False,
@@ -939,7 +949,7 @@ def build_workflow(
         run_agent_step["if"] = llm_if
 
     publish_env: dict[str, str] = {
-        "GH_TOKEN": "${{ github.token }}",
+        "GH_TOKEN": "${{ secrets.GH_PAT || github.token }}" if creates_pr else "${{ github.token }}",
         "REPO_NAME": "${{ github.repository }}",
         "CONFIG_PATH": config_rel,
         "RUNNER_TEMP_DIR": "${{ runner.temp }}",
@@ -1081,9 +1091,21 @@ def compile_template(
     return slug, agent_cfg, workflow
 
 
+
+def collect_trigger_labels(workflows_dir: Path) -> list[tuple[str, str]]:
+    """Extract sorted unique (agent:* label, workflow filename) pairs from compiled workflows."""
+    seen: dict[str, str] = {}
+    for wf_path in sorted(workflows_dir.glob("agent-*.yml")):
+        raw = wf_path.read_text(encoding="utf-8")
+        for label in LABEL_GUARD_RE.findall(raw):
+            seen.setdefault(label, wf_path.name)
+    return sorted(seen.items())
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Compile awesome-agentic-workflows templates for mini-swe-agent.")
-    parser.add_argument("input", type=Path, help="Path to upstream gh-aw Markdown template")
+    parser.add_argument("input", type=Path, nargs="?", default=None, help="Path to upstream gh-aw Markdown template")
+    parser.add_argument("--list-labels", action="store_true", help="Print required agent:* trigger labels (label<TAB>workflow)")
     parser.add_argument("--name", default=None, help="Output slug (defaults to input filename stem)")
     parser.add_argument("--tier", choices=("auto", "fast", "accurate"), default="auto")
     parser.add_argument("--trigger", choices=("live", "dispatch-only", "upstream"), default="live")
@@ -1096,6 +1118,12 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
+    if args.list_labels:
+        for label, wf_name in collect_trigger_labels(ROOT / ".github" / "workflows"):
+            print(f"{label}\t{wf_name}")
+        return 0
+    if args.input is None:
+        raise SystemExit("input template path is required unless --list-labels is specified")
     slug, agent_cfg, workflow = compile_template(
         args.input,
         name=args.name,
