@@ -37,7 +37,7 @@ jobs:
     uses: edithatogo/repository-standards/.github/workflows/agent-documentation-checker.yml@<REVIEWED_STANDARDS_COMMIT_SHA>
     with:
       pr_number: ${{ github.event.pull_request.number }}
-      dry_run: ${{ github.event_name == '''workflow_dispatch''' && inputs.dry_run == true }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
     secrets:
       GH_PAT: ${{ secrets.GH_PAT }}
 
@@ -52,7 +52,7 @@ jobs:
     uses: edithatogo/repository-standards/.github/workflows/agent-merge-conflict-helper.yml@<REVIEWED_STANDARDS_COMMIT_SHA>
     with:
       pr_number: ${{ github.event.pull_request.number }}
-      dry_run: ${{ github.event_name == '''workflow_dispatch''' && inputs.dry_run == true }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
     secrets:
       GH_PAT: ${{ secrets.GH_PAT }}
 
@@ -64,7 +64,7 @@ jobs:
     uses: edithatogo/repository-standards/.github/workflows/agent-auto-triage.yml@<REVIEWED_STANDARDS_COMMIT_SHA>
     with:
       issue_number: ${{ github.event.issue.number }}
-      dry_run: ${{ github.event_name == '''workflow_dispatch''' && inputs.dry_run == true }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
 
   setup-validator:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
