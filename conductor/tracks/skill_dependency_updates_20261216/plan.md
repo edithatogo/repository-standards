@@ -478,7 +478,7 @@ keeps the separately owned PR #794 adoption and renewed qualification open.
 - [x] Receive the bounded prerequisite through the protected branch and verify
   its receiving tree. PR #798 received at 28ce70a9c7a89667e36181a13911ef3fac4e0dfc;
   all 27 candidate checks completed before readiness and ordinary squash merge.
-- [ ] Let the separately owned PR #794 adopt the received prerequisite and
+- [x] Let the separately owned PR #794 adopt the received prerequisite and
   complete renewed exact-source qualification and protected receiving. This
   Conductor-only reconciliation does not close that separate acceptance.
 

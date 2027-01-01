@@ -1,0 +1,11 @@
+id: python-legacy-typing-list
+snapshots:
+  "import typing\ndef f(xs: typing.List[str]) -> int: return len(xs)":
+    fixed: |-
+      import typing
+      def f(xs: list[str]) -> int: return len(xs)
+    labels:
+    - source: typing.List[str]
+      style: primary
+      start: 24
+      end: 40
