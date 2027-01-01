@@ -606,6 +606,8 @@ Each `workflow_call` accepts `dry_run` (boolean, default `false`) and either
   workflows; scoped live triggers (`agent:<slug>` labels,
   `documentation-checker` on `ready_for_review` + path filter, `auto-triage` on
   `issues: [opened]`).
+- **Bidirectional pairing & deterministic pre-gates:** [`config/workflow-pairing-registry.json`](../config/workflow-pairing-registry.json) maps `107` deterministic workflows ↔ `39` `agent-*.yml` workflows (including [`agent-ci-failure-fixer.yml`](../.github/workflows/agent-ci-failure-fixer.yml)). [`deterministic-agent-escalation.yml`](../.github/workflows/deterministic-agent-escalation.yml) dispatches contingent agents on failure (deferring when active runs `>= 12`), and every `agent-*.yml` gates LLM boot on `steps.prepare.outputs.needs_agent != 'false'` with `deterministic_scan` pre-hydration for repo-wide CVE/dependency/setup workflows.
+- **PR creation, signing & label seeding:** PR-creating workflows use `GH_TOKEN: ${{ secrets.GH_PAT || github.token }}` (keeping `env -u GH_TOKEN` inside `run-agent`), optional `sign_commits` (GraphQL `createCommitOnBranch` on non-conflict PR workflows), and pure-Python `scripts/compile_aw.py --list-labels` for seeding `agent:*` labels. Companion Tier 1/2 deterministic workflows: `.github/CODEOWNERS`, `deterministic-health-suite.yml`, `opentofu-validate.yml`, and `changelog-preview.yml`.
 - **Governance separation:** Distinct from F03's scheduled preview cadence and
   strictly separate from the model-free
   `deterministic_maintenance_gap_remediation_20261228` track. See the

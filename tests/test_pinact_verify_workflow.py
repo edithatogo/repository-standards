@@ -45,5 +45,17 @@ class PinactVerifyWorkflowTests(unittest.TestCase):
         self.assertIn("--fix=false --no-api", run_script)
 
 
+
+    def test_covers_new_deterministic_workflows(self) -> None:
+        raw = (Path(__file__).resolve().parents[1] / ".github/workflows/pinact-verify.yml").read_text(encoding="utf-8")
+        for name in (
+            "deterministic-agent-escalation.yml",
+            "deterministic-health-suite.yml",
+            "opentofu-validate.yml",
+            "changelog-preview.yml",
+        ):
+            self.assertIn(name, raw)
+
+
 if __name__ == "__main__":
     unittest.main()
