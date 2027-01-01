@@ -1,0 +1,16 @@
+id: gha-step-security-banned
+snapshots:
+  "steps:\n  - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab\n":
+    labels:
+    - source: "uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab"
+      style: primary
+      start: 11
+      end: 85
+    - source: uses
+      style: secondary
+      start: 11
+      end: 15
+    - source: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab
+      style: secondary
+      start: 17
+      end: 85
