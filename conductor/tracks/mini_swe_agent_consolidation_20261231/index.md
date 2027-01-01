@@ -3,7 +3,8 @@
 - [Scope, hook cherry-picks, and upstream-OSS replacements](spec.md)
 - [Sequenced delivery plan (Phases 0–6)](plan.md)
 - [Track metadata](metadata.json)
-- [Local Agentic Maintenance Standard](../../../docs/local-agentic-maintenance-standard.md)
+- [Agent Workflows Standard (Layer A YOLO Fleet)](../../../docs/agent-workflows-standard.md)
+- [Local Agentic Maintenance Standard (frozen F03)](../../../docs/local-agentic-maintenance-standard.md)
 - [Agent workflow fleet](../../../docs/interface-reference.md#agent-workflow-fleet)
 
 Tracks the owner-approved YOLO read-and-write `mini-swe-agent` workflow fleet
