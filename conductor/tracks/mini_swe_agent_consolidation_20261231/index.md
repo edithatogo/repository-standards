@@ -7,7 +7,7 @@
 - [Agent workflow fleet](../../../docs/interface-reference.md#agent-workflow-fleet)
 
 Tracks the owner-approved YOLO read-and-write `mini-swe-agent` workflow fleet
-(38 active Tier 1 + Tier 2 templates compiled via `scripts/compile_aw.py`),
+(39 active templates (38 upstream Tier 1+2 + ci-failure-fixer) compiled via `scripts/compile_aw.py`),
 zero-dependency hook/middleware cherry-picks from Open SWE, Deep Agents, and
 LangGraph, Layer B state-machine consolidation, and `ponytail` replacements of
 bespoke maintenance scripts with maintained upstream OSS.
