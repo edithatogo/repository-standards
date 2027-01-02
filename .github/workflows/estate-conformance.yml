@@ -43,6 +43,12 @@ on:
   schedule:
     - cron: "17 18 * * *"
   workflow_dispatch:
+    inputs:
+      native_rollout_preview:
+        description: Qualify the fixed public multi-gitter canary without publication
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -108,8 +114,66 @@ jobs:
         if: github.event_name != 'pull_request'
         run: PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_*.py' -v
 
+  native-rollout-preview:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.native_rollout_preview == true &&
+      github.ref == 'refs/heads/main' && github.repository_id == '1318044577' &&
+      github.event.repository.private == false
+    needs: validate-policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - name: Verify the pinned native multi-gitter release
+        run: |
+          set -euo pipefail
+          tool_dir="$RUNNER_TEMP/fleet-native-tool"
+          install -d -m 700 "$tool_dir"
+          curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --max-time 120 \
+            https://github.com/lindell/multi-gitter/releases/download/v0.64.0/multi-gitter_0.64.0_Linux_x86_64.tar.gz \
+            --output "$tool_dir/multi-gitter.tar.gz"
+          printf '%s  %s\n' '462c6bd7dc87596d5814ef6a933fd23eb7c7d0faa2ca002872ef8014cb941e1f' \
+            "$tool_dir/multi-gitter.tar.gz" | sha256sum --check -
+          tar --extract --gzip --file "$tool_dir/multi-gitter.tar.gz" --directory "$tool_dir" multi-gitter
+          "$tool_dir/multi-gitter" version | tee "$RUNNER_TEMP/fleet-native-version.txt"
+          printf '%s\n' "$tool_dir" >> "$GITHUB_PATH"
+      - name: Preview the fixed public consumer through the existing wrapper
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python -B scripts/fleet_rollout.py \
+            --repo edithatogo/physiology-medallion \
+            --branch "qualify/native-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --commit-message 'test: exercise native rollout preview' \
+            --pr-title 'test: exercise native rollout preview' \
+            --script "$GITHUB_WORKSPACE/tests/fixtures/fleet_rollout_preview.sh" \
+            --concurrency 1 --timeout 900 \
+            --receipt "$RUNNER_TEMP/fleet-native-preview.json"
+      - name: Retain the normalized preview observation
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fleet-native-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/fleet-native-preview.json
+            ${{ runner.temp }}/fleet-native-version.txt
+          retention-days: 30
+          if-no-files-found: warn
+
   reconcile-estate:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository_id == '1318044577' && github.event.repository.private == false
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository_id == '1318044577' && github.event.repository.private == false && !(github.event_name == 'workflow_dispatch' && inputs.native_rollout_preview)
     needs: validate-policy
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -171,7 +235,7 @@ jobs:
         run: rm -f -- "$RUNNER_TEMP/f01-private/estate-evidence.json"
 
   publish-aggregate:
-    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !(github.event_name == 'workflow_dispatch' && inputs.native_rollout_preview)
     needs: reconcile-estate
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -212,7 +276,7 @@ jobs:
             --issue-number "$ISSUE_NUMBER"
 
   maintenance-inventory:
-    if: github.event_name != 'pull_request' && github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' && !(github.event_name == 'workflow_dispatch' && inputs.native_rollout_preview)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
