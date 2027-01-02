@@ -26,7 +26,6 @@ on:
     paths:
       - ".github/workflows/fair-and-scorecard-assessments.yml"
       - ".github/scorecard-monitor-scope.json"
-      - "tooling/howfairis-requirements.txt"
       - "docs/scorecards/**"
 
 permissions: {}
@@ -43,15 +42,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Set up Python 3.12
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.12"
-      - name: Install hash-pinned howfairis
-        run: |
-          set -euo pipefail
-          python -m venv "${RUNNER_TEMP}/howfairis-venv"
-          "${RUNNER_TEMP}/howfairis-venv/bin/pip" install --disable-pip-version-check --no-deps --require-hashes -r tooling/howfairis-requirements.txt
       - name: Run howfairis assessment
         shell: bash
         env:
@@ -60,7 +50,9 @@ jobs:
         run: |
           set +e
           set -o pipefail
-          "${RUNNER_TEMP}/howfairis-venv/bin/howfairis" --show-trace "${REPO_URL}" | tee "${RUNNER_TEMP}/howfairis-report.txt"
+          docker run --rm -e HOWFAIRIS_APIKEY_GITHUB \
+            fairsoftware/howfairis:0.15.0@sha256:45bb9ee5f12f2b4784434a3ba0adcd464215b9e1303599841efa4ab785024762 \
+            --show-trace "${REPO_URL}" | tee "${RUNNER_TEMP}/howfairis-report.txt"
           RC="${PIPESTATUS[0]}"
           set -e
           {
