@@ -1,0 +1,64 @@
+name: Reusable evidence verify
+
+# Partition 4 runner routing: private repos verify on the self-hosted
+# pleiadesnas runner (conserving private hosted minutes); if that runner
+# is not registered/available the caller sets self_hosted_available=false
+# for the hosted fallback. Public repos always use hosted. Registration
+# is a Dylan step: see docs/evidence-queue.md. No gate is weakened: the
+# same verify command runs on whichever runner is selected.
+on:
+  workflow_call:
+    inputs:
+      private:
+        description: Whether the calling repository is private
+        type: boolean
+        required: true
+      self_hosted_available:
+        description: Whether the pleiadesnas runner is registered/online
+        type: boolean
+        default: true
+      check:
+        description: Queue check id (ownership/concurrency subject)
+        type: string
+        default: verify-on-main
+      verify_command:
+        description: Trusted caller verification command
+        type: string
+        default: python3 -m pytest -q
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify on main
+    runs-on: >-
+      ${{ inputs.private && inputs.self_hosted_available &&
+      fromJSON('["self-hosted", "pleiadesnas", "linux", "x64"]') ||
+      'ubuntu-latest' }}
+    concurrency:
+      group: evidence-queue-${{ github.repository }}-${{ inputs.check }}
+      cancel-in-progress: false
+    timeout-minutes: 30
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@34e114876b0b11c390a56381ad2beb8b0f8e470 # v4.3.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Run verification (same gate on any runner)
+        shell: bash
+        env:
+          VERIFY_COMMAND: ${{ inputs.verify_command }}
+        run: bash -euo pipefail -c "$VERIFY_COMMAND"
+      - name: Verify-on-main receipt
+        if: success()
+        shell: bash
+        env:
+          CHECK_ID: ${{ inputs.check }}
+        run: |
+          {
+            echo "<!-- evidence-queue-receipt:v1 -->"
+            echo "Verify-on-main receipt: ${GITHUB_REPOSITORY} / ${CHECK_ID}"
+            echo "verified on main ${GITHUB_SHA} via ${RUNNER_NAME}"
+          } >> "$GITHUB_STEP_SUMMARY"
