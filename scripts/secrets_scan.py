@@ -353,6 +353,14 @@ def is_reviewed_synthetic_merge_finding(
         offset = region.find(match)
         if offset < 0 or "\n" in region[:offset] or match.count("\n") != end - line:
             return False
+        # privacy/reviewed-findings.json pins (commit, path, rule_id, line,
+        # value_sha256) rather than a separate blob-level source_sha256.
+        # Full-file identity between the synthetic merge commit and the
+        # reviewed origin_commit is guaranteed by Git's content-addressed
+        # tree entry (`100644 blob <oid>\t<path>\0`): any change to the file
+        # bytes produces a different OID and fails the ls-tree equality check
+        # below, while the raw read above confirms the exact match still lies
+        # at line..end in a bounded UTF-8 regular file.
         for origin_commit, _, _, _, _ in candidates:
             try:
                 git_output(
