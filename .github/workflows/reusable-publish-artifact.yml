@@ -23,6 +23,16 @@ on:
         required: false
         type: string
         default: release
+      build_python:
+        description: Build Python sdist and wheel with uv build into dist_dir
+        required: false
+        type: boolean
+        default: false
+      attest_pep740:
+        description: Generate PEP 740 attestations for Python distributions via astral-sh/attest-action
+        required: false
+        type: boolean
+        default: true
   pull_request:
     paths:
       - .github/workflows/reusable-publish-artifact.yml
@@ -93,6 +103,27 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: ${{ runner.temp }}/syft-work/sbom/*.json
+
+      - name: Setup uv for Python build
+        if: inputs.build_python == true
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Build Python distributions with uv build
+        if: inputs.build_python == true
+        shell: bash
+        env:
+          DIST_DIR: ${{ steps.paths.outputs.dist_dir }}
+        run: |
+          set -euo pipefail
+          uv build --out-dir "$DIST_DIR"
+
+      - name: Generate PEP 740 attestations (astral-sh/attest-action)
+        if: github.event_name != 'pull_request' && inputs.attest_pep740 != false && inputs.publish_target == 'pypi'
+        uses: astral-sh/attest-action@feb3cb0c981e24ce823147a4d0027be06c8276d5 # v0.0.8
+        with:
+          paths: ${{ steps.paths.outputs.dist_dir }}/*
 
       - name: Publish Python package via PyPI OIDC Trusted Publisher
         if: github.event_name != 'pull_request' && inputs.publish_target == 'pypi'

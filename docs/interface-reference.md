@@ -666,6 +666,20 @@ in the [fleet standard](agent-workflows-standard.md#lib02-ordinary-publisher-can
 | `baseline` | string | Optional; empty string | Optional path to a `ty` JSON diagnostic baseline file. |
 | `extra-args` | string | Optional; empty string | Optional extra arguments passed to `ty check`. |
 
+#### reusable-python-astral-ci
+
+[Reusable Astral Python CI](../.github/workflows/reusable-python-astral-ci.yml). Preferred estate Python CI using SHA-pinned `astral-sh/setup-uv`, `astral-sh/ruff-action`, `uv run ty check`, and `uv run pytest`. See [Astral Python Stack Standard](astral-python-stack.md).
+
+| Input | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| `python-version` | string | Optional; `3.15` | Python version provisioned by `astral-sh/setup-uv`. |
+| `uv-version` | string | Optional; empty string | Optional explicit `uv` version override. |
+| `sync-args` | string | Optional; `--frozen --all-groups` | Arguments passed to `uv sync`. |
+| `run-pytest` | boolean | Optional; `true` | Run `uv run pytest` when tests exist. |
+| `pytest-args` | string | Optional; `-q` | Arguments passed to `pytest`. |
+| `ty-args` | string | Optional; empty string | Extra arguments passed to `ty check`. |
+| `ruff-args` | string | Optional; `check` | Arguments passed to `astral-sh/ruff-action`. |
+
 #### reusable-ai-sec-apple
 
 [Offline AI security (Apple Container)](../.github/workflows/reusable-ai-sec-apple.yml). Verifies the pre-provisioned offline scanner result on its dedicated, per-run self-hosted runner. The result must match repository, source, event, run/attempt, policy, image and enforcement mode. This route is restricted to the listed qualified consumers (`CallTrack`, `fyi-archive`, `paignia`); other repositories fail. No artifact upload is declared.

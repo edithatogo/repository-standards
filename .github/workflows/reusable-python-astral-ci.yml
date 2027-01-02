@@ -1,0 +1,105 @@
+name: Reusable Astral Python CI
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: Python runtime version provisioned by astral-sh/setup-uv
+        type: string
+        default: "3.15"
+      uv-version:
+        description: Optional explicit uv version override
+        type: string
+        default: ""
+      sync-args:
+        description: Arguments passed to uv sync
+        type: string
+        default: "--frozen --all-groups"
+      run-pytest:
+        description: Run uv run pytest when tests exist
+        type: boolean
+        default: true
+      pytest-args:
+        description: Arguments passed to pytest
+        type: string
+        default: "-q"
+      ruff-args:
+        description: Arguments passed to astral-sh/ruff-action lint step
+        type: string
+        default: "check"
+      ty-args:
+        description: Optional extra arguments passed to ty check
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: astral-python-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: uv, ruff, ty, and pytest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          python-version: ${{ inputs.python-version }}
+          version: ${{ inputs.uv-version }}
+
+      - name: Sync locked environment
+        shell: bash
+        env:
+          UV_SYNC_ARGS: ${{ inputs.sync-args }}
+        run: |
+          set -euo pipefail
+          read -r -a args <<< "${UV_SYNC_ARGS:---frozen}"
+          uv sync "${args[@]}"
+
+      - name: Ruff lint
+        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
+        with:
+          args: ${{ inputs.ruff-args }}
+
+      - name: Ruff format check
+        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
+        with:
+          args: "format --check"
+
+      - name: Run ty type check
+        shell: bash
+        env:
+          TY_ARGS: ${{ inputs.ty-args }}
+        run: |
+          set -euo pipefail
+          cmd=(uv run ty check)
+          if [[ -n "${TY_ARGS}" ]]; then
+            read -r -a extra <<< "${TY_ARGS}"
+            cmd+=("${extra[@]}")
+          fi
+          "${cmd[@]}"
+
+      - name: Run pytest (if tests exist)
+        if: inputs.run-pytest != false
+        shell: bash
+        env:
+          PYTEST_ARGS: ${{ inputs.pytest-args }}
+        run: |
+          set -euo pipefail
+          if [[ ! -d tests && -z "$(find . -maxdepth 3 -name 'test_*.py' -print -quit)" ]]; then
+            echo "No pytest test files detected; skipping."
+            exit 0
+          fi
+          read -r -a args <<< "${PYTEST_ARGS:--q}"
+          uv run pytest "${args[@]}"
