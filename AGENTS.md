@@ -133,3 +133,14 @@ package. Use fresh read-only reviews and repair on the same candidate branch.
 Preserve private durable attempt state and all consumer receiving requirements.
 The controller records candidate readiness; it does not complete external gates,
 publish a branch, close an issue or activate the shadow PR-review lane.
+
+## GitHub Actions minutes and billing
+
+Dylan is on the GitHub Student plan, has no card on file, and no payment
+should be due. If GitHub says "recent account payments have failed or your
+spending limit needs to be increased", treat it as the included
+private-repository Actions minutes being exhausted, not as a bill to pay. Do
+not ask Dylan to add a payment method or raise a spending limit. Conserve
+private-repository minutes: prioritise public repositories (Actions are free
+there), avoid blanket reruns and workflow dispatches on private repositories,
+and fix code without reruns where possible.
