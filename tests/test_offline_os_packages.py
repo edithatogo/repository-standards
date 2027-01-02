@@ -647,11 +647,11 @@ class OSPackageTests(unittest.TestCase):
             if package["name"] not in {"login.defs", "passwd"}:
                 continue
             with self.subTest(package=package["name"]):
-                self.assertEqual(package["version"], "1:4.17.4-2+deb13u1")
+                self.assertEqual(package["version"], "1:4.17.5-0+deb13u1")
                 self.assertEqual(package["source_index"], "trixie-security")
                 self.assertEqual(
                     package["url"],
-                    "https://deb.debian.org/debian/pool/main/s/shadow/" + package["filename"],
+                    "https://deb.debian.org/debian-security/pool/updates/main/s/shadow/" + package["filename"],
                 )
 
     def test_upstream_git_rejects_wrong_archive_before_compilation(self):
