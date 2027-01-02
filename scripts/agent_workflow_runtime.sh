@@ -102,6 +102,13 @@ prepare() {
         if [[ ! "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then NEEDS_AGENT="false"; fi
       fi
     fi
+    if [[ "$SLUG" == "auto-triage" && "$NEEDS_AGENT" == "true" ]]; then
+      local label_catalogue
+      label_catalogue="$(mktemp "$RUNNER_TEMP_DIR/label-catalogue.XXXXXX")"
+      gh label list -R "$REPO_NAME" --limit 200 --json name --jq '[.[].name]' >"$label_catalogue"
+      python3 "$DATA_HELPER" repository-labels -- "$RUNNER_TEMP_DIR/context.json" "$TASK_FILE" "$label_catalogue"
+      rm -f -- "$label_catalogue"
+    fi
     printf "needs_agent=%s\n" "$NEEDS_AGENT" >>"$GITHUB_OUTPUT"
   fi
 }
@@ -141,6 +148,11 @@ publish() {
   REPORT_FILE="$RUNNER_TEMP_DIR/agent_report.md"
   LABELS_FILE="$RUNNER_TEMP_DIR/agent_labels.json"
   if [[ -s "$REPORT_FILE" ]]; then
+    if [[ "$SLUG" == "auto-triage" ]]; then
+      EXISTING_LABELS_FILE="$(mktemp "$RUNNER_TEMP_DIR/label-catalogue.XXXXXX")"
+      gh label list -R "$REPO_NAME" --limit 200 --json name --jq '[.[].name]' >"$EXISTING_LABELS_FILE"
+      python3 "$DATA_HELPER" triage-report -- "$MAX_LABELS" "$REPORT_FILE" "$LABELS_FILE" "$EXISTING_LABELS_FILE"
+    fi
     cat "$REPORT_FILE" >>"$GITHUB_STEP_SUMMARY"
   else
     echo "No agent_report.md produced." >>"$GITHUB_STEP_SUMMARY"
@@ -267,8 +279,10 @@ publish() {
       TARGET_NUMBER="$ISSUE_NUMBER"
     fi
     if [[ -s "$LABELS_FILE" && "$TARGET_NUMBER" =~ ^[0-9]+$ ]]; then
-      EXISTING_LABELS_FILE="$RUNNER_TEMP_DIR/existing_labels.json"
-      gh label list -R "$REPO_NAME" --limit 200 --json name --jq '[.[].name]' >"$EXISTING_LABELS_FILE"
+      if [[ "$SLUG" != "auto-triage" ]]; then
+        EXISTING_LABELS_FILE="$RUNNER_TEMP_DIR/existing_labels.json"
+        gh label list -R "$REPO_NAME" --limit 200 --json name --jq '[.[].name]' >"$EXISTING_LABELS_FILE"
+      fi
       mapfile -t LABELS < <(
         python3 "$DATA_HELPER" labels -- "$MAX_LABELS" "$LABELS_FILE" "$EXISTING_LABELS_FILE"
       )

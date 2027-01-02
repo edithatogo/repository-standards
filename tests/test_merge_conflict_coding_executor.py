@@ -549,7 +549,8 @@ class LocalSubmissionContractTests(unittest.TestCase):
     The local/agent fixtures implement the pinned 3.1.0 interfaces. They do not
     provide native-model or installed-package qualification credit.
     """
-    def run_commands(self, commands, check=None, *, max_steps=6):
+    def run_commands(self, commands, check=None, *, max_steps=6, receipt_out=None,
+                     before_run=None, before_failure=None, final_status='LimitsExceeded'):
         observations, agent_configs = [], []
 
         class Submitted(Exception):
@@ -573,13 +574,19 @@ class LocalSubmissionContractTests(unittest.TestCase):
                 agent_configs.append(kwargs)
 
             def run(self, task, **kwargs):
+                if before_run is not None:
+                    before_run(self)
                 for command in commands[:self.limit]:
                     self.n_calls += 1
+                    if isinstance(command, Exception):
+                        if before_failure is not None:
+                            before_failure(self)
+                        raise command
                     try:
                         observations.append(self.env.execute({'command': command}))
                     except Submitted:
                         return {'exit_status': 'Submitted'}
-                return {'exit_status': 'LimitsExceeded'}
+                return {'exit_status': final_status}
 
         modules = {
             'minisweagent.environments.local': SimpleNamespace(LocalEnvironment=LocalEnvironment),
@@ -595,6 +602,7 @@ class LocalSubmissionContractTests(unittest.TestCase):
             receipt = maintenance.run_agent(config_path=root / 'unused.yaml',
                 endpoint=maintenance.DEFAULT_LOOPBACK_ENDPOINT, model_alias='fixture-only',
                 max_steps=max_steps, repo_name='fixture-only', cwd=root, task='fixture-only',
+                receipt_out=receipt_out,
                 submission_check=(lambda: check(root)) if check is not None else None)
         self.assertEqual(len(agent_configs), 1)
         self.assertEqual(agent_configs[0]['step_limit'], max_steps)
@@ -695,6 +703,136 @@ class LocalSubmissionContractTests(unittest.TestCase):
         self.assertEqual(receipt['action_diagnostics'], {
             'attempted': 1, 'command_attempted': 1, 'unsuccessful_result': 1, 'timed_out': 0,
         })
+
+    def test_uncaught_failure_before_action_retains_only_known_bounded_observations(self):
+        for before_query in (False, True):
+            with self.subTest(before_query=before_query), tempfile.TemporaryDirectory() as temporary:
+                output = Path(temporary) / 'retained' / 'agent.json'
+                failure = RuntimeError('private-exception-fixture-' * 5000)
+
+                def fail_before_query(agent):
+                    raise failure
+
+                with self.assertRaises(RuntimeError) as raised:
+                    self.run_commands([failure], receipt_out=output,
+                                      before_run=fail_before_query if before_query else None)
+                self.assertIs(raised.exception, failure)
+                payload = output.read_bytes()
+                self.assertLess(len(payload), 1024)
+                self.assertEqual(json.loads(payload), {
+                    'schema_version': 1, 'status': 'unknown', 'completed_cleanly': False,
+                    'max_steps': 6, 'steps_used': 0 if before_query else 1,
+                    'guardrail_block_count': 0, 'submission_check_enabled': False,
+                    'submission_check_passed': False, 'submission_rejection_count': 0,
+                    'action_diagnostics': {
+                        'attempted': 0, 'command_attempted': 0,
+                        'unsuccessful_result': 0, 'timed_out': 0,
+                    },
+                })
+
+    def test_uncaught_failure_after_actions_preserves_counts_without_content(self):
+        failure = RuntimeError('private-exception-fixture')
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'agent.json'
+            with self.assertRaises(RuntimeError) as raised:
+                self.run_commands([
+                    'printf private-command-fixture', 'exit 2',
+                    'git push private-guardrail-fixture',
+                    'COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT', failure,
+                ], lambda root: False, receipt_out=output)
+            self.assertIs(raised.exception, failure)
+            payload = output.read_text(encoding='utf-8')
+            receipt = json.loads(payload)
+            self.assertNotIn('private-', payload)
+            self.assertNotIn('guardrail_blocks', receipt)
+            self.assertNotIn('model_alias', receipt)
+            self.assertNotIn('endpoint', receipt)
+            self.assertEqual((receipt['status'], receipt['completed_cleanly']), ('unknown', False))
+            self.assertEqual(receipt['steps_used'], 5)
+            self.assertEqual(receipt['guardrail_block_count'], 1)
+            self.assertTrue(receipt['submission_check_enabled'])
+            self.assertFalse(receipt['submission_check_passed'])
+            self.assertEqual(receipt['submission_rejection_count'], 1)
+            self.assertEqual(receipt['action_diagnostics'], {
+                'attempted': 4, 'command_attempted': 2, 'unsuccessful_result': 1, 'timed_out': 0,
+            })
+
+    def test_unavailable_or_invalid_failure_counter_does_not_create_zero_or_retain_stale_success(self):
+        for value in ('missing', None, True, '1', 1.5, -1, 7):
+            with self.subTest(value=value), tempfile.TemporaryDirectory() as temporary:
+                output = Path(temporary) / 'agent.json'
+                output.write_text('{"status":"Submitted","completed_cleanly":true}', encoding='utf-8')
+                failure = RuntimeError('inert failure')
+
+                def alter_counter(agent):
+                    if value == 'missing':
+                        del agent.n_calls
+                    else:
+                        agent.n_calls = value
+
+                with self.assertRaises(RuntimeError) as raised:
+                    self.run_commands([failure], receipt_out=output, before_failure=alter_counter)
+                self.assertIs(raised.exception, failure)
+                self.assertFalse(output.exists())
+
+    def test_failure_receipt_write_error_does_not_replace_original_exception(self):
+        failure = RuntimeError('original inert failure')
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'agent.json'
+            with patch.object(Path, 'write_text', side_effect=OSError('receipt write unavailable')) as write:
+                with self.assertRaises(RuntimeError) as raised:
+                    self.run_commands([failure], receipt_out=output)
+                write.assert_called_once()
+            self.assertIs(raised.exception, failure)
+            self.assertFalse(output.exists())
+            output.parent.joinpath('not-a-directory').write_text('inert', encoding='utf-8')
+            with self.assertRaises(RuntimeError) as raised:
+                self.run_commands([failure], receipt_out=output.parent / 'not-a-directory' / 'agent.json')
+            self.assertIs(raised.exception, failure)
+
+    def test_incompatible_optional_diagnostics_are_omitted_without_clamping(self):
+        failure = RuntimeError('inert failure')
+
+        def two_actions_before_query(agent):
+            agent.env.execute({'command': 'printf first'})
+            agent.env.execute({'command': 'printf second'})
+
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'agent.json'
+            with self.assertRaises(RuntimeError) as raised:
+                self.run_commands([failure], before_run=two_actions_before_query, receipt_out=output)
+            self.assertIs(raised.exception, failure)
+            receipt = json.loads(output.read_bytes())
+            self.assertEqual(receipt['steps_used'], 1)
+            self.assertNotIn('action_diagnostics', receipt)
+
+    def test_normal_receipt_write_failure_still_propagates(self):
+        failure = OSError('receipt write unavailable')
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.object(Path, 'write_text', side_effect=failure):
+            with self.assertRaises(OSError) as raised:
+                self.run_commands(['printf inert'], final_status='Submitted',
+                                  receipt_out=Path(temporary) / 'agent.json')
+            self.assertIs(raised.exception, failure)
+
+    def test_uncaught_failure_without_receipt_path_still_raises_original(self):
+        failure = RuntimeError('inert failure')
+        with self.assertRaises(RuntimeError) as raised:
+            self.run_commands([failure])
+        self.assertIs(raised.exception, failure)
+
+    def test_normal_and_known_limit_returns_retain_existing_receipt_behavior(self):
+        for status in ('Submitted', 'LimitsExceeded', 'TimeExceeded', 'RepeatedFormatError'):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as temporary:
+                output = Path(temporary) / 'agent.json'
+                receipt, _ = self.run_commands(['printf inert'], receipt_out=output, final_status=status)
+                self.assertEqual(json.loads(output.read_bytes()), receipt)
+                self.assertEqual(receipt['status'], status)
+                self.assertEqual(receipt['completed_cleanly'], status == 'Submitted')
+                self.assertEqual(receipt['steps_used'], 1)
+                self.assertEqual(receipt['model_alias'], 'fixture-only')
+                self.assertEqual(receipt['endpoint'], maintenance.DEFAULT_LOOPBACK_ENDPOINT)
+                self.assertEqual(receipt['guardrail_blocks'], [])
 
 
 if __name__ == '__main__':

@@ -355,6 +355,13 @@ def build_task_prompt(
             if has_labels
             else ""
         )
+        if slug == "auto-triage" and has_labels:
+            label_line = (
+                f"\n- Use only exact `repository_labels` names from `$RUNNER_TEMP/context.json`; recommend at most {max_labels}."
+                "\n- Always write the same JSON array to `$RUNNER_TEMP/agent_labels.json` and one exact `## Labels` section in the report."
+                " Use an unfenced JSON array, including `[]` when no existing label fits."
+                "\n- Keep all label recommendations in that section; queue and urgency classifications do not create label names."
+            )
         extra_line = ""
         if slug == "auto-assign-reviewer":
             extra_line = "\n- Write a JSON array of suggested collaborator GitHub logins to `$RUNNER_TEMP/agent_reviewers.json`."
@@ -404,6 +411,11 @@ def build_agent_config(
         if has_labels
         else ""
     )
+    if slug == "auto-triage" and has_labels:
+        labels_rule = (
+            f" (and the identical JSON array of at most {max_labels} existing names in the report's `## Labels` section"
+            " and `$RUNNER_TEMP/agent_labels.json`; write `[]` in both when no label fits)"
+        )
     sys_tmpl = (
         EDIT_SYSTEM_TEMPLATE
         if mode == "edit"
@@ -423,6 +435,10 @@ def build_agent_config(
     agent["step_limit"] = int(tier_spec["max_steps"])
     agent["mode"] = "yolo"
     agent["confirm_exit"] = False
+    if slug == "setup-validator" and mode == "edit":
+        # Use the pinned runner's deterministic context selection. Unlike its
+        # default compactor, this does not send an additional summary query.
+        agent["context"] = {"context_class": "truncate", "threshold": 0.75, "keep_ratio": 0.5}
     cfg["agent"] = agent
 
     model = dict(cfg.get("model") or {})
@@ -441,6 +457,8 @@ def build_agent_config(
         "upstream_source": f"{UPSTREAM_REPO}@{UPSTREAM_PINNED_REF}:{source_path}",
         "task_prompt": _LiteralStr(task_prompt.strip() + "\n"),
     }
+    if slug == "auto-triage" and has_labels:
+        cfg["aw_template"]["label_limit"] = max_labels
     return cfg
 
 

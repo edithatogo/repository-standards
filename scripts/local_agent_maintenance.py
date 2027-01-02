@@ -976,12 +976,48 @@ def run_agent(
     env = GuardedLocalEnvironment(cwd=cwd_str, env=extra_env, timeout=env_timeout)
     agent = default_agent_mod.DefaultAgent(model, env, **agent_cfg)
 
-    exit_info = agent.run(
-        task,
-        max_steps=max_steps,
-        repo_name=repo_name,
-        cwd=cwd_str,
-    )
+    try:
+        exit_info = agent.run(
+            task,
+            max_steps=max_steps,
+            repo_name=repo_name,
+            cwd=cwd_str,
+        )
+    except Exception:
+        if receipt_out is not None:
+            try:
+                # Never let an earlier successful receipt describe this failure.
+                receipt_out.unlink(missing_ok=True)
+                steps_used = getattr(agent, "n_calls", None)
+                if (
+                    type(max_steps) is int
+                    and type(steps_used) is int and 0 <= steps_used <= max_steps
+                    and len(guardrail_blocks) <= 50 and submission_rejection_count <= 50
+                ):
+                    # The existing schema has no exception status or unknown-count
+                    # value. Retain only known compatible counts, without command,
+                    # model, endpoint, exception or report content.
+                    failure_receipt: dict[str, object] = {
+                        "schema_version": 1,
+                        "status": "unknown",
+                        "completed_cleanly": False,
+                        "max_steps": max_steps,
+                        "steps_used": steps_used,
+                        "guardrail_block_count": len(guardrail_blocks),
+                        "submission_check_enabled": submission_check is not None,
+                        "submission_check_passed": submission_check_passed,
+                        "submission_rejection_count": submission_rejection_count,
+                    }
+                    if action_diagnostics["attempted"] <= steps_used:
+                        failure_receipt["action_diagnostics"] = action_diagnostics
+                    receipt_out.parent.mkdir(parents=True, exist_ok=True)
+                    receipt_out.write_text(
+                        json.dumps(failure_receipt, indent=2) + "\n", encoding="utf-8"
+                    )
+            except Exception:
+                # Observation failure must not replace the original agent failure.
+                pass
+        raise
     status = _extract_exit_status(exit_info)
     receipt: dict[str, object] = {
         "schema_version": 1,

@@ -161,6 +161,9 @@ class AgentExecutionReceiptTests(unittest.TestCase):
         self.assertEqual(result["agent"]["action_diagnostics"], diagnostics)
         self.assertEqual(result["agent"]["report_state"], "ready")
         self.assertFalse(result["agent"]["completed_cleanly"])
+        invalid_labels = self.project(raw | {"report_state": "invalid_labels"})
+        self.assertEqual(invalid_labels["agent"]["report_state"], "invalid_labels")
+        self.assertFalse(invalid_labels["agent"]["completed_cleanly"])
         historical = self.project(self.valid)["agent"]
         self.assertNotIn("action_diagnostics", historical)
         self.assertNotIn("report_state", historical)

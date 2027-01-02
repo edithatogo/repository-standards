@@ -255,7 +255,16 @@ class CompileAwTests(unittest.TestCase):
         )
         self.assertEqual(slug, "auto-triage")
         self.assertEqual(cfg["aw_template"]["tier"], "fast")
+        self.assertEqual(cfg["aw_template"]["label_limit"], 3)
         self.assertIn("$RUNNER_TEMP/agent_labels.json", str(cfg["aw_template"]["task_prompt"]))
+        self.assertIn("repository_labels", str(cfg["aw_template"]["task_prompt"]))
+        self.assertIn("one exact `## Labels` section", str(cfg["aw_template"]["task_prompt"]))
+        self.assertIn("write `[]` in both", str(cfg["agent"]["system_template"]))
+        self.assertEqual(cfg["agent"]["step_limit"], 12)
+        self.assertEqual(cfg["agent"]["wall_time_limit_seconds"], 900)
+        self.assertEqual(cfg["agent"]["cost_limit"], 0.0)
+        self.assertEqual(cfg["model"]["model_name"], "openai/qwen3.5-4b-mtp")
+        self.assertEqual(wf["jobs"]["run-agent"]["timeout-minutes"], 25)
         self.assertIn("issues", wf["on"])
         self.assertIn("workflow_dispatch", wf["on"])
         _assert_workflow_hygiene(self, wf, raw)
@@ -285,6 +294,9 @@ class CompileAwTests(unittest.TestCase):
         self.assertIn("do not invent an edit or claim repair verification", prompt)
         self.assertIn("never research acquisition or scientific analysis", prompt)
         self.assertEqual(other["agent"]["system_template"], compile_aw.EDIT_SYSTEM_TEMPLATE.strip() + "\n")
+        self.assertNotIn("context", other["agent"])
+        self.assertEqual(setup["agent"]["context"],
+                         {"context_class": "truncate", "threshold": 0.75, "keep_ratio": 0.5})
         self.assertEqual(setup["agent"]["step_limit"], 6)
         self.assertEqual(setup["agent"]["wall_time_limit_seconds"], 900)
 
@@ -336,6 +348,11 @@ class CompileAwTests(unittest.TestCase):
 
     def test_committed_setup_validator_matches_the_generator(self):
         cfg = yaml.safe_load((CONFIG_DIR / "setup-validator.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["agent"]["context"],
+                         {"context_class": "truncate", "threshold": 0.75, "keep_ratio": 0.5})
+        self.assertEqual(cfg["model"]["context_window"], 16384)
+        self.assertEqual(cfg["agent"]["step_limit"], 12)
+        self.assertEqual(cfg["agent"]["wall_time_limit_seconds"], 900)
         metadata = cfg["aw_template"]
         expected = compile_aw.build_workflow(
             slug=metadata["name"], title=metadata["title"],
