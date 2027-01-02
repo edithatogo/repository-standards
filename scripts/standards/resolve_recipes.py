@@ -125,11 +125,23 @@ def run_resolved_checks(
     """Execute all enabled kind=='check' recipes against repo_dir in a single pass."""
     results: list[dict[str, Any]] = []
     is_data_repo = plan.get("profile") == "data-pipeline"
+    overrides = plan.get("overrides") or {}
     for check in plan["checks"]:
         script = standards_dir / check["entrypoint"]
         cmd = [sys.executable, str(script), "--repo", str(repo_dir)]
-        if check["slug"] == "reuse-fair2-hygiene" and is_data_repo:
-            cmd.append("--data-repo")
+        if check["slug"] == "renovate-governance":
+            cmd.extend(["--scope", "renovate"])
+            for path_glob in overrides.get("frozen_paths") or []:
+                if isinstance(path_glob, str):
+                    cmd.extend(["--frozen-path", path_glob])
+        elif check["slug"] == "reuse-fair2-hygiene":
+            cmd.extend(["--scope", "rights"])
+            if is_data_repo:
+                cmd.append("--data-repo")
+        elif check["slug"] == "readme-contract":
+            for sec in overrides.get("readme_required_sections") or []:
+                if isinstance(sec, str):
+                    cmd.extend(["--required-section", sec])
         proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
         parsed: Any = None
         try:

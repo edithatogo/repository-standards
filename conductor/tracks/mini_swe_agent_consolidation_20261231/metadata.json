@@ -44,7 +44,8 @@
     919,
     920,
     922,
-    925
+    925,
+    930
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -318,7 +319,54 @@
       },
       "received_no_change_verified": true,
       "gross_publisher_lines_removed": 0,
-      "qualified_scope": "Owner-dispatched fixed documentation fixture: signed create/update, same-head replay, explicit workflow approval, protected receiving and adapter no-change"
+      "qualified_scope": "Owner-dispatched fixed documentation fixture: signed create/update, same-head replay, explicit workflow approval, protected receiving and adapter no-change",
+      "current_app_configuration_observation": {
+        "run_id": 53256793739,
+        "run_attempt": 1,
+        "job_id": 164926443519,
+        "source_head": "8ea6e9d0e6ad4bf7adea2675daec338722c492a6",
+        "workflow": ".github/workflows/local-agent-maintenance.yml",
+        "mode": "verify_pr_writer_app_only",
+        "conclusion": "failure",
+        "exit_code": 2,
+        "error": "pr_writer_identity_unconfigured",
+        "workflow_identity_verified": true,
+        "routing": "skipped",
+        "agent": "skipped",
+        "branch_publisher": "skipped",
+        "pr_publisher": "skipped",
+        "installation_token_created": false,
+        "token_revocation_reached": false,
+        "private_key_presence": "not_assessed",
+        "live_app_capabilities": "not_assessed",
+        "required_existing_identifiers": [
+          "LOCAL_AGENT_PR_APP_ID",
+          "LOCAL_AGENT_PR_APP_INSTALLATION_ID"
+        ],
+        "protected_credential_reference": "LOCAL_AGENT_PR_APP_PRIVATE_KEY",
+        "configuration_gate_qualified": false,
+        "permissions_changed": false,
+        "unchanged_retry_warranted": false,
+        "authoritative_state_url": "https://github.com/edithatogo/repository-standards/actions/runs/53256793739",
+        "identifier_observation": {
+          "LOCAL_AGENT_PR_APP_ID": {
+            "evaluated_value": "empty",
+            "log_time": "2027-01-02T05:56:58.0382903Z"
+          },
+          "LOCAL_AGENT_PR_APP_INSTALLATION_ID": {
+            "evaluated_value": "empty",
+            "log_time": "2027-01-02T05:56:58.0384027Z"
+          }
+        },
+        "app_existence": "not_assessed",
+        "owner_metadata_lookup": {
+          "status": "blocked_by_GitHub_Confirm_access",
+          "url": "https://github.com/settings/apps/edithatogo-local-agent-pr-writer",
+          "identifiers_obtained": false,
+          "settings_changed": false,
+          "app_absence_inferred": false
+        }
+      }
     },
     "LIB03": {
       "status": "source_qualified",
@@ -695,7 +743,7 @@
       }
     },
     "LIB06": {
-      "status": "received_rollout_integration_with_qualified_native_preview",
+      "status": "received_rollout_integration_with_native_preview_and_one_accepted_consumer_repair",
       "record": "rollout-settings-integration-20270102.md",
       "base_sha": "55da846222eedb2142f3a7ac6c3e2cc33cd69701",
       "source_scope": [
@@ -733,8 +781,8 @@
         "receiving_record_tree": "c898da6a8c14230a1c3c7d81d272b4f2f1c4bb7b"
       },
       "remaining_gates": [
-        "Qualify successful bounded consumer agent completion; preserve the source-bound 12-step LimitsExceeded attempt",
-        "Independent correct-repair receiving before wider rollout"
+        "Qualify successful bounded generated setup completion; preserve both source-bound 12-step LimitsExceeded attempts without inferred historical causes",
+        "Qualify native publication, idempotence, rollback and recurrence before wider public rollout; one accepted documentation repair does not establish these contracts"
       ],
       "estate_expansion_enabled": false,
       "receiving": {
@@ -827,20 +875,51 @@
         "repair_verified": false
       },
       "latest_estate_collection": {
-        "source_commit": "f87f341aa1d62cfd14ebc3949790e60186d86964",
-        "run_id": 53242548784,
-        "job_id": 164882738238,
+        "source_commit": "140603e19205565021386f3ed6bf581a90c4c210",
+        "run_id": 53252731567,
+        "job_id": 164915546667,
         "collection_status": "success",
-        "artifact_id": 18442633690,
-        "artifact_sha256": "d06d2eefcebfe48ed59c6fe185b9fb186481cd729104f82e73df06cc9b38d0d0",
+        "artifact_id": 18447966752,
+        "artifact_sha256": "39acba4f25e7522f503ece0704d4e6328c8a34c6d81284ed5ff3b28f9cdd2c65",
+        "report_sha256": "09d1a44b93fc5559cd77c0ffcd88b28c8bd7b72ff498a098e7e44d935fac55a2",
         "public_repository_count": 110,
         "inventory_complete_for_declared_scope": true,
         "assurance": "not_certified",
-        "publisher_status": "failure",
-        "publisher_job_id": 164884335546,
-        "publisher_error": "aggregate_issue_reconciliation_unavailable",
-        "specific_publisher_cause": "unconfirmed",
-        "report_expired_before_publisher_step": true
+        "publisher_status": "success",
+        "publisher_job_id": 164916693256,
+        "publication_time": "2027-01-02T05:23:36.3898806Z",
+        "original_expires_at": "2027-01-02T05:41:00Z",
+        "producer_run_verified": true,
+        "issue_readback_verified": true,
+        "issue_url": "https://github.com/edithatogo/repository-standards/issues/16",
+        "expiry_extended": false
+      },
+      "retained_estate_collections": [
+        {
+          "source_commit": "f87f341aa1d62cfd14ebc3949790e60186d86964",
+          "run_id": 53242548784,
+          "job_id": 164882738238,
+          "collection_status": "success",
+          "artifact_id": 18442633690,
+          "artifact_sha256": "d06d2eefcebfe48ed59c6fe185b9fb186481cd729104f82e73df06cc9b38d0d0",
+          "public_repository_count": 110,
+          "inventory_complete_for_declared_scope": true,
+          "assurance": "not_certified",
+          "publisher_status": "failure",
+          "publisher_job_id": 164884335546,
+          "publisher_error": "aggregate_issue_reconciliation_unavailable",
+          "specific_publisher_cause": "unconfirmed",
+          "report_expired_before_publisher_step": true
+        }
+      ],
+      "current_consumer_repair": {
+        "pull_request": 9,
+        "received_commit": "81e51b3f7e9d086d86702b4a5acd8255c30af144",
+        "received_tree": "df314486bd90422b37b471cfbbe2e2b41d5ac415",
+        "scope": "Actual unchanged 4B documentation patch plus integrator-owned readiness receipts",
+        "independent_correct_repair_verified": true,
+        "protected_receiving_verified": true,
+        "details": "rollout_settings_completion.consumer_documentation_execution and consumer_documentation_receiving"
       }
     },
     "LIB07": {
@@ -1063,7 +1142,7 @@
   },
   "rollout_settings_completion": {
     "record": "rollout-settings-completion-20270102.md",
-    "status": "producer_received_live_acceptance_pending",
+    "status": "source_and_bounded_documentation_repair_received_remaining_acceptance_gates_open",
     "base_commit": "3d3bd700566e4010c3a944d64049ae9fc7996818",
     "owner_authorization": "Complete remaining rollout/settings work and provide a precise successor prompt",
     "received_previous_record": {
@@ -1079,8 +1158,8 @@
     ],
     "settings_apply_performed": false,
     "durable_state_configured": false,
-    "actual_repair_acceptance": false,
-    "estate_publication_verified": false,
+    "actual_repair_acceptance": true,
+    "estate_publication_verified": true,
     "actual_model_assessment_qualified": false,
     "step_budgets_increased": false,
     "time_budgets_increased": false,
@@ -1089,7 +1168,8 @@
       "consumer_setup_preview": 53239502065,
       "producer_documentation": 53238595886,
       "estate_publication": 53242548784,
-      "local_review_timeout": 53246381534
+      "local_review_timeout": 53246381534,
+      "received_consumer_setup_preview": 53253521430
     },
     "producer_receiving": {
       "pull_request": 930,
@@ -1107,6 +1187,148 @@
       "errors": 0,
       "codeql_run": 53252217067,
       "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/930"
+    },
+    "local_review_hold": {
+      "pull_request": 937,
+      "run_id": 53253386439,
+      "head_commit": "e4eda4c8bacd7d2077fef3d6928af5a995ffcfdf",
+      "base_commit": "140603e19205565021386f3ed6bf581a90c4c210",
+      "initial_diff_characters": 10406,
+      "workflow_conclusion": "success",
+      "agent_conclusion": "skipped",
+      "safe_outputs_conclusion": "skipped",
+      "reason": "native_daily_aic_guard_exhausted",
+      "measured_credits": 0,
+      "estimated_credits": 5000,
+      "limit": 5000,
+      "window_hours": 24,
+      "counted_prior_runs": [
+        53245650603,
+        53246381534,
+        53248870929,
+        53250277993,
+        53250510685
+      ],
+      "earliest_current_rolloff_utc": "2027-01-03T04:03:15Z",
+      "rolloff_condition": "No additional counted usage; re-observe before one normal PR-event rerun",
+      "model_assessment_qualified": false,
+      "guard_changed": false,
+      "provider_billing_observed": false
+    },
+    "consumer_caller_receiving": {
+      "repository": "edithatogo/physiology-medallion",
+      "pull_request": 8,
+      "reviewed_head": "48ddcb172f8c4b5add44560339ab03b72fa303ba",
+      "received_commit": "a6036d3cb169a908a7bf26295ffff23addf6bd53",
+      "received_tree": "076ee3a34ca0bc810d3af84c4584320e708d2ff3",
+      "tree_equality_verified": true,
+      "producer_revision": "140603e19205565021386f3ed6bf581a90c4c210",
+      "software_run": 53253282037,
+      "census_run": 53253282095,
+      "software_tests": 92,
+      "scientific_qualification": "unchanged_not_assessed"
+    },
+    "consumer_setup_execution": {
+      "run_id": 53253521430,
+      "source_head": "a6036d3cb169a908a7bf26295ffff23addf6bd53",
+      "producer_revision": "140603e19205565021386f3ed6bf581a90c4c210",
+      "artifact_id": 18447129769,
+      "artifact_sha256": "7270131ed858de5fc58fd624d69f8539e98aa4552b360a955b22ebe97092ed8c",
+      "status": "LimitsExceeded",
+      "steps_used": 12,
+      "max_steps": 12,
+      "submission_check_enabled": true,
+      "submission_check_passed": false,
+      "submission_rejection_count": 0,
+      "guardrail_block_count": 0,
+      "publish_outcome": "skipped",
+      "why_no_submission": "not_established",
+      "completion_qualified": false
+    },
+    "pr_writer_configuration_observation": {
+      "run_id": 53256793739,
+      "configuration_gate_qualified": false,
+      "details": "library_replacements.LIB02.current_app_configuration_observation"
+    },
+    "actual_repair_acceptance_scope": "Independent acceptance of the one actual 4B documentation candidate; protected receiving is separately source-bound.",
+    "consumer_documentation_execution": {
+      "run_id": 53253736748,
+      "run_attempt": 1,
+      "job_id": 164922707004,
+      "consumer_base": "a6036d3cb169a908a7bf26295ffff23addf6bd53",
+      "producer_revision": "140603e19205565021386f3ed6bf581a90c4c210",
+      "status": "Submitted",
+      "completed_cleanly": true,
+      "model_alias": "qwen3.5-4b-mtp",
+      "model_tier": "fast",
+      "steps_used": 6,
+      "max_steps": 12,
+      "guardrail_block_count": 0,
+      "generated_report_submission_hook_enabled": false,
+      "trusted_post_validation_passed": true,
+      "software_tests": 92,
+      "software_duration_s": 5.868,
+      "native_checks": [
+        "software",
+        "infrastructure",
+        "catalogue",
+        "census_metadata",
+        "site",
+        "diff"
+      ],
+      "publication_jobs": "skipped",
+      "artifact_id": 18449212693,
+      "artifact_sha256": "d023248b59cf028d9d0875a4cc132f30e8c96e2deee9a13a00b27d58069e7f5b",
+      "patch_sha256": "67dceb28fb07da4c79f5be93cc6a5307df8b700fedc8f23b4ae18440d63268e9",
+      "documentation_blob": "1dd59f48ee86580cbf0c2535bb655007a89f3f79",
+      "documentation_sha256": "1299b5fcdbaeba3e917ab2eeda0c0abf81c33212fc2db9f1e6556cdc2d143def",
+      "raw_candidate_tree": "6316015031529206b69b0fc5b580841df9cf3006",
+      "only_model_changed_file": "docs/standards.md",
+      "appended_words": 94,
+      "independent_review": "accepted_for_normal_protected_receiving",
+      "synthetic_fixture_used_as_success": false,
+      "receiving_url": "https://github.com/edithatogo/physiology-medallion/pull/9"
+    },
+    "consumer_documentation_receiving": {
+      "repository": "edithatogo/physiology-medallion",
+      "pull_request": 9,
+      "reviewed_head": "c829fa8afb054da8685d1217055d82602a54e640",
+      "base": "a6036d3cb169a908a7bf26295ffff23addf6bd53",
+      "received_commit": "81e51b3f7e9d086d86702b4a5acd8255c30af144",
+      "received_tree": "df314486bd90422b37b471cfbbe2e2b41d5ac415",
+      "tree_equality_verified": true,
+      "method": "protected_squash_with_expected_head",
+      "bypass_used": false,
+      "model_documentation_blob": "1dd59f48ee86580cbf0c2535bb655007a89f3f79",
+      "actual_patch_unchanged": true,
+      "required_checks": {
+        "software": {
+          "run": 53257781892,
+          "job": 164930272971,
+          "conclusion": "success",
+          "tests": 92,
+          "duration_s": 6.21
+        },
+        "census": {
+          "run": 53257781886,
+          "job": 164929534837,
+          "conclusion": "success"
+        }
+      },
+      "authoritative_url": "https://github.com/edithatogo/physiology-medallion/pull/9"
+    },
+    "completion_record_receiving": {
+      "pull_request": 937,
+      "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/937",
+      "required_method": "protected_squash",
+      "bypass_allowed": false,
+      "record": "Exact-head checks and the actual merge/tree readback are authoritative; this candidate does not cache its own future receiving result."
+    },
+    "successor_handoff": {
+      "report": "repository-standards-completion-report-20270102.md",
+      "prompt": "repository-standards-successor-prompt-20270102.md",
+      "evidence": "repository-standards-completion-evidence-20270102.zip",
+      "scope": "Existing unfinished acceptance gates and precise external inputs; completed source and accepted documentation repair remain credited."
     }
   }
 }
