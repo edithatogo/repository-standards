@@ -210,6 +210,7 @@ jobs:
               raise SystemExit(2) from None
           data = (json.dumps(record, sort_keys=True, indent=2, ensure_ascii=True) + "\n").encode()
           (output / "observation.json").write_bytes(data)
+          print('SCHEDULED_APPLY_NATIVE_OBSERVATION ' + data.decode('ascii'), end='')
           print(json.dumps({"status": "observed_unresolved", "bytes": len(data),
                             "sha256": hashlib.sha256(data).hexdigest(), "gate_effect": "none"}))
           PY
