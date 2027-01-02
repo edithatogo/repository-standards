@@ -28,7 +28,7 @@ class ConsumerRolloutTests(unittest.TestCase):
     def test_consumers_excludes_source_archived_and_disabled(self):
         registry = {"repositories": [
             {"name": "repository-standards", "managed_files": "detect_and_issue"},
-            {"name": "alpha", "managed_files": "detect_and_issue"},
+            {"repository": "edithatogo/alpha", "managed_files": "detect_and_issue"},
             {"name": "beta", "archived": True},
             {"name": "gamma", "managed_files": "none"},
         ]}
