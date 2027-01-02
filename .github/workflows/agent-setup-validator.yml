@@ -103,9 +103,9 @@ jobs:
       id: local-llm
       uses: ./.github/actions/setup-local-llm
       with:
-        model_repo: unsloth/Qwen3.5-9B-MTP-GGUF
-        model_file: Qwen3.5-9B-Q4_K_M.gguf
-        model_alias: qwen3.5-9b-mtp
+        model_repo: unsloth/Qwen3.5-4B-MTP-GGUF
+        model_file: Qwen3.5-4B-Q4_K_M.gguf
+        model_alias: qwen3.5-4b-mtp
       if: steps.prepare.outputs.needs_agent != 'false' && inputs.publisher_canary == ''
     - name: Run bounded mini-swe-agent loop
       id: run-agent
@@ -113,8 +113,8 @@ jobs:
       env:
         LITELLM_LOCAL_MODEL_COST_MAP: 'True'
         ENDPOINT: ${{ steps.local-llm.outputs.endpoint }}
-        MODEL_ALIAS: qwen3.5-9b-mtp
-        MAX_STEPS: '6'
+        MODEL_ALIAS: qwen3.5-4b-mtp
+        MAX_STEPS: '12'
         REPO_NAME: ${{ github.repository }}
         CONFIG_PATH: config/mini-swe-agent/setup-validator.yaml
         TASK_FILE: ${{ runner.temp }}/agent-task.txt
