@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "smoke": false,
+  "recorded_at": "2027-01-02T16:39:19Z",
+  "target": "pleiadesnas",
+  "benchmark_id": "hermes-agent-20",
+  "benchmark_version": "v1",
+  "model": {
+    "id": "qwopus3.5-9b-coder-flash",
+    "hf_repo": "Jackrong/Qwopus3-5-9B-Coder-Flash-GGUF",
+    "gguf_file": "Qwopus3-5-9B-Coder-Flash-Q4_K_M.gguf",
+    "revision": "2ffa0b43e5c2361a09a7c9f61c4dcfd6b24c8fdb",
+    "sha256": "fa195242b35d7ba861060466fd6b091a3ce3c9bc0a8849046ab09968f8e5e87a",
+    "quant": "Q4_K_M",
+    "tier": "primary",
+    "supports_mtp": true
+  },
+  "runtime": {
+    "harness": "hermes-agent",
+    "backend": "llama-server-docker",
+    "image": "ghcr.io/ggml-org/llama.cpp:server",
+    "mtp_verified": true,
+    "hardware": {
+      "host": "pleiadesnas",
+      "cpu": "8 vCPU x86_64",
+      "ram_gb": 32,
+      "accelerator": "CPU-only"
+    }
+  },
+  "metrics": {
+    "total_tasks": 5,
+    "passed_tasks": 0,
+    "pass_rate": 0.0,
+    "tool_call_validity": 0.0,
+    "wall_clock_seconds": 1959.903,
+    "median_task_seconds": 392.293,
+    "tokens_per_second": 0.0,
+    "timeouts": 5,
+    "oom_or_crashes": 0,
+    "oom_or_crash_rate": 0.0
+  },
+  "tasks": [
+    {
+      "id": "hermes_find_and_fix_import",
+      "passed": false,
+      "tool_call_valid": false,
+      "elapsed_s": 392.47,
+      "detail": "timeout"
+    },
+    {
+      "id": "hermes_extract_metrics_report",
+      "passed": false,
+      "tool_call_valid": false,
+      "elapsed_s": 390.533,
+      "detail": "timeout"
+    },
+    {
+      "id": "hermes_fix_json_schema_drift",
+      "passed": false,
+      "tool_call_valid": false,
+      "elapsed_s": 392.377,
+      "detail": "timeout"
+    },
+    {
+      "id": "hermes_update_changelog",
+      "passed": false,
+      "tool_call_valid": false,
+      "elapsed_s": 392.293,
+      "detail": "timeout"
+    },
+    {
+      "id": "hermes_create_cli_wrapper",
+      "passed": false,
+      "tool_call_valid": false,
+      "elapsed_s": 392.23,
+      "detail": "timeout"
+    }
+  ]
+}
