@@ -45,6 +45,7 @@ engine:
           import json
           import os
           import re
+          import shutil
           import subprocess
           import sys
           import urllib.error
@@ -59,12 +60,21 @@ engine:
               res = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
               return res.stdout if res.returncode == 0 else ""
 
-          changed_files = [l.strip() for l in git("diff", "--name-only", f"origin/{base_ref}...HEAD").splitlines() if l.strip()]
-          if not changed_files:
-              changed_files = [l.strip() for l in git("diff", "--name-only", "HEAD~1...HEAD").splitlines() if l.strip()]
-              diff_text = git("diff", "--unified=3", "HEAD~1...HEAD")
-          else:
-              diff_text = git("diff", "--unified=3", f"origin/{base_ref}...HEAD")
+          def get_diff():
+              files = [l.strip() for l in git("diff", "--name-only", f"origin/{base_ref}...HEAD").splitlines() if l.strip()]
+              if files:
+                  return files, git("diff", "--unified=3", f"origin/{base_ref}...HEAD")
+              subprocess.run(
+                  ["git", "fetch", "--no-tags", "--depth=50", "origin", base_ref],
+                  capture_output=True, text=True, check=False,
+              )
+              files = [l.strip() for l in git("diff", "--name-only", "FETCH_HEAD...HEAD").splitlines() if l.strip()]
+              if files:
+                  return files, git("diff", "--unified=3", "FETCH_HEAD...HEAD")
+              files = [l.strip() for l in git("diff", "--name-only", "HEAD~1...HEAD").splitlines() if l.strip()]
+              return files, git("diff", "--unified=3", "HEAD~1...HEAD")
+
+          changed_files, diff_text = get_diff()
 
           # Deterministic hygiene checks
           secret_patterns = [
@@ -110,7 +120,6 @@ engine:
                   with urllib.request.urlopen(req, timeout=120) as resp:
                       body = json.loads(resp.read().decode("utf-8"))
                       content = body["choices"][0]["message"]["content"].strip()
-                      # Extract JSON block if wrapped in markdown fences
                       m = re.search(r"\{.*\}", content, re.DOTALL)
                       parsed = json.loads(m.group(0)) if m else {}
                       llm_status = parsed.get("correctness_status", "PASS")
@@ -150,6 +159,27 @@ engine:
 
           report_path = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "agent-eval-gate-summary.md"
           report_path.write_text(table + "\n", encoding="utf-8")
+
+          # Emit PR comment via gh-aw safe outputs
+          emitted = False
+          safeoutputs_bin = shutil.which("safeoutputs")
+          if safeoutputs_bin:
+              res = subprocess.run(
+                  [safeoutputs_bin, "add_comment", "--body", "."],
+                  input=table + "\n",
+                  text=True,
+                  capture_output=True,
+                  check=False,
+              )
+              if res.returncode == 0:
+                  emitted = True
+          if not emitted:
+              outputs_file = os.environ.get("GH_AW_SAFE_OUTPUTS")
+              if outputs_file:
+                  out_path = Path(outputs_file)
+                  out_path.parent.mkdir(parents=True, exist_ok=True)
+                  with out_path.open("a", encoding="utf-8") as fh:
+                      fh.write(json.dumps({"type": "add_comment", "body": table}) + "\n")
 
           if overall == "FAIL":
               sys.exit(1)

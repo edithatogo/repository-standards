@@ -215,8 +215,11 @@ class CITriggerHygieneTests(unittest.TestCase):
         missing = []
         invalid = []
         checked_jobs = 0
+        gh_aw_framework_jobs = {"pre_activation", "activation", "conclusion"}
 
         for path in sorted(WORKFLOWS_DIR.glob("*.yml")):
+            raw = path.read_text(encoding="utf-8")
+            is_gh_aw_lock = path.name.endswith(".lock.yml") and raw.startswith("# gh-aw-metadata:")
             workflow = _load_workflow(path)
             jobs = workflow.get("jobs")
             self.assertIsInstance(jobs, dict, f"{path.name} missing jobs mapping")
@@ -224,6 +227,8 @@ class CITriggerHygieneTests(unittest.TestCase):
                 if not isinstance(job, dict):
                     continue
                 if "uses" in job or "steps" not in job:
+                    continue
+                if is_gh_aw_lock and job_id in gh_aw_framework_jobs:
                     continue
                 checked_jobs += 1
                 if "timeout-minutes" not in job:

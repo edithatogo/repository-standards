@@ -76,6 +76,7 @@
     "f05-supply-chain-canary.yml": "agent-release-checklist.yml",
     "fair-and-scorecard-assessments.yml": "agent-setup-validator.yml",
     "free-inference-canary.yml": "agent-ci-failure-fixer.yml",
+    "gh-aw-eval-gate.lock.yml": "agent-code-review-assistant.yml",
     "grype-policy-tests.yml": "agent-cve-tracker.yml",
     "grype-release-rescan.yml": "agent-cve-tracker.yml",
     "huggingface-registry.yml": "agent-ci-failure-fixer.yml",
