@@ -7,7 +7,6 @@ The PR is read only as Git objects; no PR-controlled hooks or programs are run.
 from __future__ import annotations
 
 import hashlib
-import html
 import http.client
 import json
 import os
@@ -22,6 +21,7 @@ RESPONSE_LIMIT = 32_768
 REQUEST_SECONDS = 120
 OUTPUT_TOKENS = 192
 STATUSES = {"PASS", "WARN", "FAIL"}
+MODEL_NOTE_NOT_PUBLISHED = "Model-authored details are not retained or published."
 RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -163,7 +163,7 @@ def review(files: list[str], diff: str) -> dict:
             status, note, usage = parse_response(request_model(request_payload(files, diff)))
             if any(pattern.search(note) for _, pattern in SECRET_PATTERNS):
                 raise ValueError("model_note_secret_pattern")
-            result.update(model_status=status, model_note=note, model_usage=usage,
+            result.update(model_status=status, model_note=MODEL_NOTE_NOT_PUBLISHED, model_usage=usage,
                           model_assessment_available=True, model_reason="completed")
         except TimeoutError:
             result.update(model_reason="request_timeout", model_note="Local model request exceeded its 120-second limit.")
@@ -179,7 +179,7 @@ def review(files: list[str], diff: str) -> dict:
 
 
 def markdown(result: dict) -> str:
-    note = html.escape(" ".join(result["model_note"].split())).replace("|", "\\|")
+    note = MODEL_NOTE_NOT_PUBLISHED
     coverage = f"{result.get('test_file_count', 0)} test file(s), {result.get('source_file_count', 0)} source file(s); file presence is not measured test coverage."
     hygiene = ", ".join(result.get("secret_pattern_labels", [])) or "No configured secret patterns found in the inspected added lines."
     if not result.get("diff_available", True):

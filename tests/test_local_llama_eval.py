@@ -98,12 +98,35 @@ class LocalLlamaEvalTests(unittest.TestCase):
         self.assertEqual(result["hygiene_status"], "FAIL")
         self.assertEqual(result["overall_verdict"], "FAIL")
 
-    def test_model_note_is_escaped_for_markdown(self):
-        with patch.object(evaluator, "request_model", return_value=response({"correctness_status": "WARN", "correctness_note": "<script>|\ntext"})):
-            result = evaluator.review(["README.md"], "+change\n")
-        text = evaluator.markdown(result)
-        self.assertNotIn("<script>", text)
-        self.assertIn("&lt;script&gt;\\| text", text)
+    def test_model_authored_note_is_not_retained_or_published(self):
+        model_note = "source-snippet-must-not-escape-7c2a"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            event = root / "event.json"
+            event.write_text(json.dumps({"pull_request": {"base": {"sha": "a" * 40}, "head": {"sha": "b" * 40}}}))
+            step_summary = root / "step-summary.md"
+            output = root / "outputs.jsonl"
+            env = {"GITHUB_EVENT_PATH": str(event), "RUNNER_TEMP": directory,
+                   "GITHUB_STEP_SUMMARY": str(step_summary), "GH_AW_SAFE_OUTPUTS": str(output)}
+            with patch.dict(os.environ, env), \
+                 patch.object(evaluator, "pr_diff", return_value=({}, ["README.md"], "+change\n")), \
+                 patch.object(evaluator, "request_model", return_value=response({
+                     "correctness_status": "WARN", "correctness_note": model_note,
+                 })), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                self.assertEqual(evaluator.main(), 0)
+            receipt = json.loads((root / "agent-eval-gate-summary.json").read_text())
+            self.assertEqual(receipt["model_status"], "WARN")
+            self.assertEqual(receipt["model_note"], evaluator.MODEL_NOTE_NOT_PUBLISHED)
+            published = [
+                stdout.getvalue(),
+                (root / "agent-eval-gate-summary.md").read_text(),
+                step_summary.read_text(),
+                output.read_text(),
+                (root / "agent-eval-gate-summary.json").read_text(),
+            ]
+            for content in published:
+                with self.subTest(content=content[:80]):
+                    self.assertNotIn(model_note, content)
 
     def test_git_failure_produces_unknown_receipt_without_fallback_review(self):
         with tempfile.TemporaryDirectory() as directory:

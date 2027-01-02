@@ -25,8 +25,9 @@ An introducing PR cannot qualify a new helper that is absent from its base:
 receive it through the required checks first, then exercise it on a bounded PR
 whose base contains the received helper. Preserve this restoration boundary.
 
-The existing local model receives a non-thinking request for the two fields used
-by the report, with a 120-second transport timeout and 192 output tokens. Invalid,
+The existing local model receives a non-thinking request for the correctness
+status and note, with a 120-second transport timeout and 192 output tokens. The
+report retains the validated status but not model-authored note text. Invalid,
 duplicate-member, incomplete or unavailable responses remain unassessed. A diff
 longer than the 12,000-character request limit is explicitly partial and cannot
 produce an overall `PASS`. Test-file presence is not measured test coverage.
