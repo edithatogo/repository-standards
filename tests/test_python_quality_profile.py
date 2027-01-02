@@ -61,6 +61,15 @@ class PythonQualityProfileTests(unittest.TestCase):
                         capture_output=True, timeout=15)
                     self.assertEqual(result.returncode == 0, success)
 
+    def test_ty_uses_sha256_verified_release_binary(self):
+        step = next(s for s in DOCUMENT['jobs']['quality']['steps']
+                    if s.get('name') == 'Profile-specific type checking')
+        command = step['run']
+        self.assertIn('ty)', command)
+        self.assertIn('https://github.com/astral-sh/ty/releases/download/1.5.0/ty-x86_64-unknown-linux-gnu.tar.gz', command)
+        self.assertIn('de0fbbcdecc1de7c6afc6f27719e342786113836ee1dc493c998b5a311e95e2e', command)
+        self.assertIn('"$root/ty" check .', command)
+
     def test_type_check_install_requires_tracked_hashed_wheel_lock(self):
         step = next(s for s in DOCUMENT['jobs']['quality']['steps']
                     if s.get('name') == 'Profile-specific type checking')

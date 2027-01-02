@@ -1,0 +1,73 @@
+name: Reusable ty type check
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: Python runtime selected by setup-python
+        type: string
+        default: "3.15.2"
+      paths:
+        description: Whitespace-separated paths passed to ty check
+        type: string
+        default: "."
+      baseline:
+        description: Optional path to a ty JSON diagnostic baseline file
+        type: string
+        default: ""
+      extra-args:
+        description: Optional extra arguments passed to ty check
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ty-check-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ty-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+      - name: Install verified ty binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d "$RUNNER_TEMP/ty.XXXXXXXX")"
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            --proto '=https' --proto-redir '=https' \
+            https://github.com/astral-sh/ty/releases/download/1.5.0/ty-x86_64-unknown-linux-gnu.tar.gz \
+            -o "$root/ty.tar.gz"
+          printf '%s  %s\n' \
+            de0fbbcdecc1de7c6afc6f27719e342786113836ee1dc493c998b5a311e95e2e \
+            "$root/ty.tar.gz" | sha256sum --check --status
+          tar -xzOf "$root/ty.tar.gz" ty-x86_64-unknown-linux-gnu/ty > "$root/ty"
+          chmod 0755 "$root/ty"
+          echo "$root" >> "$GITHUB_PATH"
+      - name: Run ty check
+        shell: bash
+        env:
+          TY_PATHS: ${{ inputs.paths }}
+          TY_BASELINE: ${{ inputs.baseline }}
+          TY_EXTRA_ARGS: ${{ inputs.extra-args }}
+        run: |
+          set -euo pipefail
+          cmd=(ty check)
+          if [[ -n "${TY_BASELINE}" ]]; then
+            cmd+=(--baseline "${TY_BASELINE}")
+          fi
+          if [[ -n "${TY_EXTRA_ARGS}" ]]; then
+            read -r -a extra <<< "${TY_EXTRA_ARGS}"
+            cmd+=("${extra[@]}")
+          fi
+          read -r -a targets <<< "${TY_PATHS:-.}"
+          cmd+=("${targets[@]}")
+          "${cmd[@]}"
