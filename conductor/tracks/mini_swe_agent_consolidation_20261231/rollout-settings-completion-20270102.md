@@ -2,9 +2,9 @@
 
 This continues the existing LIB03/LIB06/LIB07 and AM-WP1–4 package. The owner
 requested completion of the remaining integrations and a precise successor
-prompt for genuinely unfinished work. The earlier
+prompt for unfinished work. The earlier
 [integration record](rollout-settings-integration-20270102.md) remains historical
-evidence. PRs #919, #920, #922 and #925 are received; their successful source and
+evidence. PRs #919, #920, #922, #925 and #930 are received; their successful source and
 observation checks do not establish successful autonomous repair or settings
 commissioning.
 
@@ -12,13 +12,13 @@ commissioning.
 
 The integrator owns Conductor and remote publication. Separate contributors own
 the generated agent runtime/compiler, estate publisher diagnostics and settings
-documentation; reciprocal reviews are read-only. The current base is
+documentation; reciprocal reviews are read-only. The initial producer candidate base was
 `3d3bd700566e4010c3a944d64049ae9fc7996818`, including the unrelated received
 archival classification in #927. Preserve that change and the active consumer's
 open FAIR metadata candidate.
 
-Use one coherent producer candidate. The producer must be received before the
-consumer can pin and qualify its immutable source. Preserve current step/time
+Use one coherent producer candidate. The consumer must pin PR #930's exact
+received SHA before qualifying its immutable source. Preserve current step/time
 budgets, models, PyYAML, credentials, guardrails, freshness and strict receiving.
 No paid reviews, private/unfunded expansion, new settings grant, backend service,
 direct default-branch write or bypass is authorized by this package.
@@ -76,9 +76,94 @@ Run `53242548784` collected 110 declared public repositories but its issue write
 failed. The old coarse result cannot identify the first failed operation. Its
 snapshot expired at `03:43:00Z`; the writer started at `03:48:11Z`. Expiry is the
 earliest original evidence deadline, not a fixed five-minute TTL. Do not extend
-expiry or revive that snapshot. Dispatch one fresh collection after heavy
-qualification jobs finish, then independently inspect publication and the issue.
-Diagnostics alone do not close the hosted publication gate.
+expiry or revive that snapshot. The subsequent received-source push completed
+a fresh collection, publication and independent issue readback as recorded
+below. That actual run closes the bounded publication gate.
+
+## Received-source hosted follow-through
+
+[Estate run 53252731567](https://github.com/edithatogo/repository-standards/actions/runs/53252731567)
+completed successfully on received producer `140603e19205565021386f3ed6bf581a90c4c210`.
+The collector observed 110 public owned repositories and complete declared
+scope. Publisher job `164916693256` authenticated the original aggregate and
+updated [issue #16](https://github.com/edithatogo/repository-standards/issues/16)
+at `05:23:36Z`; independent readback exactly matched its managed section.
+Artifact `18447966752` has archive SHA-256
+`39acba4f25e7522f503ece0704d4e6328c8a34c6d81284ed5ff3b28f9cdd2c65`, and its JSON
+SHA-256 matches the publisher result
+`09d1a44b93fc5559cd77c0ffcd88b28c8bd7b72ff498a098e7e44d935fac55a2`.
+Original expiry remains `2027-01-02T05:41:00Z`. This proves publication before
+expiry and original readback; it does not renew freshness, certify estate
+compliance or retroactively diagnose the historical failure.
+
+[Consumer PR #8](https://github.com/edithatogo/physiology-medallion/pull/8) received
+at `a6036d3cb169a908a7bf26295ffff23addf6bd53`, with reviewed/received tree
+`076ee3a34ca0bc810d3af84c4584320e708d2ff3`. It pins producer #930 for two fixed
+manual dry-run modes. Software contracts ran 92 passing tests and Census
+contracts passed. The original failed preview remains in readiness history.
+The separate BIDMC research failure remains `IntegrityError: waveform
+timestamps must be strictly increasing`, with all 13 frozen inputs unchanged;
+research acceptance remains unassessed.
+
+The actual [setup preview 53253521430](https://github.com/edithatogo/physiology-medallion/actions/runs/53253521430)
+failed at 12/12 calls (`LimitsExceeded`). The received submission hook was
+enabled but neither passed nor rejected a submission; guardrail blocks were
+zero. Artifact `18447129769` has verified SHA-256
+`7270131ed858de5fc58fd624d69f8539e98aa4552b360a955b22ebe97092ed8c`.
+Publication was skipped. The retained receipt does not establish why the agent
+never submitted, so setup completion remains open. The 900-second native
+setting is checked between model calls, not an interrupting whole-agent deadline;
+step-limit checks precede time-limit checks. Budgets and retry behavior were
+not changed to make this attempt pass.
+
+[Actual documentation run 53253736748](https://github.com/edithatogo/physiology-medallion/actions/runs/53253736748)
+succeeded on the same received consumer and producer. The observed
+`qwen3.5-4b-mtp` fast-tier agent submitted after 6 of 12 calls with zero guardrail
+blocks. This existing local-maintenance path uses separate trusted
+post-validation; its generated-report submission hook was disabled. All 92
+software tests and the native infrastructure, catalogue, Census metadata, site
+and diff checks passed. Both publisher jobs were skipped.
+
+Independent review applied the actual artifact patch to its exact base, preserved
+every original guide byte and accepted its 94-word append in `docs/standards.md`.
+The received diff checker reproduced the patch byte-for-byte. Original artifact
+`18449212693` is retained with verified archive SHA-256
+`d023248b59cf028d9d0875a4cc132f30e8c96e2deee9a13a00b27d58069e7f5b`; patch SHA-256
+is `67dceb28fb07da4c79f5be93cc6a5307df8b700fedc8f23b4ae18440d63268e9`.
+The unchanged model documentation blob is `1dd59f48ee86580cbf0c2535bb655007a89f3f79`.
+[Consumer PR #9](https://github.com/edithatogo/physiology-medallion/pull/9) combines
+that blob with integrator-owned canonical readiness receipts. Model-patch scope
+and combined receiving-tree identity remain separate observations. This accepted
+4B documentation repair does not qualify the failed generated setup preview,
+9B edit/PR acceptance, arbitrary repairs, fleet expansion or research.
+
+PR #9 received through normal expected-head protected squash at
+`81e51b3f7e9d086d86702b4a5acd8255c30af144`, reviewed head
+`c829fa8afb054da8685d1217055d82602a54e640`. The combined reviewed/received tree
+is identical: `df314486bd90422b37b471cfbbe2e2b41d5ac415`. The documentation blob
+above is unchanged. Fresh exact-head Software contracts passed 92 tests
+(run `53257781892`, job `164930272971`), and Census contracts passed
+(run `53257781886`, job `164929534837`). No review threads were unresolved.
+The historical raw-model tree remains distinct from the combined receiving tree.
+The superseded documentation-only PR run `53257523550` was cancelled after its
+Software contracts passed while its research jobs were queued; its history is
+retained. Fresh combined-head checks, rather than that earlier run, qualified
+receiving.
+
+[Local advisory attempt 53253386439](https://github.com/edithatogo/repository-standards/actions/runs/53253386439)
+on the initial 10,406-character PR #937 diff was held: owner membership passed,
+but the native rolling 24-hour AIC guard counted five prior runs with missing
+usage records at its conservative 1,000-credit fallback. Its 5,000 estimate
+reached the 5,000 limit; measured credits were zero. This is guard accounting,
+not provider billing. Activation and the workflow succeeded while the agent
+and safe-output jobs were skipped. No model assessment or comment exists.
+
+Keep the guard intact. The earliest current estimate leaves the window just
+after **3 January 2027, 14:03:15 Australia/Brisbane** (`04:03:15Z`), conditional
+on no new counted usage. Re-observe the window before one normal rerun of that
+original PR-event run, preserving its exact base/head and bounded diff. A manual
+workflow dispatch without PR context is not a substitute. Its later receipts
+must distinguish the original reviewed scope from subsequent record changes.
 
 ## Settings commissioning inputs
 
@@ -109,32 +194,81 @@ native observation, no unintended changes, locking, backup/restore and migration
 then hand off both F02 and the versioned ruleset writer. Source checks,
 disposable imports and connector reads do not close commissioning.
 
+## Existing PR-writer configuration observation
+
+The owner/default-branch configuration-only run
+[53256793739](https://github.com/edithatogo/repository-standards/actions/runs/53256793739),
+at received `8ea6e9d0e6ad4bf7adea2675daec338722c492a6`, failed in job
+`164926443519` with exit `2` and `pr_writer_identity_unconfigured`. Workflow
+identity and pinned checkout passed. Routing, the agent and both publishers
+were skipped; no model or repository mutation occurred.
+
+The safe error occurs while validating the App/installation identifiers, before
+key parsing or installation-token creation. The two exact non-secret log entries
+show both `LOCAL_AGENT_PR_APP_ID` and `LOCAL_AGENT_PR_APP_INSTALLATION_ID`
+evaluated empty for this run. App existence, key presence and live capabilities
+remain unassessed. Supply the existing dedicated App and owner-installation
+numeric IDs through those variables, preserving its existing protected
+`LOCAL_AGENT_PR_APP_PRIVATE_KEY` reference. Do not reuse
+the audit App or substitute the separate settings-administration credential.
+The named owner App-settings page requires GitHub Confirm access before its
+metadata can be inspected; no App absence or key state was inferred. A changed,
+valid configuration can be tested by the same bounded check; an
+unchanged retry would add no evidence. Configuration, unattended check triggering
+and ordinary publisher acceptance remain separate gates.
+
 ## Qualification and remaining live acceptance
 
-Source qualification passed 48 focused generated-agent/runtime tests, 12 local
+Source qualification passed 48 focused generated-agent/runtime tests, 13 local
 review tests, 20 unchanged settings inspector tests and 56 linked estate
 publisher/freshness/attestation/workflow/schema tests. Independent reviewers
-re-ran the 48 agent, 12 review and 12 publisher tests on stable source hashes.
+re-ran the 48 agent, 13 review and 12 publisher tests on stable source hashes.
 The 39 generated pairs retain all non-template configuration fields and change
 only the admitted helper digests in workflows. Pinned gh-aw `v1.4.8` compilation,
 actionlint and ShellCheck passed, retaining the existing `sandbox.agent:false`
-warning. Changed-path preflight passed all five check groups. Full one-command
-and exact-head hosted qualification remain receiving prerequisites.
+warning. Changed-path preflight passed all five check groups. The local full run retained the known Unix-socket restriction (two failures,
+one error); the final hosted run ran 5,585 tests across 422 passing modules,
+with 179 skips and no failures, errors, crashes or timeouts.
 
-Source regression, native compilation, independent reviews, one-command policy
-validation and exact-head hosted checks must be retained with the receiving
-candidate. Then qualify the received source through:
+[PR #930](https://github.com/edithatogo/repository-standards/pull/930) received
+through normal protected integration at `140603e19205565021386f3ed6bf581a90c4c210`,
+tree `a72ab6618de051f4706786ade20aea6d23053d07`. Its final candidate
+`11b26418599e04342b62134b128393332e7de233` has the identical tree, preserving
+concurrent main changes #929/#932 and the independently reviewed privacy fix.
+[Policy run 53252219555](https://github.com/edithatogo/repository-standards/actions/runs/53252219555)
+and all CodeQL analyses passed. The retained policy artifact `18447147039` has
+SHA-256 `ddaf56dcfecf0a3ee7031590ec819fdc6010373e65671a32a69429fd20f023ee`.
+This closes source delivery for the runtime, review helper, publisher diagnostics
+and settings documentation; live completion, repair acceptance and commissioning
+remain separate.
 
-- One fresh estate collection/publication run and independent issue readback.
-- A new immutable producer pin in the existing public consumer caller, its
-  software/census checks and a fresh bounded setup preview. No-change completion
-  is separate from independent correct-repair acceptance.
-- A genuine bounded consumer documentation repair through the existing
-  `local-agent-maintenance` task/precheck/validation/patch path. The missing
-  setup-preview documentation in `docs/standards.md` is separate from open PR
-  #5's FAIR files; preserve research readiness and frozen inputs.
-- A received-source local advisory review on a bounded PR, with its actual
-  assessment, source identities, scope and artifact retained.
+The optional source-quality job retained seven Ruff E402 errors introduced by
+concurrent #929. The initial PR #937 candidate qualified a minimal bootstrap
+correction: nine tests passed both standalone and module execution, and the
+whole-repository pinned Ruff check passed. Concurrent received #940 separately
+fixed the same lint finding with per-import E402 directives while adding scope
+and override behavior and two regression tests. The final follow-up preserves
+that received test file byte-for-byte; its initial structural fix is superseded.
+The retained initial qualification is historical evidence, not a claim that
+the final candidate contains that exact implementation.
+
+This bounded Conductor follow-up is tracked by [PR #937](https://github.com/edithatogo/repository-standards/pull/937).
+Its own exact checks, merge state and received-tree readback are authoritative;
+no future receiving result is cached here. The actual helper attempt used its
+initial 10,406-character diff; later reconciliation is outside that original
+review scope. Workflow success alone is not a usable model assessment. Current
+acceptance is:
+
+- Fresh estate collection/publication and independent issue readback: qualified
+  by run `53252731567` within its original expiry; retain its original artifact.
+- Consumer producer pin #8 and actual documentation receiving #9: qualified
+  within the recorded scope. Generated setup completion remains unqualified;
+  successful documentation execution does not close that distinct path.
+- One actual bounded 4B documentation repair through the existing maintenance
+  path: independently accepted and received unchanged. Its previously missing
+  section is now present; do not repeat that fixture as an unrepaired gap.
+- Actual received-source advisory review: held by the native budget guard;
+  re-observe before the next admissible original PR-event rerun.
 
 Keep global `implementation_complete`, `hosted_canary_verified`,
 `estate_rollout_verified` and `frontier_certified` false until their broader
@@ -143,3 +277,9 @@ signing commissioning, checkpoint migration and the comparative frontier
 protocol remain separately gated. The final successor prompt must name actual
 remaining work, current receiving heads, retained failed attempts and exact
 external inputs; it must not ask another agent to redo qualified work.
+
+The prepared handoff files are `repository-standards-completion-report-20270102.md`,
+`repository-standards-successor-prompt-20270102.md` and the selected
+`repository-standards-completion-evidence-20270102.zip`. They retain original
+receipts and exact receiving identities; the successor starts from current live
+state and preserves the completed work.
