@@ -1,5 +1,15 @@
 # Tracks
 
+## Hybrid Estate Harness, Hugging Face & Medallion Integration (2 January 2027)
+
+- [ ] **Hybrid deterministic + local-agentic estate harness, Hugging Face Hub governance and Medallion/Unity/CKAN integration** —
+  [Track](tracks/hybrid_estate_harness_20270102/index.md). Builds on
+  [estate standards recipes](tracks/estate_standards_recipes_20270102/index.md)
+  with Astral `ty` `1.5.0` Python typing standardization, Action-pinning/OIDC &
+  provenance gates, API/CLI docs-sync, bi-directional Hugging Face Hub
+  governance & synthetic benchmarks, Bronze/Silver/Gold Medallion tables in
+  Unity Catalog + CKAN, and closed-loop F03/Conductor self-maintenance.
+
 ## Declarative Estate Standards Recipes (2 January 2027)
 
 - [~] **Declarative central standards recipe engine and 8-capability rollout** —
