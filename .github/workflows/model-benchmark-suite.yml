@@ -1,0 +1,205 @@
+name: Local-Model Benchmark Suite
+
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/**'
+      - '.github/workflows/model-benchmark-suite.yml'
+      - 'tests/test_benchmarks_pipeline.py'
+  workflow_dispatch:
+    inputs:
+      benchmark_branch:
+        description: Branch where immutable benchmark results are committed
+        required: false
+        type: string
+        default: 'benchmarks/local-model-runs'
+      max_cells_per_run:
+        description: Maximum sequential cells to run per workflow invocation before chaining
+        required: false
+        type: string
+        default: '4'
+      models_filter:
+        description: Optional comma-separated model IDs filter
+        required: false
+        type: string
+        default: ''
+      benchmarks_filter:
+        description: Optional comma-separated benchmark IDs filter
+        required: false
+        type: string
+        default: ''
+      smoke_mode:
+        description: Run 1-task smoke test under benchmarks/results/_smoke without poisoning matrix
+        required: false
+        type: boolean
+        default: false
+      auto_chain:
+        description: Automatically dispatch follow-up run if missing cells remain
+        required: false
+        type: boolean
+        default: true
+      auto_publish:
+        description: Run publish.py when all github-runner cells are complete
+        required: false
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: model-benchmark-suite-${{ github.event_name == 'pull_request' && github.ref || inputs.benchmark_branch || 'benchmarks/local-model-runs' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate-pipeline:
+    name: Validate benchmark matrix and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install PyYAML
+        run: python3 -m pip install --disable-pip-version-check --no-input pyyaml
+      - name: Validate matrix.yaml and run unit tests
+        env:
+          PYTHONPATH: .
+        run: |
+          python3 -m benchmarks.plan --validate-only
+          python3 -m unittest tests/test_benchmarks_pipeline.py -v
+
+  run-github-runner-queue:
+    name: Run sequential github-runner benchmark queue
+    needs: validate-pipeline
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+      actions: write
+    outputs:
+      remaining_after: ${{ steps.remaining.outputs.remaining_after }}
+    steps:
+      - name: Checkout benchmark branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.benchmark_branch || 'benchmarks/local-model-runs' }}
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Install PyYAML and pinned mini-swe-agent
+        env:
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-input pyyaml
+          VENV_DIR="${RUNNER_TEMP_DIR}/mswea-bench-venv"
+          python3 -I -m venv "$VENV_DIR"
+          "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \
+            --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt
+          echo "MINI_SWE_BIN=${VENV_DIR}/bin/mini-swe-agent" >> "$GITHUB_ENV"
+      - name: Plan missing github-runner cells
+        env:
+          MODELS_FILTER: ${{ inputs.models_filter || '' }}
+          BENCHMARKS_FILTER: ${{ inputs.benchmarks_filter || '' }}
+          SMOKE_MODE: ${{ inputs.smoke_mode }}
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+          PYTHONPATH: .
+        run: |
+          EXTRA=()
+          if [[ -n "$MODELS_FILTER" ]]; then EXTRA+=(--models "$MODELS_FILTER"); fi
+          if [[ -n "$BENCHMARKS_FILTER" ]]; then EXTRA+=(--benchmarks "$BENCHMARKS_FILTER"); fi
+          if [[ "$SMOKE_MODE" == "true" ]]; then EXTRA+=(--include-completed); fi
+          python3 -m benchmarks.plan --target github-runner "${EXTRA[@]}" --out "${RUNNER_TEMP_DIR}/plan.json"
+      - name: Execute sequential cells (max-parallel 1)
+        env:
+          BENCH_BRANCH: ${{ inputs.benchmark_branch || 'benchmarks/local-model-runs' }}
+          MAX_CELLS: ${{ inputs.max_cells_per_run || '4' }}
+          SMOKE_MODE: ${{ inputs.smoke_mode }}
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+          PYTHONPATH: .
+        run: |
+          EXTRA=()
+          if [[ "$SMOKE_MODE" == "true" ]]; then EXTRA+=(--smoke); fi
+          python3 -m benchmarks.run_github_cell \
+            --plan "${RUNNER_TEMP_DIR}/plan.json" \
+            --mini-swe-bin "$MINI_SWE_BIN" \
+            --max-cells "$MAX_CELLS" \
+            --max-runtime-minutes 240 \
+            --branch "$BENCH_BRANCH" \
+            "${EXTRA[@]}"
+      - name: Check remaining cells
+        id: remaining
+        env:
+          MODELS_FILTER: ${{ inputs.models_filter || '' }}
+          BENCHMARKS_FILTER: ${{ inputs.benchmarks_filter || '' }}
+          PYTHONPATH: .
+        run: |
+          EXTRA=()
+          if [[ -n "$MODELS_FILTER" ]]; then EXTRA+=(--models "$MODELS_FILTER"); fi
+          if [[ -n "$BENCHMARKS_FILTER" ]]; then EXTRA+=(--benchmarks "$BENCHMARKS_FILTER"); fi
+          REM="$(python3 -m benchmarks.plan --target github-runner "${EXTRA[@]}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["summary"]["missing_cells"])')"
+          echo "remaining_after=${REM}" >> "$GITHUB_OUTPUT"
+      - name: Self-chain next sequential batch if cells remain
+        if: >-
+          inputs.auto_chain == true &&
+          inputs.smoke_mode != true &&
+          steps.remaining.outputs.remaining_after != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BENCH_BRANCH: ${{ inputs.benchmark_branch || 'benchmarks/local-model-runs' }}
+          MAX_CELLS: ${{ inputs.max_cells_per_run || '4' }}
+          MODELS_FILTER: ${{ inputs.models_filter || '' }}
+          BENCHMARKS_FILTER: ${{ inputs.benchmarks_filter || '' }}
+          AUTO_PUBLISH: ${{ inputs.auto_publish }}
+        run: |
+          CMD=(gh workflow run model-benchmark-suite.yml --ref main
+            -f "benchmark_branch=${BENCH_BRANCH}"
+            -f "max_cells_per_run=${MAX_CELLS}"
+            -f "smoke_mode=false"
+            -f "auto_chain=true"
+            -f "auto_publish=${AUTO_PUBLISH}")
+          if [[ -n "$MODELS_FILTER" ]]; then CMD+=(-f "models_filter=${MODELS_FILTER}"); fi
+          if [[ -n "$BENCHMARKS_FILTER" ]]; then CMD+=(-f "benchmarks_filter=${BENCHMARKS_FILTER}"); fi
+          "${CMD[@]}"
+
+  publish-results:
+    name: Publish leaderboard summary
+    needs: run-github-runner-queue
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.auto_publish == true &&
+      inputs.smoke_mode != true &&
+      needs.run-github-runner-queue.outputs.remaining_after == '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.benchmark_branch || 'benchmarks/local-model-runs' }}
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install PyYAML
+        run: python3 -m pip install --disable-pip-version-check --no-input pyyaml
+      - name: Generate LEADERBOARD.md and summary.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 -m benchmarks.publish

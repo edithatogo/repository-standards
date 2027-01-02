@@ -1,0 +1,51 @@
+{
+  "benchmark_id": "hermes-agent-20",
+  "version": "v1",
+  "tasks": [
+    {
+      "id": "hermes_find_and_fix_import",
+      "prompt": "Inspect this repository, find why `python3 -m unittest` fails, fix the minimal bug in `src/` without changing test assertions, and re-run `python3 -m unittest` to confirm it passes.",
+      "files": {
+        "src/__init__.py": "",
+        "src/mathops.py": "def clamp(val: float, lo: float, hi: float) -> float:\n    return max(lo, min(val, lo))\n",
+        "tests/test_mathops.py": "import unittest\nfrom src.mathops import clamp\n\nclass TestClamp(unittest.TestCase):\n    def test_clamp(self):\n        self.assertEqual(clamp(5, 0, 10), 5)\n        self.assertEqual(clamp(-2, 0, 10), 0)\n        self.assertEqual(clamp(20, 0, 10), 10)\n"
+      },
+      "verify_py": "import sys; sys.path.insert(0, '.'); from src.mathops import clamp\nassert clamp(5, 0, 10) == 5 and clamp(-2, 0, 10) == 0 and clamp(20, 0, 10) == 10\nprint('OK')\n"
+    },
+    {
+      "id": "hermes_extract_metrics_report",
+      "prompt": "Read `runs.json`, compute `best_model` (highest `pass_rate`, tie-break lowest `latency_s`) and `mean_pass_rate` rounded to 3 decimals, and write `summary.json`.",
+      "files": {
+        "runs.json": "[\n  {\"model\": \"a\", \"pass_rate\": 0.75, \"latency_s\": 12.0},\n  {\"model\": \"b\", \"pass_rate\": 0.85, \"latency_s\": 20.0},\n  {\"model\": \"c\", \"pass_rate\": 0.85, \"latency_s\": 10.5}\n]\n"
+      },
+      "verify_py": "import json, pathlib\ns = json.loads(pathlib.Path('summary.json').read_text())\nassert s['best_model'] == 'c', s\nassert abs(s['mean_pass_rate'] - 0.817) <= 0.001, s\nprint('OK')\n"
+    },
+    {
+      "id": "hermes_fix_json_schema_drift",
+      "prompt": "Compare `config.json` with `schema.json`, fix the invalid fields in `config.json` so `python3 check_config.py` exits 0.",
+      "files": {
+        "schema.json": "{\"required\": [\"version\", \"mode\", \"max_retries\"], \"modes\": [\"dry-run\", \"apply\"]}\n",
+        "config.json": "{\"version\": \"1\", \"mode\": \"auto\", \"max_retries\": -1}\n",
+        "check_config.py": "import json, pathlib, sys\ns = json.loads(pathlib.Path('schema.json').read_text())\nc = json.loads(pathlib.Path('config.json').read_text())\nok = isinstance(c.get('version'), int) and c.get('mode') in s['modes'] and isinstance(c.get('max_retries'), int) and c['max_retries'] >= 0\nsys.exit(0 if ok else 1)\n"
+      },
+      "verify_py": "import subprocess, sys\nrc = subprocess.call([sys.executable, 'check_config.py'])\nassert rc == 0\nprint('OK')\n"
+    },
+    {
+      "id": "hermes_update_changelog",
+      "prompt": "Add a `## [1.2.0]` section directly below `# Changelog` in `CHANGELOG.md` summarizing the two bullets from `notes.txt`, preserving the existing `## [1.1.0]` section unchanged.",
+      "files": {
+        "CHANGELOG.md": "# Changelog\n\n## [1.1.0]\n- Initial release\n",
+        "notes.txt": "- Added MTP benchmark support\n- Fixed JSON report sorting\n"
+      },
+      "verify_py": "import pathlib\nt = pathlib.Path('CHANGELOG.md').read_text()\nassert '## [1.2.0]' in t and '## [1.1.0]' in t\nassert t.index('## [1.2.0]') < t.index('## [1.1.0]')\nassert 'MTP' in t and 'JSON report sorting' in t\nprint('OK')\n"
+    },
+    {
+      "id": "hermes_create_cli_wrapper",
+      "prompt": "Create `scripts/greet.py` accepting `--name <str>` (default `world`) and printing `Hello, <name>!`, then run it with `--name pleiadesnas` and save stdout to `output.txt`.",
+      "files": {
+        "scripts/.gitkeep": ""
+      },
+      "verify_py": "import pathlib, subprocess, sys\nout = subprocess.check_output([sys.executable, 'scripts/greet.py', '--name', 'hermes'], text=True).strip()\nassert out == 'Hello, hermes!', out\nassert pathlib.Path('output.txt').read_text().strip() == 'Hello, pleiadesnas!'\nprint('OK')\n"
+    }
+  ]
+}

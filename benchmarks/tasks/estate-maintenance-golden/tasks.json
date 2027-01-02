@@ -1,0 +1,51 @@
+{
+  "benchmark_id": "estate-maintenance-golden",
+  "version": "v1",
+  "tasks": [
+    {
+      "id": "estate_ruff_e402_fix",
+      "prompt": "Fix the Ruff E402 error on `from demo.helper import greet` in `tests/test_demo.py` by adding `# noqa: E402` (keeping the `sys.path.insert` block intact so standalone execution works). Verify `python3 -m unittest tests/test_demo.py` passes.",
+      "files": {
+        "scripts/demo/__init__.py": "",
+        "scripts/demo/helper.py": "def greet() -> str:\n    return 'hi'\n",
+        "tests/test_demo.py": "import sys\nimport unittest\nfrom pathlib import Path\n\nROOT = Path(__file__).resolve().parents[1]\nsys.path.insert(0, str(ROOT / 'scripts'))\n\nfrom demo.helper import greet\n\nclass TestDemo(unittest.TestCase):\n    def test_greet(self):\n        self.assertEqual(greet(), 'hi')\n"
+      },
+      "verify_py": "import pathlib, subprocess, sys\ntxt = pathlib.Path('tests/test_demo.py').read_text()\nassert 'from demo.helper import greet  # noqa: E402' in txt or ('noqa: E402' in txt and 'sys.path.insert' in txt), txt\nassert subprocess.call([sys.executable, '-m', 'unittest', 'tests/test_demo.py']) == 0\nprint('OK')\n"
+    },
+    {
+      "id": "estate_merge_conflict_resolve",
+      "prompt": "Resolve the git merge conflict markers in `README.md` so BOTH the `## Security` section and the `## Citation` section are kept cleanly with zero conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`).",
+      "files": {
+        "README.md": "# Demo\n\n## Usage\nRun the CLI.\n\n<<<<<<< HEAD\n## Security\nReport vulnerabilities via SECURITY.md.\n=======\n## Citation\nSee CITATION.cff.\n>>>>>>> feat/citation\n"
+      },
+      "verify_py": "import pathlib\nt = pathlib.Path('README.md').read_text()\nassert not any(m in t for m in ('<<<<<<<', '=======', '>>>>>>>')), t\nassert '## Security' in t and '## Citation' in t\nprint('OK')\n"
+    },
+    {
+      "id": "estate_workflow_input_injection_hardening",
+      "prompt": "Harden `.github/workflows/ci.yml`: add top-level `permissions: {}`, add a `concurrency:` block with `group:` and `cancel-in-progress: true`, and move `${{ inputs.msg }}` out of `run:` into step `env:` as `MSG`.",
+      "files": {
+        ".github/workflows/ci.yml": "name: CI\non:\n  workflow_dispatch:\n    inputs:\n      msg:\n        type: string\njobs:\n  echo:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - name: Print\n        run: echo \"${{ inputs.msg }}\"\n"
+      },
+      "verify_py": "import pathlib, re\nt = pathlib.Path('.github/workflows/ci.yml').read_text()\nassert re.search(r'^permissions:\\s*\\{\\}', t, re.M), t\nassert re.search(r'^concurrency:', t, re.M) and 'cancel-in-progress: true' in t, t\nrun_lines = [l for l in t.splitlines() if l.strip().startswith('run:')]\nassert run_lines and all('${{ inputs.' not in l for l in run_lines), run_lines\nassert 'env:' in t and 'MSG:' in t, t\nprint('OK')\n"
+    },
+    {
+      "id": "estate_citation_version_sync",
+      "prompt": "Read the canonical version from `pyproject.toml` and update `version` in both `CITATION.cff` and `codemeta.json` to match it exactly.",
+      "files": {
+        "pyproject.toml": "[project]\nname = \"demo\"\nversion = \"2.4.1\"\n",
+        "CITATION.cff": "cff-version: 1.2.0\ntitle: demo\nversion: \"1.0.0\"\n",
+        "codemeta.json": "{\"name\": \"demo\", \"version\": \"1.0.0\"}\n"
+      },
+      "verify_py": "import json, pathlib\ncff = pathlib.Path('CITATION.cff').read_text()\ncm = json.loads(pathlib.Path('codemeta.json').read_text())\nassert '2.4.1' in cff, cff\nassert cm['version'] == '2.4.1', cm\nprint('OK')\n"
+    },
+    {
+      "id": "estate_renovate_governance_fix",
+      "prompt": "Fix `renovate.json` so it extends `[\"github>edithatogo/renovate-config\"]` and includes `\"paper/reproduction-environment/**\"` in `ignorePaths`.",
+      "files": {
+        "renovate.json": "{\"extends\": []}\n",
+        "paper/reproduction-environment/lock.txt": "pinned==1.0.0\n"
+      },
+      "verify_py": "import json, pathlib\nd = json.loads(pathlib.Path('renovate.json').read_text())\nassert any('edithatogo/renovate-config' in x for x in d.get('extends', [])), d\nassert any('paper/reproduction-environment' in x for x in d.get('ignorePaths', [])), d\nprint('OK')\n"
+    }
+  ]
+}

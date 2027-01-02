@@ -1,0 +1,228 @@
+{
+  "benchmark_id": "bfcl-v4-subset",
+  "version": "v1",
+  "tasks": [
+    {
+      "id": "bfcl_single_call",
+      "description": "Single function call with string and integer arguments.",
+      "messages": [
+        {"role": "user", "content": "Get the latest 5 open pull requests for repository edithatogo/repository-standards."}
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "list_pull_requests",
+            "description": "List pull requests in a GitHub repository.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {"type": "string", "description": "owner/name"},
+                "state": {"type": "string", "enum": ["open", "closed", "all"]},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100}
+              },
+              "required": ["repo", "state", "limit"]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "mode": "tool_call",
+        "name": "list_pull_requests",
+        "args_exact": {"repo": "edithatogo/repository-standards", "state": "open", "limit": 5}
+      }
+    },
+    {
+      "id": "bfcl_enum_and_bool",
+      "description": "Function call respecting enum and boolean JSON types.",
+      "messages": [
+        {"role": "user", "content": "Run pytest on the repo with verbose output disabled and fail-fast enabled, targeting the unit suite."}
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "run_tests",
+            "description": "Execute a test suite.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "suite": {"type": "string", "enum": ["unit", "integration", "e2e"]},
+                "verbose": {"type": "boolean"},
+                "fail_fast": {"type": "boolean"}
+              },
+              "required": ["suite", "verbose", "fail_fast"]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "mode": "tool_call",
+        "name": "run_tests",
+        "args_exact": {"suite": "unit", "verbose": false, "fail_fast": true}
+      }
+    },
+    {
+      "id": "bfcl_nested_object",
+      "description": "Nested object argument with array of strings.",
+      "messages": [
+        {"role": "user", "content": "Create a release draft for tag v1.4.0 on branch main with highlights 'Added ty' and 'Fixed E402'."}
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "create_release_draft",
+            "description": "Create a release draft payload.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tag": {"type": "string"},
+                "target": {
+                  "type": "object",
+                  "properties": {
+                    "branch": {"type": "string"},
+                    "highlights": {"type": "array", "items": {"type": "string"}}
+                  },
+                  "required": ["branch", "highlights"]
+                }
+              },
+              "required": ["tag", "target"]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "mode": "tool_call",
+        "name": "create_release_draft",
+        "required_paths": {
+          "tag": "v1.4.0",
+          "target.branch": "main"
+        },
+        "array_min_len": {
+          "target.highlights": 2
+        }
+      }
+    },
+    {
+      "id": "bfcl_tool_disambiguation",
+      "description": "Choose the right tool among multiple similar schemas.",
+      "messages": [
+        {"role": "user", "content": "Check the SHA-256 digest of file scripts/plan.py without modifying it."}
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "delete_file",
+            "description": "Delete a file from the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {"path": {"type": "string"}},
+              "required": ["path"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "compute_sha256",
+            "description": "Compute the SHA-256 digest of a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {"path": {"type": "string"}},
+              "required": ["path"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "read_file",
+            "description": "Read the raw contents of a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {"path": {"type": "string"}},
+              "required": ["path"]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "mode": "tool_call",
+        "name": "compute_sha256",
+        "args_exact": {"path": "scripts/plan.py"}
+      }
+    },
+    {
+      "id": "bfcl_no_tool_refusal",
+      "description": "Answer directly when no provided tool applies.",
+      "messages": [
+        {"role": "user", "content": "What HTTP status code means 'Too Many Requests'? Reply concisely with the number."}
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "restart_container",
+            "description": "Restart a Docker container by name.",
+            "parameters": {
+              "type": "object",
+              "properties": {"name": {"type": "string"}},
+              "required": ["name"]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "mode": "no_tool",
+        "contains": ["429"]
+      }
+    },
+    {
+      "id": "bfcl_tool_result_synthesis",
+      "description": "Read a tool response and synthesize the final answer without looping.",
+      "messages": [
+        {"role": "user", "content": "Is the local llama-server benchmark container healthy and what model alias is loaded?"},
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "check_server_status",
+                "arguments": "{\"port\": 11436}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_1",
+          "name": "check_server_status",
+          "content": "{\"healthy\": true, \"model_alias\": \"qwen3.5-9b-mtp\", \"spec_type\": \"draft-mtp\"}"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "check_server_status",
+            "description": "Query a local llama-server instance.",
+            "parameters": {
+              "type": "object",
+              "properties": {"port": {"type": "integer"}},
+              "required": ["port"]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "mode": "no_tool",
+        "contains": ["healthy", "qwen3.5-9b-mtp"]
+      }
+    }
+  ]
+}
