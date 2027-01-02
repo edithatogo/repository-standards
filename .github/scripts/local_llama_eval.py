@@ -31,7 +31,7 @@ RESPONSE_SCHEMA = {
     "required": ["correctness_status", "correctness_note"],
     "additionalProperties": False,
 }
-SECRET_PATTERNS = (
+HYGIENE_RULES = (
     ("AWS access key", re.compile(r"AKIA[0-9A-Z]{16}")),
     ("GitHub token", re.compile(r"gh[pousr]_[A-Za-z0-9_]{36,}")),
     ("Private key header", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
@@ -140,7 +140,7 @@ def parse_response(body: dict) -> tuple[str, str, dict]:
 def review(files: list[str], diff: str) -> dict:
     added = "\n".join(line[1:] for line in diff.splitlines()
                       if line.startswith("+") and not line.startswith("+++"))
-    hits = [name for name, pattern in SECRET_PATTERNS if pattern.search(added)]
+    hits = [name for name, pattern in HYGIENE_RULES if pattern.search(added)]
     tests = [f for f in files if "test" in f.lower() or f.lower().endswith(".spec.ts")]
     code = [f for f in files if f.endswith((".py", ".js", ".ts", ".go", ".rs", ".sh")) and f not in tests]
     result = {
@@ -153,7 +153,7 @@ def review(files: list[str], diff: str) -> dict:
         "diff_sha256": hashlib.sha256(diff.encode()).hexdigest(),
         "test_file_count": len(tests), "source_file_count": len(code),
         "coverage_status": "WARN" if code and not tests else "PASS",
-        "hygiene_status": "FAIL" if hits else "PASS", "secret_pattern_labels": hits,
+        "hygiene_status": "FAIL" if hits else "PASS", "hygiene_pattern_labels": hits,
     }
     if hits:
         result.update(model_reason="secret_pattern_detected", model_note="Model request withheld after a secret-pattern finding.")
@@ -161,7 +161,7 @@ def review(files: list[str], diff: str) -> dict:
         started = time.monotonic()
         try:
             status, note, usage = parse_response(request_model(request_payload(files, diff)))
-            if any(pattern.search(note) for _, pattern in SECRET_PATTERNS):
+            if any(pattern.search(note) for _, pattern in HYGIENE_RULES):
                 raise ValueError("model_note_secret_pattern")
             result.update(model_status=status, model_note=MODEL_NOTE_NOT_PUBLISHED, model_usage=usage,
                           model_assessment_available=True, model_reason="completed")
@@ -182,8 +182,8 @@ def markdown(result: dict) -> str:
     note = MODEL_NOTE_NOT_PUBLISHED
     coverage = f"{result.get('test_file_count', 0)} test file(s), {result.get('source_file_count', 0)} source file(s); file presence is not measured test coverage."
     # Render fixed configured names, never arbitrary values supplied in a result.
-    labels = result.get("secret_pattern_labels", [])
-    hygiene = ", ".join(name for name, _ in SECRET_PATTERNS if name in labels)
+    labels = result.get("hygiene_pattern_labels", [])
+    hygiene = ", ".join(name for name, _ in HYGIENE_RULES if name in labels)
     hygiene = hygiene or "No configured secret patterns found in the inspected added lines."
     if not result.get("diff_available", True):
         coverage = hygiene = "Exact PR diff unavailable; not assessed."

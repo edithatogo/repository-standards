@@ -132,7 +132,7 @@ class LocalLlamaEvalTests(unittest.TestCase):
         with patch.object(evaluator, "request_model", return_value=response()):
             result = evaluator.review(["README.md"], "+change\n")
         unexpected = "AKIA" + "A" * 16
-        result["secret_pattern_labels"] = [unexpected, "GitHub token"]
+        result["hygiene_pattern_labels"] = [unexpected, "GitHub token"]
         text = evaluator.markdown(result)
         self.assertIn("GitHub token", text)
         self.assertTrue(unexpected not in text, "Unrecognized value reached hygiene output")
