@@ -221,7 +221,8 @@ class SyftDownloadTests(unittest.TestCase):
     def download(self, payload, url="https://release-assets.githubusercontent.com/fixture"):
         response = io.BytesIO(payload)
         response.geturl = lambda: url
-        with (patch.object(COLLECTOR.urllib.request, "urlopen", return_value=response),
+        response.url = url
+        with (patch.object(COLLECTOR.prepare_vendor.urllib.request, "urlopen", return_value=response),
               patch.object(COLLECTOR, "ARCHIVE_SIZE", len(self.archive)),
               patch.object(COLLECTOR, "ARCHIVE_SHA256", hashlib.sha256(self.archive).hexdigest())):
             return COLLECTOR.download_tool(self.root)
