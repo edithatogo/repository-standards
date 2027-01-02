@@ -51,7 +51,7 @@
   "overrides": {
     "repository-standards": {
       "managed_by": "singleton resources in infra/github-settings/main.tf",
-      "ruleset_name": "solo-main-protection",
+      "ruleset_name": "f02-default-branch-protection",
       "required_status_check_contexts": [
         {"context": "policy-gate", "integration_id": 15368},
         {"context": "Analyze (actions)", "integration_id": 15368},
