@@ -53,14 +53,14 @@ def consumers(registry: dict, only: str = "") -> list[dict]:
     """Every registry consumer except the standards repo itself."""
     rows = []
     for entry in registry.get("repositories", []):
-        name = entry.get("name", "")
+        name = entry.get("name") or str(entry.get("repository", "")).split("/")[-1]
         if not name or name == SOURCE_REPO or entry.get("archived"):
             continue
         if str(entry.get("managed_files", "")).lower() in {"none", "off", "disabled"}:
             continue
         if only and name != only:
             continue
-        rows.append(entry)
+        rows.append({**entry, "name": name})
     return rows
 
 
