@@ -40,6 +40,14 @@ verified final filesystem into a fresh layer so the replaced package bytes are
 not retained; the final image still requires the complete all-layer scan and
 the hosted qualification below.
 
+The locked `login.defs` archive uses Debian's dated Snapshot archive after its
+live-pool URL returned HTTP 404 on 2 January 2027. The recovered archive has the
+same reviewed version, size, SHA-256 and Debian package metadata. Preparation
+accepts only the named Debian archives with an explicit snapshot timestamp and
+the exact escaped package filename; the live Debian paths remain supported.
+This source-location repair does not update a package, change its index
+attribution, or qualify an image or its separate vulnerability review.
+
 The Git archive was verified with the release maintainer's signing subkey
 `E1F036B1FEE7221FC778ECEFB0B5E88696AFE6CB`. `os-packages.json` pins the signed
 archive bytes, detached signature hash and upstream tag commit. The pinned

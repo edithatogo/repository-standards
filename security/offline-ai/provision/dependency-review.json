@@ -2,10 +2,10 @@
   "schema_version": 1,
   "kind": "offline-upstream-dependency-review",
   "status": "reviewed-for-preparation",
-  "reviewed_at_utc": "2026-12-30T22:59:53.678507+00:00",
+  "reviewed_at_utc": "2027-01-02T11:20:09.986+00:00",
   "method": "exact-npm-lock-registry-metadata-dry-run-and-audit-review",
   "review_scope": {
-    "npm": "One changed release (hono 4.13.18 -> 4.13.28) compared with previous reviewed lock. Registry metadata/integrity, script-disabled dry-run and npm audit verified locally; candidate_evidence and target_runtime_evidence remain historical from run 47708129437.",
+    "npm": "One changed release (hono 4.13.18 -> 4.13.28) compared with previous reviewed lock. This manifest-only change pins @isaacs/nonrecursive-glob-match to 1.1.14, the exact version and integrity already present in the unchanged reviewed lock; no new or changed release is introduced. Registry metadata/integrity, script-disabled dry-run and npm audit evidence for the unchanged lock remain from the previous review; candidate_evidence and target_runtime_evidence remain historical from run 47708129437.",
     "python": "Unchanged Python/privacy inputs and prior source observations retained."
   },
   "previous_review": {
@@ -24,9 +24,9 @@
       "git_blob_sha": "6ecc9cc85858ac9064da5bf26043b7fc2cba1fb3"
     },
     "security/offline-ai/provision/promptfoo/package.json": {
-      "bytes": 399,
-      "sha256": "41ea22101881b07c2e07914296dddcbd9a09e3beb9e92e9aeb1e415f78d04a53",
-      "git_blob_sha": "24709f0fa8c6ff192e9d882b99436c6e4369e53d"
+      "bytes": 448,
+      "sha256": "80d3f3ef06fda42e5f02f9eb4ec97f1060192706ddb4f12ce047b0374acfe23e",
+      "git_blob_sha": "fdb35f14d01eaa3e18f33a3981da4cc2f2ed1da5"
     },
     "security/offline-ai/provision/promptfoo/package-lock.json": {
       "bytes": 320711,
@@ -241,7 +241,7 @@
       "historical": true
     },
     "advisory_dispositions": [],
-    "compatibility_review": "Promptfoo stays 0.125.1. Updated overrides: minimatch 11.0.10 -> 11.0.31, mongoose 9.13.2 -> 9.13.5, glob 14.0.6 -> 15.0.20, ws 8.23.0 -> 8.23.4. Local npm install --package-lock-only --ignore-scripts, npm ci --ignore-scripts --dry-run (594 packages), and npm audit --ignore-scripts --package-lock-only --audit-level=low (0 vulnerabilities) passed on npm 12.2.3 / Node 26.15.1.",
+    "compatibility_review": "Promptfoo stays 0.125.1. Updated overrides: minimatch 11.0.10 -> 11.0.31, mongoose 9.13.2 -> 9.13.5, glob 14.0.6 -> 15.0.20, ws 8.23.0 -> 8.23.4, and @isaacs/nonrecursive-glob-match is pinned to its already-locked 1.1.14 release. The nonrecursive package lock entry and its integrity are unchanged. Local npm install --package-lock-only --ignore-scripts, npm ci --ignore-scripts --dry-run (594 packages), and npm audit --ignore-scripts --package-lock-only --audit-level=low (0 vulnerabilities) passed on npm 12.2.3 / Node 26.15.1.",
     "compatibility_sources": [
       "https://registry.npmjs.org/hono/4.13.28"
     ]

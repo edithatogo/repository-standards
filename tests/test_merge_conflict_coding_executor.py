@@ -7,6 +7,7 @@ from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -662,6 +663,38 @@ class LocalSubmissionContractTests(unittest.TestCase):
         self.assertFalse(receipt['submission_check_enabled'])
         self.assertEqual(receipt['submission_rejection_count'], 0)
         self.assertEqual(observations, [])
+
+    def test_action_diagnostics_do_not_promote_exhaustion_or_expose_output(self):
+        receipt, _ = self.run_commands(
+            ['printf private-fixture-output', 'exit 2', 'exit 1'], max_steps=3)
+        self.assertEqual(receipt['status'], 'LimitsExceeded')
+        self.assertFalse(receipt['completed_cleanly'])
+        self.assertEqual(receipt['action_diagnostics'], {
+            'attempted': 3, 'command_attempted': 3, 'unsuccessful_result': 2, 'timed_out': 0,
+        })
+        self.assertNotIn('private-fixture-output', repr(receipt))
+
+    def test_action_timeout_and_guardrail_are_distinct_observations(self):
+        with patch.object(maintenance, '_run_bash',
+                          side_effect=subprocess.TimeoutExpired('fixture', 1)):
+            receipt, _ = self.run_commands(['printf fixture'], max_steps=1)
+        self.assertEqual(receipt['action_diagnostics'], {
+            'attempted': 1, 'command_attempted': 1, 'unsuccessful_result': 1, 'timed_out': 1,
+        })
+        receipt, _ = self.run_commands(['git push'], max_steps=1)
+        self.assertEqual(receipt['guardrail_block_count'], 1)
+        self.assertEqual(receipt['action_diagnostics'], {
+            'attempted': 1, 'command_attempted': 0, 'unsuccessful_result': 0, 'timed_out': 0,
+        })
+
+    def test_command_launch_failure_is_an_unsuccessful_attempt(self):
+        with patch.object(maintenance, '_run_bash',
+                          side_effect=OSError('inert launch failure')):
+            receipt, _ = self.run_commands(['printf fixture'], max_steps=1)
+        self.assertFalse(receipt['completed_cleanly'])
+        self.assertEqual(receipt['action_diagnostics'], {
+            'attempted': 1, 'command_attempted': 1, 'unsuccessful_result': 1, 'timed_out': 0,
+        })
 
 
 if __name__ == '__main__':

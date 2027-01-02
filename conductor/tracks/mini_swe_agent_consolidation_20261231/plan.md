@@ -102,3 +102,82 @@ runtime repairs, actual hosted follow-through and final successor handoff.
 - [x] Receive the updated public consumer pin (#8) and independently validated actual documentation repair (#9), preserving its scientific gates and concurrent FAIR files.
 - [ ] Complete LIB07 only after the existing scoped settings credential and durable backend inputs are supplied; retain unknown bypass visibility until the native runner can observe it.
 - [x] Reconcile completed receiving evidence and prepare the evidence-linked successor prompt for still-open acceptance gates; this follow-up's own receiving is resolved from #937 and its exact checks/tree readback.
+
+### Successor source qualification — 2 January 2027
+
+- [x] Diagnose the retained setup failure from its actual artifact and native logs; preserve the unknown historical cause. Qualify a setup-only unchanged-tree completion instruction and bounded action/report observations without increasing budgets or changing completion outcomes. The received-source model attempt remains separate.
+- [x] Qualify the existing local SQLite checkpoint component for verified state reads, supported transitions, optional expected-step concurrency, process interruption and restart. This does not migrate callers or replace witnessed remote state, source authority or rollback controls.
+- [x] Qualify router source that holds on unavailable/incomplete capacity and retains bounded source-bound dispositions, including deferred and unconfirmed dispatch outcomes. Serial capacity reads do not reserve capacity, and an artifact is not a durable retry queue.
+- [ ] Receive the reviewed successor source through current protected checks, then qualify a bounded setup attempt and a separate 4B comment/label case. Preserve the accepted documentation repair and original PR-event advisory scope.
+- [ ] Complete AM-WP2 durable delivery and recovery. Local fleet/event receipt qualification and the workflow/job source inventory remain bounded source evidence; they do not establish native execution readback, distributed duplicate/stale/lease recovery or delivery at capacity.
+
+The [completion record](rollout-settings-completion-20270102.md#successor-follow-through--2-january-2027)
+and `metadata.json` retain the precise source evidence and outstanding external inputs.
+
+The published successor initially used `f2568e8ce55eb9b01260d7a8183e09235b2efc74`.
+Benchmark PR #953 was normally received at `c51867feab3673ab2a06bc753615661790ae3f77`,
+tree `55244de5af8fcb091921f5c9243144511254e6e7`. Its conflict-free integration was
+adopted at equal-tree remote merge `29a258d70b7702e3e76416eb96b88c54019bf309`;
+PR #955 remains draft, unmerged and without auto-merge after integrator readback.
+The original full local run remains failed: 5,629 tests, three failures, one error
+and 179 skips. Three Unix-socket cases encountered executor `PermissionError(1)`;
+the other failure retained the existing ten-second worker deadline. Narrow passes
+do not replace that failure or establish the phase consuming the timeout.
+Original temporary logs/JSON were lost during executor reset. A recovery full-run
+attempt then stopped during workspace `ENOSPC`, before any completed summary;
+its 98,304-byte partial log cannot establish a test count or conclusion. An
+unchanged-code retry using temporary log storage completed with 5,639 tests in
+1,159.464 seconds: three failures, one error and 179 skips, exit 1. The same three
+socket cases encountered executor `PermissionError(1)`; the other failure was a
+preflight smoke check reporting no Git merge base. Independent diagnosis established
+shallow-history boundaries; one corrected focused command passed after authentic
+history recovery without changing source, tests, base or timeouts. That narrow pass
+does not replace the failed full run. The earlier issue-lifecycle deadline case
+passed in this run. The completed
+full suite remains failed and unqualified. The fresh combined local security gate
+passed on bound code tree
+`e2243b5652ecf6fcf843a2cc2529c3253e7cee62`: 821/821 Python files, no skips or
+analysis errors, and zero unresolved warning/error observations. Required Ruff,
+160-workflow actionlint and 23-script ShellCheck passed. The Conductor delta passed
+its separate isolated-copy check. Hosted checks and normal protected receiving
+remain open.
+
+The source manifest now binds 55 production/test files. Local fleet qualification
+preserves pre-execution/candidate receipts and the corrected `source_changed`
+interruption hold. Local event qualification preserves private pre-command
+evidence and atomic finalization; directory sync can fail after replacement while
+an observed-operation report is already visible. No retry or remote durability
+claim follows. The independent inventory covered 160 workflows, 267 job definitions
+and 1,593 steps. Forty subscriptions cover 92 jobs only through aggregate workflow
+conclusions; 47 standalone omission reasons remain unknown. Its original raw files
+are unavailable. The initial recovered 16-check projection preserved counts but
+omitted 117 declared context fields across 85 workflows/101 jobs. Independent
+finding `INVENTORY-COVERAGE-01` is resolved in the corrected extraction: 18 current
+builder checks and 23 independent checks now retain all 160 workflow contexts and
+267 complete job definitions. The initial projection and negative review remain
+preserved. These current 18 checks differ from the lost original 18-group/oracle
+artifact. Native delivery, recovery ownership and AM-WP2 acceptance remain open.
+
+The latest retained advisory guard inspected 37/37 runs and held at 5,000 estimated
+against 5,000 allowed; the original PR event has not been retried. Consumer guard
+head `46a55fdf68f0d6df5d76bb5c2a686c8dba5e3425` passed 92 native software tests in
+5.093 seconds, Census and metadata, with both research jobs skipped. Those results
+do not qualify another head. A separate local integration preview preserving
+received PyArrow 26.0.1 main `8ef84f1e574aec5497b67b452cddcd03111bff75`
+passed 92 software tests in 13.394 seconds and the isolated metadata/Census checks
+on tree `389c86a67117f029970f02a1decbabe656da131c`; publication, exact-head hosted
+checks and protected receiving remain open. The settings
+owner did not know the existing credential/backend details; exact inputs and both
+writer handoffs (`scripts/f02_apply_settings.py --apply` and
+`scripts/estate/enforce_version_rulesets.py --apply`) remain open. No new readiness
+authority, wakeup, publisher activation or operational completion follows.
+
+The earlier PR #955 head has a source-bound native policy pass, but its native
+privacy range remains failed on two observations independently classified as a
+noncredential source-file digest. Evidence schema version 2 represents all 55
+unchanged bindings as explicit `path`/`sha256` records. No scanner, registry or pin
+changed. A separate clean successor from received main `ec577f316cc3c1d9216b6f71563d9c4db14be4f8`
+is prepared locally and unpublished; PR #955 and its failed history are preserved.
+The successor still requires a complete actual-range scan with the unchanged
+producer, fresh hosted checks and normal protected receiving. No policy waiver or
+operational privilege follows.

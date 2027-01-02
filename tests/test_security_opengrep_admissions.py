@@ -233,7 +233,7 @@ class OsDownloadDiagnosticAdmissionTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(__file__).resolve().parents[1]
         self.evidence = json.loads((self.root / "profiles" /
-            "opengrep-os-download-diagnostics-review-20261231.json").read_bytes())
+            "opengrep-os-archive-recovery-review-20270102.json").read_bytes())
         catalogue = self.root / "profiles/opengrep-frozen-admissions.json"
         document = json.loads(catalogue.read_bytes())
         policy = json.loads((self.root / "profiles/security-scanners.json").read_bytes())
@@ -264,6 +264,19 @@ class OsDownloadDiagnosticAdmissionTests(unittest.TestCase):
                          self.evidence["source"]["callee_source_sha256"])
         self.assertEqual(self.entry["prerequisites"], [])
         self.assertEqual(self.entry["inventory_prerequisites"], [])
+
+    def test_previous_native_observation_remains_unchanged_history(self):
+        retained = self.evidence["historical_review"]
+        content = (self.root / retained["path"]).read_bytes()
+        self.assertEqual(hashlib.sha256(content).hexdigest(), retained["sha256"])
+        historical = json.loads(content)
+        self.assertEqual(admissions.review.native_finding_sha256(historical["native_finding"]),
+                         historical["native_finding_sha256"])
+        self.assertEqual(self.evidence["previous_entry"]["finding_sha256"],
+                         historical["native_finding_sha256"])
+        self.assertEqual(self.evidence["previous_entry"]["source_sha256"],
+                         historical["source"]["source_sha256"])
+        self.assertNotEqual(self.entry["finding_sha256"], historical["native_finding_sha256"])
 
     def test_same_native_observation_cannot_admit_different_file_bytes(self):
         with tempfile.TemporaryDirectory(prefix="os-admission-context-") as directory:

@@ -649,10 +649,54 @@ class OSPackageTests(unittest.TestCase):
             with self.subTest(package=package["name"]):
                 self.assertEqual(package["version"], "1:4.17.4-2+deb13u1")
                 self.assertEqual(package["source_index"], "trixie-security")
-                self.assertEqual(
-                    package["url"],
-                    "https://deb.debian.org/debian/pool/main/s/shadow/" + package["filename"],
+                expected = (
+                    "https://snapshot.debian.org/archive/debian-security/"
+                    "20261125T163320Z/pool/updates/main/s/shadow/"
+                    "login.defs_4.17.4-2%2Bdeb13u1_all.deb"
+                    if package["name"] == "login.defs" else
+                    "https://deb.debian.org/debian/pool/main/s/shadow/" + package["filename"]
                 )
+                self.assertEqual(package["url"], expected)
+
+    def test_dated_debian_archives_preserve_the_exact_catalog_contract(self):
+        original = copy.deepcopy(self.catalog)
+        for prefix in (
+            "https://snapshot.debian.org/archive/debian/20261127T203736Z/pool/main/g/git/",
+            "https://snapshot.debian.org/archive/debian-security/20261125T163320Z/pool/updates/main/g/git/",
+        ):
+            with self.subTest(prefix=prefix):
+                self.catalog = copy.deepcopy(original)
+                package = self.catalog["packages"][0]
+                package["url"] = prefix + package["filename"]
+                self.write_catalog()
+                self.assertEqual(MODULE.read_catalog(self.source / MODULE.CATALOG), self.catalog)
+                status, receipt = self.invoke()
+                self.assertEqual((status, receipt["status"]), (0, "prepared"))
+                shutil.rmtree(self.root / "prepared")
+                (self.root / "receipt.json").unlink()
+
+    def test_snapshot_contract_requires_named_archive_timestamp_and_exact_filename(self):
+        filename = "git_1.0-1_amd64.deb"
+        valid = (
+            "https://snapshot.debian.org/archive/debian/"
+            "20261127T203736Z/pool/main/g/git/" + filename
+        )
+        cases = (
+            valid.replace("https:", "http:"),
+            valid.replace("snapshot.debian.org", "archive.example.invalid"),
+            valid.replace("20261127T203736Z/", ""),
+            valid.replace("/archive/debian/", "/archive/other/"),
+            valid.replace("/pool/main/", "/pool/updates/main/"),
+            valid.replace(filename, "git_1.0-2_amd64.deb"),
+            valid + "?download=1",
+            valid + "#archive",
+        )
+        for url in cases:
+            with self.subTest(url=url):
+                self.catalog["packages"][0]["url"] = url
+                self.write_catalog()
+                with self.assertRaises(MODULE.PreparationError):
+                    MODULE.read_catalog(self.source / MODULE.CATALOG)
 
     def test_upstream_git_rejects_wrong_archive_before_compilation(self):
         catalog = MODULE.read_catalog(ROOT / "security/offline-ai/provision" / MODULE.CATALOG)

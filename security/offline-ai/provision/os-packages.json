@@ -177,7 +177,7 @@
       "version": "1:4.17.4-2+deb13u1",
       "architecture": "all",
       "filename": "login.defs_4.17.4-2+deb13u1_all.deb",
-      "url": "https://deb.debian.org/debian/pool/main/s/shadow/login.defs_4.17.4-2+deb13u1_all.deb",
+      "url": "https://snapshot.debian.org/archive/debian-security/20261125T163320Z/pool/updates/main/s/shadow/login.defs_4.17.4-2%2Bdeb13u1_all.deb",
       "size_bytes": 186196,
       "sha256": "5573474d7bdfab60b27abdb6cbd5c5d4bf898e86d17fd8956eed6a4ebf1a4246",
       "source_index": "trixie-security",

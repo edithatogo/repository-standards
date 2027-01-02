@@ -3,6 +3,8 @@ import io
 import json
 import os
 from pathlib import Path
+import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -208,12 +210,133 @@ class EventReceiptTests(unittest.TestCase):
                                                       "--repo", self.repo, "--issue", "42", "--apply"])
             self.assertNotIn("PRIVATE", output.read_text())
             self.assertEqual(json.loads(output.read_text())["result"], "failure")
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
             before = output.read_bytes()
             with patch.dict(os.environ, env, clear=True), patch.object(event, "run") as runner, \
                     patch("sys.stderr", io.StringIO()):
                 self.assertEqual(event.main(["--job", "label", "--pin", self.pin, "--output", str(output)]), 2)
             runner.assert_not_called()
             self.assertEqual(output.read_bytes(), before)
+
+    def test_destination_claimed_after_validation_prevents_command_without_overwrite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "event.json"
+            env = {**self.env, "RUNNER_TEMP": directory}
+
+            def head():
+                output.write_text("other receipt", encoding="utf-8")
+                return self.pin
+
+            with patch.dict(os.environ, env, clear=True), \
+                    patch.object(event, "producer_head", side_effect=head), \
+                    patch.object(event, "run", return_value=(0, json.dumps(self.report).encode(), None)) as runner, \
+                    patch("sys.stderr", io.StringIO()):
+                code = event.main(["--job", "label", "--pin", self.pin, "--output", str(output)])
+            self.assertEqual(code, 2)
+            runner.assert_not_called()
+            self.assertEqual(output.read_text(), "other receipt")
+
+    def test_unavailable_initial_sync_prevents_command(self):
+        fsync = os.fsync
+        for kind in ("file", "directory"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / "event.json"
+                env = {**self.env, "RUNNER_TEMP": directory}
+
+                def sync(descriptor):
+                    is_directory = stat.S_ISDIR(os.fstat(descriptor).st_mode)
+                    if is_directory == (kind == "directory"):
+                        raise OSError("fixture sync unavailable")
+                    fsync(descriptor)
+
+                with patch.dict(os.environ, env, clear=True), \
+                        patch.object(event, "producer_head", return_value=self.pin), \
+                        patch.object(event.os, "fsync", side_effect=sync), \
+                        patch.object(event, "run", return_value=(0, json.dumps(self.report).encode(), None)) as runner, \
+                        patch("sys.stdout", io.StringIO()), patch("sys.stderr", io.StringIO()):
+                    code = event.main(["--job", "label", "--pin", self.pin, "--output", str(output)])
+                self.assertEqual(code, 2)
+                runner.assert_not_called()
+                self.assertEqual(json.loads(output.read_text())["result"], "incomplete")
+
+    def test_inert_process_interruption_retains_private_source_bound_incomplete_receipt(self):
+        script = """
+import json, os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import maintenance_event_receipt as event
+os.environ.clear()
+os.environ.update(json.loads(sys.argv[4]))
+os.umask(0)
+event.producer_head = lambda: sys.argv[3]
+def interrupt(command):
+    Path(sys.argv[5]).write_text(json.dumps(command), encoding='utf-8')
+    os._exit(73)
+event.run = interrupt
+raise SystemExit(event.main(['--job', os.environ['GITHUB_JOB'], '--pin', sys.argv[3], '--output', sys.argv[2]]))
+"""
+        for job in ("label", "observe-startup", "startup"):
+            if job != "label":
+                self.startup()
+                self.env["GITHUB_JOB"] = job
+            with self.subTest(job=job), tempfile.TemporaryDirectory() as directory:
+                output, called = Path(directory) / "event.json", Path(directory) / "called.json"
+                env = {**self.env, "RUNNER_TEMP": directory}
+                process = subprocess.run(
+                    [sys.executable, "-I", "-B", "-c", script, str(event.ROOT / "scripts"), str(output),
+                     self.pin, json.dumps(env), str(called)],
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(process.returncode, 73, process.stderr)
+                command = [sys.executable, "-B", str(event.ROOT / "scripts" / (
+                    "issue_label_triage.py" if job == "label" else "maintenance_startup.py"))]
+                if job == "label":
+                    command += ["--repo", self.repo, "--issue", "42", "--apply"]
+                self.assertEqual(json.loads(called.read_text()), command)
+                self.assertTrue(output.is_file(), "interruption must leave bound incomplete evidence")
+                self.assertEqual(json.loads(output.read_text()), {
+                    **event.context(env, job, self.pin, self.pin),
+                    "operation_exit_code": None, "result": "incomplete",
+                })
+                self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o600)
+
+    def test_failed_finalization_preserves_incomplete_receipt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "event.json"
+            env = {**self.env, "RUNNER_TEMP": directory}
+            with patch.dict(os.environ, env, clear=True), \
+                    patch.object(event, "producer_head", return_value=self.pin), \
+                    patch.object(event, "run", return_value=(0, json.dumps(self.report).encode(), None)) as runner, \
+                    patch.object(event.os, "replace", side_effect=OSError("fixture finalization unavailable")), \
+                    patch("sys.stdout", io.StringIO()), patch("sys.stderr", io.StringIO()):
+                code = event.main(["--job", "label", "--pin", self.pin, "--output", str(output)])
+            self.assertEqual(code, 2)
+            runner.assert_called_once()
+            self.assertEqual(json.loads(output.read_text()), {
+                **event.context(env, "label", self.pin, self.pin),
+                "operation_exit_code": None, "result": "incomplete",
+            })
+            self.assertEqual(list(Path(directory).iterdir()), [output])
+
+    def test_replaced_receipt_is_not_overwritten_after_command(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "event.json"
+            env = {**self.env, "RUNNER_TEMP": directory}
+
+            def replace_receipt(command):
+                output.unlink(missing_ok=True)
+                output.write_text("other receipt", encoding="utf-8")
+                return 0, json.dumps(self.report).encode(), None
+
+            with patch.dict(os.environ, env, clear=True), \
+                    patch.object(event, "producer_head", return_value=self.pin), \
+                    patch.object(event, "run", side_effect=replace_receipt) as runner, \
+                    patch("sys.stdout", io.StringIO()), patch("sys.stderr", io.StringIO()):
+                code = event.main(["--job", "label", "--pin", self.pin, "--output", str(output)])
+            self.assertEqual(code, 2)
+            runner.assert_called_once()
+            self.assertEqual(output.read_text(), "other receipt")
+            self.assertEqual(list(Path(directory).iterdir()), [output])
 
     def test_output_path_must_be_fresh_inside_runner_temp_without_symlinks(self):
         with tempfile.TemporaryDirectory() as directory:

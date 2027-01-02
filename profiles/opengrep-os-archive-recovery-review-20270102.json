@@ -1,0 +1,164 @@
+{
+  "historical_review": {
+    "path": "profiles/opengrep-os-download-diagnostics-review-20261231.json",
+    "preserved_unchanged": true,
+    "sha256": "f4c3369b0a25fd7fe9eb4b45020f901b61c60bcd908c9e7f3d673f74ca616826"
+  },
+  "kind": "source_specific_os_archive_recovery_review",
+  "limits": [
+    "Only the previously reviewed HTTPS-scheme-specific download decision is renewed to exact observed finding and file identities.",
+    "The entire existing download function is unchanged; no new arbitrary-host or redirect-confinement claim is made.",
+    "The original diagnostics evidence and failed admission/test results remain historical and unchanged.",
+    "Native image controls, all-layer advisory review, independent integration review, protected producer receiving and immutable consumer adoption remain required.",
+    "No package installation, image release, runner commissioning, ordinary publisher or paid-provider authority is granted."
+  ],
+  "native_capture": {
+    "elapsed_seconds": 51.78974827699858,
+    "native_report_sha256": "7f5d1d0d959865db7afee630ff3e5eb9d031df07f840234c352fbf95361ad85b",
+    "producer_commit": "facb351e7b3ed05f3f8d22a0e46b62a249e62a04",
+    "receipt": {
+      "accepted_option_notices": 1,
+      "advisory_findings": 146,
+      "analysis_errors": 0,
+      "compatibility_transforms": [
+        {
+          "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+          "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e",
+          "name": "python-wildcard-call-selector",
+          "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+          "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+          "rule_id": "python_exec_rule-linux-command-wildcard-injection"
+        }
+      ],
+      "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+      "engine_version": "1.33.1",
+      "historical_registry_parity": "unavailable",
+      "inventory_sha256": "7145d8924a01e0bea2300dbd2c66aa626c700f4a9baf3cc5da0405e15786b96a",
+      "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+      "mode": "offline-python-advisory",
+      "rules_license": "MIT",
+      "rules_loaded": 68,
+      "rules_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+      "scanned_python_files": 823,
+      "skipped_files": 0,
+      "source_bytes": 11624599,
+      "source_kind": "tracked-worktree",
+      "tracked_python_files": 823
+    },
+    "source_commit": "050dfb5e641663cf59fbd48bc7d59b09704b4cea",
+    "source_tree": "8ba63e024ba3af26113c00c8596b5d9d53617f17",
+    "target_observations": [
+      {
+        "end": {
+          "col": 57,
+          "line": 206,
+          "offset": 8993
+        },
+        "finding_sha256": "20808ac4bb5b110b179b9197a237d7071114585a6b25e67b8cf4f7d2b16dc3ec",
+        "path": "security/offline-ai/provision/prepare_os_packages.py",
+        "rule_id": "python_urlopen_rule-urllib-urlopen",
+        "severity": "WARNING",
+        "start": {
+          "col": 14,
+          "line": 206,
+          "offset": 8950
+        }
+      }
+    ]
+  },
+  "native_finding": {
+    "check_id": "python_urlopen_rule-urllib-urlopen",
+    "end": {
+      "col": 57,
+      "line": 206,
+      "offset": 8993
+    },
+    "extra": {
+      "engine_kind": "OSS",
+      "fingerprint": "5ab6580553d2a1457be8425d010c1f5cb7e7e8995e39f5e05de1d83578d937cf438dbff4c6918184dc5e61044997f1906c6055e92d36d331df136fcba1487f1d_0",
+      "is_ignored": false,
+      "lines": "        with urllib.request.urlopen(request, timeout=90) as response:",
+      "message": "The application was found passing in a non-literal value to the `urllib` methods which issue\nrequests. `urllib` supports the `file://` scheme, which may allow an adversary who can control\nthe URL value to read arbitrary files on the file system.\n\nTo remediate this issue either hardcode the URLs being used in urllib or use the `requests`\nmodule instead.\n\nExample using the `requests` module to issue an HTTPS request:\n```\nimport requests\n# Issue a GET request to https://example.com with a timeout of 10 seconds\nresponse = requests.get('https://example.com', timeout=10)\n# Work with the response object\n# ...\n```\n",
+      "metadata": {
+        "category": "security",
+        "cwe": "CWE-939",
+        "owasp": [
+          "A1:2017-Injection",
+          "A03:2021-Injection"
+        ],
+        "security-severity": "Medium",
+        "shortDescription": "Improper authorization in handler for custom URL scheme"
+      },
+      "metavars": {
+        "$1": {
+          "abstract_content": "urlopen",
+          "end": {
+            "col": 8,
+            "line": 1,
+            "offset": 7
+          },
+          "start": {
+            "col": 1,
+            "line": 1,
+            "offset": 0
+          }
+        },
+        "$METHOD": {
+          "abstract_content": "urlopen",
+          "end": {
+            "col": 36,
+            "line": 206,
+            "offset": 8972
+          },
+          "start": {
+            "col": 29,
+            "line": 206,
+            "offset": 8965
+          }
+        }
+      },
+      "severity": "WARNING",
+      "validation_state": "NO_VALIDATOR"
+    },
+    "path": "security/offline-ai/provision/prepare_os_packages.py",
+    "start": {
+      "col": 14,
+      "line": 206,
+      "offset": 8950
+    }
+  },
+  "native_finding_sha256": "20808ac4bb5b110b179b9197a237d7071114585a6b25e67b8cf4f7d2b16dc3ec",
+  "previous_entry": {
+    "finding_sha256": "15e5b7d14782d7f2291221d4c56a3c595162fd4c34b663e7158b9b9509d97ff5",
+    "inventory_prerequisites": [],
+    "path": "security/offline-ai/provision/prepare_os_packages.py",
+    "prerequisites": [],
+    "reason": "download now rejects package[\"url\"] unless urlsplit reports the initial scheme https, before Request/urlopen or any destination creation. This removes the matched arbitrary initial-scheme possibility within the callee without relying on the caller inventory or the catalog reader. Existing destination preservation, streaming size/digest verification and final-response HTTPS checks remain intact. The decision does not validate arbitrary HTTPS hosts, establish pre-contact redirect confinement, or qualify package installation or an image release.",
+    "review_url": "https://github.com/edithatogo/repository-standards/pull/867#top",
+    "rule_id": "python_urlopen_rule-urllib-urlopen",
+    "severity": "WARNING",
+    "source_sha256": "cf885b9328039f97d250451b9a0dd73c0687ccfc27695ca8d1f75875e0191cc9"
+  },
+  "schema_version": 1,
+  "source": {
+    "callee_source_sha256": "24f8576ca27690c529b94a7eed80a542c6c41909b18bb78916bd26d25f10a4ae",
+    "commit": "050dfb5e641663cf59fbd48bc7d59b09704b4cea",
+    "path": "security/offline-ai/provision/prepare_os_packages.py",
+    "source_sha256": "11cc4c94a51020967326385b9810908cc132ebdc9e7ddc49fdd7e04d5a0ec2c4",
+    "tree": "8ba63e024ba3af26113c00c8596b5d9d53617f17",
+    "unchanged_callee": "download"
+  },
+  "source_review": {
+    "errors": 0,
+    "failures": 0,
+    "independent_review_sha256": "41ce7fb0ef3ea1947412c7b182d0008dc3eecff7efc557574f7ff87f6ce6fae4",
+    "locked_packages_verified": 8,
+    "native_preparation_receipt_sha256": "48ff0a8329c0d9a1dfc99d3dacfff3c4e4d7eb5184d18c34ea89bda8efe72c57",
+    "original_failed_job": 165012609936,
+    "original_failed_run": 53283882259,
+    "original_failure_stage": "HTTP404 acquisition before package verification or image controls",
+    "skips": 0,
+    "tests": 37,
+    "upstream_git_version": "2.56.1"
+  }
+}

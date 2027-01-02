@@ -116,15 +116,10 @@ def read_catalog(path):
         filename, url = package.get("filename", ""), package.get("url", "")
         if not all(isinstance(value, str) for value in (name, version, filename, url)):
             raise PreparationError("catalog")
-        parsed = urllib.parse.urlsplit(url)
         if (not NAME.fullmatch(name) or not VERSION.fullmatch(version)
                 or architecture not in ("amd64", "all")
                 or filename != f"{name}_{version.split(':', 1)[-1]}_{architecture}.deb"
-                or parsed.scheme != "https" or parsed.netloc != "deb.debian.org"
-                or parsed.query or parsed.fragment
-                or not re.fullmatch(
-                    r"/(?:debian/pool/main|debian-security/pool/updates/main)"
-                    r"/[a-z0-9]+/[a-z0-9+.-]+/" + re.escape(filename), parsed.path)
+                or not package_url_matches(url, filename)
                 or not matches(HASH, package.get("sha256"))
                 or type(package.get("size_bytes")) is not int
                 or not 0 < package["size_bytes"] <= 16 * 1024 * 1024
@@ -156,6 +151,25 @@ def read_catalog(path):
             raise PreparationError("git-source")
         check_git_source(data["git_source"])
     return data
+
+
+def package_url_matches(url, filename):
+    """Accept exact package paths on Debian's live or dated snapshot archive."""
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or parsed.query or parsed.fragment:
+        return False
+    pool = r"/[a-z0-9]+/[a-z0-9+.-]+/"
+    if parsed.netloc == "deb.debian.org":
+        prefix = r"/(?:debian/pool/main|debian-security/pool/updates/main)"
+        basename = filename
+    elif parsed.netloc == "snapshot.debian.org":
+        stamp = r"[0-9]{8}T[0-9]{6}Z"
+        prefix = (r"/archive/(?:debian/" + stamp + r"/pool/main|debian-security/"
+                  + stamp + r"/pool/updates/main)")
+        basename = urllib.parse.quote(filename, safe="._-")
+    else:
+        return False
+    return re.fullmatch(prefix + pool + re.escape(basename), parsed.path) is not None
 
 
 def command(arguments, *, capture=False):
