@@ -1,13 +1,90 @@
 """Credential boundary regression checks for the F01 hosted collector."""
 from __future__ import annotations
 
-import unittest
+import os
 from pathlib import Path
+import shlex
+import subprocess
+import tempfile
+import unittest
 
 import yaml
 
 
 class EstateWorkflowTests(unittest.TestCase):
+    def test_native_rollout_preview_is_explicit_received_main_and_read_only(self):
+        workflow = yaml.load((Path(__file__).resolve().parents[1] /
+                              '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
+        dispatch = workflow['on']['workflow_dispatch']['inputs']
+        self.assertEqual(set(dispatch), {'native_rollout_preview'})
+        self.assertEqual(dispatch['native_rollout_preview']['type'], 'boolean')
+        self.assertEqual(dispatch['native_rollout_preview']['default'], 'false')
+        job = workflow['jobs']['native-rollout-preview']
+        for gate in ("github.event_name == 'workflow_dispatch'", 'inputs.native_rollout_preview == true',
+                     "github.ref == 'refs/heads/main'", "github.repository_id == '1318044577'",
+                     'github.event.repository.private == false'):
+            self.assertIn(gate, job['if'])
+        self.assertEqual(job['permissions'], {'contents': 'read', 'pull-requests': 'read'})
+        self.assertEqual(job['needs'], 'validate-policy')
+        self.assertEqual(job['runs-on'], 'ubuntu-24.04')
+        self.assertEqual(job['timeout-minutes'], '20')
+        self.assertNotIn('secrets.', yaml.dump(job))
+        self.assertNotIn('continue-on-error', yaml.dump(job))
+        for name in ('reconcile-estate', 'maintenance-inventory', 'publish-aggregate'):
+            self.assertIn("!(github.event_name == 'workflow_dispatch' && inputs.native_rollout_preview)",
+                          workflow['jobs'][name]['if'])
+
+    def test_native_rollout_preview_verifies_release_and_calls_full_wrapper_without_apply(self):
+        workflow = yaml.load((Path(__file__).resolve().parents[1] /
+                              '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
+        steps = workflow['jobs']['native-rollout-preview']['steps']
+        install = next(step['run'] for step in steps if 'multi-gitter.tar.gz' in step.get('run', ''))
+        self.assertIn('/v0.64.0/multi-gitter_0.64.0_Linux_x86_64.tar.gz', install)
+        self.assertIn('462c6bd7dc87596d5814ef6a933fd23eb7c7d0faa2ca002872ef8014cb941e1f', install)
+        self.assertLess(install.index('sha256sum --check'), install.index('tar --extract'))
+        self.assertLess(install.index('tar --extract'), install.index('multi-gitter" version'))
+        step = next(step for step in steps if 'scripts/fleet_rollout.py' in step.get('run', ''))
+        self.assertEqual(step['env'], {'GITHUB_TOKEN': '${{ github.token }}'})
+        command = shlex.split(step['run'][step['run'].index('python -B'):].replace('\\\n', ' '))
+        self.assertEqual(command[:3], ['python', '-B', 'scripts/fleet_rollout.py'])
+        self.assertEqual(command.count('--repo'), 1)
+        for flag, expected in (('--repo', 'edithatogo/physiology-medallion'),
+                               ('--branch', 'qualify/native-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT'),
+                               ('--concurrency', '1'), ('--timeout', '900'),
+                               ('--script', '$GITHUB_WORKSPACE/tests/fixtures/fleet_rollout_preview.sh'),
+                               ('--receipt', '$RUNNER_TEMP/fleet-native-preview.json')):
+            self.assertEqual(command[command.index(flag) + 1], expected)
+        self.assertNotIn('--apply', command)
+        self.assertNotIn('--observe', command)
+        self.assertNotIn('${{', step['run'])
+        upload = steps[-1]
+        self.assertEqual(upload['if'], 'always()')
+        self.assertEqual(upload['with']['path'].splitlines(), ['${{ runner.temp }}/fleet-native-preview.json',
+                                                              '${{ runner.temp }}/fleet-native-version.txt'])
+
+    def test_native_rollout_fixture_refuses_non_preview_and_symlink_writes(self):
+        fixture = Path(__file__).resolve().parent / 'fixtures/fleet_rollout_preview.sh'
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            readme = root / 'README.md'
+            readme.write_text('Original consumer text\n')
+            for environment in ({}, {'DRY_RUN': 'false'}):
+                result = subprocess.run([str(fixture)], cwd=root, env=environment, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(readme.read_text(), 'Original consumer text\n')
+            result = subprocess.run([str(fixture)], cwd=root, env={'DRY_RUN': 'true'}, capture_output=True)
+            self.assertEqual(result.returncode, 0)
+            self.assertTrue(readme.read_text().startswith('Original consumer text\n'))
+            self.assertIn('native dry-run qualification', readme.read_text())
+            original = root / 'original.md'
+            readme.rename(original)
+            readme.symlink_to(original)
+            previous = original.read_bytes()
+            result = subprocess.run([str(fixture)], cwd=root, env={'DRY_RUN': 'true'}, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(original.read_bytes(), previous)
+        self.assertTrue(os.access(fixture, os.X_OK))
+
     def test_issue_intake_reuses_the_public_read_only_rotation(self):
         workflow = yaml.load((Path(__file__).resolve().parents[1] /
                               '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
