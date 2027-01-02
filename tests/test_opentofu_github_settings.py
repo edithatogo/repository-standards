@@ -91,30 +91,31 @@ class OpenTofuGithubSettingsTests(unittest.TestCase):
         self.assertTrue(res["security_and_analysis"]["secret_scanning"])
         self.assertFalse(res["security_and_analysis"]["dependabot_security_updates"])
 
-    def test_hosted_inspection_uses_only_existing_read_app_configuration(self) -> None:
+    def test_hosted_inspection_uses_only_same_repo_contents_write_job_token(self) -> None:
         workflow = (REPO / ".github/workflows/opentofu-validate.yml").read_text(encoding="utf-8")
         job = workflow.split("  inspect-live-settings:", 1)[1]
-        self.assertIn("python3 -I scripts/estate_audit_credential.py settings-inspect", job)
-        self.assertIn("ESTATE_AUDIT_AUTH_MODE: app", job)
-        for name in (
-            "ESTATE_AUDIT_APP_ID",
-            "ESTATE_AUDIT_INSTALLATION_ID",
-            "ESTATE_AUDIT_INSTALLATION_SELECTION",
-        ):
-            self.assertIn(name + ": ${{ vars." + name + " }}", job)
-        for name in ("ESTATE_AUDIT_APP_PRIVATE_KEY", "ESTATE_AUDIT_REPOSITORY_IDS"):
-            self.assertIn(name + ": ${{ secrets." + name + " }}", job)
-        for forbidden in (
-            "GITHUB_TOKEN:",
-            "GH_TOKEN:",
-            "GH_PAT",
-            "ESTATE_AUDIT_TOKEN:",
-            "contents: write",
-            "pull-requests: write",
-        ):
+        self.assertIn(
+            "python3 -I infra/github-settings/inspect_settings.py --output artifacts/github-settings/inspection.json",
+            job,
+        )
+        self.assertIn("GITHUB_TOKEN: ${{ github.token }}", job)
+        permission_lines = job.split("    permissions:\n", 1)[1].split("    steps:\n", 1)[0]
+        self.assertEqual(
+            [
+                line.strip()
+                for line in permission_lines.splitlines()
+                if line.strip() and not line.lstrip().startswith("#")
+            ],
+            ["contents: write"],
+        )
+        self.assertNotIn("contents: write", workflow.split("  inspect-live-settings:", 1)[0])
+        for forbidden in ("GH_TOKEN:", "GH_PAT", "ESTATE_AUDIT_", "pull-requests: write"):
             self.assertNotIn(forbidden, job)
         self.assertIn("github.event.repository.default_branch", job)
+        self.assertIn("github.ref == 'refs/heads/main'", job)
         self.assertIn("github.repository == 'edithatogo/repository-standards'", job)
+        self.assertIn("github.repository_id == '1318044577'", job)
+        self.assertIn("persist-credentials: false", job)
 
 
 class OpenTofuInspectionTests(unittest.TestCase):
@@ -127,6 +128,18 @@ class OpenTofuInspectionTests(unittest.TestCase):
         spec.loader.exec_module(cls.inspection)
 
     def setUp(self) -> None:
+        context = mock.patch.dict(
+            os.environ,
+            {
+                "GITHUB_ACTIONS": "true",
+                "GITHUB_REPOSITORY": "edithatogo/repository-standards",
+                "GITHUB_REPOSITORY_ID": "1318044577",
+                "GITHUB_REF": "refs/heads/main",
+                "GITHUB_EVENT_NAME": "workflow_dispatch",
+            },
+        )
+        context.start()
+        self.addCleanup(context.stop)
         self.api = mock.Mock()
         self.metadata = {
             "id": 1318044577,
@@ -137,10 +150,60 @@ class OpenTofuInspectionTests(unittest.TestCase):
                 for name in self.inspection.MERGE_FIELDS
             },
         }
+        self.ruleset_metadata = {
+            "id": 29688322,
+            "source": "edithatogo/repository-standards",
+            "source_type": "Repository",
+            "target": "branch",
+            "bypass_actors": [],
+        }
         self.api.request_json.return_value = self.metadata
+
+        def metadata_request(method, path, **kwargs):
+            response = (
+                self.ruleset_metadata
+                if path.endswith("/rulesets/29688322")
+                else self.api.request_json.return_value
+            )
+            if isinstance(response, Exception):
+                raise response
+            return response
+
+        self.api.request_json.side_effect = metadata_request
         patcher = mock.patch.object(self.inspection, "_build_client", return_value=self.api)
         self.build_client = patcher.start()
         self.addCleanup(patcher.stop)
+
+    def test_untrusted_runtime_context_cannot_read_or_invoke_native_tools(self) -> None:
+        for name, value in (
+            ("GITHUB_ACTIONS", "false"),
+            ("GITHUB_REPOSITORY", "other/repository"),
+            ("GITHUB_REPOSITORY_ID", "1318044578"),
+            ("GITHUB_REF", "refs/heads/feature"),
+            ("GITHUB_REF", "refs/pull/1/merge"),
+            ("GITHUB_EVENT_NAME", "pull_request_target"),
+        ):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                output = Path(temporary) / "public.json"
+                with (
+                    mock.patch.dict(
+                        os.environ,
+                        {
+                            "GITHUB_SHA": "a" * 40,
+                            "GITHUB_TOKEN": "WORKFLOW-TOKEN",
+                            name: value,
+                        },
+                    ),
+                    mock.patch.object(self.inspection.subprocess, "run") as native,
+                ):
+                    self.assertEqual(self.inspection.inspect_settings(output), 1)
+                native.assert_not_called()
+                self.api.request_json.assert_not_called()
+                receipt = json.loads(output.read_text())
+                self.assertEqual(receipt["access_outcome"], "untrusted_inspection_context")
+                self.assertEqual(receipt["repository_field_presence"]["status"], "not_attempted")
+                self.assertEqual(receipt["ruleset_bypass_observation"]["reason"], "not_attempted")
+                self.assertNotIn("WORKFLOW-TOKEN", output.read_text())
 
     def plan(self, actions=None):
         return {
@@ -325,19 +388,96 @@ class OpenTofuInspectionTests(unittest.TestCase):
                 self.assertNotIn("private diagnostics", json.dumps(projection))
                 self.assertNotIn("WORKFLOW-TOKEN", json.dumps(projection))
 
-    def test_incomplete_presence_preserves_native_drift_and_rejects_clean_claim(self) -> None:
-        for native_exit, invalid in ((0, False), (2, False), (0, True), (2, True)):
+    def test_ruleset_probe_reports_presence_without_actors_or_counts(self) -> None:
+        for actors in ([], [{"actor_id": 987654321, "actor_type": "PRIVATE-ACTOR"}]):
+            self.ruleset_metadata["bypass_actors"] = actors
+            projection = self.inspection.ruleset_bypass_observation("WORKFLOW-TOKEN")
+            self.assertEqual(
+                projection, {"status": "observed", "field_present": True, "reason": None}
+            )
+        self.build_client.assert_called_with("WORKFLOW-TOKEN")
+        self.api.request_json.assert_called_with(
+            "GET",
+            "/repos/edithatogo/repository-standards/rulesets/29688322",
+            max_retries=0,
+            max_response_bytes=64 * 1024,
+            expected_statuses=frozenset({200}),
+        )
+
+    def test_hidden_invalid_or_unavailable_bypass_is_unknown(self) -> None:
+        complete = self.ruleset_metadata
+        cases = [
+            (
+                {key: value for key, value in complete.items() if key != "bypass_actors"},
+                False,
+                "field_missing",
+            ),
+            ({**complete, "bypass_actors": None}, True, "invalid_field_type"),
+            ({**complete, "bypass_actors": {}}, True, "invalid_field_type"),
+            ({**complete, "id": 29688323}, None, "identity_mismatch"),
+            ({**complete, "id": 29688322.0}, None, "identity_mismatch"),
+            ({**complete, "source": "other/repository"}, None, "identity_mismatch"),
+            ({**complete, "source_type": "Organization"}, None, "identity_mismatch"),
+            ({**complete, "target": "tag"}, None, "identity_mismatch"),
+            (
+                self.inspection.GitHubAPIError("PRIVATE-ERROR WORKFLOW-TOKEN", status=403),
+                None,
+                "request_unavailable",
+            ),
+        ]
+        for response, present, reason in cases:
+            with self.subTest(reason=reason):
+                self.ruleset_metadata = response
+                projection = self.inspection.ruleset_bypass_observation("WORKFLOW-TOKEN")
+                self.assertEqual(
+                    projection,
+                    {
+                        "status": "unknown",
+                        "field_present": present,
+                        "reason": reason,
+                    },
+                )
+
+    def test_metadata_completeness_preserves_native_result_and_controls_success(self) -> None:
+        complete_ruleset = copy.deepcopy(self.ruleset_metadata)
+        cases = [
+            (code, observation)
+            for code in (0, 2)
+            for observation in (
+                "complete",
+                "repository_missing",
+                "repository_invalid",
+                "ruleset_missing",
+                "ruleset_invalid",
+                "ruleset_unavailable",
+                "ruleset_identity",
+            )
+        ]
+        for native_exit, observation in cases:
             with (
-                self.subTest(native_exit=native_exit, invalid=invalid),
+                self.subTest(native_exit=native_exit, observation=observation),
                 tempfile.TemporaryDirectory() as temporary,
             ):
-                self.api.request_json.return_value = {
-                    "id": 1318044577,
-                    "full_name": "edithatogo/repository-standards",
-                    "private": False,
-                }
-                if invalid:
+                self.api.request_json.return_value = self.metadata
+                self.ruleset_metadata = copy.deepcopy(complete_ruleset)
+                if observation == "repository_missing":
+                    self.api.request_json.return_value = {
+                        "id": 1318044577,
+                        "full_name": "edithatogo/repository-standards",
+                        "private": False,
+                    }
+                elif observation == "repository_invalid":
                     self.api.request_json.return_value = {**self.metadata, "allow_auto_merge": None}
+                elif observation == "ruleset_missing":
+                    del self.ruleset_metadata["bypass_actors"]
+                elif observation == "ruleset_invalid":
+                    self.ruleset_metadata["bypass_actors"] = None
+                elif observation == "ruleset_unavailable":
+                    self.ruleset_metadata = self.inspection.GitHubAPIError(
+                        "PRIVATE-ERROR", status=403
+                    )
+                elif observation == "ruleset_identity":
+                    self.ruleset_metadata["id"] = 1
                 plan = self.plan(["update"] if native_exit == 2 else ["no-op"])
 
                 def native_command(command, **kwargs):
@@ -373,7 +513,8 @@ class OpenTofuInspectionTests(unittest.TestCase):
                         self.inspection.subprocess, "run", side_effect=native_command
                     ),
                 ):
-                    self.assertEqual(self.inspection.inspect_settings(output), native_exit or 1)
+                    expected_exit = native_exit if observation == "complete" else native_exit or 1
+                    self.assertEqual(self.inspection.inspect_settings(output), expected_exit)
                 self.build_client.assert_called_with("WORKFLOW-TOKEN")
                 receipt = json.loads(output.read_text())
                 self.assertEqual(receipt["plan_exit_code"], native_exit)
@@ -381,17 +522,29 @@ class OpenTofuInspectionTests(unittest.TestCase):
                     receipt["drift"], "detected" if native_exit else "none_for_managed_settings"
                 )
                 self.assertEqual(receipt["drift_scope"], "native_provider_plan")
-                self.assertEqual(receipt["access_outcome"], "incomplete_repository_observation")
+                expected_access = "managed_resources_observed"
+                if observation.startswith("repository_"):
+                    expected_access = "incomplete_repository_observation"
+                elif observation.startswith("ruleset_"):
+                    expected_access = "incomplete_ruleset_observation"
+                self.assertEqual(receipt["access_outcome"], expected_access)
                 self.assertEqual(
                     receipt["repository_field_presence"]["missing"],
-                    [] if invalid else sorted(self.inspection.MERGE_FIELDS),
+                    sorted(self.inspection.MERGE_FIELDS)
+                    if observation == "repository_missing"
+                    else [],
                 )
                 self.assertEqual(
                     receipt["repository_field_presence"]["invalid"],
-                    ["allow_auto_merge"] if invalid else [],
+                    ["allow_auto_merge"] if observation == "repository_invalid" else [],
+                )
+                self.assertEqual(
+                    receipt["ruleset_bypass_observation"]["status"],
+                    "unknown" if observation.startswith("ruleset_") else "observed",
                 )
                 self.assertNotIn("WORKFLOW-TOKEN", output.read_text())
                 self.assertNotIn("OTHER-TOKEN", output.read_text())
+                self.assertNotIn("PRIVATE-ERROR", output.read_text())
                 self.assertEqual(list(Path(temporary).iterdir()), [output])
 
     def test_drift_and_incomplete_native_evidence_fail_closed(self) -> None:

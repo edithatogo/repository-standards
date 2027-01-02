@@ -41,7 +41,8 @@
     907,
     910,
     909,
-    919
+    919,
+    920
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -787,7 +788,12 @@
           "pull-requests": "read"
         },
         "hosted_execution_observed": false,
-        "publication_authority": false
+        "publication_authority": false,
+        "source_receiving_pull_request": 920,
+        "source_commit": "f87f341aa1d62cfd14ebc3949790e60186d86964",
+        "run_id": 53242701072,
+        "dispatch_observed": true,
+        "execution_status": "queued_behind_existing_serialized_estate_run"
       },
       "producer_agent_observation": {
         "run_id": 53238595886,
@@ -826,7 +832,8 @@
         "F02 generic administrator bypass differs from received no-bypass policy"
       ],
       "unassessed_fields": [
-        "permission-filtered security_and_analysis"
+        "permission-filtered security_and_analysis",
+        "ruleset bypass visibility under the workflow credential until independently observed"
       ],
       "receiving": {
         "pull_request": 919,
@@ -865,10 +872,66 @@
         "existing_allowlist_membership_required": true,
         "revocation_required": true,
         "credential_fallback": false,
-        "hosted_execution_observed": false,
+        "hosted_execution_observed": true,
         "same_token_metadata_completeness_required": true,
-        "public_plan_projection": "fixed setting names and counts only; no values, raw plan or state"
+        "public_plan_projection": "fixed setting names and counts only; no values, raw plan or state",
+        "status": "retired_after_incomplete_merge_field_observation",
+        "source_receiving_pull_request": 920,
+        "source_commit": "f87f341aa1d62cfd14ebc3949790e60186d86964",
+        "run_id": 53242548909,
+        "artifact_id": 18441809696,
+        "artifact_sha256": "4d60e208bd419db749a4fee3e46ccce635e698766a45ef392f4379e8203f0a54",
+        "access_outcome": "incomplete_repository_observation",
+        "missing_merge_field_count": 10,
+        "repository_public_changed_field_count": 8,
+        "repository_unassessed_change_count": 1,
+        "plan_exit_code": 2,
+        "ruleset_action": "no-op",
+        "token_revocation_observed": true
+      },
+      "job_token_inspection": {
+        "credential": "same_repository_job_GITHUB_TOKEN",
+        "permissions": {
+          "contents": "write"
+        },
+        "credential_is_read_only": false,
+        "operations": "fixed_read_import_disposable_state_plan_no_apply",
+        "settings_administration_permission_added": false,
+        "app_secret_or_pat_required": false,
+        "hosted_execution_observed": false,
+        "merge_field_presence_required": true,
+        "ruleset_bypass_visibility_must_be_observed": true,
+        "provider_documentation": "https://github.com/integrations/terraform-provider-github/blob/v6.13.0/docs/resources/repository.md"
+      },
+      "independent_ruleset_observation": {
+        "observed_date": "2027-01-02",
+        "method": "existing_authenticated_GitHub_connector_GET",
+        "ruleset_id": 29688322,
+        "bypass_actors_field_present": true,
+        "bypass_actor_count": 0,
+        "workflow_token_visibility_verified": false,
+        "provider_state_populated_from_snapshot": false
       }
+    }
+  },
+  "rollout_settings_observation_receiving": {
+    "pull_request": 920,
+    "reviewed_head": "f8ef011dece3570b4999c27f5f23bf1f4ddef880",
+    "base_commit": "a357a81c847c413c5d47f7f3269e3c8548072351",
+    "received_commit": "f87f341aa1d62cfd14ebc3949790e60186d86964",
+    "received_tree": "f0f510c24634a19275ac7c9887c404f4dafe241d",
+    "tree_equality_verified": true,
+    "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/920",
+    "hosted_policy": {
+      "run_id": 53242112282,
+      "tests_run": 5559,
+      "modules": 420,
+      "skipped": 179,
+      "failures": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "artifact_id": 18443256103,
+      "artifact_sha256": "1fa919bc9fa409f61c76b320971f878036186c2b3a672d32c32330e7dd92d3ff"
     }
   }
 }

@@ -139,6 +139,35 @@ def repository_field_presence(token: str) -> dict:
         return unavailable
 
 
+def ruleset_bypass_observation(token: str) -> dict:
+    """Report actual field visibility; never disclose or synthesize bypass actors."""
+    unknown = {"status": "unknown", "field_present": None, "reason": "request_unavailable"}
+    try:
+        metadata = _build_client(token).request_json(
+            "GET",
+            "/repos/" + REPOSITORY + "/rulesets/29688322",
+            max_retries=0,
+            max_response_bytes=64 * 1024,
+            expected_statuses=frozenset({200}),
+        )
+        if (
+            not isinstance(metadata, dict)
+            or type(metadata.get("id")) is not int
+            or metadata["id"] != IDENTITIES["github_repository_ruleset.main"][2]
+            or metadata.get("source") != REPOSITORY
+            or metadata.get("source_type") != "Repository"
+            or metadata.get("target") != "branch"
+        ):
+            return {**unknown, "reason": "identity_mismatch"}
+        if "bypass_actors" not in metadata:
+            return {**unknown, "field_present": False, "reason": "field_missing"}
+        if not isinstance(metadata["bypass_actors"], list):
+            return {**unknown, "field_present": True, "reason": "invalid_field_type"}
+        return {"status": "observed", "field_present": True, "reason": None}
+    except (GitHubAPIError, ValueError, KeyError, TypeError, OSError):
+        return unknown
+
+
 def _marked(value) -> bool:
     """A native unknown/sensitive mask has boolean leaves, possibly nested."""
     if type(value) is bool:
@@ -264,16 +293,34 @@ def inspect_settings(output: Path) -> int:
             "missing": None,
             "invalid": None,
         },
+        "ruleset_bypass_observation": {
+            "status": "unknown",
+            "field_present": None,
+            "reason": "not_attempted",
+        },
         "phase": "preflight",
     }
     status = 1
     previous_umask = os.umask(0o077)
     try:
         if not receipt["source_commit"] or not os.environ.get("GITHUB_TOKEN"):
-            receipt["access_outcome"] = "missing_source_or_read_token"
+            receipt["access_outcome"] = "missing_source_or_token"
+            return status
+        if (
+            os.environ.get("GITHUB_ACTIONS") != "true"
+            or os.environ.get("GITHUB_REPOSITORY") != REPOSITORY
+            or os.environ.get("GITHUB_REPOSITORY_ID") != "1318044577"
+            or os.environ.get("GITHUB_REF") != "refs/heads/main"
+            or os.environ.get("GITHUB_EVENT_NAME") not in {"push", "schedule", "workflow_dispatch"}
+        ):
+            receipt["access_outcome"] = "untrusted_inspection_context"
             return status
         receipt["phase"] = "repository_metadata"
         receipt["repository_field_presence"] = repository_field_presence(os.environ["GITHUB_TOKEN"])
+        receipt["phase"] = "ruleset_metadata"
+        receipt["ruleset_bypass_observation"] = ruleset_bypass_observation(
+            os.environ["GITHUB_TOKEN"]
+        )
         environment = {
             key: value
             for key, value in os.environ.items()
@@ -361,6 +408,9 @@ def inspect_settings(output: Path) -> int:
                     status = plan_exit
                     if receipt["repository_field_presence"]["status"] != "complete":
                         receipt["access_outcome"] = "incomplete_repository_observation"
+                        status = plan_exit or 1
+                    elif receipt["ruleset_bypass_observation"]["status"] != "observed":
+                        receipt["access_outcome"] = "incomplete_ruleset_observation"
                         status = plan_exit or 1
     except subprocess.TimeoutExpired:
         receipt["access_outcome"] = "native_command_timeout"
