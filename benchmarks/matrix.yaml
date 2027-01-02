@@ -22,7 +22,7 @@ targets:
     description: TerraMaster F4-424 Pro local NAS (hermes-agent + ephemeral llama-server container)
     harness: hermes-agent
     backend: llama-server-docker
-    endpoint: http://127.0.0.1:11436/v1
+    endpoint: http://127.0.0.1:11438/v1
     max_parallel: 1
     llama_cpp_image: ghcr.io/ggml-org/llama.cpp:server
     models_dir: /Volume4/LlamaModels
