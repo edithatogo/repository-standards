@@ -35,9 +35,9 @@ name: 'Agent: Accessibility Checker'
         type: boolean
         default: false
     secrets:
-        MAINTENANCE_APP_PRIVATE_KEY:
+      MAINTENANCE_APP_PRIVATE_KEY:
         required: false
-    GH_PAT:
+      GH_PAT:
         required: false
   pull_request:
     types:

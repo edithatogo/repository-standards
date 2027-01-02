@@ -35,9 +35,9 @@ name: 'Agent: Setup Validator'
         type: string
         default: ''
     secrets:
-        MAINTENANCE_APP_PRIVATE_KEY:
+      MAINTENANCE_APP_PRIVATE_KEY:
         required: false
-    GH_PAT:
+      GH_PAT:
         required: false
   schedule:
   - cron: 11 8 * * 5
