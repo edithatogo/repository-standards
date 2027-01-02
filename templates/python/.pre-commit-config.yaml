@@ -12,6 +12,16 @@ repos:
   rev: 9c045ec19dc98040ec6b39dc18b1939e9640187a # 0.14.0
   hooks:
   - id: uv-lock
+- repo: https://github.com/adrienverge/yamllint
+  rev: cba56bcde1fdd01c1deb3f945e69764c291a6530 # v1.38.0
+  hooks:
+  - id: yamllint
+    args: [-c, .yamllint.yml]
+- repo: https://github.com/python-jsonschema/check-jsonschema
+  rev: 5cd68003238a7d47422b94d96a5fa492667cc92c # 0.40.0
+  hooks:
+  - id: check-github-workflows
+  - id: check-renovate
 - repo: https://github.com/pre-commit/pre-commit-hooks
   rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
   hooks:
