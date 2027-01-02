@@ -431,7 +431,7 @@
         }
       },
       "remaining_gates": [
-        "Complete pinned runtime/action/config/lock delivery and one qualified public consumer under AM-WP3",
+        "Qualify successful bounded public-consumer completion and independently accepted repair under AM-WP3; pinned asset delivery is already received",
         "Fresh correct 4B/9B live agent repair evidence under AM-WP1; LIB02 production publisher gates remain independent"
       ],
       "receiving": {
@@ -1063,7 +1063,7 @@
   },
   "rollout_settings_completion": {
     "record": "rollout-settings-completion-20270102.md",
-    "status": "candidate_under_qualification",
+    "status": "producer_received_live_acceptance_pending",
     "base_commit": "3d3bd700566e4010c3a944d64049ae9fc7996818",
     "owner_authorization": "Complete remaining rollout/settings work and provide a precise successor prompt",
     "received_previous_record": {
@@ -1090,6 +1090,23 @@
       "producer_documentation": 53238595886,
       "estate_publication": 53242548784,
       "local_review_timeout": 53246381534
+    },
+    "producer_receiving": {
+      "pull_request": 930,
+      "reviewed_head": "11b26418599e04342b62134b128393332e7de233",
+      "received_commit": "140603e19205565021386f3ed6bf581a90c4c210",
+      "received_tree": "a72ab6618de051f4706786ade20aea6d23053d07",
+      "tree_equality_verified": true,
+      "policy_run": 53252219555,
+      "policy_artifact": 18447147039,
+      "policy_artifact_sha256": "ddaf56dcfecf0a3ee7031590ec819fdc6010373e65671a32a69429fd20f023ee",
+      "tests_run": 5585,
+      "modules_passed": 422,
+      "skipped": 179,
+      "failures": 0,
+      "errors": 0,
+      "codeql_run": 53252217067,
+      "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/930"
     }
   }
 }

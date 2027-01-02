@@ -4,7 +4,7 @@ This continues the existing LIB03/LIB06/LIB07 and AM-WP1–4 package. The owner
 requested completion of the remaining integrations and a precise successor
 prompt for genuinely unfinished work. The earlier
 [integration record](rollout-settings-integration-20270102.md) remains historical
-evidence. PRs #919, #920, #922 and #925 are received; their successful source and
+evidence. PRs #919, #920, #922, #925 and #930 are received; their successful source and
 observation checks do not establish successful autonomous repair or settings
 commissioning.
 
@@ -12,13 +12,13 @@ commissioning.
 
 The integrator owns Conductor and remote publication. Separate contributors own
 the generated agent runtime/compiler, estate publisher diagnostics and settings
-documentation; reciprocal reviews are read-only. The current base is
+documentation; reciprocal reviews are read-only. The initial producer candidate base was
 `3d3bd700566e4010c3a944d64049ae9fc7996818`, including the unrelated received
 archival classification in #927. Preserve that change and the active consumer's
 open FAIR metadata candidate.
 
-Use one coherent producer candidate. The producer must be received before the
-consumer can pin and qualify its immutable source. Preserve current step/time
+Use one coherent producer candidate. The consumer must pin PR #930's exact
+received SHA before qualifying its immutable source. Preserve current step/time
 budgets, models, PyYAML, credentials, guardrails, freshness and strict receiving.
 No paid reviews, private/unfunded expansion, new settings grant, backend service,
 direct default-branch write or bypass is authorized by this package.
@@ -111,19 +111,40 @@ disposable imports and connector reads do not close commissioning.
 
 ## Qualification and remaining live acceptance
 
-Source qualification passed 48 focused generated-agent/runtime tests, 12 local
+Source qualification passed 48 focused generated-agent/runtime tests, 13 local
 review tests, 20 unchanged settings inspector tests and 56 linked estate
 publisher/freshness/attestation/workflow/schema tests. Independent reviewers
-re-ran the 48 agent, 12 review and 12 publisher tests on stable source hashes.
+re-ran the 48 agent, 13 review and 12 publisher tests on stable source hashes.
 The 39 generated pairs retain all non-template configuration fields and change
 only the admitted helper digests in workflows. Pinned gh-aw `v1.4.8` compilation,
 actionlint and ShellCheck passed, retaining the existing `sandbox.agent:false`
-warning. Changed-path preflight passed all five check groups. Full one-command
-and exact-head hosted qualification remain receiving prerequisites.
+warning. Changed-path preflight passed all five check groups. The local full run retained the known Unix-socket restriction (two failures,
+one error); the final hosted run ran 5,585 tests across 422 passing modules,
+with 179 skips and no failures, errors, crashes or timeouts.
 
-Source regression, native compilation, independent reviews, one-command policy
-validation and exact-head hosted checks must be retained with the receiving
-candidate. Then qualify the received source through:
+[PR #930](https://github.com/edithatogo/repository-standards/pull/930) received
+through normal protected integration at `140603e19205565021386f3ed6bf581a90c4c210`,
+tree `a72ab6618de051f4706786ade20aea6d23053d07`. Its final candidate
+`11b26418599e04342b62134b128393332e7de233` has the identical tree, preserving
+concurrent main changes #929/#932 and the independently reviewed privacy fix.
+[Policy run 53252219555](https://github.com/edithatogo/repository-standards/actions/runs/53252219555)
+and all CodeQL analyses passed. The retained policy artifact `18447147039` has
+SHA-256 `ddaf56dcfecf0a3ee7031590ec819fdc6010373e65671a32a69429fd20f023ee`.
+This closes source delivery for the runtime, review helper, publisher diagnostics
+and settings documentation; live completion, repair acceptance and commissioning
+remain separate.
+
+The optional source-quality job retained seven Ruff E402 errors introduced by
+concurrent #929. This follow-up moves the recipe test's `ROOT` constant below
+imports while preserving its conditional path bootstrap, imports, test methods
+and standalone entry point. All nine recipe tests passed both standalone and
+module execution; the pinned Ruff check now passes for the whole repository.
+The follow-up's own hosted receiving checks remain required.
+
+This bounded Conductor follow-up is the next received-base review candidate.
+Record the helper's actual model result and original receipt separately;
+workflow success alone is not a usable assessment. Keep the initial reviewed
+diff below 12,000 characters. Qualify the received source through:
 
 - One fresh estate collection/publication run and independent issue readback.
 - A new immutable producer pin in the existing public consumer caller, its

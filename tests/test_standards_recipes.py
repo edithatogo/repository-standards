@@ -10,9 +10,8 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "scripts") not in sys.path:
-    sys.path.insert(0, str(ROOT / "scripts"))
+if str(Path(__file__).resolve().parents[1] / "scripts") not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from standards.audit_ci_hygiene import audit_workflow_file, compute_staggered_cron
 from standards.check_readme_contract import check_readme_text
@@ -29,6 +28,8 @@ from standards.resolve_recipes import (
     validate_manifest,
 )
 from standards.sync_citation_metadata import check_or_sync_metadata
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class StandardsRecipesTests(unittest.TestCase):

@@ -95,9 +95,10 @@ and acceptance criteria are in the [qualification record](autonomous-maintenance
 The [completion record](rollout-settings-completion-20270102.md) owns the bounded
 runtime repairs, actual hosted follow-through and final successor handoff.
 
-- [ ] Receive valid bounded task context, native submission-hook wiring and regenerated agent pairs; qualify a fresh consumer run without increasing budgets.
-- [ ] Receive the static trusted-base local review helper; qualify its actual model assessment on a later bounded PR.
-- [ ] Receive non-leaking estate publisher diagnostics; qualify a fresh collector/writer run and independent issue readback with original evidence expiry intact.
+- [x] Receive the bounded context/submission repairs, static review helper, estate publisher diagnostics and settings documentation through #930.
+- [ ] Qualify fresh bounded consumer completion on the received source without increasing budgets.
+- [ ] Qualify the received trusted-base review helper's actual model assessment on a bounded follow-up PR.
+- [ ] Qualify a fresh collector/writer run and independent issue readback with original evidence expiry intact.
 - [ ] Receive the updated public consumer pin and independently validated documentation repair, preserving its scientific gates and concurrent FAIR files.
 - [ ] Complete LIB07 only after the existing scoped settings credential and durable backend inputs are supplied; retain unknown bypass visibility until the native runner can observe it.
 - [ ] Reconcile exact receiving evidence and provide a successor prompt for all still-open acceptance gates.
