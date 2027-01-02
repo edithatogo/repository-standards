@@ -145,6 +145,13 @@
       "runtime": "local-only llama.cpp MTP + mini-swe-agent on free CPU runners; zero cloud LLM APIs"
     },
     {
+      "path": ".github/workflows/agent-fleet-caller.yml",
+      "source": "edithatogo/repository-standards:managed-files/templates/agent-fleet-caller.yml",
+      "strategy": "opt_in_reusable_agent_fleet",
+      "profiles": [],
+      "runtime": "pinned producer tooling in a separate checkout; consumer-native checks and protected receiving remain required"
+    },
+    {
       "path": ".editorconfig",
       "source": "edithatogo/.github:.editorconfig",
       "strategy": "materialise_if_missing_then_detect_drift",

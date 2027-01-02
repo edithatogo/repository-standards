@@ -41,6 +41,8 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.repo = self.root / "repo with spaces"
         self.repo.mkdir()
+        self.tooling = self.root / "producer with spaces"
+        self.tooling.mkdir()
         self.runner = self.root / "runner with spaces"
         self.runner.mkdir()
         self.python = self.runner / "mswea-venv" / "bin" / "python"
@@ -49,7 +51,8 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
             "#!/usr/bin/env bash\nexec " + shlex.quote(sys.executable) + ' "$@"\n', encoding="utf-8"
         )
         self.python.chmod(0o755)
-        self.config = self.repo / "agent.yaml"
+        self.config = self.tooling / "config/mini-swe-agent/fixture.yaml"
+        self.config.parent.mkdir(parents=True)
         self.config.write_text(
             "aw_template:\n  task_prompt: Inspect this repository.\n", encoding="utf-8"
         )
@@ -57,6 +60,11 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
             "RUNNER_TEMP_DIR": str(self.runner),
             "RUNNER_TEMP": str(self.runner),
             "CONFIG_PATH": str(self.config),
+            "STANDARDS_TOOLING": str(self.tooling),
+            "WORKFLOW_REPOSITORY": "edithatogo/repository-standards",
+            "WORKFLOW_SHA": "a" * 40,
+            "WORKFLOW_FILE_PATH": ".github/workflows/agent-fixture.yml",
+            "EXPECTED_WORKFLOW_FILE": ".github/workflows/agent-fixture.yml",
             "TASK_FILE": str(self.runner / "task.txt"),
             "REPO_NAME": "owner/example",
             "EVENT_NAME": "schedule",
@@ -131,8 +139,8 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
         skill.write_text(
             "---\nname: example\ndescription: " + "d" * 210 + "\n---\n", encoding="utf-8"
         )
-        registry = self.repo / "config/workflow-pairing-registry.json"
-        registry.parent.mkdir()
+        registry = self.tooling / "config/workflow-pairing-registry.json"
+        registry.parent.mkdir(exist_ok=True)
         registry.write_text(
             json.dumps({"agent_to_deterministic": {"agent-setup-validator.yml": "checks.yml"}}),
             encoding="utf-8",
@@ -304,14 +312,18 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
         self.assertFalse((self.runner / "summary").exists())
 
     def test_install_captures_verified_helpers_before_checkout_changes(self):
-        scripts = self.repo / "scripts"
+        scripts = self.tooling / "scripts"
         scripts.mkdir()
         for name in compile_aw.RUNTIME_FILES:
             shutil.copyfile(ROOT / "scripts" / name, scripts / name)
+        (scripts / "local_agent_maintenance.py").write_text("# reviewed runtime\n")
         self.fake_command(self.bin / "python3")
         self.fake_command(self.python)
         self.respond(["python3", "-I", "-m", "venv"])
         self.respond(["python", "-m", "pip"])
+        self.respond(["git", "-C", str(self.tooling), "rev-parse", "HEAD"], "a" * 40 + "\n")
+        self.respond(["git", "rev-parse", "HEAD"], "b" * 40 + "\n")
+        self.respond(["git", "-C", str(self.tooling), "diff"])
         self.run_wrapper("install")
         snapshot = self.runner / "agent-workflow-runtime"
         for name in compile_aw.RUNTIME_FILES:
@@ -325,14 +337,17 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
         self.assertEqual(
             [entry["args"][:4] for entry in self.calls()],
             [
+                ["git", "-C", str(self.tooling), "rev-parse"],
+                ["git", "rev-parse", "HEAD"],
                 ["python3", "-I", "-m", "venv"],
                 ["python", "-m", "pip", "install"],
                 ["python", "-m", "pip", "check"],
+                ["git", "-C", str(self.tooling), "diff"],
             ],
         )
 
     def test_install_rejects_missing_or_different_source_before_running(self):
-        scripts = self.repo / "scripts"
+        scripts = self.tooling / "scripts"
         scripts.mkdir()
         for name in compile_aw.RUNTIME_FILES:
             shutil.copyfile(ROOT / "scripts" / name, scripts / name)
@@ -343,10 +358,63 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
         self.assertFalse((self.runner / "agent-workflow-runtime").exists())
         self.assertEqual(self.calls(), [])
 
+    def test_install_rejects_wrong_producer_identity_before_dependencies(self):
+        scripts = self.tooling / "scripts"
+        scripts.mkdir()
+        for name in compile_aw.RUNTIME_FILES:
+            shutil.copyfile(ROOT / "scripts" / name, scripts / name)
+        expected = self.env.copy()
+        self.respond(["git", "-C", str(self.tooling), "rev-parse", "HEAD"], "b" * 40 + "\n")
+        for field, value in (
+            ("WORKFLOW_REPOSITORY", "owner/another"),
+            ("WORKFLOW_FILE_PATH", ".github/workflows/another.yml"),
+            ("WORKFLOW_SHA", "main"),
+            ("WORKFLOW_SHA", "a" * 40),
+        ):
+            with self.subTest(field=field, value=value):
+                self.env = expected | {field: value}
+                self.run_wrapper("install", expected=1)
+                self.assertFalse((self.runner / "agent-workflow-runtime").exists())
+        self.assertFalse(any(call["args"][0].startswith("python") for call in self.calls()))
+
     def test_cleanup_without_pid_does_not_require_successful_install(self):
         self.env["PID_FILE"] = str(self.runner / "llama-server.pid")
         self.run_wrapper("stop")
         self.assertEqual(self.calls(), [])
+
+    def test_publisher_requires_runtime_and_policy_from_the_workflow_commit(self):
+        real_git = shutil.which("git", path=os.environ["PATH"])
+        self.assertIsNotNone(real_git)
+        (self.bin / "git").write_text(
+            "#!/usr/bin/env bash\nexec " + shlex.quote(real_git) + ' "$@"\n'
+        )
+        source = self.tooling / "scripts/local_agent_maintenance.py"
+        source.parent.mkdir()
+        source.write_text("# reviewed runtime\n")
+
+        def git(*arguments):
+            return subprocess.check_output(
+                [real_git, "-C", str(self.tooling), *arguments], text=True, stderr=subprocess.DEVNULL
+            ).strip()
+
+        git("init")
+        git("add", ".")
+        git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "-c", "commit.gpgsign=false", "commit", "-m", "Reviewed producer")
+        self.env["WORKFLOW_SHA"] = git("rev-parse", "HEAD")
+        self.env["DRY_RUN"] = "true"
+        self.snapshot()
+        (self.runner / "agent_report.md").write_text("Review complete.\n")
+        arguments = ("publish", "fixture", "Fixture", "repo", "create-issue", "3", "false")
+        self.run_wrapper(*arguments)
+        (self.runner / "summary").unlink()
+        for path in (source, self.config):
+            with self.subTest(path=path.name):
+                original = path.read_bytes()
+                path.write_bytes(original + b"# changed after prepare\n")
+                self.run_wrapper(*arguments, expected=1)
+                self.assertFalse((self.runner / "summary").exists())
+                path.write_bytes(original)
 
     def test_run_preserves_arguments_and_removes_named_credentials(self):
         stripped = (
@@ -381,7 +449,7 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
         self.assertEqual(
             invocation["args"],
             [
-                "scripts/local_agent_maintenance.py",
+                str(self.tooling / "scripts/local_agent_maintenance.py"),
                 "run",
                 "--config",
                 str(self.config),
@@ -482,7 +550,7 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
     def setup_pr_publication(self):
         (self.runner / "agent_report.md").write_text("Report\n", encoding="utf-8")
         self.fake_command(self.python)
-        self.respond(["python", "scripts/local_agent_maintenance.py", "check-diff"])
+        self.respond(["python", str(self.tooling / "scripts/local_agent_maintenance.py"), "check-diff"])
         self.respond(["git"])
         self.respond(["git", "status"], " M docs/a.md\n")
         self.respond(["gh"])
@@ -501,13 +569,13 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
         )
         commands = [entry["args"] for entry in self.calls()]
         self.assertEqual(
-            commands[1][:3], ["python", "scripts/local_agent_maintenance.py", "check-diff"]
+            commands[1][:3], ["python", str(self.tooling / "scripts/local_agent_maintenance.py"), "check-diff"]
         )
         self.assertIn(
             ["git", "push", "--force-with-lease", "origin", "agent-setup-validator-repo"], commands
         )
         self.assertFalse(any(args[:3] == ["gh", "pr", "create"] for args in commands))
-        self.respond(["python", "scripts/local_agent_maintenance.py", "check-diff"], code=1)
+        self.respond(["python", str(self.tooling / "scripts/local_agent_maintenance.py"), "check-diff"], code=1)
         before = len(self.calls())
         result = subprocess.run(
             [

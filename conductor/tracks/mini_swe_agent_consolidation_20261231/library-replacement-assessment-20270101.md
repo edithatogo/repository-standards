@@ -3,7 +3,7 @@
 Assessed 1 January 2027 against
 `cfc230326350d48b10c40c628dcfc8adede6af64`. The 2 January LIB01-LIB05 records
 distinguish implemented source, bounded canaries and their remaining receiving
-or rollout gates. LIB06-LIB11 remain scoped evaluation decisions.
+or rollout gates. LIB06/LIB07 source integration is recorded separately from commissioning; LIB08-LIB11 remain scoped evaluation decisions.
 They implement the owner's
 request to reduce custom code and increase demonstrated effectiveness using
 Ponytail. The [qualification record](autonomous-maintenance-qualification-20270101.md)
@@ -36,8 +36,8 @@ or service entitlement.
 | LIB03 | Static runtime received in #907 | Keep PyYAML, use tested static Python/shell helpers and deterministic generation; consumer delivery remains under AM-WP3. | AM-WP1/2 |
 | LIB04 | One implemented and hosted-qualified observation boundary | SHA-pinned `github-script`/Octokit observes repository activity and paginated open PRs. Python API and publisher paths retain their existing implementations. [Source and receiving](api-schema-standardization-20270102.md). | AM-WP2/3 |
 | LIB05 | Eleven production callers standardized | The shared existing `fastjsonschema` compiler enforces an explicit compatible subset; semantic/provenance checks and distinct full-dialect lanes remain. [Source and receiving](api-schema-standardization-20270102.md). | AM-WP2/3 |
-| LIB06 | Finish existing rollout integration | Reuse multi-gitter and Renovate for generic repository traversal and dependency updates; retain receiving-policy modules and add per-target outcomes. | AM-WP3 |
-| LIB07 | Commission existing settings scaffold | Use OpenTofu/GitHub provider for imported settings CRUD and drift; retain F02 policy evaluation, exceptions and applicability. | AM-WP4 |
+| LIB06 | Source integrated; public consumer acceptance pending | Reuse multi-gitter and Renovate for generic repository traversal and dependency updates; retain receiving-policy modules and add per-target outcomes. | AM-WP3 |
+| LIB07 | Source integrated; durable commissioning pending | Use OpenTofu/GitHub provider for imported settings CRUD and drift; retain F02 policy evaluation, exceptions and applicability. | AM-WP4 |
 | LIB08 | Qualify existing state/evaluation primitives | Shared checkpoint interface over appropriate existing stores; reuse maintenance metrics and F04/F06 evaluation/admission. Existing promptfoo may supply trusted offline provider/assertion plumbing. | AM-WP2/4 |
 | LIB09 | Bounded test-only canary | Hypothesis stateful tests for recovery, lease, deduplication and transition sequences; preserve a small independent reference model and replayable fixtures. | AM-WP2/4 |
 | LIB10 | Optional narrow parser canary | `packageurl-python` for PURL syntax/normalization shared by graph and SBOM adapters, if fixtures demonstrate net improvement. | AM-WP4 |
@@ -174,6 +174,11 @@ required-check inventory, aggregate consistency and authorization remain semanti
 checks outside structural validation. Preserve frozen source contracts.
 
 ### LIB06–LIB07 — rollout and settings
+
+The [2 January integration record](rollout-settings-integration-20270102.md) binds
+per-target rollout observations, immutable consumer tooling delivery and the
+existing OpenTofu import/drift workflow. Metadata separates source receiving,
+public consumer execution and durable settings commissioning.
 
 `fleet_rollout.py` is already a 96-line multi-gitter wrapper. Its aggregate exit
 receipt does not supply target PR URLs, head SHAs, receiving results or rollback.

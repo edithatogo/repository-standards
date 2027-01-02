@@ -18,6 +18,7 @@ def hydrate(config_path, task_path, context_path, slug):
     import yaml
 
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
+    registry = Path(os.environ.get("STANDARDS_TOOLING", ".")) / "config/workflow-pairing-registry.json"
     prompt = str(cfg["aw_template"]["task_prompt"]).strip()
     Path(task_path).write_text(prompt + "\n", encoding="utf-8")
     agents_path = Path("AGENTS.md")
@@ -45,10 +46,10 @@ def hydrate(config_path, task_path, context_path, slug):
         "agents_md": agents_md,
         "skills_index": skills_index,
         "preceding_deterministic_workflow": (
-            json.loads(Path("config/workflow-pairing-registry.json").read_text(encoding="utf-8"))
+            json.loads(registry.read_text(encoding="utf-8"))
             .get("agent_to_deterministic", {})
             .get("agent-" + slug + ".yml", "")
-            if Path("config/workflow-pairing-registry.json").is_file()
+            if registry.is_file()
             else ""
         ),
     }
@@ -203,6 +204,71 @@ def has_failed_checks(context_path):
         raise SystemExit(1)
 
 
+def execution_receipt(raw_path, output_path):
+    """Retain execution metadata without agent content or repair/receiving claims."""
+    patterns = {
+        "REPO_NAME": r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}",
+        "REPOSITORY_ID": r"[1-9][0-9]{0,19}",
+        "WORKFLOW_REPOSITORY": r"edithatogo/repository-standards",
+        "WORKFLOW_SHA": r"[0-9a-f]{40}",
+        "WORKFLOW_FILE_PATH": r"\.github/workflows/agent-[a-z0-9][a-z0-9-]{0,99}\.yml",
+        "TARGET_HEAD": r"(?:[0-9a-f]{40})?",
+        "RUN_ID": r"[1-9][0-9]{0,19}",
+        "RUN_ATTEMPT": r"[1-9][0-9]{0,9}",
+        "AGENT_OUTCOME": r"(?:success|failure|cancelled|skipped)?",
+        "PUBLISH_OUTCOME": r"(?:success|failure|cancelled|skipped)?",
+        "DRY_RUN": r"true|false",
+    }
+    values = {key: os.environ.get(key, "") for key in patterns}
+    for key, pattern in patterns.items():
+        if not re.fullmatch(pattern, values[key]):
+            raise ValueError(f"Invalid execution identity field: {key}")
+    state, agent = "malformed", None
+    counts = ("max_steps", "steps_used", "guardrail_block_count", "submission_rejection_count")
+    flags = ("completed_cleanly", "submission_check_enabled", "submission_check_passed")
+    try:
+        with Path(raw_path).open("rb") as stream:
+            payload = stream.read(65537)
+        if len(payload) > 65536:
+            raise ValueError("Oversized raw receipt")
+        raw = json.loads(payload)
+        if (
+            not isinstance(raw, dict)
+            or type(raw.get("schema_version")) is not int or raw["schema_version"] != 1
+            or raw.get("status") not in (
+                "Submitted", "LimitsExceeded", "TimeExceeded", "RepeatedFormatError", "unknown"
+            )
+            or any(type(raw.get(key)) is not bool for key in flags)
+            or any(type(raw.get(key)) is not int or not 0 <= raw[key] <= 50 for key in counts)
+            or not 1 <= raw["max_steps"] or raw["steps_used"] > raw["max_steps"]
+            or raw["completed_cleanly"] != (raw["status"] == "Submitted")
+            or (raw["submission_check_passed"] and not raw["submission_check_enabled"])
+        ):
+            raise ValueError("Invalid raw receipt")
+        agent = {key: raw[key] for key in ("status", *flags, *counts)}
+        state = "valid"
+    except FileNotFoundError:
+        state = "missing"
+    except (OSError, ValueError, TypeError, UnicodeError, RecursionError):
+        pass
+    receipt = {
+        "schema_version": 1, "scope": "execution_only",
+        "repository": values["REPO_NAME"], "repository_id": int(values["REPOSITORY_ID"]),
+        "workflow_repository": values["WORKFLOW_REPOSITORY"],
+        "workflow_sha": values["WORKFLOW_SHA"], "workflow_file_path": values["WORKFLOW_FILE_PATH"],
+        "initial_checkout_head": values["TARGET_HEAD"] or None,
+        "run_id": int(values["RUN_ID"]), "run_attempt": int(values["RUN_ATTEMPT"]),
+        "agent_outcome": values["AGENT_OUTCOME"] or "unknown",
+        "publish_outcome": values["PUBLISH_OUTCOME"] or "unknown",
+        "dry_run": values["DRY_RUN"] == "true",
+        "raw_receipt_state": state, "agent": agent,
+        "repair_verified": False, "receiving_verified": False,
+    }
+    output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
 def commit_payload(repository, branch, expected_oid, slug):
     additions = subprocess.check_output(
         ["git", "diff", "--name-only", "--diff-filter=AM", "HEAD~1", "HEAD"],
@@ -253,6 +319,7 @@ OPERATIONS = {
     "milestone": milestone,
     "pr-ref": pr_ref,
     "has-failed-checks": has_failed_checks,
+    "execution-receipt": execution_receipt,
     "commit-payload": commit_payload,
 }
 

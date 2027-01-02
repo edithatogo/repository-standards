@@ -585,12 +585,18 @@ def _runtime_verification(directory: str) -> list[str]:
 
 
 def _runtime_script(operation: str, *arguments: str) -> str:
-    directory = "scripts" if operation == "install" else RUNTIME_SNAPSHOT
+    directory = "$STANDARDS_TOOLING/scripts" if operation == "install" else RUNTIME_SNAPSHOT
     lines = ["set -euo pipefail"]
     if operation == "stop":
         # Preserve harmless cleanup after an install failure with no server PID.
         lines.append('[[ -f "$PID_FILE" ]] || exit 0')
     lines.extend(_runtime_verification(directory))
+    if operation in {"run", "publish"}:
+        lines.extend([
+            '[[ "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ && "$CONFIG_PATH" == "$STANDARDS_TOOLING/config/mini-swe-agent/"*.yaml ]]',
+            '[[ -f "$CONFIG_PATH" && ! -L "$CONFIG_PATH" && -f "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" && ! -L "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" ]]',
+            'git -C "$STANDARDS_TOOLING" diff --no-ext-diff --no-textconv --exit-code "$WORKFLOW_SHA" -- scripts/local_agent_maintenance.py "${CONFIG_PATH#"$STANDARDS_TOOLING/"}" >/dev/null',
+        ])
     lines.append(f'bash "{directory}/agent_workflow_runtime.sh" ' + shlex.join((operation, *arguments)))
     if operation == "install":
         lines.extend(_runtime_verification(RUNTIME_SNAPSHOT))
@@ -729,7 +735,9 @@ def build_workflow(
     checkout_with: dict[str, Any] = {
         "persist-credentials": False,
         "fetch-depth": fetch_depth,
+        "path": "${{ inputs.publisher_canary != '' && '.' || '.agent-target' }}" if has_publisher_canary else ".agent-target",
     }
+    tooling_config = "${{ github.workspace }}/.standards-tooling/" + config_rel
 
     pr_number_expr = (
         "${{ github.event.pull_request.number || inputs.pr_number || '' }}"
@@ -753,7 +761,7 @@ def build_workflow(
             "GH_TOKEN": "${{ github.token }}",
             "REPO_NAME": "${{ github.repository }}",
             "EVENT_NAME": "${{ github.event_name }}",
-            "CONFIG_PATH": config_rel,
+            "CONFIG_PATH": tooling_config,
             "TASK_FILE": "${{ runner.temp }}/agent-task.txt",
             "RUNNER_TEMP_DIR": "${{ runner.temp }}",
             "PR_NUMBER": pr_number_expr,
@@ -773,15 +781,22 @@ def build_workflow(
 
     install_venv_step: dict[str, Any] = {
         "name": "Install pinned local-agent venv",
+        "id": "install",
         "shell": "bash",
-        "env": {"RUNNER_TEMP_DIR": "${{ runner.temp }}"},
+        "env": {
+            "RUNNER_TEMP_DIR": "${{ runner.temp }}",
+            "WORKFLOW_SHA": "${{ job.workflow_sha }}",
+            "WORKFLOW_REPOSITORY": "${{ job.workflow_repository }}",
+            "WORKFLOW_FILE_PATH": "${{ job.workflow_file_path }}",
+            "EXPECTED_WORKFLOW_FILE": f".github/workflows/agent-{slug}.yml",
+        },
         "run": _LiteralStr(_runtime_script("install")),
     }
 
     local_llm_step: dict[str, Any] = {
         "name": "Start local llama-server (MTP)",
         "id": "local-llm",
-        "uses": "./.github/actions/setup-local-llm",
+        "uses": "./.standards-tooling/.github/actions/setup-local-llm",
         "with": {
             "model_repo": str(tier_spec["model_repo"]),
             "model_file": str(tier_spec["model_file"]),
@@ -793,12 +808,13 @@ def build_workflow(
         "id": "run-agent",
         "shell": "bash",
         "env": {
+            "WORKFLOW_SHA": "${{ job.workflow_sha }}",
             "LITELLM_LOCAL_MODEL_COST_MAP": "True",
             "ENDPOINT": "${{ steps.local-llm.outputs.endpoint }}",
             "MODEL_ALIAS": str(tier_spec["model_alias"]),
             "MAX_STEPS": str(tier_spec["max_steps"]),
             "REPO_NAME": "${{ github.repository }}",
-            "CONFIG_PATH": config_rel,
+            "CONFIG_PATH": tooling_config,
             "TASK_FILE": "${{ runner.temp }}/agent-task.txt",
             "RUNNER_TEMP_DIR": "${{ runner.temp }}",
         },
@@ -809,9 +825,10 @@ def build_workflow(
         run_agent_step["if"] = llm_if
 
     publish_env: dict[str, str] = {
+        "WORKFLOW_SHA": "${{ job.workflow_sha }}",
         "GH_TOKEN": "${{ secrets.GH_PAT || github.token }}" if creates_pr else "${{ github.token }}",
         "REPO_NAME": "${{ github.repository }}",
-        "CONFIG_PATH": config_rel,
+        "CONFIG_PATH": tooling_config,
         "RUNNER_TEMP_DIR": "${{ runner.temp }}",
         "DRY_RUN": "${{ inputs.dry_run == true && 'true' || 'false' }}",
         "PR_NUMBER": pr_number_expr,
@@ -827,6 +844,17 @@ def build_workflow(
             "name": "Checkout repository",
             "uses": PINNED_CHECKOUT,
             "with": checkout_with,
+        },
+        {
+            "name": "Checkout authoritative workflow tooling",
+            "uses": PINNED_CHECKOUT,
+            "with": {
+                "repository": "edithatogo/repository-standards",
+                "ref": "${{ job.workflow_sha }}",
+                "path": ".standards-tooling",
+                "persist-credentials": False,
+                "submodules": False,
+            },
         },
         {
             "name": "Set up Python",
@@ -846,6 +874,7 @@ def build_workflow(
         },
         {
             "name": "Publish deterministic outputs",
+            "id": "publish",
             "if": "success() && steps.prepare.outputs.needs_agent != 'false'",
             "shell": "bash",
             "env": publish_env,
@@ -859,11 +888,47 @@ def build_workflow(
                 )
             ),
         },
+        {
+            "name": "Summarize execution evidence",
+            "id": "receipt",
+            "if": "always() && steps.install.outcome == 'success'",
+            "shell": "bash",
+            "env": {
+                "RUNNER_TEMP_DIR": "${{ runner.temp }}",
+                "REPO_NAME": "${{ github.repository }}",
+                "REPOSITORY_ID": "${{ github.repository_id }}",
+                "WORKFLOW_SHA": "${{ job.workflow_sha }}",
+                "WORKFLOW_REPOSITORY": "${{ job.workflow_repository }}",
+                "WORKFLOW_FILE_PATH": "${{ job.workflow_file_path }}",
+                "TARGET_HEAD": "${{ steps.install.outputs.target_head }}",
+                "RUN_ID": "${{ github.run_id }}",
+                "RUN_ATTEMPT": "${{ github.run_attempt }}",
+                "AGENT_OUTCOME": "${{ steps.run-agent.outcome }}",
+                "PUBLISH_OUTCOME": "${{ steps.publish.outcome }}",
+                "DRY_RUN": "${{ inputs.dry_run == true && 'true' || 'false' }}",
+            },
+            "run": _LiteralStr(_runtime_script("receipt")),
+        },
+        {
+            "name": "Retain execution summary",
+            "if": "always() && steps.receipt.outcome == 'success'",
+            "uses": PINNED_UPLOAD_ARTIFACT,
+            "with": {
+                "name": f"agent-execution-{slug}-${{{{ github.run_id }}}}-${{{{ github.run_attempt }}}}",
+                "path": "${{ runner.temp }}/agent-execution-summary.json",
+                "if-no-files-found": "error",
+                "retention-days": 14,
+            },
+        },
     ]
 
+    for step in steps:
+        if "run" in step:
+            step["working-directory"] = ".agent-target"
     if has_publisher_canary:
-        for step in steps[2:]:
-            step["if"] = str(step.get("if", "success()")) + " && inputs.publisher_canary == ''"
+        for step in steps:
+            if step["name"] not in {"Checkout repository", "Set up Python"}:
+                step["if"] = str(step.get("if", "success()")) + " && inputs.publisher_canary == ''"
         steps.extend(_build_publisher_canary_steps())
 
     return {
@@ -881,6 +946,9 @@ def build_workflow(
                 "runs-on": "ubuntu-latest",
                 "timeout-minutes": 25,
                 "permissions": permissions,
+                "env": {
+                    "STANDARDS_TOOLING": "${{ github.workspace }}/.standards-tooling",
+                },
                 "steps": steps,
             }
         },

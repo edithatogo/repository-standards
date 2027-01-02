@@ -678,6 +678,58 @@
         "Final protected receiving via the linked PR after immutable producer adoption",
         "External consumer deliveries must include the shared helper and their own source/receiving qualification"
       ]
+    },
+    "LIB06": {
+      "status": "source_implemented_receiving_pending",
+      "record": "rollout-settings-integration-20270102.md",
+      "base_sha": "55da846222eedb2142f3a7ac6c3e2cc33cd69701",
+      "source_scope": [
+        "existing multi-gitter per-target observations",
+        "immutable producer assets in isolated consumer checkout",
+        "caller permission and managed-file registration",
+        "redacted execution receipts"
+      ],
+      "receiving_authority": "existing F03 policy; transport receipts are observation_only",
+      "first_consumer": {
+        "repository": "edithatogo/physiology-medallion",
+        "repository_id": 1517958168,
+        "received": false,
+        "execution_observed": false,
+        "correct_repair_verified": false
+      },
+      "remaining_gates": [
+        "Protected source receiving",
+        "First public consumer native checks and actual execution",
+        "Independent correct-repair receiving before wider rollout"
+      ],
+      "estate_expansion_enabled": false
+    },
+    "LIB07": {
+      "status": "source_implemented_commissioning_pending",
+      "record": "rollout-settings-integration-20270102.md",
+      "repository_id": 1318044577,
+      "ruleset_id": 29688322,
+      "opentofu_version": "1.13.0",
+      "github_provider_version": "6.13.0",
+      "native_provider_init": "passed_signed_lockfile",
+      "local_provider_execution": "blocked_before_handshake_by_unix_socket_restriction",
+      "hosted_validation_observed": false,
+      "live_plan_observed": false,
+      "durable_backend_commissioned": false,
+      "settings_apply_invoked": false,
+      "remaining_gates": [
+        "Hosted native validation and read-only live import/plan",
+        "Owner durable backend identifier",
+        "Native lock contention and backup/restore qualification",
+        "No-unintended-change adoption and existing writer handoff"
+      ],
+      "f02_policy_delta": [
+        "F02 generic desired payload adds dependency-review and privacy-and-secrets checks",
+        "F02 generic administrator bypass differs from received no-bypass policy"
+      ],
+      "unassessed_fields": [
+        "permission-filtered security_and_analysis"
+      ]
     }
   }
 }
