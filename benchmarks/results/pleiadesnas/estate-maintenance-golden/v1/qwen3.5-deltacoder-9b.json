@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "smoke": false,
+  "recorded_at": "2027-01-02T14:01:08Z",
+  "target": "pleiadesnas",
+  "benchmark_id": "estate-maintenance-golden",
+  "benchmark_version": "v1",
+  "model": {
+    "id": "qwen3.5-deltacoder-9b",
+    "hf_repo": "danielcherubini/Qwen3.5-DeltaCoder-9B-GGUF",
+    "gguf_file": "DeltaCoder-9B-v1.1-DPO-Q4_K_M.gguf",
+    "revision": "b9e26f39337ba52f96388f6354e9c3a9bdf6ae3b",
+    "sha256": "6a564e58c0f9d6d4a4ee8d6c09f8e76ac2b4bffce63e60e9ff4236a82480c9df",
+    "quant": "Q4_K_M",
+    "tier": "primary",
+    "supports_mtp": false
+  },
+  "runtime": {
+    "harness": "hermes-agent",
+    "backend": "llama-server-docker",
+    "image": "ghcr.io/ggml-org/llama.cpp:server",
+    "mtp_verified": false,
+    "hardware": {
+      "host": "pleiadesnas",
+      "cpu": "8 vCPU x86_64",
+      "ram_gb": 32,
+      "accelerator": "CPU-only"
+    }
+  },
+  "metrics": {
+    "total_tasks": 5,
+    "passed_tasks": 0,
+    "pass_rate": 0.0,
+    "tool_call_validity": 0.0,
+    "wall_clock_seconds": 1658.369,
+    "median_task_seconds": 331.864,
+    "tokens_per_second": 0.0,
+    "timeouts": 5,
+    "oom_or_crashes": 0,
+    "oom_or_crash_rate": 0.0
+  },
+  "tasks": [
+    {
+      "id": "estate_ruff_e402_fix",
+      "passed": false,
+      "tool_call_valid": false,
+      "elapsed_s": 332.298,
+      "detail": "timeout"
+    },
+    {
+      "id": "estate_merge_conflict_resolve",
+      "passed": false,
+      "tool_call_valid": false,
+      "elapsed_s": 330.384,
+      "detail": "timeout"
+    },
+    {
+      "id": "estate_workflow_input_injection_hardening",
+      "passed": false,
+      "tool_call_valid": false,
+      "elapsed_s": 331.848,
+      "detail": "timeout"
+    },
+    {
+      "id": "estate_citation_version_sync",
+      "passed": false,
+      "tool_call_valid": false,
+      "elapsed_s": 331.864,
+      "detail": "timeout"
+    },
+    {
+      "id": "estate_renovate_governance_fix",
+      "passed": false,
+      "tool_call_valid": false,
+      "elapsed_s": 331.975,
+      "detail": "timeout"
+    }
+  ]
+}
