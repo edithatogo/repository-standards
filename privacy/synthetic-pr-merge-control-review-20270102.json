@@ -3,7 +3,7 @@
   "control_identity_transition": {
     "changed_controls": {
       "scripts/secrets_scan.py": {
-        "current": "sha256:cdff9d6006b4da4dc69bf7617a30159aa086af164afb26cebe5a26a4a79df44c",
+        "current": "sha256:df41382ff593fd89e84ed58fe6f72452a4dd805b20800440bf1bd6537fe3c3ac",
         "previous": "sha256:b291971a3942d24d865193f5f6930ede1d8807bb8ce81045c4fde1ddfbb43470"
       }
     },
