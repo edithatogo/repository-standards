@@ -39,7 +39,9 @@
     903,
     904,
     907,
-    910
+    910,
+    909,
+    919
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -505,9 +507,14 @@
         }
       },
       "remaining_gates": [
-        "Final protected receiving via the linked PR after immutable producer adoption",
         "One qualified public consumer before estate expansion"
-      ]
+      ],
+      "protected_receiving": {
+        "pull_request": 909,
+        "reviewed_head": "a47ac44bbd9a2d7e5fadf0dd3bcba4b4cbaf82ca",
+        "received_commit": "af779453b39f56a41431782129bd13133ccd0ee7",
+        "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/909"
+      }
     },
     "LIB05": {
       "status": "source_qualified",
@@ -675,12 +682,17 @@
         "maintenance_cost_reduction_claimed": false
       },
       "remaining_gates": [
-        "Final protected receiving via the linked PR after immutable producer adoption",
         "External consumer deliveries must include the shared helper and their own source/receiving qualification"
-      ]
+      ],
+      "protected_receiving": {
+        "pull_request": 909,
+        "reviewed_head": "a47ac44bbd9a2d7e5fadf0dd3bcba4b4cbaf82ca",
+        "received_commit": "af779453b39f56a41431782129bd13133ccd0ee7",
+        "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/909"
+      }
     },
     "LIB06": {
-      "status": "source_implemented_receiving_pending",
+      "status": "received_rollout_observation_and_consumer_asset_integration",
       "record": "rollout-settings-integration-20270102.md",
       "base_sha": "55da846222eedb2142f3a7ac6c3e2cc33cd69701",
       "source_scope": [
@@ -693,19 +705,105 @@
       "first_consumer": {
         "repository": "edithatogo/physiology-medallion",
         "repository_id": 1517958168,
-        "received": false,
-        "execution_observed": false,
-        "correct_repair_verified": false
+        "received": true,
+        "execution_observed": true,
+        "correct_repair_verified": false,
+        "pull_request": 6,
+        "authoritative_state_url": "https://github.com/edithatogo/physiology-medallion/pull/6",
+        "proposed_head": "eb5f323626d1827094850c250a2c79084156fd2d",
+        "producer_revision": "2b9f58832fdabc7f410259fba491d1ca44498788",
+        "local_native_tests": 92,
+        "received_commit": "ebf93b828680e5c49974e779b31fb1ed09e63467",
+        "received_tree": "9d38e0c37e4f02ecf0928a89cee079010c645b92",
+        "tree_equality_verified": true,
+        "preview_run": 53239502065,
+        "preview_status": "failure",
+        "preview_agent_status": "LimitsExceeded",
+        "steps_used": 12,
+        "max_steps": 12,
+        "publish_outcome": "skipped",
+        "execution_artifact_id": 18441319459,
+        "execution_artifact_sha256": "ea3060e22b3293e672c102c551e687320633b8f478359e74e9bace372e346bc4",
+        "raw_receipt_state": "valid",
+        "receiving_record_pull_request": 7,
+        "receiving_record_received_commit": "9a95fac689cef41a9e26df40d9f85a8ca5f8aea6",
+        "receiving_record_tree": "c898da6a8c14230a1c3c7d81d272b4f2f1c4bb7b"
       },
       "remaining_gates": [
-        "Protected source receiving",
-        "First public consumer native checks and actual execution",
-        "Independent correct-repair receiving before wider rollout"
+        "Qualify successful bounded consumer agent completion; preserve the source-bound 12-step LimitsExceeded attempt",
+        "Independent correct-repair receiving before wider rollout",
+        "Native multi-gitter traversal qualification before fleet transport use"
       ],
-      "estate_expansion_enabled": false
+      "estate_expansion_enabled": false,
+      "receiving": {
+        "pull_request": 919,
+        "reviewed_head": "beb8dad24f5124a97fd3707a1eea66b0fba593e3",
+        "received_commit": "2b9f58832fdabc7f410259fba491d1ca44498788",
+        "received_tree": "47eec92075a4736591ddcb1b7208069af3cddda4",
+        "tree_equality_verified": true,
+        "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/919"
+      },
+      "qualification": {
+        "hosted_policy_run": 53238132711,
+        "tests_run": 5531,
+        "modules": 419,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 179,
+        "native_python_security_selected": 781,
+        "native_python_security_scanned": 781,
+        "native_findings": 146,
+        "new_native_fingerprints": 0,
+        "multi_gitter_release": "0.64.0",
+        "multi_gitter_native_scope": "version/help only; actual native traversal not claimed"
+      },
+      "estate_intake_repair": {
+        "previous_failed_run": 53232488810,
+        "verified_run": 53238661240,
+        "verified_job": 164868541463,
+        "producer": "2b9f58832fdabc7f410259fba491d1ca44498788",
+        "artifact_id": 18441935781,
+        "artifact_sha256": "11dd916ec7450baa44222ff7a5bbe24a25be93cbe8df8ec721c3bd456930f947",
+        "observed_public_targets": 23,
+        "unknown": 0,
+        "inventory_skips": 0,
+        "failures": 0,
+        "write_authorized": false,
+        "model_authorized": false,
+        "aggregate_status": "not_published_public_scope_discovery_unavailable",
+        "aggregate_job": 164870642008,
+        "aggregate_is_separate_from_inventory": true
+      },
+      "native_transport_qualification": {
+        "workflow": ".github/workflows/estate-conformance.yml",
+        "dispatch_input": "native_rollout_preview",
+        "default_enabled": false,
+        "fixed_public_target": "edithatogo/physiology-medallion",
+        "library": "multi-gitter",
+        "version": "0.64.0",
+        "mode": "full_existing_wrapper_dry_run",
+        "permissions": {
+          "contents": "read",
+          "pull-requests": "read"
+        },
+        "hosted_execution_observed": false,
+        "publication_authority": false
+      },
+      "producer_agent_observation": {
+        "run_id": 53238595886,
+        "workflow": ".github/workflows/agent-documentation-checker.yml",
+        "workflow_revision": "be83c348e72f189b46e12ea69ef761f3ae2818c3",
+        "status": "TimeExceeded",
+        "steps_used": 5,
+        "max_steps": 6,
+        "publish_outcome": "skipped",
+        "artifact_id": 18441963102,
+        "artifact_sha256": "dfff6a1232eb270061ca7e68a34e1a3c5b42a451c67afe38a041472171a1e548",
+        "repair_verified": false
+      }
     },
     "LIB07": {
-      "status": "source_implemented_commissioning_pending",
+      "status": "received_import_and_drift_integration_repository_drift_open",
       "record": "rollout-settings-integration-20270102.md",
       "repository_id": 1318044577,
       "ruleset_id": 29688322,
@@ -713,12 +811,12 @@
       "github_provider_version": "6.13.0",
       "native_provider_init": "passed_signed_lockfile",
       "local_provider_execution": "blocked_before_handshake_by_unix_socket_restriction",
-      "hosted_validation_observed": false,
-      "live_plan_observed": false,
+      "hosted_validation_observed": true,
+      "live_plan_observed": true,
       "durable_backend_commissioned": false,
       "settings_apply_invoked": false,
       "remaining_gates": [
-        "Hosted native validation and read-only live import/plan",
+        "Resolve observed repository-resource drift without applying unintended changes",
         "Owner durable backend identifier",
         "Native lock contention and backup/restore qualification",
         "No-unintended-change adoption and existing writer handoff"
@@ -729,7 +827,48 @@
       ],
       "unassessed_fields": [
         "permission-filtered security_and_analysis"
-      ]
+      ],
+      "receiving": {
+        "pull_request": 919,
+        "reviewed_head": "beb8dad24f5124a97fd3707a1eea66b0fba593e3",
+        "received_commit": "2b9f58832fdabc7f410259fba491d1ca44498788",
+        "received_tree": "47eec92075a4736591ddcb1b7208069af3cddda4",
+        "tree_equality_verified": true,
+        "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/919"
+      },
+      "hosted_validation": {
+        "run_id": 53238132703,
+        "native_mocked_policy_cases": 3,
+        "failures": 0
+      },
+      "live_plan": {
+        "run_id": 53238661282,
+        "artifact_id": 18441795954,
+        "artifact_sha256": "d8bcf462d11ed79c7c72d8c12347ba80fc842fba768774c6e3d9ee44c65645d5",
+        "source_commit": "2b9f58832fdabc7f410259fba491d1ca44498788",
+        "access_outcome": "managed_resources_observed",
+        "repository_action": "update",
+        "ruleset_action": "no-op",
+        "plan_exit_code": 2,
+        "drift": "detected",
+        "state_scope": "disposable_local_inspection"
+      },
+      "read_app_inspection": {
+        "broker": "scripts/estate_audit_credential.py",
+        "fixed_purpose": "settings-inspect",
+        "repository_id": 1318044577,
+        "permissions": {
+          "administration": "read",
+          "contents": "read",
+          "metadata": "read"
+        },
+        "existing_allowlist_membership_required": true,
+        "revocation_required": true,
+        "credential_fallback": false,
+        "hosted_execution_observed": false,
+        "same_token_metadata_completeness_required": true,
+        "public_plan_projection": "fixed setting names and counts only; no values, raw plan or state"
+      }
     }
   }
 }

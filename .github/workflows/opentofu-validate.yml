@@ -7,11 +7,15 @@ on:
       - 'infra/**'
       - '.github/workflows/opentofu-validate.yml'
       - 'tests/test_opentofu_github_settings.py'
+      - 'scripts/estate_audit_credential.py'
+      - 'tests/test_estate_audit_credential.py'
   pull_request:
     paths:
       - 'infra/**'
       - '.github/workflows/opentofu-validate.yml'
       - 'tests/test_opentofu_github_settings.py'
+      - 'scripts/estate_audit_credential.py'
+      - 'tests/test_estate_audit_credential.py'
   workflow_dispatch: {}
   schedule:
     - cron: '43 20 * * 0'
@@ -58,7 +62,9 @@ jobs:
           tofu -chdir="$test_dir" test
 
       - name: Verify public inspection boundaries
-        run: python3 -m unittest discover -s tests -p test_opentofu_github_settings.py -v
+        env:
+          PYTHONPATH: scripts:tests
+        run: python3 -m unittest -v test_opentofu_github_settings test_estate_audit_credential
 
   inspect-live-settings:
     name: Inspect received GitHub settings
@@ -85,8 +91,14 @@ jobs:
 
       - name: Import into disposable state and inspect a native plan
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python3 infra/github-settings/inspect_settings.py --output artifacts/github-settings/inspection.json
+          ESTATE_AUDIT_AUTH_MODE: app
+          ESTATE_AUDIT_APP_ID: ${{ vars.ESTATE_AUDIT_APP_ID }}
+          ESTATE_AUDIT_INSTALLATION_ID: ${{ vars.ESTATE_AUDIT_INSTALLATION_ID }}
+          ESTATE_AUDIT_INSTALLATION_SELECTION: ${{ vars.ESTATE_AUDIT_INSTALLATION_SELECTION }}
+          ESTATE_AUDIT_OWNER: ${{ github.repository_owner }}
+          ESTATE_AUDIT_APP_PRIVATE_KEY: ${{ secrets.ESTATE_AUDIT_APP_PRIVATE_KEY }}
+          ESTATE_AUDIT_REPOSITORY_IDS: ${{ secrets.ESTATE_AUDIT_REPOSITORY_IDS }}
+        run: python3 -I scripts/estate_audit_credential.py settings-inspect
 
       - name: Retain allowlisted inspection summary
         if: always()

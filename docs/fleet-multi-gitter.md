@@ -57,6 +57,40 @@ refreshes as historical context. `pull_request` is present only after fresh
 readback, so a provider outage cannot discard the expected head or present an
 older PR/tree observation as current.
 
+## Hosted native wrapper qualification
+
+The existing `estate-conformance.yml` workflow has an explicit
+`native_rollout_preview` dispatch input, defaulting to false. After the workflow
+change receives ordinary protected integration, select that input on `main`:
+
+```bash
+gh workflow run estate-conformance.yml \
+  --repo edithatogo/repository-standards --ref main \
+  -F native_rollout_preview=true
+```
+
+This mode runs the full existing wrapper against the fixed public
+`edithatogo/physiology-medallion` target at concurrency 1. It verifies the pinned
+multi-gitter v0.64.0 archive before execution, uses a run-specific branch name,
+and supplies only the workflow token's `contents: read` and `pull-requests: read`
+permissions. The fixture refuses execution unless native `DRY_RUN=true` is
+present, then appends a marker to the disposable clone's regular README. No
+`--apply`, PAT, App key or publication is available in this job.
+
+The ordinary estate collector, inventory and aggregate publisher are skipped
+only for this explicit qualification mode. Full policy validation still runs
+first. Other dispatches, schedules and push behavior retain their existing
+gates. The native process is bounded to 900 seconds inside a 20-minute job.
+
+The artifact `fleet-native-preview-<run>-<attempt>` retains the normalized
+wrapper receipt and native version output even when execution fails. A
+successful changed-tree qualification requires an observed `previewed` target
+and its independent readback; version/help output alone is insufficient. If the
+workflow token cannot observe the fixed public consumer, the wrapper retains
+that failure without substituting a native-only result. This qualifies the
+preview path; protected receiving, publication and effectiveness remain
+separate gates.
+
 ## Ownership and outcomes
 
 Before traversal, the wrapper reads each target's numeric identity,

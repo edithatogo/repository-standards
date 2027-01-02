@@ -87,3 +87,92 @@ hosted checks, received producer identity and consumer observations separately.
 AM-WP1's fresh bounded write cases, independent repair acceptance, dedicated App
 commissioning and measured frontier comparisons remain open. No effectiveness,
 code-reduction or estate-completion claim follows from these integrations alone.
+
+## Received producer and first hosted observations
+
+[Implementation PR #919](https://github.com/edithatogo/repository-standards/pull/919)
+was received as `2b9f58832fdabc7f410259fba491d1ca44498788`. Its tree
+`47eec92075a4736591ddcb1b7208069af3cddda4` equals the reviewed candidate tree.
+The concurrent FAIR changes in #913/#915 were preserved. Hosted policy run
+`53238132711` passed 5,531 tests in 419 modules, with zero failures/errors and
+179 explicit skips. Native OpenGrep reviewed 781/781 Python files with the
+unchanged received catalogue and no new finding fingerprints. The local full
+suite's unchanged Unix-socket contract failure remains recorded separately.
+
+Hosted OpenTofu run `53238132703` passed actual configuration validation and
+three mocked policy cases. Received-main inspection `53238661282` imported
+both fixed resources and observed native tool versions. The main ruleset was
+`no-op`; the repository resource proposed an `update`, so plan exit `2` and the
+job failure correctly retained drift. No settings apply occurred. Artifact
+`18441795954` has SHA-256
+`d8bcf462d11ed79c7c72d8c12347ba80fc842fba768774c6e3d9ee44c65645d5`.
+Repository drift must be resolved before a no-change baseline is claimed.
+
+The pinned first-consumer caller is tracked by
+[physiology-medallion PR #6](https://github.com/edithatogo/physiology-medallion/pull/6).
+Its isolated local environment passed 92 native software tests and preserves the
+consumer's original Python 3.12.16 lock. The consumer was received as `ebf93b828680e5c49974e779b31fb1ed09e63467`;
+its tree `9d38e0c37e4f02ecf0928a89cee079010c645b92` equals the reviewed
+candidate. Hosted Census contracts and Software contracts passed. The BIDMC
+research failure matches the original timestamp-integrity failure on the
+unchanged baseline; all 13 frozen research inputs remained identical. CORA120
+source intake succeeded while scientific/publication acceptance stayed held.
+
+Manual dry-run preview `53239502065` is bound to that consumer commit and the
+received producer `2b9f58832fdabc7f410259fba491d1ca44498788`. Consumer receiving
+and actual execution are recorded separately from independent repair acceptance.
+The preview used all 12 configured steps and returned `LimitsExceeded`; publication
+was skipped. The cleanup and allowlisted execution-summary steps succeeded.
+Artifact `18441319459` has SHA-256
+`ea3060e22b3293e672c102c551e687320633b8f478359e74e9bace372e346bc4` and
+binds both source revisions, the fixed consumer ID, `dry_run: true` and the
+unsuccessful outcome. This verifies delivery, execution and failure evidence;
+it does not qualify successful maintenance or authorize estate expansion.
+
+Received-main estate run `53238661240`, inventory job `164868541463`, succeeded.
+Its intake receipt bound producer `2b9f58832fdabc7f410259fba491d1ca44498788`
+and observed all 23 public targets with zero unknown outcomes, inventory skips
+or failures. Both write and model authority remained false. Artifact
+`18441935781` has SHA-256
+`11dd916ec7450baa44222ff7a5bbe24a25be93cbe8df8ec721c3bd456930f947`.
+The previous failed run and its incomplete observations remain historical
+evidence; this fresh run verifies the repaired intake path.
+
+The same run's later `reconcile-estate` job `164870642008` stopped at
+`audit_public_scope_unavailable` before App token issuance or estate policy
+evaluation. That credential-broker source was unchanged and passed in the
+preceding run. The exact provider cause is unobserved. Aggregate publication
+was skipped, so the successful intake receipt does not establish a fresh
+estate-wide conformance aggregate.
+
+## Completing native transport and settings observation
+
+The existing estate workflow now includes an explicit, default-off
+`native_rollout_preview` manual mode. It runs the full multi-gitter wrapper
+against only the public physiology-medallion consumer, with concurrency one,
+a 900-second native limit, a run-specific branch and read-only contents/PR
+permissions. The checksummed native release executes a fixed disposable-clone
+fixture that refuses non-dry-run execution. Ordinary estate collectors and
+publishers are skipped only in this mode. A real `previewed` receipt and
+independent readback are required; release version/help output is insufficient.
+
+The settings observation reuses the existing audit App broker through the
+fixed `settings-inspect` purpose. It requires the existing secret allowlist,
+requests only administration/contents/metadata read permissions for the exact
+repository and revokes the short-lived token after inspection. Existing signing
+and App identity checks are unchanged. No new credential or permission grant
+is inferred. The same token must observe all ten merge-setting fields with
+valid basic types. Missing, invalid or unavailable fields keep observation
+incomplete even when the native plan reports no changes. Native drift/actions
+remain recorded. Public diagnostics expose only fixed setting names and counts.
+The next received run qualifies actual App access and the native plan; durable
+backend commissioning and writer handoff remain separate gates.
+
+The producer's documentation-checker run `53238595886` also emitted a valid
+execution-only artifact. It returned `TimeExceeded` after five of six steps
+and skipped publication. Its native workflow and initial checkout revision are
+PR merge ref `be83c348e72f189b46e12ea69ef761f3ae2818c3`. Artifact
+`18441963102` SHA-256 is
+`dfff6a1232eb270061ca7e68a34e1a3c5b42a451c67afe38a041472171a1e548`.
+Deterministic policy success does not turn either bounded agent failure into
+maintenance acceptance. These remain AM-WP1/AM-WP3 qualification inputs.

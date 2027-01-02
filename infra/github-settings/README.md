@@ -42,8 +42,18 @@ configuration behavior, not live
 import, backend durability, lock effectiveness or observed zero drift.
 
 The same workflow runs a bounded live inspection on received default-branch
-pushes, default-branch manual runs and a weekly schedule. With only the existing
-`contents: read` token, `inspect_settings.py` copies the four fixed configuration
+pushes, default-branch manual runs and a weekly schedule. The existing estate
+audit App broker's fixed `settings-inspect` purpose requests only
+`administration: read`, `contents: read` and `metadata: read` for repository
+`1318044577`. That ID must already belong to the configured secret allowlist;
+the minted response must identify the exact public repository. Existing App and
+installation identity checks remain in force. The broker passes the short-lived
+token only to the fixed inspection helper and revokes it on completion, failure
+or interruption. It accepts no arbitrary command, output path or PAT fallback.
+Missing existing App configuration stops before collection with a fixed reason
+code; absent inspection evidence cannot establish compliance.
+
+`inspect_settings.py` copies the four fixed configuration
 files to private `RUNNER_TEMP` storage, imports the two existing resources into
 disposable local state, and saves a normal native plan. These imports change only
 that temporary state; no settings apply command exists in the inspection path.
@@ -52,6 +62,30 @@ deleted with the temporary directory. Native exit `2` reports drift and fails
 the job; inaccessible resources, unexpected identities and incomplete evidence
 remain unknown. A successful observation covers only the declared settings;
 permission-filtered `security_and_analysis` is explicitly not assessed.
+
+Each resource summary includes `changed_public_attributes`: sorted top-level
+setting names from a fixed public allowlist, never their values or nested paths.
+`unassessed_change_count` counts other changed top-level attributes, including
+unknown or sensitive changes. An empty name list with a nonzero unassessed count
+does not mean a clean plan. These diagnostics never change the native plan's
+drift result. A restricted API response can omit merge settings that the provider
+reads as false or empty; compare complete authorized metadata before treating a
+reported mismatch as an intended settings change.
+
+The inspection also makes one bounded read of the fixed repository endpoint
+through the existing stdlib GitHub client, using the same scoped App token passed
+as `GITHUB_TOKEN` to OpenTofu. `repository_field_presence` contains only fixed
+configured merge-field names in `present`, `missing` and `invalid` lists. A present
+flag must be a boolean; a present title/message must be a nonempty string. Null,
+wrong-type and empty values remain unobserved and appear in `invalid`. This checks
+usable observation types, not enum policy. API errors and wrong repository
+identities leave all three lists unknown; response bodies, field values and credentials
+are never retained. Missing or invalid fields mark `access_outcome` as
+`incomplete_repository_observation`. The original native exit `2` and its drift
+actions remain recorded; even a native exit `0` cannot pass the job with incomplete
+field presence. `drift_scope: native_provider_plan` distinguishes a provider plan
+from a confirmed live-policy mismatch. This probe checks presence only and does
+not assess hidden security settings or grant any settings-write permission.
 
 This hosted inspection provides actual live plan evidence when provider reads
 are authorized. Its disposable state does not commission a durable backend,
