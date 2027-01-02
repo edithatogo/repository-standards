@@ -283,3 +283,418 @@ The prepared handoff files are `repository-standards-completion-report-20270102.
 `repository-standards-completion-evidence-20270102.zip`. They retain original
 receipts and exact receiving identities; the successor starts from current live
 state and preserves the completed work.
+
+## Successor follow-through — 2 January 2027
+
+### Reconciled receiving and ownership
+
+The successor starts from `651f9113b7c69eea97cb89d2766acb75bb237c14`, tree
+`ebfda14e92685fc43cd0c88f40bec981b4f341a2`, preserving received benchmark PR #949.
+The three saved Library inputs were recovered by exact filename; all 66 archived
+manifest members matched their recorded digests. PR #937 is received at
+`30fc4b2183f52a6af4caac20bfd78e2f2b25ab98`; its reviewed and received trees both
+equal `30827444b3c85ceeadd489e6513abda72b31bae5`. Policy run `53261176140`
+passed 5,599 tests across 425 modules, with 179 skips and zero failures, errors,
+crashes or timeouts. This remains historical qualification of those exact bytes.
+
+One integrator owns this candidate and its Conductor records. Checkpoint and
+router implementation have separate writers; independent reviewers do not
+publish. Initial readback found concurrent catalogue PR #952 and benchmark PR #953;
+their paths and ownership were preserved, including the pairing registry. Later
+source-bound readback through 08:51:54 UTC found #953 normally received at
+`c51867feab3673ab2a06bc753615661790ae3f77`. Reviewed head
+`135bad3167ff6f80e163140c2d513d6cd12c5ee4` and received commit share tree
+`55244de5af8fcb091921f5c9243144511254e6e7`; policy run `53267892914` succeeded.
+Its conflict-free integration into published `f2568e8` was adopted at remote merge
+`29a258d70b7702e3e76416eb96b88c54019bf309`, tree
+`6e3a92938234a3a3def20cec804216a277a80add`, without losing worktree edits. That merge
+changes only six already received benchmark files. Another merge sweep marked
+#955 ready and enabled auto-merge; the integrator restored draft status and verified
+`merged=false`, `auto_merge=null`. A comment claiming merged/admin-bypass was
+contradicted by that live state and is not receiving evidence. Catalogue #952 and
+nonoverlapping lint PR #957 retain separate ownership.
+
+The consumer's accepted PR #9 repair remains credited. Separately received
+dependency PR #4 advanced main to `8ef84f1e574aec5497b67b452cddcd03111bff75`, tree
+`2acfccc6a1ba0e56823b3160adcc58591fff63af`, with PyArrow 26.0.1. Preserve that owner
+change when reconciling the consumer guard. Python 3.12.16, readiness, research
+inputs and the separate FAIR work remain unchanged by maintenance.
+
+### Setup diagnosis and bounded correction
+
+The original setup run `53253521430` and 626-byte archive remain unchanged.
+Fresh native logs and the archive establish `LimitsExceeded` at 12/12 calls, an
+enabled report hook, no accepted or rejected submission and zero guardrail blocks.
+Only the execution summary was retained; no action trajectory is available.
+Generic LiteLLM provider-list notices do not establish errors, retries or billing.
+Why no submission occurred remains unknown.
+
+Source review found a completion-instruction inconsistency: setup permits
+uncertainty or no confirmed defect, while the shared edit instruction required
+passing validation before every submission. The correction is setup-only: an
+unchanged tree may submit a truthful unverified or no-confirmed-defect report;
+an edited candidate still requires relevant validation. The prompt excludes
+research acquisition and scientific analysis. This is not asserted as the
+historical failure's cause.
+
+The runtime retains bounded `attempted`, `command_attempted`,
+`unsuccessful_result` and `timed_out` counters. A command attempt can fail before
+a process starts, so the receipt does not call it observed native execution or
+exit. The final report-state enum distinguishes missing, symlink, non-regular,
+oversized, invalid-encoding, empty, ready and unavailable reports. No command,
+raw model output or report text is retained. Missing historical fields remain
+unknown. A ready report cannot promote exhaustion or another failed outcome;
+the existing submission hook remains authoritative.
+
+Independent qualification passed 59 focused tests, ten additional report-state
+cases, six malformed-diagnostic cases, four unsuccessful completion states and
+an inert launch-error check. All 39 workflows change only the helper digest;
+only the setup configuration prompt changes. Models, step limits, permissions,
+triggers and time limits remain unchanged. The native 900-second setting remains
+cooperative between calls; the 25-minute workflow cap is separate. Local checks
+do not establish installed mini-SWE or actual-model qualification. The original
+diagnostic naming finding and failed baseline checks remain retained.
+
+### Local checkpoint and router components
+
+The existing SQLite store verifies canonical object state and its digest before
+reads and transitions, rejects corruption without rewriting it, enforces supported
+transitions and closes connections. Optional `expected_step` provides stale-write
+refusal inside the write transaction. Omission retains serialized append behavior.
+The schema is unchanged; unsupported historical statuses are refused, not migrated.
+
+Implementation and independent review each passed nine native tests. Additional
+independent checks read and resumed a baseline-created database, recovered after
+commit but before a process returned a result, rejected stale replay, and rejected
+inconsistent interruption metadata. The baseline's ten subtest failures and three
+errors are retained. This qualifies local integrity, transitions, concurrency and
+restart. Its digest does not authenticate metadata, source authority or rollback
+history. No production caller or remote durable backend is migrated;
+`maintenance_state.py` and `remediation_ledger.py` remain unchanged.
+
+The router replaces the recent-50 all-status query and error-to-zero fallback
+with queued and in-progress inventories bounded to twelve rows each. Admission
+requires complete, valid observations, distinct run IDs and a combined count
+below the unchanged threshold of twelve. Twelve validated observed runs establish
+a hold even if truncated; the exact count then remains unknown. Unavailable,
+malformed, incomplete and inconsistent observations fail closed.
+
+A bounded versioned artifact retains source/router identities, capacity,
+disposition and dispatch acknowledgment for thirty days. It contains no raw
+provider response or credential. An ambiguous dispatch response is retained
+without retry. Receipts remain `observation_only`, with downstream
+`execution_verified: false`. Eighteen source tests passed: twelve native Bash/jq,
+four pairing and two pinact cases, without skips, failures or errors. The original
+unavailable-capacity regression remains retained. Triggers, subscriptions,
+eligibility, permissions, concurrency, timeout, checkout, original environment
+entries and registry are unchanged. Serial observations do not reserve capacity;
+an artifact does not qualify a durable queue or delivery/recovery at capacity.
+
+### Admission and commissioning holds
+
+The native enforced OpenGrep gate failed on the initial 49-file maintenance
+snapshot, before the router addition. It scanned all 819 selected Python files
+with no skips and retained four unresolved warnings in unchanged benchmark source:
+two file-permission observations and two `urllib` observations. Separate focused
+checks found no live finding or admission conflict in the maintenance files or
+the later router test. This is not a passing whole-tree gate or a full post-router
+scan. At that observation, concurrent PR #953 owned the unreceived benchmark repair.
+It has since been normally received and integrated at the source-bound revisions
+above. A fresh combined local enforced scan subsequently passed on bound code tree
+`e2243b5652ecf6fcf843a2cc2529c3253e7cee62`. The receipt checkout HEAD label is
+`f2568e8`; its actual identity is the combined tracked bytes, with Python inventory
+SHA-256 `cb5929abf1ed3d2f14da0b9491ee832d2c5aaf1cef36e61c5532ee230c80199e`.
+It does not qualify another tree or replace hosted checks and protected receiving.
+
+OpenGrep 1.33.1 applied 68 pinned rules to all 821 selected Python files, with no
+skips or analysis errors: 146 observations comprised 93 admitted warning/error
+observations and 53 notes, leaving zero unresolved and two inactive admissions.
+The scan completed in 124.219 seconds within the unchanged 300-second budget.
+Admission catalogue SHA-256
+`54ca6cf535de96c1a47d0c6f9b9cbc1a27684ce876b997b08190a4a8bbad84bd` is unchanged.
+The immutable received producer `8964dd3fe4b14fb5c4318f0a9ccc9ccc03ddf84e`
+was verified against 2,887 archive blobs; all 3,001 tracked combined-source entries
+remained unchanged through the checks. Full-repository Ruff, actionlint over 160
+tracked workflows and ShellCheck over 23 tracked shell scripts also passed. The
+security/quality receipt digest is
+`c5c58536bb9e3bf3751c06b596cee23a3754d608730f16f92378060638c3a04a`.
+The original four-warning failure and exact scan scope remain recorded. No warning
+was waived or suppressed, and no admission was renewed. The historical runner
+`shell=True` admission remains inactive and unchanged.
+
+The earlier guard run `53262758252` observed 34/34 prior runs. The latest retained
+native observation, run `53269897114` at published `f2568e8`, inspected 37/37 and
+still held at 5,000 estimated against 5,000 allowed. The accounting counts are
+retained native-log observations; the saved local raw log is unavailable after
+executor loss. Agent and safe-output jobs were skipped. Original PR-event run `53253386439` remains at
+attempt 1, head `e4eda4c8bacd7d2077fef3d6928af5a995ffcfdf`; its original
+10,406-character diff remains the assessment scope. No rerun, dispatch substitute,
+accounting reset or limit change was made. The earliest calculated release remains
+just after 3 January 2027, 14:03:15 Australia/Brisbane, conditional on later usage
+and a fresh complete guard observation. This is neither a model assessment nor
+a provider-billing observation.
+
+The dedicated-App configuration failure remains unresolved. A later authorized
+owner-settings visit returned 404 for the named writer URL, and the owned-App
+and installation lists did not identify the intended writer. This supersedes the
+earlier access-wall observation for that visit only; it does not prove global App
+absence, key validity or permissions. The exact missing inputs remain the existing
+numeric `LOCAL_AGENT_PR_APP_ID` and `LOCAL_AGENT_PR_APP_INSTALLATION_ID`.
+The protected `LOCAL_AGENT_PR_APP_PRIVATE_KEY` reference remains unchanged and
+untested. No audit/settings identity was substituted, no grants were created,
+and unchanged configuration was not retried. Eight ordinary publishers remain
+unmigrated. After an authorized existing configuration correction, use default
+main with `verify_pr_writer_app=true`, `dry_run=true`, `allow_write_branch=false`,
+`allow_write_pr=false`, `task_type=auto`, and empty `task_prompt`; there is no
+manual `standards_ref` input. Unattended required checks and admitted-head
+concurrency must then pass before ordinary migration; conflict publication stays
+separate.
+
+Settings commissioning still needs the existing credential for repository
+`1318044577` with metadata read, contents write and administration write, plus
+the existing backend type, destination, named owner, non-secret configuration and
+authorized runner access. No backend override, backend configuration or state file
+was found in the recovered workspaces; a backend elsewhere remains possible.
+Run `53245146051` remains partial: ten merge fields and two no-op resources,
+with overall failure because bypass actors were hidden. Connector observations
+cannot populate native state. Complete same-token observation, no-unintended-change
+adoption, locking, private backup/restore and lineage/serial migration are required
+before handing off both `scripts/f02_apply_settings.py --apply` and
+`scripts/estate/enforce_version_rulesets.py --apply`; the latter also changes merge
+settings. The owner reported not knowing the existing credential/backend details,
+so these exact inputs remain unsupplied. Do not invent a destination or expand
+grants. Preserve both existing writer boundaries until commissioning. Strict checks,
+no bypass actors and zero mandatory human approvals remain unchanged.
+
+The accepted documentation repair is preserved and is not repeated as a missing
+gap. Estate run `53252731567` remains historical publication success within its
+original, now-expired validity window; no expiry is renewed. Clean submission,
+valid candidate, independent correctness, protected receiving and operational
+readiness remain separate. Native publication, per-target protected receiving,
+idempotence, rollback, recurrence, ordinary signing, durable delivery, caller
+migration and generator-owned producer repair still require their existing gates.
+Use F04/F06 comparative admission before performance or frontier claims.
+No new automatic wakeup or publisher is enabled by this source package.
+
+### Preserved failed suite and recovery boundary
+
+The initial isolated full local run on the published 51-production/test-file
+snapshot finished with **5,629 tests, three failures, one error and 179 skips**
+in 1,493.685 seconds, exit 1. Three Unix-socket cases produced two failures and
+one error after socket construction raised executor `PermissionError`, errno 1.
+The remaining failure was
+`test_issue_lifecycle.ExecutionTests.test_native_validation_fix_and_review_pass_survive_restart`:
+the unchanged ten-second round deadline held as `worker_timeout`, with no completed
+checks, review or write. Narrow reruns passed in 1.401 and 1.613 seconds; the phase
+consuming the original deadline remains unknown. Those passes do not replace the
+failed full run. No assertion, skip or timeout was changed.
+
+The original result and diagnosis digests remain
+`a300c819e677637d6466ab86494860610f03a7bb245c2e58135992d1c7adb45c` and
+`972b0f939b0f1deb0cba8dfe2dca587d5bc10816fd989644292afe54a0e75c4f`.
+Executor reset removed their original temporary logs/JSON, the workflow/job
+inventory raw files and local fleet/event review artifacts. Retained tool
+observations are new recovery records, not those original bytes. Fleet/event source
+was recovered from retained exact patches and verified against reviewed hashes.
+The manifest now binds **55 production/test files**; the four Conductor records and
+separately received benchmark files are outside that count.
+
+A post-recovery full-run attempt against code snapshot tree
+`e2243b5652ecf6fcf843a2cc2529c3253e7cee62` stopped during transient workspace
+`ENOSPC` while scanner staging occupied the remaining space. Its stdout log ends
+at 98,304 bytes mid-Conductor test, and the wrapper could not write the result JSON.
+There is **no completed count or conclusion** for that attempt. Preserve it as an
+environment/log-storage failure, not a passing suite. The unchanged-code retry with
+logs in temporary storage began at 2027-01-02T09:08:40.011047Z and completed with
+**5,639 tests in 1,159.464 seconds, three failures, one error and 179 skips**, exit 1
+(wall time 1,163.3173504119986 seconds). Its actual source tree remains
+`e2243b5652ecf6fcf843a2cc2529c3253e7cee62`. The complete 1,028,935-byte log SHA-256 is
+`37f1982a6a9eae55b4d01a39dbcc6d6473e1f898c4d340e175f64e0feb965ccd`;
+the completed result JSON SHA-256 is
+`8a17b9b3796cfc8117b039d184c4ad69b69cc0fc5b83e4c3298edd03c28f3c2e`.
+
+The three Unix-socket cases again produced two failures and one error at socket
+construction with `PermissionError(1)`. The remaining failure was
+`test_agent_preflight.RealRepositorySmokeTest.test_real_agent_preflight_subprocess_smoke`:
+its branch diff check reported `origin/main...HEAD: no merge base`. Independent
+diagnosis established that the original HEAD `f2568e8` and `origin/main` `c51867f`
+were shallow boundaries although both authentic commit objects name parent
+`651f9113b7c69eea97cb89d2766acb75bb237c14`. The initial focused reproduction failed
+identically. Authentic history recovery in a separate checkout restored that merge
+base while preserving the exact e224 source/index tree, original HEAD and base.
+One corrected native smoke command passed: exit 0, 2.0852 seconds native time,
+53 policy tests and all four compile/diff items, with original smoke assertions
+satisfied. No source, test, timeout or base was changed; no full-suite repeat was
+performed. Diagnosis SHA-256 is
+`d940c8580157ea884271eb841081a0b0794cf5370dd0aa3eb973ea85c12c1ce8` and corrected
+native receipt SHA-256 is
+`450606d050e1b040a068f6c70721c2bc58f748c5d2e42d79af3de7bfb10b1823`.
+That narrow pass does not replace the failed full run. The earlier issue-lifecycle
+deadline case passed in this run.
+The full suite remains **failed and unqualified**. The combined local security and
+required-quality gates above passed; the four-record Conductor delta passed its
+separate isolated-copy check with 29 tracks, no metadata findings and no generated-view
+drift. Passing full-suite qualification, hosted checks and normal protected receiving
+remain open.
+
+### Local fleet and maintenance-event receipt qualification
+
+The existing `fleet_rollout.py` retains source-bound incomplete target state before
+traversal, unconfirmed execution before the native command, candidate number/head
+binding before detailed readback and incremental independent target outcomes.
+Private owned-file replacement stops further traversal when a receipt checkpoint
+is unavailable. Independent finding `FLEET-INTERRUPT-01` was corrected: interrupted
+refresh retains both target `script_changed` and global `source_changed`; a later
+read-only refresh cannot erase that hold or return CLI success. Writer and reviewer
+each passed 20 local tests, with five additional independent checks. Its retained
+two-file supplemental OpenGrep result has zero findings/errors/skips across 68
+rules; this does not replace the combined enforced scan. Original negative results
+remain historical, but their raw files are unavailable.
+
+The maintenance-event wrapper reserves a private mode-0600 destination, writes
+the complete existing source/context with `result=incomplete`, and synchronizes
+both file and directory before the fixed command. It stages the bounded final
+projection privately and checks the reservation inode before atomic replacement.
+Commands, authority checks, projection and execution budgets remain unchanged.
+Writer and independent reviewer each passed 18 tests; the independent harness
+passed 12 additional checks. Three inert process exits 73 retained incomplete
+evidence; two ordinary concurrent claimants produced exits 0/2 and one inert
+command. The recovered unchanged source passed a fresh 18-test run in 0.762 seconds.
+
+The persistence claim is bounded: failures before successful replacement retain
+the incomplete reservation when it remains present. A directory-fsync failure
+**after replacement** can leave `result=observed` and `operation_exit_code=0` while
+the wrapper returns 2 and prints no success summary. Operation observation and
+final persistence qualification are different facts; neither failure authorizes
+a repeated operation. Missing or changed destinations are held without overwriting
+an unrelated file. The reviewed source has no later temporary-path cleanup change.
+These local cases do not qualify a durable remote backend, distributed lease or
+duplicate suppression, runner-loss recovery, native publication, protected target
+receiving, idempotence, rollback or recurrence.
+
+### Workflow/job inventory and consumer native software checks
+
+An independent source enumeration at published `f2568e8` covered **160 workflows,
+267 declared job IDs and 1,593 steps**, with 18 binding-validation groups passed.
+The registry side contains 120 workflows/227 jobs; the 39 generated workflows/39
+jobs and router 1/1 are separate. The 40 router subscriptions cover 92 jobs through
+aggregate workflow conclusions, without job-specific subscriptions. Of 49
+unsubscribed standalone workflows excluding the router, two have explicit legacy
+exclusions and 47 have unknown omission reasons. There are 31 reusable-only
+workflows, 10 source callsites to nine targets and 22 without a visible local
+caller; external consumers remain unknown. Recovery ownership and live disposition
+are not invented from a pairing. The original inventory raw files are lost.
+The first recovered extraction passed 16 checks and matched the workflow byte
+arrays and totals, but independent review found 117 omitted declared context fields
+across 85 workflows and 101 jobs (`INVENTORY-COVERAGE-01`): `env`, outputs,
+defaults, `environment`, cache mode and run name. Its summary digest remains
+`802112ad064ed86b7a10d8b998bb5e6177586bb729d0168ea12f9a30180e9794`;
+that artifact, the 20-check projection review and negative finding are preserved.
+
+The corrected source-only extraction retains every declared workflow context and
+complete job definition, with 18 current builder checks and 23 independent checks
+passing. All 160 workflow contexts and 267 job definitions match immutable
+`f2568e8`, all 117 omissions are resolved, and the counts are unchanged. Corrected
+summary SHA-256 is `d8f354a676e8007cd68b50206ed9ca35dbc01e490df2dab8ebfb82ba687bcfae`;
+independent review SHA-256 is
+`d50d38306a924389d6d4689a8152aaa9c2e654a9f3e3630c9d1aef3132d600b5`.
+These new 18 checks are distinct from the lost original 18-group/oracle artifacts.
+Declared context is not evaluated runtime inheritance or matrix execution; registry
+categories do not prove model-free behavior or commissioning, and pinned callsite
+refs do not resolve historical target bytes. Native delivery, unknown
+owners/dispositions and AM-WP2 acceptance remain open.
+
+Consumer guard PR #11 head `46a55fdf68f0d6df5d76bb5c2a686c8dba5e3425`, tree
+`f8a898be80b52ee4a83c366f1ede68d9a73c487d`, passed 92 native software tests in 5.093
+seconds in [run 53270088382, job 164968432799](https://github.com/edithatogo/physiology-medallion/actions/runs/53270088382/job/164968432799).
+[Census run 53270088361, job 164968432569](https://github.com/edithatogo/physiology-medallion/actions/runs/53270088361/job/164968432569)
+and [public-metadata build 53270088372, job 164968432766](https://github.com/edithatogo/physiology-medallion/actions/runs/53270088372/job/164968432766)
+also passed. CORA120 contactless intake and BIDMC reference benchmark jobs were
+skipped; no scientific acquisition or analysis was performed. The unrelated earlier
+BIDMC timestamp failure is not a maintenance regression. PR #11 was still draft and
+unreceived at readback. Its checks qualify only that older exact head, not future
+reconciliation with received PyArrow 26.0.1 main. Preserve the accepted 94-word
+documentation repair, default-main-only setup caller and locked receiving
+dependencies. Producer and consumer protected receiving still precede generated
+setup qualification; that preview is not the separate 9B edit/PR acceptance or
+ordinary signed-publisher qualification.
+
+The existing 4B issue-opened comment/label fixture, 9B edit/PR and ordinary signing,
+complete native delivery/recovery, checkpoint caller migration, generator-owned
+producer repair and coordinated active frozen-admission renewal remain unfinished
+implementation/acceptance work. Missing App/backend inputs do not close those
+independent gates. Use the existing F04/F06 comparative admission before frontier
+or performance claims; retain strict receiving and the existing single readiness
+authority.
+
+A separate local integration preview then combined the guard with received
+PyArrow 26.0.1 main on tree `389c86a67117f029970f02a1decbabe656da131c`.
+Fresh isolated Python 3.12.16 installed all four existing hash-locked wheels without
+inheriting system site-packages. The six isolated checks passed: 92 software tests
+in 13.394 seconds, eight Census tests, infrastructure, a 42-entry catalogue,
+metadata for 12 sources/23 manifests, and a four-file static metadata site.
+All 247 preview files remained unchanged after validation. The accepted documentation
+blob `1dd59f48ee86580cbf0c2535bb655007a89f3f79` and existing caller SHA-256
+`c2854e27450efd90ad3a87ae220dfeca09621790da776202406a95d93e1c9644` are preserved.
+FAIR PR #5 at `d800c498e0029be3eae40f2981c02bdb97256967` remains separate.
+The local integration receipt SHA-256 is
+`75a283440b3769a0f781e7e8db7cd52c50a2e1949391188414c315fa3f5be32a`.
+This is distinct from the older-head native 92-test result. No new native run,
+producer-pin update, research execution or protected receiving is established;
+publication, resulting-head checks and receiving remain open.
+
+The combined changed-path preflight passed on tree
+`144704557e46cc602467d5477d451e6db84abf7b` in 140.2145 seconds, exit 0.
+Its five groups passed: 151 tests across eight isolated modules, 17 blob/integrity
+checks, 42 workflow-hygiene checks, four Conductor-coherence checks and four
+compile/diff checks. The classification listed 60 paths: 59 tracked candidate paths
+plus the untracked local `.venv` symlink, which is outside the candidate tree and
+publication. Receipt SHA-256 is
+`d5f17cc6678d88f55c78b648316f7942883eb96741a5279251ca4ad3ec8f8062`.
+The subsequent inventory evidence correction changes only Conductor records and
+receives its own isolated metadata/view check and independent delta review. This
+preflight does not replace the completed failed full-suite result or establish
+protected receiving.
+
+A later live readback found lint PR #957 received at
+`ec577f316cc3c1d9216b6f71563d9c4db14be4f8`, tree
+`a26808c7e5778cf0e019e3ebd64e5674e85c6b56`, at 09:20:51 UTC on 2 January 2027.
+Its reviewed head was `fcf830ec43f83c33c1c62dedc1bb7e30a28f9da4` and its ten
+separate lint files do not overlap this owned delta. The integrator prepared a separate local successor preview preserving those ten
+files. It is unpublished; the earlier e224 full-suite/security observations are not
+relabelled to that newly received source.
+
+Native [privacy job 164985201797](https://github.com/edithatogo/repository-standards/actions/runs/53275283578/job/164985201797)
+failed on candidate `29a258d70b7702e3e76416eb96b88c54019bf309`, reporting two
+`generic-api-key` observations at line 37 of the followthrough evidence JSON.
+Independent review classified both observations as the recorded source-file digest,
+not credentials. Review SHA-256 is
+`9d7e745d86b28198f215c9cdfb1afab0d3b03318cffe70b7980da46cd3b0aa27`.
+The unchanged received producer `7d5d0d663e6daaa0c18745991eafc2fc5a97f9d8` still
+reports two detections, zero reviewed nonsecret findings and two blocks over that
+actual history range. The classification is not scanner admission, and the failed
+native gate remains preserved.
+
+Evidence schema version 2 now uses explicit `path` and `sha256` records, preserving
+all 55 original source bindings exactly. No registry, scanner, configuration or pin
+was changed, and no operational privilege or policy waiver was introduced. A
+separately identified clean successor from received main `ec577f316cc3c1d9216b6f71563d9c4db14be4f8`
+is prepared locally but unpublished. PR #955, `f2568e8`, `29a258d` and their failed
+runs remain historical evidence without force-push or history deletion. The
+successor requires a complete actual base-to-head scan using the unchanged received
+producer, fresh applicable hosted checks and normal protected receiving; a clean
+working tree or staging-only scan is insufficient.
+
+The same earlier candidate has a separate successful native policy result:
+[job 164985202265, run 53275283429](https://github.com/edithatogo/repository-standards/actions/runs/53275283429/job/164985202265)
+checked out test merge `b058f7c0c555efa6cb9add89a0cdb8eeabfd377d` with parents
+`c51867feab3673ab2a06bc753615661790ae3f77` and
+`29a258d70b7702e3e76416eb96b88c54019bf309`. All 427 modules passed: 5,629 tests,
+179 skips, zero failures/errors/crashes/timeouts, 165.7582 seconds test wall time and
+168.2692 seconds total. The 7,846-byte archive for artifact `18456738829` matched
+its native upload digest, SHA-256
+`c9971600cf8c42920ab0e9d2133624a72d5aeadc759e77b70c9465c5de3f229d`, and retained
+`policy-gate.json`. That source-bound native pass does not cover the later
+fleet/event extension or replace its failed 5,639-test local result. The native
+privacy gate for the earlier head remains failed; protected receiving is not
+established by the policy result alone.

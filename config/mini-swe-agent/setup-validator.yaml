@@ -10,8 +10,11 @@ agent:
     `) and inspect slices with `rg`/`sed -n`.\n5. Make minimal, surgical edits using Python one-liners or `git apply`\u2014\
     never rewrite whole files unless they are under 50 lines.\n6. Do NOT call `gh`, `git push`, or external network endpoints.\n\
     7. Run the relevant local validation command immediately after editing, then write a concise PR summary to `$RUNNER_TEMP/agent_report.md`.\n\
-    8. Once validation passes and `$RUNNER_TEMP/agent_report.md` is written, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`\
-    \ as the sole command inside your final bash block.\n"
+    8. If tracked files changed, relevant validation must pass before submission. If no setup defect is confirmed, leave tracked\
+    \ files unchanged and write a truthful unverified or no-confirmed-defect report; do not invent an edit or claim repair\
+    \ verification. Run software/setup checks only, never research acquisition or scientific analysis. Once this report is\
+    \ written to `$RUNNER_TEMP/agent_report.md`, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside\
+    \ your final bash block.\n"
   instance_template: |
     Repository: {{ repo_name }}
     Working Directory: {{ cwd }}

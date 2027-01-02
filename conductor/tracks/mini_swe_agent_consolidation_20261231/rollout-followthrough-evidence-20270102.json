@@ -1,0 +1,1407 @@
+{
+  "schema_version": 2,
+  "authority": "source_qualification_only",
+  "base_commit": "651f9113b7c69eea97cb89d2766acb75bb237c14",
+  "source_sha256": [
+    {
+      "path": ".github/workflows/agent-accessibility-checker.yml",
+      "sha256": "9f93265f3a02f87e3b61d51dc92cd117cca7b0c8d2c7728964b8a8232169af1e"
+    },
+    {
+      "path": ".github/workflows/agent-api-consistency-checker.yml",
+      "sha256": "c5236c9e7c6b0af037d4197e3856b52bac7cb766ae2f755d40e5049ebabe71e2"
+    },
+    {
+      "path": ".github/workflows/agent-architecture-reviewer.yml",
+      "sha256": "b89da17654c9b8a3aad7ee36f1e970e4b5aee2bbd58e1069b4091f0b92a7be00"
+    },
+    {
+      "path": ".github/workflows/agent-auto-assign-reviewer.yml",
+      "sha256": "b0f68b3aae5dd563809080a55f99d681eff5d7239f3d6d71fa851fc9b4bf3334"
+    },
+    {
+      "path": ".github/workflows/agent-auto-label.yml",
+      "sha256": "bda38fdc939501b0acc80d60b217b05f4089b1e96bb1aeba0559b4822e63fdfa"
+    },
+    {
+      "path": ".github/workflows/agent-auto-triage.yml",
+      "sha256": "3ec39bad32e1a73092c5a8433b6cbb8dfc0cb702f0f1a869c5dd27ab370dcea1"
+    },
+    {
+      "path": ".github/workflows/agent-breaking-change-detector.yml",
+      "sha256": "36d43cc43a3ce8bae2933e80b88026f9843ec6173094f8744bf5ed6b47bcfa26"
+    },
+    {
+      "path": ".github/workflows/agent-bug-report-validator.yml",
+      "sha256": "14a9a24dfc36ffdfc29a3a9fb2bd6f67843f314d2c70dd7ed60f5ffc420ad335"
+    },
+    {
+      "path": ".github/workflows/agent-changelog-generator.yml",
+      "sha256": "0bb1db908f798f58acb6847e6ddbf7e336ebe7fba334adb69453f97e466c9567"
+    },
+    {
+      "path": ".github/workflows/agent-ci-failure-fixer.yml",
+      "sha256": "cff2acb3a3ea37de7a3c98fe328d99a8acc3fedf2d5ff3d121a025fbe109fe9c"
+    },
+    {
+      "path": ".github/workflows/agent-code-review-assistant.yml",
+      "sha256": "2988d2f81ebf0d7badc10c89b80f97cb856a433054c50f12660c2d8b96b4ab2e"
+    },
+    {
+      "path": ".github/workflows/agent-complexity-analyzer.yml",
+      "sha256": "bd5f6585282bfeb28afeb4d8cf131f9a2a57ab2de98a37ab8ef6e626b2199db3"
+    },
+    {
+      "path": ".github/workflows/agent-cve-tracker.yml",
+      "sha256": "4bac319e7a3b37189bb54415dd1e0195c5a035dfce4aa8480560fe79548a7739"
+    },
+    {
+      "path": ".github/workflows/agent-dependency-update-summary.yml",
+      "sha256": "ae5b8273699566f6db1632233d7ba5a94b4e94a0346bf88057b9a72127443daa"
+    },
+    {
+      "path": ".github/workflows/agent-dependency-vulnerability-alert.yml",
+      "sha256": "3467821b2b5de2ee295134fb48d9b6a9f1bd58c9caa2b2513bca2301bdb969b6"
+    },
+    {
+      "path": ".github/workflows/agent-documentation-checker.yml",
+      "sha256": "655a51d480a45dd418c246a87110c8f62e5edb78ea740a5f83eafe6754f78f05"
+    },
+    {
+      "path": ".github/workflows/agent-duplicate-detector.yml",
+      "sha256": "b831a4364aae997ec555ef7b16177050834aedd7a323e80e31a5802fb8fdc5d4"
+    },
+    {
+      "path": ".github/workflows/agent-error-handling-reviewer.yml",
+      "sha256": "70e8e29bf62a68ba2a5e06546cf526abbdf13c38ecedcf805b41eb8e38417d1c"
+    },
+    {
+      "path": ".github/workflows/agent-escalation-detector.yml",
+      "sha256": "91669cc9334194112d8b21c4272f33d707f787ee8c91490f639cca118a04eeb5"
+    },
+    {
+      "path": ".github/workflows/agent-feature-request-analyzer.yml",
+      "sha256": "2c88a3bed09ee143ff4c613c9f0564eefe8a9794bb3ad487ebe99a98f48a2f2c"
+    },
+    {
+      "path": ".github/workflows/agent-first-response.yml",
+      "sha256": "a277af1563c5195fd743b5119a9b694d61dc019aa5691f2a2f25bfb949e6aab7"
+    },
+    {
+      "path": ".github/workflows/agent-issue-summarizer.yml",
+      "sha256": "8609e7ba2ea76db7fe72c6b1c63aae3bc36b04b8807fb74c9cd37136bb337748"
+    },
+    {
+      "path": ".github/workflows/agent-merge-conflict-helper.yml",
+      "sha256": "f5a7f897e07279aafd087e2bf535b0b88ac558a30396084818644dadd56fb797"
+    },
+    {
+      "path": ".github/workflows/agent-migration-guide-generator.yml",
+      "sha256": "7840e760e6abe9803426abc23929ee37ad4df065d6fdcb11fc369e4706f289af"
+    },
+    {
+      "path": ".github/workflows/agent-milestone-assigner.yml",
+      "sha256": "5791c4414a6fbf16e9f40a2ea84482b94d852db5877f8e80eb9a889fa11b4deb"
+    },
+    {
+      "path": ".github/workflows/agent-naming-convention-enforcer.yml",
+      "sha256": "d5a3a8f96e4ad5af87cbfaa97095e81ffa2ac10e6ed58b1cdfa11ae3ab7d74e3"
+    },
+    {
+      "path": ".github/workflows/agent-performance-analyzer.yml",
+      "sha256": "c5137627f43e0d4c73612dbfd08f33781871eeff8ecb260736f377ac32050e97"
+    },
+    {
+      "path": ".github/workflows/agent-pr-size-checker.yml",
+      "sha256": "417d4160c77d2dc8038b5276797b8e80e5cd6d32413a05943595a150b52148ed"
+    },
+    {
+      "path": ".github/workflows/agent-pr-summary-generator.yml",
+      "sha256": "2a44c25b3c3f89aa70f916da052c786c7f460e6d0a4cb83c768ddc4da0b9728d"
+    },
+    {
+      "path": ".github/workflows/agent-release-checklist.yml",
+      "sha256": "cff39380c3c82e3e3c261383e15c74177a7e7441e0bbf18697a59d696d7aa99f"
+    },
+    {
+      "path": ".github/workflows/agent-release-notes-generator.yml",
+      "sha256": "a886c7461a12f14feb378c0b763831bfe03d8c0dee9aa1007578647e9b8ebae9"
+    },
+    {
+      "path": ".github/workflows/agent-secret-leak-detector.yml",
+      "sha256": "17e1d7f8b0cf99d5346a559f77c71b1eb7ec599eae41d04324bfe3460a642fbe"
+    },
+    {
+      "path": ".github/workflows/agent-security-policy-enforcer.yml",
+      "sha256": "a42360704eb4c6a73c0c0fac8c0f7dd38a3fd207e134580ca771f5ec06611e3e"
+    },
+    {
+      "path": ".github/workflows/agent-security-review-requester.yml",
+      "sha256": "b4dd47ee4ba206aee703c84887624f8c28949690e16eb22851dd43cefe16371b"
+    },
+    {
+      "path": ".github/workflows/agent-security-scan-notifier.yml",
+      "sha256": "a3bd49516c03894af5dbfda687be3249e7b5a38008c12cc0f68e4024ddb2c32d"
+    },
+    {
+      "path": ".github/workflows/agent-setup-validator.yml",
+      "sha256": "b122d0949749c2280c15d6b167558a39fc0fb724de3bb9f978f8e68a6701a42e"
+    },
+    {
+      "path": ".github/workflows/agent-tech-debt-identifier.yml",
+      "sha256": "6a86784bee5cb130357be84403aa291016a383870d1fe8c138d0df31874f94ad"
+    },
+    {
+      "path": ".github/workflows/agent-test-coverage-reminder.yml",
+      "sha256": "76f9f3d2409db3d2953167a97f632588118c1d5666e2db667e594d2ebf94f19c"
+    },
+    {
+      "path": ".github/workflows/agent-vulnerability-reporter.yml",
+      "sha256": "3dd498723fcbe911450b7dc8b4f5842abea4d9985bb65319b9bf4281a206fb29"
+    },
+    {
+      "path": ".github/workflows/deterministic-agent-escalation.yml",
+      "sha256": "cdc8aae29b32ecc0073758e815d6cd737f7101cec83062ca8774dba9c50694ce"
+    },
+    {
+      "path": "config/mini-swe-agent/setup-validator.yaml",
+      "sha256": "d71dc30ef43b7ebc34b4e08990a3a66a1b7a48eadbaf53301b2dd03487756a90"
+    },
+    {
+      "path": "scripts/agent_checkpoint_store.py",
+      "sha256": "9111f239a1f9eeb16e916e039252663bb2729f4f61a74609aa61940ff4bbcdc9"
+    },
+    {
+      "path": "scripts/agent_workflow_data.py",
+      "sha256": "a28826c57a1d21c9806e0c44cd875ccd72acd2c3e9eb7b3be8396881de9c770a"
+    },
+    {
+      "path": "scripts/compile_aw.py",
+      "sha256": "17958b1b80e9ae312b36d3873adc3e6677acd85a711e309b536aa32a8f0777df"
+    },
+    {
+      "path": "scripts/fleet_rollout.py",
+      "sha256": "92b2cd1f15805091b33731b72168d747470604170062f438ed4bbeb6da3c8fb0"
+    },
+    {
+      "path": "scripts/local_agent_maintenance.py",
+      "sha256": "732ad058361fddbe7c511789e7e4d23415ebfb7bbba4a3f24ddf4bbbd9b6af3f"
+    },
+    {
+      "path": "scripts/maintenance_event_receipt.py",
+      "sha256": "abefaca7b37786dbe41e796a0bed83e814daf896421364a03ce70117494987ca"
+    },
+    {
+      "path": "tests/test_agent_checkpoint_store.py",
+      "sha256": "09f6f6583050ce635832f00018fc0f952859287cd2a326a6a6f099a60f89c985"
+    },
+    {
+      "path": "tests/test_agent_execution_receipt.py",
+      "sha256": "51485ce7bbd2f709eef1f3747e4000a92c0846c36c8333fdbfacec2518d48d75"
+    },
+    {
+      "path": "tests/test_agent_workflow_runtime.py",
+      "sha256": "9614865afc7b7d03db048d141b37d1a6fa886a395157cb2637f4a6a252ab853a"
+    },
+    {
+      "path": "tests/test_compile_aw.py",
+      "sha256": "b70decf2cb02514dbdfb7f9b8038599a01d2fa361c710d0935dc4da053a89b73"
+    },
+    {
+      "path": "tests/test_deterministic_agent_escalation.py",
+      "sha256": "dcd7ae4f7a1812fd280f93a2747311c4d239e325a5d79da9f7144782b4a59c49"
+    },
+    {
+      "path": "tests/test_fleet_rollout.py",
+      "sha256": "f4f65e8df3b7f678e6cadb46c68aac364f2650dec0a58c507fb1945eeb54b93f"
+    },
+    {
+      "path": "tests/test_maintenance_event_receipt.py",
+      "sha256": "eb509a71d7d9793962a92c587b66fdc13b6e534b44e51c3aa8d1b547f062f8a0"
+    },
+    {
+      "path": "tests/test_merge_conflict_coding_executor.py",
+      "sha256": "e8cc9e4eec17c81cafadcf44214720815248ec44573604ca1644993f838b4bb9"
+    }
+  ],
+  "runtime_review": {
+    "schema_version": 1,
+    "role": "independent read-only runtime reviewer",
+    "base_commit": "651f9113b7c69eea97cb89d2766acb75bb237c14",
+    "review_scope_files": 47,
+    "source_manifest_file": "setup-independent-final-bindings.json",
+    "source_manifest_sha256": "e23e9a56b4e526c4c660c983ff7f39e81e8d08dfc3efddaae44aa7da588429c8",
+    "decision": "accepted_for_source_receiving_subject_to_exact_head_hosted_checks",
+    "open_findings": [],
+    "resolved_findings": [
+      {
+        "id": "SETUP-DIAG-01",
+        "issue": "Initial executed/nonzero_exit field names overstated process launch and native exit evidence for launch errors.",
+        "resolution": "Renamed command_attempted/unsuccessful_result, documented scope, added inert launch-error regression; independently re-demonstrated corrected semantics.",
+        "before_evidence": "setup-independent-launch-failure.json"
+      }
+    ],
+    "executed_tests": {
+      "command": "PYTHONPATH=scripts:tests .venv/bin/python -m unittest test_agent_execution_receipt test_agent_workflow_runtime test_compile_aw test_merge_conflict_coding_executor.LocalSubmissionContractTests -v",
+      "count": 59,
+      "seconds": 36.785,
+      "result": "pass",
+      "runtime": "Python 3.15.1",
+      "log": "setup-independent-final-tests.log",
+      "log_sha256": "885c51837652a431dde6a4c5d012dce1ded7722bb06a0b00f5492057f3a506a4"
+    },
+    "additional_verification": {
+      "report_state_cases": 10,
+      "invalid_diagnostic_cases": 6,
+      "failure_status_cases": 4,
+      "original_launch_error_rechecked": true,
+      "generated_workflows": 39,
+      "configurations": 39,
+      "workflow_changes_only_helper_digest": true,
+      "only_setup_prompt_changed": true,
+      "compiler_prompt_matches_generated_config": true,
+      "models_budgets_permissions_triggers_unchanged": true,
+      "historical_absent_diagnostics_not_fabricated": true,
+      "source_hashes_rechecked_at_review_completion": true,
+      "diff_check": "passed",
+      "shell_true_occurrence_added": false
+    },
+    "limits": [
+      "No installed mini-SWE/LiteLLM environment is available; /tmp/completion-mini-swe-v3.1.0 contains source excerpts only. No installed-native or actual-model qualification is claimed.",
+      "Native 900-second setting remains cooperative between calls; 25-minute job cap is unchanged.",
+      "Historical no-submission cause remains unknown. Diagnostics improve future observation; source tests do not close generated setup completion.",
+      "Accepted documentation repair and original failure are preserved.",
+      "Checkpoint changes, Conductor final edits, hosted checks, receiving and operational acceptance are outside this runtime review."
+    ],
+    "native_model_calls": 0,
+    "production_edits": false,
+    "remote_mutations": false
+  },
+  "checkpoint_review": {
+    "schema_version": 1,
+    "reviewer": "acceptance_inventory",
+    "base_commit": "651f9113b7c69eea97cb89d2766acb75bb237c14",
+    "observed_at_utc": "2027-01-02T07:31:58.597102+00:00",
+    "runtime": "3.15.1",
+    "source_before": {
+      "scripts/agent_checkpoint_store.py": "9111f239a1f9eeb16e916e039252663bb2729f4f61a74609aa61940ff4bbcdc9",
+      "tests/test_agent_checkpoint_store.py": "09f6f6583050ce635832f00018fc0f952859287cd2a326a6a6f099a60f89c985"
+    },
+    "source_after": {
+      "scripts/agent_checkpoint_store.py": "9111f239a1f9eeb16e916e039252663bb2729f4f61a74609aa61940ff4bbcdc9",
+      "tests/test_agent_checkpoint_store.py": "09f6f6583050ce635832f00018fc0f952859287cd2a326a6a6f099a60f89c985"
+    },
+    "stable": true,
+    "native_tests_exit": 0,
+    "additional_checks": {
+      "baseline_canonical_database_read_and_resume": "passed",
+      "exit_after_commit_readback_and_stale_replay_refusal": "passed",
+      "invalid_interrupt_metadata_rejected": "passed"
+    },
+    "production_edits": false,
+    "remote_mutations": false,
+    "review_result": "pass_no_blocking_findings",
+    "limits": [
+      "Local SQLite source qualification only; no durable remote-backend, source-authority, rollback/tamper resistance or production caller migration qualified.",
+      "expected_step is optional: stale-write refusal is qualified only when callers supply it.",
+      "State SHA-256 excludes metadata and is not an authentication or rollback control."
+    ]
+  },
+  "router_writer_qualification": {
+    "command": [
+      "/tmp/repository-standards-rollout-83cddf8d0e39/.venv/bin/python",
+      "-m",
+      "unittest",
+      "test_deterministic_agent_escalation",
+      "test_workflow_pairing",
+      "test_pinact_verify_workflow",
+      "-v"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 12.281,
+    "python": "3.15.1 (main, Oct 21 2026, 17:48:50) [Clang 23.1.3 ]",
+    "source_before": {
+      ".github/workflows/deterministic-agent-escalation.yml": "cdc8aae29b32ecc0073758e815d6cd737f7101cec83062ca8774dba9c50694ce",
+      "tests/test_deterministic_agent_escalation.py": "dcd7ae4f7a1812fd280f93a2747311c4d239e325a5d79da9f7144782b4a59c49"
+    },
+    "source_after": {
+      ".github/workflows/deterministic-agent-escalation.yml": "cdc8aae29b32ecc0073758e815d6cd737f7101cec83062ca8774dba9c50694ce",
+      "tests/test_deterministic_agent_escalation.py": "dcd7ae4f7a1812fd280f93a2747311c4d239e325a5d79da9f7144782b4a59c49"
+    },
+    "stable_sources": true
+  },
+  "router_independent_review": {
+    "schema_version": 1,
+    "reviewer": "/root/setup_diagnosis",
+    "scope": "Independent read-only review of the frozen native escalation router increment",
+    "base": "651f9113b7c69eea97cb89d2766acb75bb237c14",
+    "source_sha256": {
+      ".github/workflows/deterministic-agent-escalation.yml": "cdc8aae29b32ecc0073758e815d6cd737f7101cec83062ca8774dba9c50694ce",
+      "tests/test_deterministic_agent_escalation.py": "dcd7ae4f7a1812fd280f93a2747311c4d239e325a5d79da9f7144782b4a59c49"
+    },
+    "source_hashes_stable": true,
+    "findings": [],
+    "verdict": "No blocking finding within the reviewed increment; suitable for normal protected source receiving subject to the final exact-head policy and other required checks.",
+    "verification": {
+      "focused_tests": {
+        "count": 18,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "runtime_seconds": 16.32,
+        "command": "PYTHONPATH=scripts:tests .venv/bin/python -m unittest test_deterministic_agent_escalation test_workflow_pairing test_pinact_verify_workflow -v"
+      },
+      "independent_native_data_cases": {
+        "count": 29,
+        "failures": 0,
+        "runtime_seconds": 11.369,
+        "scope": "20 malformed observations,4 capacity-boundary observations,3 failed acknowledgement statuses,raw-provider metadata exclusion,maximum escaped identity field bounds"
+      },
+      "native_syntax_and_lint": {
+        "actionlint_with_shellcheck": "passed",
+        "ruff_E9_F63_F7_F82": "passed",
+        "git_diff_check": "passed"
+      },
+      "baseline_regression": "Native fixture execution on baseline turns an unavailable count observation into one dispatch with exit0; frozen candidate holds the corresponding API error and retains capacity_unavailable.",
+      "workflow_envelope": "Structured comparison proves existing triggers,job eligibility,permissions,concurrency,timeout,checkout,original environment fields and pairing registry unchanged; only six source-observation fields,router body and the fixed artifact upload were added.",
+      "privacy_and_bounds": "Receipts remained mode0600,omitted fixture credential and raw provider fields,and use fixed statuses plus bounded source identities. A maximum escaped-field case serialized to9466bytes. Only the explicit receipt path is uploaded."
+    },
+    "admission_semantics": [
+      "Both status-filtered inventories must be complete and consistent to admit below12. Missing,malformed,partial,wrong-status or duplicate-run observations fail closed.",
+      "At-capacity or known-truncated inventories retain deferred_capacity with observed lower bound; exact_count stays null when truncated.",
+      "A dispatch attempt is recorded in the local receipt before the request; a failed/ambiguous command response leaves dispatch_unconfirmed and causes exactly one request,no automatic retry.",
+      "Successful gh acknowledgement remains dispatch_acknowledged with execution_verified=false; it does not establish downstream execution or receiving."
+    ],
+    "limitations": [
+      "No live workflow dispatch or native provider mutation was performed in review; fixtures replace gh while exercising the actual Bash/jq script.",
+      "Status queries are serial observations,not an atomic capacity reservation. New arrivals can change capacity after observation.",
+      "The artifact is not a durable retry queue and does not commission checkpoint persistence,leases,interruption recovery,recurrence or delivery at capacity.",
+      "Source IDs/head/attempt are retained in the routing receipt but are not new downstream dispatch inputs; source-bound downstream execution remains separately unqualified.",
+      "Existing trigger and eligibility limits remain unchanged; no new automatic publisher/wakeup,credential,provider or bypass authority is granted."
+    ],
+    "evidence_sha256": {
+      "router-independent-tests.log": "b525c4313e30610537bc7fca181565c1e99c6bc5829b8b144f9188b19c56cb22",
+      "router-independent-edge-cases.json": "8fe0ba7f0c43f221f345a38c1c2d2d0cbf2041fcde8070e5d6416c5abc45ea5b",
+      "router-independent-edge-cases.log": "8fe0ba7f0c43f221f345a38c1c2d2d0cbf2041fcde8070e5d6416c5abc45ea5b",
+      "router-independent-envelope.json": "ae7486a9b61296d06117f91990f025b76da42fa723ab326533190fcebb42b903",
+      "router-independent-baseline.json": "30789ff6929781fc403836522368df7c3754671bfdb60f8e585063c9d863bedd"
+    },
+    "remote_mutations": false,
+    "production_source_edits": false
+  },
+  "full_local_suite": {
+    "source_scope": "Published 51 production/test changes; isolated copy before final Conductor-only edits",
+    "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+    "python": "3.15.1",
+    "tests_run": 5629,
+    "duration_seconds": 1493.685,
+    "failures": 3,
+    "errors": 1,
+    "skipped": 179,
+    "exit_code": 1,
+    "failure_dispositions": [
+      "Three Unix socket cases: two failures and one error; socket construction raised PermissionError errno 1 in this executor.",
+      "test_issue_lifecycle.ExecutionTests.test_native_validation_fix_and_review_pass_survive_restart: existing 10-second round deadline held as worker_timeout; no completed checks, review or write. Narrow reruns passed in 1.401 and 1.613 seconds. The phase consuming the deadline remains unknown; no timeout, assertion or skip was changed."
+    ],
+    "original_result_sha256": "a300c819e677637d6466ab86494860610f03a7bb245c2e58135992d1c7adb45c",
+    "original_diagnosis_sha256": "972b0f939b0f1deb0cba8dfe2dca587d5bc10816fd989644292afe54a0e75c4f",
+    "original_log_and_receipts_available_after_reset": false,
+    "passing_narrow_reruns_replace_full_failure": false,
+    "status": "failed_preserved_historical_result",
+    "original_artifact_bytes_available": false
+  },
+  "advisory_guard_readback": {
+    "schema_version": 1,
+    "reviewer": "acceptance_inventory",
+    "source": "f2568e8ce55eb9b01260d7a8183e09235b2efc74",
+    "original_run": {
+      "id": 53253386439,
+      "attempt": 1,
+      "event": "pull_request",
+      "head_sha": "e4eda4c8bacd7d2077fef3d6928af5a995ffcfdf",
+      "state": "completed",
+      "conclusion": "success",
+      "base_sha": "140603e19205565021386f3ed6bf581a90c4c210",
+      "diff_characters": 10406,
+      "retry_or_dispatch_substitute_attempted": false
+    },
+    "latest_observed_guard": {
+      "run": 53269897114,
+      "job": 164969094885,
+      "head_sha": "f2568e8ce55eb9b01260d7a8183e09235b2efc74",
+      "candidate_runs": 37,
+      "inspected_runs": 37,
+      "estimated_aic": 5000,
+      "limit": 5000,
+      "agent": "skipped",
+      "safe_outputs": "skipped",
+      "job_state_source": "https://api.github.com/repos/edithatogo/repository-standards/actions/runs/53269897114/jobs",
+      "accounting_provenance": "Retained native log observation reported by integrator; original saved local log file unavailable after reset",
+      "observed_through_utc": "2027-01-02T08:50:55Z",
+      "provider_billing_observed": false
+    },
+    "earliest_conditional_rolloff_utc": "2027-01-03T04:03:15Z",
+    "rerun_attempted": false,
+    "limitations": [
+      "This readback is the latest native guard execution visible in the read-only Actions listing, not a new guard execution.",
+      "No model assessment or provider billing observation is inferred.",
+      "No rerun or budget change was made."
+    ],
+    "previous_observed_guard": {
+      "run": 53262758252,
+      "job": 164948299979,
+      "logged_at_utc": "2027-01-02T07:11:29Z",
+      "candidate_runs": 34,
+      "inspected_runs": 34,
+      "estimated_aic": 5000,
+      "limit": 5000,
+      "measured_aic": 0,
+      "confirmed_zero_runs": 27,
+      "agent": "skipped",
+      "safe_outputs": "skipped"
+    }
+  },
+  "historical_setup_cause": "unknown_from_admissible_observations",
+  "generated_setup_native_qualification": false,
+  "new_4b_comment_label_qualification": false,
+  "settings_commissioned": false,
+  "durable_delivery_qualified": false,
+  "production_callers_migrated": false,
+  "ordinary_publishers_migrated": 0,
+  "paid_providers_requested": false,
+  "budgets_increased": false,
+  "new_wakeups_enabled": false,
+  "security_quality_review": {
+    "schema_version": 1,
+    "completed_at_utc": "2027-01-02T07:51:16.438289+00:00",
+    "source_base_commit": "651f9113b7c69eea97cb89d2766acb75bb237c14",
+    "initial_candidate_index_tree": "956988ea6cce104526d506def85a9fcae41d4004",
+    "received_producer_commit": "8964dd3fe4b14fb5c4318f0a9ccc9ccc03ddf84e",
+    "results": {
+      "maintenance_source_required_lint": "pass",
+      "changed_python_files_scanned": 10,
+      "changed_python_native_observations": 0,
+      "workflow_actionlint_pass_count": 40,
+      "workflow_supplemental_shellcheck_pass_count": 40,
+      "generated_workflow_digest_only_count": 39,
+      "whole_tree_enforced_gate": "fail",
+      "whole_tree_gate_scope": "Initial 49-file maintenance snapshot before router addition; 819 tracked Python files. Router was tested separately and was not silently added to the completed scan.",
+      "whole_tree_coverage": {
+        "scanned": 819,
+        "selected": 819,
+        "skipped": 0
+      },
+      "native_observations": 150,
+      "applied_admissions": 93,
+      "inactive_admissions": 2,
+      "unresolved_warning_or_error_observations": 4,
+      "live_conflict_introduced_by_reviewed_maintenance_source": false,
+      "receiving_gate_satisfied": false
+    },
+    "required_fixes": [
+      {
+        "scope": "Inherited baseline benchmark owner",
+        "finding": {
+          "path": "benchmarks/run_github_cell.py",
+          "line": 140,
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "finding_sha256": "29c1f345bc4a2c7bb932922bae51153e88eeae51072a92cd8e804a4fc4c182f9",
+          "source_sha256": "74224c27a4fd77d8387bdc7f470bc54aa1f3bcc784127346ac9fc6943565afda",
+          "unchanged_from_baseline": true,
+          "in_maintenance_patch": false
+        },
+        "owner_pr": 953,
+        "disposition": "Held until owner repair is normally received and final exact-source enforced checks pass; no suppression, admission renewal or branch absorption performed."
+      },
+      {
+        "scope": "Inherited baseline benchmark owner",
+        "finding": {
+          "path": "benchmarks/runners/run_agent_tasks.py",
+          "line": 53,
+          "rule_id": "python_file-permissions_rule-general-bad-permission",
+          "severity": "WARNING",
+          "finding_sha256": "18ae6f182a3f2a254554818efbbc53239c92fde3424bf120626566ccac247123",
+          "source_sha256": "179778c696bcc0590c1f69f2dfbe86b4e13351ad95082b804ac1526f5c7ec544",
+          "unchanged_from_baseline": true,
+          "in_maintenance_patch": false
+        },
+        "owner_pr": 953,
+        "disposition": "Held until owner repair is normally received and final exact-source enforced checks pass; no suppression, admission renewal or branch absorption performed."
+      },
+      {
+        "scope": "Inherited baseline benchmark owner",
+        "finding": {
+          "path": "benchmarks/runners/run_agent_tasks.py",
+          "line": 56,
+          "rule_id": "python_file-permissions_rule-general-bad-permission",
+          "severity": "WARNING",
+          "finding_sha256": "831b48a367ac651de8f33d95a446e11bd3e9dcf5240469f0cc6e5b622581d3ce",
+          "source_sha256": "179778c696bcc0590c1f69f2dfbe86b4e13351ad95082b804ac1526f5c7ec544",
+          "unchanged_from_baseline": true,
+          "in_maintenance_patch": false
+        },
+        "owner_pr": 953,
+        "disposition": "Held until owner repair is normally received and final exact-source enforced checks pass; no suppression, admission renewal or branch absorption performed."
+      },
+      {
+        "scope": "Inherited baseline benchmark owner",
+        "finding": {
+          "path": "benchmarks/runners/run_bfcl_subset.py",
+          "line": 50,
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "finding_sha256": "5cfd9a6013087ed1df2648eb4c848c4f0257ad42dfda64f6267c2dfb9f75d201",
+          "source_sha256": "a9c6f12eb8f3c498aa5a62eaa725dd2c92a3d19eb9390994f092a9661faab74c",
+          "unchanged_from_baseline": true,
+          "in_maintenance_patch": false
+        },
+        "owner_pr": 953,
+        "disposition": "Held until owner repair is normally received and final exact-source enforced checks pass; no suppression, admission renewal or branch absorption performed."
+      }
+    ],
+    "historical_local_agent_admission": {
+      "entry": {
+        "path": "scripts/local_agent_maintenance.py",
+        "finding_sha256": "0950fea2f40b9dfc4ffd4e0c09df7e5efec85cc5611b817eae948deb5f2537f5",
+        "rule_id": "python_exec_rule-subprocess-popen-shell-true",
+        "severity": "ERROR",
+        "source_sha256": "8399d82033aeb4d4a1e65e2725184efa4d21ffabfa4f7a16a8f3ae5e96f48cd0",
+        "prerequisites": [
+          {
+            "path": ".github/workflows/local-agent-maintenance.yml",
+            "sha256": "e37bafb9cc55a1bda5ebae86f2d379f2685366e743b098410712a328bd22dddd"
+          },
+          {
+            "path": "config/mini_swe_agent.yaml",
+            "sha256": "59e76aeeb2e03083c60b3271b6de3d71346b349c1fa3107fda41fc637e9a8d0b"
+          },
+          {
+            "path": "docs/local-agentic-maintenance-standard.md",
+            "sha256": "726f759af6a3b7ee8f2d6034c69f5d91ccb11e523eeb410bb3d6086bfc299d8e"
+          },
+          {
+            "path": "scripts/maintenance_activity.cjs",
+            "sha256": "882f460c4e3b4bdf6dce9a6a6e08b05cdd64ae7aa556dd4c78bda53b8fdd2c22"
+          },
+          {
+            "path": "tooling/local-agent/requirements.txt",
+            "sha256": "fc6fea08fd612aca1105fc20334c6bbe85550603aa60d41ffcb9c4751aaf3227"
+          }
+        ],
+        "inventory_prerequisites": [],
+        "reason": "_run_bash is the explicit whole-command Bash interpreter for the reviewed opt-in maintenance interface. GuardedLocalEnvironment passes the agent action as program text; it is not interpolating an ostensibly inert argument into a separate shell command. The configuration expressly requires Bash commands, and the workflow separates the read-permission agent job from publication, disables persisted checkout credentials, strips named credentials and validates the resulting diff. Preserving Bash syntax is intentional. Command regexes are defense in depth, not an operating-system sandbox, and this decision does not establish isolation, model qualification, or publication authority for any new caller. LIB04 replaces only the read-only activity-observation step with the exact bound maintenance_activity.cjs helper from the authoritative job.workflow_sha checkout. The helper uses repository and open-pull-request reads, validates response shape before setting the same five outputs, and fails with a fixed message. The remainder of the workflow is structurally identical; its job permissions, timeout, checkout identity, dispatch guards and publication jobs are unchanged. The local-agent Python source and complete native finding remain identical. The workflow and new helper are exact prerequisites alongside the unchanged configuration, standard and dependency lock.",
+        "review_url": "https://github.com/edithatogo/repository-standards/pull/909#top"
+      },
+      "baseline_source_sha256": "3a8c7656d59989016bc4984b6ed84500093c050aa54f0ac126a100bb749e0201",
+      "candidate_source_sha256": "732ad058361fddbe7c511789e7e4d23415ebfb7bbba4a3f24ddf4bbbd9b6af3f",
+      "catalogue_sha256": "54ca6cf535de96c1a47d0c6f9b9cbc1a27684ce876b997b08190a4a8bbad84bd",
+      "catalogue_unchanged_from_baseline_and_received_producer": true,
+      "native_rule_observations_in_complete_scan": 0,
+      "status": "inactive; do not renew",
+      "interpretation_limit": "Absence of the historical shell=True rule observation is not an OS sandbox claim. The pre-existing runner still intentionally invokes Bash explicitly; this patch adds observations and does not expand command execution."
+    },
+    "known_limits": [
+      "No full post-router or post-PR953 scan is claimed; exact final candidate checks remain mandatory.",
+      "No source, admission, permissions, models, budgets, backend, credentials or automation configuration was edited during this review; no commit, publication, dispatch, merge, grant expansion or paid provider was used.",
+      "Checkpoint native tests and independent correctness review establish local SQLite behavior only. Remote durability, PrivateRef backend authority, migration, operational delivery/recovery, protected receiving and recurrence remain separate gates.",
+      "PR953 inspection is tied to immutable head 135bad3167ff6f80e163140c2d513d6cd12c5ee4 and does not qualify a later head or prove protected merge."
+    ],
+    "receipt_sha256": "e89d4e36db22d30dfdd5fbdd66a2c0782cd195d11421e12d36d3c6ca935658e9",
+    "scope": "Full enforced scan on initial49-file snapshot before router; router supplement separately qualifies its frozen test. No full51-file scan claimed.",
+    "current_followthrough": {
+      "initial_49_file_failure_and_four_findings_preserved": true,
+      "owner_repair_received": {
+        "pull_request": 953,
+        "url": "https://github.com/edithatogo/repository-standards/pull/953",
+        "reviewed_head": "135bad3167ff6f80e163140c2d513d6cd12c5ee4",
+        "received_commit": "c51867feab3673ab2a06bc753615661790ae3f77",
+        "reviewed_and_received_tree": "55244de5af8fcb091921f5c9243144511254e6e7",
+        "tree_equality_verified": true,
+        "merged_at_utc": "2027-01-02T08:38:48Z",
+        "receiving": "normal_protected_receiving",
+        "policy_run": 53267892914,
+        "policy_conclusion": "success",
+        "source": "https://api.github.com/repos/edithatogo/repository-standards/pulls/953",
+        "integration": "Conflict-free received-main integration; equal-tree remote merge adopted preserving worktree edits",
+        "integrated_public_head": "29a258d70b7702e3e76416eb96b88c54019bf309",
+        "integrated_public_tree": "6e3a92938234a3a3def20cec804216a277a80add",
+        "fresh_combined_enforced_scan": "passed_on_e2243b5652ecf6fcf843a2cc2529c3253e7cee62"
+      },
+      "final_combined_enforced_scan": "passed_separate_fresh_combined_security_quality_record",
+      "original_raw_scan_files_available_after_reset": false,
+      "embedded_historical_review_not_relabelled": true,
+      "suppression_or_admission_renewal_performed": false
+    }
+  },
+  "changed_path_preflight": {
+    "status": "pass",
+    "passed": true,
+    "python": "3.15.1",
+    "changed_files": 55,
+    "checks": [
+      {
+        "name": "clean_stdlib_tests",
+        "status": "pass",
+        "detail": "6/6 isolated test module(s) passed"
+      },
+      {
+        "name": "blob_pin_integrity",
+        "status": "pass",
+        "detail": "17/17 blob-pin/integrity check(s) passed"
+      },
+      {
+        "name": "workflow_hygiene",
+        "status": "pass",
+        "detail": "42/42 workflow hygiene check(s) passed"
+      },
+      {
+        "name": "conductor_coherence",
+        "status": "pass",
+        "detail": "4/4 Conductor coherence check(s) passed"
+      },
+      {
+        "name": "compileall_and_diff",
+        "status": "pass",
+        "detail": "4/4 compileall/diff check(s) passed"
+      }
+    ],
+    "receipt_sha256": "2dccb245b3e1121ef3b7af04fc4793b46c1d54375dbadecc43d75e39d0622104",
+    "historical": true,
+    "tests": 113,
+    "runtime_seconds": 186.5877,
+    "source_scope": "Published package of 51 production/test files plus four Conductor records before fleet/event extension",
+    "original_receipt_bytes_available_after_reset": false,
+    "qualifies_new_combined_source": false
+  },
+  "source_manifest_scope": {
+    "production_and_test_files": 55,
+    "previous_published_production_and_test_files": 51,
+    "added_paths": [
+      "scripts/fleet_rollout.py",
+      "tests/test_fleet_rollout.py",
+      "scripts/maintenance_event_receipt.py",
+      "tests/test_maintenance_event_receipt.py"
+    ],
+    "includes_conductor_or_separately_received_benchmark_files": false,
+    "all_current_source_hashes_verified_after_recovery": true,
+    "encoding": "schema_version2: source_sha256 is an array of explicit path/sha256 records; all55 previous bindings retained exactly"
+  },
+  "recovery_provenance": {
+    "kind": "new_record_from_retained_tool_observations_not_original_json_or_log_bytes",
+    "retained_observations_sha256": "cd9c01a65a15f8e97567b8af49ddebf49b83a215af7446278e3a7a57b431b9b3",
+    "original_temporary_artifacts_restored": false,
+    "fleet_and_event_source_bytes_match_reviewed_hashes": true,
+    "fleet_recovery_receipt_sha256": "83535bb9cd1e62be5327563b260a801f15ebe12a1bbd07aee846d61794683e2d",
+    "event_recovery_receipt_sha256": "c2a9505f7e6c0bfd1470932d6829a295c18098e4fc381bfee14c2c3ab78b21dd",
+    "live_readback": {
+      "filename": "repository-standards-live-readback-20270102T084945Z.json",
+      "sha256": "e6e811e94f7131e2577e765000d603dbb0772e264264d8789966547530fd9024",
+      "observed_through_utc": "2027-01-02 08:51:54 UTC",
+      "source": "live GitHub connector GET"
+    }
+  },
+  "fresh_combined_validation": {
+    "status": "full_suite_completed_failed_security_and_Conductor_checks_passed",
+    "code_snapshot_tree": "e2243b5652ecf6fcf843a2cc2529c3253e7cee62",
+    "conductor_delta_validation": {
+      "status": "passed_in_isolated_copy",
+      "command": "python -B scripts/sync_conductor_views.py --root . --check --format json",
+      "metadata_ok": true,
+      "findings": 0,
+      "tracks": 29,
+      "tracks_md_drift": 0,
+      "source_worktree_validator_execution": false
+    },
+    "full_suite_pass_claimed": false,
+    "enforced_security_scan": "passed_on_bound_combined_code_tree",
+    "protected_receiving": "pending",
+    "failed_recovery_attempt": {
+      "status": "interrupted_before_summary",
+      "failure": "Transient workspace ENOSPC during simultaneous scanner staging; wrapper could not write result JSON",
+      "retained_stdout_bytes": 98304,
+      "completed_test_count": null,
+      "completed_conclusion": null,
+      "provenance": "Integrator observed failure; original completed result JSON does not exist"
+    },
+    "next_attempt": {
+      "scope": "unchanged frozen code",
+      "log_destination": "isolated tmp storage",
+      "result": "completed_failed"
+    },
+    "completed_attempt": {
+      "source_tree": "e2243b5652ecf6fcf843a2cc2529c3253e7cee62",
+      "started_at_utc": "2027-01-02T09:08:40.011047+00:00",
+      "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+      "exit_code": 1,
+      "wall_seconds": 1163.3173504119986,
+      "test_reported_seconds": 1159.464,
+      "tests": 5639,
+      "failures": 3,
+      "errors": 1,
+      "skips": 179,
+      "log_bytes": 1028935,
+      "log_sha256": "37f1982a6a9eae55b4d01a39dbcc6d6473e1f898c4d340e175f64e0feb965ccd",
+      "result_sha256": "8a17b9b3796cfc8117b039d184c4ad69b69cc0fc5b83e4c3298edd03c28f3c2e",
+      "failure_headers": [
+        "ERROR: test_normal_local_round_trip_and_cleanup (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_normal_local_round_trip_and_cleanup)",
+        "FAIL: test_real_agent_preflight_subprocess_smoke (test_agent_preflight.RealRepositorySmokeTest.test_real_agent_preflight_subprocess_smoke)",
+        "FAIL: test_bind_failure_preserves_original_error (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_bind_failure_preserves_original_error)",
+        "FAIL: test_permission_failure_cleans_up_owned_socket (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_permission_failure_cleans_up_owned_socket)"
+      ],
+      "earlier_deadline_test": "test_native_validation_fix_and_review_pass_survive_restart (test_issue_lifecycle.ExecutionTests.test_native_validation_fix_and_review_pass_survive_restart) ... ok",
+      "smoke_observation": "git_diff_check_branch: fatal: origin/main...HEAD: no merge base",
+      "shallow_history_diagnosis": {
+        "status": "cause_established_focused_command_passed_after_authentic_history_correction",
+        "receipt_sha256": "d940c8580157ea884271eb841081a0b0794cf5370dd0aa3eb973ea85c12c1ce8",
+        "cause": "Original HEAD f2568e8 and origin/main c51867f were shallow boundaries even though both authentic commit objects name common parent651f9113",
+        "source_tree_unchanged": "e2243b5652ecf6fcf843a2cc2529c3253e7cee62",
+        "first_focused_reproduction": {
+          "result": "failed_identically",
+          "policy_tests_passed": 53,
+          "branch_diff_exit_code": 128,
+          "native_seconds": 2.7717
+        },
+        "correction": "Authentic history fetched; same original commits, base and source/index tree retained in a separate checkout with merge-base651f9113",
+        "corrected_replays": 1,
+        "corrected_replay": {
+          "exit_code": 0,
+          "native_seconds": 2.0852,
+          "wall_seconds": 2.2965089380013524,
+          "policy_tests_passed": 53,
+          "compile_and_diff_items_passed": 4,
+          "original_smoke_assertions_hold": true,
+          "receipt_sha256": "450606d050e1b040a068f6c70721c2bc58f748c5d2e42d79af3de7bfb10b1823"
+        },
+        "history_correction_receipt_sha256": "770c22ae7830ccba6f237458d82d60e401ed70103362c365fe176740c35e6049",
+        "preserved_failure_excerpt_sha256": "090a58c838e09a8203ead8eeb4140dba35b95603a55f5685a1f9cbb6c955c5ae",
+        "code_tests_timeouts_or_base_changed": false,
+        "full_suite_repeated_or_reclassified": false,
+        "preparation_failures_preserved": true
+      },
+      "full_suite_pass": false
+    },
+    "full_suite_qualified": false
+  },
+  "fleet_local_receipt_review": {
+    "source_sha256": "92b2cd1f15805091b33731b72168d747470604170062f438ed4bbeb6da3c8fb0",
+    "test_sha256": "f4f65e8df3b7f678e6cadb46c68aac364f2650dec0a58c507fb1945eeb54b93f",
+    "writer_tests_passed": 20,
+    "independent_tests_passed": 20,
+    "independent_additional_checks_passed": 5,
+    "independent_review_sha256": "f30728a3fd3afec4dd1c3171d350a965253c363c1ec40d9d98c85b3c727a0796",
+    "resolved_finding": "FLEET-INTERRUPT-01: interrupted refresh must preserve a script_changed target and the global source_changed hold. A later read-only refresh cannot return CLI success or authorize publication.",
+    "negative_evidence": "Original missing-binding/pre-execution-retention failures and independent interrupted-refresh regression were retained before reset; their raw local files are now unavailable.",
+    "supplemental_security": {
+      "engine": "OpenGrep 1.33.1",
+      "rules": 68,
+      "selected": 2,
+      "scanned": 2,
+      "findings": 0,
+      "errors": 0,
+      "skips": 0,
+      "seconds": 27.600382589997025,
+      "receipt_sha256": "30c0fa6cbee45e49520b6ba3b409dab9102f91b3583cf0bd445b6d6bebba6965"
+    },
+    "limits": "Trusted local receipt retention only; no native fleet publication, durable remote queue, distributed lease, target receiving, idempotence, rollback or recurrence qualified.",
+    "source_bytes_recovered_exactly": true,
+    "original_raw_negative_and_review_artifacts_available": false,
+    "source_scope": "Source-bound pre-execution receipts, retained candidate number/head before detailed readback, incremental outcomes and atomic owned-file replacement; read-only refresh preserves script_changed and global source_changed holds",
+    "native_publication_or_receiving_qualified": false
+  },
+  "event_local_receipt_review": {
+    "source_sha256": "abefaca7b37786dbe41e796a0bed83e814daf896421364a03ce70117494987ca",
+    "test_sha256": "eb509a71d7d9793962a92c587b66fdc13b6e534b44e51c3aa8d1b547f062f8a0",
+    "writer_tests_passed": 18,
+    "independent_tests_passed": 18,
+    "independent_additional_checks_passed": 12,
+    "independent_review_sha256": "83d9d596c0d8e2a763732fd9df17508769e10bb7408384c983457c41c0bfa894",
+    "fault_checks_sha256": "163feb945cbb585e34c85777b3867dbb4797101fd1b70a26a9653c825156175e",
+    "writer_receipt_sha256": "daf0587ad2aa6c65795d1e76f765057421a6b9085102dda179de18efcdd889e8",
+    "inert_process_exit_cases": 3,
+    "concurrent_claims": {
+      "exits": [
+        0,
+        2
+      ],
+      "inert_commands_executed": 1
+    },
+    "persistence_limit": "Failures before successful replacement retain the incomplete reservation when still present. Failure of directory fsync after replacement can leave result=observed and operation_exit_code=0 while wrapper exit is 2 and no success summary is printed. Neither failure authorizes a repeated operation.",
+    "limits": "Trusted local directory and ordinary concurrent claims only; no native delivery or remote durability qualified.",
+    "source_bytes_recovered_exactly": true,
+    "original_raw_negative_and_review_artifacts_available": false,
+    "source_scope": "Private exclusive source/context incomplete receipt; file/directory synchronization before fixed command; private staging and owned-inode check before atomic final replacement",
+    "commands_context_authority_and_projection_unchanged": true,
+    "post_replace_temporary_cleanup_change_made": false,
+    "fresh_focused_recovery_rerun": {
+      "tests": 18,
+      "python": "3.15.1",
+      "unittest_seconds": 0.762,
+      "wall_seconds": 1.7404525149977417,
+      "exit_code": 0,
+      "log_sha256": "bca682d454c849fc2e320d7e80dcf19d853fddf1cd81e1a2d71a7e1265b7f8de",
+      "source_unchanged": true
+    },
+    "supplemental_security": {
+      "engine": "OpenGrep 1.33.1",
+      "rules": 68,
+      "selected": 2,
+      "scanned": 2,
+      "findings": 0,
+      "errors": 0,
+      "skips": 0,
+      "scope": "Retained historical two-file supplement; no complete-tree gate"
+    }
+  },
+  "workflow_job_source_inventory": {
+    "source_commit": "f2568e8ce55eb9b01260d7a8183e09235b2efc74",
+    "source_tree": "3f3cd17b9157a376ae7a02e18bdd767515af88e5",
+    "workflows": 160,
+    "declared_jobs": 267,
+    "retained_steps": 1593,
+    "validation_groups_passed": 18,
+    "registry_deterministic_workflows": 120,
+    "registry_deterministic_jobs": 227,
+    "generated_workflows": 39,
+    "generated_jobs": 39,
+    "router_workflows": 1,
+    "router_jobs": 1,
+    "subscribed_workflows": 40,
+    "subscribed_jobs": 92,
+    "unsubscribed_standalone_excluding_router": 49,
+    "explicit_omission_reasons": 2,
+    "unknown_omission_reasons": 47,
+    "reusable_only_workflows": 31,
+    "reusable_call_sites": 10,
+    "reusable_targets": 9,
+    "reusable_without_observed_local_caller": 22,
+    "summary_sha256": "6641c40cdf0e8fedf92da6ab4ba640b23d609f6a01dfcd242f3eed66ec499c41",
+    "validation_sha256": "91987271293df2529d5fdc003abee1aa5961cd6a3ee744eb2802e314a0b2fabd",
+    "oracle_sha256": "ad9c82df78c3e344618a5a47953467a07846bb83286ffc165f260f797b41c886",
+    "raw_inventory_available_after_reset": false,
+    "acceptance_scope": "Source enumeration only; ownership/disposition unknowns and actual current-source delivery remain open. No subscription expansion.",
+    "subscribed_jobs_use_aggregate_workflow_conclusion_only": true,
+    "job_specific_router_subscription": false,
+    "qualified_current_source_native_delivery_receipts": 0,
+    "unknowns_promoted_to_intentional_coverage": false,
+    "all_am_wp2_acceptance_complete": false,
+    "fresh_extraction": {
+      "kind": "fresh source inventory after executor recovery; not original lost inventory bytes",
+      "commit": "f2568e8ce55eb9b01260d7a8183e09235b2efc74",
+      "tree": "3f3cd17b9157a376ae7a02e18bdd767515af88e5",
+      "validation_checks": 18,
+      "passed": true,
+      "counts_match_historical": true,
+      "all_160_current_workflow_byte_arrays_match_immutable_source": true,
+      "is_original_18_group_or_independent_oracle_artifact": false,
+      "native_delivery_or_owner_unknowns_closed": false,
+      "artifacts": {
+        "summary.json": {
+          "bytes": 2540,
+          "sha256": "d8f354a676e8007cd68b50206ed9ca35dbc01e490df2dab8ebfb82ba687bcfae"
+        },
+        "inventory.json": {
+          "bytes": 3420979,
+          "sha256": "f0f26984f074e95352fcfbe6b51d7df3e2d662a4e6fe78e6ead4ad9a75ac2422"
+        },
+        "rebuild-workflow-inventory.py": {
+          "bytes": 7247,
+          "sha256": "0aee67551006cec31f316d83cf67fd0f880d93d6977dbb3d5270a1b7a1d633d8"
+        }
+      },
+      "independent_checks": 23,
+      "declared_workflow_contexts_exact": 160,
+      "declared_job_definitions_exact": 267,
+      "resolved_finding": "INVENTORY-COVERAGE-01",
+      "remaining_declared_context_omissions": 0,
+      "independent_review_sha256": "d50d38306a924389d6d4689a8152aaa9c2e654a9f3e3630c9d1aef3132d600b5",
+      "new_exhaustive_checks": [
+        "complete_workflow_context",
+        "complete_job_definitions"
+      ],
+      "scope_limits": [
+        "Current 18 builder assertions are new checks, not restoration of the lost original 18 groups or oracle.",
+        "Complete declared source data is retained; expression evaluation, effective inheritance and matrix execution were not performed.",
+        "Registry categories do not establish model-free behavior, enabled state or commissioning.",
+        "Pinned callsite refs are declarations only; historical target bytes and external consumer callsites remain unresolved.",
+        "No native execution, delivery, dispatch, receiving or operational readiness established; owners and native receipts remain unknown."
+      ]
+    },
+    "initial_recovery_projection": {
+      "kind": "fresh source inventory after executor recovery; not original lost inventory bytes",
+      "commit": "f2568e8ce55eb9b01260d7a8183e09235b2efc74",
+      "tree": "3f3cd17b9157a376ae7a02e18bdd767515af88e5",
+      "validation_checks": 16,
+      "passed": true,
+      "counts_match_historical": true,
+      "all_160_current_workflow_byte_arrays_match_immutable_source": true,
+      "is_original_18_group_or_independent_oracle_artifact": false,
+      "native_delivery_or_owner_unknowns_closed": false,
+      "artifacts": {
+        "summary.json": {
+          "bytes": 2160,
+          "sha256": "802112ad064ed86b7a10d8b998bb5e6177586bb729d0168ea12f9a30180e9794"
+        },
+        "inventory.json": {
+          "bytes": 1776233,
+          "sha256": "3c75bb3f46591778e96472854c8dd45d8dc7973b1287429762ef34135a7aaf3d"
+        },
+        "inventory.md": {
+          "bytes": 34952,
+          "sha256": "59ec7bb202efd698ded713c7fd483361bce4a35041653535bf849773f6cd2176"
+        }
+      },
+      "coverage_finding": {
+        "id": "INVENTORY-COVERAGE-01",
+        "missing_declared_fields": 117,
+        "affected_workflows": 85,
+        "affected_jobs": 101,
+        "field_counts": {
+          "job.cache-mode": 4,
+          "job.defaults": 9,
+          "job.env": 65,
+          "job.environment": 4,
+          "job.outputs": 32,
+          "workflow.defaults": 1,
+          "workflow.env": 1,
+          "workflow.run-name": 1
+        },
+        "independent_projection_checks": 20,
+        "finding_sha256": "c10521c84c2ed2e8844980b5199c4d189a0f3614369bca5757f4f1ad79085db1",
+        "projection_review_sha256": "2ca42f8c3096bdd6cea38e5eed0d394dfafa5c3377012da318f3934217761e49",
+        "original_artifact_and_negative_review_bytes_preserved": true,
+        "production_source_defect": false,
+        "resolved_by_current_extraction": true
+      }
+    }
+  },
+  "received_concurrent_benchmark_repair": {
+    "pull_request": 953,
+    "url": "https://github.com/edithatogo/repository-standards/pull/953",
+    "reviewed_head": "135bad3167ff6f80e163140c2d513d6cd12c5ee4",
+    "received_commit": "c51867feab3673ab2a06bc753615661790ae3f77",
+    "reviewed_and_received_tree": "55244de5af8fcb091921f5c9243144511254e6e7",
+    "tree_equality_verified": true,
+    "merged_at_utc": "2027-01-02T08:38:48Z",
+    "receiving": "normal_protected_receiving",
+    "policy_run": 53267892914,
+    "policy_conclusion": "success",
+    "source": "https://api.github.com/repos/edithatogo/repository-standards/pulls/953",
+    "integration": "Conflict-free received-main integration; equal-tree remote merge adopted preserving worktree edits",
+    "integrated_public_head": "29a258d70b7702e3e76416eb96b88c54019bf309",
+    "integrated_public_tree": "6e3a92938234a3a3def20cec804216a277a80add",
+    "fresh_combined_enforced_scan": "passed_on_e2243b5652ecf6fcf843a2cc2529c3253e7cee62"
+  },
+  "concurrent_candidate_update": {
+    "head": "29a258d70b7702e3e76416eb96b88c54019bf309",
+    "tree": "6e3a92938234a3a3def20cec804216a277a80add",
+    "parents": [
+      "f2568e8ce55eb9b01260d7a8183e09235b2efc74",
+      "c51867feab3673ab2a06bc753615661790ae3f77"
+    ],
+    "only_changes_from_published_head": "Six already received benchmark files",
+    "local_equal_tree_adoption": true,
+    "adoption_receipt_sha256": "4307002b98d267fdcb1ffda0c776eec85bad64deb092bb1f04a7b2a31bb32c77",
+    "latest_state_reported_by_integrator": {
+      "draft": true,
+      "merged": false,
+      "auto_merge": null
+    },
+    "note": "Another merge sweep marked the candidate ready and enabled auto-merge; integrator restored draft/held state. A comment claiming merged/admin-bypass was contradicted by live open/unmerged state and is not receiving evidence.",
+    "separate_nonoverlapping_prs_preserved": [
+      952,
+      957
+    ]
+  },
+  "settings_writer_handoff": {
+    "commissioned": false,
+    "writer_configuration_changed": false,
+    "writer_paths": [
+      "scripts/f02_apply_settings.py --apply",
+      "scripts/estate/enforce_version_rulesets.py --apply"
+    ],
+    "source_contract": "infra/github-settings/README.md#backend-and-writer-commissioning",
+    "owner_input_observation": "Owner did not know existing credential/backend details; exact inputs remain unsupplied. No backend, credential or grant is invented.",
+    "missing_inputs": [
+      "Existing authorized repository1318044577 credential: metadata read, contents write, administration write",
+      "Existing durable backend type and destination",
+      "Named backend owner",
+      "Non-secret configuration",
+      "Authorized runner access"
+    ],
+    "remaining_native_gates": [
+      "Complete same-token settings and bypass observation",
+      "No-unintended-change adoption",
+      "Backend-specific locking",
+      "Private backup and independent restore",
+      "Lineage/serial migration",
+      "Both existing writer handoffs"
+    ],
+    "strict_checks_no_bypass_zero_mandatory_human_approvals_preserved": true
+  },
+  "consumer_guard_native_observation": {
+    "repository": "edithatogo/physiology-medallion",
+    "pull_request": 11,
+    "url": "https://github.com/edithatogo/physiology-medallion/pull/11",
+    "head": "46a55fdf68f0d6df5d76bb5c2a686c8dba5e3425",
+    "tree": "f8a898be80b52ee4a83c366f1ede68d9a73c487d",
+    "base": "81e51b3f7e9d086d86702b4a5acd8255c30af144",
+    "receiving": "open_draft_not_received_at_readback",
+    "software": {
+      "run": 53270088382,
+      "job": 164968432799,
+      "conclusion": "success",
+      "tests": 92,
+      "duration_seconds": 5.093,
+      "url": "https://github.com/edithatogo/physiology-medallion/actions/runs/53270088382/job/164968432799",
+      "count_duration_provenance": "Retained native job-log observation reported by integrator; not recovered original log bytes"
+    },
+    "census": {
+      "run": 53270088361,
+      "job": 164968432569,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/physiology-medallion/actions/runs/53270088361/job/164968432569"
+    },
+    "metadata": {
+      "run": 53270088372,
+      "job": 164968432766,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/physiology-medallion/actions/runs/53270088372/job/164968432766"
+    },
+    "research_jobs": {
+      "CORA120 contactless intake": {
+        "job": 164976618491,
+        "conclusion": "skipped",
+        "url": "https://github.com/edithatogo/physiology-medallion/actions/runs/53270088382/job/164976618491"
+      },
+      "BIDMC reference benchmark": {
+        "job": 164976618872,
+        "conclusion": "skipped",
+        "url": "https://github.com/edithatogo/physiology-medallion/actions/runs/53270088382/job/164976618872"
+      }
+    },
+    "research_executed": false,
+    "python": "3.12.16",
+    "accepted_documentation_repair_preserved": true,
+    "default_main_only_setup_caller_preserved": true,
+    "unrelated_bidmc_timestamp_failure_is_maintenance_regression": false,
+    "setup_attempt_on_new_producer": "pending_producer_and_consumer_protected_receiving",
+    "received_dependency_change": {
+      "pull_request": 4,
+      "commit": "8ef84f1e574aec5497b67b452cddcd03111bff75",
+      "tree": "2acfccc6a1ba0e56823b3160adcc58591fff63af",
+      "package": "pyarrow",
+      "from": "25.0.1",
+      "to": "26.0.1",
+      "source": "https://api.github.com/repos/edithatogo/physiology-medallion/git/commits/8ef84f1e574aec5497b67b452cddcd03111bff75",
+      "preserve": true,
+      "older_guard_checks_qualify_future_reconciled_head": false
+    }
+  },
+  "fresh_combined_security_quality": {
+    "status": "passed_local_source_qualification",
+    "receipt_sha256": "c5c58536bb9e3bf3751c06b596cee23a3754d608730f16f92378060638c3a04a",
+    "source": {
+      "head_commit": "f2568e8ce55eb9b01260d7a8183e09235b2efc74",
+      "combined_index_tree": "e2243b5652ecf6fcf843a2cc2529c3253e7cee62",
+      "identity_kind": "tracked worktree bytes; combined staged tree differs from HEAD tree",
+      "python_inventory_sha256": "cb5929abf1ed3d2f14da0b9491ee832d2c5aaf1cef36e61c5532ee230c80199e",
+      "all_tracked_files_bound": 3001,
+      "tracked_bytes_unchanged": true
+    },
+    "source_identity_limit": "The checkout HEAD label is f2568e8, but the qualified combined tracked-byte tree is e2243b5652ecf6fcf843a2cc2529c3253e7cee62; no qualification is relabelled to the HEAD tree or a future changed code tree. Conductor-only delta is validated separately.",
+    "received_producer": {
+      "commit": "8964dd3fe4b14fb5c4318f0a9ccc9ccc03ddf84e",
+      "tree": "e371a22b4ba8e4e37921bcb6eae8b0b5ce3a581c",
+      "all_archive_blobs_verified_against_github_tree": 2887,
+      "configuration_sha256": "9536cc14d1d2bef3f5e4ba844db948c77aab835e442f739c15ab0db84f2a2488",
+      "post_scan_hash_mismatches": []
+    },
+    "python_security": {
+      "profile": "python-security",
+      "mode": "blocking",
+      "threshold": "warning",
+      "native_invocation_count": 1,
+      "interpreter": "Python 3.15.1",
+      "engine": {
+        "name": "opengrep",
+        "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "version": "1.33.1"
+      },
+      "pinned_rule_count": 68,
+      "rules_manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+      "limits_unchanged": {
+        "jobs": 4,
+        "timeout_seconds": 300,
+        "target_count": 10000,
+        "source_bytes": 268435456
+      },
+      "coverage": {
+        "scanned": 821,
+        "selected": 821,
+        "skipped": 0
+      },
+      "observations": 146,
+      "notes": 53,
+      "admitted_warning_or_error_observations": 93,
+      "unresolved_warning_or_error_observations": 0,
+      "inactive_admissions": 2,
+      "catalogue_sha256": "54ca6cf535de96c1a47d0c6f9b9cbc1a27684ce876b997b08190a4a8bbad84bd",
+      "catalogue_unchanged_from_historical_and_received_producer": true,
+      "invocation": {
+        "error_code": null,
+        "exit_code": 0,
+        "status": "completed"
+      },
+      "analysis_errors": 0,
+      "verdict": "pass",
+      "report_validation_completed_and_gate_all_exit_zero": true,
+      "metrics": {
+        "elapsed_seconds": 124.219,
+        "peak_child_rss_kib": 289576,
+        "profile": "python-security",
+        "rss_scope": "maximum single child; not aggregate job memory"
+      }
+    },
+    "required_quality": {
+      "ruff": {
+        "version": "0.14.10",
+        "scope": "entire repository under existing automatically resolved Ruff configuration; no-cache affects only caching",
+        "returncode": 0
+      },
+      "actionlint": {
+        "version": "1.17.1",
+        "tracked_root_workflows": 160,
+        "config": ".github/actionlint.yaml",
+        "shellcheck_disabled_exactly_as_required_workflow": true,
+        "returncode": 0
+      },
+      "shellcheck": {
+        "version": "0.12.0",
+        "tracked_shell_scripts": 23,
+        "returncode": 0
+      },
+      "incremental_diff_check": {
+        "scope": "combined staged delta against f2568e8 HEAD",
+        "returncode": 0
+      }
+    },
+    "historical_failed_scan_reclassified": false,
+    "protected_receiving_or_operational_readiness": false
+  },
+  "consumer_local_integration_qualification": {
+    "status": "passed_local_integration_preview",
+    "receipt_sha256": "75a283440b3769a0f781e7e8db7cd52c50a2e1949391188414c315fa3f5be32a",
+    "repository": "edithatogo/physiology-medallion",
+    "source": {
+      "head": "46a55fdf68f0d6df5d76bb5c2a686c8dba5e3425",
+      "received_main": "8ef84f1e574aec5497b67b452cddcd03111bff75",
+      "common_base": "81e51b3f7e9d086d86702b4a5acd8255c30af144",
+      "preview_tree": "389c86a67117f029970f02a1decbabe656da131c",
+      "merge_committed": false
+    },
+    "checks": [
+      {
+        "name": "software",
+        "exit_code": 0,
+        "outcome": "passed",
+        "tests": 92,
+        "test_reported_seconds": 13.394
+      },
+      {
+        "name": "infrastructure",
+        "exit_code": 0,
+        "outcome": "passed"
+      },
+      {
+        "name": "catalogue",
+        "exit_code": 0,
+        "outcome": "passed"
+      },
+      {
+        "name": "census",
+        "exit_code": 0,
+        "outcome": "passed",
+        "tests": 8,
+        "test_reported_seconds": 0.092
+      },
+      {
+        "name": "primary-metadata",
+        "exit_code": 0,
+        "outcome": "passed"
+      },
+      {
+        "name": "site",
+        "exit_code": 0,
+        "outcome": "passed"
+      }
+    ],
+    "python": "3.12.16",
+    "versions": {
+      "fastjsonschema": "2.21.2",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "pyarrow": "26.0.1"
+    },
+    "fresh_hash_checked_wheels": 4,
+    "inherited_system_site_packages": false,
+    "tracked_files_unchanged_after_checks": 247,
+    "preserved_docs": {
+      "blob": "1dd59f48ee86580cbf0c2535bb655007a89f3f79",
+      "sha256": "1299b5fcdbaeba3e917ab2eeda0c0abf81c33212fc2db9f1e6556cdc2d143def",
+      "bytes": 7679,
+      "unchanged_across_base_head_main_preview": true
+    },
+    "preserved_caller": {
+      "blob": "7671909640fbaa7ae226beab7798cd66e1e54403",
+      "sha256": "c2854e27450efd90ad3a87ae220dfeca09621790da776202406a95d93e1c9644",
+      "bytes": 5961,
+      "unchanged_across_base_head_main_preview": true
+    },
+    "validation_in_isolated_copies": true,
+    "preserved_fair_pr_head": "d800c498e0029be3eae40f2981c02bdb97256967",
+    "new_native_result": false,
+    "producer_pin_updated": false,
+    "protected_receiving": false,
+    "scientific_acquisition_or_analysis": false,
+    "native_older_head_results_remain_separate": true
+  },
+  "fresh_combined_changed_path_preflight": {
+    "status": "passed",
+    "source_tree": "144704557e46cc602467d5477d451e6db84abf7b",
+    "receipt_sha256": "d5f17cc6678d88f55c78b648316f7942883eb96741a5279251ca4ad3ec8f8062",
+    "base_ref": "c51867feab3673ab2a06bc753615661790ae3f77",
+    "exit_code": 0,
+    "python": "3.15.1",
+    "reported_duration_seconds": 140.2145,
+    "classified_paths": 60,
+    "tracked_candidate_paths": 59,
+    "untracked_local_environment_symlink": ".venv",
+    "environment_symlink_in_candidate_tree_or_publication": false,
+    "check_groups": [
+      {
+        "name": "clean_stdlib_tests",
+        "status": "pass",
+        "items": 8
+      },
+      {
+        "name": "blob_pin_integrity",
+        "status": "pass",
+        "items": 17
+      },
+      {
+        "name": "workflow_hygiene",
+        "status": "pass",
+        "items": 42
+      },
+      {
+        "name": "conductor_coherence",
+        "status": "pass",
+        "items": 4
+      },
+      {
+        "name": "compileall_and_diff",
+        "status": "pass",
+        "items": 4
+      }
+    ],
+    "isolated_tests": 151,
+    "isolated_test_modules": 8,
+    "subsequent_inventory_evidence_delta": "Conductor-only; separately isolated metadata/view validation and independent delta review required",
+    "scope_limit": "Changed-path preflight, not completed full-suite, hosted checks, protected receiving or operational readiness"
+  },
+  "later_concurrent_lint_receiving": {
+    "pull_request": 957,
+    "url": "https://github.com/edithatogo/repository-standards/pull/957",
+    "reviewed_head": "fcf830ec43f83c33c1c62dedc1bb7e30a28f9da4",
+    "received_commit": "ec577f316cc3c1d9216b6f71563d9c4db14be4f8",
+    "received_tree": "a26808c7e5778cf0e019e3ebd64e5674e85c6b56",
+    "merged_at_utc": "2027-01-02T09:20:51Z",
+    "separate_paths": 10,
+    "overlap_with_owned_delta": false,
+    "source": "Integrator live source-bound readback",
+    "integration": "pending_integrator_reconciliation",
+    "prior_full_suite_and_security_scope_unchanged": true
+  },
+  "native_privacy_gate_followthrough": {
+    "run": 53275283578,
+    "job": 164985201797,
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/53275283578/job/164985201797",
+    "head": "29a258d70b7702e3e76416eb96b88c54019bf309",
+    "conclusion": "failure",
+    "reported_rule": "generic-api-key",
+    "reported_findings": 2,
+    "reported_source": "conductor/tracks/mini_swe_agent_consolidation_20261231/rollout-followthrough-evidence-20270102.json",
+    "reported_line": 37,
+    "classification": "independently_verified_noncredential_source_file_digest_current_receiving_range_still_failed",
+    "source": "Integrator native job-log observation",
+    "warning_waived_suppressed_or_evaded": false,
+    "independent_review_sha256": "9d7e745d86b28198f215c9cdfb1afab0d3b03318cffe70b7980da46cd3b0aa27",
+    "classification_receipt_sha256": "46e8e6775f141fded720a55f46e0509b1e18d052cd068d8a5caef4c1db7a56f0",
+    "unchanged_producer": "7d5d0d663e6daaa0c18745991eafc2fc5a97f9d8",
+    "independent_native_range_replay": {
+      "base": "c51867feab3673ab2a06bc753615661790ae3f77",
+      "head": "b058f7c0c555efa6cb9add89a0cdb8eeabfd377d",
+      "exit_code": 1,
+      "detected": 2,
+      "reviewed_by_unchanged_producer": 0,
+      "blocking": 2
+    },
+    "registry_scanner_configuration_or_pins_changed": false,
+    "source_classification_is_scanner_admission": false,
+    "required_successor_gate": "Complete actual successor base-to-head scan with unchanged received producer, fresh applicable hosted checks and normal protected receiving"
+  },
+  "native_prior_candidate_policy": {
+    "run": 53275283429,
+    "job": 164985202265,
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/53275283429/job/164985202265",
+    "candidate_head": "29a258d70b7702e3e76416eb96b88c54019bf309",
+    "checkout_test_merge": "b058f7c0c555efa6cb9add89a0cdb8eeabfd377d",
+    "checkout_parents": [
+      "c51867feab3673ab2a06bc753615661790ae3f77",
+      "29a258d70b7702e3e76416eb96b88c54019bf309"
+    ],
+    "conclusion": "success",
+    "modules_passed": 427,
+    "modules_total": 427,
+    "tests": 5629,
+    "skips": 179,
+    "failures": 0,
+    "errors": 0,
+    "crashes": 0,
+    "timeouts": 0,
+    "test_wall_seconds": 165.7582,
+    "total_seconds": 168.2692,
+    "source": "Integrator native job-log observation",
+    "subsequent_source_extension_covered": false,
+    "same_head_privacy_gate": "failure",
+    "protected_receiving": false,
+    "artifact": {
+      "id": 18456738829,
+      "member": "policy-gate.json",
+      "archive_bytes": 7846,
+      "archive_sha256": "c9971600cf8c42920ab0e9d2133624a72d5aeadc759e77b70c9465c5de3f229d",
+      "native_upload_digest_matched": true
+    }
+  },
+  "source_manifest_serialization": {
+    "previous_schema_version": 1,
+    "current_schema_version": 2,
+    "path_digest_pairs_preserved": 55,
+    "duplicate_paths": 0,
+    "lost_or_changed_bindings": 0,
+    "logical_mapping_sha256": "ad3203bcc2e45ca7d555a64059e7bba913a6506528c4f3aa13d8cc7e31d84d65",
+    "execution_behavior_changed": false
+  },
+  "planned_clean_successor": {
+    "base_commit": "ec577f316cc3c1d9216b6f71563d9c4db14be4f8",
+    "status": "local_preview_prepared_unpublished",
+    "received_lint_files_preserved": 10,
+    "historical_pr955_and_failed_runs_preserved": true,
+    "history_rewritten_or_forced": false,
+    "new_candidate_commit": null,
+    "protected_receiving": false,
+    "operational_privileges_or_policy_waiver": false
+  }
+}
