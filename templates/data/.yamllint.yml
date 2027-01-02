@@ -1,0 +1,28 @@
+extends: default
+
+ignore: |
+  .git/
+  .venv/
+  node_modules/
+  build/
+  dist/
+  opengrep/
+
+rules:
+  # Real bug-catching rules remain active: syntax, key-duplicates, colons,
+  # braces, hyphens, commas, octal-values, and truthy (values only).
+  truthy:
+    allowed-values: ["true", "false"]
+    check-keys: false
+  # Disable style rules that clash with SHA-pinned Actions, vendored rules,
+  # or hooks already owned by pre-commit-hooks (end-of-file-fixer / trailing-whitespace).
+  line-length: disable
+  document-start: disable
+  comments: disable
+  comments-indentation: disable
+  indentation: disable
+  empty-lines: disable
+  new-lines: disable
+  trailing-spaces: disable
+  new-line-at-end-of-file: disable
+  brackets: disable

@@ -21,6 +21,15 @@
         "canonical": "actionlint",
         "rationale": "Syntax and expression validation for GitHub Actions workflows."
       },
+      "yaml_lint": {
+        "canonical": "yamllint",
+        "config": ".yamllint.yml",
+        "rationale": "Bug-catching relaxed YAML lint (duplicate keys, truthy footguns, syntax) for non-workflow YAML; GitHub Actions semantics remain owned by actionlint + zizmor."
+      },
+      "schema_lint": {
+        "canonical": "check-jsonschema",
+        "rationale": "SchemaStore validation for workflow, Renovate, and config manifests."
+      },
       "secret_scanning": {
         "canonical": "gitleaks",
         "rationale": "Local and CI secret scanning paired with GitHub Secret Protection and push protection."

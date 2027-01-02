@@ -281,6 +281,15 @@ jobs:
           set -euo pipefail
           git ls-files -z -- '.github/workflows/*.yml' '.github/workflows/*.yaml' \
             | xargs -0 --no-run-if-empty actionlint -shellcheck= -config-file .github/actionlint.yaml --
+      - name: Set up uv for yamllint
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Lint YAML with relaxed bug-catching ruleset
+        shell: bash
+        run: |
+          set -euo pipefail
+          uvx yamllint==1.38.0 -c .yamllint.yml .
 
   ruff-format:
     name: Python formatting check (advisory)
