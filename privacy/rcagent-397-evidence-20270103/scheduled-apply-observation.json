@@ -1,0 +1,120 @@
+{
+  "admission_changed": false,
+  "admission_counts": {
+    "applied_admissions": 93,
+    "inactive_admissions": 2
+  },
+  "catalogue_sha256": "6c0fff5750af5ffc1977bbd6c96176c6a96bd7a710360ccb66744305f2279eae",
+  "consumer_commit": "ed9bc1a97ad6fb997078ebeb04697f235cb2d176",
+  "consumer_tree": "a3a0bf058d441f8fc0a20f0d713b1f4ec3f4275c",
+  "gate_effect": "none",
+  "historical_rebuild_entry_retained_inactive": true,
+  "kind": "classified_public_scheduled_apply_native_observation",
+  "native_finding": {
+    "check_id": "python_urlopen_rule-urllib-urlopen",
+    "end": {
+      "col": 53,
+      "line": 78,
+      "offset": 2358
+    },
+    "extra": {
+      "engine_kind": "OSS",
+      "fingerprint": "7d8b26436581d75697b0ef9ed6cf2a2d92fff463397dd11c8a48ce922e66f39889d745a2bed53a14ae6fa13ca99c2b05eb1c39c36feee8097e00a68bbe12b965_0",
+      "is_ignored": false,
+      "lines": "    with urllib.request.urlopen(request, timeout=30) as response:",
+      "message": "The application was found passing in a non-literal value to the `urllib` methods which issue\nrequests. `urllib` supports the `file://` scheme, which may allow an adversary who can control\nthe URL value to read arbitrary files on the file system.\n\nTo remediate this issue either hardcode the URLs being used in urllib or use the `requests`\nmodule instead.\n\nExample using the `requests` module to issue an HTTPS request:\n```\nimport requests\n# Issue a GET request to https://example.com with a timeout of 10 seconds\nresponse = requests.get('https://example.com', timeout=10)\n# Work with the response object\n# ...\n```\n",
+      "metadata": {
+        "category": "security",
+        "cwe": "CWE-939",
+        "owasp": [
+          "A1:2017-Injection",
+          "A03:2021-Injection"
+        ],
+        "security-severity": "Medium",
+        "shortDescription": "Improper authorization in handler for custom URL scheme"
+      },
+      "metavars": {
+        "$1": {
+          "abstract_content": "urlopen",
+          "end": {
+            "col": 8,
+            "line": 1,
+            "offset": 7
+          },
+          "start": {
+            "col": 1,
+            "line": 1,
+            "offset": 0
+          }
+        },
+        "$METHOD": {
+          "abstract_content": "urlopen",
+          "end": {
+            "col": 32,
+            "line": 78,
+            "offset": 2337
+          },
+          "start": {
+            "col": 25,
+            "line": 78,
+            "offset": 2330
+          }
+        }
+      },
+      "severity": "WARNING",
+      "validation_state": "NO_VALIDATOR"
+    },
+    "path": "infra/github-settings/scheduled_apply.py",
+    "start": {
+      "col": 10,
+      "line": 78,
+      "offset": 2315
+    }
+  },
+  "native_finding_inventory_sha256": "95e89854ba50f20ffb0a188164cd440c8262da065889aaa0157b344aca29846c",
+  "native_finding_sha256": "2f1af2077c68095e0c5eba74c2814c674766afa3def7b2cb648da26d621f6ec1",
+  "producer_commit": "facb351e7b3ed05f3f8d22a0e46b62a249e62a04",
+  "producer_module_sha256": {
+    "opengrep/scan_qodana.py": "5f73e87e1a6336f3599fc3c5730ac91a19cefb89ff27709e4614e140e89d06e9",
+    "scripts/security_opengrep.py": "2692fe8ba13cb779a03c259288347ef4072b6f10810545a1f6996951d99b0a34",
+    "scripts/security_opengrep_admissions.py": "deb5f4910563d8b0c2547ca6b47dc40589216ddb35039f5c2cf3b10056007c5f",
+    "scripts/security_opengrep_review.py": "3b5651f2e73cf35c18ec6f5d2c01c6f5f9a80d6989d3b0343b81d95e9b22b75a"
+  },
+  "receipt": {
+    "accepted_option_notices": 1,
+    "advisory_findings": 152,
+    "analysis_errors": 0,
+    "compatibility_transforms": [
+      {
+        "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+        "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e",
+        "name": "python-wildcard-call-selector",
+        "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+        "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+        "rule_id": "python_exec_rule-linux-command-wildcard-injection"
+      }
+    ],
+    "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+    "engine_version": "1.33.1",
+    "historical_registry_parity": "unavailable",
+    "inventory_sha256": "cf40dd1716ef0f35d2a58895efa0ae949ccbd2edcf8011ef7574376ce4e68b7c",
+    "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+    "mode": "offline-python-advisory",
+    "rules_license": "MIT",
+    "rules_loaded": 68,
+    "rules_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+    "scanned_python_files": 832,
+    "skipped_files": 0,
+    "source_bytes": 11780571,
+    "source_kind": "tracked-worktree",
+    "tracked_python_files": 832
+  },
+  "schema_version": 1,
+  "source": {
+    "git_blob": "b144389f94b40a5bb7ebbf9ac3d261f38b963e6f",
+    "path": "infra/github-settings/scheduled_apply.py",
+    "sha256": "e48d6c531d1378100f527c58d737fcca7a445dc261d5549bdf42a6246efae14b"
+  },
+  "status": "observed_unresolved",
+  "unresolved_warning_error_count": 1
+}

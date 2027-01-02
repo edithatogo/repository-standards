@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "record_type": "temporary_public_security_observation_closeout",
+  "repository": "edithatogo/repository-standards",
+  "candidate_commit": "bc3a0be4d213eae19dc1c4e8c34a2e3519c74254",
+  "candidate_tree": "a3a0bf058d441f8fc0a20f0d713b1f4ec3f4275c",
+  "native_checkout": "ed9bc1a97ad6fb997078ebeb04697f235cb2d176",
+  "observation": {
+    "path": "scheduled-apply-observation.json",
+    "bytes": 5039,
+    "sha256": "58b9806f0bcf8c9252571ca20199a61cd2997658a9eb02e9369d0ca2a8fea352",
+    "run_id": 53337542584,
+    "job_id": 165182204992,
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/53337542584/job/165182204992",
+    "status": "observed_unresolved",
+    "native_finding_sha256": "2f1af2077c68095e0c5eba74c2814c674766afa3def7b2cb648da26d621f6ec1",
+    "source": "infra/github-settings/scheduled_apply.py",
+    "source_line": 78,
+    "source_git_blob": "b144389f94b40a5bb7ebbf9ac3d261f38b963e6f",
+    "source_sha256": "e48d6c531d1378100f527c58d737fcca7a445dc261d5549bdf42a6246efae14b",
+    "gate_effect": "none",
+    "admission_changed": false
+  },
+  "original_logs": [
+    {
+      "path": "native-observation-53337542584-job-165182204992.log",
+      "bytes": 55766,
+      "sha256": "975c1fcf2b8f7b4f6d426fbf09949cfbddf3e6949e215a275a65adcf8ed08be7",
+      "status": "security_enforcement_failed_observation_succeeded"
+    },
+    {
+      "path": "policy-failed-53337542554-job-165182205134.log",
+      "bytes": 67492,
+      "run_id": 53337542554,
+      "job_id": 165182205134,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/53337542554/job/165182205134",
+      "status": "failure",
+      "sha256": "580296c711144f6456aa6d3bbd614c9035575cac8e17e41d86b3f467ef991d84"
+    }
+  ],
+  "cleanup": {
+    "file": ".github/workflows/security-python.yml",
+    "restored_git_blob": "486ea4b5fcfe77e8c7550dfa7db7a735d8fc5c8d",
+    "restored_from_commit": "2d08a61cacb90e91969bbbadfe3d37f706e9e5c9",
+    "reason": "The completed temporary observer appended two steps after the existing gate and artifact upload, violating existing workflow-order contract tests. Restore the original workflow without changing those tests.",
+    "test_changes": false,
+    "admission_changes": false,
+    "security_enforcement_changes": false,
+    "source_findings_cleared": false,
+    "restored_sha256": "ad858d32894b946ecef234e488e51a7b6c89c2812843fcd8e3655b205b03ef89"
+  },
+  "previous_observer_commits_retained": [
+    "7424b870d324b5582379b4cdae229f3df05f970f",
+    "bc3a0be4d213eae19dc1c4e8c34a2e3519c74254"
+  ],
+  "receiving_state": "pending_fresh_native_checks",
+  "separate_image_findings_cleared": false,
+  "historical_rebuild_admission": "retained_inactive",
+  "independent_review": {
+    "reviewer": "/root/quality4_receiving_audit",
+    "status": "approved_bounded_observer_cleanup_and_original_retention",
+    "review_sha256": "4d4767682a67b814d9fe9ba00d8303af68120c016edb710ebe4f7c3f2b2393a2",
+    "native_final_validation": "pending"
+  }
+}
