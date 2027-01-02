@@ -16,6 +16,28 @@ All workflows compile and run with **zero cloud LLM API keys**. Inference uses
 `edithatogo/repository-standards`'s pinned loopback `llama-server` action
 (`.github/actions/setup-local-llm`, model alias `qwen3.5-9b-mtp`).
 
+## Review execution and evidence
+
+The shared engine calls [the static review helper](../scripts/local_llama_eval.py)
+after `gh-aw` restores `.github` from the trusted base snapshot. The helper reads
+the exact event base/head Git objects and does not execute programs from the PR.
+An introducing PR cannot qualify a new helper that is absent from its base:
+receive it through the required checks first, then exercise it on a bounded PR
+whose base contains the received helper. Preserve this restoration boundary.
+
+The existing local model receives a non-thinking request for the two fields used
+by the report, with a 120-second transport timeout and 192 output tokens. Invalid,
+duplicate-member, incomplete or unavailable responses remain unassessed. A diff
+longer than the 12,000-character request limit is explicitly partial and cannot
+produce an overall `PASS`. Test-file presence is not measured test coverage.
+
+When the helper executes, the run retains the bounded
+`local-eval-receipt-<run>-<attempt>` JSON artifact,
+including exact source identities, the diff digest, request limits, model usage
+when supplied, and whether the complete diff was reviewed. The existing safe
+output queue receives one advisory comment. Neither a successful workflow nor
+an advisory model verdict grants merge, receiving or scientific acceptance.
+
 ## Recompiling
 
 ```bash
