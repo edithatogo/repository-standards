@@ -10,9 +10,7 @@ import re
 import sys
 from pathlib import Path
 from typing import Any, Callable
-from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
 
 OWNER_DEFAULT = "edithatogo"
 
@@ -175,19 +173,31 @@ def evaluate_fair2(
     }
 
 
+def _validate_allowed_https_url(url: str) -> str:
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or parsed.hostname not in {"api.github.com", "raw.githubusercontent.com"}:
+        raise ValueError(f"Disallowed URL host or scheme: {url}")
+    return url
+
+
 def _github_get_json(url: str) -> Any:
+    import requests
+
+    _validate_allowed_https_url(url)
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "edithatogo-estate-fair-sweep/1.0"}
     apikey = os.getenv("APIKEY_GITHUB", "")
     if ":" in apikey:
         _, token = apikey.split(":", 1)
         if token:
             headers["Authorization"] = f"Bearer {token}"
-    req = Request(url, headers=headers)
-    with urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    resp = requests.get(url, headers=headers, timeout=20)
+    resp.raise_for_status()
+    return resp.json()
 
 
 def _fetch_root_files_and_jsonld(full_name: str) -> tuple[set[str], dict[str, str]]:
+    import requests
+
     root_files: set[str] = set()
     jsonld_texts: dict[str, str] = {}
     try:
@@ -199,14 +209,20 @@ def _fetch_root_files_and_jsonld(full_name: str) -> tuple[set[str], dict[str, st
                 continue
             name = item["name"]
             root_files.add(name)
-            if name.lower() in FAIR2_CANDIDATE_FILES and item.get("download_url") and (item.get("size") or 0) <= 512_000:
+            dl_url = item.get("download_url")
+            if name.lower() in FAIR2_CANDIDATE_FILES and dl_url and (item.get("size") or 0) <= 512_000:
                 try:
-                    req = Request(item["download_url"], headers={"User-Agent": "edithatogo-estate-fair-sweep/1.0"})
-                    with urlopen(req, timeout=15) as resp:
-                        jsonld_texts[name] = resp.read(512_000).decode("utf-8", errors="replace")
-                except (HTTPError, URLError, TimeoutError, OSError):
+                    _validate_allowed_https_url(dl_url)
+                    resp = requests.get(
+                        dl_url,
+                        headers={"User-Agent": "edithatogo-estate-fair-sweep/1.0"},
+                        timeout=15,
+                    )
+                    resp.raise_for_status()
+                    jsonld_texts[name] = resp.text[:512_000]
+                except (requests.RequestException, ValueError):
                     pass
-    except (HTTPError, URLError, TimeoutError, OSError, json.JSONDecodeError):
+    except (requests.RequestException, ValueError):
         pass
     return root_files, jsonld_texts
 
