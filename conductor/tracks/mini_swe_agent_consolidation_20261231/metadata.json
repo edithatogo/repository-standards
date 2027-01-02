@@ -43,7 +43,8 @@
     909,
     919,
     920,
-    922
+    922,
+    925
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -1059,5 +1060,36 @@
     "underlying_authentication_or_protocol_cause": "unconfirmed",
     "paid_provider_calls_requested": false,
     "remaining_gate": "Existing local-first gh-aw evaluation requires gateway repair and actual qualification"
+  },
+  "rollout_settings_completion": {
+    "record": "rollout-settings-completion-20270102.md",
+    "status": "candidate_under_qualification",
+    "base_commit": "3d3bd700566e4010c3a944d64049ae9fc7996818",
+    "owner_authorization": "Complete remaining rollout/settings work and provide a precise successor prompt",
+    "received_previous_record": {
+      "pull_request": 925,
+      "commit": "bf59a4edd2e7e3f3f7d76cbd01aa3db8a2bf1c32",
+      "tree": "ee9ada59fa7aa8f00087c6ad0843460d2c739e87",
+      "policy_run": 53246381514,
+      "tests_run": 5555
+    },
+    "settings_commissioning_inputs": [
+      "Existing authorized repository-scoped settings credential with metadata read, contents write and administration write",
+      "Durable state backend destination, owner, non-secret configuration and authorized runner access"
+    ],
+    "settings_apply_performed": false,
+    "durable_state_configured": false,
+    "actual_repair_acceptance": false,
+    "estate_publication_verified": false,
+    "actual_model_assessment_qualified": false,
+    "step_budgets_increased": false,
+    "time_budgets_increased": false,
+    "paid_provider_calls_requested": false,
+    "retained_unqualified_attempts": {
+      "consumer_setup_preview": 53239502065,
+      "producer_documentation": 53238595886,
+      "estate_publication": 53242548784,
+      "local_review_timeout": 53246381534
+    }
   }
 }

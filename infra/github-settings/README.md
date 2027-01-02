@@ -103,6 +103,37 @@ This hosted inspection provides actual live plan evidence when provider reads
 are authorized. Its disposable state does not commission a durable backend,
 qualify backend locking/restore, or transfer settings ownership from F02.
 
+## Credential needed for complete observation
+
+The existing credential paths have different capabilities:
+
+| Existing path | Qualified scope and remaining limit |
+| --- | --- |
+| Same-repository job token, `contents: write` | [Run 53245146051](https://github.com/edithatogo/repository-standards/actions/runs/53245146051) observed all ten merge fields and a native no-op for both resources. The ruleset omitted `bypass_actors`, so the inspection correctly failed overall. |
+| Estate audit App | Its broker requires exact read permissions, including `administration: read` and `contents: read`. [Run 53242548909](https://github.com/edithatogo/repository-standards/actions/runs/53242548909) did not observe the ten merge fields. This App is not a settings administrator. |
+| Local PR and maintenance Apps | Their fixed roles grant content, PR, workflow or issue operations; none grants administration write access. |
+| Connected GitHub read | A separate authorized observation can expose bypass actors. The connector does not supply a provider credential, and its response must not be substituted into native state. |
+
+GitHub requires [write access to the ruleset](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset)
+to return bypass actors; its fine-grained ruleset update permission is
+`administration: write`. That permission is absent from the built-in
+[`GITHUB_TOKEN` permission keys](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idpermissions).
+An existing, separately authorized App installation credential selected only for
+repository `1318044577`, with `metadata: read`, `contents: write` and
+`administration: write`, can satisfy these API capabilities. It remains
+administration-write-capable even when this helper performs only reads, imports
+and plans. An installation token can only [narrow permissions already granted to
+its App](https://docs.github.com/en/rest/apps/apps#create-an-installation-access-token-for-an-app).
+Do not expand the audit or PR Apps, add a PAT fallback, or claim that a successful
+GET establishes complete field visibility.
+
+The missing credential input is the existing App/installation identity and its
+private credential location, with verified selected-repository scope and existing
+permissions. Supply credentials only through the execution environment. Keep the
+current job-token path until that input is available. Qualify any replacement
+with the same token for both metadata probes and OpenTofu, actual bypass-field
+presence and a native no-change plan; never inject a separate observation.
+
 ## Backend and writer commissioning
 
 The checked-in local backend is a bootstrap boundary. No durable backend,
@@ -116,10 +147,13 @@ the integration commissioned until the following evidence exists:
    `backend_override.tf` and its non-secret location options in an ignored
    `*.backend.hcl`. Use that backend's documented credential environment, never
    committed tokens or credentials in plans or command arguments.
-2. One active writer for these two resources. After OpenTofu commissioning,
-   suspend the overlapping legacy `scripts/f02_apply_settings.py --apply` path
-   for this target. Its read-only audit and the F02 applicability and exception
-   evaluation remain available. Scheduled drift plans are read-only. GitHub
+2. One active writer for these two resources. At commissioning, exclude this
+   target's overlapping settings writes from both opt-in paths:
+   `scripts/f02_apply_settings.py --apply` and
+   `scripts/estate/enforce_version_rulesets.py --apply`; the latter also patches
+   repository merge settings. Both default to dry-run. Preserve their read-only
+   audits, independent ruleset responsibilities, and the F02 applicability and
+   exception evaluation. Scheduled drift plans are read-only. GitHub
    Actions concurrency may serialize jobs, but does not replace backend locking
    or prevent another client from writing GitHub settings directly.
 3. Backend-specific evidence that a second client contending for the same state

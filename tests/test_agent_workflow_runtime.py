@@ -169,6 +169,69 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
         for name in ("agent_report.md", "agent_labels.json", "pr.diff"):
             self.assertFalse((self.runner / name).exists())
 
+    def test_large_setup_scan_keeps_valid_json_and_prioritizes_onboarding(self):
+        for heading in ("## Local validation", "## Setup\n### Python environment", "## Reproduce software checks"):
+            with self.subTest(heading=heading):
+                (self.repo / "README.md").write_text(
+                    "# Project\n" + "Background context.\n" * 140
+                    + heading + "\nUse Python 3.12.16.\n```sh\npython -m venv .venv\n```\n"
+                    + "## Research\nNo research execution is authorized.\n",
+                    encoding="utf-8",
+                )
+                self.run_runtime("prepare", "setup-validator", "repo", "false", "false", "false")
+                prompt = (self.runner / "task.txt").read_text()
+                raw = prompt.split("```json\n", 1)[1].split("\n```", 1)[0]
+                projected = json.loads(raw)
+                self.assertLessEqual(len(raw), 1800)
+                self.assertIn("python -m venv .venv", projected["readme_setup"])
+                self.assertNotIn("## Research", projected["readme_setup"])
+                self.assertEqual(projected["context_file"], "$RUNNER_TEMP/context.json")
+                self.assertIn("readme_head", projected["omitted_fields"])
+                context = json.loads((self.runner / "context.json").read_text())
+                self.assertEqual(len(context["deterministic_scan"]["readme_head"]), 120)
+        self.assertEqual(self.calls(), [])
+
+    def test_submission_reuses_runner_hook_and_rejects_missing_or_invalid_report(self):
+        source = self.tooling / "scripts/local_agent_maintenance.py"
+        source.parent.mkdir(parents=True)
+        source.write_text(
+            "import json\n"
+            "def run_agent(**kwargs):\n"
+            "    assert kwargs['max_steps'] == 6\n"
+            "    assert kwargs['model_alias'] == 'fixture-model'\n"
+            "    assert kwargs['task'] == 'Bounded task'\n"
+            "    try:\n"
+            "        accepted = kwargs['submission_check']() is True\n"
+            "    except Exception:\n"
+            "        accepted = False\n"
+            "    receipt = {'completed_cleanly': accepted, 'submission_check_enabled': True}\n"
+            "    kwargs['receipt_out'].write_text(json.dumps(receipt))\n"
+            "    return receipt\n",
+            encoding="utf-8",
+        )
+        (self.runner / "task.txt").write_text("Bounded task", encoding="utf-8")
+        self.env.update(ENDPOINT="http://127.0.0.1:8080/v1", MODEL_ALIAS="fixture-model", MAX_STEPS="6")
+        report = self.runner / "agent_report.md"
+        cases = ((None, False), (b" \n", False), (b"x" * 60001, False), (b"\xff", False), (b"Verified finding.\n", True))
+        for content, accepted in cases:
+            with self.subTest(content_bytes=None if content is None else len(content)):
+                report.unlink(missing_ok=True)
+                if content is not None:
+                    report.write_bytes(content)
+                result = subprocess.run(
+                    ["bash", str(RUNTIME), "run"], cwd=self.repo, env=self.env,
+                    text=True, capture_output=True, check=False,
+                )
+                self.assertEqual(result.returncode, 0 if accepted else 1, result.stderr)
+                receipt = json.loads((self.runner / "agent-receipt.json").read_text())
+                self.assertTrue(receipt["submission_check_enabled"])
+                self.assertEqual(receipt["completed_cleanly"], accepted)
+        report.unlink()
+        report.symlink_to(self.runner / "task.txt")
+        result = subprocess.run(["bash", str(RUNTIME), "run"], cwd=self.repo, env=self.env, capture_output=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(self.calls(), [])
+
     def test_missing_report_and_dry_run_do_not_publish(self):
         for report in (None, "Review complete.\n"):
             with self.subTest(report=report):
@@ -449,24 +512,17 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
         self.assertEqual(
             invocation["args"],
             [
-                str(self.tooling / "scripts/local_agent_maintenance.py"),
-                "run",
-                "--config",
+                str(ROOT / "scripts/agent_workflow_data.py"),
+                "run-agent",
+                "--",
                 str(self.config),
-                "--endpoint",
                 self.env["ENDPOINT"],
-                "--model-alias",
                 "fixture-model",
-                "--max-steps",
                 "6",
-                "--repo-name",
                 "owner/example",
-                "--cwd",
-                ".",
-                "--task-file",
                 self.env["TASK_FILE"],
-                "--receipt-out",
                 str(self.runner / "agent-receipt.json"),
+                str(self.runner / "agent_report.md"),
             ],
         )
 
