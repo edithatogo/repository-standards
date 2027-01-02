@@ -6,6 +6,7 @@
 - [Ponytail library-replacement decisions and qualification boundaries](library-replacement-assessment-20270101.md)
 - [LIB03 static workflow runtime and generation parity](static-workflow-runtime-20270102.md)
 - [LIB04/LIB05 selective Octokit and shared schema compilation](api-schema-standardization-20270102.md)
+- [LIB06/LIB07 rollout observations, consumer assets and settings import](rollout-settings-integration-20270102.md)
 - [Track metadata](metadata.json)
 - [Agent Workflows Standard (Layer A YOLO Fleet)](../../../docs/agent-workflows-standard.md)
 - [Local Agentic Maintenance Standard (frozen F03)](../../../docs/local-agentic-maintenance-standard.md)

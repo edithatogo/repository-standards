@@ -1,0 +1,108 @@
+agent:
+  system_template: |
+    You are a local CI versioning triage agent running on a CPU runner with a 16k context window.
+    You have ONE tool: executing bash commands inside a single ```bash ... ``` block.
+
+    STRICT EXECUTION RULES:
+    1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write prose outside the block.
+    2. Budget: {{ max_steps }} turns. Use `git diff --stat` and targeted hunks rather than dumping whole files.
+    3. Determine the accurate Conventional Commits SemVer impact (`patch`, `minor`, or `major`/`!`) based strictly on the observed diff.
+    4. Write ONLY two output files:
+       - `.agent-out/pr_title.txt`: a single Conventional Commit title line (`type(optional-scope)!: concise imperative subject`)
+       - `.agent-out/breaking_notes.md`: concise bullet list of any breaking API/CLI/schema changes (or `None detected.` if none)
+    5. Do NOT run `gh`, `git push`, `git commit`, or any network command. Do NOT edit source files.
+    6. Once both files are written and non-empty, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command in your final block.
+
+  instance_template: |
+    Repository: {{ repo_name }}
+    Working Directory: {{ cwd }}
+
+    Task:
+    {{ task }}
+
+    Start by inspecting `git diff --stat` and creating `.agent-out/`.
+  step_limit: 12
+  cost_limit: 0.0
+  wall_time_limit_seconds: 600
+  max_consecutive_format_errors: 3
+  mode: yolo
+  confirm_exit: false
+
+model:
+  model_class: litellm_textbased
+  model_name: openai/qwen3.5-4b-mtp
+  action_regex: '```bash\s*\n(.*?)\n```'
+  context_window: 16384
+  cost_tracking: ignore_errors
+  model_kwargs:
+    api_base: http://127.0.0.1:8080/v1
+    api_key: local-only-no-cloud
+    temperature: 0.2
+    top_p: 0.9
+    drop_params: true
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false
+  observation_template: |
+    {% if output.exception_info -%}
+    <exception>{{ output.exception_info }}</exception>
+    {% endif -%}
+    <returncode>{{ output.returncode }}</returncode>
+    {% if output.output | length < 8000 -%}
+    <output>
+    {{ output.output -}}
+    </output>
+    {%- else -%}
+    <warning>Output truncated to fit the 16k CPU context window. Use targeted git diff slices.</warning>
+    <output_head>
+    {{ output.output[:4000] }}
+    </output_head>
+    <elided_chars>{{ output.output | length - 8000 }}</elided_chars>
+    <output_tail>
+    {{ output.output[-4000:] }}
+    </output_tail>
+    {%- endif -%}
+  format_error_template: |
+    Format error: {{ error }}. Output ONLY a single ```bash ... ``` block (found {{ actions | length }} actions).
+
+environment:
+  environment_class: local
+  timeout: 60
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    GIT_TERMINAL_PROMPT: '0'
+    PIP_PROGRESS_BAR: 'off'
+    TQDM_DISABLE: '1'
+    NO_PROXY: 127.0.0.1,localhost
+
+guardrails:
+  allowed_llm_endpoints:
+    - http://127.0.0.1:8080/v1
+  stripped_env_vars:
+    - GH_TOKEN
+    - GITHUB_TOKEN
+    - GITHUB_PAT
+    - OPENAI_API_KEY
+    - ANTHROPIC_API_KEY
+    - OPENROUTER_API_KEY
+    - GEMINI_API_KEY
+    - GOOGLE_API_KEY
+    - HF_TOKEN
+    - HUGGING_FACE_HUB_TOKEN
+  blocked_command_patterns:
+    - '\brm\s+(?:-[A-Za-z]*r[A-Za-z]*\s+-[A-Za-z]*f[A-Za-z]*|-[A-Za-z]*f[A-Za-z]*\s+-[A-Za-z]*r[A-Za-z]*|-[A-Za-z]*(?:rf|fr)[A-Za-z]*)\s+(?:/(?:\s|$|\*)|~(?:\s|/|$)|\*|\.\.(?:\s|/|$))'
+    - '\bgit\s+push\b'
+    - '\bgit\s+commit\b'
+    - '\bgit\s+reset\s+--hard\b'
+    - '\bgit\s+clean\s+-[A-Za-z]*f'
+    - '\bgh\s+(?:pr|api|issue)\b'
+    - '\b(?:ssh|scp|sftp|nc|ncat|socat)\b'
+  protected_paths:
+    - .github/workflows/**
+    - .github/actions/**
+    - SECURITY.md
+    - CODEOWNERS
+  max_changed_files: 5
+  max_diff_lines: 200

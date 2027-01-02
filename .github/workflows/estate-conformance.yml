@@ -218,6 +218,7 @@ jobs:
     permissions:
       contents: read
       issues: read
+      pull-requests: read # The issues endpoint's completeness total includes PRs.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

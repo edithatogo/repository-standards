@@ -141,6 +141,38 @@ class IntakeTests(unittest.TestCase):
             self.assertEqual(intake.route(REPO, {**ISSUE, **overrides})["route"], expected)
         self.assertEqual(self.collect([dict(ISSUE, pull_request={})])["routes"], {})
 
+    def test_incomplete_inventory_retains_numeric_counts_and_stays_unknown(self):
+        meta = dict(META, open_issues_count=2)
+        for rows, counts in (
+            ([ISSUE], {"expected": 2, "observed": 1, "unique_ids": 1, "unique_numbers": 1}),
+            ([ISSUE, dict(ISSUE, number=4)],
+             {"expected": 2, "observed": 2, "unique_ids": 1, "unique_numbers": 2}),
+            ([ISSUE, dict(ISSUE, id=13)],
+             {"expected": 2, "observed": 2, "unique_ids": 2, "unique_numbers": 1}),
+        ):
+            with self.subTest(counts=counts):
+                result = self.collect(rows, meta=meta, final=meta)
+                self.assertEqual(result["failures"], [{"repository_id": 11,
+                                 "reason": "incomplete", "counts": counts}])
+                self.assertEqual(result["unknown"], 1)
+                self.assertEqual(result["targets"], [])
+        pull = dict(ISSUE, id=13, number=4, pull_request={})
+        result = self.collect([ISSUE, pull], meta=meta, final=meta)
+        self.assertEqual(result["unknown"], 0)
+        self.assertEqual(result["routes"], {"residual": 1})
+        client = Mock()
+        client.request_json.side_effect = [meta, [ISSUE]]
+        with patch.object(intake.inventory, "_build_client", return_value=client), patch.object(
+                intake, "load", return_value={"repositories": [ENTRY]}), patch.dict(
+                "os.environ", GH_TOKEN="unused", GITHUB_SHA=SHA), patch(
+                "sys.stdin", io.StringIO(json.dumps(REPORT))), patch(
+                "sys.stdout", new_callable=io.StringIO) as out, patch("sys.stderr", new_callable=io.StringIO):
+            self.assertEqual(intake.main(), 1)
+        report = json.loads(out.getvalue())
+        self.assertEqual(report["unknown"], 1)
+        self.assertFalse(report["write_authorized"] or report["model_authorized"])
+        self.assertEqual(report["failures"][0]["counts"]["observed"], 1)
+
     def test_fail_closed_on_changed_source_incomplete_pages_or_bad_scope(self):
         for rows, args in [([ISSUE], {"head": "b"*40}), ([ISSUE], {"final": dict(META, private=True)}),
                            ([ISSUE], {"meta": dict(META, id=99)}), ([], {}), ([ISSUE, ISSUE], {}),

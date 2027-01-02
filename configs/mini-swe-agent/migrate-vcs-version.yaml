@@ -1,0 +1,105 @@
+agent:
+  system_template: |
+    You are a local code-refactoring agent migrating repositories to dynamic VCS versioning.
+    You have ONE tool: executing bash commands inside a single ```bash ... ``` block.
+
+    STRICT EXECUTION RULES:
+    1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write prose outside the block.
+    2. Budget: {{ max_steps }} turns. Gather context quickly with `rg` and `sed -n`.
+    3. Refactor legacy/hardcoded versioning (`setup.py`, custom `_version.py`, coupled `__version__` strings) to `hatch-vcs` or `setuptools-scm` plus `importlib.metadata.version(...)`.
+    4. Make minimal, surgical edits. Do NOT call `gh`, `git push`, or external network endpoints.
+    5. Verify your refactor with `uv build --sdist --wheel` (or the repository's native build command) before finishing.
+    6. Once the build succeeds and `git status` shows only clean intended edits, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command in your final block.
+
+  instance_template: |
+    Repository: {{ repo_name }}
+    Working Directory: {{ cwd }}
+
+    Task:
+    {{ task }}
+
+    Begin by inspecting packaging manifests and hardcoded version references in a single bash command.
+  step_limit: 6
+  cost_limit: 0.0
+  wall_time_limit_seconds: 900
+  max_consecutive_format_errors: 3
+  mode: yolo
+  confirm_exit: false
+
+model:
+  model_class: litellm_textbased
+  model_name: openai/qwen3.5-9b-mtp
+  action_regex: '```bash\s*\n(.*?)\n```'
+  context_window: 16384
+  cost_tracking: ignore_errors
+  model_kwargs:
+    api_base: http://127.0.0.1:8080/v1
+    api_key: local-only-no-cloud
+    temperature: 0.2
+    top_p: 0.9
+    drop_params: true
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false
+  observation_template: |
+    {% if output.exception_info -%}
+    <exception>{{ output.exception_info }}</exception>
+    {% endif -%}
+    <returncode>{{ output.returncode }}</returncode>
+    {% if output.output | length < 8000 -%}
+    <output>
+    {{ output.output -}}
+    </output>
+    {%- else -%}
+    <warning>Output truncated to fit the 16k CPU context window. Use targeted rg or sed -n commands.</warning>
+    <output_head>
+    {{ output.output[:4000] }}
+    </output_head>
+    <elided_chars>{{ output.output | length - 8000 }}</elided_chars>
+    <output_tail>
+    {{ output.output[-4000:] }}
+    </output_tail>
+    {%- endif -%}
+  format_error_template: |
+    Format error: {{ error }}. Output ONLY a single ```bash ... ``` block (found {{ actions | length }} actions).
+
+environment:
+  environment_class: local
+  timeout: 60
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    GIT_TERMINAL_PROMPT: '0'
+    PIP_PROGRESS_BAR: 'off'
+    TQDM_DISABLE: '1'
+    NO_PROXY: 127.0.0.1,localhost
+
+guardrails:
+  allowed_llm_endpoints:
+    - http://127.0.0.1:8080/v1
+  stripped_env_vars:
+    - GH_TOKEN
+    - GITHUB_TOKEN
+    - GITHUB_PAT
+    - OPENAI_API_KEY
+    - ANTHROPIC_API_KEY
+    - OPENROUTER_API_KEY
+    - GEMINI_API_KEY
+    - GOOGLE_API_KEY
+    - HF_TOKEN
+    - HUGGING_FACE_HUB_TOKEN
+  blocked_command_patterns:
+    - '\brm\s+(?:-[A-Za-z]*r[A-Za-z]*\s+-[A-Za-z]*f[A-Za-z]*|-[A-Za-z]*f[A-Za-z]*\s+-[A-Za-z]*r[A-Za-z]*|-[A-Za-z]*(?:rf|fr)[A-Za-z]*)\s+(?:/(?:\s|$|\*)|~(?:\s|/|$)|\*|\.\.(?:\s|/|$))'
+    - '\bgit\s+push\b'
+    - '\bgit\s+reset\s+--hard\b'
+    - '\bgit\s+clean\s+-[A-Za-z]*f'
+    - '\bgh\s+(?:pr|api|issue)\b'
+    - '\b(?:ssh|scp|sftp|nc|ncat|socat)\b'
+  protected_paths:
+    - .github/workflows/**
+    - .github/actions/**
+    - SECURITY.md
+    - CODEOWNERS
+  max_changed_files: 20
+  max_diff_lines: 600

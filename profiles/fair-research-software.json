@@ -45,6 +45,57 @@
       ],
       "hosted_run_required_for_acceptance": true
     },
+    "howfairis_estate_sweep": {
+      "version": "0.15.0",
+      "pinned_commit": "09f3bea4f13c80f52c59c326b5dd9f93354b40a2",
+      "workflow": ".github/workflows/estate-howfairis-sweep.yml",
+      "advisory_only": true
+    },
+    "fair_biors": {
+      "version": "2.0.0",
+      "specification": "https://fair-biors.org/docs/guidelines",
+      "advisory_only": true,
+      "automated_artifacts": [
+        "license",
+        "dependencies_manifest",
+        "readme",
+        "changelog",
+        "citation_cff",
+        "codemeta_json"
+      ],
+      "manual_external_steps": [
+        "deployment_registry_release",
+        "zenodo_or_figshare_archive",
+        "software_heritage_archive",
+        "biotools_or_rrid_registration"
+      ]
+    },
+    "fair2_data": {
+      "specification": "https://fair2.ai/specification",
+      "status": "preview_alignment",
+      "advisory_only": true,
+      "applicable_profiles": [
+        "data-pipeline",
+        "scheduled-data-collector"
+      ],
+      "applicable_archetypes": [
+        "data-config"
+      ],
+      "standards": [
+        "MLCommons Croissant",
+        "Croissant RAI",
+        "schema.org",
+        "PROV-O",
+        "QUDT",
+        "CRediT"
+      ],
+      "artifact_candidates": [
+        "croissant.json",
+        "fair2.jsonld",
+        "metadata.jsonld",
+        "datapackage.json"
+      ]
+    },
     "manual_review": {
       "ardc_checklist": "evidence_per_answer",
       "license": "verify_existing_grants_do_not_invent",
