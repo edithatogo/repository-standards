@@ -274,11 +274,8 @@
             "$ref": "#/$defs/count"
           }
         },
-        "dependentRequired": {
-          "line": [
-            "path"
-          ]
-        }
+        "if": {"required": ["line"]},
+        "then": {"required": ["path"]}
       }
     },
     "admission": {

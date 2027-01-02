@@ -1,9 +1,9 @@
 # Library replacement decisions for autonomous maintenance
 
 Assessed 1 January 2027 against
-`cfc230326350d48b10c40c628dcfc8adede6af64`. The 2 January LIB01 record below
-updates the first decision with implementation evidence. Other entries remain
-scoped evaluation decisions, not installed dependencies or completed migrations.
+`cfc230326350d48b10c40c628dcfc8adede6af64`. The 2 January LIB01-LIB05 records
+distinguish implemented source, bounded canaries and their remaining receiving
+or rollout gates. LIB06-LIB11 remain scoped evaluation decisions.
 They implement the owner's
 request to reduce custom code and increase demonstrated effectiveness using
 Ponytail. The [qualification record](autonomous-maintenance-qualification-20270101.md)
@@ -33,9 +33,9 @@ or service entitlement.
 | --- | --- | --- | --- |
 | LIB01 | Implemented and independently qualified; protected receiving tracked below | Replaced the 83-line normalizer with pinned Python `json5==0.18.0` and a 23-line policy adapter. The graph lane is Python-only. | AM-WP1/4 |
 | LIB02 | Bounded canary qualified; production migration gated | SHA-pinned `peter-evans/create-pull-request` passed signed create/update/replay, exact tree readback, protected receiving and post-receiving no-change. Zero ordinary publishers replaced; retain admission and receiving outside the action. | AM-WP3 |
-| LIB03 | Existing PyYAML/stdlib reuse | Move substantial executable strings in `compile_aw.py` into tested static Python/shell helpers; retain structural YAML generation. Do not add Jinja2 or another workflow DSL merely to change interpolation syntax. | AM-WP1/2 |
-| LIB04 | Selective alternative, not a blanket SDK migration | Use `actions/github-script`/Octokit for workflow-native API payloads and pagination where it replaces repeated shell; reuse `_github_api.py` for Python paths when cheaper. Pick one boundary per lane. | AM-WP2/3 |
-| LIB05 | Existing validator reuse with dialect qualification | Consolidate matching schema compilation around already pinned `fastjsonschema`; retain semantic and provenance checks. Qualify direct `jsonschema` only if actual newer-dialect features require it. | AM-WP2/3 |
+| LIB03 | Static runtime received in #907 | Keep PyYAML, use tested static Python/shell helpers and deterministic generation; consumer delivery remains under AM-WP3. | AM-WP1/2 |
+| LIB04 | One implemented and hosted-qualified observation boundary | SHA-pinned `github-script`/Octokit observes repository activity and paginated open PRs. Python API and publisher paths retain their existing implementations. [Source and receiving](api-schema-standardization-20270102.md). | AM-WP2/3 |
+| LIB05 | Eleven production callers standardized | The shared existing `fastjsonschema` compiler enforces an explicit compatible subset; semantic/provenance checks and distinct full-dialect lanes remain. [Source and receiving](api-schema-standardization-20270102.md). | AM-WP2/3 |
 | LIB06 | Finish existing rollout integration | Reuse multi-gitter and Renovate for generic repository traversal and dependency updates; retain receiving-policy modules and add per-target outcomes. | AM-WP3 |
 | LIB07 | Commission existing settings scaffold | Use OpenTofu/GitHub provider for imported settings CRUD and drift; retain F02 policy evaluation, exceptions and applicability. | AM-WP4 |
 | LIB08 | Qualify existing state/evaluation primitives | Shared checkpoint interface over appropriate existing stores; reuse maintenance metrics and F04/F06 evaluation/admission. Existing promptfoo may supply trusted offline provider/assertion plumbing. | AM-WP2/4 |
@@ -152,6 +152,13 @@ errors and runner compatibility. The existing 653-line `_github_api.py` includes
 host, timeout, strict-JSON and redaction contracts; an SDK does not replace them.
 
 ### LIB05 — schema validation
+
+The [2 January implementation](api-schema-standardization-20270102.md) centralizes
+all eleven production compiler callers, rejects unsupported schema features,
+preserves local-only references and disables defaults. The security report's
+line-requires-path rule now uses supported equivalent keywords. The policy lock
+is unchanged. This adds a bounded shared policy adapter; source-line growth and
+the new Octokit action dependency are recorded alongside the qualification.
 
 The central evidence requirements already pin `fastjsonschema` 2.22.3 with a
 wheel hash. [Upstream documentation](https://horejsek.github.io/python-fastjsonschema/)

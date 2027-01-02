@@ -6,6 +6,8 @@ import unittest
 
 import fastjsonschema
 
+from _schema_validation import compile_schema
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -14,7 +16,7 @@ class LocalAIReviewContractTests(unittest.TestCase):
         self.policy = json.loads((ROOT / 'profiles/local-ai-pr-review.json').read_text())
         schema = json.loads((ROOT / 'schemas/local-ai-pr-review.schema.json').read_text())
         self.schema = schema
-        self.validate = fastjsonschema.compile(schema)
+        self.validate = compile_schema(schema)
         self.finding = {
             'severity': 'high', 'path': 'src/example.py', 'start_line': 12,
             'end_line': 12, 'impact': 'Missing bounds check',
@@ -47,7 +49,7 @@ class LocalAIReviewContractTests(unittest.TestCase):
 
     def test_other_task_contracts(self):
         def validator(name):
-            return fastjsonschema.compile({
+            return compile_schema({
                 '$schema': self.schema['$schema'],
                 '$ref': '#/definitions/' + name,
                 'definitions': self.schema['definitions'],

@@ -26,9 +26,9 @@ def load(path):
 
 @cache
 def validator(name):
-    import fastjsonschema
+    from _schema_validation import compile_schema
 
-    return fastjsonschema.compile(load(f"schemas/maintenance-{name}-v1.schema.json"), use_default=False)
+    return compile_schema(load(f"schemas/maintenance-{name}-v1.schema.json"))
 
 
 def validate(name, data):

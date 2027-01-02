@@ -13,6 +13,8 @@ from xml.etree import ElementTree as ET
 
 import fastjsonschema
 
+from _schema_validation import SchemaError, compile_schema
+
 ROOT = Path(__file__).resolve().parents[1]
 MAX_JSON = 4 * 1024 * 1024
 
@@ -47,8 +49,8 @@ def definition_id(definition):
 def validate(record):
     schema = load_json(ROOT / "schemas/research-evidence-run.schema.json")
     try:
-        fastjsonschema.compile(schema)(record)
-    except fastjsonschema.JsonSchemaException as exc:
+        compile_schema(schema)(record)
+    except (fastjsonschema.JsonSchemaException, SchemaError) as exc:
         raise ValueError("invalid evidence envelope") from exc
     if record["run_id"] != definition_id(record["definition"]):
         raise ValueError("definition identity mismatch")

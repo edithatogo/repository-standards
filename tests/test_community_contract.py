@@ -8,6 +8,8 @@ import unittest
 
 import fastjsonschema
 
+from _schema_validation import compile_schema
+
 from audit_community_bootstrap import CONTROLS, validate_policy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,10 +20,10 @@ class CommunityContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.policy = json.loads((ROOT / "profiles/community-bootstrap.json").read_text())
         cls.declaration = json.loads((ROOT / ".github/community-bootstrap.json").read_text())
-        cls.policy_schema = staticmethod(fastjsonschema.compile(json.loads(
+        cls.policy_schema = staticmethod(compile_schema(json.loads(
             (ROOT / "schemas/community-bootstrap-policy.schema.json").read_text()
         )))
-        cls.declaration_schema = staticmethod(fastjsonschema.compile(json.loads(
+        cls.declaration_schema = staticmethod(compile_schema(json.loads(
             (ROOT / "schemas/community-bootstrap-declaration.schema.json").read_text()
         )))
 

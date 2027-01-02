@@ -48,6 +48,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import policy_validation_primitives as pvp  # noqa: E402
+from _schema_validation import compile_schema  # noqa: E402
 
 PROJECTION_SCHEMA_PATH = ROOT / "schemas" / "publication-projection-v1.schema.json"
 RECEIPT_SCHEMA_PATH = ROOT / "schemas" / "publication-review-receipt-v1.schema.json"
@@ -267,7 +268,7 @@ def safe_resolve_within(root: Path, relative: str) -> Path:
 
 def _compile_schema(schema_path: Path) -> Any:
     schema = _load_json_strict(schema_path)
-    return fastjsonschema.compile(schema)
+    return compile_schema(schema)
 
 
 def _check_unique_ids(items: Sequence[Mapping[str, Any]], key: str, label: str) -> dict[str, Mapping[str, Any]]:

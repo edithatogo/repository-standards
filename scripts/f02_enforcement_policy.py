@@ -299,7 +299,7 @@ def _resolve_profile_safe(profile_name: str, profiles: dict[str, Any]) -> dict[s
 
 @functools.lru_cache(maxsize=32)
 def _compile_definition_schema(resolved_path: str, mtime_ns: int, definition_name: str) -> Any:
-    import fastjsonschema
+    from _schema_validation import compile_schema
 
     schema = json.loads(Path(resolved_path).read_text(encoding="utf-8"))
     if re.search(r'"\$ref"\s*:\s*"(?!#)', json.dumps(schema)):
@@ -312,7 +312,7 @@ def _compile_definition_schema(resolved_path: str, mtime_ns: int, definition_nam
         "definitions": definitions,
         "$ref": f"#/definitions/{definition_name}",
     }
-    return fastjsonschema.compile(subschema, use_default=False)
+    return compile_schema(subschema)
 
 
 def _validate_against_definition(

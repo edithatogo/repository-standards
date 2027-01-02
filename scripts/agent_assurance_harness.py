@@ -49,6 +49,8 @@ from typing import Any
 
 import fastjsonschema
 
+from _schema_validation import SchemaReferenceError, compile_schema
+
 from policy_validation_primitives import (
     MUTABLE_REFS,
     PolicyValidationError,
@@ -88,7 +90,6 @@ MODEL_ID_RE = re.compile(
     r"\A[A-Za-z0-9][A-Za-z0-9_.-]{0,95}/[A-Za-z0-9][A-Za-z0-9_.-]{0,95}\Z",
     re.ASCII,
 )
-REMOTE_REF_RE = re.compile(r'"\$ref"\s*:\s*"(?!#)')
 
 TRUST_TIER_RANK: dict[str, int] = {
     "system": 3,
@@ -276,6 +277,7 @@ SENSITIVE_PREFIXES: tuple[str, ...] = (
 )
 
 REVIEWER_SOURCE_PATHS = frozenset({
+    "scripts/_schema_validation.py",
     "scripts/agent_assurance_harness.py",
     "scripts/agent_preflight.py",
     "scripts/local_ai_pr_review.py",
@@ -644,10 +646,10 @@ def _compile_schema(schema_path: str | Path) -> Any:
     schema = load_strict_json_file(schema_path)
     if not isinstance(schema, dict):
         raise AssuranceError("schema_not_object")
-    if REMOTE_REF_RE.search(json.dumps(schema)):
-        raise AssuranceError("remote_schema_ref_forbidden")
     try:
-        return fastjsonschema.compile(schema, use_default=False)
+        return compile_schema(schema)
+    except SchemaReferenceError as exc:
+        raise AssuranceError("remote_schema_ref_forbidden") from exc
     except (fastjsonschema.JsonSchemaDefinitionException, ValueError, TypeError) as exc:
         raise AssuranceError("schema_compile_failed") from exc
 

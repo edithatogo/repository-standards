@@ -14,6 +14,8 @@ import unittest
 from unittest import mock
 
 import fastjsonschema
+
+from _schema_validation import compile_schema
 import yaml
 
 import conductor_cycle_workflow as workflow_runner
@@ -335,7 +337,7 @@ class CycleWorkflowTests(unittest.TestCase):
     def test_example_validates_and_contract_rejects_missing_checks(self):
         root = Path(__file__).resolve().parents[1]
         schema = json.loads((root / 'schemas/conductor-cycle-config-v1.schema.json').read_text())
-        validate = fastjsonschema.compile(schema)
+        validate = compile_schema(schema)
         config = json.loads((root / 'examples/conductor-cycle/config.json').read_text())
         validate(config)
         self.assertFalse(config['enabled'])
