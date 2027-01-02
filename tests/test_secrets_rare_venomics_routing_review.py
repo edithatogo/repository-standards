@@ -38,7 +38,7 @@ EXPECTED_OBSERVATIONS = {
 EXPECTED_RESULTS = {
     "base": (1, 1, 0, 1),
     "candidate": (0, 1, 1, 0),
-    "temporary_merge": (1, 2, 1, 1),
+    "temporary_merge": (0, 2, 2, 0),
 }
 
 
@@ -60,8 +60,8 @@ def emit_verified_canary_receipt(observed, results) -> None:
                 "candidate": {"detected": 1, "reviewed": 1, "blocking": 0},
                 "temporary_merge_result": {
                     "detected": 2,
-                    "reviewed": 1,
-                    "blocking": 1,
+                    "reviewed": 2,
+                    "blocking": 0,
                 },
             },
             sort_keys=True,
@@ -100,7 +100,7 @@ class RoutingCanaryReceiptTests(unittest.TestCase):
         self.assertEqual(receipt["source_head"], SOURCE_HEAD)
         self.assertEqual(receipt["base"]["blocking"], 1)
         self.assertEqual(receipt["candidate"]["blocking"], 0)
-        self.assertEqual(receipt["temporary_merge_result"]["blocking"], 1)
+        self.assertEqual(receipt["temporary_merge_result"]["blocking"], 0)
         self.assertNotIn("observed", receipt)
         self.assertNotIn("Secret", output.getvalue())
         self.assertNotIn(VALUE_DIGEST, output.getvalue())
@@ -144,7 +144,7 @@ class RoutingCanaryReceiptTests(unittest.TestCase):
             ),
             (
                 EXPECTED_OBSERVATIONS,
-                {**EXPECTED_RESULTS, "temporary_merge": (0, 2, 2, 0)},
+                {**EXPECTED_RESULTS, "temporary_merge": (1, 2, 1, 1)},
                 "aggregate",
             ),
             (

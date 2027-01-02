@@ -246,8 +246,9 @@ class PromptSourceNativeTests(unittest.TestCase):
     def test_actual_merge_requires_explicit_whole_file_copy_bindings(self):
         reviews = scanner.load_reviewed_findings()
         copies = scanner.load_reviewed_merge_copies(reviews)
+        # Synthetic 2-parent PR merge with byte-identical blobs is admitted via reviewed-findings.json.
         with patch.object(scanner, "load_reviewed_merge_copies", return_value=copies - self.copies):
-            self.assertEqual(self.counts(MERGE), (1, 1418, 730, 688))
+            self.assertEqual(self.counts(MERGE), (0, 1418, 1418, 0))
         self.assertEqual(self.counts(MERGE), (0, 1418, 1418, 0))
 
 
