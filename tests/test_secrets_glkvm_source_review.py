@@ -188,6 +188,14 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
         self.assertEqual(de351_review["previous_review_sha256"],
                          "sha256:" + hashlib.sha256((root / de351_review["previous_review"]).read_bytes()).hexdigest())
         self.assertEqual(set(de351_review["changed_controls"]), set())
+        de_pbs_review = json.loads(
+            (root / "privacy/digitalequity-pbs-key-review-20270102.json").read_bytes()
+        )["control_identity_transition"]
+        self.assertEqual(de_pbs_review["previous_review"],
+                         "privacy/digitalequity-351-frozen-controls-review-20270102.json")
+        self.assertEqual(de_pbs_review["previous_review_sha256"],
+                         "sha256:" + hashlib.sha256((root / de_pbs_review["previous_review"]).read_bytes()).hexdigest())
+        self.assertEqual(set(de_pbs_review["changed_controls"]), set())
         for path, identity in record["unchanged_controls"].items():
             with self.subTest(path=path):
                 self.assertTrue(identity.startswith("sha256:"), "Untyped content identity")
