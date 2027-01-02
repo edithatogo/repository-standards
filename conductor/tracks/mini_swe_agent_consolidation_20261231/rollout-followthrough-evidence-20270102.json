@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "authority": "source_qualification_only",
+  "base_commit": "651f9113b7c69eea97cb89d2766acb75bb237c14",
+  "source_sha256": {
+    ".github/workflows/agent-accessibility-checker.yml": "9f93265f3a02f87e3b61d51dc92cd117cca7b0c8d2c7728964b8a8232169af1e",
+    ".github/workflows/agent-api-consistency-checker.yml": "c5236c9e7c6b0af037d4197e3856b52bac7cb766ae2f755d40e5049ebabe71e2",
+    ".github/workflows/agent-architecture-reviewer.yml": "b89da17654c9b8a3aad7ee36f1e970e4b5aee2bbd58e1069b4091f0b92a7be00",
+    ".github/workflows/agent-auto-assign-reviewer.yml": "b0f68b3aae5dd563809080a55f99d681eff5d7239f3d6d71fa851fc9b4bf3334",
+    ".github/workflows/agent-auto-label.yml": "bda38fdc939501b0acc80d60b217b05f4089b1e96bb1aeba0559b4822e63fdfa",
+    ".github/workflows/agent-auto-triage.yml": "3ec39bad32e1a73092c5a8433b6cbb8dfc0cb702f0f1a869c5dd27ab370dcea1",
+    ".github/workflows/agent-breaking-change-detector.yml": "36d43cc43a3ce8bae2933e80b88026f9843ec6173094f8744bf5ed6b47bcfa26",
+    ".github/workflows/agent-bug-report-validator.yml": "14a9a24dfc36ffdfc29a3a9fb2bd6f67843f314d2c70dd7ed60f5ffc420ad335",
+    ".github/workflows/agent-changelog-generator.yml": "0bb1db908f798f58acb6847e6ddbf7e336ebe7fba334adb69453f97e466c9567",
+    ".github/workflows/agent-ci-failure-fixer.yml": "cff2acb3a3ea37de7a3c98fe328d99a8acc3fedf2d5ff3d121a025fbe109fe9c",
+    ".github/workflows/agent-code-review-assistant.yml": "2988d2f81ebf0d7badc10c89b80f97cb856a433054c50f12660c2d8b96b4ab2e",
+    ".github/workflows/agent-complexity-analyzer.yml": "bd5f6585282bfeb28afeb4d8cf131f9a2a57ab2de98a37ab8ef6e626b2199db3",
+    ".github/workflows/agent-cve-tracker.yml": "4bac319e7a3b37189bb54415dd1e0195c5a035dfce4aa8480560fe79548a7739",
+    ".github/workflows/agent-dependency-update-summary.yml": "ae5b8273699566f6db1632233d7ba5a94b4e94a0346bf88057b9a72127443daa",
+    ".github/workflows/agent-dependency-vulnerability-alert.yml": "3467821b2b5de2ee295134fb48d9b6a9f1bd58c9caa2b2513bca2301bdb969b6",
+    ".github/workflows/agent-documentation-checker.yml": "655a51d480a45dd418c246a87110c8f62e5edb78ea740a5f83eafe6754f78f05",
+    ".github/workflows/agent-duplicate-detector.yml": "b831a4364aae997ec555ef7b16177050834aedd7a323e80e31a5802fb8fdc5d4",
+    ".github/workflows/agent-error-handling-reviewer.yml": "70e8e29bf62a68ba2a5e06546cf526abbdf13c38ecedcf805b41eb8e38417d1c",
+    ".github/workflows/agent-escalation-detector.yml": "91669cc9334194112d8b21c4272f33d707f787ee8c91490f639cca118a04eeb5",
+    ".github/workflows/agent-feature-request-analyzer.yml": "2c88a3bed09ee143ff4c613c9f0564eefe8a9794bb3ad487ebe99a98f48a2f2c",
+    ".github/workflows/agent-first-response.yml": "a277af1563c5195fd743b5119a9b694d61dc019aa5691f2a2f25bfb949e6aab7",
+    ".github/workflows/agent-issue-summarizer.yml": "8609e7ba2ea76db7fe72c6b1c63aae3bc36b04b8807fb74c9cd37136bb337748",
+    ".github/workflows/agent-merge-conflict-helper.yml": "f5a7f897e07279aafd087e2bf535b0b88ac558a30396084818644dadd56fb797",
+    ".github/workflows/agent-migration-guide-generator.yml": "7840e760e6abe9803426abc23929ee37ad4df065d6fdcb11fc369e4706f289af",
+    ".github/workflows/agent-milestone-assigner.yml": "5791c4414a6fbf16e9f40a2ea84482b94d852db5877f8e80eb9a889fa11b4deb",
+    ".github/workflows/agent-naming-convention-enforcer.yml": "d5a3a8f96e4ad5af87cbfaa97095e81ffa2ac10e6ed58b1cdfa11ae3ab7d74e3",
+    ".github/workflows/agent-performance-analyzer.yml": "c5137627f43e0d4c73612dbfd08f33781871eeff8ecb260736f377ac32050e97",
+    ".github/workflows/agent-pr-size-checker.yml": "417d4160c77d2dc8038b5276797b8e80e5cd6d32413a05943595a150b52148ed",
+    ".github/workflows/agent-pr-summary-generator.yml": "2a44c25b3c3f89aa70f916da052c786c7f460e6d0a4cb83c768ddc4da0b9728d",
+    ".github/workflows/agent-release-checklist.yml": "cff39380c3c82e3e3c261383e15c74177a7e7441e0bbf18697a59d696d7aa99f",
+    ".github/workflows/agent-release-notes-generator.yml": "a886c7461a12f14feb378c0b763831bfe03d8c0dee9aa1007578647e9b8ebae9",
+    ".github/workflows/agent-secret-leak-detector.yml": "17e1d7f8b0cf99d5346a559f77c71b1eb7ec599eae41d04324bfe3460a642fbe",
+    ".github/workflows/agent-security-policy-enforcer.yml": "a42360704eb4c6a73c0c0fac8c0f7dd38a3fd207e134580ca771f5ec06611e3e",
+    ".github/workflows/agent-security-review-requester.yml": "b4dd47ee4ba206aee703c84887624f8c28949690e16eb22851dd43cefe16371b",
+    ".github/workflows/agent-security-scan-notifier.yml": "a3bd49516c03894af5dbfda687be3249e7b5a38008c12cc0f68e4024ddb2c32d",
+    ".github/workflows/agent-setup-validator.yml": "b122d0949749c2280c15d6b167558a39fc0fb724de3bb9f978f8e68a6701a42e",
+    ".github/workflows/agent-tech-debt-identifier.yml": "6a86784bee5cb130357be84403aa291016a383870d1fe8c138d0df31874f94ad",
+    ".github/workflows/agent-test-coverage-reminder.yml": "76f9f3d2409db3d2953167a97f632588118c1d5666e2db667e594d2ebf94f19c",
+    ".github/workflows/agent-vulnerability-reporter.yml": "3dd498723fcbe911450b7dc8b4f5842abea4d9985bb65319b9bf4281a206fb29",
+    ".github/workflows/deterministic-agent-escalation.yml": "cdc8aae29b32ecc0073758e815d6cd737f7101cec83062ca8774dba9c50694ce",
+    "config/mini-swe-agent/setup-validator.yaml": "d71dc30ef43b7ebc34b4e08990a3a66a1b7a48eadbaf53301b2dd03487756a90",
+    "scripts/agent_checkpoint_store.py": "9111f239a1f9eeb16e916e039252663bb2729f4f61a74609aa61940ff4bbcdc9",
+    "scripts/agent_workflow_data.py": "a28826c57a1d21c9806e0c44cd875ccd72acd2c3e9eb7b3be8396881de9c770a",
+    "scripts/compile_aw.py": "17958b1b80e9ae312b36d3873adc3e6677acd85a711e309b536aa32a8f0777df",
+    "scripts/local_agent_maintenance.py": "732ad058361fddbe7c511789e7e4d23415ebfb7bbba4a3f24ddf4bbbd9b6af3f",
+    "tests/test_agent_checkpoint_store.py": "09f6f6583050ce635832f00018fc0f952859287cd2a326a6a6f099a60f89c985",
+    "tests/test_agent_execution_receipt.py": "51485ce7bbd2f709eef1f3747e4000a92c0846c36c8333fdbfacec2518d48d75",
+    "tests/test_agent_workflow_runtime.py": "9614865afc7b7d03db048d141b37d1a6fa886a395157cb2637f4a6a252ab853a",
+    "tests/test_compile_aw.py": "b70decf2cb02514dbdfb7f9b8038599a01d2fa361c710d0935dc4da053a89b73",
+    "tests/test_deterministic_agent_escalation.py": "dcd7ae4f7a1812fd280f93a2747311c4d239e325a5d79da9f7144782b4a59c49",
+    "tests/test_merge_conflict_coding_executor.py": "e8cc9e4eec17c81cafadcf44214720815248ec44573604ca1644993f838b4bb9"
+  },
+  "runtime_review": {
+    "schema_version": 1,
+    "role": "independent read-only runtime reviewer",
+    "base_commit": "651f9113b7c69eea97cb89d2766acb75bb237c14",
+    "review_scope_files": 47,
+    "source_manifest_file": "setup-independent-final-bindings.json",
+    "source_manifest_sha256": "e23e9a56b4e526c4c660c983ff7f39e81e8d08dfc3efddaae44aa7da588429c8",
+    "decision": "accepted_for_source_receiving_subject_to_exact_head_hosted_checks",
+    "open_findings": [],
+    "resolved_findings": [
+      {
+        "id": "SETUP-DIAG-01",
+        "issue": "Initial executed/nonzero_exit field names overstated process launch and native exit evidence for launch errors.",
+        "resolution": "Renamed command_attempted/unsuccessful_result, documented scope, added inert launch-error regression; independently re-demonstrated corrected semantics.",
+        "before_evidence": "setup-independent-launch-failure.json"
+      }
+    ],
+    "executed_tests": {
+      "command": "PYTHONPATH=scripts:tests .venv/bin/python -m unittest test_agent_execution_receipt test_agent_workflow_runtime test_compile_aw test_merge_conflict_coding_executor.LocalSubmissionContractTests -v",
+      "count": 59,
+      "seconds": 36.785,
+      "result": "pass",
+      "runtime": "Python 3.15.1",
+      "log": "setup-independent-final-tests.log",
+      "log_sha256": "885c51837652a431dde6a4c5d012dce1ded7722bb06a0b00f5492057f3a506a4"
+    },
+    "additional_verification": {
+      "report_state_cases": 10,
+      "invalid_diagnostic_cases": 6,
+      "failure_status_cases": 4,
+      "original_launch_error_rechecked": true,
+      "generated_workflows": 39,
+      "configurations": 39,
+      "workflow_changes_only_helper_digest": true,
+      "only_setup_prompt_changed": true,
+      "compiler_prompt_matches_generated_config": true,
+      "models_budgets_permissions_triggers_unchanged": true,
+      "historical_absent_diagnostics_not_fabricated": true,
+      "source_hashes_rechecked_at_review_completion": true,
+      "diff_check": "passed",
+      "shell_true_occurrence_added": false
+    },
+    "limits": [
+      "No installed mini-SWE/LiteLLM environment is available; /tmp/completion-mini-swe-v3.1.0 contains source excerpts only. No installed-native or actual-model qualification is claimed.",
+      "Native 900-second setting remains cooperative between calls; 25-minute job cap is unchanged.",
+      "Historical no-submission cause remains unknown. Diagnostics improve future observation; source tests do not close generated setup completion.",
+      "Accepted documentation repair and original failure are preserved.",
+      "Checkpoint changes, Conductor final edits, hosted checks, receiving and operational acceptance are outside this runtime review."
+    ],
+    "native_model_calls": 0,
+    "production_edits": false,
+    "remote_mutations": false
+  },
+  "checkpoint_review": {
+    "schema_version": 1,
+    "reviewer": "acceptance_inventory",
+    "base_commit": "651f9113b7c69eea97cb89d2766acb75bb237c14",
+    "observed_at_utc": "2027-01-02T07:31:58.597102+00:00",
+    "runtime": "3.15.1",
+    "source_before": {
+      "scripts/agent_checkpoint_store.py": "9111f239a1f9eeb16e916e039252663bb2729f4f61a74609aa61940ff4bbcdc9",
+      "tests/test_agent_checkpoint_store.py": "09f6f6583050ce635832f00018fc0f952859287cd2a326a6a6f099a60f89c985"
+    },
+    "source_after": {
+      "scripts/agent_checkpoint_store.py": "9111f239a1f9eeb16e916e039252663bb2729f4f61a74609aa61940ff4bbcdc9",
+      "tests/test_agent_checkpoint_store.py": "09f6f6583050ce635832f00018fc0f952859287cd2a326a6a6f099a60f89c985"
+    },
+    "stable": true,
+    "native_tests_exit": 0,
+    "additional_checks": {
+      "baseline_canonical_database_read_and_resume": "passed",
+      "exit_after_commit_readback_and_stale_replay_refusal": "passed",
+      "invalid_interrupt_metadata_rejected": "passed"
+    },
+    "production_edits": false,
+    "remote_mutations": false,
+    "review_result": "pass_no_blocking_findings",
+    "limits": [
+      "Local SQLite source qualification only; no durable remote-backend, source-authority, rollback/tamper resistance or production caller migration qualified.",
+      "expected_step is optional: stale-write refusal is qualified only when callers supply it.",
+      "State SHA-256 excludes metadata and is not an authentication or rollback control."
+    ]
+  },
+  "router_writer_qualification": {
+    "command": [
+      "/tmp/repository-standards-rollout-83cddf8d0e39/.venv/bin/python",
+      "-m",
+      "unittest",
+      "test_deterministic_agent_escalation",
+      "test_workflow_pairing",
+      "test_pinact_verify_workflow",
+      "-v"
+    ],
+    "exit_code": 0,
+    "runtime_seconds": 12.281,
+    "python": "3.15.1 (main, Oct 21 2026, 17:48:50) [Clang 23.1.3 ]",
+    "source_before": {
+      ".github/workflows/deterministic-agent-escalation.yml": "cdc8aae29b32ecc0073758e815d6cd737f7101cec83062ca8774dba9c50694ce",
+      "tests/test_deterministic_agent_escalation.py": "dcd7ae4f7a1812fd280f93a2747311c4d239e325a5d79da9f7144782b4a59c49"
+    },
+    "source_after": {
+      ".github/workflows/deterministic-agent-escalation.yml": "cdc8aae29b32ecc0073758e815d6cd737f7101cec83062ca8774dba9c50694ce",
+      "tests/test_deterministic_agent_escalation.py": "dcd7ae4f7a1812fd280f93a2747311c4d239e325a5d79da9f7144782b4a59c49"
+    },
+    "stable_sources": true
+  },
+  "router_independent_review": {
+    "schema_version": 1,
+    "reviewer": "/root/setup_diagnosis",
+    "scope": "Independent read-only review of the frozen native escalation router increment",
+    "base": "651f9113b7c69eea97cb89d2766acb75bb237c14",
+    "source_sha256": {
+      ".github/workflows/deterministic-agent-escalation.yml": "cdc8aae29b32ecc0073758e815d6cd737f7101cec83062ca8774dba9c50694ce",
+      "tests/test_deterministic_agent_escalation.py": "dcd7ae4f7a1812fd280f93a2747311c4d239e325a5d79da9f7144782b4a59c49"
+    },
+    "source_hashes_stable": true,
+    "findings": [],
+    "verdict": "No blocking finding within the reviewed increment; suitable for normal protected source receiving subject to the final exact-head policy and other required checks.",
+    "verification": {
+      "focused_tests": {
+        "count": 18,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "runtime_seconds": 16.32,
+        "command": "PYTHONPATH=scripts:tests .venv/bin/python -m unittest test_deterministic_agent_escalation test_workflow_pairing test_pinact_verify_workflow -v"
+      },
+      "independent_native_data_cases": {
+        "count": 29,
+        "failures": 0,
+        "runtime_seconds": 11.369,
+        "scope": "20 malformed observations,4 capacity-boundary observations,3 failed acknowledgement statuses,raw-provider metadata exclusion,maximum escaped identity field bounds"
+      },
+      "native_syntax_and_lint": {
+        "actionlint_with_shellcheck": "passed",
+        "ruff_E9_F63_F7_F82": "passed",
+        "git_diff_check": "passed"
+      },
+      "baseline_regression": "Native fixture execution on baseline turns an unavailable count observation into one dispatch with exit0; frozen candidate holds the corresponding API error and retains capacity_unavailable.",
+      "workflow_envelope": "Structured comparison proves existing triggers,job eligibility,permissions,concurrency,timeout,checkout,original environment fields and pairing registry unchanged; only six source-observation fields,router body and the fixed artifact upload were added.",
+      "privacy_and_bounds": "Receipts remained mode0600,omitted fixture credential and raw provider fields,and use fixed statuses plus bounded source identities. A maximum escaped-field case serialized to9466bytes. Only the explicit receipt path is uploaded."
+    },
+    "admission_semantics": [
+      "Both status-filtered inventories must be complete and consistent to admit below12. Missing,malformed,partial,wrong-status or duplicate-run observations fail closed.",
+      "At-capacity or known-truncated inventories retain deferred_capacity with observed lower bound; exact_count stays null when truncated.",
+      "A dispatch attempt is recorded in the local receipt before the request; a failed/ambiguous command response leaves dispatch_unconfirmed and causes exactly one request,no automatic retry.",
+      "Successful gh acknowledgement remains dispatch_acknowledged with execution_verified=false; it does not establish downstream execution or receiving."
+    ],
+    "limitations": [
+      "No live workflow dispatch or native provider mutation was performed in review; fixtures replace gh while exercising the actual Bash/jq script.",
+      "Status queries are serial observations,not an atomic capacity reservation. New arrivals can change capacity after observation.",
+      "The artifact is not a durable retry queue and does not commission checkpoint persistence,leases,interruption recovery,recurrence or delivery at capacity.",
+      "Source IDs/head/attempt are retained in the routing receipt but are not new downstream dispatch inputs; source-bound downstream execution remains separately unqualified.",
+      "Existing trigger and eligibility limits remain unchanged; no new automatic publisher/wakeup,credential,provider or bypass authority is granted."
+    ],
+    "evidence_sha256": {
+      "router-independent-tests.log": "b525c4313e30610537bc7fca181565c1e99c6bc5829b8b144f9188b19c56cb22",
+      "router-independent-edge-cases.json": "8fe0ba7f0c43f221f345a38c1c2d2d0cbf2041fcde8070e5d6416c5abc45ea5b",
+      "router-independent-edge-cases.log": "8fe0ba7f0c43f221f345a38c1c2d2d0cbf2041fcde8070e5d6416c5abc45ea5b",
+      "router-independent-envelope.json": "ae7486a9b61296d06117f91990f025b76da42fa723ab326533190fcebb42b903",
+      "router-independent-baseline.json": "30789ff6929781fc403836522368df7c3754671bfdb60f8e585063c9d863bedd"
+    },
+    "remote_mutations": false,
+    "production_source_edits": false
+  },
+  "full_local_suite": "running_in_isolated_copy",
+  "advisory_guard_readback": {
+    "schema_version": 1,
+    "reviewer": "acceptance_inventory",
+    "source": "651f9113b7c69eea97cb89d2766acb75bb237c14",
+    "original_run": {
+      "id": 53253386439,
+      "attempt": 1,
+      "event": "pull_request",
+      "head_sha": "e4eda4c8bacd7d2077fef3d6928af5a995ffcfdf",
+      "state": "completed",
+      "conclusion": "success"
+    },
+    "latest_observed_guard": {
+      "run": 53262758252,
+      "job": 164948299979,
+      "logged_at_utc": "2027-01-02T07:11:29Z",
+      "candidate_runs": 34,
+      "inspected_runs": 34,
+      "estimated_aic": 5000,
+      "limit": 5000,
+      "measured_aic": 0,
+      "confirmed_zero_runs": 27,
+      "agent": "skipped",
+      "safe_outputs": "skipped"
+    },
+    "earliest_conditional_rolloff_utc": "2027-01-03T04:03:15Z",
+    "rerun_attempted": false,
+    "limitations": [
+      "This readback is the latest native guard execution visible in the read-only Actions listing, not a new guard execution.",
+      "No model assessment or provider billing observation is inferred.",
+      "No rerun or budget change was made."
+    ]
+  },
+  "historical_setup_cause": "unknown_from_admissible_observations",
+  "generated_setup_native_qualification": false,
+  "new_4b_comment_label_qualification": false,
+  "settings_commissioned": false,
+  "durable_delivery_qualified": false,
+  "production_callers_migrated": false,
+  "ordinary_publishers_migrated": 0,
+  "paid_providers_requested": false,
+  "budgets_increased": false,
+  "new_wakeups_enabled": false,
+  "security_quality_review": {
+    "schema_version": 1,
+    "completed_at_utc": "2027-01-02T07:51:16.438289+00:00",
+    "source_base_commit": "651f9113b7c69eea97cb89d2766acb75bb237c14",
+    "initial_candidate_index_tree": "956988ea6cce104526d506def85a9fcae41d4004",
+    "received_producer_commit": "8964dd3fe4b14fb5c4318f0a9ccc9ccc03ddf84e",
+    "results": {
+      "maintenance_source_required_lint": "pass",
+      "changed_python_files_scanned": 10,
+      "changed_python_native_observations": 0,
+      "workflow_actionlint_pass_count": 40,
+      "workflow_supplemental_shellcheck_pass_count": 40,
+      "generated_workflow_digest_only_count": 39,
+      "whole_tree_enforced_gate": "fail",
+      "whole_tree_gate_scope": "Initial 49-file maintenance snapshot before router addition; 819 tracked Python files. Router was tested separately and was not silently added to the completed scan.",
+      "whole_tree_coverage": {
+        "scanned": 819,
+        "selected": 819,
+        "skipped": 0
+      },
+      "native_observations": 150,
+      "applied_admissions": 93,
+      "inactive_admissions": 2,
+      "unresolved_warning_or_error_observations": 4,
+      "live_conflict_introduced_by_reviewed_maintenance_source": false,
+      "receiving_gate_satisfied": false
+    },
+    "required_fixes": [
+      {
+        "scope": "Inherited baseline benchmark owner",
+        "finding": {
+          "path": "benchmarks/run_github_cell.py",
+          "line": 140,
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "finding_sha256": "29c1f345bc4a2c7bb932922bae51153e88eeae51072a92cd8e804a4fc4c182f9",
+          "source_sha256": "74224c27a4fd77d8387bdc7f470bc54aa1f3bcc784127346ac9fc6943565afda",
+          "unchanged_from_baseline": true,
+          "in_maintenance_patch": false
+        },
+        "owner_pr": 953,
+        "disposition": "Held until owner repair is normally received and final exact-source enforced checks pass; no suppression, admission renewal or branch absorption performed."
+      },
+      {
+        "scope": "Inherited baseline benchmark owner",
+        "finding": {
+          "path": "benchmarks/runners/run_agent_tasks.py",
+          "line": 53,
+          "rule_id": "python_file-permissions_rule-general-bad-permission",
+          "severity": "WARNING",
+          "finding_sha256": "18ae6f182a3f2a254554818efbbc53239c92fde3424bf120626566ccac247123",
+          "source_sha256": "179778c696bcc0590c1f69f2dfbe86b4e13351ad95082b804ac1526f5c7ec544",
+          "unchanged_from_baseline": true,
+          "in_maintenance_patch": false
+        },
+        "owner_pr": 953,
+        "disposition": "Held until owner repair is normally received and final exact-source enforced checks pass; no suppression, admission renewal or branch absorption performed."
+      },
+      {
+        "scope": "Inherited baseline benchmark owner",
+        "finding": {
+          "path": "benchmarks/runners/run_agent_tasks.py",
+          "line": 56,
+          "rule_id": "python_file-permissions_rule-general-bad-permission",
+          "severity": "WARNING",
+          "finding_sha256": "831b48a367ac651de8f33d95a446e11bd3e9dcf5240469f0cc6e5b622581d3ce",
+          "source_sha256": "179778c696bcc0590c1f69f2dfbe86b4e13351ad95082b804ac1526f5c7ec544",
+          "unchanged_from_baseline": true,
+          "in_maintenance_patch": false
+        },
+        "owner_pr": 953,
+        "disposition": "Held until owner repair is normally received and final exact-source enforced checks pass; no suppression, admission renewal or branch absorption performed."
+      },
+      {
+        "scope": "Inherited baseline benchmark owner",
+        "finding": {
+          "path": "benchmarks/runners/run_bfcl_subset.py",
+          "line": 50,
+          "rule_id": "python_urlopen_rule-urllib-urlopen",
+          "severity": "WARNING",
+          "finding_sha256": "5cfd9a6013087ed1df2648eb4c848c4f0257ad42dfda64f6267c2dfb9f75d201",
+          "source_sha256": "a9c6f12eb8f3c498aa5a62eaa725dd2c92a3d19eb9390994f092a9661faab74c",
+          "unchanged_from_baseline": true,
+          "in_maintenance_patch": false
+        },
+        "owner_pr": 953,
+        "disposition": "Held until owner repair is normally received and final exact-source enforced checks pass; no suppression, admission renewal or branch absorption performed."
+      }
+    ],
+    "historical_local_agent_admission": {
+      "entry": {
+        "path": "scripts/local_agent_maintenance.py",
+        "finding_sha256": "0950fea2f40b9dfc4ffd4e0c09df7e5efec85cc5611b817eae948deb5f2537f5",
+        "rule_id": "python_exec_rule-subprocess-popen-shell-true",
+        "severity": "ERROR",
+        "source_sha256": "8399d82033aeb4d4a1e65e2725184efa4d21ffabfa4f7a16a8f3ae5e96f48cd0",
+        "prerequisites": [
+          {
+            "path": ".github/workflows/local-agent-maintenance.yml",
+            "sha256": "e37bafb9cc55a1bda5ebae86f2d379f2685366e743b098410712a328bd22dddd"
+          },
+          {
+            "path": "config/mini_swe_agent.yaml",
+            "sha256": "59e76aeeb2e03083c60b3271b6de3d71346b349c1fa3107fda41fc637e9a8d0b"
+          },
+          {
+            "path": "docs/local-agentic-maintenance-standard.md",
+            "sha256": "726f759af6a3b7ee8f2d6034c69f5d91ccb11e523eeb410bb3d6086bfc299d8e"
+          },
+          {
+            "path": "scripts/maintenance_activity.cjs",
+            "sha256": "882f460c4e3b4bdf6dce9a6a6e08b05cdd64ae7aa556dd4c78bda53b8fdd2c22"
+          },
+          {
+            "path": "tooling/local-agent/requirements.txt",
+            "sha256": "fc6fea08fd612aca1105fc20334c6bbe85550603aa60d41ffcb9c4751aaf3227"
+          }
+        ],
+        "inventory_prerequisites": [],
+        "reason": "_run_bash is the explicit whole-command Bash interpreter for the reviewed opt-in maintenance interface. GuardedLocalEnvironment passes the agent action as program text; it is not interpolating an ostensibly inert argument into a separate shell command. The configuration expressly requires Bash commands, and the workflow separates the read-permission agent job from publication, disables persisted checkout credentials, strips named credentials and validates the resulting diff. Preserving Bash syntax is intentional. Command regexes are defense in depth, not an operating-system sandbox, and this decision does not establish isolation, model qualification, or publication authority for any new caller. LIB04 replaces only the read-only activity-observation step with the exact bound maintenance_activity.cjs helper from the authoritative job.workflow_sha checkout. The helper uses repository and open-pull-request reads, validates response shape before setting the same five outputs, and fails with a fixed message. The remainder of the workflow is structurally identical; its job permissions, timeout, checkout identity, dispatch guards and publication jobs are unchanged. The local-agent Python source and complete native finding remain identical. The workflow and new helper are exact prerequisites alongside the unchanged configuration, standard and dependency lock.",
+        "review_url": "https://github.com/edithatogo/repository-standards/pull/909#top"
+      },
+      "baseline_source_sha256": "3a8c7656d59989016bc4984b6ed84500093c050aa54f0ac126a100bb749e0201",
+      "candidate_source_sha256": "732ad058361fddbe7c511789e7e4d23415ebfb7bbba4a3f24ddf4bbbd9b6af3f",
+      "catalogue_sha256": "54ca6cf535de96c1a47d0c6f9b9cbc1a27684ce876b997b08190a4a8bbad84bd",
+      "catalogue_unchanged_from_baseline_and_received_producer": true,
+      "native_rule_observations_in_complete_scan": 0,
+      "status": "inactive; do not renew",
+      "interpretation_limit": "Absence of the historical shell=True rule observation is not an OS sandbox claim. The pre-existing runner still intentionally invokes Bash explicitly; this patch adds observations and does not expand command execution."
+    },
+    "known_limits": [
+      "No full post-router or post-PR953 scan is claimed; exact final candidate checks remain mandatory.",
+      "No source, admission, permissions, models, budgets, backend, credentials or automation configuration was edited during this review; no commit, publication, dispatch, merge, grant expansion or paid provider was used.",
+      "Checkpoint native tests and independent correctness review establish local SQLite behavior only. Remote durability, PrivateRef backend authority, migration, operational delivery/recovery, protected receiving and recurrence remain separate gates.",
+      "PR953 inspection is tied to immutable head 135bad3167ff6f80e163140c2d513d6cd12c5ee4 and does not qualify a later head or prove protected merge."
+    ],
+    "receipt_sha256": "e89d4e36db22d30dfdd5fbdd66a2c0782cd195d11421e12d36d3c6ca935658e9",
+    "scope": "Full enforced scan on initial49-file snapshot before router; router supplement separately qualifies its frozen test. No full51-file scan claimed."
+  },
+  "changed_path_preflight": {
+    "status": "pass",
+    "passed": true,
+    "python": "3.15.1",
+    "changed_files": 55,
+    "checks": [
+      {
+        "name": "clean_stdlib_tests",
+        "status": "pass",
+        "detail": "6/6 isolated test module(s) passed"
+      },
+      {
+        "name": "blob_pin_integrity",
+        "status": "pass",
+        "detail": "17/17 blob-pin/integrity check(s) passed"
+      },
+      {
+        "name": "workflow_hygiene",
+        "status": "pass",
+        "detail": "42/42 workflow hygiene check(s) passed"
+      },
+      {
+        "name": "conductor_coherence",
+        "status": "pass",
+        "detail": "4/4 Conductor coherence check(s) passed"
+      },
+      {
+        "name": "compileall_and_diff",
+        "status": "pass",
+        "detail": "4/4 compileall/diff check(s) passed"
+      }
+    ],
+    "receipt_sha256": "2dccb245b3e1121ef3b7af04fc4793b46c1d54375dbadecc43d75e39d0622104"
+  }
+}

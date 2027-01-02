@@ -858,6 +858,9 @@ def run_agent(
     guardrail_blocks: list[dict[str, str]] = []
     submission_rejection_count = 0
     submission_check_passed = False
+    # A command attempt can fail before a process starts. These bounded counters
+    # describe observed results without claiming native execution or retaining output.
+    action_diagnostics = {"attempted": 0, "command_attempted": 0, "unsuccessful_result": 0, "timed_out": 0}
 
     class GuardedLocalEnvironment(base_env_cls):  # type: ignore[misc,valid-type]
         def _check_finished(self, output: dict[str, Any]) -> None:
@@ -888,6 +891,7 @@ def run_agent(
         def execute(
             self, action: dict[str, Any], cwd: str = "", *, timeout: int | None = None
         ) -> dict[str, Any]:
+            action_diagnostics["attempted"] += 1
             command = str(action.get("command", ""))
             # Defense-in-depth if a consumer config still outputs the bare submission token.
             if command.strip() == "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT":
@@ -912,6 +916,7 @@ def run_agent(
                 extra_env | dict(self.config.env),
                 stripped_keys=stripped_keys,
             )
+            action_diagnostics["command_attempted"] += 1
             try:
                 result = _run_bash(
                     command,
@@ -925,6 +930,8 @@ def run_agent(
                     "exception_info": "",
                 }
             except Exception as exc:  # noqa: BLE001
+                if isinstance(exc, subprocess.TimeoutExpired):
+                    action_diagnostics["timed_out"] += 1
                 raw_output = getattr(exc, "output", None)
                 text_output = (
                     raw_output.decode("utf-8", errors="replace")
@@ -937,6 +944,8 @@ def run_agent(
                     "exception_info": f"Command execution failed: {exc}",
                     "extra": {"exception_type": type(exc).__name__, "exception": str(exc)},
                 }
+            if output["returncode"] != 0:
+                action_diagnostics["unsuccessful_result"] += 1
             self._check_finished(output)
             return output
 
@@ -987,6 +996,7 @@ def run_agent(
         "submission_check_enabled": submission_check is not None,
         "submission_check_passed": submission_check_passed,
         "submission_rejection_count": submission_rejection_count,
+        "action_diagnostics": action_diagnostics,
     }
     if receipt_out is not None:
         receipt_out.parent.mkdir(parents=True, exist_ok=True)

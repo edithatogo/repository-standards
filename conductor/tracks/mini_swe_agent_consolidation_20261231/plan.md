@@ -102,3 +102,14 @@ runtime repairs, actual hosted follow-through and final successor handoff.
 - [x] Receive the updated public consumer pin (#8) and independently validated actual documentation repair (#9), preserving its scientific gates and concurrent FAIR files.
 - [ ] Complete LIB07 only after the existing scoped settings credential and durable backend inputs are supplied; retain unknown bypass visibility until the native runner can observe it.
 - [x] Reconcile completed receiving evidence and prepare the evidence-linked successor prompt for still-open acceptance gates; this follow-up's own receiving is resolved from #937 and its exact checks/tree readback.
+
+### Successor source qualification — 2 January 2027
+
+- [x] Diagnose the retained setup failure from its actual artifact and native logs; preserve the unknown historical cause. Qualify a setup-only unchanged-tree completion instruction and bounded action/report observations without increasing budgets or changing completion outcomes. The received-source model attempt remains separate.
+- [x] Qualify the existing local SQLite checkpoint component for verified state reads, supported transitions, optional expected-step concurrency, process interruption and restart. This does not migrate callers or replace witnessed remote state, source authority or rollback controls.
+- [x] Qualify router source that holds on unavailable/incomplete capacity and retains bounded source-bound dispositions, including deferred and unconfirmed dispatch outcomes. Serial capacity reads do not reserve capacity, and an artifact is not a durable retry queue.
+- [ ] Receive the reviewed successor source through current protected checks, then qualify a bounded setup attempt and a separate 4B comment/label case. Preserve the accepted documentation repair and original PR-event advisory scope.
+- [ ] Complete AM-WP2 durable delivery and recovery; retained router dispositions do not establish execution readback, duplicate/stale/lease recovery or delivery at capacity.
+
+The [completion record](rollout-settings-completion-20270102.md#successor-follow-through--2-january-2027)
+and `metadata.json` retain the precise source evidence and outstanding external inputs.

@@ -283,3 +283,156 @@ The prepared handoff files are `repository-standards-completion-report-20270102.
 `repository-standards-completion-evidence-20270102.zip`. They retain original
 receipts and exact receiving identities; the successor starts from current live
 state and preserves the completed work.
+
+## Successor follow-through — 2 January 2027
+
+### Reconciled receiving and ownership
+
+The successor starts from `651f9113b7c69eea97cb89d2766acb75bb237c14`, tree
+`ebfda14e92685fc43cd0c88f40bec981b4f341a2`, preserving received benchmark PR #949.
+The three saved Library inputs were recovered by exact filename; all 66 archived
+manifest members matched their recorded digests. PR #937 is received at
+`30fc4b2183f52a6af4caac20bfd78e2f2b25ab98`; its reviewed and received trees both
+equal `30827444b3c85ceeadd489e6513abda72b31bae5`. Policy run `53261176140`
+passed 5,599 tests across 425 modules, with 179 skips and zero failures, errors,
+crashes or timeouts. This remains historical qualification of those exact bytes.
+
+One integrator owns this candidate and its Conductor records. Checkpoint and
+router implementation have separate writers; independent reviewers do not
+publish. Fresh readback found concurrent catalogue PR #952 and benchmark PR #953;
+their paths and receiving ownership are preserved, including the pairing registry.
+The consumer remains at PR #9 commit `81e51b3f7e9d086d86702b4a5acd8255c30af144`;
+its FAIR PR #5 and dependency PR #4 remain separate. Locked dependencies,
+Python 3.12.16, readiness and research inputs are preserved.
+
+### Setup diagnosis and bounded correction
+
+The original setup run `53253521430` and 626-byte archive remain unchanged.
+Fresh native logs and the archive establish `LimitsExceeded` at 12/12 calls, an
+enabled report hook, no accepted or rejected submission and zero guardrail blocks.
+Only the execution summary was retained; no action trajectory is available.
+Generic LiteLLM provider-list notices do not establish errors, retries or billing.
+Why no submission occurred remains unknown.
+
+Source review found a completion-instruction inconsistency: setup permits
+uncertainty or no confirmed defect, while the shared edit instruction required
+passing validation before every submission. The correction is setup-only: an
+unchanged tree may submit a truthful unverified or no-confirmed-defect report;
+an edited candidate still requires relevant validation. The prompt excludes
+research acquisition and scientific analysis. This is not asserted as the
+historical failure's cause.
+
+The runtime retains bounded `attempted`, `command_attempted`,
+`unsuccessful_result` and `timed_out` counters. A command attempt can fail before
+a process starts, so the receipt does not call it observed native execution or
+exit. The final report-state enum distinguishes missing, symlink, non-regular,
+oversized, invalid-encoding, empty, ready and unavailable reports. No command,
+raw model output or report text is retained. Missing historical fields remain
+unknown. A ready report cannot promote exhaustion or another failed outcome;
+the existing submission hook remains authoritative.
+
+Independent qualification passed 59 focused tests, ten additional report-state
+cases, six malformed-diagnostic cases, four unsuccessful completion states and
+an inert launch-error check. All 39 workflows change only the helper digest;
+only the setup configuration prompt changes. Models, step limits, permissions,
+triggers and time limits remain unchanged. The native 900-second setting remains
+cooperative between calls; the 25-minute workflow cap is separate. Local checks
+do not establish installed mini-SWE or actual-model qualification. The original
+diagnostic naming finding and failed baseline checks remain retained.
+
+### Local checkpoint and router components
+
+The existing SQLite store verifies canonical object state and its digest before
+reads and transitions, rejects corruption without rewriting it, enforces supported
+transitions and closes connections. Optional `expected_step` provides stale-write
+refusal inside the write transaction. Omission retains serialized append behavior.
+The schema is unchanged; unsupported historical statuses are refused, not migrated.
+
+Implementation and independent review each passed nine native tests. Additional
+independent checks read and resumed a baseline-created database, recovered after
+commit but before a process returned a result, rejected stale replay, and rejected
+inconsistent interruption metadata. The baseline's ten subtest failures and three
+errors are retained. This qualifies local integrity, transitions, concurrency and
+restart. Its digest does not authenticate metadata, source authority or rollback
+history. No production caller or remote durable backend is migrated;
+`maintenance_state.py` and `remediation_ledger.py` remain unchanged.
+
+The router replaces the recent-50 all-status query and error-to-zero fallback
+with queued and in-progress inventories bounded to twelve rows each. Admission
+requires complete, valid observations, distinct run IDs and a combined count
+below the unchanged threshold of twelve. Twelve validated observed runs establish
+a hold even if truncated; the exact count then remains unknown. Unavailable,
+malformed, incomplete and inconsistent observations fail closed.
+
+A bounded versioned artifact retains source/router identities, capacity,
+disposition and dispatch acknowledgment for thirty days. It contains no raw
+provider response or credential. An ambiguous dispatch response is retained
+without retry. Receipts remain `observation_only`, with downstream
+`execution_verified: false`. Eighteen source tests passed: twelve native Bash/jq,
+four pairing and two pinact cases, without skips, failures or errors. The original
+unavailable-capacity regression remains retained. Triggers, subscriptions,
+eligibility, permissions, concurrency, timeout, checkout, original environment
+entries and registry are unchanged. Serial observations do not reserve capacity;
+an artifact does not qualify a durable queue or delivery/recovery at capacity.
+
+### Admission and commissioning holds
+
+The native enforced OpenGrep gate failed on the initial 49-file maintenance
+snapshot, before the router addition. It scanned all 819 selected Python files
+with no skips and retained four unresolved warnings in unchanged benchmark source:
+two file-permission observations and two `urllib` observations. Separate focused
+checks found no live finding or admission conflict in the maintenance files or
+the later router test. This is not a passing whole-tree gate or a full post-router
+scan. Concurrent PR #953 owns the benchmark repair; inspecting its candidate does
+not qualify or receive it. Normal owner receiving and a fresh enforced check on
+the final combined source remain required. No warning was waived, suppressed or
+renewed, and no concurrent branch was absorbed. The historical runner
+`shell=True` admission remains inactive and unchanged.
+
+The latest inspected native advisory guard, run `53262758252`, observed 34/34
+prior runs and still held at 5,000 estimated against 5,000 allowed. Agent and
+safe-output jobs were skipped. Original PR-event run `53253386439` remains at
+attempt 1, head `e4eda4c8bacd7d2077fef3d6928af5a995ffcfdf`; its original
+10,406-character diff remains the assessment scope. No rerun, dispatch substitute,
+accounting reset or limit change was made. The earliest calculated release remains
+just after 3 January 2027, 14:03:15 Australia/Brisbane, conditional on later usage
+and a fresh complete guard observation. This is neither a model assessment nor
+a provider-billing observation.
+
+The dedicated-App configuration failure remains unresolved. A later authorized
+owner-settings visit returned 404 for the named writer URL, and the owned-App
+and installation lists did not identify the intended writer. This supersedes the
+earlier access-wall observation for that visit only; it does not prove global App
+absence, key validity or permissions. The exact missing inputs remain the existing
+numeric `LOCAL_AGENT_PR_APP_ID` and `LOCAL_AGENT_PR_APP_INSTALLATION_ID`.
+The protected `LOCAL_AGENT_PR_APP_PRIVATE_KEY` reference remains unchanged and
+untested. No audit/settings identity was substituted, no grants were created,
+and unchanged configuration was not retried. Eight ordinary publishers remain
+unmigrated. After an authorized existing configuration correction, use default
+main with `verify_pr_writer_app=true`, `dry_run=true`, `allow_write_branch=false`,
+`allow_write_pr=false`, `task_type=auto`, and empty `task_prompt`; there is no
+manual `standards_ref` input. Unattended required checks and admitted-head
+concurrency must then pass before ordinary migration; conflict publication stays
+separate.
+
+Settings commissioning still needs the existing credential for repository
+`1318044577` with metadata read, contents write and administration write, plus
+the existing backend type, destination, named owner, non-secret configuration and
+authorized runner access. No backend override, backend configuration or state file
+was found in the recovered workspaces; a backend elsewhere remains possible.
+Run `53245146051` remains partial: ten merge fields and two no-op resources,
+with overall failure because bypass actors were hidden. Connector observations
+cannot populate native state. Complete same-token observation, no-unintended-change
+adoption, locking, private backup/restore and lineage/serial migration are required
+before handing off both F02 and the versioned ruleset writer. Strict checks,
+no bypass actors and zero mandatory human approvals remain unchanged.
+
+The accepted documentation repair is preserved and is not repeated as a missing
+gap. Estate run `53252731567` remains historical publication success within its
+original, now-expired validity window; no expiry is renewed. Clean submission,
+valid candidate, independent correctness, protected receiving and operational
+readiness remain separate. Native publication, per-target protected receiving,
+idempotence, rollback, recurrence, ordinary signing, durable delivery, caller
+migration and generator-owned producer repair still require their existing gates.
+Use F04/F06 comparative admission before performance or frontier claims.
+No new automatic wakeup or publisher is enabled by this source package.
