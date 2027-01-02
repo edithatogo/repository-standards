@@ -124,9 +124,9 @@ class LocalLlamaEvalTests(unittest.TestCase):
                 output.read_text(),
                 (root / "agent-eval-gate-summary.json").read_text(),
             ]
-            for content in published:
-                with self.subTest(content=content[:80]):
-                    self.assertNotIn(model_note, content)
+            for sink, content in enumerate(published):
+                with self.subTest(sink=sink):
+                    self.assertTrue(model_note not in content, f"model note leaked to output sink {sink}")
 
     def test_git_failure_produces_unknown_receipt_without_fallback_review(self):
         with tempfile.TemporaryDirectory() as directory:
