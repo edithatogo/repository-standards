@@ -194,10 +194,10 @@ colorama==0.4.6 \
     --hash=sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44 \
     --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
     # via howfairis
-docutils==0.16 \
-    --hash=sha256:0c5b78adfbf7762415433f5515cd5c9e762339e23369dbe8000d84a4bf4ab3af \
-    --hash=sha256:c2de3a60e9e7d07be26b7f2b00ca0309c207e06c100f9cc2a94931fc75a478fc
-    # via howfairis
+docutils==0.23.1 \
+    --hash=sha256:08633ce67a7bf227823a363043f0b0e7b6d731e473276349f3a44f5cba39b0e4 \
+    --hash=sha256:8a83ac8810e41228b6f20e96a183abd2460a1757f78e2603e3d4b31fe7d29622
+    # via howfairis (overridden from 0.16.* to patch GHSA-c3cf-rq9c-2hg9, GHSA-v94f-35v7-v735)
 howfairis==0.14.2 \
     --hash=sha256:7433c6061aceebc2126dcf9a8809b501138ca6a42d362c618f094fc1af482b11 \
     --hash=sha256:f207b89b761bb9f9f1b51dd2861de6cd38e9f5eef84c1b3e277ce51c0d307b97

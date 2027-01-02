@@ -51,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m venv "${RUNNER_TEMP}/howfairis-venv"
-          "${RUNNER_TEMP}/howfairis-venv/bin/pip" install --disable-pip-version-check --require-hashes -r tooling/howfairis-requirements.txt
+          "${RUNNER_TEMP}/howfairis-venv/bin/pip" install --disable-pip-version-check --no-deps --require-hashes -r tooling/howfairis-requirements.txt
       - name: Run howfairis assessment
         env:
           REPO_URL: "https://github.com/${{ github.repository }}"
