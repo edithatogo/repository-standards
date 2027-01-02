@@ -171,9 +171,9 @@ jobs:
       if: success() && steps.prepare.outputs.needs_agent != 'false' && vars.MAINTENANCE_APP_ID != ''
       uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
       with:
-        app-id: ${ vars.MAINTENANCE_APP_ID }
-        private-key: ${ secrets.MAINTENANCE_APP_PRIVATE_KEY }
-        owner: ${ github.repository_owner }
+        app-id: ${{ vars.MAINTENANCE_APP_ID }}
+        private-key: ${{ secrets.MAINTENANCE_APP_PRIVATE_KEY }}
+        owner: ${{ github.repository_owner }}
     - name: Publish deterministic outputs
       id: publish
       if: success() && steps.prepare.outputs.needs_agent != 'false'

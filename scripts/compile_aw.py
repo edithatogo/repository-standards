@@ -218,6 +218,10 @@ def _dump_workflow_yaml(data: dict[str, Any]) -> str:
         f"uses: {PINNED_SETUP_PYTHON} # v7.1.0\n",
     )
     raw = raw.replace(f"uses: {PINNED_CREATE_PULL_REQUEST}\n", f"uses: {PINNED_CREATE_PULL_REQUEST} # v8.1.6\n")
+    raw = raw.replace(
+        f"uses: {PINNED_CREATE_GITHUB_APP_TOKEN}\n",
+        f"uses: {PINNED_CREATE_GITHUB_APP_TOKEN} # v3.5.0\n",
+    )
     raw = raw.replace(f"uses: {PINNED_UPLOAD_ARTIFACT}\n", f"uses: {PINNED_UPLOAD_ARTIFACT} # v7.0.2\n")
     return raw
 
@@ -696,16 +700,17 @@ def _build_publish_script(
 
 def _build_publisher_canary_steps() -> list[dict[str, Any]]:
     selected = "inputs.publisher_canary != ''"
-    publish = "success() && " + selected + " && inputs.dry_run != true && steps.canary-prepare.outputs.publish == 'true'"
+    canary_condition = "success() && " + selected + " && inputs.dry_run != true"
+    publish = canary_condition + " && steps.canary_prepare.outputs.publish == 'true'"
     env = {
         "GH_TOKEN": _maintenance_token_expr("maintenance-app-token-canary"),
         "CANARY_REVISION": "${{ inputs.publisher_canary }}",
-        "CANARY_RECEIPT_SHA256": "${{ steps.canary-prepare.outputs.receipt_sha256 }}",
+        "CANARY_RECEIPT_SHA256": "${{ steps.canary_prepare.outputs.receipt_sha256 }}",
         "SIGN_COMMITS": "${{ inputs.sign_commits == true && 'true' || 'false' }}",
     }
     steps: list[dict[str, Any]] = [
         {
-            "name": "Prepare fixed publisher candidate", "id": "canary-prepare",
+            "name": "Prepare fixed publisher candidate", "id": "canary_prepare",
             "if": selected, "shell": "bash",
             "env": {key: value for key, value in env.items() if key != "CANARY_RECEIPT_SHA256"},
             "run": "python3 scripts/maintenance_pr_canary.py prepare",
@@ -719,7 +724,7 @@ def _build_publisher_canary_steps() -> list[dict[str, Any]]:
     steps.insert(
         0,
         _maintenance_app_token_step(
-            publish, step_id="maintenance-app-token-canary"
+            canary_condition, step_id="maintenance-app-token-canary"
         ),
     )
     for phase in ("first", "replay"):
