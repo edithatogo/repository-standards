@@ -74,7 +74,7 @@ def caller_files(manifest: dict, profile: str) -> list[dict]:
         if "*" not in profiles and profile not in profiles:
             continue
         if entry.get("template") and entry.get("destination"):
-            rows.append({**entry, "name": name})
+            rows.append(entry)
     return rows
 
 
