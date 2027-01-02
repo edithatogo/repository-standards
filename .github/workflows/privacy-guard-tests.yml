@@ -104,7 +104,7 @@ jobs:
               'test_secrets_merge_copies',
           ])
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          passed = result.wasSuccessful() and not result.skipped and result.testsRun == 23
+          passed = result.wasSuccessful() and not result.skipped and result.testsRun == 27
           summary = {
               'schema_version': 1,
               'evidence_kind': 'models_lang_prompt_privacy_source_canary',

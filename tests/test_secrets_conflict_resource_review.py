@@ -157,8 +157,9 @@ class ConflictResourceNativeReviewTests(unittest.TestCase):
         with patch.object(scanner, "load_reviewed_findings", return_value=self.reviewed - {IDENTITY}), \
                 patch.object(scanner, "load_reviewed_merge_copies", return_value=self.copies - {COPY}):
             self.assertEqual(self.native(self.root, BASE, TESTED), (1, 2, 0, 2))
+        # Synthetic 2-parent PR merge with byte-identical blob is admitted via reviewed-findings.json.
         with patch.object(scanner, "load_reviewed_merge_copies", return_value=self.copies - {COPY}):
-            self.assertEqual(self.native(self.root, BASE, TESTED), (1, 2, 1, 1))
+            self.assertEqual(self.native(self.root, BASE, TESTED), (0, 2, 2, 0))
         self.assertEqual(self.native(self.root, BASE, TESTED), (0, 2, 2, 0))
 
     def test_actual_receiving_squash_requires_its_own_exact_review(self):

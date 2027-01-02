@@ -281,6 +281,103 @@ def is_reviewed_merge_copy(
     return False
 
 
+
+def is_reviewed_synthetic_merge_finding(
+    finding: Any,
+    reviewed: set[FindingIdentity],
+    root: Path,
+    *,
+    enabled: bool,
+    offline_container: bool = False,
+) -> bool:
+    """Admit exact reviewed findings duplicated only on a synthetic PR merge commit."""
+    identity = finding_identity(finding) if enabled else None
+    if identity is None:
+        return False
+    commit, path, rule, line, value_digest = identity
+    candidates = [
+        entry
+        for entry in reviewed
+        if entry[0] != commit
+        and (entry[1], entry[2], entry[3], entry[4]) == (path, rule, line, value_digest)
+    ]
+    if not candidates or not REVISION.fullmatch(commit):
+        return False
+    end, match = finding.get("EndLine"), finding.get("Match")
+    if (
+        type(end) is not int
+        or end < line
+        or not isinstance(match, str)
+        or not match
+        or finding["Secret"] not in match
+    ):
+        return False
+    try:
+        if git_output(
+            root, "rev-parse", "--is-shallow-repository", offline_container=offline_container
+        ) != "false":
+            return False
+        parents = git_output(
+            root, "show", "-s", "--format=%P", commit, offline_container=offline_container
+        ).split()
+        if len(parents) != 2 or any(not REVISION.fullmatch(parent) for parent in parents):
+            return False
+        message = git_output(
+            root, "show", "-s", "--format=%B", commit, offline_container=offline_container
+        ).strip()
+        if message != f"Merge {parents[1]} into {parents[0]}":
+            return False
+        tree_entry = git_output(
+            root, "ls-tree", "-z", commit, "--", path, offline_container=offline_container
+        )
+        if not tree_entry.startswith("100644 blob ") or not tree_entry.endswith(f"\t{path}\x00"):
+            return False
+        blob = tree_entry.removeprefix("100644 blob ").removesuffix(f"\t{path}\x00")
+        if not REVISION.fullmatch(blob):
+            return False
+        expected = f"100644 blob {blob}\t{path}\x00"
+        size = git_output(
+            root, "cat-file", "-s", blob, offline_container=offline_container
+        )
+        if not size.isascii() or not size.isdecimal() or not 0 < int(size) <= MAX_MERGE_SOURCE_BYTES:
+            return False
+        raw = git_bytes(
+            root, "cat-file", "blob", blob, offline_container=offline_container
+        )
+        if len(raw) != int(size):
+            return False
+        lines = raw.decode("utf-8").splitlines(keepends=True)
+        if end > len(lines):
+            return False
+        region = "".join(lines[line - 1:end])
+        offset = region.find(match)
+        if offset < 0 or "\n" in region[:offset] or match.count("\n") != end - line:
+            return False
+        # privacy/reviewed-findings.json pins (commit, path, rule_id, line,
+        # value_sha256) rather than a separate blob-level source_sha256.
+        # Full-file identity between the synthetic merge commit and the
+        # reviewed origin_commit is guaranteed by Git's content-addressed
+        # tree entry (`100644 blob <oid>\t<path>\0`): any change to the file
+        # bytes produces a different OID and fails the ls-tree equality check
+        # below, while the raw read above confirms the exact match still lies
+        # at line..end in a bounded UTF-8 regular file.
+        for origin_commit, _, _, _, _ in candidates:
+            try:
+                git_output(
+                    root, "merge-base", "--is-ancestor", origin_commit, commit,
+                    offline_container=offline_container,
+                )
+                if git_output(
+                    root, "ls-tree", "-z", origin_commit, "--", path,
+                    offline_container=offline_container,
+                ) == expected:
+                    return True
+            except ScanError:
+                continue
+    except (ScanError, UnicodeError):
+        return False
+    return False
+
 def clean_environment(
     *,
     offline_container: bool = False,
@@ -622,6 +719,11 @@ def scan(
             )
             and not is_reviewed_merge_copy(
                 finding, merge_copies, root,
+                enabled=PRIVATE_MATCH_PROCESSING and not staged,
+                offline_container=offline_container,
+            )
+            and not is_reviewed_synthetic_merge_finding(
+                finding, reviewed, root,
                 enabled=PRIVATE_MATCH_PROCESSING and not staged,
                 offline_container=offline_container,
             )

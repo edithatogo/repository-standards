@@ -214,5 +214,136 @@ class MergeCopyTests(RepositoryCase):
         self.assertNotIn(neighbor, json.dumps(summary))
 
 
+
+class SyntheticPullRequestMergeTests(RepositoryCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.value = hashlib.sha256(b"Invented synthetic PR merge fixture.\n").hexdigest()
+        self.path = "receipt.txt"
+        self.match = "api_key = " + self.value
+        (self.root / self.path).write_text(self.match + "\n")
+        self.git("add", self.path)
+        self.git("commit", "--quiet", "-m", "Add reviewed fixture")
+        self.origin = self.git("rev-parse", "HEAD")
+        self.entry = {
+            "commit": self.origin,
+            "path": self.path,
+            "rule_id": "generic-api-key",
+            "line": 1,
+            "value_sha256": hashlib.sha256(self.value.encode()).hexdigest(),
+        }
+        self.reviewed = {tuple(self.entry.values())}
+        self.registry = self.directory / "synthetic-reviews.json"
+        self.registry.write_text(json.dumps({
+            "schema_version": 1,
+            "findings": [
+                self.entry | {
+                    "reason": "The exact invented checksum was independently reviewed.",
+                    "evidence_urls": ["https://github.com/example/project/commit/" + self.origin],
+                }
+            ],
+        }))
+        self.enterContext(patch.object(scanner, "TRUSTED_REVIEWED_FINDINGS", self.registry))
+        self.merge_registry.write_text(json.dumps({"schema_version": 1, "copies": []}))
+
+        self.git("checkout", "--quiet", "-b", "receiver", self.base)
+        (self.root / "README.md").write_text("Independent base commit.\n")
+        self.git("add", "README.md")
+        self.git("commit", "--quiet", "-m", "Base branch update")
+        self.receiver_tip = self.git("rev-parse", "HEAD")
+
+        # Create a 2-parent merge commit with GitHub's exact synthetic PR merge message.
+        self.git(
+            "merge", "--quiet", "--no-ff",
+            "-m", f"Merge {self.origin} into {self.receiver_tip}",
+            self.origin,
+        )
+        self.synthetic_merge = self.git("rev-parse", "HEAD")
+        self.finding = {
+            "Commit": self.synthetic_merge,
+            "File": self.path,
+            "RuleID": "generic-api-key",
+            "StartLine": 1,
+            "EndLine": 1,
+            "Secret": self.value,
+            "Match": self.match,
+        }
+
+    def admit(self, finding=None, reviewed=None, enabled=True) -> bool:
+        return scanner.is_reviewed_synthetic_merge_finding(
+            self.finding if finding is None else finding,
+            self.reviewed if reviewed is None else reviewed,
+            self.root,
+            enabled=enabled,
+        )
+
+    def test_synthetic_pr_merge_matches_verified_ancestor_entry(self) -> None:
+        self.assertTrue(self.admit())
+        self.assertFalse(scanner.is_reviewed_nonsecret(self.finding, self.reviewed, enabled=True))
+        code, summary = self.scan(binary=self.fake_binary([self.finding], 1))
+        self.assertEqual((code, summary["status"], summary["reviewed_nonsecret_count"],
+                          summary["finding_count"]), (0, "reviewed_nonsecret", 1, 0))
+
+    def test_mismatching_coordinates_or_disabled_or_staged_are_rejected(self) -> None:
+        for field, value in (
+            ("Commit", "f" * 40),
+            ("File", "other.txt"),
+            ("RuleID", "github-pat"),
+            ("StartLine", 2),
+            ("EndLine", 2),
+            ("Secret", "different invented value"),
+            ("Match", self.match + "extra"),
+        ):
+            with self.subTest(field=field):
+                self.assertFalse(self.admit(self.finding | {field: value}))
+        self.assertFalse(self.admit(enabled=False))
+        self.assertFalse(self.admit(reviewed=set()))
+        code, summary = self.scan(staged=True, binary=self.fake_binary([self.finding], 1))
+        self.assertEqual((code, summary["reviewed_nonsecret_count"], summary["finding_count"]), (1, 0, 1))
+
+    def test_non_synthetic_message_single_parent_and_non_ancestor_are_rejected(self) -> None:
+        # Single-parent commit
+        self.assertFalse(self.admit(self.finding | {"Commit": self.origin}))
+
+        # Regular (non-synthetic) 2-parent merge commit message
+        self.git("checkout", "--quiet", "-b", "regular-merge", self.receiver_tip)
+        self.git("merge", "--quiet", "--no-ff", "--no-edit", self.origin)
+        regular_merge = self.git("rev-parse", "HEAD")
+        self.assertFalse(self.admit(self.finding | {"Commit": regular_merge}))
+
+        # Unrelated non-ancestor branch with identical file bytes & synthetic message
+        self.git("checkout", "--quiet", "-b", "unrelated-head", self.base)
+        (self.root / self.path).write_text(self.match + "\n")
+        self.git("add", self.path)
+        self.git("commit", "--quiet", "-m", "Unrelated identical bytes")
+        unrelated_head = self.git("rev-parse", "HEAD")
+        self.git("checkout", "--quiet", "-b", "unrelated-base", self.base)
+        (self.root / "other.txt").write_text("Other base edit.\n")
+        self.git("add", "other.txt")
+        self.git("commit", "--quiet", "-m", "Unrelated base")
+        unrelated_base = self.git("rev-parse", "HEAD")
+        self.git(
+            "merge", "--quiet", "--no-ff",
+            "-m", f"Merge {unrelated_head} into {unrelated_base}",
+            unrelated_head,
+        )
+        unrelated_merge = self.git("rev-parse", "HEAD")
+        self.assertFalse(self.admit(self.finding | {"Commit": unrelated_merge}))
+
+    def test_modified_blob_in_synthetic_merge_is_rejected(self) -> None:
+        self.git("checkout", "--quiet", "-b", "modified-head", self.origin)
+        (self.root / self.path).write_text(self.match + "\nExtra unreviewed line.\n")
+        self.git("add", self.path)
+        self.git("commit", "--quiet", "-m", "Modify reviewed file")
+        modified_head = self.git("rev-parse", "HEAD")
+        self.git("checkout", "--quiet", "-b", "modified-base", self.receiver_tip)
+        self.git(
+            "merge", "--quiet", "--no-ff",
+            "-m", f"Merge {modified_head} into {self.receiver_tip}",
+            modified_head,
+        )
+        modified_merge = self.git("rev-parse", "HEAD")
+        self.assertFalse(self.admit(self.finding | {"Commit": modified_merge}))
+
 if __name__ == "__main__":
     unittest.main()
