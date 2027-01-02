@@ -1,0 +1,15 @@
+{
+  "classification_basis": "Append 1 exact verified non-credential Gitleaks generic-api-key false-positive entry for edithatogo/digitalequity PR #351 squash commit c526e4d8 (byte-identical frozen-controls.json:53 already verified under 6069c9a7). No scanner logic, limits, or existing entries were changed.",
+  "control_identity_transition": {
+    "changed_controls": {},
+    "previous_review": "privacy/digitalequity-345-squash-review-20270102.json",
+    "previous_review_sha256": "sha256:082e05dc7be9928cb33e6bc5e1344972e9758462bdc073dbd14410c5888d3fad"
+  },
+  "evidence_kind": "exact_noncredential_digest_review",
+  "source_commits": [
+    "c526e4d8618a6e4257a1f3dc2dff3d64f0a05e31"
+  ],
+  "digitalequity_prs": [
+    351
+  ]
+}
