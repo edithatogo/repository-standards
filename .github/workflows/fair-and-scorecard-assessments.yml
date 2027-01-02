@@ -12,7 +12,7 @@ on:
         description: "Path to scorecard-monitor scope file"
         type: string
         required: false
-        default: ".github/scorecard-monitor-scope.txt"
+        default: ".github/scorecard-monitor-scope.json"
   workflow_dispatch:
     inputs:
       fuji_object_identifier:
@@ -25,7 +25,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/fair-and-scorecard-assessments.yml"
-      - ".github/scorecard-monitor-scope.txt"
+      - ".github/scorecard-monitor-scope.json"
       - "tooling/howfairis-requirements.txt"
       - "docs/scorecards/**"
 
@@ -57,9 +57,11 @@ jobs:
           REPO_URL: "https://github.com/${{ github.repository }}"
           HOWFAIRIS_APIKEY_GITHUB: "${{ github.token }}"
         run: |
-          set -uo pipefail
+          set +e
+          set -o pipefail
           "${RUNNER_TEMP}/howfairis-venv/bin/howfairis" --show-trace "${REPO_URL}" | tee "${RUNNER_TEMP}/howfairis-report.txt"
           RC="${PIPESTATUS[0]}"
+          set -e
           {
             echo "## howfairis (fair-software.eu)"
             echo "Exit code: \`${RC}\` (non-zero indicates <5/5 recommendations met; recorded advisories below)."
@@ -142,12 +144,30 @@ jobs:
           TARGET_ID: "${{ inputs.fuji_object_identifier != '' && inputs.fuji_object_identifier || format('https://github.com/{0}', github.repository) }}"
         run: |
           set -euo pipefail
-          PAYLOAD="$(python3 -c 'import json, os; print(json.dumps({"object_identifier": os.environ["TARGET_ID"], "test_debug": True, "use_datacite": True}))')"
-          curl -fsS -u marvel:wonderwoman \
-            -H "Content-Type: application/json" \
-            -X POST "http://127.0.0.1:1071/fuji/api/v1/evaluate" \
-            -d "${PAYLOAD}" \
-            -o "${RUNNER_TEMP}/fuji-report.json"
+          python3 - "${RUNNER_TEMP}/fuji-report.json" "${TARGET_ID}" <<'PY'
+          import ast, base64, json, os, subprocess, sys, urllib.request
+          out_path, target_id = sys.argv[1], sys.argv[2]
+          users_src = subprocess.check_output(
+              ["docker", "exec", "fuji-server", "cat", "/usr/src/app/fuji_server/config/users.py"],
+              text=True,
+          )
+          ns = {}
+          for node in ast.parse(users_src).body:
+              if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "fuji_users" for t in node.targets):
+                  ns["fuji_users"] = ast.literal_eval(node.value)
+          user, pwd = next(iter(ns["fuji_users"].items()))
+          token = base64.b64encode(f"{user}:{pwd}".encode()).decode("ascii")
+          payload = json.dumps({"object_identifier": target_id, "test_debug": True, "use_datacite": True}).encode("utf-8")
+          req = urllib.request.Request(
+              "http://127.0.0.1:1071/fuji/api/v1/evaluate",
+              data=payload,
+              headers={"Content-Type": "application/json", "Authorization": f"Basic {token}"},
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=180) as resp:
+              raw = resp.read()
+          open(out_path, "wb").write(raw)
+          PY
           python3 - "${RUNNER_TEMP}/fuji-report.json" "${GITHUB_STEP_SUMMARY}" "${TARGET_ID}" <<'PY'
           import json, sys
           data = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -185,7 +205,7 @@ jobs:
       - name: Run ossf/scorecard-monitor (read-only)
         uses: ossf/scorecard-monitor@9316d8302d203a39336bf49951aeb8e80835d447
         with:
-          scope: ${{ inputs.scorecard_scope_file || '.github/scorecard-monitor-scope.txt' }}
+          scope: ${{ inputs.scorecard_scope_file || '.github/scorecard-monitor-scope.json' }}
           database: ${{ runner.temp }}/scorecard-monitor-db.json
           report: ${{ runner.temp }}/scorecard-monitor-report.md
           auto-commit: false
