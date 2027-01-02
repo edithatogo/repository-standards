@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "status": "smoke",
+  "smoke": true,
+  "recorded_at": "2027-01-02T09:35:14Z",
+  "target": "github-runner",
+  "benchmark_id": "bfcl-v4-subset",
+  "benchmark_version": "v1",
+  "model": {
+    "id": "qwen3.5-4b-mtp",
+    "hf_repo": "unsloth/Qwen3.5-4B-MTP-GGUF",
+    "gguf_file": "Qwen3.5-4B-Q4_K_M.gguf",
+    "revision": "86835bf9949e4d14d6860f7910b1340ad4f271a9",
+    "sha256": "3874209241c9a397e2f62cd3f70f80fd2dfbf0dfccb6838416bdb48a714e8630",
+    "quant": "Q4_K_M",
+    "tier": "lightweight",
+    "supports_mtp": true
+  },
+  "runtime": {
+    "harness": "mini-swe-agent",
+    "backend": "llama-server",
+    "llama_cpp_release": "b11960",
+    "mtp_verified": true,
+    "hardware": {
+      "runner": "ubuntu-latest",
+      "cpu": "4 vCPU x86_64",
+      "ram_gb": 16,
+      "accelerator": "CPU-only"
+    }
+  },
+  "metrics": {
+    "total_tasks": 2,
+    "passed_tasks": 2,
+    "pass_rate": 1.0,
+    "tool_call_validity": 1.0,
+    "wall_clock_seconds": 27.312,
+    "median_task_seconds": 13.656,
+    "tokens_per_second": 12.15,
+    "timeouts": 0,
+    "oom_or_crashes": 0,
+    "oom_or_crash_rate": 0.0
+  },
+  "tasks": [
+    {
+      "id": "bfcl_single_call",
+      "passed": true,
+      "tool_call_valid": true,
+      "elapsed_s": 14.135,
+      "detail": "exact match"
+    },
+    {
+      "id": "bfcl_enum_and_bool",
+      "passed": true,
+      "tool_call_valid": true,
+      "elapsed_s": 13.177,
+      "detail": "exact match"
+    }
+  ]
+}
