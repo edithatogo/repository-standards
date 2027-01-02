@@ -6,6 +6,8 @@ and receiving links are in `metadata.json.library_replacements.LIB04` and `LIB05
 One integrator writes the overlapping paths; independent reviewers are read-only.
 
 Baseline main: `3be0fd8c0532acd27d11051b8141359d2053f48e`.
+Qualification includes the unrelated received #908 setup-validator update at
+`fad5be04f9aa5f9f2b29cda6de45dc2bd3e21b7b`.
 
 ## LIB04 boundary
 
@@ -58,19 +60,63 @@ retains its existing Draft202012Validator. The policy dependency lock is unchang
 
 ## Admission and receiving
 
-Three source contexts require separately received producer renewal: the
-local-agent workflow prerequisite, the estate-evidence source binding and the
-research renderer prerequisite. Review the exact changed source and actual
-native findings, retain the previous decisions, receive the producer, then
-adopt its immutable revision in the implementation candidate. The delegated
-activity helper is also an exact prerequisite. Scanner rules, thresholds,
-enrollment, runtime permissions and receiving controls retain their contracts.
+The initial candidate required three source-context renewals. Owner commit
+`503a2d5299e7d8bc8310b76c5f0cef0ed350ccc8` subsequently supplied the same unused-import
+cleanup and changed the agent runner to explicit `[bash, "-c", command]` arguments.
+That compatible owner change is preserved. Independent review and execution tests
+confirm the existing Bash, timeout and guard behavior; it adds no isolation claim.
+The complete native scan then removed exactly that runner finding and added none.
+
+Only the estate-evidence source binding and research renderer prerequisite remain
+active renewal needs. A narrowed two-record draft was reviewed and passed local
+enforcement, but the owner concurrently received the already reviewed original
+three-record producer through [#910](https://github.com/edithatogo/repository-standards/pull/910).
+Its received commit is `8964dd3fe4b14fb5c4318f0a9ccc9ccc03ddf84e`; the receiving
+tree exactly matches reviewed head `662e1a13c02990db0351c8d9025cebaf2d174574`.
+The additional renewed runner entry is inactive for the owner's current source.
+The other 92 repository decisions and separate `.github` consumer remain unchanged.
+
+Implementation [#909](https://github.com/edithatogo/repository-standards/pull/909)
+adopts that received immutable producer and its authoritative catalogue. This
+also reconciles the owner's concurrent duplicate digest updates while preserving
+both required digest values and the Bash/import changes. The unpublished narrowed
+draft remains historical evidence; it is not an adopted catalogue. Scanner rules,
+thresholds, enrollment, runtime permissions and receiving controls retain their
+contracts. The received producer record retains the original review and entries.
 
 Qualification requires complete/failed observation fixtures, dialect/reference
 and nonmutation tests, existing semantic suites, native enforcement, full
 policy, independent review and exact received tree readback. Historical failures
 and superseded attempts remain evidence. Source changes do not establish model
 effectiveness, consumer rollout or comparative frontier acceptance.
+
+## Qualification and measurements
+
+- Independent Octokit and schema source reviews accepted. Seven schema review
+  findings were resolved: package/isolated imports, delivery and CI inventories,
+  reviewer-source classification, and literal reference/identifier compatibility.
+- Final schema/Octokit/receipt/assurance focused run: 112 tests passed. Owner
+  reconciliation run: 90 tests passed. Admission/scanner contracts: 32 passed.
+- Initial hosted full policy: run `53229072653`, 5,493 tests across 416 modules,
+  zero failures/errors and 179 declared capability skips. Local full policy has
+  the same count; only the pre-existing Unix-socket environment restriction failed.
+- Hosted Octokit observation: run `53229072500`, job `164837564682`, succeeded
+  at merge ref `41ae9ecff851f103d0f0b62da70848aa76e8242e` with the pinned action
+  and exact helper. This is a live observation, not injected API fixtures.
+- Hosted receipt packaging: run `53229072614` binds the new helper in the
+  toolchain source inventory and passes all 35 synthetic self-test cases.
+- Owner-source native capture: all 778 Python files scanned; 146 observations,
+  zero analysis errors/skips, 53 INFO and 93 WARNING. No runner finding remains.
+  Renewed-producer enforcement and final receiving evidence are recorded in
+  metadata and the linked PR checks for their exact candidate revisions.
+
+Eleven production callers now share one compilation policy. Physical production
+source grew by 156 lines, including the 136-line schema adapter, 30-line activity
+helper, workflow reduction and owner runner cleanup. Tests, evidence and Conductor
+records are counted separately. This change demonstrates consistent enforcement
+and maintained API reuse; it establishes no runtime or maintenance-cost saving.
+The Python dependency lock is unchanged; the new SHA-pinned action introduces its
+bundled Node dependencies. PyYAML remains unchanged.
 
 ## Sources
 
