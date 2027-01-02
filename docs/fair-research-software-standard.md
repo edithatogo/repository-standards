@@ -31,6 +31,32 @@ imply acceptance.
 4. Review code/data rights, external authors, identifiers, `CITATION.cff`, reproducible fixtures and releases. Do not generate a license, DOI, registry record, badge or citation claims merely to increase a score.
 5. Preserve independent scientific, security, data rights and release qualification, as well as existing Conductor ownership and holds.
 
+## Companion standards: FAIR-BioRS v2.0.0 and FAIR²
+
+In addition to per-repository `howfairis` workflows and EVERSE `resqui` (FAIR4RS),
+`.github/workflows/estate-howfairis-sweep.yml` runs a single weekly advisory job
+using `howfairis 0.15.0` (pinned to `09f3bea4f13c80f52c59c326b5dd9f93354b40a2`)
+and checks companion metadata signals across active public software, research,
+and data repositories:
+
+- **[FAIR-BioRS Guidelines v2.0.0](https://fair-biors.org/docs/guidelines):**
+  Automated checks verify presence of six root-level software artifacts:
+  `LICENSE`, dependency manifest, `README`, `CHANGELOG`, `CITATION.cff`, and
+  `codemeta.json`. External release and archival steps (deployment registry
+  releases, Zenodo/Figshare archives, Software Heritage snapshots, and
+  `bio.tools`/RRID registration) remain manual evidence steps.
+- **[FAIR² Specification](https://fair2.ai/specification):**
+  Applies to dataset and data-pipeline repositories (`data-config`,
+  `data-pipeline`, `scheduled-data-collector`; reported as `n/a` for pure
+  software repositories). Preview alignment checks for machine-readable
+  JSON-LD / MLCommons Croissant manifests (`croissant.json`, `fair2.jsonld`,
+  `metadata.jsonld`, `datapackage.json`) containing `@context`, `schema.org`,
+  Croissant, Croissant RAI, `PROV-O`, and `QUDT`/`CRediT` markers. Formal
+  FAIR² certification remains in preview.
+
+As with `howfairis`, never fabricate licenses, DOIs, registry listings, or
+Responsible AI / ethical review claims to improve an advisory score.
+
 ## Ponytail application
 
 Use [Ponytail's reuse-first ladder](https://github.com/DietrichGebert/ponytail): reuse existing workflows, documentation and scanners before implementing new tooling. Keep changes narrow and test material logic. Do **not** install Ponytail, create a new agent layer, or replace native workflows just to support this optional control.
