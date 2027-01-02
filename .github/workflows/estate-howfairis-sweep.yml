@@ -1,0 +1,90 @@
+name: Estate FAIR Software Sweep (howfairis 0.15.0)
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      repo_filter:
+        description: "Optional single repository name to evaluate"
+        type: string
+        required: false
+        default: ""
+  pull_request:
+    paths:
+      - ".github/workflows/estate-howfairis-sweep.yml"
+      - "scripts/estate_howfairis_sweep.py"
+      - "tests/test_estate_howfairis_sweep.py"
+      - "tooling/howfairis-0.15-deps.txt"
+      - "profiles/fair-research-software.json"
+      - "docs/fair-research-software-standard.md"
+
+permissions: {}
+
+concurrency:
+  group: "estate-howfairis-sweep-${{ github.event.pull_request.number || 'live' }}"
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    name: "Estate howfairis 0.15.0 sweep"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository-standards
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Checkout pinned howfairis 0.15.0 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: fair-software/howfairis
+          ref: 09f3bea4f13c80f52c59c326b5dd9f93354b40a2
+          path: .generated/howfairis-src
+          persist-credentials: false
+          submodules: false
+      - name: Verify pinned howfairis commit
+        run: test "$(git -C .generated/howfairis-src rev-parse HEAD)" = "09f3bea4f13c80f52c59c326b5dd9f93354b40a2"
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install hash-pinned howfairis 0.15.0 dependencies
+        run: |
+          set -euo pipefail
+          python -m venv "${RUNNER_TEMP}/howfairis-venv"
+          "${RUNNER_TEMP}/howfairis-venv/bin/pip" install --disable-pip-version-check --no-deps --require-hashes -r tooling/howfairis-0.15-deps.txt
+      - name: Run offline unit tests
+        run: PYTHONPATH=scripts "${RUNNER_TEMP}/howfairis-venv/bin/python" -m unittest tests/test_estate_howfairis_sweep.py -v
+      - name: Run estate howfairis sweep
+        env:
+          APIKEY_GITHUB: "x-access-token:${{ github.token }}"
+          EVENT_NAME: ${{ github.event_name }}
+          REPO_FILTER: ${{ inputs.repo_filter }}
+          PYTHONPATH: ".generated/howfairis-src:scripts"
+        run: |
+          set -euo pipefail
+          if [[ -n "${REPO_FILTER}" && ! "${REPO_FILTER}" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid repo_filter: must match ^[A-Za-z0-9._-]+$"
+            exit 1
+          fi
+          ARGS=(--registry registry/repositories.json --json-out "${RUNNER_TEMP}/howfairis-estate.json" --md-out "${RUNNER_TEMP}/howfairis-estate.md")
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            ARGS+=(--limit 1)
+          elif [[ -n "${REPO_FILTER}" ]]; then
+            ARGS+=(--repo "${REPO_FILTER}")
+          fi
+          "${RUNNER_TEMP}/howfairis-venv/bin/python" scripts/estate_howfairis_sweep.py "${ARGS[@]}"
+          cat "${RUNNER_TEMP}/howfairis-estate.md" >> "${GITHUB_STEP_SUMMARY}"
+      - name: Upload sweep report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: howfairis-estate-sweep
+          path: |
+            ${{ runner.temp }}/howfairis-estate.json
+            ${{ runner.temp }}/howfairis-estate.md
+          if-no-files-found: warn
+          retention-days: 30
