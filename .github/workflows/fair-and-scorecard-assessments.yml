@@ -91,7 +91,7 @@ jobs:
           persist-credentials: false
       - name: Run EVERSE resqui action
         continue-on-error: true
-        uses: EVERSE-ResearchSoftware/resqui-github-action@0f08825840406d2f36f93138c14019534d836715
+        uses: EVERSE-ResearchSoftware/resqui-github-action@0f08825840406d2f36f93138c14019534d836715 # v0.3.0
         with:
           github_token: ${{ github.token }}
       - name: Summarize resqui results
@@ -203,7 +203,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Run ossf/scorecard-monitor (read-only)
-        uses: ossf/scorecard-monitor@9316d8302d203a39336bf49951aeb8e80835d447
+        uses: ossf/scorecard-monitor@a3a9c4cfa0684480ec5f86fa178fc22c4394b69e # v2.0.0-beta8
         with:
           scope: ${{ inputs.scorecard_scope_file || '.github/scorecard-monitor-scope.json' }}
           database: ${{ runner.temp }}/scorecard-monitor-db.json
