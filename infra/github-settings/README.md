@@ -42,16 +42,15 @@ configuration behavior, not live
 import, backend durability, lock effectiveness or observed zero drift.
 
 The same workflow runs a bounded live inspection on received default-branch
-pushes, default-branch manual runs and a weekly schedule. The existing estate
-audit App broker's fixed `settings-inspect` purpose requests only
-`administration: read`, `contents: read` and `metadata: read` for repository
-`1318044577`. That ID must already belong to the configured secret allowlist;
-the minted response must identify the exact public repository. Existing App and
-installation identity checks remain in force. The broker passes the short-lived
-token only to the fixed inspection helper and revokes it on completion, failure
-or interruption. It accepts no arbitrary command, output path or PAT fallback.
-Missing existing App configuration stops before collection with a fixed reason
-code; absent inspection evidence cannot establish compliance.
+pushes, default-branch manual runs and a weekly schedule. The inspection job uses
+the same-repository `GITHUB_TOKEN` with only `contents: write`. This is a
+content-write-capable credential: the [pinned provider documentation](https://github.com/integrations/terraform-provider-github/blob/v6.13.0/docs/resources/repository.md)
+requires that permission even for merge-setting reads. It grants no repository
+administration write permission and needs no PAT, separate App credential or
+new App grant. The workflow and helper bind the exact repository slug and numeric
+ID; the helper also requires a trusted Actions event on `refs/heads/main`.
+Checkout does not persist credentials. The fixed helper performs only API reads,
+imports into disposable state and native planning.
 
 `inspect_settings.py` copies the four fixed configuration
 files to private `RUNNER_TEMP` storage, imports the two existing resources into
@@ -73,8 +72,8 @@ reads as false or empty; compare complete authorized metadata before treating a
 reported mismatch as an intended settings change.
 
 The inspection also makes one bounded read of the fixed repository endpoint
-through the existing stdlib GitHub client, using the same scoped App token passed
-as `GITHUB_TOKEN` to OpenTofu. `repository_field_presence` contains only fixed
+through the existing stdlib GitHub client, using the same job token passed as
+`GITHUB_TOKEN` to OpenTofu. `repository_field_presence` contains only fixed
 configured merge-field names in `present`, `missing` and `invalid` lists. A present
 flag must be a boolean; a present title/message must be a nonempty string. Null,
 wrong-type and empty values remain unobserved and appear in `invalid`. This checks
@@ -86,6 +85,19 @@ actions remain recorded; even a native exit `0` cannot pass the job with incompl
 field presence. `drift_scope: native_provider_plan` distinguishes a provider plan
 from a confirmed live-policy mismatch. This probe checks presence only and does
 not assess hidden security settings or grant any settings-write permission.
+
+One additional bounded GET checks actual `bypass_actors` field visibility on the
+fixed ruleset. `ruleset_bypass_observation` reports only `status`
+(`observed` or `unknown`), `field_present` and a fixed reason. It never retains
+actor identities, counts or values. Missing, malformed or inaccessible fields
+remain unknown; an omitted field is not an empty bypass list. GitHub
+[documents conditional bypass visibility](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset),
+so a native ruleset no-op alone cannot establish a complete observation.
+Unknown bypass visibility produces `incomplete_ruleset_observation` when the
+repository fields are complete. Native plan actions and exit code remain in the
+receipt: native exit `2` stays `2`, while native exit `0` with either incomplete
+observation returns overall exit `1`. Independent authorized ruleset observations
+can provide separate evidence; they are never injected into native state.
 
 This hosted inspection provides actual live plan evidence when provider reads
 are authorized. Its disposable state does not commission a durable backend,

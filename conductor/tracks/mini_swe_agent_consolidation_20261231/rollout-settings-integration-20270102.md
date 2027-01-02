@@ -156,17 +156,42 @@ fixture that refuses non-dry-run execution. Ordinary estate collectors and
 publishers are skipped only in this mode. A real `previewed` receipt and
 independent readback are required; release version/help output is insufficient.
 
-The settings observation reuses the existing audit App broker through the
-fixed `settings-inspect` purpose. It requires the existing secret allowlist,
-requests only administration/contents/metadata read permissions for the exact
-repository and revokes the short-lived token after inspection. Existing signing
-and App identity checks are unchanged. No new credential or permission grant
-is inferred. The same token must observe all ten merge-setting fields with
-valid basic types. Missing, invalid or unavailable fields keep observation
-incomplete even when the native plan reports no changes. Native drift/actions
-remain recorded. Public diagnostics expose only fixed setting names and counts.
-The next received run qualifies actual App access and the native plan; durable
-backend commissioning and writer handoff remain separate gates.
+The read-permission App experiment was received in
+[PR #920](https://github.com/edithatogo/repository-standards/pull/920) at
+`f87f341aa1d62cfd14ebc3949790e60186d86964`. Received-main settings run
+`53242548909` imported both fixed identities but could not observe any of the
+ten merge-setting fields. The native plan proposed eight public setting changes
+and one unassessed change; repository action `update`, ruleset action `no-op`
+and exit `2` remain recorded. App issuance and revocation succeeded. Artifact
+`18441809696` has SHA-256
+`4d60e208bd419db749a4fee3e46ccce635e698766a45ef392f4379e8203f0a54`.
+
+The [pinned provider documentation](https://github.com/integrations/terraform-provider-github/blob/v6.13.0/docs/resources/repository.md)
+requires `contents: write` for GitHub App reads of merge settings. Inspection
+therefore uses the repository's short-lived job `GITHUB_TOKEN` with that sole
+declared permission. This credential can write repository content; the fixed
+helper performs only read, import and plan operations and does not apply settings.
+It requires no PAT or new App grant. The unsuccessful `settings-inspect` broker
+extension is removed; existing audit/security behavior and signing are preserved.
+
+The same token must observe all ten merge-setting fields with valid basic types.
+Missing, invalid or unavailable fields keep observation incomplete even when
+the native plan reports no changes. Native drift/actions remain recorded. Public
+diagnostics expose only fixed setting names and counts. GitHub also
+[conditions ruleset bypass visibility on write access](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset).
+A fresh independent read through the existing authenticated connection observed
+`bypass_actors: []` for ruleset `29688322`; that observation does not establish
+workflow-token visibility and must not populate native provider state. Complete
+settings commissioning requires explicit visibility evidence, the durable
+backend and writer handoff.
+
+PR #920 preserved concurrent dynamic-versioning PR #918 and passed the combined
+hosted policy gate `53242112282`: 5,559 tests in 420 modules, zero failures/errors/
+timeouts and 179 explicit skips. Artifact `18443256103` has SHA-256
+`1fa919bc9fa409f61c76b320971f878036186c2b3a672d32c32330e7dd92d3ff`.
+Received tree `f0f510c24634a19275ac7c9887c404f4dafe241d` equals the reviewed
+candidate. OpenTofu validation, native Python security and required CodeQL checks
+also passed before normal protected receiving.
 
 The producer's documentation-checker run `53238595886` also emitted a valid
 execution-only artifact. It returned `TimeExceeded` after five of six steps

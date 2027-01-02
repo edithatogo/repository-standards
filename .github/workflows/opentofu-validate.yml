@@ -7,15 +7,11 @@ on:
       - 'infra/**'
       - '.github/workflows/opentofu-validate.yml'
       - 'tests/test_opentofu_github_settings.py'
-      - 'scripts/estate_audit_credential.py'
-      - 'tests/test_estate_audit_credential.py'
   pull_request:
     paths:
       - 'infra/**'
       - '.github/workflows/opentofu-validate.yml'
       - 'tests/test_opentofu_github_settings.py'
-      - 'scripts/estate_audit_credential.py'
-      - 'tests/test_estate_audit_credential.py'
   workflow_dispatch: {}
   schedule:
     - cron: '43 20 * * 0'
@@ -62,21 +58,23 @@ jobs:
           tofu -chdir="$test_dir" test
 
       - name: Verify public inspection boundaries
-        env:
-          PYTHONPATH: scripts:tests
-        run: python3 -m unittest -v test_opentofu_github_settings test_estate_audit_credential
+        run: python3 -m unittest discover -s tests -p test_opentofu_github_settings.py -v
 
   inspect-live-settings:
     name: Inspect received GitHub settings
     needs: validate
     if: >-
       github.repository == 'edithatogo/repository-standards' &&
+      github.repository_id == '1318044577' &&
+      github.ref == 'refs/heads/main' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read
+      # GitHub omits merge settings from repository GET without this permission.
+      # The fixed helper only reads, imports disposable state and plans.
+      contents: write
     steps:
       - name: Checkout received repository source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -91,14 +89,8 @@ jobs:
 
       - name: Import into disposable state and inspect a native plan
         env:
-          ESTATE_AUDIT_AUTH_MODE: app
-          ESTATE_AUDIT_APP_ID: ${{ vars.ESTATE_AUDIT_APP_ID }}
-          ESTATE_AUDIT_INSTALLATION_ID: ${{ vars.ESTATE_AUDIT_INSTALLATION_ID }}
-          ESTATE_AUDIT_INSTALLATION_SELECTION: ${{ vars.ESTATE_AUDIT_INSTALLATION_SELECTION }}
-          ESTATE_AUDIT_OWNER: ${{ github.repository_owner }}
-          ESTATE_AUDIT_APP_PRIVATE_KEY: ${{ secrets.ESTATE_AUDIT_APP_PRIVATE_KEY }}
-          ESTATE_AUDIT_REPOSITORY_IDS: ${{ secrets.ESTATE_AUDIT_REPOSITORY_IDS }}
-        run: python3 -I scripts/estate_audit_credential.py settings-inspect
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I infra/github-settings/inspect_settings.py --output artifacts/github-settings/inspection.json
 
       - name: Retain allowlisted inspection summary
         if: always()

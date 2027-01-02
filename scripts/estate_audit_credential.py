@@ -32,9 +32,6 @@ SECURITY_PERMISSIONS = {
     'contents': 'read', 'metadata': 'read', 'security_events': 'read',
     'vulnerability_alerts': 'read', 'secret_scanning_alerts': 'read',
 }
-SETTINGS_PERMISSIONS = {'administration': 'read', 'contents': 'read', 'metadata': 'read'}
-SETTINGS_REPOSITORY = 'edithatogo/repository-standards'
-SETTINGS_REPOSITORY_ID = 1318044577
 APP_PERMISSIONS = READ_PERMISSIONS | SECURITY_PERMISSIONS
 SENSITIVE_ENV = ('ESTATE_AUDIT_TOKEN', 'ESTATE_AUDIT_APP_PRIVATE_KEY',
                  'ESTATE_AUDIT_REPOSITORY_IDS', 'GH_TOKEN', 'GITHUB_TOKEN', 'ESTATE_PUBLIC_SELECTION_SHA256')
@@ -326,14 +323,6 @@ def observe_security(token: str, repository: str) -> int:
                     'observe', '--repository', repository], 'GH_TOKEN', 480)
 
 
-def inspect_settings(token: str) -> int:
-    root = Path(__file__).resolve().parents[1]
-    return _collect(token, [sys.executable, '-I',
-                    str(root / 'infra/github-settings/inspect_settings.py'),
-                    '--output', str(root / 'artifacts/github-settings/inspection.json')],
-                    'GITHUB_TOKEN', 600)
-
-
 def public_subset(scope: AppScope) -> AppScope:
     """Narrow the operator allowlist before minting. Public metadata cannot add a grant."""
     # The wrapper runs under -I. Admit only this trusted checkout's collector.
@@ -359,22 +348,16 @@ def run(argv: list[str], env: dict[str, str], *, api=None, signer=None,
         collector=None, now: datetime | None = None) -> int:
     secrets = {key: env.pop(key, '') for key in SENSITIVE_ENV}
     security = bool(argv and argv[0] == 'security-observe')
-    settings = bool(argv and argv[0] == 'settings-inspect')
     if security and argv != ['security-observe']:
         raise CredentialError('audit_security_arguments_invalid')
-    if settings and argv != ['settings-inspect']:
-        raise CredentialError('audit_settings_arguments_invalid')
-    if argv and not (security or settings) and not argv[0].startswith('-'):
+    if argv and not security and not argv[0].startswith('-'):
         raise CredentialError('audit_credential_purpose_invalid')
     if (env.get('GITHUB_ACTIONS') == 'true' and
             (env.get('GITHUB_REF') != 'refs/heads/main' or
              env.get('GITHUB_EVENT_NAME') not in {'push', 'schedule', 'workflow_dispatch'})):
         raise CredentialError('audit_credential_untrusted_run')
     mode = env.get('ESTATE_AUDIT_AUTH_MODE') or 'token'
-    collector = collector or (
-        inspect_settings if settings else observe_security if security else collect)
-    if settings and mode != 'app':
-        raise CredentialError('audit_settings_app_required')
+    collector = collector or (observe_security if security else collect)
     if mode == 'token':
         token = secrets['ESTATE_AUDIT_TOKEN']
         if not valid_token(token):
@@ -390,13 +373,6 @@ def run(argv: list[str], env: dict[str, str], *, api=None, signer=None,
     if mode != 'app':
         raise CredentialError('audit_credential_mode_invalid')
     scope = AppScope.parse(env, secrets, security=security)
-    if settings:
-        if (scope.owner != 'edithatogo' or env.get('GITHUB_REPOSITORY') != SETTINGS_REPOSITORY
-                or env.get('GITHUB_REPOSITORY_ID') != str(SETTINGS_REPOSITORY_ID)):
-            raise CredentialError('audit_settings_repository_invalid')
-        if SETTINGS_REPOSITORY_ID not in scope.repository_ids:
-            raise CredentialError('audit_settings_repository_not_allowlisted')
-        scope = replace(scope, repository_ids=(SETTINGS_REPOSITORY_ID,))
     public = '--public-owner-only' in argv
     if public:
         scope = public_subset(scope)
@@ -404,8 +380,7 @@ def run(argv: list[str], env: dict[str, str], *, api=None, signer=None,
     api = api or AppAPI()
     jwt = (signer or sign_jwt)(scope, now)
     verify_identity(api, jwt, scope, security=security)
-    permissions = (
-        SETTINGS_PERMISSIONS if settings else SECURITY_PERMISSIONS if security else READ_PERMISSIONS)
+    permissions = SECURITY_PERMISSIONS if security else READ_PERMISSIONS
     reply = api.request('POST', f'/app/installations/{scope.installation_id}/access_tokens',
                         jwt, 201, payload={'repository_ids': list(scope.repository_ids),
                                           'permissions': dict(permissions)})
@@ -414,12 +389,6 @@ def run(argv: list[str], env: dict[str, str], *, api=None, signer=None,
     token = reply['token']
     try:
         verify_token(reply, scope, now, permissions)
-        if settings:
-            repository = reply['repositories'][0]
-            if (repository.get('full_name') != SETTINGS_REPOSITORY
-                    or repository.get('private') is not False):
-                raise CredentialError('audit_settings_repository_mismatch')
-            return collector(token)
         if public:
             if any(row.get('private') is not False for row in reply['repositories']):
                 raise CredentialError('audit_app_token_visibility_mismatch')
