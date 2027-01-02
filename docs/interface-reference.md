@@ -651,9 +651,20 @@ in the [fleet standard](agent-workflows-standard.md#lib02-ordinary-publisher-can
 | Input | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
 | `python-version` | string | Optional; `3.15.2` | Python runtime selected by setup-python. |
-| `type-checker` | string | Optional; `none` | none, mypy or pyright; installed from the tracked complete hash lock |
+| `type-checker` | string | Optional; `none` | none, ty (recommended, SHA-256 verified binary), mypy or pyright (hash-locked install) |
 | `audit-public-dependencies` | boolean | Required | Explicit permission to query public package identifiers in the audited lock |
 | `generated-command` | string | Optional; empty string | Trusted Bash command writing only to the supplied OUTPUT_DIR; empty when not applicable |
+
+#### reusable-ty-check
+
+[Reusable ty type check](../.github/workflows/reusable-ty-check.yml). Runs SHA-256 verified Astral `ty` `1.5.0` across non-fork Python repositories with read-only permissions.
+
+| Input | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| `python-version` | string | Optional; `3.15.2` | Python runtime selected by setup-python. |
+| `paths` | string | Optional; `.` | Whitespace-separated paths passed to `ty check`. |
+| `baseline` | string | Optional; empty string | Optional path to a `ty` JSON diagnostic baseline file. |
+| `extra-args` | string | Optional; empty string | Optional extra arguments passed to `ty check`. |
 
 #### reusable-ai-sec-apple
 
