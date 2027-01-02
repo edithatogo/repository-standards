@@ -8,6 +8,7 @@
       "readme-contract",
       "renovate-governance",
       "reuse-fair2-hygiene",
+      "python-astral-stack",
       "python-ty-typing",
       "pr-version-gate",
       "dynamic-release"
@@ -19,6 +20,7 @@
       "readme-contract",
       "renovate-governance",
       "reuse-fair2-hygiene",
+      "python-astral-stack",
       "python-ty-typing",
       "pr-version-gate",
       "dynamic-release",
@@ -50,6 +52,7 @@
       "readme-contract",
       "renovate-governance",
       "reuse-fair2-hygiene",
+      "python-astral-stack",
       "python-ty-typing"
     ],
     "documentation": [
@@ -88,6 +91,13 @@
       "advisory": true,
       "description": "Enforce solo-maintainer squash-merge PR_TITLE settings and default-branch rulesets."
     },
+    "python-astral-stack": {
+      "kind": "workflow",
+      "entrypoint": ".github/workflows/reusable-python-astral-ci.yml",
+      "owning_issues": [63],
+      "advisory": false,
+      "description": "Preferred Astral Python stack CI (uv, ruff check/format, ty check, pytest)."
+    },
     "python-ty-typing": {
       "kind": "workflow",
       "entrypoint": ".github/workflows/reusable-ty-check.yml",
@@ -114,7 +124,7 @@
       "entrypoint": ".github/workflows/reusable-publish-artifact.yml",
       "owning_issues": [20, 25],
       "advisory": false,
-      "description": "OIDC trusted publishing with pinned Syft SBOM generation and build provenance attestation."
+      "description": "OIDC trusted publishing with pinned Syft SBOM generation, PEP 740 attestations (astral-sh/attest-action), and build provenance attestation."
     },
     "task-runner-contract": {
       "kind": "check",

@@ -117,17 +117,17 @@ class ReusableCiSecurityTests(unittest.TestCase):
                 programme = document['on']['workflow_call']['inputs'][key]['default']
                 with self.subTest(language=language, command=key), TemporaryDirectory() as temporary:
                     root = Path(temporary)
-                    stub = root / ('npm' if language == 'node' else 'python')
+                    stub = root / ('npm' if language == 'node' else 'uv')
                     stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$ARGUMENTS"\n')
                     stub.chmod(0o755)
                     result = self.run_shell(step['run'], temporary, CI_COMMAND=programme,
                                             PATH=temporary + os.pathsep + os.defpath,
                                             ARGUMENTS=str(root / 'arguments'))
                     self.assertEqual(result.returncode, 0, result.stderr)
-                    expected = (['-m', 'pip', 'install', '-e', '.[test]']
+                    expected = (['sync', '--frozen']
                                 if key == 'install-command' else
                                 ['test'] if language == 'node' else
-                                ['-m', 'pytest', '--cov', '--cov-report=xml'])
+                                ['run', 'pytest', '--cov', '--cov-report=xml'])
                     self.assertEqual((root / 'arguments').read_text().splitlines(), expected)
 
     def test_compound_multiline_commands_preserve_directory_and_literal_globs(self):
