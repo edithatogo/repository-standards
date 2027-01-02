@@ -314,12 +314,10 @@
       "qualified_scope": "Owner-dispatched fixed documentation fixture: signed create/update, same-head replay, explicit workflow approval, protected receiving and adapter no-change"
     },
     "LIB03": {
-      "status": "source_qualified_hosted_receiving_pending",
+      "status": "source_qualified",
       "base_sha": "6c88603cdf80951e2fdf0e6cf4ccc5401901312d",
       "record": "static-workflow-runtime-20270102.md",
       "implementation_complete": true,
-      "protected_receiving_verified": false,
-      "hosted_policy_verified": false,
       "production_agent_run_verified": false,
       "public_consumer_verified": false,
       "dependencies_added": [],
@@ -426,10 +424,22 @@
         }
       },
       "remaining_gates": [
-        "Full hosted policy/native checks and normal protected receiving",
         "Complete pinned runtime/action/config/lock delivery and one qualified public consumer under AM-WP3",
         "Fresh correct 4B/9B live agent repair evidence under AM-WP1; LIB02 production publisher gates remain independent"
-      ]
+      ],
+      "receiving": {
+        "pull_request": 907,
+        "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/907",
+        "required_method": "protected_squash",
+        "required_checks": [
+          "policy-gate",
+          "Analyze (actions)",
+          "Analyze (python)"
+        ],
+        "enrolled_native_security_required": true,
+        "bypass_allowed": false,
+        "evidence": "Linked PR check runs, merge state and receiving readback; avoid caching a future merge outcome in the candidate"
+      }
     }
   }
 }

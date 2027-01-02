@@ -13,6 +13,9 @@ owner ID `15080672`, public/active/non-fork, main
 `OneRose328/awesome-agentic-workflows@00f7e9d076c6b157fc0ffba75f95696094f32a2d`;
 `ci-failure-fixer` is the existing repository template. Mutable readiness and
 source/receiving evidence live in `metadata.json.library_replacements.LIB03`.
+The implementation and authoritative protected-receiving state are linked through
+[PR #907](https://github.com/edithatogo/repository-standards/pull/907); its required
+checks and final readback provide the receiving evidence.
 
 ## Implementation contract
 
