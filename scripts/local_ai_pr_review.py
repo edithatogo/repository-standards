@@ -12,6 +12,8 @@ from pathlib import Path
 
 import fastjsonschema
 
+from _schema_validation import SchemaError, compile_schema
+
 MAX_RESPONSE_BYTES = 65536
 
 
@@ -35,7 +37,7 @@ def _reject_number(_):
 @lru_cache(maxsize=1)
 def _validator():
     path = Path(__file__).resolve().parents[1] / 'schemas/local-ai-pr-review.schema.json'
-    return fastjsonschema.compile(json.loads(path.read_text(encoding='utf-8')))
+    return compile_schema(json.loads(path.read_text(encoding='utf-8')))
 
 
 def validate_review(raw, *, role, head_hunks):
@@ -49,7 +51,7 @@ def validate_review(raw, *, role, head_hunks):
         raise ReviewError('invalid_review_json') from None
     try:
         _validator()(value)
-    except fastjsonschema.JsonSchemaException:
+    except (fastjsonschema.JsonSchemaException, SchemaError):
         raise ReviewError('invalid_review_schema') from None
     if type(value['schema_version']) is not int or value['role'] != role:
         raise ReviewError('invalid_review_identity')

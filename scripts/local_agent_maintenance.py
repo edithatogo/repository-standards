@@ -792,9 +792,7 @@ def _run_bash(
     """Run an agent command explicitly under Bash and kill its process group on timeout."""
     bash_executable = shutil.which("bash") or "/bin/bash"
     process = subprocess.Popen(
-        command,
-        shell=True,
-        executable=bash_executable,
+        [bash_executable, "-c", command],
         text=True,
         cwd=cwd,
         env=env,

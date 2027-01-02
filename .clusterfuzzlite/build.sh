@@ -12,6 +12,7 @@ import subprocess
 from pathlib import Path
 paths = [
     "scripts/verify_receipt.py",
+    "scripts/_schema_validation.py",
     "schemas/verification-receipt.schema.json",
     "tooling/estate-evidence-requirements.txt",
     "tests/fuzz/receipt_boundary.py",
