@@ -809,6 +809,6 @@
       }
     ],
     "reports_sha256": "af98463268244e2bdc11d576ba0e3b9cee33e13e72a8d5b9672a20cc385b376f",
-    "scope": "Local staged implementation 8c3a14bbe653bf47bbf359646d414a3410a8f3f5, tree-equal to published99d684f7fd3928bacc1aa434a830d120da1002b1. Final consumer pin adoption and subsequent changes require exact-source hosted enforcement."
+    "scope": "Local staged implementation 8c3a14bbe653bf47bbf359646d414a3410a8f3f5, tree-equal to published 99d684f7fd3928bacc1aa434a830d120da1002b1. Final consumer pin adoption and subsequent changes require exact-source hosted enforcement."
   }
 }
