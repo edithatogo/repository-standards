@@ -6,7 +6,7 @@ on:
         type: string
         default: "3.15.2"
       type-checker:
-        description: none, mypy or pyright; installed from the tracked complete hash lock
+        description: none, ty (recommended), mypy or pyright; ty uses a SHA-256 verified release binary, mypy/pyright install from the tracked complete hash lock
         type: string
         default: none
       audit-public-dependencies:
@@ -57,6 +57,20 @@ jobs:
         run: |
           case "$TYPE_CHECKER" in
             none) echo 'Type checking: N/A by selected profile' ;;
+            ty)
+              root="$(mktemp -d "$RUNNER_TEMP/ty.XXXXXXXX")"
+              curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+                --proto '=https' --proto-redir '=https' \
+                https://github.com/astral-sh/ty/releases/download/1.5.0/ty-x86_64-unknown-linux-gnu.tar.gz \
+                -o "$root/ty.tar.gz"
+              printf '%s  %s\n' \
+                de0fbbcdecc1de7c6afc6f27719e342786113836ee1dc493c998b5a311e95e2e \
+                "$root/ty.tar.gz" | sha256sum --check --status
+              tar -xzOf "$root/ty.tar.gz" ty-x86_64-unknown-linux-gnu/ty > "$root/ty"
+              chmod 0755 "$root/ty"
+              "$root/ty" check .
+              echo "$root" >> "$GITHUB_PATH"
+              ;;
             mypy|pyright)
               # Reuse the caller's complete local hash lock. Never resolve
               # editable test extras or run an unqualified build backend.

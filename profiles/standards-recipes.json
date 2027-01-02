@@ -8,6 +8,7 @@
       "readme-contract",
       "renovate-governance",
       "reuse-fair2-hygiene",
+      "python-ty-typing",
       "pr-version-gate",
       "dynamic-release"
     ],
@@ -18,6 +19,7 @@
       "readme-contract",
       "renovate-governance",
       "reuse-fair2-hygiene",
+      "python-ty-typing",
       "pr-version-gate",
       "dynamic-release",
       "trusted-publish"
@@ -47,7 +49,8 @@
       "task-runner-contract",
       "readme-contract",
       "renovate-governance",
-      "reuse-fair2-hygiene"
+      "reuse-fair2-hygiene",
+      "python-ty-typing"
     ],
     "documentation": [
       "ci-concurrency-guard",
@@ -84,6 +87,13 @@
       "owning_issues": [17, 22, 24],
       "advisory": true,
       "description": "Enforce solo-maintainer squash-merge PR_TITLE settings and default-branch rulesets."
+    },
+    "python-ty-typing": {
+      "kind": "workflow",
+      "entrypoint": ".github/workflows/reusable-ty-check.yml",
+      "owning_issues": [63],
+      "advisory": false,
+      "description": "Standard Astral ty (1.5.0) Python type checking across non-fork repositories."
     },
     "pr-version-gate": {
       "kind": "workflow",
