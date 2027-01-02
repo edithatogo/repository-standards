@@ -1,0 +1,814 @@
+{
+  "schema_version": 1,
+  "kind": "source_specific_api_schema_admission_renewal",
+  "base_commit": "fad5be04f9aa5f9f2b29cda6de45dc2bd3e21b7b",
+  "consumer": {
+    "pull_request": 909,
+    "commit": "99d684f7fd3928bacc1aa434a830d120da1002b1",
+    "tree": "e34e1c4d1d46893904986a4dd6f18da29ac9cd71",
+    "local_equivalent_commit": "8c3a14bbe653bf47bbf359646d414a3410a8f3f5"
+  },
+  "review_url": "https://github.com/edithatogo/repository-standards/pull/909#top",
+  "previous_catalogue_sha256": "921625e3d2d591ba4ffff529c0d357f5857b9ad802572f7788e1ebf36c14c0ae",
+  "catalogue_sha256": "54ca6cf535de96c1a47d0c6f9b9cbc1a27684ce876b997b08190a4a8bbad84bd",
+  "independent_source_review": {
+    "schema_version": 1,
+    "review_kind": "independent exact-source native admission renewal",
+    "candidate": "ee0129c9ad383536128d1f4b7d542215d379e338",
+    "baseline": "fad5be04f9aa5f9f2b29cda6de45dc2bd3e21b7b",
+    "scope": "Three existing individual source-context decisions only; no new rule, path, severity, inventory, or test-class exemptions.",
+    "native_scan": {
+      "source_commit": "ee0129c9ad383536128d1f4b7d542215d379e338",
+      "elapsed_seconds": 45.88242055500086,
+      "receipt": {
+        "mode": "offline-python-advisory",
+        "rules_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+        "engine_version": "1.33.1",
+        "rules_loaded": 68,
+        "tracked_python_files": 778,
+        "scanned_python_files": 778,
+        "advisory_findings": 147,
+        "analysis_errors": 0,
+        "historical_registry_parity": "unavailable",
+        "rules_license": "MIT",
+        "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+        "inventory_sha256": "275217271478ae6eaa3b5e510e1b07a451ce60bf07ec7b9a25749994b61f58d8",
+        "source_bytes": 11175003,
+        "source_kind": "tracked-worktree",
+        "skipped_files": 0,
+        "compatibility_transforms": [
+          {
+            "name": "python-wildcard-call-selector",
+            "rule_id": "python_exec_rule-linux-command-wildcard-injection",
+            "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+            "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+            "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+            "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e"
+          }
+        ],
+        "accepted_option_notices": 1
+      },
+      "finding_counts": {
+        "INFO": 53,
+        "WARNING": 93,
+        "ERROR": 1
+      },
+      "source_inventory_unchanged": true,
+      "raw_findings_sha256": "9951ef2bb892834eeac9d1ca5589dae95ff36cf63b4ff588d7612cb4d9b81c64"
+    },
+    "baseline_native_scan": {
+      "baseline": "fad5be04f9aa5f9f2b29cda6de45dc2bd3e21b7b",
+      "copied_path": "scripts/estate_evidence.py",
+      "source_sha256": "c1219afa5f5197a9d2a7eaac458d09cd6881fbd2cb369b7d12da6fbcb1bec33a",
+      "source_bytes": 82506,
+      "snapshot_kind": "temporary tracked exact file copy; original relative path preserved",
+      "elapsed_seconds": 30.135792978999234,
+      "receipt": {
+        "mode": "offline-python-advisory",
+        "rules_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+        "engine_version": "1.33.1",
+        "rules_loaded": 68,
+        "tracked_python_files": 1,
+        "scanned_python_files": 1,
+        "advisory_findings": 2,
+        "analysis_errors": 0,
+        "historical_registry_parity": "unavailable",
+        "rules_license": "MIT",
+        "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+        "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+        "inventory_sha256": "d8a5e0a0b5b47c455680802c8387b21e0e6a132e2ba1c1582346a7e2c01e3889",
+        "source_bytes": 82506,
+        "source_kind": "tracked-worktree",
+        "skipped_files": 0,
+        "compatibility_transforms": [
+          {
+            "name": "python-wildcard-call-selector",
+            "rule_id": "python_exec_rule-linux-command-wildcard-injection",
+            "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+            "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+            "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+            "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e"
+          }
+        ],
+        "accepted_option_notices": 1
+      },
+      "findings": [
+        {
+          "check_id": "python_assert_rule-assert-used",
+          "path": "scripts/estate_evidence.py",
+          "start": {
+            "line": 279,
+            "col": 5,
+            "offset": 12294
+          },
+          "end": {
+            "line": 279,
+            "col": 29,
+            "offset": 12318
+          }
+        },
+        {
+          "check_id": "python_crypto_rule-hash-sha1",
+          "path": "scripts/estate_evidence.py",
+          "start": {
+            "line": 620,
+            "col": 14,
+            "offset": 29659
+          },
+          "end": {
+            "line": 621,
+            "col": 49,
+            "offset": 29776
+          }
+        }
+      ]
+    },
+    "qualification": {
+      "engine": {
+        "name": "opengrep",
+        "version": "1.33.1",
+        "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808"
+      },
+      "rules": {
+        "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+        "effective_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8"
+      },
+      "producer_config_sha256": "6e3b8baee5759ff8645a4d0649383473a7c7a8b16e46a40aad1b9ed14a9bb542"
+    },
+    "unchanged_catalogue_classification": {
+      "candidate": "ee0129c9ad383536128d1f4b7d542215d379e338",
+      "tree": "6c1807a4f07344090c9886af77ca4ae59b8604c0",
+      "snapshot_kind": "complete local shared clone with detached candidate checkout; source repository unchanged; write-tree exact equality and Python inventory digest verified",
+      "catalogue_sha256": "921625e3d2d591ba4ffff529c0d357f5857b9ad802572f7788e1ebf36c14c0ae",
+      "inventory_sha256": "275217271478ae6eaa3b5e510e1b07a451ce60bf07ec7b9a25749994b61f58d8",
+      "tracked_python_files": 778,
+      "applied_admissions": 91,
+      "inactive_admissions": 4,
+      "blocking_findings": [
+        {
+          "index": 23,
+          "path": "scripts/estate_evidence.py",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "severity": "WARNING",
+          "finding_sha256": "284966326bfc50eac6944a18118f6f5ab18150cd8be58082a07320dde01674c0",
+          "admitted_count": 0
+        },
+        {
+          "index": 28,
+          "path": "scripts/local_agent_maintenance.py",
+          "rule_id": "python_exec_rule-subprocess-popen-shell-true",
+          "severity": "ERROR",
+          "finding_sha256": "0950fea2f40b9dfc4ffd4e0c09df7e5efec85cc5611b817eae948deb5f2537f5",
+          "admitted_count": 0
+        },
+        {
+          "index": 142,
+          "path": "tests/test_research_evidence.py",
+          "rule_id": "python_xml_rule-element",
+          "severity": "WARNING",
+          "finding_sha256": "3c15ceeba10ca2d06cca30ef9a00bcfe75105bdbd5ffd8be5c0b19300b2481d0",
+          "admitted_count": 0
+        }
+      ],
+      "all_observation_count": 147,
+      "info_observations": 53,
+      "all_observations_preserved": true
+    },
+    "source_comparison": {
+      "baseline": "fad5be04f9aa5f9f2b29cda6de45dc2bd3e21b7b",
+      "candidate": "ee0129c9ad383536128d1f4b7d542215d379e338",
+      "findings": [
+        {
+          "path": "scripts/estate_evidence.py",
+          "rule_id": "python_crypto_rule-hash-sha1",
+          "finding_sha256": "284966326bfc50eac6944a18118f6f5ab18150cd8be58082a07320dde01674c0",
+          "finding_unchanged": true,
+          "baseline_source_sha256": "c1219afa5f5197a9d2a7eaac458d09cd6881fbd2cb369b7d12da6fbcb1bec33a",
+          "candidate_source_sha256": "590c05a1502c4bdd9c6583ca57603b9c9c7ef4aaea4b89339ca216310c5a3225",
+          "whole_source_unchanged": false,
+          "baseline_native_finding_sha256": "284966326bfc50eac6944a18118f6f5ab18150cd8be58082a07320dde01674c0",
+          "native_differences": []
+        },
+        {
+          "path": "scripts/local_agent_maintenance.py",
+          "rule_id": "python_exec_rule-subprocess-popen-shell-true",
+          "finding_sha256": "0950fea2f40b9dfc4ffd4e0c09df7e5efec85cc5611b817eae948deb5f2537f5",
+          "finding_unchanged": true,
+          "baseline_source_sha256": "8399d82033aeb4d4a1e65e2725184efa4d21ffabfa4f7a16a8f3ae5e96f48cd0",
+          "candidate_source_sha256": "8399d82033aeb4d4a1e65e2725184efa4d21ffabfa4f7a16a8f3ae5e96f48cd0",
+          "whole_source_unchanged": true
+        },
+        {
+          "path": "tests/test_research_evidence.py",
+          "rule_id": "python_xml_rule-element",
+          "finding_sha256": "3c15ceeba10ca2d06cca30ef9a00bcfe75105bdbd5ffd8be5c0b19300b2481d0",
+          "finding_unchanged": true,
+          "baseline_source_sha256": "da96efe05c326197e64c3a7b1300012ec76d585a81ed4534c13b62cbd4715775",
+          "candidate_source_sha256": "da96efe05c326197e64c3a7b1300012ec76d585a81ed4534c13b62cbd4715775",
+          "whole_source_unchanged": true
+        }
+      ],
+      "functions": {
+        "scripts/estate_evidence.py:workflow_tree_entry": {
+          "source_equal": true,
+          "baseline_source_sha256": "a3d7289fd2df9de42d3f7ddf28b725921c521ae01357e135e885ee02bfb47e62",
+          "candidate_source_sha256": "a3d7289fd2df9de42d3f7ddf28b725921c521ae01357e135e885ee02bfb47e62",
+          "ast_equal": true
+        },
+        "scripts/estate_evidence.py:workflow_source": {
+          "source_equal": true,
+          "baseline_source_sha256": "4617895b509b6d7ed25150421d2f323dd4abf6f17048e8f9d0441f858f9bbc2a",
+          "candidate_source_sha256": "4617895b509b6d7ed25150421d2f323dd4abf6f17048e8f9d0441f858f9bbc2a",
+          "ast_equal": true
+        },
+        "scripts/estate_evidence.py:schedule_observation": {
+          "source_equal": true,
+          "baseline_source_sha256": "ba7aba7b19e94928d95e4ed668bd944a0aec678d81fc96c82c766ae47a0f8a1f",
+          "candidate_source_sha256": "ba7aba7b19e94928d95e4ed668bd944a0aec678d81fc96c82c766ae47a0f8a1f",
+          "ast_equal": true
+        },
+        "scripts/research_evidence.py:element": {
+          "source_equal": true,
+          "baseline_source_sha256": "aa218b5c43f06bee790ca655704b9deaf84d2e540d4f3095c2bf541134e8b062",
+          "candidate_source_sha256": "aa218b5c43f06bee790ca655704b9deaf84d2e540d4f3095c2bf541134e8b062",
+          "ast_equal": true
+        },
+        "scripts/research_evidence.py:render_pipeline": {
+          "source_equal": true,
+          "baseline_source_sha256": "3c537b6152e77cad1e38c3def3fde95f78a20a1cccbdbb95e16f9ba3b238c229",
+          "candidate_source_sha256": "3c537b6152e77cad1e38c3def3fde95f78a20a1cccbdbb95e16f9ba3b238c229",
+          "ast_equal": true
+        }
+      }
+    },
+    "context_comparison": {
+      "baseline": "fad5be04f9aa5f9f2b29cda6de45dc2bd3e21b7b",
+      "candidate": "ee0129c9ad383536128d1f4b7d542215d379e338",
+      "files": {
+        "scripts/estate_evidence.py": {
+          "candidate_sha256": "590c05a1502c4bdd9c6583ca57603b9c9c7ef4aaea4b89339ca216310c5a3225",
+          "candidate_bytes": 82559,
+          "baseline_sha256": "c1219afa5f5197a9d2a7eaac458d09cd6881fbd2cb369b7d12da6fbcb1bec33a",
+          "unchanged": false
+        },
+        "scripts/local_agent_maintenance.py": {
+          "candidate_sha256": "8399d82033aeb4d4a1e65e2725184efa4d21ffabfa4f7a16a8f3ae5e96f48cd0",
+          "candidate_bytes": 49027,
+          "baseline_sha256": "8399d82033aeb4d4a1e65e2725184efa4d21ffabfa4f7a16a8f3ae5e96f48cd0",
+          "unchanged": true
+        },
+        "tests/test_research_evidence.py": {
+          "candidate_sha256": "da96efe05c326197e64c3a7b1300012ec76d585a81ed4534c13b62cbd4715775",
+          "candidate_bytes": 16045,
+          "baseline_sha256": "da96efe05c326197e64c3a7b1300012ec76d585a81ed4534c13b62cbd4715775",
+          "unchanged": true
+        },
+        "scripts/research_evidence.py": {
+          "candidate_sha256": "732f59124c9aaaed029fe9b111b5fad40c06ec8dc0708a38c1e8799bec06e0e6",
+          "candidate_bytes": 15469,
+          "baseline_sha256": "d6dd54b2a2b57b4cf359c558fc6498cbfc1e760f94430db5179d31fb49129cbb",
+          "unchanged": false
+        },
+        ".github/workflows/local-agent-maintenance.yml": {
+          "candidate_sha256": "e37bafb9cc55a1bda5ebae86f2d379f2685366e743b098410712a328bd22dddd",
+          "candidate_bytes": 44922,
+          "baseline_sha256": "737581c60432c2b2645d1eb74aa278f49b8b8854b9c789956ba15e798d697da4",
+          "unchanged": false
+        },
+        "scripts/maintenance_activity.cjs": {
+          "candidate_sha256": "882f460c4e3b4bdf6dce9a6a6e08b05cdd64ae7aa556dd4c78bda53b8fdd2c22",
+          "candidate_bytes": 1391,
+          "baseline_sha256": null,
+          "unchanged": false
+        },
+        "config/mini_swe_agent.yaml": {
+          "candidate_sha256": "59e76aeeb2e03083c60b3271b6de3d71346b349c1fa3107fda41fc637e9a8d0b",
+          "candidate_bytes": 4038,
+          "baseline_sha256": "59e76aeeb2e03083c60b3271b6de3d71346b349c1fa3107fda41fc637e9a8d0b",
+          "unchanged": true
+        },
+        "docs/local-agentic-maintenance-standard.md": {
+          "candidate_sha256": "726f759af6a3b7ee8f2d6034c69f5d91ccb11e523eeb410bb3d6086bfc299d8e",
+          "candidate_bytes": 27570,
+          "baseline_sha256": "726f759af6a3b7ee8f2d6034c69f5d91ccb11e523eeb410bb3d6086bfc299d8e",
+          "unchanged": true
+        },
+        "tooling/local-agent/requirements.txt": {
+          "candidate_sha256": "fc6fea08fd612aca1105fc20334c6bbe85550603aa60d41ffcb9c4751aaf3227",
+          "candidate_bytes": 203106,
+          "baseline_sha256": "fc6fea08fd612aca1105fc20334c6bbe85550603aa60d41ffcb9c4751aaf3227",
+          "unchanged": true
+        }
+      },
+      "workflow_structure_equal_except_activity_step": true,
+      "old_activity": {
+        "name": "Inspect repository state and open maintenance candidates",
+        "id": "activity",
+        "shell": "bash",
+        "env": {
+          "GH_TOKEN": "${{ github.token }}",
+          "REPO": "${{ github.repository }}"
+        },
+        "run": "set -euo pipefail\nREPO_META=\"$(gh api \"repos/${REPO}\" --jq '{archived: .archived, pushed_at: .pushed_at}')\"\nARCHIVED=\"$(printf '%s' \"$REPO_META\" | jq -r '.archived')\"\nPUSHED_AT=\"$(printf '%s' \"$REPO_META\" | jq -r '.pushed_at // \"\"')\"\nOPEN_PR_JSON=\"$(gh api --paginate \"repos/${REPO}/pulls?state=open&per_page=100\" \\\n  | jq -sc '[.[][] | select(.head.ref | startswith(\"agent/maintenance-\"))] | .[0] // empty')\"\nHAS_OPEN=\"false\"\nOPEN_PR_URL=\"\"\nOPEN_PR_BRANCH=\"\"\nif [[ -n \"$OPEN_PR_JSON\" ]]; then\n  HAS_OPEN=\"true\"\n  OPEN_PR_URL=\"$(printf '%s' \"$OPEN_PR_JSON\" | jq -r '.html_url // \"\"')\"\n  OPEN_PR_BRANCH=\"$(printf '%s' \"$OPEN_PR_JSON\" | jq -r '.head.ref // \"\"')\"\nfi\n{\n  printf 'repo_archived=%s\\n' \"$ARCHIVED\"\n  printf 'last_pushed_at=%s\\n' \"$PUSHED_AT\"\n  printf 'has_open_maintenance_pr=%s\\n' \"$HAS_OPEN\"\n  printf 'open_maintenance_pr_url=%s\\n' \"$OPEN_PR_URL\"\n  printf 'open_maintenance_branch=%s\\n' \"$OPEN_PR_BRANCH\"\n} >> \"$GITHUB_OUTPUT\"\n"
+      },
+      "new_activity": {
+        "name": "Inspect repository state and open maintenance candidates",
+        "id": "activity",
+        "uses": "actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3",
+        "with": {
+          "debug": false,
+          "retries": 2,
+          "retry-exempt-status-codes": "400,401,403,404,422",
+          "script": "await require('./.standards-tooling/scripts/maintenance_activity.cjs')({github, context, core});\n"
+        }
+      },
+      "research_renderer_bindings": {
+        "NS": {
+          "unchanged": true,
+          "sha256": "7f2d66af7ce9f08fc8e9030939188724c1b4cdb2db6b080af32b05c7a19bfeab"
+        },
+        "ERD": {
+          "unchanged": true,
+          "sha256": "e2d8da63d5e41d588f4a1454f4ff41758ba4143da223a766e9a9dfe7dbc35144"
+        }
+      }
+    },
+    "changed_paths": [
+      ".clusterfuzzlite/build.sh",
+      ".github/workflows/continuous-publication-canary.yml",
+      ".github/workflows/estate-conformance.yml",
+      ".github/workflows/f02-enforcement-canary.yml",
+      ".github/workflows/f05-supply-chain-canary.yml",
+      ".github/workflows/local-agent-maintenance.yml",
+      ".github/workflows/receipt-boundary-fuzz.yml",
+      "conductor/tracks/mini_swe_agent_consolidation_20261231/api-schema-standardization-20270102.md",
+      "conductor/tracks/mini_swe_agent_consolidation_20261231/index.md",
+      "conductor/tracks/mini_swe_agent_consolidation_20261231/metadata.json",
+      "conductor/tracks/mini_swe_agent_consolidation_20261231/plan.md",
+      "schemas/security-scan.schema.json",
+      "scripts/_schema_validation.py",
+      "scripts/agent_assurance_harness.py",
+      "scripts/continuous_publication.py",
+      "scripts/estate_evidence.py",
+      "scripts/f02_enforcement_policy.py",
+      "scripts/lineage_manifest.py",
+      "scripts/local_ai_pr_review.py",
+      "scripts/maintenance_activity.cjs",
+      "scripts/maintenance_capabilities.py",
+      "scripts/native_archive_intake.py",
+      "scripts/release_supply_chain.py",
+      "scripts/research_evidence.py",
+      "scripts/verify_receipt.py",
+      "tests/test_agent_assurance_harness.py",
+      "tests/test_canary_registry.py",
+      "tests/test_community_contract.py",
+      "tests/test_conductor_cycle_workflow.py",
+      "tests/test_continuous_publication.py",
+      "tests/test_local_agent_maintenance.py",
+      "tests/test_local_ai_pr_review_contract.py",
+      "tests/test_registry_integrity.py",
+      "tests/test_release_supply_chain.py",
+      "tests/test_schema_validation.py",
+      "tests/test_security_reports.py"
+    ],
+    "affected_existing_entries": [
+      {
+        "path": "scripts/estate_evidence.py",
+        "finding_sha256": "284966326bfc50eac6944a18118f6f5ab18150cd8be58082a07320dde01674c0",
+        "direct_source_changed": true,
+        "changed_prerequisites": [],
+        "affected_inventories": []
+      },
+      {
+        "path": "scripts/local_agent_maintenance.py",
+        "finding_sha256": "0950fea2f40b9dfc4ffd4e0c09df7e5efec85cc5611b817eae948deb5f2537f5",
+        "direct_source_changed": false,
+        "changed_prerequisites": [
+          ".github/workflows/local-agent-maintenance.yml"
+        ],
+        "affected_inventories": []
+      },
+      {
+        "path": "tests/test_research_evidence.py",
+        "finding_sha256": "3c15ceeba10ca2d06cca30ef9a00bcfe75105bdbd5ffd8be5c0b19300b2481d0",
+        "direct_source_changed": false,
+        "changed_prerequisites": [
+          "scripts/research_evidence.py"
+        ],
+        "affected_inventories": []
+      }
+    ],
+    "adjudication": [
+      {
+        "path": "scripts/estate_evidence.py",
+        "decision": "renew exact source digest",
+        "rationale": "The only file change is the schema_check adapter after the finding. Native before/after finding objects are identical, not offset-only changed. Git-object identity verification and its callers are unchanged. The existing individual non-applicability rationale remains supported."
+      },
+      {
+        "path": "scripts/local_agent_maintenance.py",
+        "decision": "renew exact workflow prerequisite and bind new delegated helper",
+        "rationale": "The Python source and native finding are unchanged. Structural YAML comparison after removing only the activity step is equal. The replacement executes the helper from the authoritative workflow SHA, has read-only job permissions and bounded API requests/retries, preserves five outputs, and fails closed for invalid/unavailable responses. Agent execution, dispatch, publication and credential boundaries are unchanged."
+      },
+      {
+        "path": "tests/test_research_evidence.py",
+        "decision": "renew exact renderer prerequisite",
+        "rationale": "Test source and native finding are unchanged. The renderer's source, ElementTree construction helper, namespace constants and ERD literal are unchanged. The modified import and validation adapter do not change the literal bounded graph or the render_pipeline call used by this XML parse."
+      }
+    ],
+    "additional_blockers": [],
+    "limits": [
+      "Native capture and classification bind ee0129c9ad383536128d1f4b7d542215d379e338 only. Any later helper/test edits require final full native enforcement on that final staged tree.",
+      "The proposed replacements have not been installed, received, or used for enforcement. Full producer enforcement must follow separately.",
+      "Existing historical review URLs in draft records do not claim review of these new bytes; an actual current review URL must be supplied before adoption.",
+      "No tests or external API behavior were independently re-executed here; parent validation remains separate."
+    ],
+    "producer_procedure": [
+      "Prepare a separately receivable producer change containing only the three catalogue replacements, its security-scanners policy checksum update and exact review receipt. Keep the existing immutable enforced-consumer action pin while receiving this producer.",
+      "Validate catalogue schema/qualification, unique finding fingerprints, sorted exact prerequisites, unchanged other 92 records and unchanged engine/rule/matcher controls. Preserve the historical whole-catalogue review_source observation.",
+      "Use the proposed producer against the complete final staged implementation checkout and run native enforcement with the same pinned engine and locked rules. Require all observations visible, zero unreviewed WARNING/ERROR, complete file coverage, no analysis errors/skips; expected candidate result after these renewals is 94 applied decisions plus 53 INFO observations and one inactive historical decision.",
+      "Run the existing admission, scanner and static-workflow test suites; validate the final consumer action pin and matching static test against the received immutable producer SHA.",
+      "Adopt the received producer in .github/workflows/security-python.yml and tests/test_security_static_workflows.py only after exact-source evidence and producer review are recorded."
+    ],
+    "repository_mutations_performed": false,
+    "github_mutations_performed": false
+  },
+  "previous_entries": [
+    {
+      "path": "scripts/estate_evidence.py",
+      "finding_sha256": "284966326bfc50eac6944a18118f6f5ab18150cd8be58082a07320dde01674c0",
+      "rule_id": "python_crypto_rule-hash-sha1",
+      "severity": "WARNING",
+      "source_sha256": "c1219afa5f5197a9d2a7eaac458d09cd6881fbd2cb369b7d12da6fbcb1bec33a",
+      "prerequisites": [],
+      "inventory_prerequisites": [],
+      "reason": "workflow_source reconstructs the Git blob object ID of the decoded workflow response, then checks its size, returned blob ID and expected tree entry. The digest is a Git API object-format check. This individual occurrence is not password hashing and does not itself claim provider or workflow approval.",
+      "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+    },
+    {
+      "path": "scripts/local_agent_maintenance.py",
+      "finding_sha256": "0950fea2f40b9dfc4ffd4e0c09df7e5efec85cc5611b817eae948deb5f2537f5",
+      "rule_id": "python_exec_rule-subprocess-popen-shell-true",
+      "severity": "ERROR",
+      "source_sha256": "8399d82033aeb4d4a1e65e2725184efa4d21ffabfa4f7a16a8f3ae5e96f48cd0",
+      "prerequisites": [
+        {
+          "path": ".github/workflows/local-agent-maintenance.yml",
+          "sha256": "737581c60432c2b2645d1eb74aa278f49b8b8854b9c789956ba15e798d697da4"
+        },
+        {
+          "path": "config/mini_swe_agent.yaml",
+          "sha256": "59e76aeeb2e03083c60b3271b6de3d71346b349c1fa3107fda41fc637e9a8d0b"
+        },
+        {
+          "path": "docs/local-agentic-maintenance-standard.md",
+          "sha256": "726f759af6a3b7ee8f2d6034c69f5d91ccb11e523eeb410bb3d6086bfc299d8e"
+        },
+        {
+          "path": "tooling/local-agent/requirements.txt",
+          "sha256": "fc6fea08fd612aca1105fc20334c6bbe85550603aa60d41ffcb9c4751aaf3227"
+        }
+      ],
+      "inventory_prerequisites": [],
+      "reason": "_run_bash is the explicit whole-command Bash interpreter for the reviewed opt-in maintenance interface. GuardedLocalEnvironment passes the agent action as program text; it is not interpolating an ostensibly inert argument into a separate shell command. The configuration expressly requires Bash commands, and the workflow separates the read-permission agent job from publication, disables persisted checkout credentials, strips named credentials and validates the resulting diff. Preserving Bash syntax is intentional. Command regexes are defense in depth, not an operating-system sandbox, and this decision does not establish isolation, model qualification, or publication authority for any new caller. The CF-D submission-contract follow-through leaves _run_bash and GuardedLocalEnvironment.execute unchanged. The trusted optional predicate validates output before the existing Submitted signal can end the same bounded agent invocation; it adds no interpreter, command permission or publication authority. All four prerequisite contexts remain exact. The added Callable import changes this occurrence's native byte offsets, so both its observed finding identity and the whole-source digest are renewed after independent native review.",
+      "review_url": "https://github.com/edithatogo/repository-standards/pull/806#top"
+    },
+    {
+      "path": "tests/test_research_evidence.py",
+      "finding_sha256": "3c15ceeba10ca2d06cca30ef9a00bcfe75105bdbd5ffd8be5c0b19300b2481d0",
+      "rule_id": "python_xml_rule-element",
+      "severity": "WARNING",
+      "source_sha256": "da96efe05c326197e64c3a7b1300012ec76d585a81ed4534c13b62cbd4715775",
+      "prerequisites": [
+        {
+          "path": "scripts/research_evidence.py",
+          "sha256": "d6dd54b2a2b57b4cf359c558fc6498cbfc1e760f94430db5179d31fb49129cbb"
+        }
+      ],
+      "inventory_prerequisites": [],
+      "reason": "In test_diagrams_share_step_identity_and_are_deterministic, first[0] is generated by render_pipeline from the literal two-step Acquire/Check graph and one literal edge in this test. The bound renderer validates bounded IDs/labels and acyclicity, constructs namespace-qualified ElementTree nodes, and serializes them; it does not splice raw XML from a caller. This parse checks the generated descriptive BPMN's non-executable flag and identifiers. The CWE-611 concern is not applicable to these exact generated bytes; the decision depends on the reviewed renderer, not on an exemption for all tests or all BPMN files.",
+      "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+    }
+  ],
+  "renewed_entries": [
+    {
+      "path": "scripts/estate_evidence.py",
+      "finding_sha256": "284966326bfc50eac6944a18118f6f5ab18150cd8be58082a07320dde01674c0",
+      "rule_id": "python_crypto_rule-hash-sha1",
+      "severity": "WARNING",
+      "source_sha256": "590c05a1502c4bdd9c6583ca57603b9c9c7ef4aaea4b89339ca216310c5a3225",
+      "prerequisites": [],
+      "inventory_prerequisites": [],
+      "reason": "workflow_source reconstructs the Git blob object ID of the decoded workflow response, then checks its size, returned blob ID and expected tree entry. The digest is a Git API object-format check. This individual occurrence is not password hashing and does not itself claim provider or workflow approval. LIB04/LIB05 renews only the whole-source digest for the shared schema compiler adapter in schema_check. workflow_source, workflow_tree_entry and schedule_observation are byte-for-byte unchanged from fad5be04f9aa5f9f2b29cda6de45dc2bd3e21b7b, and an exact-path baseline native scan yields the identical complete native finding, including positions.",
+      "review_url": "https://github.com/edithatogo/repository-standards/pull/909#top"
+    },
+    {
+      "path": "scripts/local_agent_maintenance.py",
+      "finding_sha256": "0950fea2f40b9dfc4ffd4e0c09df7e5efec85cc5611b817eae948deb5f2537f5",
+      "rule_id": "python_exec_rule-subprocess-popen-shell-true",
+      "severity": "ERROR",
+      "source_sha256": "8399d82033aeb4d4a1e65e2725184efa4d21ffabfa4f7a16a8f3ae5e96f48cd0",
+      "prerequisites": [
+        {
+          "path": ".github/workflows/local-agent-maintenance.yml",
+          "sha256": "e37bafb9cc55a1bda5ebae86f2d379f2685366e743b098410712a328bd22dddd"
+        },
+        {
+          "path": "config/mini_swe_agent.yaml",
+          "sha256": "59e76aeeb2e03083c60b3271b6de3d71346b349c1fa3107fda41fc637e9a8d0b"
+        },
+        {
+          "path": "docs/local-agentic-maintenance-standard.md",
+          "sha256": "726f759af6a3b7ee8f2d6034c69f5d91ccb11e523eeb410bb3d6086bfc299d8e"
+        },
+        {
+          "path": "scripts/maintenance_activity.cjs",
+          "sha256": "882f460c4e3b4bdf6dce9a6a6e08b05cdd64ae7aa556dd4c78bda53b8fdd2c22"
+        },
+        {
+          "path": "tooling/local-agent/requirements.txt",
+          "sha256": "fc6fea08fd612aca1105fc20334c6bbe85550603aa60d41ffcb9c4751aaf3227"
+        }
+      ],
+      "inventory_prerequisites": [],
+      "reason": "_run_bash is the explicit whole-command Bash interpreter for the reviewed opt-in maintenance interface. GuardedLocalEnvironment passes the agent action as program text; it is not interpolating an ostensibly inert argument into a separate shell command. The configuration expressly requires Bash commands, and the workflow separates the read-permission agent job from publication, disables persisted checkout credentials, strips named credentials and validates the resulting diff. Preserving Bash syntax is intentional. Command regexes are defense in depth, not an operating-system sandbox, and this decision does not establish isolation, model qualification, or publication authority for any new caller. LIB04 replaces only the read-only activity-observation step with the exact bound maintenance_activity.cjs helper from the authoritative job.workflow_sha checkout. The helper uses repository and open-pull-request reads, validates response shape before setting the same five outputs, and fails with a fixed message. The remainder of the workflow is structurally identical; its job permissions, timeout, checkout identity, dispatch guards and publication jobs are unchanged. The local-agent Python source and complete native finding remain identical. The workflow and new helper are exact prerequisites alongside the unchanged configuration, standard and dependency lock.",
+      "review_url": "https://github.com/edithatogo/repository-standards/pull/909#top"
+    },
+    {
+      "path": "tests/test_research_evidence.py",
+      "finding_sha256": "3c15ceeba10ca2d06cca30ef9a00bcfe75105bdbd5ffd8be5c0b19300b2481d0",
+      "rule_id": "python_xml_rule-element",
+      "severity": "WARNING",
+      "source_sha256": "da96efe05c326197e64c3a7b1300012ec76d585a81ed4534c13b62cbd4715775",
+      "prerequisites": [
+        {
+          "path": "scripts/research_evidence.py",
+          "sha256": "732f59124c9aaaed029fe9b111b5fad40c06ec8dc0708a38c1e8799bec06e0e6"
+        }
+      ],
+      "inventory_prerequisites": [],
+      "reason": "In test_diagrams_share_step_identity_and_are_deterministic, first[0] is generated by render_pipeline from the literal two-step Acquire/Check graph and one literal edge in this test. The bound renderer validates bounded IDs/labels and acyclicity, constructs namespace-qualified ElementTree nodes, and serializes them; it does not splice raw XML from a caller. This parse checks the generated descriptive BPMN's non-executable flag and identifiers. The CWE-611 concern is not applicable to these exact generated bytes; the decision depends on the reviewed renderer, not on an exemption for all tests or all BPMN files. LIB05 renews the renderer file's whole-source prerequisite digest for its schema-validation adapter and import. The test source, complete native finding, render_pipeline and element function sources, namespace constants, and ERD description are unchanged. The generated-XML parse does not call the schema compiler.",
+      "review_url": "https://github.com/edithatogo/repository-standards/pull/909#top"
+    }
+  ],
+  "reviewed_native_findings": [
+    {
+      "check_id": "python_crypto_rule-hash-sha1",
+      "path": "scripts/estate_evidence.py",
+      "start": {
+        "line": 620,
+        "col": 14,
+        "offset": 29659
+      },
+      "end": {
+        "line": 621,
+        "col": 49,
+        "offset": 29776
+      },
+      "extra": {
+        "metavars": {},
+        "message": "The application was found using an insecure or risky digest or signature algorithm. MD2, MD4,\n MD5  and SHA1 hash algorithms have been found to be vulnerable to producing collisions.\n\nThis means\nthat two different values, when hashed, can lead to the same hash value. If the application is\ntrying\nto use these hash methods for storing passwords, then it is recommended to switch to a\npassword hashing\nalgorithm such as Argon2id or PBKDF2.\n\nNote that the `Crypto` and `Cryptodome` Python packages are no longer recommended for\nnew applications, instead consider using the [cryptography](https://cryptography.io/) package.\n\nExample of creating a SHA-384 hash using the `cryptography` package:\n```\nfrom cryptography.hazmat.primitives import hashes\n# Create a SHA384 digest\ndigest = hashes.Hash(hashes.SHA384())\n# Update the digest with some initial data\ndigest.update(b\"some data to hash\")\n# Add more data to the digest\ndigest.update(b\"some more data\")\n# Finalize the digest as bytes\nresult = digest.finalize()\n```\n\nFor more information on secure password storage see OWASP:\n- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html\n\nFor more information on the cryptography module see:\n- https://cryptography.io/en/latest/\n",
+        "metadata": {
+          "cwe": "CWE-327",
+          "owasp": [
+            "A3:2017-Sensitive Data Exposure",
+            "A02:2021-Cryptographic Failures"
+          ],
+          "category": "security",
+          "shortDescription": "Use of a broken or risky cryptographic algorithm",
+          "security-severity": "Medium"
+        },
+        "severity": "WARNING",
+        "fingerprint": "d16369df2d3136ebecd76a818a9b6ee0a0ade2c4ef96b9fe8ea67da451102a3bababa256df7bff97c8cd17ea62cb14401ec7a9bf5974c5d906279bd19e695412_0",
+        "lines": "    actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\\0' + raw,\n                          usedforsecurity=False).hexdigest()",
+        "is_ignored": false,
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "python_exec_rule-subprocess-popen-shell-true",
+      "path": "scripts/local_agent_maintenance.py",
+      "start": {
+        "line": 794,
+        "col": 15,
+        "offset": 28719
+      },
+      "end": {
+        "line": 806,
+        "col": 6,
+        "offset": 29032
+      },
+      "extra": {
+        "metavars": {
+          "$FUNC": {
+            "start": {
+              "line": 794,
+              "col": 26,
+              "offset": 28730
+            },
+            "end": {
+              "line": 794,
+              "col": 31,
+              "offset": 28735
+            },
+            "abstract_content": "Popen"
+          },
+          "$ARG": {
+            "start": {
+              "line": 795,
+              "col": 9,
+              "offset": 28745
+            },
+            "end": {
+              "line": 795,
+              "col": 16,
+              "offset": 28752
+            },
+            "abstract_content": "command"
+          }
+        },
+        "message": "Found `subprocess` function `Popen` with `shell=True`. This is dangerous because this call will\nspawn the command using a shell process. Doing so propagates current shell settings and\nvariables,\nwhich makes it much easier for a malicious actor to execute commands. Use `shell=False`\ninstead.\n",
+        "metadata": {
+          "cwe": "CWE-78",
+          "owasp": [
+            "A1:2017-Injection",
+            "A03:2021-Injection"
+          ],
+          "shortDescription": "Improper neutralization of special elements used in an OS Command ('OS Command Injection')",
+          "security-severity": "High",
+          "category": "security"
+        },
+        "severity": "ERROR",
+        "fingerprint": "3974bcc23f25211e167b8ace859e065eb8c65798df51049c3053e55ae4fe1a6f2fa6e260d708729e046503075a69be2dcc424867c6f9f44593d1640911a80e17_0",
+        "lines": "    process = subprocess.Popen(\n        command,\n        shell=True,\n        executable=bash_executable,\n        text=True,\n        cwd=cwd,\n        env=env,\n        encoding=\"utf-8\",\n        errors=\"replace\",\n        stdout=subprocess.PIPE,\n        stderr=subprocess.STDOUT,\n        start_new_session=os.name == \"posix\",\n    )",
+        "is_ignored": false,
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "python_xml_rule-element",
+      "path": "tests/test_research_evidence.py",
+      "start": {
+        "line": 104,
+        "col": 16,
+        "offset": 4480
+      },
+      "end": {
+        "line": 104,
+        "col": 39,
+        "offset": 4503
+      },
+      "extra": {
+        "metavars": {},
+        "message": "The application was found using the `xml.etree` package for processing XML.\nPythons default xml processors suffer from various XML parsing vulnerabilities\nand care must be taken when handling XML data. Additionally, depending on the\nversion of Python, more critical vulnerabilities such as eXternal XML Entity\ninjection maybe exploitable.\n\nThe `etree` package suffers from the following security risks as of Python 3.7.1:\n* Billion laughs / exponential entity expansion - May allow an adversary to cause\n  a Denial of Service (DoS) against the application parsing arbitrary XML.\n* Quadratic blowup entity expansion - Similar to above, but requires a larger input\n  to cause the Denial of Service.\n\nTo remediate the above issues, consider using the\n[defusedxml](https://pypi.org/project/defusedxml/)\nlibrary when processing untrusted XML.\n\nExample parsing an XML document using defusedxml:\n```\nfrom defusedxml.ElementTree import parse\n\n# Parse the inventory.xml file\net = parse('inventory.xml')\n# Get the root element\nroot = et.getroot()\n# Work with the root element\n# ...\n```\n\nFor more information on the various XML parsers and their vulnerabilities please see:\n- https://docs.python.org/3/library/xml.html#xml-vulnerabilities\n\nFor more information on XML security see OWASP's guide:\n- https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html#python\n",
+        "metadata": {
+          "cwe": "CWE-611",
+          "owasp": [
+            "A4:2017-XML External Entities (XXE)",
+            "A03:2021-Injection"
+          ],
+          "category": "security",
+          "shortDescription": "Improper restriction of XML external entity reference",
+          "security-severity": "Medium"
+        },
+        "severity": "WARNING",
+        "fingerprint": "fc523d2dc08b5382d5fbbe8bdda036d1f8b5985547ca81737074c3a945c74579e3ead777457ca9ed795d1ae259e828a5b0e3809cfe693a3921fc945e967a26d0_0",
+        "lines": "        root = ET.fromstring(first[0])",
+        "is_ignored": false,
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "qualification": {
+    "focused_tests": 112,
+    "focused_failures": 0,
+    "focused_errors": 0,
+    "independent_octokit_review": "pass",
+    "independent_schema_review": "pass after R1-R7 corrections"
+  },
+  "limits": [
+    "Exactly three existing source-context decisions are renewed; other 92 entries and historical review_source remain unchanged.",
+    "All complete native finding identities remain unchanged; schema/helper changes do not alter the individually reviewed functions.",
+    "Initial native capture predates the final helper literal guards. Final proposed-producer enforcement on the published equivalent source is a separate required receipt.",
+    "All findings remain visible; no scanner, matcher, rule, severity, enrollment, permission or receiving-control change.",
+    "Receive this producer under normal protection before the consumer adopts its immutable revision. No estate rollout or paid-provider authority."
+  ],
+  "proposed_producer_enforcement": {
+    "gate_exit_code": 0,
+    "reports": [
+      {
+        "admission": {
+          "catalogue_sha256": "54ca6cf535de96c1a47d0c6f9b9cbc1a27684ce876b997b08190a4a8bbad84bd",
+          "inactive_count": 1,
+          "kind": "producer_catalogue"
+        },
+        "coverage": {
+          "scanned": 778,
+          "selected": 778,
+          "skipped": 0
+        },
+        "findings": [
+          {
+            "count": 53,
+            "fingerprint": "6b926307985d5b4e6c7708bf4104ff01189e012a5280b8375d65c105dc8424d5",
+            "reviewed_not_applicable_count": 0,
+            "rule_id": "python_assert_rule-assert-used",
+            "severity": "note"
+          },
+          {
+            "count": 60,
+            "fingerprint": "890ff8cdff5e88f95150e7de3b22663f31221e1e7f25f8450fa05a7d57c0b6e0",
+            "reviewed_not_applicable_count": 60,
+            "rule_id": "python_crypto_rule-hash-sha1",
+            "severity": "warning"
+          },
+          {
+            "count": 4,
+            "fingerprint": "a440e90ca47cacf1234e9a88b8242b201124d9344f5cab9fbb60c45ba952dc90",
+            "reviewed_not_applicable_count": 4,
+            "rule_id": "python_exec_rule-exec-used",
+            "severity": "warning"
+          },
+          {
+            "count": 1,
+            "fingerprint": "097ac2fc4292408e9f67ca917312621144d48192006c3df6f6beab217a7d818a",
+            "reviewed_not_applicable_count": 1,
+            "rule_id": "python_exec_rule-start-process-with-no-shell",
+            "severity": "warning"
+          },
+          {
+            "count": 1,
+            "fingerprint": "724fdd562fa6342f962eda44f211e0896bcddd95043e8329b622fdb5e11a1da3",
+            "reviewed_not_applicable_count": 1,
+            "rule_id": "python_exec_rule-subprocess-call",
+            "severity": "warning"
+          },
+          {
+            "count": 1,
+            "fingerprint": "5b8ac644649659f5e8171e93e3c60f88040b354928bcf29aec54fdc76dbc48ef",
+            "reviewed_not_applicable_count": 1,
+            "rule_id": "python_exec_rule-subprocess-popen-shell-true",
+            "severity": "error"
+          },
+          {
+            "count": 2,
+            "fingerprint": "de93cc7c142f84d72c7cdf20b827b65ee7d68f58a6affc7c5e1e30ea16a8e29b",
+            "reviewed_not_applicable_count": 2,
+            "rule_id": "python_sql_rule-hardcoded-sql-expression",
+            "severity": "warning"
+          },
+          {
+            "count": 3,
+            "fingerprint": "8946e0a3a9df63df042788a0985b3d7e41c4776a695ae3dae2a79412b299c062",
+            "reviewed_not_applicable_count": 3,
+            "rule_id": "python_tmpdir_rule-hardcodedtmp",
+            "severity": "warning"
+          },
+          {
+            "count": 12,
+            "fingerprint": "38c7aeaa0b845f42d6607c56ef86bb5fb80b7e88a7a3aea7fcabf61e37723161",
+            "reviewed_not_applicable_count": 12,
+            "rule_id": "python_urlopen_rule-urllib-urlopen",
+            "severity": "warning"
+          },
+          {
+            "count": 10,
+            "fingerprint": "88e6822ed9544d6a105f5ec5d4712a795ede84e72a2d797893ba7b582edeae87",
+            "reviewed_not_applicable_count": 10,
+            "rule_id": "python_xml_rule-element",
+            "severity": "warning"
+          }
+        ],
+        "invocation": {
+          "error_code": null,
+          "exit_code": 0,
+          "status": "completed"
+        },
+        "policy": {
+          "mode": "blocking",
+          "threshold": "warning",
+          "verdict": "pass"
+        },
+        "public_paths": false,
+        "reviewed_count": 94,
+        "schema_version": 2,
+        "source": {
+          "commit": "8c3a14bbe653bf47bbf359646d414a3410a8f3f5",
+          "config_sha256": "8ed46c87bd02bd046614a0a269283a8308c32119a04fcaffd196d9e6194ddb19",
+          "inventory_sha256": "c26d1e56bdae088e2e5b33b6f9a32195810a0e8af733e32056d137b6f97bc4d9"
+        },
+        "tool": {
+          "name": "opengrep",
+          "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+          "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+          "version": "1.33.1"
+        }
+      }
+    ],
+    "reports_sha256": "af98463268244e2bdc11d576ba0e3b9cee33e13e72a8d5b9672a20cc385b376f",
+    "scope": "Local staged implementation 8c3a14bbe653bf47bbf359646d414a3410a8f3f5, tree-equal to published99d684f7fd3928bacc1aa434a830d120da1002b1. Final consumer pin adoption and subsequent changes require exact-source hosted enforcement."
+  }
+}
