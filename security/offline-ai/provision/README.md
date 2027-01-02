@@ -29,7 +29,7 @@ preparer bytes. The final image carries Debian's package records and notices.
 The scanner uses the separate reviewed Promptfoo installation.
 
 The updates include `libzstd1` to `1.5.7+dfsg-1+deb13u1`, `login.defs` and
-`passwd` to `1:4.17.4-2+deb13u1`, and `libssl3t64`, `openssl`, and
+`passwd` to `1:4.17.5-0+deb13u1`, and `libssl3t64`, `openssl`, and
 `openssl-provider-legacy` to `3.5.10-1~deb13u1`. Their bytes and metadata were
 checked against the signed trixie-security index. The
 [dated input verification and vulnerability triage](../../../conductor/tracks/offline_ai_security_rollout_20261111/debian-security-upgrades-20261202.md)
