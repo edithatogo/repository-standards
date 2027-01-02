@@ -1,0 +1,222 @@
+name: Reusable Dynamic Release
+
+on:
+  workflow_call:
+    inputs:
+      standards_ref:
+        description: Full 40-character commit SHA of edithatogo/repository-standards
+        required: false
+        type: string
+        default: main
+      release_mode:
+        description: Release engine mode (release-please or tag-only)
+        required: false
+        type: string
+        default: release-please
+      enrich_changelog:
+        description: Enrich Release PR body with grounded local-agent highlights (Qwen3.5-4B MTP)
+        required: false
+        type: boolean
+        default: false
+      default_branch:
+        description: Default release branch
+        required: false
+        type: string
+        default: main
+  pull_request:
+    paths:
+      - .github/workflows/reusable-dynamic-release.yml
+      - scripts/versioning/validate_changelog.py
+      - configs/mini-swe-agent/changelog-polish.yaml
+
+permissions: {}
+
+concurrency:
+  group: reusable-dynamic-release-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deterministic-release:
+    name: Deterministic Release Engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      prev_tag: ${{ steps.baseline.outputs.prev_tag }}
+      has_baseline_tag: ${{ steps.baseline.outputs.has_baseline_tag }}
+      commit_count: ${{ steps.baseline.outputs.commit_count }}
+      pr_number: ${{ steps.rp.outputs.pr }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect baseline v* tag safely
+        id: baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          PREV_TAG="$(git tag -l 'v*' --sort=-v:refname | head -n 1 || true)"
+          if [[ -z "$PREV_TAG" ]]; then
+            COMMIT_COUNT="$(git rev-list --count HEAD)"
+            echo "has_baseline_tag=false" >> "$GITHUB_OUTPUT"
+            echo "prev_tag=" >> "$GITHUB_OUTPUT"
+            echo "baseline_version=0.1.0" >> "$GITHUB_OUTPUT"
+          else
+            COMMIT_COUNT="$(git rev-list --count "${PREV_TAG}..HEAD")"
+            echo "has_baseline_tag=true" >> "$GITHUB_OUTPUT"
+            echo "prev_tag=${PREV_TAG}" >> "$GITHUB_OUTPUT"
+            echo "baseline_version=${PREV_TAG#v}" >> "$GITHUB_OUTPUT"
+          fi
+          echo "commit_count=${COMMIT_COUNT}" >> "$GITHUB_OUTPUT"
+
+      - name: Run release-please
+        id: rp
+        if: inputs.release_mode == 'release-please' && github.event_name != 'pull_request'
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          token: ${{ github.token }}
+
+      - name: Generate changelog with git-cliff (tag-only mode)
+        if: inputs.release_mode == 'tag-only'
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          config: cliff.toml
+          args: --unreleased --strip header
+        env:
+          OUTPUT: ${{ runner.temp }}/CHANGELOG_TAG_ONLY.md
+
+      - name: Compute next SemVer tag (tag-only mode)
+        if: inputs.release_mode == 'tag-only' && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          PREV_TAG: ${{ steps.baseline.outputs.prev_tag }}
+          COMMIT_COUNT: ${{ steps.baseline.outputs.commit_count }}
+        run: |
+          set -euo pipefail
+          if [[ "$COMMIT_COUNT" -eq 0 ]]; then
+            echo "No new commits since ${PREV_TAG:-initial}; skipping tag."
+            exit 0
+          fi
+          if [[ -z "$PREV_TAG" ]]; then
+            NEXT_TAG="v0.1.0"
+          elif command -v svu >/dev/null 2>&1; then
+            NEXT_TAG="$(svu next --strip-prefix=false)"
+          else
+            LOG="$(git log --format=%s "${PREV_TAG}..HEAD")"
+            IFS='.' read -r MAJ MIN PAT <<< "${PREV_TAG#v}"
+            if echo "$LOG" | grep -Eq '^[a-z]+(\([^)]+\))?!:|BREAKING[ -]CHANGE:'; then
+              NEXT_TAG="v$((MAJ + 1)).0.0"
+            elif echo "$LOG" | grep -Eq '^feat(\([^)]+\))?:'; then
+              NEXT_TAG="v${MAJ}.$((MIN + 1)).0"
+            else
+              NEXT_TAG="v${MAJ}.${MIN}.$((PAT + 1))"
+            fi
+          fi
+          echo "Proposed next SemVer tag: ${NEXT_TAG}" >> "$GITHUB_STEP_SUMMARY"
+
+  agentic-changelog-enrich:
+    name: Enrich Release PR highlights (Qwen3.5-4B MTP)
+    needs: deterministic-release
+    if: >-
+      inputs.enrich_changelog == true &&
+      needs.deterministic-release.outputs.pr_number != '' &&
+      needs.deterministic-release.outputs.commit_count != '0' &&
+      github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout repository-standards tooling
+        if: github.repository != 'edithatogo/repository-standards'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ inputs.standards_ref || 'main' }}
+          path: .standards-tooling
+          persist-credentials: false
+          submodules: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Start local llama-server (Qwen3.5-4B MTP)
+        id: local-llm
+        uses: ./.github/actions/setup-local-llm
+        with:
+          model_repo: unsloth/Qwen3.5-4B-MTP-GGUF
+          model_file: Qwen3.5-4B-Q4_K_M.gguf
+          model_alias: qwen3.5-4b-mtp
+
+      - name: Run bounded mini-swe-agent changelog polish (tokens stripped)
+        shell: bash
+        env:
+          LITELLM_LOCAL_MODEL_COST_MAP: 'True'
+          ENDPOINT: ${{ steps.local-llm.outputs.endpoint }}
+          PREV_TAG: ${{ needs.deterministic-release.outputs.prev_tag }}
+          IS_SELF_REPO: ${{ github.repository == 'edithatogo/repository-standards' }}
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          TOOLING_DIR="."
+          if [[ "$IS_SELF_REPO" != "true" ]]; then
+            TOOLING_DIR=".standards-tooling"
+          fi
+          VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
+          python3 -I -m venv "$VENV_DIR"
+          "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \
+            --only-binary=:all: --require-hashes -r "${TOOLING_DIR}/tooling/local-agent/requirements.txt"
+          mkdir -p .agent-out
+          RANGE="${PREV_TAG:+${PREV_TAG}..}HEAD"
+          env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \
+            -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
+            -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \
+            OPENAI_API_BASE="$ENDPOINT" \
+            "$VENV_DIR/bin/mini-swe-agent" \
+            --config "${TOOLING_DIR}/configs/mini-swe-agent/changelog-polish.yaml" \
+            --model openai/qwen3.5-4b-mtp \
+            --task "Summarize Upgrade & Migration Highlights strictly from git log ${RANGE} into .agent-out/release_summary.md." \
+            --yolo
+
+      - name: Verify grounding and append highlights to Release PR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREV_TAG: ${{ needs.deterministic-release.outputs.prev_tag }}
+          PR_JSON: ${{ needs.deterministic-release.outputs.pr_number }}
+          IS_SELF_REPO: ${{ github.repository == 'edithatogo/repository-standards' }}
+        run: |
+          set -euo pipefail
+          TOOLING_DIR="."
+          if [[ "$IS_SELF_REPO" != "true" ]]; then
+            TOOLING_DIR=".standards-tooling"
+          fi
+          if [[ ! -s .agent-out/release_summary.md ]]; then
+            echo "No release summary produced; skipping PR enrichment."
+            exit 0
+          fi
+          python3 "${TOOLING_DIR}/scripts/versioning/validate_changelog.py" \
+            --summary .agent-out/release_summary.md \
+            --prev-tag "$PREV_TAG" \
+            --head HEAD \
+            --repo .
+          PR_NUM="$(jq -r '.number // empty' <<< "$PR_JSON" 2>/dev/null || echo "$PR_JSON")"
+          if [[ -n "$PR_NUM" ]]; then
+            CUR_BODY="$(gh pr view "$PR_NUM" --json body --jq '.body')"
+            HIGHLIGHTS="$(cat .agent-out/release_summary.md)"
+            gh pr edit "$PR_NUM" --body "${CUR_BODY}"$'\n\n'"${HIGHLIGHTS}"
+          fi

@@ -1,0 +1,234 @@
+name: Reusable PR Version Gate
+
+on:
+  workflow_call:
+    inputs:
+      standards_ref:
+        description: Full 40-character commit SHA of edithatogo/repository-standards
+        required: false
+        type: string
+        default: main
+      auto_fix_title:
+        description: Auto-update PR title via gh pr edit when agentic repair passes strict validation
+        required: false
+        type: boolean
+        default: false
+      enable_agent_fallback:
+        description: Boot local llama-server (Qwen3.5-4B MTP) only when deterministic gate fails or /agent-version is requested
+        required: false
+        type: boolean
+        default: true
+      pr_number:
+        description: Pull request number
+        required: false
+        type: string
+        default: ''
+      pr_title:
+        description: Pull request title
+        required: false
+        type: string
+        default: ''
+      pr_body:
+        description: Pull request body
+        required: false
+        type: string
+        default: ''
+      base_ref:
+        description: Base branch name
+        required: false
+        type: string
+        default: main
+      comment_body:
+        description: Optional issue_comment body (triggers agent when containing /agent-version)
+        required: false
+        type: string
+        default: ''
+  pull_request:
+    paths:
+      - .github/workflows/reusable-pr-version-gate.yml
+      - scripts/versioning/detect_breaking_api.py
+      - configs/mini-swe-agent/version-pr-triage.yaml
+
+permissions: {}
+
+concurrency:
+  group: reusable-pr-version-gate-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deterministic-version-gate:
+    name: Deterministic PR Version Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      gate_passed: ${{ steps.gate.outputs.gate_passed }}
+      needs_agent: ${{ steps.gate.outputs.needs_agent }}
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout repository-standards tooling
+        if: github.repository != 'edithatogo/repository-standards'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ inputs.standards_ref || 'main' }}
+          path: .standards-tooling
+          persist-credentials: false
+          submodules: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Run deterministic PR title and AST breaking-API gate
+        id: gate
+        shell: bash
+        env:
+          PR_TITLE: ${{ inputs.pr_title || github.event.pull_request.title }}
+          PR_BODY: ${{ inputs.pr_body || github.event.pull_request.body }}
+          BASE_REF: ${{ inputs.base_ref || github.event.pull_request.base.ref || 'main' }}
+          COMMENT_BODY: ${{ inputs.comment_body || github.event.comment.body || '' }}
+          IS_SELF_REPO: ${{ github.repository == 'edithatogo/repository-standards' }}
+        run: |
+          set -euo pipefail
+          TOOLING_DIR="."
+          if [[ "$IS_SELF_REPO" != "true" ]]; then
+            TOOLING_DIR=".standards-tooling"
+          fi
+          git fetch --no-tags origin "$BASE_REF" || true
+          set +e
+          python3 "${TOOLING_DIR}/scripts/versioning/detect_breaking_api.py" \
+            --title "$PR_TITLE" \
+            --body "$PR_BODY" \
+            --base "origin/${BASE_REF}" \
+            --head HEAD \
+            --repo . \
+            --json-out "${RUNNER_TEMP}/version-gate.json"
+          RC=$?
+          set -e
+          if [[ "$RC" -eq 0 ]]; then
+            echo "gate_passed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "gate_passed=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ "$RC" -ne 0 || "$COMMENT_BODY" == *"/agent-version"* ]]; then
+            echo "needs_agent=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs_agent=false" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$RC"
+
+  agentic-pr-triage:
+    name: Local-agent PR title repair (Qwen3.5-4B MTP)
+    needs: deterministic-version-gate
+    if: >-
+      always() &&
+      inputs.enable_agent_fallback != false &&
+      needs.deterministic-version-gate.outputs.needs_agent == 'true' &&
+      github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout repository-standards tooling
+        if: github.repository != 'edithatogo/repository-standards'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ inputs.standards_ref || 'main' }}
+          path: .standards-tooling
+          persist-credentials: false
+          submodules: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Start local llama-server (Qwen3.5-4B MTP)
+        id: local-llm
+        uses: ./.github/actions/setup-local-llm
+        with:
+          model_repo: unsloth/Qwen3.5-4B-MTP-GGUF
+          model_file: Qwen3.5-4B-Q4_K_M.gguf
+          model_alias: qwen3.5-4b-mtp
+
+      - name: Run bounded mini-swe-agent PR triage (tokens stripped)
+        shell: bash
+        env:
+          LITELLM_LOCAL_MODEL_COST_MAP: 'True'
+          ENDPOINT: ${{ steps.local-llm.outputs.endpoint }}
+          BASE_REF: ${{ inputs.base_ref || github.event.pull_request.base.ref || 'main' }}
+          IS_SELF_REPO: ${{ github.repository == 'edithatogo/repository-standards' }}
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          TOOLING_DIR="."
+          if [[ "$IS_SELF_REPO" != "true" ]]; then
+            TOOLING_DIR=".standards-tooling"
+          fi
+          VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
+          python3 -I -m venv "$VENV_DIR"
+          "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \
+            --only-binary=:all: --require-hashes -r "${TOOLING_DIR}/tooling/local-agent/requirements.txt"
+          mkdir -p .agent-out
+          env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \
+            -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
+            -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \
+            OPENAI_API_BASE="$ENDPOINT" \
+            "$VENV_DIR/bin/mini-swe-agent" \
+            --config "${TOOLING_DIR}/configs/mini-swe-agent/version-pr-triage.yaml" \
+            --model openai/qwen3.5-4b-mtp \
+            --task "Inspect git diff origin/${BASE_REF}...HEAD and write .agent-out/pr_title.txt and .agent-out/breaking_notes.md." \
+            --yolo
+
+      - name: Validate agent output and apply or comment deterministically
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number || '' }}
+          AUTO_FIX_TITLE: ${{ inputs.auto_fix_title }}
+          IS_SELF_REPO: ${{ github.repository == 'edithatogo/repository-standards' }}
+        run: |
+          set -euo pipefail
+          TOOLING_DIR="."
+          if [[ "$IS_SELF_REPO" != "true" ]]; then
+            TOOLING_DIR=".standards-tooling"
+          fi
+          if [[ ! -s .agent-out/pr_title.txt || -z "$PR_NUMBER" ]]; then
+            echo "No candidate PR title or PR number; skipping mutation."
+            exit 0
+          fi
+          PROPOSED_TITLE="$(head -n 1 .agent-out/pr_title.txt | tr -d '\r')"
+          NOTES="None detected."
+          if [[ -s .agent-out/breaking_notes.md ]]; then
+            NOTES="$(cat .agent-out/breaking_notes.md)"
+          fi
+          if python3 "${TOOLING_DIR}/scripts/versioning/detect_breaking_api.py" \
+            --title "$PROPOSED_TITLE" --check-title-only >/dev/null; then
+            if [[ "$AUTO_FIX_TITLE" == "true" ]]; then
+              gh pr edit "$PR_NUMBER" --title "$PROPOSED_TITLE"
+              gh pr comment "$PR_NUMBER" --body "$(printf 'Updated PR title via local version-gate triage:\n\n- Title: `%s`\n\n### Breaking API notes\n%s' "$PROPOSED_TITLE" "$NOTES")"
+            else
+              gh pr comment "$PR_NUMBER" --body "$(printf 'Suggested Conventional Commit PR title (local triage):\n\n`%s`\n\n### Breaking API notes\n%s' "$PROPOSED_TITLE" "$NOTES")"
+            fi
+          else
+            gh pr comment "$PR_NUMBER" --body "$(printf 'Local triage produced a title that failed strict Conventional Commit validation:\n\n`%s`\n\nPlease update the PR title manually.' "$PROPOSED_TITLE")"
+            exit 1
+          fi
