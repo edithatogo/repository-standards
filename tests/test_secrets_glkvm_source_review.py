@@ -181,6 +181,15 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
                          "sha256:" + hashlib.sha256((root / rc_review["previous_review"]).read_bytes()).hexdigest())
         self.assertEqual(set(rc_review["changed_controls"]),
                          {"privacy/reviewed-privacy-findings.json"})
+        rc397_review = json.loads(
+            (root / "privacy/rcagent-397-evidence-review-20270103.json").read_bytes()
+        )["control_identity_transition"]
+        self.assertEqual(rc397_review["previous_review"],
+                         "privacy/rcagent-392-presidio-review-20270102.json")
+        self.assertEqual(rc397_review["previous_review_sha256"],
+                         "sha256:" + hashlib.sha256((root / rc397_review["previous_review"]).read_bytes()).hexdigest())
+        self.assertEqual(set(rc397_review["changed_controls"]),
+                         {"privacy/reviewed-privacy-findings.json"})
         de345_review = json.loads(
             (root / "privacy/digitalequity-345-squash-review-20270102.json").read_bytes()
         )["control_identity_transition"]
@@ -246,6 +255,11 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
                     self.assertEqual(latest["previous"], identity)
                     identity = latest["current"]
                     self.assertTrue(identity.startswith("sha256:"), "Untyped rcagent-392 control review")
+                if path in rc397_review["changed_controls"]:
+                    latest = rc397_review["changed_controls"][path]
+                    self.assertEqual(latest["previous"], identity)
+                    identity = latest["current"]
+                    self.assertTrue(identity.startswith("sha256:"), "Untyped rcagent-397 evidence review")
                 self.assertTrue(
                     identity == "sha256:" + hashlib.sha256((root / path).read_bytes()).hexdigest(),
                     "Control source differs from its explicit current review",

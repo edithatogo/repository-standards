@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import csv
 import hashlib
 import json
@@ -10,6 +11,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import privacy_scan
 import secrets_scan
@@ -24,6 +26,31 @@ INVENTORY_ROW = slice(278, 279)
 def digest(records):
     canonical = json.dumps(records, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+RCAGENT_REVIEW = json.loads(
+    (Path(__file__).resolve().parents[1] / "privacy/rcagent-397-evidence-review-20270103.json").read_bytes()
+)
+
+
+def restored_prior_presidio_rows(rows):
+    """Restore only the exact reviewed metadata transition for historical checks."""
+    archives = RCAGENT_REVIEW["metadata_reference_replacements"]
+    if digest(archives) != "25436f071cbe6f30f7ad9533e680521fed6a24ba87230c027323aa52d4f3fcc6":
+        raise AssertionError("Reviewed Presidio metadata transition changed")
+    # These complete prefixes pin all 300 records, including their metadata and
+    # order. They permit only the original snapshot or the complete 31-row
+    # reviewed compaction; partial or unrelated transitions remain failures.
+    original = "9fbf8d02c7b38ce479ab24a0f134f9ba397e4a1be5792de992330f56274b1b11"
+    compacted = "c7f8fd6850283cbfaf6408279c34b2e9232e93fd1758002be68b98a3334872b6"
+    if len(rows) < 300 or digest(rows[:300]) not in (original, compacted):
+        raise AssertionError("Unreviewed Presidio registry transition")
+    restored = copy.deepcopy(rows)
+    for archive in archives:
+        restored[archive["index"]] = json.loads(archive["original_record_line"].strip().rstrip(","))
+    if digest(restored[:300]) != original:
+        raise AssertionError("Retained Presidio metadata did not restore the original records")
+    return restored
 
 
 class PublicReviewTests(unittest.TestCase):
@@ -47,6 +74,7 @@ class PublicReviewTests(unittest.TestCase):
     def test_exact_numerical_nonidentifier_records(self):
         registry = privacy_scan.TRUSTED_PRIVACY_REVIEWS
         rows = json.loads(registry.read_bytes())["findings"]
+        rows = restored_prior_presidio_rows(rows)
         self.assertEqual(
             digest(rows[:264]),
             "ec999c8710c4f17367a0b266de8fd17a39a58094a452ed0a57481ebc07ea9727",
@@ -88,6 +116,7 @@ class PublicReviewTests(unittest.TestCase):
 
     def test_inventory_field_requires_exact_blob_and_span(self):
         rows = json.loads(privacy_scan.TRUSTED_PRIVACY_REVIEWS.read_bytes())["findings"]
+        rows = restored_prior_presidio_rows(rows)
         self.assertEqual(
             digest(rows[:273]),
             "6d9c8d43c1d3914620bdbec5f998c707ea48361916b6da444e8e91178bf437e9",
@@ -109,6 +138,60 @@ class PublicReviewTests(unittest.TestCase):
         for i, changed in enumerate(("0" * 40, "other.csv", "EMAIL_ADDRESS", 5,
                                      490, 498, "0" * 64, "sensitive")):
             self.assertNotIn((*identity[:i], changed, *identity[i + 1:]), reviewed)
+
+
+    def test_reviewed_metadata_transition_requires_exact_before_and_after(self):
+        raw = privacy_scan.TRUSTED_PRIVACY_REVIEWS.read_bytes()
+        rows = json.loads(raw)["findings"]
+
+        # Historical full-record checks retain their original expected digests.
+        # Only the reviewed metadata transition is restored in a separate view.
+        original_rows = copy.deepcopy(rows[:300])
+        for archive in RCAGENT_REVIEW["metadata_reference_replacements"]:
+            original_rows[archive["index"]] = json.loads(archive["original_record_line"].strip().rstrip(","))
+        self.assertEqual(digest(original_rows),
+                         "9fbf8d02c7b38ce479ab24a0f134f9ba397e4a1be5792de992330f56274b1b11")
+        expected_rows = original_rows + copy.deepcopy(rows[300:])
+        with self.subTest(transition="exact reviewed metadata"):
+            self.assertTrue(restored_prior_presidio_rows(rows) == expected_rows,
+                            "The reviewed transition must restore the complete historical records")
+        with self.subTest(transition="original metadata"):
+            self.assertTrue(restored_prior_presidio_rows(expected_rows) == expected_rows,
+                            "The original historical records must remain unchanged")
+        self.assertTrue(rows == json.loads(raw)["findings"],
+                        "Restoration must not mutate the live registry")
+
+        cases = []
+        for field, value in (
+            ("reason", "unreviewed metadata"),
+            ("evidence_urls", ["https://example.invalid/unreviewed"]),
+            ("start", rows[225]["start"] + 1),
+            ("unexpected", True),
+        ):
+            altered = copy.deepcopy(rows)
+            altered[225][field] = value
+            cases.append(("changed reviewed row " + field, altered))
+        altered = copy.deepcopy(rows)
+        altered[224]["reason"] = "unreviewed prior metadata"
+        cases.append(("changed row outside the transition", altered))
+        altered = copy.deepcopy(rows)
+        altered[225], altered[226] = altered[226], altered[225]
+        cases.append(("changed identity order", altered))
+        altered = copy.deepcopy(rows)
+        altered[225] = copy.deepcopy(original_rows[225])
+        cases.append(("partial metadata transition", altered))
+        cases.append(("missing prior row", copy.deepcopy(rows[1:])))
+        for name, altered in cases:
+            with self.subTest(transition=name):
+                with self.assertRaisesRegex(AssertionError, "Unreviewed Presidio registry transition"):
+                    restored_prior_presidio_rows(altered)
+        altered_archive = copy.deepcopy(RCAGENT_REVIEW["metadata_reference_replacements"])
+        altered_archive[0]["replacementMetadata"]["reason"] = "unreviewed transition"
+        with self.subTest(transition="changed retained proof"), patch.dict(
+            RCAGENT_REVIEW, {"metadata_reference_replacements": altered_archive}
+        ):
+            with self.assertRaisesRegex(AssertionError, "Reviewed Presidio metadata transition changed"):
+                restored_prior_presidio_rows(rows)
 
 
 # Optional immutable-source replay. No network checkout or application execution.

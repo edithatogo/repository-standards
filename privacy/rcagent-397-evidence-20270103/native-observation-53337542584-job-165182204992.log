@@ -1,0 +1,657 @@
+﻿2027-01-02T18:14:09.3084179Z Current runner version: '2.338.2'
+2027-01-02T18:14:09.3104341Z ##[group]Runner Image Provisioner
+2027-01-02T18:14:09.3105031Z Hosted Compute Agent
+2027-01-02T18:14:09.3105456Z Version: 20261111.635
+2027-01-02T18:14:09.3105936Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2027-01-02T18:14:09.3106481Z Build Date: 2026-11-11T01:49:01Z
+2027-01-02T18:14:09.3106951Z Worker ID: {f090415f-93d0-40f9-ab83-26e3fce91c35}
+2027-01-02T18:14:09.3107474Z Region: us-west-2
+2027-01-02T18:14:09.3107892Z Cloud: AWS
+2027-01-02T18:14:09.3108280Z ##[endgroup]
+2027-01-02T18:14:09.3109245Z ##[group]Operating System
+2027-01-02T18:14:09.3109654Z Ubuntu
+2027-01-02T18:14:09.3110045Z 24.04.5
+2027-01-02T18:14:09.3110400Z LTS
+2027-01-02T18:14:09.3110766Z ##[endgroup]
+2027-01-02T18:14:09.3111172Z ##[group]Runner Image
+2027-01-02T18:14:09.3111602Z Image: ubuntu-24.04
+2027-01-02T18:14:09.3112013Z Version: 20261129.29.1
+2027-01-02T18:14:09.3113141Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2027-01-02T18:14:09.3114299Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2027-01-02T18:14:09.3114971Z ##[endgroup]
+2027-01-02T18:14:09.3115786Z ##[group]GITHUB_TOKEN Permissions
+2027-01-02T18:14:09.3117458Z Contents: read
+2027-01-02T18:14:09.3117931Z Metadata: read
+2027-01-02T18:14:09.3118315Z ##[endgroup]
+2027-01-02T18:14:09.3119937Z Secret source: Actions
+2027-01-02T18:14:09.3120572Z Cache mode: write
+2027-01-02T18:14:09.3121119Z Prepare workflow directory
+2027-01-02T18:14:09.3359897Z Prepare all required actions
+2027-01-02T18:14:09.3414076Z Getting action download info
+2027-01-02T18:14:09.8368195Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2027-01-02T18:14:11.2469014Z Download action repository 'edithatogo/repository-standards@facb351e7b3ed05f3f8d22a0e46b62a249e62a04' (SHA:facb351e7b3ed05f3f8d22a0e46b62a249e62a04)
+2027-01-02T18:14:12.8756189Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2027-01-02T18:14:13.1446505Z Getting action download info
+2027-01-02T18:14:13.3672404Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2027-01-02T18:14:13.5210289Z Complete job name: Enrolled Python security
+2027-01-02T18:14:13.5809148Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2027-01-02T18:14:13.5809710Z with:
+2027-01-02T18:14:13.5809982Z   persist-credentials: false
+2027-01-02T18:14:13.5810273Z   repository: edithatogo/repository-standards
+2027-01-02T18:14:13.5812315Z   token: ***
+2027-01-02T18:14:13.5812534Z   ssh-strict: true
+2027-01-02T18:14:13.5812791Z   ssh-user: git
+2027-01-02T18:14:13.5813226Z   clean: true
+2027-01-02T18:14:13.5813467Z   sparse-checkout-cone-mode: true
+2027-01-02T18:14:13.5813754Z   fetch-depth: 1
+2027-01-02T18:14:13.5813986Z   fetch-tags: false
+2027-01-02T18:14:13.5814257Z   show-progress: true
+2027-01-02T18:14:13.5814530Z   lfs: false
+2027-01-02T18:14:13.5814755Z   submodules: false
+2027-01-02T18:14:13.5814992Z   set-safe-directory: true
+2027-01-02T18:14:13.5815249Z   allow-unsafe-pr-checkout: false
+2027-01-02T18:14:13.5815684Z ##[endgroup]
+2027-01-02T18:14:15.3604241Z Syncing repository: edithatogo/repository-standards
+2027-01-02T18:14:15.3605671Z ##[group]Getting Git version info
+2027-01-02T18:14:15.3606158Z Working directory is '/home/runner/work/repository-standards/repository-standards'
+2027-01-02T18:14:15.3606761Z [command]/usr/bin/git version
+2027-01-02T18:14:15.5395425Z git version 2.56.1
+2027-01-02T18:14:15.5411122Z ##[endgroup]
+2027-01-02T18:14:15.5419386Z Temporarily overriding HOME='/home/runner/work/_temp/d9c15f40-0607-4773-abd8-e99a00ef5dac' before making global git config changes
+2027-01-02T18:14:15.5420292Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-02T18:14:15.5424055Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/repository-standards/repository-standards
+2027-01-02T18:14:15.5858380Z Deleting the contents of '/home/runner/work/repository-standards/repository-standards'
+2027-01-02T18:14:15.5860637Z ##[group]Determining repository object format
+2027-01-02T18:14:15.5862017Z ##[endgroup]
+2027-01-02T18:14:15.5862502Z ##[group]Initializing the repository
+2027-01-02T18:14:15.5866954Z [command]/usr/bin/git init /home/runner/work/repository-standards/repository-standards
+2027-01-02T18:14:15.7053898Z hint: Using 'master' as the name for the initial branch. This default branch name
+2027-01-02T18:14:15.7054603Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2027-01-02T18:14:15.7055046Z hint: to use in all of your new repositories, which will suppress this warning,
+2027-01-02T18:14:15.7055540Z hint: call:
+2027-01-02T18:14:15.7055815Z hint:
+2027-01-02T18:14:15.7056120Z hint: 	git config --global init.defaultBranch <name>
+2027-01-02T18:14:15.7056491Z hint:
+2027-01-02T18:14:15.7056776Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2027-01-02T18:14:15.7057206Z hint: 'development'. The just-created branch can be renamed via this command:
+2027-01-02T18:14:15.7057538Z hint:
+2027-01-02T18:14:15.7057837Z hint: 	git branch -m <name>
+2027-01-02T18:14:15.7058105Z hint:
+2027-01-02T18:14:15.7058413Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2027-01-02T18:14:15.7067098Z Initialized empty Git repository in /home/runner/work/repository-standards/repository-standards/.git/
+2027-01-02T18:14:15.7079087Z [command]/usr/bin/git remote add origin https://github.com/edithatogo/repository-standards
+2027-01-02T18:14:15.7131291Z ##[endgroup]
+2027-01-02T18:14:15.7131753Z ##[group]Disabling automatic garbage collection
+2027-01-02T18:14:15.7135028Z [command]/usr/bin/git config --local gc.auto 0
+2027-01-02T18:14:15.7164692Z ##[endgroup]
+2027-01-02T18:14:15.7165509Z ##[group]Setting up auth
+2027-01-02T18:14:15.7166041Z Removing SSH command configuration
+2027-01-02T18:14:15.7170309Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-02T18:14:15.7202226Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-02T18:14:16.0534083Z Removing HTTP extra header
+2027-01-02T18:14:16.0544940Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-02T18:14:16.0568283Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-02T18:14:16.0719778Z Removing includeIf entries pointing to credentials config files
+2027-01-02T18:14:16.0725179Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-02T18:14:16.0749795Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-02T18:14:16.0901143Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-01c6bc25-6504-4504-b306-0a7e12e07300.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2027-01-02T18:14:16.0934057Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/repository-standards/repository-standards/.git.path /home/runner/work/_temp/git-credentials-01c6bc25-6504-4504-b306-0a7e12e07300.config
+2027-01-02T18:14:16.0954405Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/repository-standards/repository-standards/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-01c6bc25-6504-4504-b306-0a7e12e07300.config
+2027-01-02T18:14:16.0975764Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-01c6bc25-6504-4504-b306-0a7e12e07300.config
+2027-01-02T18:14:16.0998462Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-01c6bc25-6504-4504-b306-0a7e12e07300.config
+2027-01-02T18:14:16.1019171Z ##[endgroup]
+2027-01-02T18:14:16.1019872Z ##[group]Fetching the repository
+2027-01-02T18:14:16.1024965Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ed9bc1a97ad6fb997078ebeb04697f235cb2d176:refs/remotes/pull/992/merge
+2027-01-02T18:14:17.3853948Z From https://github.com/edithatogo/repository-standards
+2027-01-02T18:14:17.3854539Z  * [new ref]         ed9bc1a97ad6fb997078ebeb04697f235cb2d176 -> pull/992/merge
+2027-01-02T18:14:17.3868972Z ##[endgroup]
+2027-01-02T18:14:17.3870083Z ##[group]Determining the checkout info
+2027-01-02T18:14:17.3870863Z ##[endgroup]
+2027-01-02T18:14:17.3871359Z [command]/usr/bin/git sparse-checkout disable
+2027-01-02T18:14:17.3928188Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2027-01-02T18:14:17.3952715Z ##[group]Checking out the ref
+2027-01-02T18:14:17.3955895Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/992/merge
+2027-01-02T18:14:17.5566004Z Note: switching to 'refs/remotes/pull/992/merge'.
+2027-01-02T18:14:17.5566343Z 
+2027-01-02T18:14:17.5566742Z You are in 'detached HEAD' state. You can look around, make experimental
+2027-01-02T18:14:17.5567211Z changes and commit them, and you can discard any commits you make in this
+2027-01-02T18:14:17.5567643Z state without impacting any branches by switching back to a branch.
+2027-01-02T18:14:17.5567893Z 
+2027-01-02T18:14:17.5568126Z If you want to create a new branch to retain commits you create, you may
+2027-01-02T18:14:17.5568529Z do so (now or later) by using -c with the switch command. Example:
+2027-01-02T18:14:17.5568731Z 
+2027-01-02T18:14:17.5568904Z   git switch -c <new-branch-name>
+2027-01-02T18:14:17.5569147Z 
+2027-01-02T18:14:17.5569274Z Or undo this operation with:
+2027-01-02T18:14:17.5569515Z 
+2027-01-02T18:14:17.5569623Z   git switch -
+2027-01-02T18:14:17.5569898Z 
+2027-01-02T18:14:17.5570102Z Turn off this advice by setting config variable advice.detachedHead to false
+2027-01-02T18:14:17.5570401Z 
+2027-01-02T18:14:17.5570663Z HEAD is now at ed9bc1a Merge bc3a0be4d213eae19dc1c4e8c34a2e3519c74254 into b92da31019bcef4db4d242fb58e6298c2451b7d0
+2027-01-02T18:14:17.5581157Z ##[endgroup]
+2027-01-02T18:14:17.5626487Z [command]/usr/bin/git log -1 --format=%H
+2027-01-02T18:14:17.5648512Z ed9bc1a97ad6fb997078ebeb04697f235cb2d176
+2027-01-02T18:14:17.5654641Z ##[group]Removing auth
+2027-01-02T18:14:17.5654964Z Removing SSH command configuration
+2027-01-02T18:14:17.5657605Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-02T18:14:17.5683149Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-02T18:14:17.5840020Z Removing HTTP extra header
+2027-01-02T18:14:17.5842600Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-02T18:14:17.5866554Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-02T18:14:17.6019163Z Removing includeIf entries pointing to credentials config files
+2027-01-02T18:14:17.6021658Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-02T18:14:17.6046978Z includeif.gitdir:/home/runner/work/repository-standards/repository-standards/.git.path
+2027-01-02T18:14:17.6047655Z includeif.gitdir:/home/runner/work/repository-standards/repository-standards/.git/worktrees/*.path
+2027-01-02T18:14:17.6048113Z includeif.gitdir:/github/workspace/.git.path
+2027-01-02T18:14:17.6048555Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2027-01-02T18:14:17.6054748Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/repository-standards/repository-standards/.git.path
+2027-01-02T18:14:17.6074749Z /home/runner/work/_temp/git-credentials-01c6bc25-6504-4504-b306-0a7e12e07300.config
+2027-01-02T18:14:17.6082696Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/repository-standards/repository-standards/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-01c6bc25\-6504\-4504\-b306\-0a7e12e07300\.config
+2027-01-02T18:14:17.6115450Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/repository-standards/repository-standards/.git/worktrees/*.path
+2027-01-02T18:14:17.6134332Z /home/runner/work/_temp/git-credentials-01c6bc25-6504-4504-b306-0a7e12e07300.config
+2027-01-02T18:14:17.6139902Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/repository-standards/repository-standards/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-01c6bc25\-6504\-4504\-b306\-0a7e12e07300\.config
+2027-01-02T18:14:17.6166437Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2027-01-02T18:14:17.6185169Z /github/runner_temp/git-credentials-01c6bc25-6504-4504-b306-0a7e12e07300.config
+2027-01-02T18:14:17.6190043Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-01c6bc25\-6504\-4504\-b306\-0a7e12e07300\.config
+2027-01-02T18:14:17.6217955Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2027-01-02T18:14:17.6239444Z /github/runner_temp/git-credentials-01c6bc25-6504-4504-b306-0a7e12e07300.config
+2027-01-02T18:14:17.6244703Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-01c6bc25\-6504\-4504\-b306\-0a7e12e07300\.config
+2027-01-02T18:14:17.6270536Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-02T18:14:17.6437733Z Removing credentials config '/home/runner/work/_temp/git-credentials-01c6bc25-6504-4504-b306-0a7e12e07300.config'
+2027-01-02T18:14:17.6444973Z ##[endgroup]
+2027-01-02T18:14:17.6676781Z ##[group]Run edithatogo/repository-standards/.github/actions/security-static@facb351e7b3ed05f3f8d22a0e46b62a249e62a04
+2027-01-02T18:14:17.6677260Z with:
+2027-01-02T18:14:17.6677529Z   profile: python-security
+2027-01-02T18:14:17.6677791Z   public-paths: false
+2027-01-02T18:14:17.6678049Z   enforce-admitted: true
+2027-01-02T18:14:17.6678312Z ##[endgroup]
+2027-01-02T18:14:17.6726831Z ##[start-action display=Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0;id=static.__actions_setup-python]
+2027-01-02T18:14:17.6801629Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2027-01-02T18:14:17.6801982Z with:
+2027-01-02T18:14:17.6802209Z   python-version: 3.15.1
+2027-01-02T18:14:17.6802469Z   check-latest: false
+2027-01-02T18:14:17.6804631Z   token: ***
+2027-01-02T18:14:17.6804943Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2027-01-02T18:14:17.6805301Z   update-environment: true
+2027-01-02T18:14:17.6805643Z   allow-prereleases: false
+2027-01-02T18:14:17.6805902Z   freethreaded: false
+2027-01-02T18:14:17.6806133Z ##[endgroup]
+2027-01-02T18:14:17.7727248Z ##[group]Installed versions
+2027-01-02T18:14:17.8132649Z Version 3.15.1 was not found in the local cache
+2027-01-02T18:14:18.6445271Z Version 3.15.1 is available for downloading
+2027-01-02T18:14:18.6446059Z Download from "https://github.com/actions/python-versions/releases/download/3.15.1-39619321210/python-3.15.1-linux-24.04-x64.tar.gz"
+2027-01-02T18:14:19.6326583Z Extract downloaded archive
+2027-01-02T18:14:19.6443726Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/a3f7a930-855e-4bec-b7c8-09ac3d300a53 -f /home/runner/work/_temp/fa99435f-0a5a-4c08-b983-d84e1be93295
+2027-01-02T18:14:21.7179451Z Execute installation script
+2027-01-02T18:14:21.7260570Z Check if Python hostedtoolcache folder exist...
+2027-01-02T18:14:21.7260911Z Create Python 3.15.1 folder
+2027-01-02T18:14:21.7268986Z Copy Python binaries to hostedtoolcache folder
+2027-01-02T18:14:21.9814065Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2027-01-02T18:14:21.9845208Z Upgrading pip...
+2027-01-02T18:14:23.9251063Z Collecting pip
+2027-01-02T18:14:23.9785778Z Downloading pip-26.3.1-py3-none-any.whl.metadata (4.6 kB)
+2027-01-02T18:14:24.0197611Z Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+2027-01-02T18:14:24.1121876Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 25.5 MB/s  0:00:00
+2027-01-02T18:14:24.1122208Z 
+2027-01-02T18:14:24.2274462Z Installing collected packages: pip
+2027-01-02T18:14:24.2274857Z Attempting uninstall: pip
+2027-01-02T18:14:24.2289151Z Found existing installation: pip 26.2.2
+2027-01-02T18:14:24.2443259Z Uninstalling pip-26.2.2:
+2027-01-02T18:14:24.2475073Z Successfully uninstalled pip-26.2.2
+2027-01-02T18:14:25.1271508Z Successfully installed pip-26.3.1
+2027-01-02T18:14:25.2021567Z Create complete file
+2027-01-02T18:14:25.2054365Z Successfully set up CPython (3.15.1)
+2027-01-02T18:14:25.2055176Z ##[endgroup]
+2027-01-02T18:14:25.2147831Z ##[end-action id=static.__actions_setup-python;outcome=success;conclusion=success;duration_ms=7542]
+2027-01-02T18:14:25.2165919Z ##[start-action display=Acquire verified tools (connected preparation);id=static.prepare]
+2027-01-02T18:14:25.2194736Z ##[group]Run case "$PROFILE" in
+2027-01-02T18:14:25.2195110Z [36;1mcase "$PROFILE" in[0m
+2027-01-02T18:14:25.2195565Z [36;1m  workflow-security) selected_tools=(--tool zizmor --tool ast-grep) ;;[0m
+2027-01-02T18:14:25.2195975Z [36;1m  python-security) selected_tools=(--tool opengrep) ;;[0m
+2027-01-02T18:14:25.2196325Z [36;1m  *) echo '::error::Unsupported static profile'; exit 2 ;;[0m
+2027-01-02T18:14:25.2196674Z [36;1mesac[0m
+2027-01-02T18:14:25.2196985Z [36;1mtool_directory="$(mktemp -d "$RUNNER_TEMP/security-tools.XXXXXXXX")"[0m
+2027-01-02T18:14:25.2197442Z [36;1mreport_directory="$(mktemp -d "$RUNNER_TEMP/security-reports.XXXXXXXX")"[0m
+2027-01-02T18:14:25.2198058Z [36;1mpython -I "$PRODUCER/scripts/security_tooling.py" acquire \[0m
+2027-01-02T18:14:25.2198445Z [36;1m  "${selected_tools[@]}" --directory "$tool_directory"[0m
+2027-01-02T18:14:25.2198895Z [36;1mprintf 'tools=%s\nreports=%s\n' "$tool_directory" "$report_directory" >> "$GITHUB_OUTPUT"[0m
+2027-01-02T18:14:25.6879329Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2027-01-02T18:14:25.6879671Z env:
+2027-01-02T18:14:25.6880233Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:25.6880625Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib/pkgconfig
+2027-01-02T18:14:25.6881012Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:25.6881352Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:25.6881694Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:25.6882087Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib
+2027-01-02T18:14:25.6882683Z   PRODUCER: /home/runner/work/_actions/edithatogo/repository-standards/facb351e7b3ed05f3f8d22a0e46b62a249e62a04/.github/actions/security-static/../../..
+2027-01-02T18:14:25.6883474Z   PROFILE: python-security
+2027-01-02T18:14:25.6883721Z ##[endgroup]
+2027-01-02T18:14:26.3005677Z {"sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808", "status": "verified", "tool": "opengrep", "version": "1.33.1"}
+2027-01-02T18:14:26.3151996Z ##[end-action id=static.prepare;outcome=success;conclusion=success;duration_ms=1098]
+2027-01-02T18:14:26.3160194Z ##[start-action display=Evaluate verified local inputs;id=static.scan]
+2027-01-02T18:14:26.3177060Z ##[group]Run coordinates=()
+2027-01-02T18:14:26.3177396Z [36;1mcoordinates=()[0m
+2027-01-02T18:14:26.3177655Z [36;1mcase "$PUBLIC_PATHS" in[0m
+2027-01-02T18:14:26.3178077Z [36;1m  true) coordinates=(--public-paths) ;;[0m
+2027-01-02T18:14:26.3178424Z [36;1m  false) ;;[0m
+2027-01-02T18:14:26.3178759Z [36;1m  *) echo '::error::Invalid coordinate policy'; exit 2 ;;[0m
+2027-01-02T18:14:26.3179067Z [36;1mesac[0m
+2027-01-02T18:14:26.3179308Z [36;1menrollment=()[0m
+2027-01-02T18:14:26.3179548Z [36;1mcase "$ENFORCE_ADMITTED" in[0m
+2027-01-02T18:14:26.3179914Z [36;1m  false) ;;[0m
+2027-01-02T18:14:26.3180139Z [36;1m  true)[0m
+2027-01-02T18:14:26.3180390Z [36;1m    if [ "$PROFILE" != python-security ]; then[0m
+2027-01-02T18:14:26.3180778Z [36;1m      echo '::error::Admission policy requires the Python profile'; exit 2[0m
+2027-01-02T18:14:26.3181110Z [36;1m    fi[0m
+2027-01-02T18:14:26.3181503Z [36;1m    enrollment=(--enforce-admitted --repository "$CONSUMER_REPOSITORY" --repository-id "$CONSUMER_REPOSITORY_ID")[0m
+2027-01-02T18:14:26.3181964Z [36;1m    ;;[0m
+2027-01-02T18:14:26.3182226Z [36;1m  *) echo '::error::Invalid admission policy'; exit 2 ;;[0m
+2027-01-02T18:14:26.3182573Z [36;1mesac[0m
+2027-01-02T18:14:26.3182778Z [36;1mset +e[0m
+2027-01-02T18:14:26.3183495Z [36;1mpython -I "$PRODUCER/scripts/security_scanners.py" --profile "$PROFILE" \[0m
+2027-01-02T18:14:26.3183983Z [36;1m  --root "$GITHUB_WORKSPACE" --tools "$TOOL_DIRECTORY" \[0m
+2027-01-02T18:14:26.3184359Z [36;1m  --output "$REPORT_DIRECTORY" "${coordinates[@]}" "${enrollment[@]}"[0m
+2027-01-02T18:14:26.3184688Z [36;1mscan_exit=$?[0m
+2027-01-02T18:14:26.3184927Z [36;1mset -e[0m
+2027-01-02T18:14:26.3185219Z [36;1mprintf 'exit-code=%s\n' "$scan_exit" >> "$GITHUB_OUTPUT"[0m
+2027-01-02T18:14:26.3185564Z [36;1mcase "$scan_exit" in[0m
+2027-01-02T18:14:26.3185800Z [36;1m  0|1)[0m
+2027-01-02T18:14:26.3186185Z [36;1m    if python -I "$PRODUCER/scripts/security_reports.py" completed "$REPORT_DIRECTORY/reports.json"; then[0m
+2027-01-02T18:14:26.3186654Z [36;1m      printf 'reports-complete=true\n' >> "$GITHUB_OUTPUT"[0m
+2027-01-02T18:14:26.3186972Z [36;1m    fi[0m
+2027-01-02T18:14:26.3187192Z [36;1m    ;;[0m
+2027-01-02T18:14:26.3187399Z [36;1mesac[0m
+2027-01-02T18:14:26.3218050Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2027-01-02T18:14:26.3218363Z env:
+2027-01-02T18:14:26.3218855Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:26.3219238Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib/pkgconfig
+2027-01-02T18:14:26.3219638Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:26.3219988Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:26.3220324Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:26.3220678Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib
+2027-01-02T18:14:26.3221285Z   PRODUCER: /home/runner/work/_actions/edithatogo/repository-standards/facb351e7b3ed05f3f8d22a0e46b62a249e62a04/.github/actions/security-static/../../..
+2027-01-02T18:14:26.3221831Z   PROFILE: python-security
+2027-01-02T18:14:26.3222087Z   PUBLIC_PATHS: false
+2027-01-02T18:14:26.3222316Z   ENFORCE_ADMITTED: true
+2027-01-02T18:14:26.3222596Z   CONSUMER_REPOSITORY: edithatogo/repository-standards
+2027-01-02T18:14:26.3223042Z   CONSUMER_REPOSITORY_ID: 1318044577
+2027-01-02T18:14:26.3223374Z   TOOL_DIRECTORY: /home/runner/work/_temp/security-tools.OchoN2BT
+2027-01-02T18:14:26.3223814Z   REPORT_DIRECTORY: /home/runner/work/_temp/security-reports.QJsoSeSN
+2027-01-02T18:14:26.3224140Z ##[endgroup]
+2027-01-02T18:14:43.0960752Z {"gate_exit_code": 1, "profile": "python-security", "reports": 1}
+2027-01-02T18:14:43.1408107Z {"completed":true,"reports":1,"status":"valid"}
+2027-01-02T18:14:43.1466185Z ##[end-action id=static.scan;outcome=success;conclusion=success;duration_ms=16830]
+2027-01-02T18:14:43.1468651Z ##[start-action display=Retain sanitized reports;id=static.artifact]
+2027-01-02T18:14:43.1503507Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2027-01-02T18:14:43.1503874Z with:
+2027-01-02T18:14:43.1504310Z   name: security-python-security-python-security-enforced-53337542584-1
+2027-01-02T18:14:43.1505076Z   path: /home/runner/work/_temp/security-reports.QJsoSeSN/reports.json
+/home/runner/work/_temp/security-reports.QJsoSeSN/results.sarif
+/home/runner/work/_temp/security-reports.QJsoSeSN/metrics.json
+
+2027-01-02T18:14:43.1505751Z   if-no-files-found: error
+2027-01-02T18:14:43.1506010Z   retention-days: 7
+2027-01-02T18:14:43.1506238Z   compression-level: 6
+2027-01-02T18:14:43.1506475Z   overwrite: false
+2027-01-02T18:14:43.1506733Z   include-hidden-files: false
+2027-01-02T18:14:43.1506977Z   archive: true
+2027-01-02T18:14:43.1507176Z env:
+2027-01-02T18:14:43.1507458Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:43.1507831Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib/pkgconfig
+2027-01-02T18:14:43.1508224Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:43.1508605Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:43.1508944Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:43.1509311Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib
+2027-01-02T18:14:43.1509612Z ##[endgroup]
+2027-01-02T18:14:43.2681418Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2027-01-02T18:14:43.2683672Z The least common ancestor is /home/runner/work/_temp/security-reports.QJsoSeSN. This will be the root directory of the artifact
+2027-01-02T18:14:43.2684547Z With the provided path, there will be 3 files uploaded
+2027-01-02T18:14:43.2687491Z Artifact name is valid!
+2027-01-02T18:14:43.2688221Z Root directory input is valid!
+2027-01-02T18:14:43.7432658Z Uploading artifact: security-python-security-python-security-enforced-53337542584-1.zip
+2027-01-02T18:14:43.7460118Z Beginning upload of artifact content to blob storage
+2027-01-02T18:14:44.1257509Z Uploaded bytes 3064
+2027-01-02T18:14:44.2175768Z Finished uploading artifact content to blob storage!
+2027-01-02T18:14:44.2176569Z SHA256 digest of uploaded artifact is 218eeb8431100caf8030247d924a3ed89fe8aca9a95c5ecd539bcff6ec7bbdb5
+2027-01-02T18:14:44.2177289Z Finalizing artifact upload
+2027-01-02T18:14:44.7537804Z Artifact security-python-security-python-security-enforced-53337542584-1 successfully finalized. Artifact ID 18481646272
+2027-01-02T18:14:44.7538701Z Artifact security-python-security-python-security-enforced-53337542584-1 has been successfully uploaded! Final size is 3064 bytes. Artifact ID is 18481646272
+2027-01-02T18:14:44.7539596Z Artifact download URL: https://github.com/edithatogo/repository-standards/actions/runs/53337542584/artifacts/18481646272
+2027-01-02T18:14:44.7608967Z ##[end-action id=static.artifact;outcome=success;conclusion=success;duration_ms=1613]
+2027-01-02T18:14:44.7662725Z ##[group]Run case "$SCAN_EXIT" in
+2027-01-02T18:14:44.7663235Z [36;1mcase "$SCAN_EXIT" in[0m
+2027-01-02T18:14:44.7663522Z [36;1m  0) exit 0 ;;[0m
+2027-01-02T18:14:44.7663794Z [36;1m  1|2) exit "$SCAN_EXIT" ;;[0m
+2027-01-02T18:14:44.7664112Z [36;1m  *) echo '::error::Missing scanner gate'; exit 2 ;;[0m
+2027-01-02T18:14:44.7664420Z [36;1mesac[0m
+2027-01-02T18:14:44.7694378Z shell: /usr/bin/bash -e {0}
+2027-01-02T18:14:44.7694667Z env:
+2027-01-02T18:14:44.7694961Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:44.7695357Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib/pkgconfig
+2027-01-02T18:14:44.7695791Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:44.7696156Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:44.7696506Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:44.7696903Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib
+2027-01-02T18:14:44.7697303Z   SCAN_EXIT: 1
+2027-01-02T18:14:44.7697577Z ##[endgroup]
+2027-01-02T18:14:44.7749774Z ##[error]Process completed with exit code 1.
+2027-01-02T18:14:44.7789203Z ##[group]Run python -I - <<'PY'
+2027-01-02T18:14:44.7790188Z [36;1mpython -I - <<'PY'[0m
+2027-01-02T18:14:44.7790451Z [36;1mimport hashlib[0m
+2027-01-02T18:14:44.7790704Z [36;1mimport importlib.util[0m
+2027-01-02T18:14:44.7790956Z [36;1mimport json[0m
+2027-01-02T18:14:44.7791232Z [36;1mimport os[0m
+2027-01-02T18:14:44.7791470Z [36;1mfrom pathlib import Path[0m
+2027-01-02T18:14:44.7791727Z [36;1mimport sys[0m
+2027-01-02T18:14:44.7791956Z [36;1mimport time[0m
+2027-01-02T18:14:44.7792189Z [36;1m[0m
+2027-01-02T18:14:44.7792532Z [36;1msys.dont_write_bytecode = True[0m
+2027-01-02T18:14:44.7793032Z [36;1mroot = Path(os.environ["GITHUB_WORKSPACE"]).absolute()[0m
+2027-01-02T18:14:44.7793414Z [36;1mtemporary = Path(os.environ["RUNNER_TEMP"]).absolute()[0m
+2027-01-02T18:14:44.7793832Z [36;1mproducer_commit = "facb351e7b3ed05f3f8d22a0e46b62a249e62a04"[0m
+2027-01-02T18:14:44.7794407Z [36;1mproducer = root.parent.parent / "_actions/edithatogo/repository-standards" / producer_commit[0m
+2027-01-02T18:14:44.7794863Z [36;1moutput = temporary / "scheduled-apply-observation"[0m
+2027-01-02T18:14:44.7795276Z [36;1mif (root.resolve(strict=True) != root or temporary.resolve(strict=True) != temporary[0m
+2027-01-02T18:14:44.7795722Z [36;1m        or output.is_relative_to(root)):[0m
+2027-01-02T18:14:44.7796114Z [36;1m    raise SystemExit("physical paths and external observation output are required")[0m
+2027-01-02T18:14:44.7796543Z [36;1moutput.mkdir(mode=0o700, exist_ok=False)[0m
+2027-01-02T18:14:44.7796869Z [36;1mstage = "checking_received_producer"[0m
+2027-01-02T18:14:44.7797232Z [36;1mrecord = {"schema_version": 1, "status": "incomplete", "gate_effect": "none",[0m
+2027-01-02T18:14:44.7797605Z [36;1m          "admission_changed": False}[0m
+2027-01-02T18:14:44.7797939Z [36;1msource_path = "infra/github-settings/scheduled_apply.py"[0m
+2027-01-02T18:14:44.7798409Z [36;1msource_blob = "b144389f94b40a5bb7ebbf9ac3d261f38b963e6f"[0m
+2027-01-02T18:14:44.7798728Z [36;1mmodule_blobs = {[0m
+2027-01-02T18:14:44.7799070Z [36;1m    "scripts/security_opengrep.py": "562809b3f3f0ade59b2f3a08f3a1b456eed495e3",[0m
+2027-01-02T18:14:44.7799578Z [36;1m    "scripts/security_opengrep_review.py": "a7d68304db640c9bc949d57177d3a840cdabd331",[0m
+2027-01-02T18:14:44.7800073Z [36;1m    "scripts/security_opengrep_admissions.py": "6c7d7e38ffe1c870a71655189031e4cc4dfc0d45",[0m
+2027-01-02T18:14:44.7800741Z [36;1m    "opengrep/scan_qodana.py": "6af5de6c352e0d4a6942e36d7c4ef8ac39fe8727",[0m
+2027-01-02T18:14:44.7801073Z [36;1m}[0m
+2027-01-02T18:14:44.7801322Z [36;1mtry:[0m
+2027-01-02T18:14:44.7801536Z [36;1m    closure = {}[0m
+2027-01-02T18:14:44.7801823Z [36;1m    for name, expected_blob in module_blobs.items():[0m
+2027-01-02T18:14:44.7802156Z [36;1m        path = producer / name[0m
+2027-01-02T18:14:44.7802566Z [36;1m        if path.resolve(strict=True) != path or not path.is_file() or path.stat().st_size > 1048576:[0m
+2027-01-02T18:14:44.7803173Z [36;1m            raise ValueError("received producer path mismatch")[0m
+2027-01-02T18:14:44.7803493Z [36;1m        raw = path.read_bytes()[0m
+2027-01-02T18:14:44.7803912Z [36;1m        actual_blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()[0m
+2027-01-02T18:14:44.7804306Z [36;1m        if actual_blob != expected_blob:[0m
+2027-01-02T18:14:44.7804630Z [36;1m            raise ValueError("received producer code mismatch")[0m
+2027-01-02T18:14:44.7805019Z [36;1m        closure[name] = hashlib.sha256(raw).hexdigest()[0m
+2027-01-02T18:14:44.7805320Z [36;1m[0m
+2027-01-02T18:14:44.7805541Z [36;1m    def load(name, relative):[0m
+2027-01-02T18:14:44.7806002Z [36;1m        spec = importlib.util.spec_from_file_location(name, producer / relative)[0m
+2027-01-02T18:14:44.7806384Z [36;1m        if spec is None or spec.loader is None:[0m
+2027-01-02T18:14:44.7806761Z [36;1m            raise ValueError("received producer module unavailable")[0m
+2027-01-02T18:14:44.7807252Z [36;1m        module = importlib.util.module_from_spec(spec)[0m
+2027-01-02T18:14:44.7807603Z [36;1m        sys.modules[name] = module[0m
+2027-01-02T18:14:44.7807949Z [36;1m        spec.loader.exec_module(module)[0m
+2027-01-02T18:14:44.7808227Z [36;1m        return module[0m
+2027-01-02T18:14:44.7808531Z [36;1m[0m
+2027-01-02T18:14:44.7808894Z [36;1m    review = load("security_opengrep_review", "scripts/security_opengrep_review.py")[0m
+2027-01-02T18:14:44.7809357Z [36;1m    opengrep = load("security_opengrep", "scripts/security_opengrep.py")[0m
+2027-01-02T18:14:44.7809828Z [36;1m    admissions = load("security_opengrep_admissions", "scripts/security_opengrep_admissions.py")[0m
+2027-01-02T18:14:44.7810291Z [36;1m    stage = "binding_existing_engine_and_public_source"[0m
+2027-01-02T18:14:44.7810732Z [36;1m    engines = [directory / "opengrep" for directory in temporary.glob("security-tools.*")[0m
+2027-01-02T18:14:44.7811136Z [36;1m               if (directory / "opengrep").is_file()][0m
+2027-01-02T18:14:44.7811460Z [36;1m    if len(engines) != 1:[0m
+2027-01-02T18:14:44.7811880Z [36;1m        raise ValueError("existing verified engine is not unique")[0m
+2027-01-02T18:14:44.7812224Z [36;1m    engine = engines[0][0m
+2027-01-02T18:14:44.7812617Z [36;1m    engine_sha = "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808"[0m
+2027-01-02T18:14:44.7813285Z [36;1m    manifest_sha = "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b"[0m
+2027-01-02T18:14:44.7813820Z [36;1m    catalogue_sha = "6c0fff5750af5ffc1977bbd6c96176c6a96bd7a710360ccb66744305f2279eae"[0m
+2027-01-02T18:14:44.7814244Z [36;1m    deadline = time.monotonic() + 300[0m
+2027-01-02T18:14:44.7814679Z [36;1m    reader = admissions.ContextReader(root, opengrep.run_bounded, deadline)[0m
+2027-01-02T18:14:44.7815121Z [36;1m    if reader.indexed.get(source_path) != ("100644", source_blob):[0m
+2027-01-02T18:14:44.7815995Z [36;1m        raise ValueError("classified public source mismatch")[0m
+2027-01-02T18:14:44.7816393Z [36;1m    source_sha = reader.file_digest(source_path)[0m
+2027-01-02T18:14:44.7816760Z [36;1m    commit = reader.git(["rev-parse", "HEAD"], 128).decode().strip()[0m
+2027-01-02T18:14:44.7817190Z [36;1m    tree = reader.git(["rev-parse", "HEAD^{tree}"], 128).decode().strip()[0m
+2027-01-02T18:14:44.7817533Z [36;1m    expected = {[0m
+2027-01-02T18:14:44.7817888Z [36;1m        "engine": {"name": "opengrep", "version": "1.33.1", "sha256": engine_sha},[0m
+2027-01-02T18:14:44.7818279Z [36;1m        "rules": {"manifest_sha256": manifest_sha,[0m
+2027-01-02T18:14:44.7818658Z [36;1m                  "effective_sha256": opengrep.effective_rules_sha256(manifest_sha)},[0m
+2027-01-02T18:14:44.7819195Z [36;1m        "producer_config_sha256": opengrep.review_configuration_sha256(),[0m
+2027-01-02T18:14:44.7819542Z [36;1m    }[0m
+2027-01-02T18:14:44.7819786Z [36;1m    consumer = admissions.load_catalogue([0m
+2027-01-02T18:14:44.7820171Z [36;1m        producer / "profiles/opengrep-frozen-admissions.json", catalogue_sha,[0m
+2027-01-02T18:14:44.7820647Z [36;1m        expected=expected, repository="edithatogo/repository-standards",[0m
+2027-01-02T18:14:44.7821037Z [36;1m        repository_id=1318044577, source=".",[0m
+2027-01-02T18:14:44.7821307Z [36;1m    )[0m
+2027-01-02T18:14:44.7821585Z [36;1m    before = opengrep.inventory(root, ".")[0m
+2027-01-02T18:14:44.7821883Z [36;1m    stage = "complete_native_observation"[0m
+2027-01-02T18:14:44.7822189Z [36;1m    native, receipt = opengrep.scan([0m
+2027-01-02T18:14:44.7822571Z [36;1m        root, engine, ".", engine_sha256=engine_sha, manifest_sha256=manifest_sha,[0m
+2027-01-02T18:14:44.7823150Z [36;1m        engine_version="1.33.1", timeout=300, jobs=4,[0m
+2027-01-02T18:14:44.7823457Z [36;1m    )[0m
+2027-01-02T18:14:44.7823710Z [36;1m    if opengrep.inventory(root, ".") != before:[0m
+2027-01-02T18:14:44.7824042Z [36;1m        raise ValueError("source inventory changed")[0m
+2027-01-02T18:14:44.7824419Z [36;1m    stage = "matching_unchanged_received_catalogue"[0m
+2027-01-02T18:14:44.7824836Z [36;1m    counts, applied = admissions.match_admissions([0m
+2027-01-02T18:14:44.7825234Z [36;1m        root, consumer, native, targets=before["targets"],[0m
+2027-01-02T18:14:44.7825639Z [36;1m        run_process=opengrep.run_bounded, deadline=deadline,[0m
+2027-01-02T18:14:44.7825942Z [36;1m    )[0m
+2027-01-02T18:14:44.7826265Z [36;1m    remaining = [finding for finding, admitted in zip(native["results"], counts)[0m
+2027-01-02T18:14:44.7826720Z [36;1m                 if finding["extra"]["severity"] in {"WARNING", "ERROR"} and not admitted][0m
+2027-01-02T18:14:44.7827205Z [36;1m    stage = "classifying_one_public_observation"[0m
+2027-01-02T18:14:44.7827520Z [36;1m    if len(remaining) != 1:[0m
+2027-01-02T18:14:44.7827815Z [36;1m        raise ValueError("unexpected unresolved count")[0m
+2027-01-02T18:14:44.7828153Z [36;1m    finding = remaining[0][0m
+2027-01-02T18:14:44.7828434Z [36;1m    rule = "python_urlopen_rule-urllib-urlopen"[0m
+2027-01-02T18:14:44.7828837Z [36;1m    if (finding["path"] != source_path or finding["check_id"] != rule[0m
+2027-01-02T18:14:44.7829205Z [36;1m            or finding["extra"]["severity"] != "WARNING"):[0m
+2027-01-02T18:14:44.7829625Z [36;1m        raise ValueError("unexpected unresolved source")[0m
+2027-01-02T18:14:44.7829992Z [36;1m    if any(row["path"] == "tooling/npm-cli/rebuild_distributions.py"[0m
+2027-01-02T18:14:44.7830358Z [36;1m           and row["check_id"] == rule for row in native["results"]):[0m
+2027-01-02T18:14:44.7830801Z [36;1m        raise ValueError("historical fixed observation returned")[0m
+2027-01-02T18:14:44.7831237Z [36;1m    if any(row["path"] == source_path and row["rule_id"] == rule for row in consumer["findings"]):[0m
+2027-01-02T18:14:44.7831683Z [36;1m        raise ValueError("target already has a received admission")[0m
+2027-01-02T18:14:44.7832045Z [36;1m    reader.recheck()[0m
+2027-01-02T18:14:44.7832334Z [36;1m    for name, expected_sha in closure.items():[0m
+2027-01-02T18:14:44.7832754Z [36;1m        if hashlib.sha256((producer / name).read_bytes()).hexdigest() != expected_sha:[0m
+2027-01-02T18:14:44.7833307Z [36;1m            raise ValueError("received producer changed")[0m
+2027-01-02T18:14:44.7833652Z [36;1m    record = {[0m
+2027-01-02T18:14:44.7833939Z [36;1m        "schema_version": 1, "status": "observed_unresolved",[0m
+2027-01-02T18:14:44.7834322Z [36;1m        "kind": "classified_public_scheduled_apply_native_observation",[0m
+2027-01-02T18:14:44.7834788Z [36;1m        "producer_commit": producer_commit, "producer_module_sha256": closure,[0m
+2027-01-02T18:14:44.7835165Z [36;1m        "consumer_commit": commit, "consumer_tree": tree,[0m
+2027-01-02T18:14:44.7835584Z [36;1m        "source": {"path": source_path, "git_blob": source_blob, "sha256": source_sha},[0m
+2027-01-02T18:14:44.7835991Z [36;1m        "receipt": receipt, "catalogue_sha256": catalogue_sha,[0m
+2027-01-02T18:14:44.7836434Z [36;1m        "admission_counts": applied, "unresolved_warning_error_count": 1,[0m
+2027-01-02T18:14:44.7836781Z [36;1m        "native_finding": finding,[0m
+2027-01-02T18:14:44.7837114Z [36;1m        "native_finding_sha256": review.native_finding_sha256(finding),[0m
+2027-01-02T18:14:44.7837613Z [36;1m        "native_finding_inventory_sha256": review.finding_inventory_sha256(native["results"]),[0m
+2027-01-02T18:14:44.7838039Z [36;1m        "gate_effect": "none", "admission_changed": False,[0m
+2027-01-02T18:14:44.7838412Z [36;1m        "historical_rebuild_entry_retained_inactive": True,[0m
+2027-01-02T18:14:44.7838709Z [36;1m    }[0m
+2027-01-02T18:14:44.7838961Z [36;1mexcept Exception:[0m
+2027-01-02T18:14:44.7839236Z [36;1m    record["failure_stage"] = stage[0m
+2027-01-02T18:14:44.7839583Z [36;1m    data = (json.dumps(record, sort_keys=True, indent=2) + "\n").encode()[0m
+2027-01-02T18:14:44.7840059Z [36;1m    (output / "observation.json").write_bytes(data)[0m
+2027-01-02T18:14:44.7840537Z [36;1m    print(json.dumps({"status": "incomplete", "failure_stage": stage, "gate_effect": "none"}))[0m
+2027-01-02T18:14:44.7840927Z [36;1m    raise SystemExit(2) from None[0m
+2027-01-02T18:14:44.7841368Z [36;1mdata = (json.dumps(record, sort_keys=True, indent=2, ensure_ascii=True) + "\n").encode()[0m
+2027-01-02T18:14:44.7841809Z [36;1m(output / "observation.json").write_bytes(data)[0m
+2027-01-02T18:14:44.7842219Z [36;1mprint('SCHEDULED_APPLY_NATIVE_OBSERVATION ' + data.decode('ascii'), end='')[0m
+2027-01-02T18:14:44.7842658Z [36;1mprint(json.dumps({"status": "observed_unresolved", "bytes": len(data),[0m
+2027-01-02T18:14:44.7843258Z [36;1m                  "sha256": hashlib.sha256(data).hexdigest(), "gate_effect": "none"}))[0m
+2027-01-02T18:14:44.7843616Z [36;1mPY[0m
+2027-01-02T18:14:44.7863952Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2027-01-02T18:14:44.7865256Z env:
+2027-01-02T18:14:44.7865582Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:44.7865976Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib/pkgconfig
+2027-01-02T18:14:44.7866355Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:44.7866735Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:44.7867063Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:14:44.7867428Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib
+2027-01-02T18:14:44.7867772Z ##[endgroup]
+2027-01-02T18:15:00.6837424Z SCHEDULED_APPLY_NATIVE_OBSERVATION {
+2027-01-02T18:15:00.6838101Z   "admission_changed": false,
+2027-01-02T18:15:00.6838659Z   "admission_counts": {
+2027-01-02T18:15:00.6839132Z     "applied_admissions": 93,
+2027-01-02T18:15:00.6839679Z     "inactive_admissions": 2
+2027-01-02T18:15:00.6840160Z   },
+2027-01-02T18:15:00.6840834Z   "catalogue_sha256": "6c0fff5750af5ffc1977bbd6c96176c6a96bd7a710360ccb66744305f2279eae",
+2027-01-02T18:15:00.6841505Z   "consumer_commit": "ed9bc1a97ad6fb997078ebeb04697f235cb2d176",
+2027-01-02T18:15:00.6841991Z   "consumer_tree": "a3a0bf058d441f8fc0a20f0d713b1f4ec3f4275c",
+2027-01-02T18:15:00.6842449Z   "gate_effect": "none",
+2027-01-02T18:15:00.6843081Z   "historical_rebuild_entry_retained_inactive": true,
+2027-01-02T18:15:00.6843549Z   "kind": "classified_public_scheduled_apply_native_observation",
+2027-01-02T18:15:00.6844126Z   "native_finding": {
+2027-01-02T18:15:00.6844498Z     "check_id": "python_urlopen_rule-urllib-urlopen",
+2027-01-02T18:15:00.6844901Z     "end": {
+2027-01-02T18:15:00.6845162Z       "col": 53,
+2027-01-02T18:15:00.6845404Z       "line": 78,
+2027-01-02T18:15:00.6845704Z       "offset": 2358
+2027-01-02T18:15:00.6846028Z     },
+2027-01-02T18:15:00.6846295Z     "extra": {
+2027-01-02T18:15:00.6846558Z       "engine_kind": "OSS",
+2027-01-02T18:15:00.6847227Z       "fingerprint": "7d8b26436581d75697b0ef9ed6cf2a2d92fff463397dd11c8a48ce922e66f39889d745a2bed53a14ae6fa13ca99c2b05eb1c39c36feee8097e00a68bbe12b965_0",
+2027-01-02T18:15:00.6847990Z       "is_ignored": false,
+2027-01-02T18:15:00.6848442Z       "lines": "    with urllib.request.urlopen(request, timeout=30) as response:",
+2027-01-02T18:15:00.6850650Z       "message": "The application was found passing in a non-literal value to the `urllib` methods which issue\nrequests. `urllib` supports the `file://` scheme, which may allow an adversary who can control\nthe URL value to read arbitrary files on the file system.\n\nTo remediate this issue either hardcode the URLs being used in urllib or use the `requests`\nmodule instead.\n\nExample using the `requests` module to issue an HTTPS request:\n```\nimport requests\n# Issue a GET request to https://example.com with a timeout of 10 seconds\nresponse = requests.get('https://example.com', timeout=10)\n# Work with the response object\n# ...\n```\n",
+2027-01-02T18:15:00.6853095Z       "metadata": {
+2027-01-02T18:15:00.6853457Z         "category": "security",
+2027-01-02T18:15:00.6853850Z         "cwe": "CWE-939",
+2027-01-02T18:15:00.6854121Z         "owasp": [
+2027-01-02T18:15:00.6854458Z           "A1:2017-Injection",
+2027-01-02T18:15:00.6855094Z           "A03:2021-Injection"
+2027-01-02T18:15:00.6855474Z         ],
+2027-01-02T18:15:00.6855802Z         "security-severity": "Medium",
+2027-01-02T18:15:00.6856433Z         "shortDescription": "Improper authorization in handler for custom URL scheme"
+2027-01-02T18:15:00.6857000Z       },
+2027-01-02T18:15:00.6857311Z       "metavars": {
+2027-01-02T18:15:00.6857662Z         "$1": {
+2027-01-02T18:15:00.6857971Z           "abstract_content": "urlopen",
+2027-01-02T18:15:00.6858319Z           "end": {
+2027-01-02T18:15:00.6858676Z             "col": 8,
+2027-01-02T18:15:00.6858964Z             "line": 1,
+2027-01-02T18:15:00.6859319Z             "offset": 7
+2027-01-02T18:15:00.6859632Z           },
+2027-01-02T18:15:00.6859970Z           "start": {
+2027-01-02T18:15:00.6860274Z             "col": 1,
+2027-01-02T18:15:00.6860577Z             "line": 1,
+2027-01-02T18:15:00.6860958Z             "offset": 0
+2027-01-02T18:15:00.6861248Z           }
+2027-01-02T18:15:00.6861553Z         },
+2027-01-02T18:15:00.6861828Z         "$METHOD": {
+2027-01-02T18:15:00.6862135Z           "abstract_content": "urlopen",
+2027-01-02T18:15:00.6862693Z           "end": {
+2027-01-02T18:15:00.6863239Z             "col": 32,
+2027-01-02T18:15:00.6863581Z             "line": 78,
+2027-01-02T18:15:00.6863971Z             "offset": 2337
+2027-01-02T18:15:00.6864431Z           },
+2027-01-02T18:15:00.6864870Z           "start": {
+2027-01-02T18:15:00.6865277Z             "col": 25,
+2027-01-02T18:15:00.6865741Z             "line": 78,
+2027-01-02T18:15:00.6866241Z             "offset": 2330
+2027-01-02T18:15:00.6866787Z           }
+2027-01-02T18:15:00.6867261Z         }
+2027-01-02T18:15:00.6867682Z       },
+2027-01-02T18:15:00.6868099Z       "severity": "WARNING",
+2027-01-02T18:15:00.6868479Z       "validation_state": "NO_VALIDATOR"
+2027-01-02T18:15:00.6868822Z     },
+2027-01-02T18:15:00.6869193Z     "path": "infra/github-settings/scheduled_apply.py",
+2027-01-02T18:15:00.6869692Z     "start": {
+2027-01-02T18:15:00.6870137Z       "col": 10,
+2027-01-02T18:15:00.6870552Z       "line": 78,
+2027-01-02T18:15:00.6870965Z       "offset": 2315
+2027-01-02T18:15:00.6871362Z     }
+2027-01-02T18:15:00.6871667Z   },
+2027-01-02T18:15:00.6872254Z   "native_finding_inventory_sha256": "95e89854ba50f20ffb0a188164cd440c8262da065889aaa0157b344aca29846c",
+2027-01-02T18:15:00.6873270Z   "native_finding_sha256": "2f1af2077c68095e0c5eba74c2814c674766afa3def7b2cb648da26d621f6ec1",
+2027-01-02T18:15:00.6873909Z   "producer_commit": "facb351e7b3ed05f3f8d22a0e46b62a249e62a04",
+2027-01-02T18:15:00.6874470Z   "producer_module_sha256": {
+2027-01-02T18:15:00.6875006Z     "opengrep/scan_qodana.py": "5f73e87e1a6336f3599fc3c5730ac91a19cefb89ff27709e4614e140e89d06e9",
+2027-01-02T18:15:00.6875805Z     "scripts/security_opengrep.py": "2692fe8ba13cb779a03c259288347ef4072b6f10810545a1f6996951d99b0a34",
+2027-01-02T18:15:00.6876606Z     "scripts/security_opengrep_admissions.py": "deb5f4910563d8b0c2547ca6b47dc40589216ddb35039f5c2cf3b10056007c5f",
+2027-01-02T18:15:00.6877621Z     "scripts/security_opengrep_review.py": "3b5651f2e73cf35c18ec6f5d2c01c6f5f9a80d6989d3b0343b81d95e9b22b75a"
+2027-01-02T18:15:00.6878273Z   },
+2027-01-02T18:15:00.6878576Z   "receipt": {
+2027-01-02T18:15:00.6878999Z     "accepted_option_notices": 1,
+2027-01-02T18:15:00.6879413Z     "advisory_findings": 152,
+2027-01-02T18:15:00.6879798Z     "analysis_errors": 0,
+2027-01-02T18:15:00.6880163Z     "compatibility_transforms": [
+2027-01-02T18:15:00.6880550Z       {
+2027-01-02T18:15:00.6881019Z         "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+2027-01-02T18:15:00.6881717Z         "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e",
+2027-01-02T18:15:00.6882316Z         "name": "python-wildcard-call-selector",
+2027-01-02T18:15:00.6883178Z         "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+2027-01-02T18:15:00.6884060Z         "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+2027-01-02T18:15:00.6885230Z         "rule_id": "python_exec_rule-linux-command-wildcard-injection"
+2027-01-02T18:15:00.6885881Z       }
+2027-01-02T18:15:00.6886356Z     ],
+2027-01-02T18:15:00.6886855Z     "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+2027-01-02T18:15:00.6887485Z     "engine_version": "1.33.1",
+2027-01-02T18:15:00.6887992Z     "historical_registry_parity": "unavailable",
+2027-01-02T18:15:00.6888587Z     "inventory_sha256": "cf40dd1716ef0f35d2a58895efa0ae949ccbd2edcf8011ef7574376ce4e68b7c",
+2027-01-02T18:15:00.6889330Z     "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+2027-01-02T18:15:00.6889887Z     "mode": "offline-python-advisory",
+2027-01-02T18:15:00.6890350Z     "rules_license": "MIT",
+2027-01-02T18:15:00.6890668Z     "rules_loaded": 68,
+2027-01-02T18:15:00.6891048Z     "rules_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+2027-01-02T18:15:00.6891647Z     "scanned_python_files": 832,
+2027-01-02T18:15:00.6892118Z     "skipped_files": 0,
+2027-01-02T18:15:00.6892569Z     "source_bytes": 11780571,
+2027-01-02T18:15:00.6893152Z     "source_kind": "tracked-worktree",
+2027-01-02T18:15:00.6893598Z     "tracked_python_files": 832
+2027-01-02T18:15:00.6894142Z   },
+2027-01-02T18:15:00.6894431Z   "schema_version": 1,
+2027-01-02T18:15:00.6894748Z   "source": {
+2027-01-02T18:15:00.6895098Z     "git_blob": "b144389f94b40a5bb7ebbf9ac3d261f38b963e6f",
+2027-01-02T18:15:00.6895680Z     "path": "infra/github-settings/scheduled_apply.py",
+2027-01-02T18:15:00.6896247Z     "sha256": "e48d6c531d1378100f527c58d737fcca7a445dc261d5549bdf42a6246efae14b"
+2027-01-02T18:15:00.6896704Z   },
+2027-01-02T18:15:00.6897018Z   "status": "observed_unresolved",
+2027-01-02T18:15:00.6897404Z   "unresolved_warning_error_count": 1
+2027-01-02T18:15:00.6897722Z }
+2027-01-02T18:15:00.6898376Z {"status": "observed_unresolved", "bytes": 5039, "sha256": "58b9806f0bcf8c9252571ca20199a61cd2997658a9eb02e9369d0ca2a8fea352", "gate_effect": "none"}
+2027-01-02T18:15:00.7002257Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2027-01-02T18:15:00.7002662Z with:
+2027-01-02T18:15:00.7003155Z   name: scheduled-apply-urllib-observation-53337542584-1
+2027-01-02T18:15:00.7003746Z   path: /home/runner/work/_temp/scheduled-apply-observation/observation.json
+2027-01-02T18:15:00.7004127Z   if-no-files-found: error
+2027-01-02T18:15:00.7004390Z   retention-days: 7
+2027-01-02T18:15:00.7004703Z   compression-level: 6
+2027-01-02T18:15:00.7004983Z   overwrite: false
+2027-01-02T18:15:00.7005300Z   include-hidden-files: false
+2027-01-02T18:15:00.7005597Z   archive: true
+2027-01-02T18:15:00.7005810Z env:
+2027-01-02T18:15:00.7006100Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:15:00.7006491Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib/pkgconfig
+2027-01-02T18:15:00.7006941Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:15:00.7007386Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:15:00.7007754Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.1/x64
+2027-01-02T18:15:00.7008107Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.1/x64/lib
+2027-01-02T18:15:00.7008467Z ##[endgroup]
+2027-01-02T18:15:00.8181637Z With the provided path, there will be 1 file uploaded
+2027-01-02T18:15:00.8204019Z Artifact name is valid!
+2027-01-02T18:15:00.8223902Z Root directory input is valid!
+2027-01-02T18:15:01.2127564Z Uploading artifact: scheduled-apply-urllib-observation-53337542584-1.zip
+2027-01-02T18:15:01.2156244Z Beginning upload of artifact content to blob storage
+2027-01-02T18:15:01.5816965Z Uploaded bytes 2470
+2027-01-02T18:15:01.6729884Z Finished uploading artifact content to blob storage!
+2027-01-02T18:15:01.6730957Z SHA256 digest of uploaded artifact is e622af1d9fe828ad72595c5be564e5a99559def654bcd300e3bc95699353180e
+2027-01-02T18:15:01.6731701Z Finalizing artifact upload
+2027-01-02T18:15:02.1910764Z Artifact scheduled-apply-urllib-observation-53337542584-1 successfully finalized. Artifact ID 18481487342
+2027-01-02T18:15:02.1911547Z Artifact scheduled-apply-urllib-observation-53337542584-1 has been successfully uploaded! Final size is 2470 bytes. Artifact ID is 18481487342
+2027-01-02T18:15:02.1913353Z Artifact download URL: https://github.com/edithatogo/repository-standards/actions/runs/53337542584/artifacts/18481487342
+2027-01-02T18:15:02.2092033Z Post job cleanup.
+2027-01-02T18:15:02.2096504Z ##[start-action display=Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0;id=__cac6641d-48eb-4ed0-ad53-e32e2daf69ac.__actions_setup-python]
+2027-01-02T18:15:02.2101003Z ##[end-action id=__cac6641d-48eb-4ed0-ad53-e32e2daf69ac.__actions_setup-python;outcome=skipped;conclusion=skipped;duration_ms=0]
+2027-01-02T18:15:02.2175532Z Post job cleanup.
+2027-01-02T18:15:02.2861515Z [command]/usr/bin/git version
+2027-01-02T18:15:02.2894796Z git version 2.56.1
+2027-01-02T18:15:02.2924059Z Temporarily overriding HOME='/home/runner/work/_temp/5106fb35-bc1a-48bb-81d7-42f1b71d12c4' before making global git config changes
+2027-01-02T18:15:02.2924763Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-02T18:15:02.2928601Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/repository-standards/repository-standards
+2027-01-02T18:15:02.2958854Z Removing SSH command configuration
+2027-01-02T18:15:02.2964130Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-02T18:15:02.2992598Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-02T18:15:02.3176709Z Removing HTTP extra header
+2027-01-02T18:15:02.3182551Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-02T18:15:02.3213223Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-02T18:15:02.3398767Z Removing includeIf entries pointing to credentials config files
+2027-01-02T18:15:02.3403134Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-02T18:15:02.3435809Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-02T18:15:02.3748965Z Cleaning up orphan processes

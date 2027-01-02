@@ -1,5 +1,40 @@
 # Plan and evidence
 
+
+## rcagent retained geometry and digest evidence — 3 January 2027
+
+The Mermaid Conductor integrator owns publication and protected receiving of
+this bounded producer prerequisite. The assigned source contributor owns the
+exact registry append, source review, tests and additive existing-workflow
+canary. The initial base was `30ad9b7f1f9eb8b5912954ceb68b3aacc34f00cb`.
+Current integration base `b92da31019bcef4db4d242fb58e6298c2451b7d0` preserves
+received PR989; all eight path preimages remain unchanged. Open #981 owns
+unrelated paths. See the
+[source review](../../../privacy/rcagent-397-evidence-review-20270103.md) and
+[exact native inventory](../../../privacy/rcagent-397-evidence-review-20270103.json).
+
+- [x] Retain the original failed rcagent d285 scan and recover the actual
+  18 Presidio/two Gitleaks identities with a value-free native observation.
+  Independently verify each immutable glyph-coordinate span and source digest.
+- [x] Prepare only exact identity admissions, preserving all 300/1,035 prior
+  identities and order, all prior provenance, unchanged scanner behavior and
+  fixed 256/768 KiB caps. Keep the metadata-only 31-record compaction lossless.
+- [x] Retain portable development RED/GREEN and the failed initial test harness
+  attempt. Extend the existing control transition without removing assertions.
+- [x] Execute actual current Python 3.15.1 native RED at c97d9fa8: 14 tests,
+  22 observations, exactly four expected missing-admission failures, no errors
+  or skips. Preserve the separate five-finding historical composite failure.
+- [ ] Complete current candidate native GREEN: all 14 source tests, 22
+  observations and zero skips, plus existing scanner/policy suites and all
+  applicable protected checks. Keep the historical composite failure explicit.
+- [ ] Obtain independent final candidate review and normal producer receiving;
+  adopt only the received immutable producer pin and verify fresh consumer CI.
+
+The broader history findings, original 220 binary/two oversized coverage gap,
+other omitted groups and scientific/clinical acceptance remain distinct. No
+frozen source or fixture, detector, threshold, capacity or workflow deadline
+changes. Current candidate/native acceptance remains pending.
+
 ## Central review selection for PR 828
 
 - [x] Verify [the received #846 source](../../evidence/privacy-review-qualification-846.json)
