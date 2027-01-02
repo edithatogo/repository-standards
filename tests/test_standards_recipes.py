@@ -14,21 +14,27 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-from standards.audit_ci_hygiene import audit_workflow_file, compute_staggered_cron
-from standards.check_readme_contract import check_readme_text
-from standards.check_renovate_and_rights import check_renovate_governance, check_rights_and_fair2
-from standards.check_task_runner import check_task_runner, render_starter_justfile
-from standards.enforce_estate_baseline import (
+from standards.audit_ci_hygiene import audit_workflow_file, compute_staggered_cron  # noqa: E402
+from standards.check_readme_contract import check_readme_text  # noqa: E402
+from standards.check_renovate_and_rights import (  # noqa: E402
+    check_renovate_governance,
+    check_rights_and_fair2,
+)
+from standards.check_renovate_and_rights import (  # noqa: E402
+    main as check_renovate_and_rights_main,
+)
+from standards.check_task_runner import check_task_runner, render_starter_justfile  # noqa: E402
+from standards.enforce_estate_baseline import (  # noqa: E402
     build_solo_default_branch_ruleset,
     build_solo_repo_settings_payload,
 )
-from standards.resolve_recipes import (
+from standards.resolve_recipes import (  # noqa: E402
     render_markdown_report,
     resolve_plan,
     run_resolved_checks,
     validate_manifest,
 )
-from standards.sync_citation_metadata import check_or_sync_metadata
+from standards.sync_citation_metadata import check_or_sync_metadata  # noqa: E402
 
 
 class StandardsRecipesTests(unittest.TestCase):
@@ -203,6 +209,65 @@ class StandardsRecipesTests(unittest.TestCase):
             self.assertTrue(rights["passed"])
             self.assertTrue(rights["fair2"]["checks"]["jsonld_context"])
             self.assertFalse(rights["fair2"]["checks"]["schema_org"])
+
+    def test_renovate_presets_and_scope_flag(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            for preset in (
+                "local>edithatogo/renovate-config",
+                "github>edithatogo/repository-standards//renovate/base.json",
+                "local>edithatogo/repository-standards//renovate/base.json",
+            ):
+                (repo / "renovate.json").write_text(
+                    json.dumps({"extends": [preset]}),
+                    encoding="utf-8",
+                )
+                self.assertTrue(check_renovate_governance(repo)["passed"], preset)
+
+            (repo / "renovate.json").write_text(json.dumps({"extends": []}), encoding="utf-8")
+            (repo / "LICENSE").write_text("Apache-2.0\n", encoding="utf-8")
+            self.assertEqual(
+                check_renovate_and_rights_main(["--repo", str(repo), "--scope", "rights"]),
+                0,
+            )
+            self.assertEqual(
+                check_renovate_and_rights_main(["--repo", str(repo), "--scope", "renovate"]),
+                1,
+            )
+
+    def test_run_resolved_checks_forwards_overrides(self) -> None:
+        catalog = self._catalog()
+        manifest = {
+            "schema_version": 1,
+            "standards_ref": "c" * 40,
+            "profile": "documentation",
+            "recipes": ["reuse-fair2-hygiene"],
+            "overrides": {
+                "readme_required_sections": ["usage", "license"],
+                "frozen_paths": ["vendor/frozen/**"],
+            },
+        }
+        plan = resolve_plan(manifest, catalog)
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "README.md").write_text("# Demo\n## Usage\n## License\n", encoding="utf-8")
+            (repo / "renovate.json").write_text(
+                json.dumps({"extends": ["local>edithatogo/renovate-config"]}),
+                encoding="utf-8",
+            )
+            (repo / "LICENSE").write_text("Apache-2.0\n", encoding="utf-8")
+            summary = run_resolved_checks(plan, repo, ROOT)
+            by_slug = {r["slug"]: r for r in summary["results"]}
+            self.assertTrue(by_slug["readme-contract"]["passed"])
+            self.assertEqual(by_slug["readme-contract"]["output"]["missing_sections"], [])
+            self.assertTrue(by_slug["reuse-fair2-hygiene"]["passed"])
+            self.assertFalse(by_slug["renovate-governance"]["passed"])
+            self.assertTrue(
+                any(
+                    "vendor/frozen/**" in f
+                    for f in by_slug["renovate-governance"]["output"]["renovate"]["findings"]
+                )
+            )
 
     def test_workflows_and_agent_config_hygiene(self) -> None:
         for wf_name in ("reusable-standards-recipe.yml", "reusable-publish-artifact.yml"):
