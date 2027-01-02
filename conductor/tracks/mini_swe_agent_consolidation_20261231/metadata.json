@@ -42,7 +42,8 @@
     910,
     909,
     919,
-    920
+    920,
+    922
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -693,7 +694,7 @@
       }
     },
     "LIB06": {
-      "status": "received_rollout_observation_and_consumer_asset_integration",
+      "status": "received_rollout_integration_with_qualified_native_preview",
       "record": "rollout-settings-integration-20270102.md",
       "base_sha": "55da846222eedb2142f3a7ac6c3e2cc33cd69701",
       "source_scope": [
@@ -732,8 +733,7 @@
       },
       "remaining_gates": [
         "Qualify successful bounded consumer agent completion; preserve the source-bound 12-step LimitsExceeded attempt",
-        "Independent correct-repair receiving before wider rollout",
-        "Native multi-gitter traversal qualification before fleet transport use"
+        "Independent correct-repair receiving before wider rollout"
       ],
       "estate_expansion_enabled": false,
       "receiving": {
@@ -756,7 +756,7 @@
         "native_findings": 146,
         "new_native_fingerprints": 0,
         "multi_gitter_release": "0.64.0",
-        "multi_gitter_native_scope": "version/help only; actual native traversal not claimed"
+        "multi_gitter_native_scope": "One fixed public target through the full existing wrapper in native dry-run; no apply, publication or rollback qualification"
       },
       "estate_intake_repair": {
         "previous_failed_run": 53232488810,
@@ -787,13 +787,31 @@
           "contents": "read",
           "pull-requests": "read"
         },
-        "hosted_execution_observed": false,
+        "hosted_execution_observed": true,
         "publication_authority": false,
         "source_receiving_pull_request": 920,
         "source_commit": "f87f341aa1d62cfd14ebc3949790e60186d86964",
         "run_id": 53242701072,
         "dispatch_observed": true,
-        "execution_status": "queued_behind_existing_serialized_estate_run"
+        "execution_status": "success",
+        "native_preview_verified": true,
+        "job_id": 164888836189,
+        "artifact_id": 18443934018,
+        "artifact_sha256": "5d697067a6e119701eef7836fa6fa309aa8f781caa63e8b70250a419dda6d77e",
+        "target_outcome": "previewed",
+        "exit_code": 0,
+        "apply": false,
+        "authority": "observation_only",
+        "independent_target_readback_verified": true,
+        "main_tree_branches_and_open_prs_unchanged": true,
+        "preview_branch_and_pr_absent": true,
+        "native_publication_verified": false,
+        "source_file_sha256": {
+          ".github/workflows/estate-conformance.yml": "08aaa0630bcfe1d1ebe45944528006d29b9d27e75b60be94b7300b1064d5e25e",
+          "scripts/fleet_rollout.py": "7d903cce20d5a505bd8eaed5d83970f117cf673ff8a55014bd599a6ec6e5283a",
+          "tests/fixtures/fleet_rollout_preview.sh": "6f1bb908927baaf86032f6fe6bb822da3fe1f9cb4bc8cdd792c496765dfa5c9d"
+        },
+        "same_source_files_at_received_500f5b5": true
       },
       "producer_agent_observation": {
         "run_id": 53238595886,
@@ -806,10 +824,26 @@
         "artifact_id": 18441963102,
         "artifact_sha256": "dfff6a1232eb270061ca7e68a34e1a3c5b42a451c67afe38a041472171a1e548",
         "repair_verified": false
+      },
+      "latest_estate_collection": {
+        "source_commit": "f87f341aa1d62cfd14ebc3949790e60186d86964",
+        "run_id": 53242548784,
+        "job_id": 164882738238,
+        "collection_status": "success",
+        "artifact_id": 18442633690,
+        "artifact_sha256": "d06d2eefcebfe48ed59c6fe185b9fb186481cd729104f82e73df06cc9b38d0d0",
+        "public_repository_count": 110,
+        "inventory_complete_for_declared_scope": true,
+        "assurance": "not_certified",
+        "publisher_status": "failure",
+        "publisher_job_id": 164884335546,
+        "publisher_error": "aggregate_issue_reconciliation_unavailable",
+        "specific_publisher_cause": "unconfirmed",
+        "report_expired_before_publisher_step": true
       }
     },
     "LIB07": {
-      "status": "received_import_and_drift_integration_repository_drift_open",
+      "status": "received_native_no_change_plan_with_ruleset_visibility_and_backend_gates",
       "record": "rollout-settings-integration-20270102.md",
       "repository_id": 1318044577,
       "ruleset_id": 29688322,
@@ -822,10 +856,10 @@
       "durable_backend_commissioned": false,
       "settings_apply_invoked": false,
       "remaining_gates": [
-        "Resolve observed repository-resource drift without applying unintended changes",
-        "Owner durable backend identifier",
+        "Qualify actual ruleset bypass visibility with an already-authorized credential; the native no-change plan is a partial observation",
+        "Owner durable backend identifier (none found in checked sources or Actions variables)",
         "Native lock contention and backup/restore qualification",
-        "No-unintended-change adoption and existing writer handoff"
+        "No-unintended-change adoption with complete scoped observation and existing writer handoff"
       ],
       "f02_policy_delta": [
         "F02 generic desired payload adds dependency-review and privacy-and-secrets checks",
@@ -833,7 +867,7 @@
       ],
       "unassessed_fields": [
         "permission-filtered security_and_analysis",
-        "ruleset bypass visibility under the workflow credential until independently observed"
+        "ruleset bypass_actors omitted under the workflow credential"
       ],
       "receiving": {
         "pull_request": 919,
@@ -844,20 +878,27 @@
         "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/919"
       },
       "hosted_validation": {
-        "run_id": 53238132703,
+        "run_id": 53245146051,
+        "job_id": 164889313197,
         "native_mocked_policy_cases": 3,
+        "inspector_tests": 20,
         "failures": 0
       },
       "live_plan": {
-        "run_id": 53238661282,
-        "artifact_id": 18441795954,
-        "artifact_sha256": "d8bcf462d11ed79c7c72d8c12347ba80fc842fba768774c6e3d9ee44c65645d5",
-        "source_commit": "2b9f58832fdabc7f410259fba491d1ca44498788",
-        "access_outcome": "managed_resources_observed",
-        "repository_action": "update",
+        "run_id": 53245146051,
+        "job_id": 164889462409,
+        "artifact_id": 18443787645,
+        "artifact_sha256": "df9ed43f959cff8eefd22e4e73cb2f8ff9562d604f806a9f929e7baf08810150",
+        "source_commit": "500f5b51ffce9da289f39ff3d3a0517871247270",
+        "access_outcome": "incomplete_ruleset_observation",
+        "repository_action": "no-op",
         "ruleset_action": "no-op",
-        "plan_exit_code": 2,
-        "drift": "detected",
+        "plan_exit_code": 0,
+        "overall_inspection_exit_code": 1,
+        "drift": "none_for_managed_settings",
+        "drift_scope": "native_provider_plan",
+        "changed_public_attribute_count": 0,
+        "unassessed_change_count": 0,
         "state_scope": "disposable_local_inspection"
       },
       "read_app_inspection": {
@@ -898,10 +939,28 @@
         "operations": "fixed_read_import_disposable_state_plan_no_apply",
         "settings_administration_permission_added": false,
         "app_secret_or_pat_required": false,
-        "hosted_execution_observed": false,
+        "hosted_execution_observed": true,
         "merge_field_presence_required": true,
         "ruleset_bypass_visibility_must_be_observed": true,
-        "provider_documentation": "https://github.com/integrations/terraform-provider-github/blob/v6.13.0/docs/resources/repository.md"
+        "provider_documentation": "https://github.com/integrations/terraform-provider-github/blob/v6.13.0/docs/resources/repository.md",
+        "source_receiving_pull_request": 922,
+        "source_commit": "500f5b51ffce9da289f39ff3d3a0517871247270",
+        "run_id": 53245146051,
+        "observed_job_permissions": {
+          "contents": "write",
+          "metadata": "read"
+        },
+        "observed_merge_field_count": 10,
+        "missing_merge_field_count": 0,
+        "invalid_merge_field_count": 0,
+        "ruleset_bypass_observation": {
+          "status": "unknown",
+          "field_present": false,
+          "reason": "field_missing"
+        },
+        "native_plan_exit_code": 0,
+        "overall_inspection_exit_code": 1,
+        "overall_inspection_status": "failure_incomplete_ruleset_observation"
       },
       "independent_ruleset_observation": {
         "observed_date": "2027-01-02",
@@ -911,6 +970,33 @@
         "bypass_actor_count": 0,
         "workflow_token_visibility_verified": false,
         "provider_state_populated_from_snapshot": false
+      },
+      "backend_configuration_observation": {
+        "date": "2027-01-02",
+        "method": "repository_source_and_signed_in_Actions_variables_page",
+        "source_backend": "local_bootstrap_only",
+        "visible_durable_backend_identifier": false,
+        "visible_environment_variables": false,
+        "repository_variables_observed": 11,
+        "settings_changed": false,
+        "scope": "No identifier found in checked sources or repository variables; owner may have an existing backend elsewhere"
+      },
+      "initial_live_plan": {
+        "run_id": 53238661282,
+        "artifact_id": 18441795954,
+        "artifact_sha256": "d8bcf462d11ed79c7c72d8c12347ba80fc842fba768774c6e3d9ee44c65645d5",
+        "source_commit": "2b9f58832fdabc7f410259fba491d1ca44498788",
+        "access_outcome": "managed_resources_observed",
+        "repository_action": "update",
+        "ruleset_action": "no-op",
+        "plan_exit_code": 2,
+        "drift": "detected",
+        "state_scope": "disposable_local_inspection"
+      },
+      "initial_hosted_validation": {
+        "run_id": 53238132703,
+        "native_mocked_policy_cases": 3,
+        "failures": 0
       }
     }
   },
@@ -933,5 +1019,45 @@
       "artifact_id": 18443256103,
       "artifact_sha256": "1fa919bc9fa409f61c76b320971f878036186c2b3a672d32c32330e7dd92d3ff"
     }
+  },
+  "rollout_settings_supported_observation_receiving": {
+    "pull_request": 922,
+    "reviewed_head": "c5a30bb4269277525247732c27dee830680eb017",
+    "tested_merge_ref": "578be59b692fec8b6a7a6461ef007d12497c40a2",
+    "base": "8b3a5c4ee2a89f606f79f5c12b57f265e0ed1ebb",
+    "received_commit": "500f5b51ffce9da289f39ff3d3a0517871247270",
+    "received_tree": "25b7c9c87fa7b6c80b9dee64f070275ea5bd9497",
+    "tree_equality_verified": true,
+    "normal_protected_merge": true,
+    "bypass_used": false,
+    "policy_run": 53244338717,
+    "policy_artifact_id": 18444071406,
+    "policy_artifact_sha256": "e285f2b468733c393347e1a9bcf2df05b9569417494b1733d8e12d2f4f3d02be",
+    "tests_run": 5555,
+    "modules": 420,
+    "skipped": 179,
+    "failures": 0,
+    "errors": 0,
+    "timeouts": 0,
+    "crashes": 0,
+    "separate_failed_eval_run": 53244338753,
+    "eval_success_claimed": false
+  },
+  "agent_eval_observation": {
+    "source_receiving_pull_request": 916,
+    "run_id": 53244338753,
+    "trigger_pull_request": 922,
+    "source_head": "c5a30bb4269277525247732c27dee830680eb017",
+    "status": "agent_startup_failure",
+    "stage": "safeoutputs_MCP_gateway_readiness",
+    "http_status": 404,
+    "local_model_health_passed": true,
+    "mtp_verified": true,
+    "candidate_evaluation_started": false,
+    "workflow_and_dependencies_changed_by_candidate": false,
+    "independent_base_execution_performed": false,
+    "underlying_authentication_or_protocol_cause": "unconfirmed",
+    "paid_provider_calls_requested": false,
+    "remaining_gate": "Existing local-first gh-aw evaluation requires gateway repair and actual qualification"
   }
 }
