@@ -3,11 +3,21 @@
 ## Hybrid Estate Harness, Hugging Face & Medallion Integration (2 January 2027)
 
 - [ ] **Hybrid deterministic + local-agentic estate harness, Hugging Face Hub governance and Medallion/Unity/CKAN integration** —
-  [Track](tracks/hybrid_estate_harness_20270102/index.md). Generalizes the
-  dynamic-versioning hybrid pattern across 10 GitHub estate capabilities,
-  bi-directional Hugging Face Hub governance and synthetic benchmarks,
-  Bronze/Silver/Gold Medallion tables in Unity Catalog + CKAN, and closed-loop
-  F03/Conductor self-maintenance.
+  [Track](tracks/hybrid_estate_harness_20270102/index.md). Builds on
+  [estate standards recipes](tracks/estate_standards_recipes_20270102/index.md)
+  with Astral `ty` `1.5.0` Python typing standardization, Action-pinning/OIDC &
+  provenance gates, API/CLI docs-sync, bi-directional Hugging Face Hub
+  governance & synthetic benchmarks, Bronze/Silver/Gold Medallion tables in
+  Unity Catalog + CKAN, and closed-loop F03/Conductor self-maintenance.
+
+## Declarative Estate Standards Recipes (2 January 2027)
+
+- [~] **Declarative central standards recipe engine and 8-capability rollout** —
+  [Track](tracks/estate_standards_recipes_20270102/index.md) ·
+  [#928](https://github.com/edithatogo/repository-standards/issues/928).
+  Consumer `.github/standards.json` manifest + central `profiles/standards-recipes.json`
+  catalog + single-job `.github/workflows/reusable-standards-recipe.yml` dispatcher
+  cross-referenced to `#2`, `#10`–`#13`, `#15`–`#18`, `#20`–`#25`, `#61`, `#63`–`#65`, `#167`.
 
 ## Mini-SWE-Agent Workflows & Custom-Code Consolidation (31 December 2026)
 

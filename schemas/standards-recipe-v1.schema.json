@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Declarative repository-standards recipe manifest (.github/standards.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "standards_ref",
+    "profile"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "standards_ref": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "profile": {
+      "type": "string",
+      "enum": [
+        "python-research",
+        "python-library",
+        "rust-library",
+        "node-cli",
+        "data-pipeline",
+        "documentation",
+        "generic-software"
+      ]
+    },
+    "recipes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,48}$"
+      }
+    },
+    "exclude_recipes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,48}$"
+      }
+    },
+    "overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "release_mode": {
+          "type": "string",
+          "enum": ["release-please", "tag-only"]
+        },
+        "frozen_paths": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "required_check": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_runner": {
+          "type": "string",
+          "enum": ["justfile", "Makefile"]
+        },
+        "readme_required_sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["installation", "usage", "development", "security", "license", "citation"]
+          }
+        },
+        "publish_target": {
+          "type": "string",
+          "enum": ["github-release", "pypi", "none"]
+        }
+      }
+    }
+  }
+}

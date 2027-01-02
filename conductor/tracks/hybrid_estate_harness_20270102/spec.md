@@ -30,6 +30,28 @@ Every capability delivered under this track follows the same architecture:
    settings enforced via F02 policy and centralized OpenTofu `for_each` (once a
    durable remote state backend is commissioned).
 
+## Foundation Already Delivered (#929)
+
+This track builds directly on top of
+[`estate_standards_recipes_20270102`](../estate_standards_recipes_20270102/index.md)
+([PR #929](https://github.com/edithatogo/repository-standards/pull/929)), which
+already delivered `profiles/standards-recipes.json`,
+`scripts/standards/resolve_recipes.py`,
+`.github/workflows/reusable-standards-recipe.yml`,
+`scripts/standards/audit_ci_hygiene.py`,
+`scripts/standards/sync_citation_metadata.py`,
+`scripts/standards/enforce_estate_baseline.py`,
+`.github/workflows/reusable-publish-artifact.yml`,
+`scripts/standards/check_task_runner.py`,
+`scripts/standards/check_readme_contract.py`, and
+`scripts/standards/check_renovate_and_rights.py`.
+
+Work below covers the **net-new delta**: Astral `ty` `1.5.0` Python typing
+standardization, Action-pinning/OIDC & provenance gates, API/CLI docs-sync,
+bi-directional Hugging Face Hub governance & Dynamic Dataset Versioning,
+Medallion Bronze/Silver/Gold Unity Catalog + CKAN tables, HF synthetic
+benchmarks, and closed-loop F03 intake.
+
 ## Ten GitHub Estate Hybrid Capabilities
 
 Capabilities complement (and do not duplicate) existing `reusable-vulture`,

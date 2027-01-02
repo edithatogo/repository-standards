@@ -7,6 +7,7 @@
   "updated_at": "2027-01-02",
   "description": "Generalize the hybrid deterministic + local-agentic harness across the GitHub and Hugging Face estates, unified through Medallion governance tables (Bronze -> Silver Unity Catalog -> Gold HF/CKAN) and closed-loop F03/Conductor self-maintenance",
   "related_tracks": [
+    "estate_standards_recipes_20270102",
     "mini_swe_agent_consolidation_20261231",
     "deterministic_maintenance_gap_remediation_20261228",
     "dataset_catalogue_20261226",

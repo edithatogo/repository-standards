@@ -6,6 +6,7 @@
 
 ## Anchored Standards
 
+- [Declarative standards recipes](../../../docs/declarative-standards-recipes.md)
 - [Dynamic versioning standard](../../../docs/dynamic-versioning-standard.md)
 - [Dataset discovery, Unity Catalog and CKAN](../../../docs/dataset-catalogue.md)
 - [CKAN search portal](../../../docs/catalogue-ckan.md)
@@ -14,6 +15,7 @@
 
 ## Related Tracks
 
+- [Estate standards recipes](../estate_standards_recipes_20270102/index.md)
 - [Mini-SWE-Agent consolidation](../mini_swe_agent_consolidation_20261231/index.md)
 - [Deterministic maintenance gap remediation](../deterministic_maintenance_gap_remediation_20261228/index.md)
 - [Dataset catalogue, Unity Catalog and CKAN](../dataset_catalogue_20261226/index.md)
