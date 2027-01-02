@@ -11,6 +11,11 @@ from pathlib import Path
 
 import fastjsonschema
 
+if __package__:
+    from ._schema_validation import SchemaReferenceError, compile_schema
+else:
+    from _schema_validation import SchemaReferenceError, compile_schema
+
 
 MAX_BYTES = 1024 * 1024
 SCHEMA = Path(__file__).resolve().parents[1] / 'schemas/verification-receipt.schema.json'
@@ -88,9 +93,9 @@ def inspect_receipt(raw, *, expected_digest, repository, revision, required_chec
     # No caller-supplied schema or external schema reference is accepted.
     try:
         schema = json.loads(SCHEMA.read_text(encoding='utf-8'))
-        if re.search(r'"\$ref"\s*:\s*"(?!#)', json.dumps(schema)):
-            raise ReceiptError('remote_schema_reference')
-        fastjsonschema.compile(schema, use_default=False)(data)
+        compile_schema(schema)(data)
+    except SchemaReferenceError:
+        raise ReceiptError('remote_schema_reference') from None
     except ReceiptError:
         raise
     except (OSError, ValueError, RecursionError, fastjsonschema.JsonSchemaException):

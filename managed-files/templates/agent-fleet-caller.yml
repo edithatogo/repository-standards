@@ -59,6 +59,7 @@ jobs:
   auto-triage:
     if: github.event_name == 'issues' && github.event.action == 'opened'
     permissions:
+      contents: read
       issues: write
       pull-requests: write
     uses: edithatogo/repository-standards/.github/workflows/agent-auto-triage.yml@<REVIEWED_STANDARDS_COMMIT_SHA>

@@ -13,6 +13,8 @@ from contextlib import redirect_stdout
 
 import fastjsonschema
 
+from _schema_validation import compile_schema
+
 import security_reports as reports
 
 
@@ -122,7 +124,7 @@ class SecurityReportTests(unittest.TestCase):
 
     def test_v2_schema_accepts_report_and_rejects_cross_version_fields(self):
         schema = json.loads((reports.ROOT / "schemas/security-scan.schema.json").read_text())
-        validate = fastjsonschema.compile(schema)
+        validate = compile_schema(schema)
         admission = {"kind": "producer_catalogue", "catalogue_sha256": "f" * 64, "inactive_count": 0}
         row = {"rule_id": "example.rule", "severity": "warning", "reviewed_not_applicable_count": 1}
         report = self.report([row], admission=admission)
@@ -132,6 +134,16 @@ class SecurityReportTests(unittest.TestCase):
             changed = dict(report, schema_version=version, **changes)
             with self.assertRaises(fastjsonschema.JsonSchemaException):
                 validate(changed)
+
+    def test_structural_schema_requires_path_when_line_is_present(self):
+        schema = json.loads((reports.ROOT / "schemas/security-scan.schema.json").read_text())
+        validate = compile_schema(schema)
+        report = self.report([{"rule_id": "example.rule", "severity": "warning",
+                               "path": "src/example.py", "line": 2}], public_paths=True)
+        validate(report)
+        del report["findings"][0]["path"]
+        with self.assertRaises(fastjsonschema.JsonSchemaException):
+            validate(report)
 
     def test_incomplete_coverage_and_execution_errors_never_pass(self):
         for coverage in (
@@ -354,7 +366,7 @@ class SecurityReportTests(unittest.TestCase):
     def test_schema_matches_admitted_reports_and_rejects_extra_payload(self):
         root = Path(__file__).resolve().parents[1]
         schema = json.loads((root / 'schemas/security-scan.schema.json').read_text())
-        validate = fastjsonschema.compile(schema)
+        validate = compile_schema(schema)
         report = self.report()
         validate(report)
         validate(self.report([{"rule_id": "rule.one", "severity": "error", "path": "src/code.py", "line": 1}], public_paths=True))

@@ -5,6 +5,8 @@ on:
     paths:
       - 'schemas/enforcement-policy.schema.json'
       - 'scripts/f02_enforcement_policy.py'
+      - 'scripts/_schema_validation.py'
+      - 'tests/test_schema_validation.py'
       - 'tests/test_f02_enforcement_policy.py'
       - 'tests/fixtures/f02-github-checks.json'
       - 'registry/repositories.json'

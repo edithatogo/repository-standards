@@ -1,0 +1,7 @@
+# Operator-owned state/backend inputs and potentially sensitive saved plans.
+backend_override.tf
+*.backend.hcl
+*.tfplan
+*.tfplan.json
+*.tfvars
+*.tfvars.json

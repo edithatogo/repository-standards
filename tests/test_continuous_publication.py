@@ -15,6 +15,8 @@ import unittest
 
 import fastjsonschema
 
+from _schema_validation import compile_schema
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
@@ -47,8 +49,8 @@ class ContinuousPublicationSchemaTests(unittest.TestCase):
         receipt_schema = json.loads(cp.RECEIPT_SCHEMA_PATH.read_text(encoding="utf-8"))
         self.assertEqual(proj_schema["additionalProperties"], False)
         self.assertEqual(receipt_schema["additionalProperties"], False)
-        proj_val = fastjsonschema.compile(proj_schema)
-        rec_val = fastjsonschema.compile(receipt_schema)
+        proj_val = compile_schema(proj_schema)
+        rec_val = compile_schema(receipt_schema)
 
         # Direct schema rejects all-zero digests and whitespace-only strings.
         zero_proj = _load_valid_projection()

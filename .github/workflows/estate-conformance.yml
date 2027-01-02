@@ -8,6 +8,8 @@ on:
       - "profiles/**"
       - "registry/**"
       - "schemas/**"
+      - "scripts/_schema_validation.py"
+      - "tests/test_schema_validation.py"
       - "scripts/audit_estate_conformance.py"
       - "scripts/estate_evidence.py"
       - "scripts/estate_registry_reconciliation.py"
@@ -27,6 +29,8 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/estate-conformance.yml"
+      - "scripts/_schema_validation.py"
+      - "tests/test_schema_validation.py"
       - "scripts/estate_evidence.py"
       - "scripts/estate_registry_reconciliation.py"
       - "scripts/estate_evidence_freshness.py"
@@ -214,6 +218,7 @@ jobs:
     permissions:
       contents: read
       issues: read
+      pull-requests: read # The issues endpoint's completeness total includes PRs.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

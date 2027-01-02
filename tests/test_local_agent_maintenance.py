@@ -31,6 +31,7 @@ EXPECTED_ACTION_SHAS = {
     "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
     "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
     "actions/cache": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+    "actions/github-script": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
 }
 
 EXPECTED_SYSTEM_TEMPLATE = """\
@@ -87,10 +88,10 @@ def _load_yaml(path: Path) -> dict:
 
 def _assert_no_run_template_injection(testcase: unittest.TestCase, steps: list[dict]) -> None:
     for idx, step in enumerate(steps):
-        if "run" in step:
+        for program in (step.get("run", ""), step.get("with", {}).get("script", "")):
             testcase.assertNotIn(
                 "${{",
-                str(step["run"]),
+                str(program),
                 f"Template interpolation forbidden inside run block of step[{idx}] ({step.get('name')})",
             )
 
@@ -323,32 +324,70 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
                         workspace / step.get("working-directory", "."), receiver
                     )
 
-    @unittest.skipUnless(shutil.which("jq") and shutil.which("bash"), "requires action runner tools")
-    def test_activity_reads_later_pages_and_propagates_cli_failure(self) -> None:
-        steps = _load_yaml(WORKFLOW_PATH)["jobs"]["route-model-tier"]["steps"]
-        run = next(s["run"] for s in steps if s.get("id") == "activity")
-        cli = """
-        gh() {
-          if [[ $2 == repos/fixture/example ]]; then
-            echo '{"archived":false}'
-            return
-          fi
-          [[ $2 == --paginate && $# == 3 ]] || return 2
-          echo '[{"head":{"ref":"feature"}}]'
-          [[ $FAIL == no ]] || return 1
-          echo '[{"head":{"ref":"agent/maintenance-docs-1"},"html_url":"https://example.invalid/1"}]'
-        }
+    @unittest.skipUnless(shutil.which("node"), "requires the JavaScript action runtime")
+    def test_activity_paginated_observation_is_complete_or_unavailable(self) -> None:
+        harness = """
+        const assert = require('node:assert/strict');
+        const fixture = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+        const observe = require(process.argv[1]);
+        const outputs = {}, errors = [], calls = [];
+        const list = () => { throw new Error('pagination must own list requests'); };
+        const github = {
+          rest: {repos: {get: async p => {
+            calls.push(['metadata', p]);
+            if (fixture.fail === 'metadata') throw new Error('private fixture request');
+            return {data: fixture.metadata};
+          }}, pulls: {list}},
+          paginate: async (method, p) => {
+            assert.equal(method, list);
+            calls.push(['paginate', p]);
+            const result = [];
+            for (const page of fixture.pages) {
+              if (page === null) throw new Error('private fixture request');
+              result.push(...page);
+            }
+            return fixture.malformed ? {} : result;
+          },
+        };
+        observe({github, context: {repo: {owner: 'fixture', repo: 'example'}},
+          core: {setOutput: (k, v) => { outputs[k] = v; }, setFailed: m => errors.push(m)}})
+          .then(() => process.stdout.write(JSON.stringify({outputs, errors, calls})));
         """
-        with tempfile.TemporaryDirectory() as td:
-            output = Path(td, "output")
-            env = dict(os.environ, REPO="fixture/example", GITHUB_OUTPUT=str(output), FAIL="no")
-            subprocess.run(["bash", "-c", cli + run], check=True, env=env)
-            self.assertIn("has_open_maintenance_pr=true", output.read_text())
-            self.assertIn("open_maintenance_branch=agent/maintenance-docs-1", output.read_text())
-            output.unlink()
-            result = subprocess.run(["bash", "-c", cli + run], check=False, env=env | {"FAIL": "yes"})
-            self.assertNotEqual(result.returncode, 0)
-            self.assertFalse(output.exists())
+        candidate = {"head": {"ref": "agent/maintenance-docs-1"}, "html_url": "https://example.invalid/1"}
+        normal = {"head": {"ref": "feature"}, "html_url": "https://example.invalid/2"}
+        fixture = {"metadata": {"archived": False, "pushed_at": None}, "pages": [[normal], [candidate]]}
+        cases = [({}, True, True), ({"pages": [[], []]}, True, False),
+                 ({"pages": [[candidate], [dict(candidate, html_url="https://example.invalid/later")]]}, True, True),
+                 ({"fail": "metadata"}, False, False), ({"pages": [[normal], None]}, False, False),
+                 ({"metadata": {"archived": "false", "pushed_at": None}}, False, False),
+                 ({"metadata": {"archived": False}}, False, False),
+                 ({"pages": [[{"head": {"ref": "feature"}}]]}, False, False),
+                 ({"malformed": True}, False, False)]
+        for changes, valid, found in cases:
+            with self.subTest(changes=changes):
+                result = subprocess.run(
+                    ["node", "-e", harness, str(ROOT / "scripts/maintenance_activity.cjs")],
+                    input=json.dumps(fixture | changes), text=True, capture_output=True, check=True,
+                    timeout=20,
+                )
+                observed = json.loads(result.stdout)
+                for kind, parameters in observed["calls"]:
+                    self.assertEqual(parameters["request"], {"timeout": 15000})
+                    self.assertEqual((parameters["owner"], parameters["repo"]), ("fixture", "example"))
+                    if kind == "paginate":
+                        self.assertEqual((parameters["state"], parameters["per_page"]), ("open", 100))
+                if valid:
+                    self.assertEqual(observed["errors"], [])
+                    self.assertEqual(observed["outputs"], {
+                        "repo_archived": "false", "last_pushed_at": "",
+                        "has_open_maintenance_pr": str(found).lower(),
+                        "open_maintenance_pr_url": candidate["html_url"] if found else "",
+                        "open_maintenance_branch": candidate["head"]["ref"] if found else "",
+                    })
+                else:
+                    self.assertEqual(observed["outputs"], {})
+                    self.assertEqual(observed["errors"], ["Repository activity is unavailable or invalid."])
+                    self.assertNotIn("private fixture request", result.stdout + result.stderr)
 
     @unittest.skipUnless(shutil.which("jq") and shutil.which("bash"), "requires action runner tools")
     def test_candidate_only_on_new_ref_and_unchanged_public_default(self) -> None:
@@ -526,8 +565,13 @@ class LocalAgentMaintenanceWorkflowTests(unittest.TestCase):
             s for s in jobs["route-model-tier"]["steps"] if s.get("id") == "activity"
         )
         self.assertNotIn("if", activity_step)
-        self.assertIn("open_maintenance_pr_url=", activity_step["run"])
-        self.assertIn("open_maintenance_branch=", activity_step["run"])
+        self.assertEqual(activity_step["uses"], "actions/github-script@" + EXPECTED_ACTION_SHAS["actions/github-script"])
+        self.assertEqual(activity_step["with"]["retries"], 2)
+        self.assertIs(activity_step["with"]["debug"], False)
+        self.assertEqual(activity_step["with"]["retry-exempt-status-codes"], "400,401,403,404,422")
+        self.assertEqual(activity_step["with"]["script"].strip(),
+                         "await require('./.standards-tooling/scripts/maintenance_activity.cjs')({github, context, core});")
+        self.assertNotIn("run", activity_step)
 
         # Ensure route-model-tier gates passive triggers via ROUTE_AUTO_ENABLED.
         route_step = next(s for s in jobs["route-model-tier"]["steps"] if s.get("id") == "route")

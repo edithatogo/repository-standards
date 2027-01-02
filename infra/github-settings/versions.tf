@@ -1,23 +1,18 @@
 terraform {
-  required_version = ">= 1.8.0"
+  required_version = "~> 1.13.0"
 
-  # Configure a remote backend (e.g. backend "s3" or "gcs") before running apply in CI.
+  # Bootstrap only. CI validation disables this backend; commissioning requires
+  # an owned durable backend with qualified locking and recovery (see README).
   backend "local" {}
 
   required_providers {
     github = {
       source  = "integrations/github"
-      version = "~> 6.6"
+      version = "= 6.13.0"
     }
   }
 }
 
 provider "github" {
-  owner = var.github_owner
-}
-
-variable "github_owner" {
-  description = "GitHub owner or organization managing repository settings."
-  type        = string
-  default     = "edithatogo"
+  owner = "edithatogo"
 }

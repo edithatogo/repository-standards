@@ -37,7 +37,9 @@
     902,
     901,
     903,
-    904
+    904,
+    907,
+    910
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -440,6 +442,294 @@
         "bypass_allowed": false,
         "evidence": "Linked PR check runs, merge state and receiving readback; avoid caching a future merge outcome in the candidate"
       }
+    },
+    "LIB04": {
+      "status": "source_and_hosted_observation_qualified",
+      "record": "api-schema-standardization-20270102.md",
+      "decision": "selective_octokit_workflow_observation",
+      "integrator": "owner-directed implementation session",
+      "implementation_complete": true,
+      "base_sha": "3be0fd8c0532acd27d11051b8141359d2053f48e",
+      "owned_paths": [
+        ".github/workflows/local-agent-maintenance.yml",
+        "scripts/maintenance_activity.cjs",
+        "tests/test_local_agent_maintenance.py"
+      ],
+      "action": {
+        "repository": "actions/github-script",
+        "version": "v9.0.0",
+        "revision": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+        "runtime": "node24",
+        "license": "MIT"
+      },
+      "acceptance": [
+        "Complete paginated read or explicit unavailable outcome",
+        "Preserve five outputs, first matching candidate and read-only permissions",
+        "Explicit bounded retries/timeouts and value-free failure",
+        "Independent source review and received immutable admission producer",
+        "Exact-source hosted observation and protected receiving"
+      ],
+      "python_api_migration": false,
+      "publisher_migration": false,
+      "estate_rollout_verified": false,
+      "qualification_base_sha": "fad5be04f9aa5f9f2b29cda6de45dc2bd3e21b7b",
+      "source_sha256": {
+        ".github/workflows/local-agent-maintenance.yml": "e37bafb9cc55a1bda5ebae86f2d379f2685366e743b098410712a328bd22dddd",
+        "scripts/maintenance_activity.cjs": "882f460c4e3b4bdf6dce9a6a6e08b05cdd64ae7aa556dd4c78bda53b8fdd2c22",
+        "tests/test_local_agent_maintenance.py": "9d692d3c6f45e321ed67e56701bb2c8b848598525c45e41dd392519ced160582"
+      },
+      "hosted_observation_verified": true,
+      "receiving": {
+        "pull_request": 909,
+        "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/909",
+        "required_method": "protected_squash",
+        "required_checks": [
+          "policy-gate",
+          "Analyze (actions)",
+          "Analyze (python)"
+        ],
+        "enrolled_native_security_required": true,
+        "bypass_allowed": false,
+        "evidence": "Linked exact-head checks, merge state and receiving tree readback are authoritative; no future merge result is cached in this candidate."
+      },
+      "qualification": {
+        "independent_review": "pass",
+        "shared_focused_tests": 112,
+        "hosted_observation": {
+          "run": 53229072500,
+          "job": 164837564682,
+          "merge_ref": "41ae9ecff851f103d0f0b62da70848aa76e8242e",
+          "outcome": "success",
+          "action_sha": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+          "scope": "Complete live repository/open-PR observation on the exact helper; multi-page and failure behavior also covered by fixtures"
+        }
+      },
+      "remaining_gates": [
+        "Final protected receiving via the linked PR after immutable producer adoption",
+        "One qualified public consumer before estate expansion"
+      ]
+    },
+    "LIB05": {
+      "status": "source_qualified",
+      "record": "api-schema-standardization-20270102.md",
+      "decision": "shared_existing_fastjsonschema_compilation",
+      "integrator": "owner-directed implementation session",
+      "implementation_complete": true,
+      "base_sha": "3be0fd8c0532acd27d11051b8141359d2053f48e",
+      "direct_production_callers": 11,
+      "dependency": "fastjsonschema==2.22.3",
+      "dependency_lock_unchanged": true,
+      "acceptance": [
+        "No default mutation; strict caller parsing and semantic/provenance checks retained",
+        "Schema-aware qualified Draft-07/common-2020 subset; unsupported features refused",
+        "Only fragments or explicitly supplied local reference documents; no transport",
+        "Existing error mapping and caller caches retained",
+        "Security line/path dependency represented with supported equivalent keywords",
+        "Independent native source-admission renewal, full policy and protected receiving"
+      ],
+      "preserved_distinct_boundaries": [
+        "work_packages.py semantic cardinality validation",
+        "isolated Hugging Face Draft202012Validator"
+      ],
+      "full_2020_12_support_claimed": false,
+      "estate_rollout_verified": false,
+      "qualification_base_sha": "fad5be04f9aa5f9f2b29cda6de45dc2bd3e21b7b",
+      "qualification": {
+        "focused_tests": 112,
+        "focused_failures": 0,
+        "focused_errors": 0,
+        "independent_reviews": "Octokit and schema accepted; all R1-R7 schema findings resolved",
+        "owner_reconciliation_tests": 90,
+        "owner_reconciliation_failures": 0,
+        "admission_scanner_contract_tests": 32,
+        "ruff": "pass after removing three unused imports",
+        "preflight_initial": "pass across 36 changed files; final adoption preflight required",
+        "local_full_policy": {
+          "source_commit": "8c3a14bbe653bf47bbf359646d414a3410a8f3f5",
+          "status": "failed_existing_environment_restriction",
+          "test_summary": {
+            "cpu_sum_duration_s": 1196.1752,
+            "crashes": 0,
+            "errors": 1,
+            "failures": 2,
+            "modules_failed": 1,
+            "modules_passed": 415,
+            "modules_total": 416,
+            "skipped": 179,
+            "tests_run": 5493,
+            "timeouts": 0,
+            "wall_duration_s": 300.2984
+          },
+          "failed_module": "test_offline_dlp_socket_contract.py",
+          "reason": "Unix-domain socket operations denied by this execution environment"
+        },
+        "hosted_initial_full_policy": {
+          "head": "99d684f7fd3928bacc1aa434a830d120da1002b1",
+          "tested_merge_ref": "41ae9ecff851f103d0f0b62da70848aa76e8242e",
+          "run": 53229072653,
+          "artifact": 18437576739,
+          "artifact_sha256": "93267ee9b9afaf1be0a85a3bdb8d853c2bba1b944e340e2bfc4d3f7b1bba1a49",
+          "status": "pass",
+          "test_summary": {
+            "cpu_sum_duration_s": 903.9812,
+            "crashes": 0,
+            "errors": 0,
+            "failures": 0,
+            "modules_failed": 0,
+            "modules_passed": 416,
+            "modules_total": 416,
+            "skipped": 179,
+            "tests_run": 5493,
+            "timeouts": 0,
+            "wall_duration_s": 226.9679
+          },
+          "scope": "Initial implementation; subsequent owner and producer-pin commits require final hosted qualification"
+        },
+        "proposed_producer_enforcement": {
+          "source_commit": "1e4fed79d0d84face2e5ceb0836b932ad8fa4c5c",
+          "published_tree_equal_commit": "503a2d5299e7d8bc8310b76c5f0cef0ed350ccc8",
+          "catalogue_sha256": "d179200d2ea87c871d20a644b5926844688d6443a8238d9684b772ff454b0e80",
+          "selected": 778,
+          "scanned": 778,
+          "skipped": 0,
+          "observations": 146,
+          "reviewed_not_applicable": 93,
+          "visible_notes": 53,
+          "inactive": 2,
+          "unreviewed_blocking": 0,
+          "verdict": "pass",
+          "scope": "Local proposed producer; final immutable producer adoption and hosted receiving remain separate",
+          "adopted": false,
+          "disposition": "Reviewed narrowed draft retained as historical evidence after owner received the original reviewed three-record producer; current implementation adopts the received catalogue."
+        }
+      },
+      "receiving": {
+        "pull_request": 909,
+        "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/909",
+        "required_method": "protected_squash",
+        "required_checks": [
+          "policy-gate",
+          "Analyze (actions)",
+          "Analyze (python)"
+        ],
+        "enrolled_native_security_required": true,
+        "bypass_allowed": false,
+        "evidence": "Linked exact-head checks, merge state and receiving tree readback are authoritative; no future merge result is cached in this candidate."
+      },
+      "source_sha256": {
+        "scripts/_schema_validation.py": "af3795e69cbdde2686459a51d2135e8c3fc1d667fd33c0ba7d8d7d7284fd7578",
+        "schemas/security-scan.schema.json": "b6dbeb889659977fdae053a1a1ec2e33d11a171e619e705ae30a83400df2bcf3",
+        "scripts/agent_assurance_harness.py": "679f60ec5e46a1abfc5d6f4ea831181db83d1cc11713a7610e978a52763f00be",
+        "scripts/continuous_publication.py": "b77af5fa8acc1f729360ab76340594ca8945656189d29b5264fa5c41cb48d5a8",
+        "scripts/estate_evidence.py": "590c05a1502c4bdd9c6583ca57603b9c9c7ef4aaea4b89339ca216310c5a3225",
+        "scripts/f02_enforcement_policy.py": "4126aaa0a6eb6d5ea2110e2c21360a22b8fc9364a9ed78c154711525c11932c0",
+        "scripts/lineage_manifest.py": "8b34eae4a5800f082785ebbe979b74a9facd27bcf7540b1a67b1c11a5df27571",
+        "scripts/local_ai_pr_review.py": "4cb96bdff1cd4e837c1c5f5a44709eefc13e7c46925f8da8df2948321f68339d",
+        "scripts/maintenance_capabilities.py": "4778f42bdb2cf268cc0174011357e8b7bb6c25b463849a3d3db50a99d1f699bc",
+        "scripts/native_archive_intake.py": "939a2a5387f45a8de9ddb2f8f0a83c472b5e14197fa5713a55b8219c84ad3935",
+        "scripts/release_supply_chain.py": "2bc3f37826cbad2d8147c0d2479e13989c75b0f503ec876276adcec217a09762",
+        "scripts/research_evidence.py": "732f59124c9aaaed029fe9b111b5fad40c06ec8dc0708a38c1e8799bec06e0e6",
+        "scripts/verify_receipt.py": "aa40449f5a146deebfc7f49c80b3ab1dc8b5e2d041cf49a2aed002554b8cf81e"
+      },
+      "literal_compatibility_boundary": "String-valued $ref, $id or id within schema literal dictionaries are rejected before the pinned resolver/compiler; ordinary property names and instance values remain supported.",
+      "packaged_receipt_qualification": {
+        "run": 53229072614,
+        "artifact": 18436568707,
+        "artifact_sha256": "850ac2d5d29de121fe1d7c9736142e13a92e2e661ce62d3205f77be5ad47b86f",
+        "source_commit": "41ae9ecff851f103d0f0b62da70848aa76e8242e",
+        "helper_sha256": "af3795e69cbdde2686459a51d2135e8c3fc1d667fd33c0ba7d8d7d7284fd7578",
+        "synthetic_cases": 35,
+        "self_test": "pass",
+        "provenance_verified": false,
+        "write_authorized": false
+      },
+      "admission_producer": {
+        "pull_request": 910,
+        "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/910",
+        "renewed_records": 3,
+        "catalogue_sha256": "54ca6cf535de96c1a47d0c6f9b9cbc1a27684ce876b997b08190a4a8bbad84bd",
+        "active_renewal_needs": 2,
+        "received_commit": "8964dd3fe4b14fb5c4318f0a9ccc9ccc03ddf84e",
+        "reviewed_head": "662e1a13c02990db0351c8d9025cebaf2d174574",
+        "received_tree": "e371a22b4ba8e4e37921bcb6eae8b0b5ce3a581c",
+        "tree_equality_verified": true,
+        "merged_by": "owner concurrent receiving"
+      },
+      "owner_reconciliation": {
+        "commit": "503a2d5299e7d8bc8310b76c5f0cef0ed350ccc8",
+        "tree": "9aa661d3ab4cf91e76335e3f220516ecb8b5b600",
+        "preserved": true,
+        "independent_review": "pass",
+        "removed_native_occurrences": 1,
+        "added_native_occurrences": 0,
+        "isolation_or_authority_change_claimed": false,
+        "catalogue_update_commit": "976699d63442efdb695d60793093fd901ef46437",
+        "catalogue_resolution": "Adopt received producer catalogue; preserve both requested digest values and use the received review provenance. The extra runner entry is inactive."
+      },
+      "source_metrics": {
+        "shared_compiler_lines": 136,
+        "activity_helper_lines": 30,
+        "production_line_delta_including_owner_cleanup": 156,
+        "basis": "Physical source including comments and blanks; tests, Conductor and evidence excluded",
+        "performance_improvement_claimed": false,
+        "maintenance_cost_reduction_claimed": false
+      },
+      "remaining_gates": [
+        "Final protected receiving via the linked PR after immutable producer adoption",
+        "External consumer deliveries must include the shared helper and their own source/receiving qualification"
+      ]
+    },
+    "LIB06": {
+      "status": "source_implemented_receiving_pending",
+      "record": "rollout-settings-integration-20270102.md",
+      "base_sha": "55da846222eedb2142f3a7ac6c3e2cc33cd69701",
+      "source_scope": [
+        "existing multi-gitter per-target observations",
+        "immutable producer assets in isolated consumer checkout",
+        "caller permission and managed-file registration",
+        "redacted execution receipts"
+      ],
+      "receiving_authority": "existing F03 policy; transport receipts are observation_only",
+      "first_consumer": {
+        "repository": "edithatogo/physiology-medallion",
+        "repository_id": 1517958168,
+        "received": false,
+        "execution_observed": false,
+        "correct_repair_verified": false
+      },
+      "remaining_gates": [
+        "Protected source receiving",
+        "First public consumer native checks and actual execution",
+        "Independent correct-repair receiving before wider rollout"
+      ],
+      "estate_expansion_enabled": false
+    },
+    "LIB07": {
+      "status": "source_implemented_commissioning_pending",
+      "record": "rollout-settings-integration-20270102.md",
+      "repository_id": 1318044577,
+      "ruleset_id": 29688322,
+      "opentofu_version": "1.13.0",
+      "github_provider_version": "6.13.0",
+      "native_provider_init": "passed_signed_lockfile",
+      "local_provider_execution": "blocked_before_handshake_by_unix_socket_restriction",
+      "hosted_validation_observed": false,
+      "live_plan_observed": false,
+      "durable_backend_commissioned": false,
+      "settings_apply_invoked": false,
+      "remaining_gates": [
+        "Hosted native validation and read-only live import/plan",
+        "Owner durable backend identifier",
+        "Native lock contention and backup/restore qualification",
+        "No-unintended-change adoption and existing writer handoff"
+      ],
+      "f02_policy_delta": [
+        "F02 generic desired payload adds dependency-review and privacy-and-secrets checks",
+        "F02 generic administrator bypass differs from received no-bypass policy"
+      ],
+      "unassessed_fields": [
+        "permission-filtered security_and_analysis"
+      ]
     }
   }
 }

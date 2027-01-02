@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -13,6 +14,24 @@ CALLER_PATH = REPO / "managed-files" / "templates" / "agent-fleet-caller.yml"
 
 
 class AgentFleetCallerTests(unittest.TestCase):
+    def test_caller_permissions_and_inputs_match_each_received_interface(self) -> None:
+        caller = yaml.safe_load(CALLER_PATH.read_text(encoding="utf-8"))
+        for name, job in caller["jobs"].items():
+            with self.subTest(job=name):
+                filename = job["uses"].split("/")[-1].split("@")[0]
+                callee = yaml.safe_load((REPO / ".github/workflows" / filename).read_text())
+                triggers = callee.get("on", callee.get(True))
+                interface = triggers["workflow_call"]
+                self.assertEqual(job["permissions"], callee["jobs"]["run-agent"]["permissions"])
+                self.assertLessEqual(set(job.get("with", {})), set(interface.get("inputs", {})))
+                self.assertLessEqual(set(job.get("secrets", {})), set(interface.get("secrets", {})))
+
+    def test_fleet_template_is_registered_without_automatic_enrollment(self) -> None:
+        manifest = json.loads((REPO / "managed-files/manifest.json").read_text())
+        entry = next(row for row in manifest["files"] if row["path"] == ".github/workflows/agent-fleet-caller.yml")
+        self.assertEqual(entry["profiles"], [])
+        self.assertTrue(entry["source"].endswith("managed-files/templates/agent-fleet-caller.yml"))
+
     def test_caller_template_hygiene_and_secrets(self) -> None:
         self.assertTrue(
             CALLER_PATH.is_file(), "Missing managed-files/templates/agent-fleet-caller.yml"

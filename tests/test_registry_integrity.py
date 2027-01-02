@@ -7,7 +7,7 @@ import re
 import unittest
 from pathlib import Path
 
-import fastjsonschema
+from _schema_validation import compile_schema
 
 from model_role_admission import validate_registry as validate_model_roles
 
@@ -189,7 +189,7 @@ class RegistryIntegrityTests(unittest.TestCase):
     def test_canaries_registry_references_exist_and_match_workflows_and_profiles(self) -> None:
         canaries = load_json_strict(REGISTRY_DIR / "canaries.json")
         schema = load_json_strict(ROOT / "schemas/canary-registry.schema.json")
-        fastjsonschema.compile(schema)(canaries)
+        compile_schema(schema)(canaries)
 
         archetypes = load_json_strict(ROOT / "profiles/archetype-profiles.json")
         valid_profiles = set(archetypes["profiles"])
@@ -210,7 +210,7 @@ class RegistryIntegrityTests(unittest.TestCase):
     def test_repositories_registry_local_paths_schema_and_profiles_are_valid(self) -> None:
         doc = load_json_strict(REGISTRY_DIR / "repositories.json")
         schema_path = resolve_repo_path(doc["schema"], base_dir=REGISTRY_DIR)
-        validate_entry = fastjsonschema.compile(load_json_strict(schema_path))
+        validate_entry = compile_schema(load_json_strict(schema_path))
 
         archetypes = load_json_strict(ROOT / "profiles/archetype-profiles.json")
         valid_profiles = set(archetypes["profiles"])

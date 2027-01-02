@@ -607,6 +607,20 @@ class SemanticDiffTests(unittest.TestCase):
             [".github/workflows/ci.yml", "profiles/gate.json", "scripts/run_policy_gate.py"],
         )
 
+    def test_shared_schema_helper_is_reviewer_source(self) -> None:
+        diff = (
+            "diff --git a/scripts/_schema_validation.py b/scripts/_schema_validation.py\n"
+            "--- a/scripts/_schema_validation.py\n"
+            "+++ b/scripts/_schema_validation.py\n"
+            "@@ -1 +1 @@\n"
+            "-# schema policy\n"
+            "+# reviewed schema policy\n"
+        )
+        res = harness.review_semantic_diff(diff)
+        self.assertFalse(res["ok"])
+        self.assertIn("reviewer_source_mutated", res["reasons"])
+        self.assertEqual(res["reviewer_source_paths_touched"], ["scripts/_schema_validation.py"])
+
     def test_accepts_pinned_workflow_action_and_rejects_all_zero_pin(self) -> None:
         good_wf = (
             "diff --git a/.github/workflows/ok.yml b/.github/workflows/ok.yml\n"

@@ -5,6 +5,8 @@ on:
     paths:
       - 'schemas/release-supply-chain-v1.schema.json'
       - 'scripts/release_supply_chain.py'
+      - 'scripts/_schema_validation.py'
+      - 'tests/test_schema_validation.py'
       - 'scripts/native_release_profile.py'
       - 'tests/test_release_supply_chain.py'
       - 'tests/fixtures/release-supply-chain*'
