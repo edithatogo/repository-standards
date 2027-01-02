@@ -92,6 +92,7 @@
     "managed-remediation.yml": "agent-ci-failure-fixer.yml",
     "merge-conflict-qualification.yml": "agent-merge-conflict-helper.yml",
     "merge-conflict-reconcile.yml": "agent-merge-conflict-helper.yml",
+    "model-benchmark-suite.yml": "agent-ci-failure-fixer.yml",
     "model-catalogue-readiness.yml": "agent-documentation-checker.yml",
     "model-catalogue-surveillance.yml": "agent-documentation-checker.yml",
     "nli-asset-preflight.yml": "agent-setup-validator.yml",

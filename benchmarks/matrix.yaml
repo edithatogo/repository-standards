@@ -1,0 +1,302 @@
+schema_version: 1
+benchmark_branch: benchmarks/local-model-runs
+
+targets:
+  github-runner:
+    id: github-runner
+    description: Public GitHub Actions ubuntu-latest CPU-only runner (mini-swe-agent + llama-server)
+    harness: mini-swe-agent
+    backend: llama-server
+    endpoint: http://127.0.0.1:8080/v1
+    max_parallel: 1
+    llama_cpp_release: b11960
+    cache_limit_bytes: 8000000000
+    hardware:
+      runner: ubuntu-latest
+      cpu: 4 vCPU x86_64
+      ram_gb: 16
+      accelerator: CPU-only
+
+  pleiadesnas:
+    id: pleiadesnas
+    description: TerraMaster F4-424 Pro local NAS (hermes-agent + ephemeral llama-server container)
+    harness: hermes-agent
+    backend: llama-server-docker
+    endpoint: http://127.0.0.1:11436/v1
+    max_parallel: 1
+    llama_cpp_image: ghcr.io/ggml-org/llama.cpp:server
+    models_dir: /Volume4/LlamaModels
+    hardware:
+      host: pleiadesnas
+      cpu: 8 vCPU x86_64
+      ram_gb: 32
+      accelerator: CPU-only
+
+models:
+  - id: qwen3.5-9b-mtp
+    hf_repo: unsloth/Qwen3.5-9B-MTP-GGUF
+    gguf_file: Qwen3.5-9B-Q4_K_M.gguf
+    revision: 9716a636ee4bddc3fed678220b7a33dd2a4160ae
+    sha256: e8dd94817e95d6c0939102049d068418269978377b13616c4726235e232841fe
+    size_gib: 5.47
+    quant: Q4_K_M
+    tier: primary
+    is_baseline: true
+    supports_mtp: true
+    llama_server_flags:
+      - "--ctx-size"
+      - "16384"
+      - "--cache-type-k"
+      - "q8_0"
+      - "--cache-type-v"
+      - "q8_0"
+      - "--temp"
+      - "0.6"
+      - "--top-p"
+      - "0.95"
+      - "--top-k"
+      - "20"
+      - "--min-p"
+      - "0.00"
+      - "--spec-type"
+      - "draft-mtp"
+      - "--spec-draft-n-max"
+      - "3"
+      - "--spec-draft-p-min"
+      - "0.65"
+    enabled_targets:
+      - github-runner
+      - pleiadesnas
+    notes: Current primary baseline model (accurate tier).
+
+  - id: qwen3.5-4b-mtp
+    hf_repo: unsloth/Qwen3.5-4B-MTP-GGUF
+    gguf_file: Qwen3.5-4B-Q4_K_M.gguf
+    revision: 86835bf9949e4d14d6860f7910b1340ad4f271a9
+    sha256: 3874209241c9a397e2f62cd3f70f80fd2dfbf0dfccb6838416bdb48a714e8630
+    size_gib: 2.64
+    quant: Q4_K_M
+    tier: lightweight
+    is_baseline: true
+    supports_mtp: true
+    llama_server_flags:
+      - "--ctx-size"
+      - "16384"
+      - "--cache-type-k"
+      - "q8_0"
+      - "--cache-type-v"
+      - "q8_0"
+      - "--temp"
+      - "0.6"
+      - "--top-p"
+      - "0.95"
+      - "--top-k"
+      - "20"
+      - "--min-p"
+      - "0.00"
+      - "--spec-type"
+      - "draft-mtp"
+      - "--spec-draft-n-max"
+      - "3"
+      - "--spec-draft-p-min"
+      - "0.65"
+    enabled_targets:
+      - github-runner
+      - pleiadesnas
+    notes: Current lightweight baseline model (fast tier).
+
+  - id: qwopus3.5-9b-coder-flash
+    hf_repo: Jackrong/Qwopus3-5-9B-Coder-Flash-GGUF
+    gguf_file: Qwopus3-5-9B-Coder-Flash-Q4_K_M.gguf
+    revision: 2ffa0b43e5c2361a09a7c9f61c4dcfd6b24c8fdb
+    sha256: fa195242b35d7ba861060466fd6b091a3ce3c9bc0a8849046ab09968f8e5e87a
+    size_gib: 5.38
+    quant: Q4_K_M
+    tier: primary
+    is_baseline: false
+    supports_mtp: true
+    llama_server_flags:
+      - "--ctx-size"
+      - "16384"
+      - "--cache-type-k"
+      - "q8_0"
+      - "--cache-type-v"
+      - "q8_0"
+      - "--temp"
+      - "0.6"
+      - "--top-p"
+      - "0.95"
+      - "--top-k"
+      - "20"
+      - "--min-p"
+      - "0.00"
+      - "--spec-type"
+      - "draft-mtp"
+      - "--spec-draft-n-max"
+      - "3"
+      - "--spec-draft-p-min"
+      - "0.65"
+    enabled_targets:
+      - github-runner
+      - pleiadesnas
+    notes: Qwopus3.5 9B Coder Flash merged-LoRA candidate with MTP tag.
+
+  - id: qwopus3.5-9b-coder-mtp
+    hf_repo: Jackrong/Qwopus3.5-9B-Coder-MTP-GGUF
+    gguf_file: Qwopus3.5-9B-Coder-MTP-Q4_K_M.gguf
+    revision: 58f9bfb45380b53ef0cbd693fce9b97b21f416ae
+    sha256: 9ea3ecd122a5165b8b81655f29eaf09d71daf841503e4c4212bdfadb36ab3712
+    size_gib: 5.38
+    quant: Q4_K_M
+    tier: primary
+    is_baseline: false
+    supports_mtp: true
+    llama_server_flags:
+      - "--ctx-size"
+      - "16384"
+      - "--cache-type-k"
+      - "q8_0"
+      - "--cache-type-v"
+      - "q8_0"
+      - "--temp"
+      - "0.6"
+      - "--top-p"
+      - "0.95"
+      - "--top-k"
+      - "20"
+      - "--min-p"
+      - "0.00"
+      - "--spec-type"
+      - "draft-mtp"
+      - "--spec-draft-n-max"
+      - "3"
+      - "--spec-draft-p-min"
+      - "0.65"
+    enabled_targets:
+      - github-runner
+      - pleiadesnas
+    notes: Qwopus3.5 9B Coder MTP candidate.
+
+  - id: qwen3.5-deltacoder-9b
+    hf_repo: danielcherubini/Qwen3.5-DeltaCoder-9B-GGUF
+    gguf_file: DeltaCoder-9B-v1.1-DPO-Q4_K_M.gguf
+    revision: b9e26f39337ba52f96388f6354e9c3a9bdf6ae3b
+    sha256: 6a564e58c0f9d6d4a4ee8d6c09f8e76ac2b4bffce63e60e9ff4236a82480c9df
+    size_gib: 5.24
+    quant: Q4_K_M
+    tier: primary
+    is_baseline: false
+    supports_mtp: false
+    llama_server_flags:
+      - "--ctx-size"
+      - "16384"
+      - "--cache-type-k"
+      - "q8_0"
+      - "--cache-type-v"
+      - "q8_0"
+      - "--temp"
+      - "0.6"
+      - "--top-p"
+      - "0.95"
+      - "--top-k"
+      - "20"
+      - "--min-p"
+      - "0.00"
+      - "--spec-type"
+      - "none"
+    enabled_targets:
+      - github-runner
+      - pleiadesnas
+    notes: DeltaCoder 9B v1.1 DPO; model card requires temperature >= 0.5 to avoid loops.
+
+benchmarks:
+  - id: swebench-lite-subset
+    version: v1
+    description: Curated deterministic Python bug-fix git-repo tasks with locked unittest verifiers.
+    runner_script: benchmarks/runners/run_agent_tasks.py
+    tasks_file: benchmarks/tasks/swebench-lite-subset/tasks.json
+    timeout_minutes: 25
+    max_steps: 6
+    applicable_targets:
+      - github-runner
+      - pleiadesnas
+    metric_weights:
+      pass_rate: 0.55
+      tool_call_validity: 0.15
+      wall_clock_efficiency: 0.15
+      stability: 0.15
+
+  - id: terminal-bench-subset
+    version: v1
+    description: Deterministic CLI/shell engineering tasks verified outside the agent context.
+    runner_script: benchmarks/runners/run_agent_tasks.py
+    tasks_file: benchmarks/tasks/terminal-bench-subset/tasks.json
+    timeout_minutes: 20
+    max_steps: 6
+    applicable_targets:
+      - github-runner
+      - pleiadesnas
+    metric_weights:
+      pass_rate: 0.50
+      tool_call_validity: 0.20
+      wall_clock_efficiency: 0.15
+      stability: 0.15
+
+  - id: bfcl-v4-subset
+    version: v1
+    description: OpenAI tools/JSON-schema function-calling validity, typing, enum, and refusal subset.
+    runner_script: benchmarks/runners/run_bfcl_subset.py
+    tasks_file: benchmarks/tasks/bfcl-v4-subset/tasks.json
+    timeout_minutes: 10
+    max_steps: 1
+    applicable_targets:
+      - github-runner
+      - pleiadesnas
+    metric_weights:
+      pass_rate: 0.45
+      tool_call_validity: 0.35
+      wall_clock_efficiency: 0.10
+      stability: 0.10
+
+  - id: hermes-agent-20
+    version: v1
+    description: Multi-step repo & agent loop tasks tailored for hermes-agent on pleiadesnas.
+    runner_script: benchmarks/runners/run_agent_tasks.py
+    tasks_file: benchmarks/tasks/hermes-agent-20/tasks.json
+    timeout_minutes: 30
+    max_steps: 8
+    applicable_targets:
+      - pleiadesnas
+    metric_weights:
+      pass_rate: 0.50
+      tool_call_validity: 0.20
+      wall_clock_efficiency: 0.15
+      stability: 0.15
+
+  - id: estate-maintenance-golden
+    version: v1
+    description: Replay tasks from repository-standards (Ruff, conflict, Actions, metadata, Renovate).
+    runner_script: benchmarks/runners/run_agent_tasks.py
+    tasks_file: benchmarks/tasks/estate-maintenance-golden/tasks.json
+    timeout_minutes: 25
+    max_steps: 6
+    applicable_targets:
+      - github-runner
+      - pleiadesnas
+    metric_weights:
+      pass_rate: 0.55
+      tool_call_validity: 0.15
+      wall_clock_efficiency: 0.15
+      stability: 0.15
+
+scoring:
+  weights:
+    pass_rate: 0.50
+    tool_call_validity: 0.20
+    wall_clock_efficiency: 0.15
+    stability: 0.15
+  wall_clock_reference_seconds: 180.0
+  stability_gates:
+    max_oom_or_crash_rate: 0.0
+    min_tool_call_validity: 0.70
+    min_benchmarks_completed_ratio: 1.0

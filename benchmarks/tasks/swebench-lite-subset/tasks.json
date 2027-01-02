@@ -1,0 +1,46 @@
+{
+  "benchmark_id": "swebench-lite-subset",
+  "version": "v1",
+  "tasks": [
+    {
+      "id": "swe_semver_sort",
+      "prompt": "Fix `sort_versions` in `pkg/semver.py` so semantic version strings (e.g. '1.10.0' > '1.2.0', prereleases '1.0.0-alpha' < '1.0.0') sort numerically rather than lexicographically. Keep the function signature unchanged. Verify with `python3 -m unittest`.",
+      "files": {
+        "pkg/__init__.py": "",
+        "pkg/semver.py": "def sort_versions(versions: list[str]) -> list[str]:\n    return sorted(versions)\n",
+        "tests/test_semver.py": "import unittest\nfrom pkg.semver import sort_versions\n\nclass TestSemver(unittest.TestCase):\n    def test_numeric_and_prerelease(self):\n        items = ['1.10.0', '1.2.0', '1.0.0', '1.0.0-alpha', '0.9.1']\n        self.assertEqual(sort_versions(items), ['0.9.1', '1.0.0-alpha', '1.0.0', '1.2.0', '1.10.0'])\n"
+      },
+      "verify_py": "import sys; sys.path.insert(0, '.'); from pkg.semver import sort_versions\nassert sort_versions(['2.0.0', '1.10.0', '1.2.0', '1.0.0-rc.1', '1.0.0-beta.2', '1.0.0']) == ['1.0.0-beta.2', '1.0.0-rc.1', '1.0.0', '1.2.0', '1.10.0', '2.0.0']\nassert sort_versions(['v1.2.0', 'v1.10.0']) == ['v1.2.0', 'v1.10.0']\nprint('OK')\n"
+    },
+    {
+      "id": "swe_merge_interval_bug",
+      "prompt": "Fix `merge_intervals` in `pkg/intervals.py` so overlapping AND adjacent integer intervals (e.g. (1,3) and (3,5)) merge into sorted disjoint tuples without mutating the input list. Verify with `python3 -m unittest`.",
+      "files": {
+        "pkg/__init__.py": "",
+        "pkg/intervals.py": "def merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    if not intervals:\n        return []\n    intervals.sort()\n    out = [intervals[0]]\n    for s, e in intervals[1:]:\n        ps, pe = out[-1]\n        if s < pe:\n            out[-1] = (ps, pe)\n        else:\n            out.append((s, e))\n    return out\n",
+        "tests/test_intervals.py": "import unittest\nfrom pkg.intervals import merge_intervals\n\nclass TestIntervals(unittest.TestCase):\n    def test_overlap(self):\n        self.assertEqual(merge_intervals([(1, 4), (2, 6)]), [(1, 6)])\n"
+      },
+      "verify_py": "import sys; sys.path.insert(0, '.'); from pkg.intervals import merge_intervals\norig = [(5, 7), (1, 3), (3, 4), (2, 6)]\nassert merge_intervals(orig) == [(1, 7)]\nassert orig == [(5, 7), (1, 3), (3, 4), (2, 6)]\nassert merge_intervals([]) == []\nassert merge_intervals([(1, 2), (4, 5), (2, 3)]) == [(1, 3), (4, 5)]\nprint('OK')\n"
+    },
+    {
+      "id": "swe_lru_cache_eviction",
+      "prompt": "Fix `SimpleLRU` in `pkg/cache.py` so `get` refreshes recency and `put` evicts the least-recently-used key instead of FIFO order. Verify with `python3 -m unittest`.",
+      "files": {
+        "pkg/__init__.py": "",
+        "pkg/cache.py": "class SimpleLRU:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        return self.data.get(key)\n\n    def put(self, key, value):\n        if key not in self.data and len(self.data) >= self.capacity:\n            oldest = next(iter(self.data))\n            del self.data[oldest]\n        self.data[key] = value\n",
+        "tests/test_cache.py": "import unittest\nfrom pkg.cache import SimpleLRU\n\nclass TestLRU(unittest.TestCase):\n    def test_refresh_on_get(self):\n        c = SimpleLRU(2)\n        c.put('a', 1)\n        c.put('b', 2)\n        self.assertEqual(c.get('a'), 1)\n        c.put('c', 3)\n        self.assertIsNone(c.get('b'))\n        self.assertEqual(c.get('a'), 1)\n"
+      },
+      "verify_py": "import sys; sys.path.insert(0, '.'); from pkg.cache import SimpleLRU\nc = SimpleLRU(2)\nc.put('a', 1); c.put('b', 2); assert c.get('a') == 1; c.put('c', 3)\nassert c.get('b') is None and c.get('a') == 1 and c.get('c') == 3\nc.put('a', 10); c.put('d', 4)\nassert c.get('c') is None and c.get('a') == 10 and c.get('d') == 4\nprint('OK')\n"
+    },
+    {
+      "id": "swe_csv_quote_escape",
+      "prompt": "Fix `parse_csv_line` in `pkg/parser.py` so quoted fields containing commas and escaped double quotes (`\"\"`) parse properly using Python stdlib or clean logic. Verify with `python3 -m unittest`.",
+      "files": {
+        "pkg/__init__.py": "",
+        "pkg/parser.py": "def parse_csv_line(line: str) -> list[str]:\n    return line.rstrip('\\n').split(',')\n",
+        "tests/test_parser.py": "import unittest\nfrom pkg.parser import parse_csv_line\n\nclass TestParser(unittest.TestCase):\n    def test_quoted_commas(self):\n        self.assertEqual(parse_csv_line('a,\"b,c\",d'), ['a', 'b,c', 'd'])\n"
+      },
+      "verify_py": "import sys; sys.path.insert(0, '.'); from pkg.parser import parse_csv_line\nassert parse_csv_line('a,\"b,c\",d') == ['a', 'b,c', 'd']\nassert parse_csv_line('\"say \"\"hi\"\"\",2,') == ['say \"hi\"', '2', '']\nprint('OK')\n"
+    }
+  ]
+}
