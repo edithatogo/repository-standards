@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+import ast
 import hashlib
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -120,6 +122,50 @@ Run manually.
 PINNED_SHA_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[0-9a-f]{40}$")
 
 
+def _activation_guard_value(expression: str, context: dict) -> bool:
+    """Evaluate this compiler's typed guard subset; actionlint checks its syntax."""
+    tree = ast.parse(expression.replace("&&", "and").replace("||", "or"), mode="eval")
+
+    def value(node):
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, ast.Name) and node.id in {"true", "false"}:
+            return node.id == "true"
+        if isinstance(node, ast.Attribute):
+            return context.get(ast.unparse(node))
+        if isinstance(node, ast.BoolOp):
+            return (all if isinstance(node.op, ast.And) else any)(value(part) for part in node.values)
+        if isinstance(node, ast.Compare) and len(node.ops) == 1:
+            left, right = value(node.left), value(node.comparators[0])
+            if isinstance(node.ops[0], ast.Eq):
+                return left == right
+            if isinstance(node.ops[0], ast.NotEq):
+                return left != right
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            args = [value(arg) for arg in node.args]
+            if node.func.id == "toJSON" and len(args) == 1:
+                return json.dumps(args[0], separators=(",", ":"))
+            if node.func.id == "format":
+                return args[0].format(*args[1:])
+        raise AssertionError(f"Unsupported activation expression: {ast.dump(node)}")
+
+    return bool(value(tree.body))
+
+
+def _owner_dispatch_context(**changes):
+    context = {
+        "github.repository_owner": "edithatogo", "github.event.repository.private": False,
+        "github.actor": "edithatogo", "github.event_name": "workflow_dispatch",
+        "github.actor_id": "42", "github.repository_owner_id": "42",
+        "github.triggering_actor": "edithatogo",
+        "github.repository_id": "1318044577", "github.ref": "refs/heads/main",
+        "github.event.repository.default_branch": "main", "inputs.dry_run": True,
+        "inputs.publisher_canary": "", "inputs.issue_number": "",
+    }
+    context.update(changes)
+    return context
+
+
 def _runtime_arguments(workflow: dict, operation: str) -> list[str]:
     for step in workflow["jobs"]["run-agent"]["steps"]:
         for line in str(step.get("run", "")).splitlines():
@@ -196,6 +242,98 @@ def _assert_workflow_hygiene(testcase: unittest.TestCase, workflow: dict, raw: s
 
 
 class CompileAwTests(unittest.TestCase):
+    def test_manual_dispatch_rejects_non_owner_rerun_and_numeric_identity(self):
+        for slug, template, selected in (
+            ("documentation-checker", FILE_EDIT_TEMPLATE, {}),
+            ("auto-triage", ISSUE_TRIAGE_TEMPLATE, {"inputs.dry_run": False, "inputs.issue_number": "974"}),
+            ("setup-validator", FILE_EDIT_TEMPLATE, {"inputs.dry_run": False, "inputs.publisher_canary": "v1"}),
+        ):
+            _, _, workflow, _ = self._compile_text(template, name=slug)
+            guard = workflow["jobs"]["run-agent"]["if"]
+            self.assertTrue(_activation_guard_value(guard, _owner_dispatch_context(**selected)))
+            for changes in (
+                {"github.actor_id": "43"}, {"github.triggering_actor": "github-actions[bot]"},
+                {"github.actor_id": None}, {"github.repository_owner_id": None},
+                {"github.actor_id": None, "github.repository_owner_id": None},
+                {"github.triggering_actor": None},
+            ):
+                with self.subTest(slug=slug, changes=changes):
+                    self.assertFalse(_activation_guard_value(guard, _owner_dispatch_context(**(selected | changes))))
+
+    def test_all_generated_activation_modes_require_owner_manual_preview(self):
+        fixture = json.loads((ROOT / "tests/fixtures/agent-workflow-inputs.json").read_text())
+        tiers = compile_aw.load_manifest_tiers(compile_aw.MANIFEST_PATH)
+        for slug, original in fixture["workflows"].items():
+            metadata = yaml.safe_load((CONFIG_DIR / f"{slug}.yaml").read_text())["aw_template"]
+            for mode in ("live", "upstream", "dispatch-only"):
+                with self.subTest(slug=slug, mode=mode):
+                    inputs = {**original, "trigger_mode": mode}
+                    workflow = compile_aw.build_workflow(
+                        slug=slug, title=metadata["title"], tier_spec=tiers[metadata["tier"]],
+                        config_rel=f"config/mini-swe-agent/{slug}.yaml", **inputs,
+                    )
+                    self.assertEqual(set(workflow["on"]), {"workflow_dispatch", "workflow_call"})
+                    for event in ("workflow_dispatch", "workflow_call"):
+                        self.assertIs(workflow["on"][event]["inputs"]["dry_run"]["default"], True)
+                    guard = workflow["jobs"]["run-agent"]["if"]
+                    self.assertTrue(_activation_guard_value(guard, _owner_dispatch_context()))
+                    for changes in (
+                        {"inputs.dry_run": None}, {"inputs.dry_run": False},
+                        {"github.actor": "github-actions[bot]"}, {"github.actor": "another-user"},
+                        {"github.event.repository.private": True}, {"github.repository_owner": "another-owner"},
+                        *({"github.event_name": name} for name in
+                          ("pull_request", "issues", "schedule", "release", "workflow_run", "workflow_call")),
+                    ):
+                        self.assertFalse(_activation_guard_value(guard, _owner_dispatch_context(**changes)), changes)
+                    self.assertNotIn("label.name", guard)
+                    self.assertNotIn("ready_for_review", guard)
+
+    def test_only_existing_setup_canary_and_bound_triage_can_publish(self):
+        _, _, setup, _ = self._compile_text(FILE_EDIT_TEMPLATE, name="setup-validator")
+        setup_guard = setup["jobs"]["run-agent"]["if"]
+        for revision in ("v1", "v2"):
+            self.assertTrue(_activation_guard_value(setup_guard, _owner_dispatch_context(
+                **{"inputs.dry_run": False, "inputs.publisher_canary": revision})))
+        for revision in (None, "", "v3", "unknown"):
+            self.assertFalse(_activation_guard_value(setup_guard, _owner_dispatch_context(
+                **{"inputs.dry_run": False, "inputs.publisher_canary": revision})))
+        _, _, triage, _ = self._compile_text(ISSUE_TRIAGE_TEMPLATE, name="auto-triage")
+        guard = triage["jobs"]["run-agent"]["if"]
+        selected = {"inputs.dry_run": False, "inputs.issue_number": "974"}
+        self.assertTrue(_activation_guard_value(guard, _owner_dispatch_context(**selected)))
+        for changes in (
+            {"inputs.dry_run": None}, {"inputs.dry_run": "false"}, {"inputs.issue_number": ""},
+            {"inputs.issue_number": None},
+            {"github.repository_id": "2"}, {"github.ref": "refs/heads/candidate"},
+            {"github.actor": "github-actions[bot]"}, {"github.event_name": "issues"},
+            {"github.event_name": "workflow_run"},
+        ):
+            self.assertFalse(_activation_guard_value(guard, _owner_dispatch_context(**(selected | changes))), changes)
+        self.assertFalse(_activation_guard_value(guard, _owner_dispatch_context(
+            **{"inputs.dry_run": False, "inputs.pr_number": "975"})))
+        _, _, changed_capabilities, _ = self._compile_text(
+            ISSUE_TRIAGE_TEMPLATE, name="auto-triage", write_pr=True)
+        self.assertFalse(_activation_guard_value(changed_capabilities["jobs"]["run-agent"]["if"],
+                                                _owner_dispatch_context(**selected)))
+
+    def test_manual_triage_positive_integer_guard_precedes_model_preparation(self):
+        _, _, workflow, _ = self._compile_text(ISSUE_TRIAGE_TEMPLATE, name="auto-triage")
+        steps = workflow["jobs"]["run-agent"]["steps"]
+        validation = next(step for step in steps if step.get("id") == "qualification-target")
+        self.assertEqual(validation["env"], {"ISSUE_NUMBER": "${{ inputs.issue_number }}"})
+        for identifier in ("install", "prepare", "local-llm", "run-agent", "publish"):
+            self.assertLess(steps.index(validation), next(i for i, step in enumerate(steps)
+                                                         if step.get("id") == identifier))
+        for target in ("", "0", "-1", "+1", "01", "1.0", "1e2", "true", "issue-974", " 974", "974 ", "974\n2"):
+            with self.subTest(target=target):
+                completed = subprocess.run(["bash", "-c", str(validation["run"])],
+                                           env={**os.environ, "ISSUE_NUMBER": target}, capture_output=True, text=True)
+                self.assertNotEqual(completed.returncode, 0)
+        for target in ("1", "974"):
+            completed = subprocess.run(["bash", "-c", str(validation["run"])],
+                                       env={**os.environ, "ISSUE_NUMBER": target}, capture_output=True, text=True)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+
     def _compile_text(
         self,
         text: str,
@@ -238,11 +376,11 @@ class CompileAwTests(unittest.TestCase):
         _assert_workflow_hygiene(self, wf, raw)
         self.assertIn("workflow_dispatch", wf["on"])
         self.assertIn("workflow_call", wf["on"])
-        self.assertIn("pull_request", wf["on"])
+        self.assertNotIn("pull_request", wf["on"])
         self.assertIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
-        self.assertFalse(wf["on"]["workflow_dispatch"]["inputs"]["dry_run"]["default"])
-        self.assertIn("agent:documentation-checker", wf["jobs"]["run-agent"]["if"])
-        self.assertIn("ready_for_review", wf["jobs"]["run-agent"]["if"])
+        self.assertTrue(wf["on"]["workflow_dispatch"]["inputs"]["dry_run"]["default"])
+        self.assertNotIn("agent:documentation-checker", wf["jobs"]["run-agent"]["if"])
+        self.assertNotIn("ready_for_review", wf["jobs"]["run-agent"]["if"])
 
         checkout = wf["jobs"]["run-agent"]["steps"][0]
         self.assertIs(checkout["with"]["persist-credentials"], False)
@@ -265,7 +403,7 @@ class CompileAwTests(unittest.TestCase):
         self.assertEqual(cfg["agent"]["cost_limit"], 0.0)
         self.assertEqual(cfg["model"]["model_name"], "openai/qwen3.5-4b-mtp")
         self.assertEqual(wf["jobs"]["run-agent"]["timeout-minutes"], 25)
-        self.assertIn("issues", wf["on"])
+        self.assertNotIn("issues", wf["on"])
         self.assertIn("workflow_dispatch", wf["on"])
         _assert_workflow_hygiene(self, wf, raw)
         self.assertEqual(_runtime_arguments(wf, "publish")[3:6],
@@ -392,7 +530,7 @@ class CompileAwTests(unittest.TestCase):
         self.assertEqual(cfg["agent"]["mode"], "yolo")
         self.assertIs(cfg["agent"]["confirm_exit"], False)
         self.assertEqual(wf["jobs"]["run-agent"]["permissions"]["contents"], "write")
-        self.assertIn("agent:resolve-conflicts", wf["jobs"]["run-agent"]["if"])
+        self.assertNotIn("agent:resolve-conflicts", wf["jobs"]["run-agent"]["if"])
         self.assertEqual(_runtime_arguments(wf, "prepare"),
                          ["prepare", "merge-conflict-helper", "pr", "true", "false", "false"])
         self.assertEqual(_runtime_arguments(wf, "publish")[-1], "true")
@@ -449,12 +587,9 @@ class CompileAwTests(unittest.TestCase):
             wf = yaml.safe_load(raw)
             _assert_workflow_hygiene(self, wf, raw)
             on_block = wf["on"] if "on" in wf else wf.get(True)
-            self.assertFalse(on_block["workflow_dispatch"]["inputs"]["dry_run"]["default"], wf_path.name)
+            self.assertTrue(on_block["workflow_dispatch"]["inputs"]["dry_run"]["default"], wf_path.name)
             live_triggers = set(on_block.keys()) - {"workflow_dispatch", "workflow_call"}
-            self.assertTrue(
-                live_triggers & {"pull_request", "issues", "release", "schedule"},
-                f"{wf_path.name} missing live trigger: {sorted(on_block.keys())}",
-            )
+            self.assertFalse(live_triggers, f"{wf_path.name} has automatic triggers: {sorted(live_triggers)}")
             publish_args = _runtime_arguments(wf, "publish")
             capabilities = set(publish_args[4].split(","))
             self.assertTrue(capabilities & {"add-comment", "update-issue", "create-issue", "create-pull-request", "add-labels"})
@@ -496,10 +631,10 @@ Scan diffs or repo for leaked secrets.
 """
         _, _, wf, raw = self._compile_text(repo_comment_tmpl, name="secret-leak-detector")
         _assert_workflow_hygiene(self, wf, raw)
-        self.assertEqual(wf["on"]["pull_request"], {"types": ["labeled"]})
+        self.assertNotIn("pull_request", wf["on"])
         self.assertIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
-        self.assertIn("agent:secret-leak-detector", wf["jobs"]["run-agent"]["if"])
-        self.assertIn("head.repo.fork == false", wf["jobs"]["run-agent"]["if"])
+        self.assertNotIn("agent:secret-leak-detector", wf["jobs"]["run-agent"]["if"])
+        self.assertIn("github.event_name == 'workflow_dispatch'", wf["jobs"]["run-agent"]["if"])
         self.assertEqual(_runtime_arguments(wf, "prepare")[2:5], ["repo", "false", "true"])
         self.assertEqual(_runtime_arguments(wf, "publish")[2:5], ["Secret Leak Detector", "repo", "add-comment"])
 
@@ -526,17 +661,17 @@ Draft release notes.
 """
         _, _, wf, raw = self._compile_text(repo_issue_tmpl, name="release-notes-generator")
         _assert_workflow_hygiene(self, wf, raw)
-        self.assertEqual(wf["on"]["release"], {"types": ["published"]})
+        self.assertNotIn("release", wf["on"])
         self.assertEqual(_runtime_arguments(wf, "publish")[2:5], ["Release Notes Generator", "repo", "create-issue"])
         self.assertNotIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
 
         _, _, wf, raw = self._compile_text(repo_issue_tmpl, name="cve-tracker")
         _assert_workflow_hygiene(self, wf, raw)
-        self.assertEqual(wf["on"]["schedule"], [{"cron": "13 7 * * 2"}])
+        self.assertNotIn("schedule", wf["on"])
 
         _, _, wf, raw = self._compile_text(FILE_EDIT_TEMPLATE, name="setup-validator", write_pr=True)
         _assert_workflow_hygiene(self, wf, raw)
-        self.assertEqual(wf["on"]["schedule"], [{"cron": "11 8 * * 5"}])
+        self.assertNotIn("schedule", wf["on"])
         self.assertNotIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
         self.assertNotIn("issue_number", wf["on"]["workflow_dispatch"]["inputs"])
         self.assertIn("GH_PAT", wf["on"]["workflow_call"]["secrets"])
@@ -545,10 +680,7 @@ Draft release notes.
 
     def test_collect_trigger_labels_and_history_depth(self):
         labels = dict(compile_aw.collect_trigger_labels(WORKFLOWS_DIR))
-        self.assertIn("agent:resolve-conflicts", labels)
-        self.assertIn("agent:secret-leak-detector", labels)
-        self.assertNotIn("agent:stale-issue-closer", labels)
-        self.assertGreaterEqual(len(labels), 25)
+        self.assertEqual(labels, {}, "Labels do not activate the held generated fleet")
         self.assertIn("release-notes-generator", compile_aw.REPO_HISTORY_SLUGS)
         self.assertIn("dependency-update-summary", compile_aw.REPO_HISTORY_SLUGS)
 

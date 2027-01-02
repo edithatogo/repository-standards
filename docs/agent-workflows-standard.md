@@ -1,8 +1,25 @@
 # Agent Workflows Standard (Layer A — Local `mini-swe-agent` Fleet)
 
-This document describes the live read-and-write local `mini-swe-agent` fleet,
+This document describes the generated local `mini-swe-agent` fleet,
 separate from the frozen scheduled preview standard in
 [`local-agentic-maintenance-standard.md`](local-agentic-maintenance-standard.md).
+
+## Current activation boundary
+
+The 39 generated model workflows are held for qualification. Their automatic
+event triggers are disabled; normal execution requires an owner-directed manual
+dispatch with `dry_run=true`, including reusable calls from such a dispatch.
+The existing setup publisher canary has its own bounded admission. Auto Triage
+also permits an explicit owner-directed comment/label qualification on central
+received default main, with `dry_run=false` and one positive `issue_number`.
+The job validates that number before preparing context or starting the model.
+Router dispatches do not satisfy this qualification exception.
+
+These exceptions do not commission ordinary PR publication, signing, settings
+or unattended rollout. The original separate PR-event advisory and its rolling
+accounting retain their own admission. See the
+[current Conductor contract](../conductor/tracks/mini_swe_agent_consolidation_20261231/spec.md#2-governance--operational-boundary)
+and [actual outcomes](../conductor/tracks/mini_swe_agent_consolidation_20261231/rollout-settings-completion-20270102.md#automatic-activation-finding-and-receiving-hold--2-january-2027).
 
 ## Architecture
 
@@ -10,16 +27,17 @@ separate from the frozen scheduled preview standard in
    `ubuntu-latest` job using local `llama-server` MTP speculative decoding
    (`Qwen3.5-4B` fast / 12 steps or `Qwen3.5-9B` accurate / 6 steps).
 2. **Bidirectional pairing:** [`config/workflow-pairing-registry.json`](../config/workflow-pairing-registry.json)
-   maps `107` deterministic workflows ↔ `39` `agent-*.yml` workflows (including
+   maps deterministic workflows to `39` `agent-*.yml` workflows (including
    [`agent-ci-failure-fixer.yml`](../.github/workflows/agent-ci-failure-fixer.yml)).
    [`deterministic-agent-escalation.yml`](../.github/workflows/deterministic-agent-escalation.yml)
-   routes failed deterministic runs on `main` to the paired agent while deferring
-   when active runs `>= 12`.
+   retains routing and capacity observations for failed deterministic runs on
+   `main`. Its publication-shaped dispatches are held by the generated jobs'
+   activation boundary; a dispatch acknowledgement does not establish execution.
 3. **Deterministic pre-gates & pre-hydration:** Every `agent-*.yml` gates LLM
    startup on `steps.prepare.outputs.needs_agent != 'false'` and pre-hydrates
    `deterministic_scan` context for repo-wide CVE, dependency, and setup
    workflows.
-4. **Decoupled YOLO writes:** Inside the agent loop `GH_TOKEN` is unset
+4. **Decoupled publication:** Inside the agent loop `GH_TOKEN` is unset
    (`env -u GH_TOKEN`). All GitHub mutations (idempotent comment/issue upsert,
    label/reviewer/milestone updates, and PR creation with optional
    `sign_commits` via GraphQL `createCommitOnBranch`) happen in deterministic
@@ -85,7 +103,7 @@ for historical source metrics and the
 [rollout/settings record](../conductor/tracks/mini_swe_agent_consolidation_20261231/rollout-settings-integration-20270102.md)
 for this integration's qualification boundaries.
 
-## YOLO Fleet Caller (`agent-fleet-caller.yml`)
+## Fleet caller and bounded qualification (`agent-fleet-caller.yml`)
 
 ### LIB02 ordinary publisher canary
 
@@ -123,17 +141,20 @@ for scope, native/hosted evidence, failure receipts and remaining gates.
 
 ### Existing consumer caller
 
-For downstream repositories opting into the 39-workflow live read+write fleet
-(instead of the legacy scheduled preview template):
+The generic caller is an opt-in template, not evidence that a consumer or writer
+is commissioned. For a bounded consumer qualification:
 
 1. Copy [`managed-files/templates/agent-fleet-caller.yml`](../managed-files/templates/agent-fleet-caller.yml)
    into `.github/workflows/` and replace `<REVIEWED_STANDARDS_COMMIT_SHA>` with
-   a reviewed 40-character SHA of `edithatogo/repository-standards`.
-2. Configure `GH_PAT` on the receiving repository so PR-creating jobs trigger
-   required CI checks. Pass `sign_commits: true` on non-conflict PR workflows
-   if the target branch enforces `required_signatures`.
-3. Seed required trigger labels with:
-   `python3 scripts/compile_aw.py --list-labels` piped to `gh label create --force`.
+   a reviewed, received 40-character SHA of `edithatogo/repository-standards`.
+2. Use an owner-directed manual default-branch preview with `dry_run=true`.
+   Preserve the fixed public consumer's existing narrow caller and pass no
+   broad estate credential. Dedicated PR-writer App identity/configuration,
+   unattended required checks and admitted-head concurrency must be qualified
+   before ordinary publication or signing is commissioned.
+3. Keep automatic events and publication held. Labels do not create authority;
+   `compile_aw.py --list-labels` describes generated trigger metadata, not an
+   activation or commissioning procedure.
 4. All workflows honor `steps.prepare.outputs.needs_agent != 'false'` pre-gates
    and bidirectional pairing in [`config/workflow-pairing-registry.json`](../config/workflow-pairing-registry.json).
 5. Preserve existing consumer workflows and native checks. Omit any template job

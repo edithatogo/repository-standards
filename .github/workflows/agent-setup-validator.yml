@@ -6,7 +6,7 @@ name: 'Agent: Setup Validator'
         description: 'Preview only: write step summary without posting comments, labels, issues, or PRs'
         required: false
         type: boolean
-        default: false
+        default: true
       sign_commits:
         description: Create verified bot-signed commits with the selected publisher
         required: false
@@ -23,7 +23,7 @@ name: 'Agent: Setup Validator'
         description: 'Preview only: write step summary without posting comments, labels, issues, or PRs'
         required: false
         type: boolean
-        default: false
+        default: true
       sign_commits:
         description: Create verified bot-signed commits with the selected publisher
         required: false
@@ -37,8 +37,6 @@ name: 'Agent: Setup Validator'
     secrets:
       GH_PAT:
         required: false
-  schedule:
-  - cron: 11 8 * * 5
 permissions: {}
 concurrency:
   group: ${{ inputs.publisher_canary != '' && 'maintenance-lib02-publisher-canary' || format('agent-setup-validator-{0}',
@@ -47,7 +45,10 @@ concurrency:
 jobs:
   run-agent:
     name: Setup Validator
-    if: github.repository_owner == 'edithatogo' && github.event.repository.private == false
+    if: github.repository_owner == 'edithatogo' && github.event.repository.private == false && github.event_name == 'workflow_dispatch'
+      && github.actor == github.repository_owner && github.actor_id && github.repository_owner_id && github.actor_id == github.repository_owner_id
+      && github.triggering_actor == github.repository_owner && ((inputs.publisher_canary == '' && inputs.dry_run == true)
+      || inputs.publisher_canary == 'v1' || inputs.publisher_canary == 'v2')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:

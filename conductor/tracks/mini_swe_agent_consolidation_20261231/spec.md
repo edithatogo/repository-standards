@@ -28,22 +28,36 @@ patterns** (zero new PyPI dependencies):
 
 ## 2. Governance & Operational Boundary
 
-- The 39 active `agent-*.yml` workflows compiled by `scripts/compile_aw.py` (38 upstream roles plus `ci-failure-fixer`; `agent-stale-issue-closer` pruned as redundant with `stale.yml`) from
-  `OneRose328/awesome-agentic-workflows@00f7e9d076c6b157fc0ffba75f95696094f32a2d`
-  operate as an owner-approved **YOLO read-and-write lane**:
-  - `agent.mode: yolo`, `agent.confirm_exit: false`, `dry_run: false` by default.
-  - All GitHub mutations remain decoupled in deterministic post-steps (`gh pr comment`,
-    repo-label-filtered `gh pr/issue edit --add-label`, `gh issue create`, and
-    `check-diff`-gated candidate PR creation).
-  - Live triggers stay scoped (`agent:<slug>` labels, `documentation-checker` on
-    `ready_for_review` + path filter, `auto-triage` on `issues: [opened]`, plus
-    `workflow_dispatch` and `workflow_call`).
-- SHA-pinned core files (`local-agent-maintenance.yml`, `config/mini_swe_agent.yaml`,
-  `scripts/local_agent_maintenance.py`, and frozen `scripts/merge_conflict_*.py`)
-  are preserved untouched.
-- Governance and Conductor agents must **not** revert `agent-*.yml` to read-only
-  to satisfy F03's separate scheduled-preview policy.
-- `deterministic_maintenance_gap_remediation_20261228` remains strictly model-free.
+The owner's 2 January rollout instruction supersedes the earlier live-default
+contract, retained at
+[`f13227fbd5d0e090b8593fa7c7f69055e72191f0`](https://github.com/edithatogo/repository-standards/blob/f13227fbd5d0e090b8593fa7c7f69055e72191f0/conductor/tracks/mini_swe_agent_consolidation_20261231/spec.md).
+Run `53301571248` disproved the earlier blanket disabled claim; its cancellation
+and skipped publication are retained in the completion record.
+
+- The 39 generated `agent-*.yml` model workflows hold automatic event wakeups
+  before checkout/model startup until their own acceptance gates pass.
+- Ordinary manual qualification requires the repository owner, an explicit
+  `workflow_dispatch` origin and `dry_run=true`. Reusable calls inherit and
+  must satisfy that same caller-event boundary. Dry run is the default.
+- The existing setup publisher v1/v2 mechanics canary retains its separately
+  qualified, bounded path. It does not commission eight ordinary PR publishers.
+- Actual 4B comment/label qualification may use an explicit owner-directed
+  manual call on central repository 1318044577's received default branch, with
+  `dry_run=false` and one positive integer `issue_number`. Validate the target
+  before model startup and retain live issue/catalogue checks. Router dispatch,
+  issue text and labels cannot authorize this exception.
+- Model configuration, call/context/time limits, pinned dependencies and grants
+  remain unchanged. Inner-loop edit capability is separate from publication
+  authority; deterministic post-steps still own GitHub effects.
+- The separate original PR-event advisory run and rolling accounting remain
+  unchanged with their own one-rerun admission boundary. Conflict publication,
+  deterministic required checks and model-free maintenance stay separate.
+- Source checks and a manual fixture do not establish unattended operation,
+  durable delivery, ordinary signing or settings ownership.
+
+The correction must pass independent review and normal protected receiving.
+Exact sources and outcomes belong to the completion record; this specification
+does not assert that any pending gate has passed.
 
 ## 3. Ponytail replacement decisions and measured scope
 

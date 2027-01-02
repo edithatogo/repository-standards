@@ -912,3 +912,145 @@ normalized snapshot; the report repeats the API-observation checksum without
 its original file bytes. Three full-history findings therefore remain
 unclassified, requiring two original input objects. No missing input was
 reconstructed, and no new private inventory or provider-credential check ran.
+
+## Automatic activation finding and receiving hold — 2 January 2027
+
+PR #975 published the bounded correction at
+`f13227fbd5d0e090b8593fa7c7f69055e72191f0`, tree
+`9606a4cb6b07c61f358079c941494f021c14cc30`. Native test merge
+`1058f734fe9111d790c227f790d2bc913ba9f605` has that same tree.
+[Policy 53300064409](https://github.com/edithatogo/repository-standards/actions/runs/53300064409)
+passed 5,672 tests across 430 modules, 183 skips and zero failures, errors,
+crashes or timeouts; all 11 static checks passed. The 280 coverage sources
+match actual Git objects and upload succeeded; downstream ingestion is unknown.
+Received security producer `facb351e…` scanned 825/825 files with 146 observations,
+93 reviewed warnings, zero unresolved findings at the blocking threshold, two
+inactive entries and no skips; 53 notes remain separately reported.
+Commit-range privacy, CodeQL and source quality passed. The retained snapshot
+contained 80 completed checks: 38 successful and 42 skipped.
+
+Those observations apply to f132 before the next event. Marking the PR ready
+launched [Documentation Checker 53301571248](https://github.com/edithatogo/repository-standards/actions/runs/53301571248),
+attempt 1, from `ready_for_review` at 13:07:05 UTC. Its source/checkout was the
+same test merge; the model was `qwen3.5-9b-mtp`, the call cap six, and
+`dry_run=false`. This was an uncommissioned ordinary publisher path. The
+integrator cancelled it and restored draft/hold before receiving. GitHub's final
+result is cancelled; deterministic publication was skipped. Artifact 18468030386
+is retained with its 480-byte ZIP digest verified. It reports a missing raw
+receipt, null agent and repair/receiving false. Actual calls, submissions, report
+state and edits are unknown. This was neither the original advisory run nor the
+accepted consumer documentation fixture. Models, budgets and grants did not change.
+
+The earlier blanket disabled claim is superseded by this observed failure. The
+older live-default spec is superseded by the owner's current instruction to hold
+uncommissioned jobs. The compiler correction applies before model startup to all
+39 generated workflows, preserving deterministic required checks and the separate
+original advisory event. Normal owner-directed manual previews default to dry
+run. The existing qualified setup publisher canary stays bounded. A manual 4B
+qualification uses the existing explicit issue target on received default main,
+with a positive-number check and the live issue/catalogue contracts. The router
+must not qualify as an owner-directed acceptance test; issue text and labels
+create no authority. Preserve issue 974 and its actual report unchanged.
+
+At the initial hold, implementation, independent review and current-head
+qualification were pending. The later source and local qualification results are
+recorded below; fresh hosted gates and protected receiving remain open. Root
+retains the existing branch as sole receiving integrator. A policy pass, valid report, independently correct repair,
+protected merge and operational readiness are separate states. Dedicated App and
+backend inputs, ordinary signing, fleet publication/recovery and comparative gates
+remain open. Exact native sources, digests and cancellation receipts are retained
+in `post_receiving_followthrough.activation_guard_followthrough`.
+
+### Separate producer candidates retained without pin adoption
+
+The dedicated Dapane npm candidate is frozen on producer `601961f…` at tree
+`ce8e3c9720b45642104d0d0811cbe9a1ad4b665e`. Independent review accepted its five
+preparation-input paths and verified 290 unchanged tracked entries. Actual
+Linux x64 Node 24.24.0/npm 11.21.3 selected 597 packages in a script-disabled
+dry run; the lock-only audit reported zero advisories. Seven changed-release
+metadata records and 19 existing preparation tests passed. The manifest/lock
+match received central fabafc; dedicated runtime, model, workflows and active
+pins remain unchanged. This is not installed-image qualification. Real vendor
+preparation, native modules/Promptfoo, eight image controls, SBOM/all-layer
+review and both BusyBox findings remain open before receiving and pin adoption.
+
+The distinct privacy candidate is frozen at tree
+`a5016650d7ecc0555e799b9d1428277e7d2dcf2e` on fabafc. Three paths add only two
+independently established noncredential coordinates, preserving 1,035 prior
+records and all 570 merge-copy records. Sixteen new native controls and the
+original seven-test/nine-observation canary passed. Initial wrong-input failures
+remain retained. No full-history rerun occurred: the observed 9/4/5 result is
+unchanged. Three coordinates remain unclassified and require two original input
+objects named in the evidence JSON; bounded existing-artifact/Library retrieval
+did not recover their bytes. Its own image gate, new hosted-coordinate coverage,
+receiving and pin adoption remain open. Neither separate candidate is part of
+this maintenance source package; neither supplies a waiver or broader admission.
+
+The activation author then froze 41 source paths on f132, tree
+`90f9f333c44c1d7b53047298b282b912f7ec9ea7`. All 23 focused compiler tests
+passed, with actionlint/ShellCheck for 39 workflows, Ruff and diff hygiene.
+The previous 23 PR, nine issue, four schedule and three release declarations
+are removed. All models, budgets, permissions, credentials, concurrency and
+configurations remain unchanged; 2,970 other tracked entries are preserved.
+Owner admission checks initial name/numeric identity and the current
+triggering actor, with non-owner reruns rejected. The initial regression and
+18 failing identity cases remain retained. Independent source review accepted
+all 41 paths with zero blocking findings: 780 common admission cases, eight triage
+cases, five canary cases and seven inert Bash target cases passed. The final
+compiler and lint receipts are bound separately from their historical initial runs.
+
+The combined local preview `d9e15f7279e2ec6f87bfa9246bd203fde7583c89`, tree
+`deef702a7d90c4f7274c5bc96af54f82175d1a58`, passed changed-path preflight over
+59 paths: 113 tests across four isolated modules, 17 integrity checks, 42 workflow
+hygiene checks, four Conductor checks and four compile/diff checks. Its native
+duration was 98.4116 seconds. This receipt binds the tested preview; subsequent
+record-only updates require isolated Conductor validation.
+
+The separate unchanged received security scanner failed before scanning any
+files: 825 selected, zero scanned, 825 skipped, `execution_failed`, exit 2 after
+2.8617 seconds. The cause remains unknown. Its 95 inactive catalogue entries
+are not evidence of invalid admissions because no findings were scanned. A
+bounded `--version` probe returned the expected 1.33.1; the initial `-version`
+inspection typo also remains recorded and is not the earlier failure's cause.
+No local scan retry, limit change or admission change occurred. Fresh hosted
+current-head policy, security, privacy, CodeQL and source-quality results, then
+normal protected receiving, remain required. No model outcome or operational
+readiness follows from these local checks.
+
+
+## External receiving and activation successor — 3 January 2027 Brisbane
+
+The final publication boundary changed before this integrator wrote any remote
+object. GitHub account `edithatogo` marked PR #975 ready at 13:53:55 UTC on
+2 January, merged it at 13:54:04 UTC (23:54:04 Brisbane), and deleted its head
+ref two seconds later. Received commit
+`bbf70c62752c6b8eb52f1f34941cd48e0af54535` has the exact f132 tree
+`9606a4cb6b07c61f358079c941494f021c14cc30` and parent fabafc. The signature is
+valid. This integrator did not perform the merge; the particular session behind
+the account is unobserved. `agent:hold` remains present, with no intervening
+removal in the returned timeline. Current strict checks, zero mandatory approvals
+and empty bypass actors are observed, but merge-time rule evaluation is not:
+the rule-suite API returned 403. Neither a bypass nor full satisfaction of the
+receiving process is inferred. The historical source qualification remains valid
+for f132's exact bytes; the activation correction was not included.
+
+That ready event also started a second uncommissioned Documentation Checker run,
+`53306690691`, at 13:53:58 UTC. This integrator cancelled it. Native readback
+records the agent step cancelled at 13:58:09 UTC and the job completed cancelled
+at 13:58:15 UTC; deterministic publication was skipped and evidence retention
+succeeded. Artifact `18468893474` is 480 bytes and its provider digest matches
+the retained ZIP. The summary has `dry_run=false`, `raw_receipt_state=missing`
+and `agent=null`; actual calls, submissions, actions, report state and edits are
+unknown. The configured 9B model and six-call budget are not consumption
+observations. Both cancelled runs remain separate from the original advisory,
+accepted consumer documentation repair and conflict development workflow.
+
+The independently reviewed activation tree was carried forward without changing
+its 41 source hashes. Concurrent PR #977 was then received at
+`95f0db51cd7181f958678f0c07c74c4141d675fb`; its three privacy registry/review/test
+paths are preserved exactly. The activation successor owns 49 paths on that
+current base, using branch `agent/generated-activation-hold-20270102`. Its local
+source acceptance and earlier preview receipts are retained with their original
+bindings. The receiving-state addendum requires independent review, and the
+successor still requires fresh hosted current-head gates and normal protected
+receiving. No broader privacy, publisher or operational gate is closed.

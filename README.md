@@ -60,6 +60,12 @@ deterministic pre-checks and post-validation. Owner dispatches can publish a
 [validated candidate branch](docs/local-agentic-maintenance-standard.md#publish-a-public-candidate)
 without triggering a pull request or requesting a paid review.
 
+The separate 39-workflow generated model fleet is held for qualification.
+Normal calls require an owner-directed manual preview; automatic events and
+ordinary PR publication remain gated. The
+[fleet activation contract](docs/agent-workflows-standard.md#current-activation-boundary)
+describes the existing setup canary and bounded manual comment/label exception.
+
 ## Operating model
 
 - [`registry/repositories.json`](registry/repositories.json) declares each active, non-fork, non-archived repository's archetype, risk profile, lifecycle status, exceptions, and sole-developer contract.

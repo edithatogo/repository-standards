@@ -6,7 +6,7 @@ name: 'Agent: Migration Guide Generator'
         description: 'Preview only: write step summary without posting comments, labels, issues, or PRs'
         required: false
         type: boolean
-        default: false
+        default: true
       sign_commits:
         description: Create candidate PR commits via signed GraphQL createCommitOnBranch API
         required: false
@@ -18,7 +18,7 @@ name: 'Agent: Migration Guide Generator'
         description: 'Preview only: write step summary without posting comments, labels, issues, or PRs'
         required: false
         type: boolean
-        default: false
+        default: true
       sign_commits:
         description: Create candidate PR commits via signed GraphQL createCommitOnBranch API
         required: false
@@ -27,9 +27,6 @@ name: 'Agent: Migration Guide Generator'
     secrets:
       GH_PAT:
         required: false
-  release:
-    types:
-    - published
 permissions: {}
 concurrency:
   group: agent-migration-guide-generator-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
@@ -37,7 +34,9 @@ concurrency:
 jobs:
   run-agent:
     name: Migration Guide Generator
-    if: github.repository_owner == 'edithatogo' && github.event.repository.private == false
+    if: github.repository_owner == 'edithatogo' && github.event.repository.private == false && github.event_name == 'workflow_dispatch'
+      && github.actor == github.repository_owner && github.actor_id && github.repository_owner_id && github.actor_id == github.repository_owner_id
+      && github.triggering_actor == github.repository_owner && (inputs.dry_run == true)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
