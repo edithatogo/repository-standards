@@ -4,13 +4,13 @@
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import statistics
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from benchmarks.common import validate_loopback_endpoint
 
@@ -31,7 +31,10 @@ def _post_chat_completion(
     tools: list[dict[str, Any]],
     timeout_s: int = 120,
 ) -> dict[str, Any]:
-    url = f"{validate_loopback_endpoint(endpoint)}/chat/completions"
+    parsed = urlsplit(validate_loopback_endpoint(endpoint))
+    host = parsed.hostname or "127.0.0.1"
+    port = parsed.port or 80
+    path = f"{parsed.path.rstrip('/')}/chat/completions"
     payload = {
         "model": model_alias,
         "messages": messages,
@@ -41,14 +44,25 @@ def _post_chat_completion(
         "max_tokens": 512,
         "chat_template_kwargs": {"enable_thinking": False},
     }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Authorization": "Bearer local-only-no-cloud"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=timeout_s) as resp:  # noqa: S310 - loopback validated above
-        return json.loads(resp.read().decode("utf-8"))
+    body = json.dumps(payload).encode("utf-8")
+    conn = http.client.HTTPConnection(host, port, timeout=timeout_s)
+    try:
+        conn.request(
+            "POST",
+            path,
+            body=body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": "Bearer local-only-no-cloud",
+            },
+        )
+        resp = conn.getresponse()
+        raw = resp.read().decode("utf-8", errors="replace")
+        if resp.status >= 400:
+            raise OSError(f"HTTP {resp.status}: {raw[:200]}")
+        return json.loads(raw)
+    finally:
+        conn.close()
 
 
 def evaluate_bfcl_response(
@@ -162,7 +176,7 @@ def run_bfcl_suite(
         except TimeoutError:
             timeouts += 1
             detail = "timeout"
-        except urllib.error.URLError as exc:
+        except OSError as exc:
             if "timed out" in str(exc).lower():
                 timeouts += 1
                 detail = f"timeout: {exc}"

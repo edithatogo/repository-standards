@@ -23,7 +23,7 @@ from benchmarks.common import (
 from benchmarks.plan import build_plan
 
 BENCH_CONTAINER = "llama-server-bench"
-BENCH_PORT = 11436
+BENCH_PORT = 11438
 MIN_AVAILABLE_RAM_GIB = 10.0
 
 
@@ -67,19 +67,21 @@ def _check_nas_ram(host: str, local_nas: bool) -> float:
     return avail
 
 
-def _sync_runner_to_nas(host: str, local_nas: bool, remote_dir: str = "/tmp/rs-bench-runner") -> None:
+REMOTE_RUNNER_DIR = "$HOME/.cache/rs-bench-runner"
+
+
+def _sync_runner_to_nas(host: str, local_nas: bool, remote_dir: str = REMOTE_RUNNER_DIR) -> None:
     if local_nas:
-        subprocess.run(["rm", "-rf", remote_dir], check=True)
-        subprocess.run(["mkdir", "-p", remote_dir], check=True)
-        subprocess.run(["cp", "-r", str(REPO_ROOT / "benchmarks"), remote_dir], check=True)
+        subprocess.run(["bash", "-lc", f'rm -rf "{remote_dir}" && mkdir -p "{remote_dir}"'], check=True)
+        subprocess.run(["bash", "-lc", f'cp -r {shlex.quote(str(REPO_ROOT / "benchmarks"))} "{remote_dir}"'], check=True)
         return
-    _ssh(host, f"rm -rf {shlex.quote(remote_dir)} && mkdir -p {shlex.quote(remote_dir)}", local_nas=False)
+    _ssh(host, f'rm -rf "{remote_dir}" && mkdir -p "{remote_dir}"', local_nas=False)
     tar_proc = subprocess.Popen(
         ["tar", "-czf", "-", "-C", str(REPO_ROOT), "benchmarks"],
         stdout=subprocess.PIPE,
     )
     ssh_proc = subprocess.run(
-        ["ssh", "-o", "BatchMode=yes", host, f"tar -xzf - -C {shlex.quote(remote_dir)}"],
+        ["ssh", "-o", "BatchMode=yes", host, f'tar -xzf - -C "{remote_dir}"'],
         stdin=tar_proc.stdout,
         capture_output=True,
         text=True,
@@ -145,6 +147,25 @@ def _stop_nas_container(host: str, local_nas: bool) -> None:
     _ssh(host, f"docker rm -f {BENCH_CONTAINER} >/dev/null 2>&1 || true", local_nas=local_nas, check=False)
 
 
+def _override_ctx_size(flags: list[str], ctx_size: str) -> list[str]:
+    out: list[str] = []
+    skip_next = False
+    replaced = False
+    for tok in flags:
+        if skip_next:
+            skip_next = False
+            continue
+        if tok in {"--ctx-size", "-c"}:
+            out.extend(["--ctx-size", ctx_size])
+            skip_next = True
+            replaced = True
+            continue
+        out.append(tok)
+    if not replaced:
+        out.extend(["--ctx-size", ctx_size])
+    return out
+
+
 def _start_nas_container(
     host: str,
     local_nas: bool,
@@ -156,7 +177,7 @@ def _start_nas_container(
 ) -> bool:
     """Start ephemeral llama-server-bench on 127.0.0.1:11436. Return mtp_verified."""
     _stop_nas_container(host, local_nas)
-    flags = list(model["llama_server_flags"])
+    flags = _override_ctx_size(list(model["llama_server_flags"]), "65536")
     expect_mtp = bool(model["supports_mtp"]) and not force_no_mtp
     if force_no_mtp:
         flags = _replace_spec_type(flags, "none")
@@ -219,30 +240,30 @@ def _run_nas_cell(
     cell: dict[str, Any],
     model: dict[str, Any],
     smoke: bool,
-    remote_dir: str = "/tmp/rs-bench-runner",
+    remote_dir: str = REMOTE_RUNNER_DIR,
 ) -> dict[str, Any]:
-    out_remote = f"/tmp/rs-bench-out-{model['id']}-{cell['benchmark_id']}.json"
+    out_remote = f"{remote_dir}/out-{model['id']}-{cell['benchmark_id']}.json"
     smoke_flag = "--smoke" if smoke else ""
     if cell["benchmark_id"] == "bfcl-v4-subset":
         run_cmd = (
-            f"PYTHONPATH={shlex.quote(remote_dir)} python3 {shlex.quote(remote_dir + '/' + cell['runner_script'])} "
-            f"--tasks {shlex.quote(remote_dir + '/' + cell['tasks_file'])} "
+            f'PYTHONPATH="{remote_dir}" python3 "{remote_dir}/{cell["runner_script"]}" '
+            f'--tasks "{remote_dir}/{cell["tasks_file"]}" '
             f"--endpoint http://127.0.0.1:{BENCH_PORT}/v1 "
             f"--model-alias {shlex.quote(model['id'])} "
-            f"--out {shlex.quote(out_remote)} {smoke_flag}"
+            f'--out "{out_remote}" {smoke_flag}'
         )
     else:
         run_cmd = (
-            f"PYTHONPATH={shlex.quote(remote_dir)} python3 {shlex.quote(remote_dir + '/' + cell['runner_script'])} "
-            f"--tasks {shlex.quote(remote_dir + '/' + cell['tasks_file'])} "
+            f'PYTHONPATH="{remote_dir}" python3 "{remote_dir}/{cell["runner_script"]}" '
+            f'--tasks "{remote_dir}/{cell["tasks_file"]}" '
             f"--harness hermes-agent "
             f"--endpoint http://127.0.0.1:{BENCH_PORT}/v1 "
             f"--model-alias {shlex.quote(model['id'])} "
             f"--max-steps {int(cell['max_steps'])} "
             f"--timeout-minutes {int(cell['timeout_minutes'])} "
-            f"--out {shlex.quote(out_remote)} {smoke_flag}"
+            f'--out "{out_remote}" {smoke_flag}'
         )
-    script = f"set -euo pipefail\nrm -f {shlex.quote(out_remote)}\n{run_cmd}\ncat {shlex.quote(out_remote)}\nrm -f {shlex.quote(out_remote)}\n"
+    script = f'set -euo pipefail\nrm -f "{out_remote}"\n{run_cmd}\ncat "{out_remote}"\nrm -f "{out_remote}"\n'
     proc = _ssh(host, script, local_nas=local_nas)
     return json.loads(proc.stdout)
 
