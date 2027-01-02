@@ -23,7 +23,7 @@ defaults. Forks can change independently of this count. No fork was enrolled.
 | Repository | Observed purpose | Decision |
 | --- | --- | --- |
 | [glkvm-8021x](https://github.com/edithatogo/glkvm-8021x) | Shell project with lint and fixture smoke tests | Use the generic software profile. Retain the native tests. Review pinned privacy and conflict callers independently. |
-| [maintenance-enforcement-canary](https://github.com/edithatogo/maintenance-enforcement-canary) | Isolated ruleset fixture, including intentionally failing tests | Use the infrastructure profile with limited support. Reserve it for synthetic enforcement evidence. |
+| [maintenance-enforcement-canary](https://github.com/edithatogo/maintenance-enforcement-canary) | Isolated ruleset fixture, including intentionally failing tests | Archived read-only (`unsupported` / `historical`) on 2 January 2027 after consolidating fixtures from `branch-protection-pilot-20261228` and `mergeability-observer-pilot-20261228`; all three remain archived to preserve F02/F03/F06 audit links and `PILOT_ID = 1515123856`. |
 | [populate](https://github.com/edithatogo/populate) | Public repository with Python project metadata and CI | Reconcile current visibility and keep coverage ingestion unverified until a receiving run proves it. |
 | [Budget_2026_MMH](https://github.com/edithatogo/Budget_2026_MMH) | Document collection with pull requests disabled | Inventory only. Retain rights, provenance and privacy review. Exclude it from PR automation. |
 
