@@ -35,6 +35,8 @@ name: 'Agent: Error Handling Reviewer'
         type: boolean
         default: false
     secrets:
+      MAINTENANCE_APP_PRIVATE_KEY:
+        required: false
       GH_PAT:
         required: false
   pull_request:
@@ -164,13 +166,21 @@ jobs:
         printf '%s  %s\n' 91a5de4098c3fadf8a2bb7be25a9f05966563609aab6007abdeb10c3a8b350ae "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" 51b065435c96bcc461a8f502ce8035001f606cfda1d0dfd894e54927f04192a5 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
         bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" stop
       working-directory: .agent-target
+    - name: Mint maintenance GitHub App token
+      id: maintenance-app-token
+      if: success() && steps.prepare.outputs.needs_agent != 'false' && vars.MAINTENANCE_APP_ID != ''
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+      with:
+        app-id: ${{ vars.MAINTENANCE_APP_ID }}
+        private-key: ${{ secrets.MAINTENANCE_APP_PRIVATE_KEY }}
+        owner: ${{ github.repository_owner }}
     - name: Publish deterministic outputs
       id: publish
       if: success() && steps.prepare.outputs.needs_agent != 'false'
       shell: bash
       env:
         WORKFLOW_SHA: ${{ job.workflow_sha }}
-        GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        GH_TOKEN: ${{ steps.maintenance-app-token.outputs.token || secrets.GH_PAT || github.token }}
         REPO_NAME: ${{ github.repository }}
         CONFIG_PATH: ${{ github.workspace }}/.standards-tooling/config/mini-swe-agent/error-handling-reviewer.yaml
         RUNNER_TEMP_DIR: ${{ runner.temp }}

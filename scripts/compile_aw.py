@@ -38,6 +38,35 @@ PINNED_CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 PINNED_SETUP_PYTHON = "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
 PINNED_UPLOAD_ARTIFACT = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 
+PINNED_CREATE_GITHUB_APP_TOKEN = (
+    "actions/create-github-app-token@"
+    "acaece7d8da19e4b5d04e168913c70a76932682e"  # v3.5.0
+)
+
+
+def _maintenance_app_token_step(condition, step_id="maintenance-app-token"):
+    # Skipped when vars.MAINTENANCE_APP_ID is unset, so deterministic
+    # post-steps fall back to GH_PAT / GITHUB_TOKEN. owner without
+    # repositories scopes the token to every installed repository,
+    # unlocking cross-repo, workflow-file and CI-triggering writes.
+    return {
+        "name": "Mint maintenance GitHub App token",
+        "id": step_id,
+        "if": f"{condition} && vars.MAINTENANCE_APP_ID != ''",
+        "uses": PINNED_CREATE_GITHUB_APP_TOKEN,
+        "with": {
+            "app-id": "${{ vars.MAINTENANCE_APP_ID }}",
+            "private-key": "${{ secrets.MAINTENANCE_APP_PRIVATE_KEY }}",
+            "owner": "${{ github.repository_owner }}",
+        },
+    }
+
+
+def _maintenance_token_expr(step_id="maintenance-app-token", *, pat_fallback=False):
+    fallback = "secrets.GH_PAT || github.token" if pat_fallback else "github.token"
+    return "${{ steps." + step_id + ".outputs.token || " + fallback + " }}"
+
+
 PROMPT_CHAR_LIMIT = 6000
 MAX_SAFE_LABEL_COUNT = 5
 PUBLISH_OUTPUTS = frozenset({"add-comment", "add-labels", "create-issue", "create-pull-request", "update-issue"})
@@ -189,6 +218,10 @@ def _dump_workflow_yaml(data: dict[str, Any]) -> str:
         f"uses: {PINNED_SETUP_PYTHON} # v7.1.0\n",
     )
     raw = raw.replace(f"uses: {PINNED_CREATE_PULL_REQUEST}\n", f"uses: {PINNED_CREATE_PULL_REQUEST} # v8.1.6\n")
+    raw = raw.replace(
+        f"uses: {PINNED_CREATE_GITHUB_APP_TOKEN}\n",
+        f"uses: {PINNED_CREATE_GITHUB_APP_TOKEN} # v3.5.0\n",
+    )
     raw = raw.replace(f"uses: {PINNED_UPLOAD_ARTIFACT}\n", f"uses: {PINNED_UPLOAD_ARTIFACT} # v7.0.2\n")
     return raw
 
@@ -667,16 +700,17 @@ def _build_publish_script(
 
 def _build_publisher_canary_steps() -> list[dict[str, Any]]:
     selected = "inputs.publisher_canary != ''"
-    publish = "success() && " + selected + " && inputs.dry_run != true && steps.canary-prepare.outputs.publish == 'true'"
+    canary_condition = "success() && " + selected + " && inputs.dry_run != true"
+    publish = canary_condition + " && steps.canary_prepare.outputs.publish == 'true'"
     env = {
-        "GH_TOKEN": "${{ github.token }}",
+        "GH_TOKEN": _maintenance_token_expr("maintenance-app-token-canary"),
         "CANARY_REVISION": "${{ inputs.publisher_canary }}",
-        "CANARY_RECEIPT_SHA256": "${{ steps.canary-prepare.outputs.receipt_sha256 }}",
+        "CANARY_RECEIPT_SHA256": "${{ steps.canary_prepare.outputs.receipt_sha256 }}",
         "SIGN_COMMITS": "${{ inputs.sign_commits == true && 'true' || 'false' }}",
     }
     steps: list[dict[str, Any]] = [
         {
-            "name": "Prepare fixed publisher candidate", "id": "canary-prepare",
+            "name": "Prepare fixed publisher candidate", "id": "canary_prepare",
             "if": selected, "shell": "bash",
             "env": {key: value for key, value in env.items() if key != "CANARY_RECEIPT_SHA256"},
             "run": "python3 scripts/maintenance_pr_canary.py prepare",
@@ -687,6 +721,12 @@ def _build_publisher_canary_steps() -> list[dict[str, Any]]:
             "run": "python3 -m unittest discover -s tests -p test_maintenance_pr_canary.py -v",
         },
     ]
+    steps.insert(
+        0,
+        _maintenance_app_token_step(
+            canary_condition, step_id="maintenance-app-token-canary"
+        ),
+    )
     for phase in ("first", "replay"):
         replay = phase == "replay"
         phase_env = dict(env)
@@ -702,7 +742,7 @@ def _build_publisher_canary_steps() -> list[dict[str, Any]]:
                 "name": f"Publish fixed candidate ({phase})", "id": f"canary-publish-{phase}",
                 "if": publish, "uses": PINNED_CREATE_PULL_REQUEST,
                 "with": {
-                    "token": "${{ github.token }}", "branch": CANARY_BRANCH, "base": "main",
+                    "token": _maintenance_token_expr("maintenance-app-token-canary"), "branch": CANARY_BRANCH, "base": "main",
                     "add-paths": CANARY_DOC_PATH, "delete-branch": False, "maintainer-can-modify": False,
                     "commit-message": _LiteralStr(CANARY_COMMIT_MESSAGE + "\n"),
                     "title": "chore(maintenance): qualify the LIB02 publisher",
@@ -762,8 +802,11 @@ def build_workflow(
     fetch_depth = 0 if (context_kind == "pr" or slug in REPO_HISTORY_SLUGS) else 1
     creates_pr = "create-pull-request" in safe_outputs
     has_publisher_canary = slug == "setup-validator" and creates_pr
+    triggers["workflow_call"]["secrets"] = {
+        "MAINTENANCE_APP_PRIVATE_KEY": {"required": False}
+    }
     if creates_pr:
-        triggers["workflow_call"]["secrets"] = {"GH_PAT": {"required": False}}
+        triggers["workflow_call"]["secrets"]["GH_PAT"] = {"required": False}
 
     checkout_with: dict[str, Any] = {
         "persist-credentials": False,
@@ -859,7 +902,7 @@ def build_workflow(
 
     publish_env: dict[str, str] = {
         "WORKFLOW_SHA": "${{ job.workflow_sha }}",
-        "GH_TOKEN": "${{ secrets.GH_PAT || github.token }}" if creates_pr else "${{ github.token }}",
+        "GH_TOKEN": _maintenance_token_expr(pat_fallback=creates_pr),
         "REPO_NAME": "${{ github.repository }}",
         "CONFIG_PATH": tooling_config,
         "RUNNER_TEMP_DIR": "${{ runner.temp }}",
@@ -905,6 +948,9 @@ def build_workflow(
             "env": {"PID_FILE": "${{ runner.temp }}/llama-server.pid", "RUNNER_TEMP_DIR": "${{ runner.temp }}"},
             "run": _LiteralStr(_runtime_script("stop")),
         },
+        _maintenance_app_token_step(
+            "success() && steps.prepare.outputs.needs_agent != 'false'"
+        ),
         {
             "name": "Publish deterministic outputs",
             "id": "publish",

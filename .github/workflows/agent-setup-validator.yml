@@ -35,6 +35,8 @@ name: 'Agent: Setup Validator'
         type: string
         default: ''
     secrets:
+      MAINTENANCE_APP_PRIVATE_KEY:
+        required: false
       GH_PAT:
         required: false
   schedule:
@@ -166,13 +168,22 @@ jobs:
         printf '%s  %s\n' 91a5de4098c3fadf8a2bb7be25a9f05966563609aab6007abdeb10c3a8b350ae "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" 51b065435c96bcc461a8f502ce8035001f606cfda1d0dfd894e54927f04192a5 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
         bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" stop
       working-directory: .agent-target
+    - name: Mint maintenance GitHub App token
+      id: maintenance-app-token
+      if: success() && steps.prepare.outputs.needs_agent != 'false' && vars.MAINTENANCE_APP_ID != '' && inputs.publisher_canary
+        == ''
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+      with:
+        app-id: ${{ vars.MAINTENANCE_APP_ID }}
+        private-key: ${{ secrets.MAINTENANCE_APP_PRIVATE_KEY }}
+        owner: ${{ github.repository_owner }}
     - name: Publish deterministic outputs
       id: publish
       if: success() && steps.prepare.outputs.needs_agent != 'false' && inputs.publisher_canary == ''
       shell: bash
       env:
         WORKFLOW_SHA: ${{ job.workflow_sha }}
-        GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        GH_TOKEN: ${{ steps.maintenance-app-token.outputs.token || secrets.GH_PAT || github.token }}
         REPO_NAME: ${{ github.repository }}
         CONFIG_PATH: ${{ github.workspace }}/.standards-tooling/config/mini-swe-agent/setup-validator.yaml
         RUNNER_TEMP_DIR: ${{ runner.temp }}
@@ -224,12 +235,20 @@ jobs:
         path: ${{ runner.temp }}/agent-execution-summary.json
         if-no-files-found: error
         retention-days: 14
+    - name: Mint maintenance GitHub App token
+      id: maintenance-app-token-canary
+      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && vars.MAINTENANCE_APP_ID != ''
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+      with:
+        app-id: ${{ vars.MAINTENANCE_APP_ID }}
+        private-key: ${{ secrets.MAINTENANCE_APP_PRIVATE_KEY }}
+        owner: ${{ github.repository_owner }}
     - name: Prepare fixed publisher candidate
-      id: canary-prepare
+      id: canary_prepare
       if: inputs.publisher_canary != ''
       shell: bash
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ steps.maintenance-app-token-canary.outputs.token || github.token }}
         CANARY_REVISION: ${{ inputs.publisher_canary }}
         SIGN_COMMITS: ${{ inputs.sign_commits == true && 'true' || 'false' }}
       run: python3 scripts/maintenance_pr_canary.py prepare
@@ -240,22 +259,22 @@ jobs:
         PYTHONPATH: scripts
       run: python3 -m unittest discover -s tests -p test_maintenance_pr_canary.py -v
     - name: Recheck source and owned branch before first publication
-      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary-prepare.outputs.publish ==
+      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary_prepare.outputs.publish ==
         'true'
       shell: bash
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ steps.maintenance-app-token-canary.outputs.token || github.token }}
         CANARY_REVISION: ${{ inputs.publisher_canary }}
-        CANARY_RECEIPT_SHA256: ${{ steps.canary-prepare.outputs.receipt_sha256 }}
+        CANARY_RECEIPT_SHA256: ${{ steps.canary_prepare.outputs.receipt_sha256 }}
         SIGN_COMMITS: ${{ inputs.sign_commits == true && 'true' || 'false' }}
       run: python3 scripts/maintenance_pr_canary.py check
     - name: Publish fixed candidate (first)
       id: canary-publish-first
-      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary-prepare.outputs.publish ==
+      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary_prepare.outputs.publish ==
         'true'
       uses: peter-evans/create-pull-request@9f65713476493cc4f5e5936bffc153e912e103d6 # v8.1.6
       with:
-        token: ${{ github.token }}
+        token: ${{ steps.maintenance-app-token-canary.outputs.token || github.token }}
         branch: agent/maintenance-lib02-publisher-canary
         base: main
         add-paths: docs/maintenance-publisher-canary.md
@@ -271,36 +290,36 @@ jobs:
         sign-commits: ${{ inputs.sign_commits }}
     - name: Verify remote candidate (first)
       id: canary-verify-first
-      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary-prepare.outputs.publish ==
+      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary_prepare.outputs.publish ==
         'true'
       shell: bash
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ steps.maintenance-app-token-canary.outputs.token || github.token }}
         CANARY_REVISION: ${{ inputs.publisher_canary }}
-        CANARY_RECEIPT_SHA256: ${{ steps.canary-prepare.outputs.receipt_sha256 }}
+        CANARY_RECEIPT_SHA256: ${{ steps.canary_prepare.outputs.receipt_sha256 }}
         SIGN_COMMITS: ${{ inputs.sign_commits == true && 'true' || 'false' }}
         PUBLISHED_HEAD: ${{ steps.canary-publish-first.outputs.pull-request-head-sha }}
         PUBLISHED_PR: ${{ steps.canary-publish-first.outputs.pull-request-number }}
         PUBLISHED_OPERATION: ${{ steps.canary-publish-first.outputs.pull-request-operation }}
       run: python3 scripts/maintenance_pr_canary.py verify
     - name: Recheck source and owned branch before replay publication
-      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary-prepare.outputs.publish ==
+      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary_prepare.outputs.publish ==
         'true'
       shell: bash
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ steps.maintenance-app-token-canary.outputs.token || github.token }}
         CANARY_REVISION: ${{ inputs.publisher_canary }}
-        CANARY_RECEIPT_SHA256: ${{ steps.canary-prepare.outputs.receipt_sha256 }}
+        CANARY_RECEIPT_SHA256: ${{ steps.canary_prepare.outputs.receipt_sha256 }}
         SIGN_COMMITS: ${{ inputs.sign_commits == true && 'true' || 'false' }}
         PREVIOUS_RECEIPT_SHA256: ${{ steps.canary-verify-first.outputs.receipt_sha256 }}
       run: python3 scripts/maintenance_pr_canary.py check --replay
     - name: Publish fixed candidate (replay)
       id: canary-publish-replay
-      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary-prepare.outputs.publish ==
+      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary_prepare.outputs.publish ==
         'true'
       uses: peter-evans/create-pull-request@9f65713476493cc4f5e5936bffc153e912e103d6 # v8.1.6
       with:
-        token: ${{ github.token }}
+        token: ${{ steps.maintenance-app-token-canary.outputs.token || github.token }}
         branch: agent/maintenance-lib02-publisher-canary
         base: main
         add-paths: docs/maintenance-publisher-canary.md
@@ -316,13 +335,13 @@ jobs:
         sign-commits: ${{ inputs.sign_commits }}
     - name: Verify remote candidate (replay)
       id: canary-verify-replay
-      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary-prepare.outputs.publish ==
+      if: success() && inputs.publisher_canary != '' && inputs.dry_run != true && steps.canary_prepare.outputs.publish ==
         'true'
       shell: bash
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ steps.maintenance-app-token-canary.outputs.token || github.token }}
         CANARY_REVISION: ${{ inputs.publisher_canary }}
-        CANARY_RECEIPT_SHA256: ${{ steps.canary-prepare.outputs.receipt_sha256 }}
+        CANARY_RECEIPT_SHA256: ${{ steps.canary_prepare.outputs.receipt_sha256 }}
         SIGN_COMMITS: ${{ inputs.sign_commits == true && 'true' || 'false' }}
         PREVIOUS_RECEIPT_SHA256: ${{ steps.canary-verify-first.outputs.receipt_sha256 }}
         PUBLISHED_HEAD: ${{ steps.canary-publish-replay.outputs.pull-request-head-sha }}
