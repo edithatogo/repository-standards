@@ -163,6 +163,15 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
         self.assertEqual(rv_review["previous_review_sha256"],
                          "sha256:" + hashlib.sha256((root / rv_review["previous_review"]).read_bytes()).hexdigest())
         self.assertEqual(set(rv_review["changed_controls"]), set())
+        synth_review = json.loads(
+            (root / "privacy/synthetic-pr-merge-control-review-20270102.json").read_bytes()
+        )["control_identity_transition"]
+        self.assertEqual(synth_review["previous_review"],
+                         "privacy/rare-venomics-566-review-20270101.json")
+        self.assertEqual(synth_review["previous_review_sha256"],
+                         "sha256:" + hashlib.sha256((root / synth_review["previous_review"]).read_bytes()).hexdigest())
+        self.assertEqual(set(synth_review["changed_controls"]),
+                         {"scripts/secrets_scan.py"})
         for path, identity in record["unchanged_controls"].items():
             with self.subTest(path=path):
                 self.assertTrue(identity.startswith("sha256:"), "Untyped content identity")
@@ -194,6 +203,11 @@ class GlkvmSourceRegistryTests(unittest.TestCase):
                     self.assertEqual(latest["previous"], identity)
                     identity = latest["current"]
                     self.assertTrue(identity.startswith("sha256:"), "Untyped voiage control review")
+                if path in synth_review["changed_controls"]:
+                    latest = synth_review["changed_controls"][path]
+                    self.assertEqual(latest["previous"], identity)
+                    identity = latest["current"]
+                    self.assertTrue(identity.startswith("sha256:"), "Untyped synthetic PR merge control review")
                 self.assertTrue(
                     identity == "sha256:" + hashlib.sha256((root / path).read_bytes()).hexdigest(),
                     "Control source differs from its explicit current review",
