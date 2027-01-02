@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import platform
@@ -12,8 +13,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -133,15 +132,20 @@ def _download_model(model: dict[str, Any], models_dir: Path, max_bytes: int) -> 
     return dest
 
 
-def _wait_health(endpoint_root: str, timeout_s: int = 90) -> bool:
+def _wait_health(port: int, timeout_s: int = 90) -> bool:
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
         try:
-            with urllib.request.urlopen(f"{endpoint_root}/health", timeout=3) as resp:  # noqa: S310
-                if resp.status == 200:
-                    return True
-        except (urllib.error.URLError, TimeoutError, OSError):
+            conn.request("GET", "/health")
+            resp = conn.getresponse()
+            resp.read()
+            if resp.status == 200:
+                return True
+        except (OSError, TimeoutError, http.client.HTTPException):
             pass
+        finally:
+            conn.close()
         time.sleep(2)
     return False
 
@@ -209,7 +213,7 @@ def _start_llama_server(
     ]
     log_file = log_path.open("wb")
     proc = subprocess.Popen(cmd, stdout=log_file, stderr=subprocess.STDOUT, env=env)
-    healthy = _wait_health(f"http://127.0.0.1:{port}", timeout_s=90)
+    healthy = _wait_health(port, timeout_s=90)
     log_text = log_path.read_text(encoding="utf-8", errors="replace") if log_path.is_file() else ""
     if not healthy:
         proc.terminate()
@@ -244,7 +248,11 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--plan", type=Path, required=True)
     p.add_argument("--matrix", type=Path, default=DEFAULT_MATRIX_PATH)
     p.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS_DIR)
-    p.add_argument("--cache-dir", type=Path, default=Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "rs-bench-cache")
+    p.add_argument(
+        "--cache-dir",
+        type=Path,
+        default=Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "rs-bench-cache",
+    )
     p.add_argument("--mini-swe-bin", default=shutil.which("mini-swe-agent") or "mini-swe-agent")
     p.add_argument("--max-cells", type=int, default=4)
     p.add_argument("--max-runtime-minutes", type=int, default=240)
