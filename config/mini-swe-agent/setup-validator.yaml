@@ -19,7 +19,7 @@ agent:
     {{ task }}
 
     Begin by inspecting the failing check or target files in a single bash command.
-  step_limit: 6
+  step_limit: 12
   cost_limit: 0.0
   wall_time_limit_seconds: 900
   max_consecutive_format_errors: 3
@@ -27,7 +27,7 @@ agent:
   confirm_exit: false
 model:
   model_class: litellm_textbased
-  model_name: openai/qwen3.5-9b-mtp
+  model_name: openai/qwen3.5-4b-mtp
   action_regex: '```bash\s*\n(.*?)\n```'
   context_window: 16384
   cost_tracking: ignore_errors
@@ -114,7 +114,7 @@ guardrails:
 aw_template:
   name: setup-validator
   title: Setup Validator
-  tier: accurate
+  tier: fast
   mode: edit
   safe_outputs:
   - add-comment
@@ -144,3 +144,4 @@ aw_template:
     - Edit tracked files minimally and run the relevant local check.
     - Write a concise Markdown PR summary to `$RUNNER_TEMP/agent_report.md`.
     - Do not call `gh`, `git push`, or external network services.
+    - Trust the pre-hydrated deterministic_scan summary in this prompt; finish inspecting and write $RUNNER_TEMP/agent_report.md within 8 steps.
