@@ -15,8 +15,8 @@ name: 'Agent: Release Notes Generator'
         type: boolean
         default: false
     secrets:
-    MAINTENANCE_APP_PRIVATE_KEY:
-      required: false
+      MAINTENANCE_APP_PRIVATE_KEY:
+        required: false
   release:
     types:
     - published

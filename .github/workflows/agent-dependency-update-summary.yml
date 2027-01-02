@@ -15,8 +15,8 @@ name: 'Agent: Dependency Update Summary'
         type: boolean
         default: false
     secrets:
-    MAINTENANCE_APP_PRIVATE_KEY:
-      required: false
+      MAINTENANCE_APP_PRIVATE_KEY:
+        required: false
   schedule:
   - cron: 29 7 * * 3
 permissions: {}

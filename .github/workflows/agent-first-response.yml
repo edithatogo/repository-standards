@@ -25,8 +25,8 @@ name: 'Agent: First Response'
         type: boolean
         default: false
     secrets:
-    MAINTENANCE_APP_PRIVATE_KEY:
-      required: false
+      MAINTENANCE_APP_PRIVATE_KEY:
+        required: false
   issues:
     types:
     - labeled

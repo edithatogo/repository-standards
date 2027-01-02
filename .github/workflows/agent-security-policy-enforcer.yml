@@ -25,8 +25,8 @@ name: 'Agent: Security Policy Enforcer'
         type: boolean
         default: false
     secrets:
-    MAINTENANCE_APP_PRIVATE_KEY:
-      required: false
+      MAINTENANCE_APP_PRIVATE_KEY:
+        required: false
   pull_request:
     types:
     - labeled
