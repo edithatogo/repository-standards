@@ -95,14 +95,142 @@ jobs:
         INPUT_DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
         RUN_PATH: ${{ github.event.workflow_run.path || '' }}
         RUN_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number || '' }}
-      run: "set -euo pipefail\nACTIVE_COUNT=\"$(gh run list -R \"$REPO_NAME\" --limit 50 --json status --jq '[.[] | select(.status\
-        \ == \"in_progress\" or .status == \"queued\")] | length' || echo 0)\"\nif [[ \"$ACTIVE_COUNT\" -ge 12 ]]; then\n\
-        \  echo \"Active run count (${ACTIVE_COUNT}) >= 12; deferring escalation to protect 20-job cap.\"\n  exit 0\nfi\n\
-        if [[ -n \"$INPUT_SOURCE_WF\" ]]; then\n  SOURCE_WF=\"$(basename \"$INPUT_SOURCE_WF\")\"\nelif [[ -n \"$RUN_PATH\"\
-        \ ]]; then\n  SOURCE_WF=\"$(basename \"$RUN_PATH\")\"\nelse\n  echo \"No source workflow provided; exiting.\"\n  exit\
-        \ 0\nfi\nAGENT_WF=\"$(jq -r --arg k \"$SOURCE_WF\" '.deterministic_to_agent[$k] // empty' config/workflow-pairing-registry.json)\"\
-        \nif [[ -z \"$AGENT_WF\" ]]; then\n  echo \"No contingent agent mapped for ${SOURCE_WF}; exiting.\"\n  exit 0\nfi\n\
-        PR_NUM=\"${INPUT_PR_NUMBER:-$RUN_PR_NUMBER}\"\necho \"Escalating ${SOURCE_WF} -> ${AGENT_WF} (pr_number=${PR_NUM:-none},\
-        \ dry_run=${INPUT_DRY_RUN})\"\nif [[ \"$INPUT_DRY_RUN\" == \"true\" ]]; then\n  exit 0\nfi\nARGS=(-R \"$REPO_NAME\"\
-        \ --ref main -f dry_run=false)\nif [[ \"$PR_NUM\" =~ ^[0-9]+$ ]] && grep -q '^ *pr_number:' \".github/workflows/${AGENT_WF}\"\
-        ; then\n  ARGS+=(-f \"pr_number=${PR_NUM}\")\nfi\ngh workflow run \"$AGENT_WF\" \"${ARGS[@]}\"\n"
+        RUN_ID: ${{ github.event.workflow_run.id || '' }}
+        RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt || '' }}
+        RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
+        RUN_HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name || '' }}
+        RUN_HEAD_REPOSITORY_ID: ${{ github.event.workflow_run.head_repository.id || '' }}
+        RUN_EVENT: ${{ github.event.workflow_run.event || '' }}
+      run: |
+        set -euo pipefail
+        umask 077
+        SOURCE_WF=""
+        AGENT_WF=""
+        PR_NUM="${INPUT_PR_NUMBER:-$RUN_PR_NUMBER}"
+        if [[ -n "$INPUT_SOURCE_WF" ]]; then
+          SOURCE_WF="$(basename -- "$INPUT_SOURCE_WF")"
+        elif [[ -n "$RUN_PATH" ]]; then
+          SOURCE_WF="$(basename -- "$RUN_PATH")"
+        fi
+        DISPOSITION=incomplete
+        CAPACITY_STATUS=not_observed
+        ACTIVE_COUNT=null
+        OBSERVED_COUNT=null
+        REQUEST_ATTEMPTED=false
+        REQUEST_ACKNOWLEDGED=false
+        RECEIPT="$RUNNER_TEMP/deterministic-agent-escalation.json"
+        write_receipt() {
+          jq -n --arg disposition "$DISPOSITION" --arg capacity "$CAPACITY_STATUS" \
+            --arg source "$SOURCE_WF" --arg target "$AGENT_WF" --arg pr "$PR_NUM" \
+            --argjson active "$ACTIVE_COUNT" --argjson observed "$OBSERVED_COUNT" \
+            --argjson attempted "$REQUEST_ATTEMPTED" --argjson acknowledged "$REQUEST_ACKNOWLEDGED" \
+            --argjson exit_code "$1" '
+            def bounded($limit): if . != null and length > 0 and length <= $limit then . else null end;
+            {
+              schema_version: 1, scope: "routing_disposition", authority: "observation_only",
+              repository: {name: (env.REPO_NAME | bounded(256)), id: (env.GITHUB_REPOSITORY_ID | bounded(32))},
+              router: {
+                run_id: (env.GITHUB_RUN_ID | bounded(32)), run_attempt: (env.GITHUB_RUN_ATTEMPT | bounded(32)),
+                head_sha: (env.GITHUB_SHA | bounded(40)), event: (env.EVENT_NAME | bounded(64))
+              },
+              source: {
+                workflow: ($source | bounded(255)), path: (env.RUN_PATH | bounded(512)),
+                run_id: (env.RUN_ID | bounded(32)), run_attempt: (env.RUN_ATTEMPT | bounded(32)),
+                head_sha: (env.RUN_HEAD_SHA | bounded(40)), event: (env.RUN_EVENT | bounded(64)),
+                head_repository: (env.RUN_HEAD_REPOSITORY | bounded(256)),
+                head_repository_id: (env.RUN_HEAD_REPOSITORY_ID | bounded(32))
+              },
+              target_workflow: ($target | bounded(255)), pr_number: ($pr | bounded(32)),
+              dry_run: (env.INPUT_DRY_RUN == "true"), disposition: $disposition,
+              capacity: {
+                threshold: 12, statuses: ["queued", "in_progress"], observation: $capacity,
+                exact_count: $active, observed_lower_bound: $observed
+              },
+              dispatch: {attempted: $attempted, acknowledged: $acknowledged, execution_verified: false},
+              exit_code: $exit_code
+            }' > "$RECEIPT.tmp" || return 1
+          mv -- "$RECEIPT.tmp" "$RECEIPT"
+        }
+        # A retained disposition is observation evidence, not a durable retry queue.
+        write_receipt null
+        trap 'result=$?; trap - EXIT; write_receipt "$result" || exit 1; exit "$result"' EXIT
+        DISPOSITION=capacity_unavailable
+        CAPACITY_STATUS=unavailable
+        # Query each active status directly: a recent all-status window can undercount.
+        # Twelve rows establish a hold; only complete inventories may establish admission.
+        # These serial observations do not reserve capacity against newly arriving runs.
+        for status in queued in_progress; do
+          if ! gh api -X GET "repos/$REPO_NAME/actions/runs" -f "status=$status" -F per_page=12 \
+            > "$RUNNER_TEMP/escalation-$status.json" 2>/dev/null; then
+            echo "Active capacity observation unavailable; escalation held."
+            exit 1
+          fi
+        done
+        if ! CAPACITY="$(jq -ern --slurpfile queued "$RUNNER_TEMP/escalation-queued.json" \
+          --slurpfile running "$RUNNER_TEMP/escalation-in_progress.json" '
+          def positive_integer: type == "number" and floor == . and . > 0;
+          def inventory($status):
+            type == "object"
+            and (.total_count | type == "number" and floor == . and . >= 0)
+            and (.workflow_runs | type == "array")
+            and ((.workflow_runs | length) == ([.total_count, 12] | min))
+            and all(.workflow_runs[]; type == "object" and (.id | positive_integer) and .status == $status);
+          if ($queued | length) != 1 or ($running | length) != 1
+          then error("missing or multiple responses") else [$queued[0], $running[0]] end
+          | if (.[0] | inventory("queued") | not) or (.[1] | inventory("in_progress") | not)
+          then error("unusable inventory") else . end
+          | [.[] | .workflow_runs[].id] as $ids
+          | if ($ids | unique | length) != ($ids | length) then error("ambiguous inventory") else . end
+          | (map(.total_count) | add) as $total
+          | (any(.[]; .total_count > (.workflow_runs | length))) as $truncated
+          | [(if $total >= 12 then "at_capacity" else "complete" end),
+             (if $truncated then "null" else ($total | tostring) end), ($ids | length)] | @tsv
+          ' 2>/dev/null)"; then
+          echo "Active capacity observation incomplete or inconsistent; escalation held."
+          exit 1
+        fi
+        read -r CAPACITY_STATUS ACTIVE_COUNT OBSERVED_COUNT <<< "$CAPACITY"
+        if [[ "$CAPACITY_STATUS" == "at_capacity" ]]; then
+          DISPOSITION=deferred_capacity
+          echo "Observed active run count is at least ${OBSERVED_COUNT} (threshold 12); escalation deferred."
+          exit 0
+        fi
+        DISPOSITION=execution_failed
+        if [[ -z "$SOURCE_WF" ]]; then
+          DISPOSITION=no_source
+          echo "No source workflow provided; exiting."
+          exit 0
+        fi
+        AGENT_WF="$(jq -r --arg k "$SOURCE_WF" '.deterministic_to_agent[$k] // empty' config/workflow-pairing-registry.json)"
+        if [[ -z "$AGENT_WF" ]]; then
+          DISPOSITION=no_mapping
+          echo "No contingent agent mapped for ${SOURCE_WF}; exiting."
+          exit 0
+        fi
+        echo "Escalating ${SOURCE_WF} -> ${AGENT_WF} (pr_number=${PR_NUM:-none}, dry_run=${INPUT_DRY_RUN})"
+        if [[ "$INPUT_DRY_RUN" == "true" ]]; then
+          DISPOSITION=dry_run
+          exit 0
+        fi
+        ARGS=(-R "$REPO_NAME" --ref main -f dry_run=false)
+        if [[ "$PR_NUM" =~ ^[0-9]+$ ]] && grep -q '^ *pr_number:' ".github/workflows/${AGENT_WF}"; then
+          ARGS+=(-f "pr_number=${PR_NUM}")
+        fi
+        REQUEST_ATTEMPTED=true
+        DISPOSITION=dispatch_unconfirmed
+        write_receipt null
+        # A lost response is ambiguous: retain it without sending another request.
+        if gh workflow run "$AGENT_WF" "${ARGS[@]}"; then
+          REQUEST_ACKNOWLEDGED=true
+          DISPOSITION=dispatch_acknowledged
+        else
+          exit 1
+        fi
+    - name: Retain escalation disposition
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: always()
+      with:
+        name: deterministic-agent-escalation-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/deterministic-agent-escalation.json
+        retention-days: 30
+        if-no-files-found: error

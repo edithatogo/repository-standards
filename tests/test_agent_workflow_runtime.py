@@ -212,8 +212,10 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
         (self.runner / "task.txt").write_text("Bounded task", encoding="utf-8")
         self.env.update(ENDPOINT="http://127.0.0.1:8080/v1", MODEL_ALIAS="fixture-model", MAX_STEPS="6")
         report = self.runner / "agent_report.md"
-        cases = ((None, False), (b" \n", False), (b"x" * 60001, False), (b"\xff", False), (b"Verified finding.\n", True))
-        for content, accepted in cases:
+        cases = ((None, False, "missing"), (b" \n", False, "empty"),
+                 (b"x" * 60001, False, "oversized"), (b"\xff", False, "invalid_encoding"),
+                 (b"Unverified setup; tracked files unchanged.\n", True, "ready"))
+        for content, accepted, state in cases:
             with self.subTest(content_bytes=None if content is None else len(content)):
                 report.unlink(missing_ok=True)
                 if content is not None:
@@ -226,10 +228,12 @@ class AgentWorkflowRuntimeTests(unittest.TestCase):
                 receipt = json.loads((self.runner / "agent-receipt.json").read_text())
                 self.assertTrue(receipt["submission_check_enabled"])
                 self.assertEqual(receipt["completed_cleanly"], accepted)
+                self.assertEqual(receipt["report_state"], state)
         report.unlink()
         report.symlink_to(self.runner / "task.txt")
         result = subprocess.run(["bash", str(RUNTIME), "run"], cwd=self.repo, env=self.env, capture_output=True)
         self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads((self.runner / "agent-receipt.json").read_text())["report_state"], "symlink")
         self.assertEqual(self.calls(), [])
 
     def test_missing_report_and_dry_run_do_not_publish(self):

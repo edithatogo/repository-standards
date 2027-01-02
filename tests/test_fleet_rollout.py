@@ -1,9 +1,13 @@
 """Contract checks for the native traversal and independent provider observations."""
 from copy import deepcopy
+import hashlib
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from unittest.mock import Mock, patch
 
@@ -276,6 +280,132 @@ class FleetRolloutTests(unittest.TestCase):
         with patch.object(fr, "_build_client") as client, self.assertRaises(OSError):
             fr.main(args)
         client.assert_not_called()
+
+    def interrupted_cli(self, phase):
+        """Kill an inert wrapper at a real process boundary, without provider writes."""
+        receipt = Path(self.directory.name) / (phase + ".json")
+        code = textwrap.dedent('''
+            import os, shlex, sys
+            from pathlib import Path
+            from types import SimpleNamespace
+            import fleet_rollout as fr
+            from test_fleet_rollout import Provider, REPOS, BRANCH, native
+            phase, receipt, recipe = sys.argv[1:]
+            provider = Provider()
+            traversed = False
+            def get(method, path, **kwargs):
+                if traversed and phase == "candidate" and path.endswith("/pulls/7"):
+                    os._exit(38)
+                if traversed and phase == "second_target" and path == "/repos/" + REPOS[1]:
+                    os._exit(39)
+                return provider.get(path)
+            def execute(command, *args):
+                global traversed
+                if phase == "traversal":
+                    os._exit(37)
+                traversed = True
+                provider.published.update(REPOS)
+                log = next(x.split("=", 1)[1] for x in shlex.split(command) if x.startswith("--log-file="))
+                Path(log).write_bytes(native(*[(repo, "Creating pull request") for repo in REPOS]))
+                return SimpleNamespace(returncode=0)
+            fr.resolve_github_token = lambda: "inert-test-only"
+            fr._build_client = lambda token: SimpleNamespace(request_json=get)
+            fr.clean_config = lambda: None
+            fr.shutil.which = lambda name: "/inert/multi-gitter"
+            fr._run_bash = execute
+            fr.main(["--repo", REPOS[0], "--repo", REPOS[1], "--branch", BRANCH,
+                     "--script", recipe, "--commit-message", "m", "--pr-title", "t",
+                     "--apply", "--receipt", receipt])
+        ''')
+        source = Path(__file__).resolve().parents[1]
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(source / "scripts"), str(source / "tests"))))
+        proc = subprocess.run([sys.executable, "-c", code, phase, str(receipt), str(self.script)],
+                              cwd=self.directory.name, env=env, capture_output=True, text=True, timeout=15)
+        self.assertEqual(proc.returncode, {"traversal": 37, "candidate": 38, "second_target": 39}[phase],
+                         proc.stderr)
+        self.assertEqual(receipt.stat().st_mode & 0o777, 0o600)
+        return json.loads(receipt.read_text())
+
+    def test_interrupted_traversal_retains_refreshable_baselines_without_retry(self):
+        report = self.interrupted_cli("traversal")
+        self.assertEqual(report["branch"], BRANCH)
+        self.assertIs(report["apply"], True)
+        self.assertEqual(report["script_sha256"], hashlib.sha256(self.script.read_bytes()).hexdigest())
+        self.assertEqual([r["before"]["base"] for r in report["targets"]], [A, A])
+        self.provider.published.add(REPOS[0])
+        with patch.object(fr, "_run_bash", side_effect=AssertionError("refresh must not execute")):
+            observed = fr.refresh(self.provider.get, report)
+        self.assertEqual(observed["targets"][0]["outcome"], "publication_unconfirmed")
+        self.assertEqual(observed["targets"][0]["pull_request"]["acceptance"], "not_evaluated")
+        self.assertEqual(observed["targets"][1]["outcome"], "not_observed")
+
+    def test_interrupted_candidate_readback_retains_first_observed_head(self):
+        report = self.interrupted_cli("candidate")
+        self.assertEqual(report["targets"][0]["candidate_binding"], {"number": 7, "head": H})
+        self.assertNotIn("pull_request", report["targets"][0])
+        self.provider.published.update(REPOS)
+        self.provider.wrong_head = True
+        refreshed = fr.refresh(self.provider.get, report)
+        self.assertEqual(refreshed["targets"][0]["reason"], "candidate_changed")
+        self.assertEqual(refreshed["targets"][0]["candidate_binding"], {"number": 7, "head": H})
+
+    def test_interruption_preserves_completed_target_and_unresolved_peer(self):
+        report = self.interrupted_cli("second_target")
+        first, second = report["targets"]
+        self.assertEqual(first["outcome"], "published")
+        self.assertEqual(first["candidate_binding"], {"number": 7, "head": H})
+        self.assertEqual(second["native"], "publication_attempted")
+        self.assertNotIn(second["outcome"], fr.SUCCESS)
+        self.assertEqual(second["before"]["base"], A)
+
+    def test_checkpoint_failure_keeps_previous_json_and_prevents_traversal(self):
+        receipt = Path(self.directory.name) / "checkpoint.json"
+        args = ["--repo", REPOS[0], "--branch", BRANCH, "--script", str(self.script),
+                "--commit-message", "m", "--pr-title", "t", "--receipt", str(receipt)]
+        replace = os.replace
+        def reject_baseline(source, destination):
+            value = json.loads(Path(source).read_text())
+            if any(row.get("before") for row in value.get("targets", [])):
+                raise OSError("inert checkpoint failure")
+            return replace(source, destination)
+        client = Mock()
+        client.request_json.side_effect = lambda method, path, **kwargs: self.provider.get(path)
+        with patch.object(fr, "_build_client", return_value=client), \
+                patch.object(fr, "clean_config"), patch.object(fr.shutil, "which", return_value="inert"), \
+                patch.object(fr.os, "replace", side_effect=reject_baseline), \
+                patch.object(fr, "_run_bash", return_value=subprocess.CompletedProcess([], 5)) as execute:
+            self.assertEqual(fr.main(args), 1)
+        execute.assert_not_called()
+        retained = json.loads(receipt.read_text())
+        self.assertEqual(retained["authority"], "observation_only")
+        self.assertNotIn(retained.get("outcome"), fr.SUCCESS)
+
+    def test_interrupted_refresh_preserves_source_change_holds_across_restart(self):
+        def execute(cmd):
+            self.provider.published.update(REPOS)
+            self.script.write_text("#!/bin/sh\necho changed\n")
+            return 0, native(*[(repo, "Creating pull request") for repo in REPOS]), False
+        original = self.run_rollout(execute, apply=True)
+        checkpoints = []
+        def interrupted_checkpoint(value):
+            checkpoints.append(deepcopy(value))
+            raise KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            fr.refresh(self.provider.get, original, retain=interrupted_checkpoint)
+        checkpoint = checkpoints[0]
+        self.assertIs(checkpoint["source_changed"], True)
+        self.assertEqual([r["outcome"] for r in checkpoint["targets"]], ["script_changed"] * 2)
+        source = Path(self.directory.name) / "interrupted-refresh.json"
+        destination = Path(self.directory.name) / "resumed-refresh.json"
+        source.write_text(json.dumps(checkpoint))
+        client = Mock()
+        client.request_json.side_effect = lambda method, path, **kwargs: self.provider.get(path)
+        with patch.object(fr, "_build_client", return_value=client), \
+                patch.object(fr, "_run_bash", side_effect=AssertionError("refresh must not execute")):
+            self.assertEqual(fr.main(["--observe", str(source), "--receipt", str(destination)]), 1)
+        resumed = json.loads(destination.read_text())
+        self.assertIs(resumed["source_changed"], True)
+        self.assertEqual([r["outcome"] for r in resumed["targets"]], ["script_changed"] * 2)
 
 
 if __name__ == "__main__":
