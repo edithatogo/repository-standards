@@ -22,6 +22,8 @@ import stat
 from pathlib import Path
 
 import fastjsonschema
+
+from _schema_validation import SchemaReferenceError, compile_schema
 from action_dependency_update import PIN as ACTION_SHA_PIN
 from attested_evidence import AttestationError, authenticate_bytes
 from grype_scan import (
@@ -128,17 +130,9 @@ def _compile_schema(schema_profile: str = "release_supply_chain_v1"):
             for filename in ("release-supply-chain-v1.schema.json", "native-archive-intake-v1.schema.json"):
                 uri = "https://github.com/edithatogo/repository-standards/schemas/" + filename
                 references[uri] = json.loads(SCHEMA.with_name(filename).read_text(encoding="utf-8"))
-        for document in (schema, *references.values()):
-            for ref in re.findall(r'"\$ref"\s*:\s*"([^\"]*)"', json.dumps(document)):
-                if not ref.startswith("#") and ref.split("#", 1)[0] not in references:
-                    raise SupplyChainError("remote_schema_reference")
-
-        def resolve_local(uri):
-            if uri not in references:
-                raise SupplyChainError("remote_schema_reference")
-            return references[uri]
-
-        return fastjsonschema.compile(schema, handlers={"https": resolve_local}, use_default=False)
+        return compile_schema(schema, references=references)
+    except SchemaReferenceError:
+        raise SupplyChainError("remote_schema_reference") from None
     except SupplyChainError:
         raise
     except (OSError, ValueError, RecursionError, fastjsonschema.JsonSchemaException):

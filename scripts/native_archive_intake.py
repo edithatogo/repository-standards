@@ -5,6 +5,8 @@ import json
 
 import fastjsonschema
 
+from _schema_validation import compile_schema
+
 SCHEMA = Path(__file__).resolve().parents[1] / 'schemas/native-archive-intake-v1.schema.json'
 
 
@@ -15,7 +17,7 @@ def assess_intake(document, *, expected_context=None):
     A match is declaration consistency only, never authenticated evidence.
     """
     schema = json.loads(SCHEMA.read_text(encoding='utf-8'))
-    validate = fastjsonschema.compile(schema, use_default=False)
+    validate = compile_schema(schema)
     try:
         validate(document)
         if expected_context is not None:

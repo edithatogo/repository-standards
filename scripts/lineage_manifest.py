@@ -8,6 +8,8 @@ from graphlib import CycleError, TopologicalSorter
 
 import fastjsonschema
 
+from _schema_validation import SchemaError, SchemaReferenceError, compile_schema
+
 from remediation_plan_contract import PlanError, path_inventory
 from verify_receipt import ReceiptError, finite_float, strict_pairs
 
@@ -40,9 +42,10 @@ def _schema_validator():
     if _COMPILED_SCHEMA is None:
         raw_schema = SCHEMA_PATH.read_text(encoding='utf-8')
         schema = json.loads(raw_schema)
-        if re.search(r'"\$ref"\s*:\s*"(?!#)', json.dumps(schema)):
-            raise LineageError('remote_schema_reference')
-        _COMPILED_SCHEMA = fastjsonschema.compile(schema, use_default=False)
+        try:
+            _COMPILED_SCHEMA = compile_schema(schema)
+        except SchemaReferenceError:
+            raise LineageError('remote_schema_reference') from None
     return _COMPILED_SCHEMA
 
 
@@ -52,7 +55,7 @@ def validate_manifest_schema(doc):
         raise LineageError('invalid_manifest')
     try:
         _schema_validator()(doc)
-    except fastjsonschema.JsonSchemaException:
+    except (fastjsonschema.JsonSchemaException, SchemaError):
         raise LineageError('schema_validation_failed') from None
 
 

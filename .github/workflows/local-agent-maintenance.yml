@@ -206,32 +206,13 @@ jobs:
 
       - name: Inspect repository state and open maintenance candidates
         id: activity
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          REPO_META="$(gh api "repos/${REPO}" --jq '{archived: .archived, pushed_at: .pushed_at}')"
-          ARCHIVED="$(printf '%s' "$REPO_META" | jq -r '.archived')"
-          PUSHED_AT="$(printf '%s' "$REPO_META" | jq -r '.pushed_at // ""')"
-          OPEN_PR_JSON="$(gh api --paginate "repos/${REPO}/pulls?state=open&per_page=100" \
-            | jq -sc '[.[][] | select(.head.ref | startswith("agent/maintenance-"))] | .[0] // empty')"
-          HAS_OPEN="false"
-          OPEN_PR_URL=""
-          OPEN_PR_BRANCH=""
-          if [[ -n "$OPEN_PR_JSON" ]]; then
-            HAS_OPEN="true"
-            OPEN_PR_URL="$(printf '%s' "$OPEN_PR_JSON" | jq -r '.html_url // ""')"
-            OPEN_PR_BRANCH="$(printf '%s' "$OPEN_PR_JSON" | jq -r '.head.ref // ""')"
-          fi
-          {
-            printf 'repo_archived=%s\n' "$ARCHIVED"
-            printf 'last_pushed_at=%s\n' "$PUSHED_AT"
-            printf 'has_open_maintenance_pr=%s\n' "$HAS_OPEN"
-            printf 'open_maintenance_pr_url=%s\n' "$OPEN_PR_URL"
-            printf 'open_maintenance_branch=%s\n' "$OPEN_PR_BRANCH"
-          } >> "$GITHUB_OUTPUT"
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          debug: false
+          retries: 2
+          retry-exempt-status-codes: 400,401,403,404,422
+          script: |
+            await require('./.standards-tooling/scripts/maintenance_activity.cjs')({github, context, core});
 
       - name: Route event to Qwen3.5-9B (accurate) or Qwen3.5-4B (fast) MTP tier
         id: route

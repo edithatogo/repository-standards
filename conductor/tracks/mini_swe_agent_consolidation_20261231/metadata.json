@@ -37,7 +37,8 @@
     902,
     901,
     903,
-    904
+    904,
+    907
   ],
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -440,6 +441,61 @@
         "bypass_allowed": false,
         "evidence": "Linked PR check runs, merge state and receiving readback; avoid caching a future merge outcome in the candidate"
       }
+    },
+    "LIB04": {
+      "status": "in_progress",
+      "record": "api-schema-standardization-20270102.md",
+      "decision": "selective_octokit_workflow_observation",
+      "integrator": "owner-directed implementation session",
+      "implementation_complete": false,
+      "base_sha": "3be0fd8c0532acd27d11051b8141359d2053f48e",
+      "owned_paths": [
+        ".github/workflows/local-agent-maintenance.yml",
+        "scripts/maintenance_activity.cjs",
+        "tests/test_local_agent_maintenance.py"
+      ],
+      "action": {
+        "repository": "actions/github-script",
+        "version": "v9.0.0",
+        "revision": "3a2844b7e9c422d3c10d287c895573f7108da1b3",
+        "runtime": "node24",
+        "license": "MIT"
+      },
+      "acceptance": [
+        "Complete paginated read or explicit unavailable outcome",
+        "Preserve five outputs, first matching candidate and read-only permissions",
+        "Explicit bounded retries/timeouts and value-free failure",
+        "Independent source review and received immutable admission producer",
+        "Exact-source hosted observation and protected receiving"
+      ],
+      "python_api_migration": false,
+      "publisher_migration": false,
+      "estate_rollout_verified": false
+    },
+    "LIB05": {
+      "status": "in_progress",
+      "record": "api-schema-standardization-20270102.md",
+      "decision": "shared_existing_fastjsonschema_compilation",
+      "integrator": "owner-directed implementation session",
+      "implementation_complete": false,
+      "base_sha": "3be0fd8c0532acd27d11051b8141359d2053f48e",
+      "direct_production_callers": 11,
+      "dependency": "fastjsonschema==2.22.3",
+      "dependency_lock_unchanged": true,
+      "acceptance": [
+        "No default mutation; strict caller parsing and semantic/provenance checks retained",
+        "Schema-aware qualified Draft-07/common-2020 subset; unsupported features refused",
+        "Only fragments or explicitly supplied local reference documents; no transport",
+        "Existing error mapping and caller caches retained",
+        "Security line/path dependency represented with supported equivalent keywords",
+        "Independent native source-admission renewal, full policy and protected receiving"
+      ],
+      "preserved_distinct_boundaries": [
+        "work_packages.py semantic cardinality validation",
+        "isolated Hugging Face Draft202012Validator"
+      ],
+      "full_2020_12_support_claimed": false,
+      "estate_rollout_verified": false
     }
   }
 }
