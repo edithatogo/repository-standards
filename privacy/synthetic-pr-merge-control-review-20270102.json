@@ -1,0 +1,14 @@
+{
+  "classification_basis": "Add is_reviewed_synthetic_merge_finding in scripts/secrets_scan.py so exact verified entries in privacy/reviewed-findings.json also match GitHub's ephemeral synthetic pull_request merge commit duplicate hits ONLY when the commit is a 2-parent merge commit with exact subject 'Merge <parents[1]> into <parents[0]>', the reviewed commit is an ancestor, the file mode (100644) and blob hash are byte-identical, and exact (path, rule_id, line, value_sha256) and line/match provenance verify. Regular merge commits, staged scans, non-ancestors, modified blobs, and any coordinate mismatch remain blocking.",
+  "control_identity_transition": {
+    "changed_controls": {
+      "scripts/secrets_scan.py": {
+        "current": "sha256:cdff9d6006b4da4dc69bf7617a30159aa086af164afb26cebe5a26a4a79df44c",
+        "previous": "sha256:b291971a3942d24d865193f5f6930ede1d8807bb8ce81045c4fde1ddfbb43470"
+      }
+    },
+    "previous_review": "privacy/rare-venomics-566-review-20270101.json",
+    "previous_review_sha256": "sha256:e4efbd31fa628eda5912d64d72a1aad2a8bd80e64cc07d60de346e53f4f59acb"
+  },
+  "evidence_kind": "scanner_control_identity_transition"
+}
