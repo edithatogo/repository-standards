@@ -1,0 +1,63 @@
+name: Consumer rollout (managed-files sync)
+
+# Partition 3: CONSUMER ROLLOUT.
+# Opens pinned caller-update PRs in every registry consumer repo from the
+# managed_caller templates in managed-files/manifest.json. Consumer PRs ride
+# the merge train via auto-merge (merge queue where configured); this workflow
+# never merges a consumer PR directly.
+#
+# Auth: a GitHub App installation token (vars.CONSUMER_ROLLOUT_APP_ID +
+# secrets.CONSUMER_ROLLOUT_APP_PRIVATE_KEY) performs the cross-repo writes.
+# Without app credentials the run falls back to GITHUB_TOKEN in report-only /
+# dry-run mode: it lists every consumer and the PR it would open, and writes
+# nothing. Before opening a PR in a consumer, the sync checks for an open
+# issue/PR carrying an ownership-lock label and skips that repo.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "managed-files/**"
+      - "registry/repositories.json"
+      - "scripts/consumer_rollout.py"
+      - ".github/workflows/consumer-rollout.yml"
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "auto = app token if configured, else report-only; apply forces writes; report-only is a dry-run listing"
+        type: choice
+        options: [auto, report-only, apply]
+        default: auto
+      only:
+        description: "Optional single consumer repository name to sync"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: consumer-rollout
+  cancel-in-progress: false
+
+jobs:
+  rollout:
+    name: Sync pinned callers to registry consumers
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository-standards
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run consumer rollout sync
+        env:
+          CONSUMER_ROLLOUT_APP_ID: ${{ vars.CONSUMER_ROLLOUT_APP_ID }}
+          CONSUMER_ROLLOUT_APP_PRIVATE_KEY: ${{ secrets.CONSUMER_ROLLOUT_APP_PRIVATE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PIN_SHA: ${{ github.sha }}
+          ROLLOUT_MODE: ${{ inputs.mode || 'auto' }}
+          ROLLOUT_ONLY: ${{ inputs.only || '' }}
+        run: python3 scripts/consumer_rollout.py --mode "$ROLLOUT_MODE" --pin-sha "$PIN_SHA" --only "$ROLLOUT_ONLY"
