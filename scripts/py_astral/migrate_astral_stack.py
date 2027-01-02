@@ -11,6 +11,7 @@ import argparse
 import configparser
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -482,16 +483,19 @@ def migrate_repo(
                 cfg_file.unlink()
 
     if apply and pyproject.is_file():
-        lock_proc = subprocess.run(["uv", "lock"], cwd=repo, capture_output=True, text=True, check=False)
-        summary["uv_lock_rc"] = lock_proc.returncode
-        if lock_proc.returncode == 0:
-            for lock_name in LEGACY_LOCKFILES:
-                lf = repo / lock_name
-                if lf.is_file():
-                    summary["removed_files"].append(lock_name)
-                    lf.unlink()
+        if shutil.which("uv") is None:
+            summary["warnings"].append("uv executable not found on PATH; skipping `uv lock`.")
         else:
-            summary["warnings"].append(f"uv lock failed; legacy lockfiles retained: {(lock_proc.stderr or lock_proc.stdout).strip()[:300]}")
+            lock_proc = subprocess.run(["uv", "lock"], cwd=repo, capture_output=True, text=True, check=False)
+            summary["uv_lock_rc"] = lock_proc.returncode
+            if lock_proc.returncode == 0:
+                for lock_name in LEGACY_LOCKFILES:
+                    lf = repo / lock_name
+                    if lf.is_file():
+                        summary["removed_files"].append(lock_name)
+                        lf.unlink()
+            else:
+                summary["warnings"].append(f"uv lock failed; legacy lockfiles retained: {(lock_proc.stderr or lock_proc.stdout).strip()[:300]}")
     else:
         for lock_name in LEGACY_LOCKFILES:
             if (repo / lock_name).is_file():

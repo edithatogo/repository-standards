@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
-import sys
 import tempfile
 import tomllib
 import unittest
@@ -12,10 +12,20 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "scripts") not in sys.path:
-    sys.path.insert(0, str(ROOT / "scripts"))
 
-from py_astral.migrate_astral_stack import migrate_repo
+
+def _load_migrate_repo():
+    spec = importlib.util.spec_from_file_location(
+        "migrate_astral_stack",
+        ROOT / "scripts/py_astral/migrate_astral_stack.py",
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.migrate_repo
+
+
+migrate_repo = _load_migrate_repo()
 
 
 class AstralPythonStackTests(unittest.TestCase):

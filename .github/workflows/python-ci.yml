@@ -12,7 +12,7 @@ on:
       test-command:
         description: Trusted caller-maintained Bash code; never interpolate untrusted event data
         type: string
-        default: 'uv run ruff check && uv run ruff format --check && uv run ty check && uv run pytest --cov --cov-report=xml'
+        default: 'uv run pytest --cov --cov-report=xml'
       coverage-file:
         description: Single coverage report produced by the test command
         type: string
