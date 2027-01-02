@@ -9,6 +9,8 @@ OWNER="edithatogo"
 STANDARDS_REF=""
 MODE="dry-run"
 BATCH_SIZE=5
+FROM_GRAPH=""
+WAVE=1
 REPOS=()
 
 while [[ $# -gt 0 ]]; do
@@ -17,6 +19,8 @@ while [[ $# -gt 0 ]]; do
     --standards-ref) STANDARDS_REF="$2"; shift 2 ;;
     --repo) REPOS+=("$2"); shift 2 ;;
     --batch-size) BATCH_SIZE="$2"; shift 2 ;;
+    --from-graph) FROM_GRAPH="$2"; shift 2 ;;
+    --wave) WAVE="$2"; shift 2 ;;
     --discover) MODE="discover"; shift ;;
     --apply) MODE="apply"; shift ;;
     --dry-run) MODE="dry-run"; shift ;;
@@ -41,6 +45,19 @@ fi
 if [[ ! "$STANDARDS_REF" =~ ^[0-9a-f]{40}$ ]]; then
   echo "ERROR: --standards-ref must be a full 40-character commit SHA" >&2
   exit 2
+fi
+if [[ -n "$FROM_GRAPH" && "${#REPOS[@]}" -eq 0 ]]; then
+  while IFS= read -r line; do
+    [[ -n "$line" ]] && REPOS+=("$line")
+  done < <(python3 -c '
+import json, sys
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+waves = data.get("waves") or []
+idx = int(sys.argv[2]) - 1
+if 0 <= idx < len(waves):
+    for r in waves[idx]:
+        print(r)
+' "$FROM_GRAPH" "$WAVE")
 fi
 if [[ "${#REPOS[@]}" -eq 0 ]]; then
   echo "ERROR: Specify at least one --repo <name> (bounded waves recommended under 20-job cap)" >&2

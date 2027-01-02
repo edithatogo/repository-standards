@@ -680,6 +680,18 @@ in the [fleet standard](agent-workflows-standard.md#lib02-ordinary-publisher-can
 | `ty-args` | string | Optional; empty string | Extra arguments passed to `ty check`. |
 | `ruff-args` | string | Optional; `check` | Arguments passed to `astral-sh/ruff-action`. |
 
+#### reusable-python-matrix
+
+[Reusable Cross-OS/Arch Python Matrix](../.github/workflows/reusable-python-matrix.yml). Tests the supported Python window (`3.15` + `3.14`) across `ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`, `windows-2025`, `windows-11-arm`, and opt-in QEMU-emulated `linux/riscv64`.
+
+| Input | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| `python-versions` | string | Optional; `'["3.15", "3.14"]'` | JSON array of Python versions (max 2). |
+| `enable-arm` | boolean | Optional; `true` | Include native `arm64` Linux and Windows runners. |
+| `enable-riscv` | boolean | Optional; `false` | Enable opt-in QEMU `linux/riscv64` verification job. |
+| `sync-args` | string | Optional; `--frozen --all-groups` | Arguments passed to `uv sync`. |
+| `test-args` | string | Optional; `-q` | Arguments passed to `uv run pytest`. |
+
 #### reusable-ai-sec-apple
 
 [Offline AI security (Apple Container)](../.github/workflows/reusable-ai-sec-apple.yml). Verifies the pre-provisioned offline scanner result on its dedicated, per-run self-hosted runner. The result must match repository, source, event, run/attempt, policy, image and enforcement mode. This route is restricted to the listed qualified consumers (`CallTrack`, `fyi-archive`, `paignia`); other repositories fail. No artifact upload is declared.

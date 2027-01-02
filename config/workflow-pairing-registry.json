@@ -140,6 +140,7 @@
     "reusable-repository-maintenance.yml": "agent-ci-failure-fixer.yml",
     "reusable-standards-recipe.yml": "agent-setup-validator.yml",
     "reusable-python-astral-ci.yml": "agent-code-review-assistant.yml",
+    "reusable-python-matrix.yml": "agent-code-review-assistant.yml",
     "reusable-ty-check.yml": "agent-code-review-assistant.yml",
     "reusable-vulture.yml": "agent-ci-failure-fixer.yml",
     "rust-audit.yml": "agent-cve-tracker.yml",
