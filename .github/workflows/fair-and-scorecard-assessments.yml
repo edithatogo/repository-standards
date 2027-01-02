@@ -53,6 +53,7 @@ jobs:
           python -m venv "${RUNNER_TEMP}/howfairis-venv"
           "${RUNNER_TEMP}/howfairis-venv/bin/pip" install --disable-pip-version-check --no-deps --require-hashes -r tooling/howfairis-requirements.txt
       - name: Run howfairis assessment
+        shell: bash
         env:
           REPO_URL: "https://github.com/${{ github.repository }}"
           HOWFAIRIS_APIKEY_GITHUB: "${{ github.token }}"
@@ -155,6 +156,8 @@ jobs:
           for node in ast.parse(users_src).body:
               if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "fuji_users" for t in node.targets):
                   ns["fuji_users"] = ast.literal_eval(node.value)
+          if not isinstance(ns.get("fuji_users"), dict) or not ns["fuji_users"]:
+              raise RuntimeError("fuji_users not found or empty in container users.py")
           user, pwd = next(iter(ns["fuji_users"].items()))
           token = base64.b64encode(f"{user}:{pwd}".encode()).decode("ascii")
           payload = json.dumps({"object_identifier": target_id, "test_debug": True, "use_datacite": True}).encode("utf-8")
@@ -202,10 +205,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Validate scorecard scope file path
+        id: scope
+        env:
+          RAW_SCOPE: ${{ inputs.scorecard_scope_file || '.github/scorecard-monitor-scope.json' }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${RAW_SCOPE}" =~ ^(\.github/|docs/|config/)?[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*\.json$ || "${RAW_SCOPE}" == *".."* ]]; then
+            echo "::error::Invalid scorecard_scope_file path: must be a relative .json path without '..'"
+            exit 1
+          fi
+          echo "path=${RAW_SCOPE}" >> "${GITHUB_OUTPUT}"
       - name: Run ossf/scorecard-monitor (read-only)
         uses: ossf/scorecard-monitor@a3a9c4cfa0684480ec5f86fa178fc22c4394b69e # v2.0.0-beta8
         with:
-          scope: ${{ inputs.scorecard_scope_file || '.github/scorecard-monitor-scope.json' }}
+          scope: ${{ steps.scope.outputs.path }}
           database: ${{ runner.temp }}/scorecard-monitor-db.json
           report: ${{ runner.temp }}/scorecard-monitor-report.md
           auto-commit: false
