@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 OWNER_DEFAULT = "edithatogo"
@@ -132,9 +133,34 @@ def evaluate_fair2(
         return {"applicable": False, "score": None, "total": 6, "checks": None, "files": []}
 
     combined = "\n".join(jsonld_texts.values()).lower()
+
+    def contains_schema_org(value: Any) -> bool:
+        if isinstance(value, dict):
+            return any(contains_schema_org(item) for item in value.values())
+        if isinstance(value, list):
+            return any(contains_schema_org(item) for item in value)
+        if not isinstance(value, str):
+            return False
+        try:
+            parsed = urlsplit(value)
+            hostname = parsed.hostname
+        except ValueError:
+            return False
+        return parsed.scheme in {"http", "https"} and hostname in {"schema.org", "www.schema.org"}
+
+    schema_org = False
+    for text in jsonld_texts.values():
+        try:
+            document = json.loads(text)
+        except json.JSONDecodeError:
+            continue
+        if contains_schema_org(document):
+            schema_org = True
+            break
+
     checks = {
         "jsonld_context": '"@context"' in combined or "'@context'" in combined,
-        "schema_org": "schema.org" in combined,
+        "schema_org": schema_org,
         "croissant": "mlcommons.org/croissant" in combined or "sc:dataset" in combined or "cr:" in combined,
         "croissant_rai": "mlcommons.org/croissant/rai" in combined or '"rai:' in combined,
         "prov_o": "www.w3.org/ns/prov" in combined or '"prov:' in combined,
@@ -296,7 +322,10 @@ def render_markdown_summary(results: list[dict[str, Any]]) -> str:
             err = str(row.get("error") or "unknown").replace("|", "\\|")[:80]
             lines.append(f"| {row['repository']} | ERR | - | - | - | - | - | - | - | - | {err} |")
             continue
-        dot = lambda key: "●" if comp.get(key) else "○"
+
+        def dot(key: str) -> str:
+            return "●" if comp.get(key) else "○"
+
         badge = "ok" if row.get("badge_matches") else ("drift" if row.get("badge_present") else "missing")
         biors = row.get("fair_biors")
         biors_str = f"{biors['score']}/{biors['total']}" if isinstance(biors, dict) else "-"

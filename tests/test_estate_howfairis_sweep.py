@@ -71,6 +71,15 @@ class EstateHowfairisSweepTest(unittest.TestCase):
         self.assertTrue(res["applicable"])
         self.assertEqual(res["score"], 6)
 
+    def test_evaluate_fair2_requires_schema_org_url_host(self) -> None:
+        doc = '{"@context": {"@vocab": "https://example.com/schema.org/dataset"}}'
+        res = evaluate_fair2({"croissant.json"}, {"croissant.json": doc}, applicable=True)
+        self.assertFalse(res["checks"]["schema_org"])
+
+        doc = '{"@context": {"@vocab": "https://schema.org/dataset"}}'
+        res = evaluate_fair2({"croissant.json"}, {"croissant.json": doc}, applicable=True)
+        self.assertTrue(res["checks"]["schema_org"])
+
     def test_run_sweep_limit_and_error_isolation(self) -> None:
         def stub(full_name: str, fair2_applicable: bool = False) -> dict:
             if full_name.endswith("bad"):
