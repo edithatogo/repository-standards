@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import http.client
 import json
 import os
 import re
@@ -31,9 +32,7 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
 OWNER = "edithatogo"
@@ -84,24 +83,32 @@ class GitHub:
         self.token = token
 
     def call(self, method: str, path: str, payload: dict | None = None):
+        if not path.startswith("/"):
+            raise ValueError(f"API path must start with '/': {path!r}")
         data = json.dumps(payload).encode() if payload is not None else None
-        request = urllib.request.Request(API + path, data=data, method=method)
-        request.add_header("Authorization", f"Bearer {self.token}")
-        request.add_header("Accept", "application/vnd.github+json")
-        request.add_header("X-GitHub-Api-Version", "2022-11-28")
-        if data:
-            request.add_header("Content-Type", "application/json")
+        headers = {
+            "Authorization": f"Bearer {self.token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "repository-standards-consumer-rollout",
+        }
+        if data is not None:
+            headers["Content-Type"] = "application/json"
+        conn = http.client.HTTPSConnection("api.github.com", timeout=60)
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                body = response.read().decode()
-                return response.status, json.loads(body) if body else {}
-        except urllib.error.HTTPError as error:
-            body = error.read().decode(errors="replace")
+            conn.request(method, path, body=data, headers=headers)
+            response = conn.getresponse()
+            body = response.read().decode(errors="replace")
+            status = response.status
+        finally:
+            conn.close()
+        if status >= 400:
             try:
                 parsed = json.loads(body) if body else {}
             except json.JSONDecodeError:
                 parsed = {"message": body[:300]}
-            return error.code, parsed
+            return status, parsed
+        return status, json.loads(body) if body else {}
 
     def must(self, method: str, path: str, payload: dict | None = None) -> dict:
         status, body = self.call(method, path, payload)
