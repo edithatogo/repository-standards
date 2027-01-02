@@ -1,0 +1,217 @@
+name: FAIR and Scorecard Assessments
+
+on:
+  workflow_call:
+    inputs:
+      fuji_object_identifier:
+        description: "URL or DOI to evaluate with F-UJI (defaults to https://github.com/<repository>)"
+        type: string
+        required: false
+        default: ""
+      scorecard_scope_file:
+        description: "Path to scorecard-monitor scope file"
+        type: string
+        required: false
+        default: ".github/scorecard-monitor-scope.txt"
+  workflow_dispatch:
+    inputs:
+      fuji_object_identifier:
+        description: "URL or DOI to evaluate with F-UJI (defaults to https://github.com/<repository>)"
+        type: string
+        required: false
+        default: ""
+  schedule:
+    - cron: "17 4 * * 1"
+  pull_request:
+    paths:
+      - ".github/workflows/fair-and-scorecard-assessments.yml"
+      - ".github/scorecard-monitor-scope.txt"
+      - "tooling/howfairis-requirements.txt"
+      - "docs/scorecards/**"
+
+permissions: {}
+
+jobs:
+  howfairis:
+    name: "FAIR Software (howfairis)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Install hash-pinned howfairis
+        run: |
+          set -euo pipefail
+          python -m venv "${RUNNER_TEMP}/howfairis-venv"
+          "${RUNNER_TEMP}/howfairis-venv/bin/pip" install --disable-pip-version-check --require-hashes -r tooling/howfairis-requirements.txt
+      - name: Run howfairis assessment
+        env:
+          REPO_URL: "https://github.com/${{ github.repository }}"
+          HOWFAIRIS_APIKEY_GITHUB: "${{ github.token }}"
+        run: |
+          set -uo pipefail
+          "${RUNNER_TEMP}/howfairis-venv/bin/howfairis" --show-trace "${REPO_URL}" | tee "${RUNNER_TEMP}/howfairis-report.txt"
+          RC="${PIPESTATUS[0]}"
+          {
+            echo "## howfairis (fair-software.eu)"
+            echo "Exit code: \`${RC}\` (non-zero indicates <5/5 recommendations met; recorded advisories below)."
+            echo '```text'
+            tail -n 60 "${RUNNER_TEMP}/howfairis-report.txt"
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+      - name: Upload howfairis report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: howfairis-assessment
+          path: ${{ runner.temp }}/howfairis-report.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+  everse-resqui:
+    name: "EVERSE QualityPipelines (resqui)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Run EVERSE resqui action
+        continue-on-error: true
+        uses: EVERSE-ResearchSoftware/resqui-github-action@0f08825840406d2f36f93138c14019534d836715
+        with:
+          github_token: ${{ github.token }}
+      - name: Summarize resqui results
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## EVERSE QualityPipelines (resqui)"
+            if [[ -f resqui_summary.json ]]; then
+              echo '```json'
+              head -c 4000 resqui_summary.json
+              echo ""
+              echo '```'
+            else
+              echo "No \`resqui_summary.json\` produced; inspect job logs."
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
+      - name: Upload resqui report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: everse-resqui-assessment
+          path: resqui_summary.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  fuji:
+    name: "FAIR Data Object (F-UJI v4.1.1)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Start pinned F-UJI container
+        run: |
+          set -euo pipefail
+          docker run -d --name fuji-server -p 127.0.0.1:1071:1071 \
+            ghcr.io/pangaea-data-publisher/fuji:4.1.1@sha256:e15ec770b852db271fe0be05dbcd15244c1502d50343110d6166a9514360b9c5
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:1071/fuji/api/v1/ui/ >/dev/null 2>&1; then
+              echo "F-UJI ready on attempt ${i}"
+              exit 0
+            fi
+            sleep 3
+          done
+          docker logs fuji-server || true
+          exit 1
+      - name: Evaluate target with F-UJI
+        env:
+          TARGET_ID: "${{ inputs.fuji_object_identifier != '' && inputs.fuji_object_identifier || format('https://github.com/{0}', github.repository) }}"
+        run: |
+          set -euo pipefail
+          PAYLOAD="$(python3 -c 'import json, os; print(json.dumps({"object_identifier": os.environ["TARGET_ID"], "test_debug": True, "use_datacite": True}))')"
+          curl -fsS -u marvel:wonderwoman \
+            -H "Content-Type: application/json" \
+            -X POST "http://127.0.0.1:1071/fuji/api/v1/evaluate" \
+            -d "${PAYLOAD}" \
+            -o "${RUNNER_TEMP}/fuji-report.json"
+          python3 - "${RUNNER_TEMP}/fuji-report.json" "${GITHUB_STEP_SUMMARY}" "${TARGET_ID}" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1], encoding="utf-8"))
+          summary = data.get("summary", {})
+          with open(sys.argv[2], "a", encoding="utf-8") as out:
+              out.write("## F-UJI FAIR Data Object Assessment (v4.1.1)\n")
+              out.write(f"- Target: `{sys.argv[3]}`\n")
+              out.write(f"- Score percent: `{summary.get('score_percent')}`\n")
+              out.write(f"- Maturity: `{summary.get('maturity')}`\n")
+              out.write(f"- Status counts: `{json.dumps(summary.get('status_total', {}))}`\n")
+          PY
+      - name: Stop F-UJI container
+        if: always()
+        run: docker rm -f fuji-server >/dev/null 2>&1 || true
+      - name: Upload F-UJI report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: fuji-assessment
+          path: ${{ runner.temp }}/fuji-report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  scorecard-monitor:
+    name: "OpenSSF Scorecard Monitor"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Run ossf/scorecard-monitor (read-only)
+        uses: ossf/scorecard-monitor@9316d8302d203a39336bf49951aeb8e80835d447
+        with:
+          scope: ${{ inputs.scorecard_scope_file || '.github/scorecard-monitor-scope.txt' }}
+          database: ${{ runner.temp }}/scorecard-monitor-db.json
+          report: ${{ runner.temp }}/scorecard-monitor-report.md
+          auto-commit: false
+          auto-push: false
+          generate-issue: false
+          render-badge: true
+          github-token: ${{ github.token }}
+      - name: Summarize scorecard-monitor report
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## OpenSSF Scorecard Monitor"
+            if [[ -f "${RUNNER_TEMP}/scorecard-monitor-report.md" ]]; then
+              cat "${RUNNER_TEMP}/scorecard-monitor-report.md"
+            else
+              echo "No scorecard-monitor report generated."
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
+      - name: Upload scorecard-monitor report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: scorecard-monitor-assessment
+          path: |
+            ${{ runner.temp }}/scorecard-monitor-db.json
+            ${{ runner.temp }}/scorecard-monitor-report.md
+          if-no-files-found: warn
+          retention-days: 30
