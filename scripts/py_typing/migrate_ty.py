@@ -22,7 +22,7 @@ LEGACY_DEP_RE = re.compile(
     r"""^\s*['"](?:mypy|pyright|basedpyright)(?:\[[^\]]*\])?(?:[<>!=~]=?[^'"]*)?['"]\s*,?\s*(?:#.*)?$""",
     re.IGNORECASE,
 )
-TOOL_SECTION_RE = re.compile(r"^\[tool\.(mypy|pyright|basedpyright)(?:\.[^\]]+)?\]\s*$", re.IGNORECASE)
+TOOL_SECTION_RE = re.compile(r"^\[{1,2}tool\.(mypy|pyright|basedpyright)(?:\.[^\]]+)?\]{1,2}\s*$", re.IGNORECASE)
 ANY_SECTION_RE = re.compile(r"^\[[^\]]+\]\s*$")
 TYPE_CHECKER_RE = re.compile(r"^(\s*type-checker\s*:\s*)(?:['\"]?)(mypy|pyright|basedpyright)(?:['\"]?)(\s*(?:#.*)?)$")
 
