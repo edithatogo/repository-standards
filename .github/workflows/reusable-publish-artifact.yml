@@ -1,0 +1,110 @@
+name: Reusable Trusted Publish and Attest
+
+on:
+  workflow_call:
+    inputs:
+      publish_target:
+        description: Publish destination (github-release, pypi, or none)
+        required: false
+        type: string
+        default: none
+      dist_dir:
+        description: Relative directory containing built release artifacts
+        required: false
+        type: string
+        default: dist
+      generate_sbom:
+        description: Generate SPDX and CycloneDX SBOMs using pinned Syft v1.58.0
+        required: false
+        type: boolean
+        default: true
+      environment:
+        description: GitHub Environment for trusted publishing
+        required: false
+        type: string
+        default: release
+  pull_request:
+    paths:
+      - .github/workflows/reusable-publish-artifact.yml
+
+permissions: {}
+
+concurrency:
+  group: reusable-publish-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  attest-and-publish:
+    name: Attest, generate SBOM, and publish (OIDC)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.environment || 'release' }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate dist_dir path
+        id: paths
+        shell: bash
+        env:
+          RAW_DIST: ${{ inputs.dist_dir || 'dist' }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RAW_DIST" =~ ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ || "$RAW_DIST" == *".."* ]]; then
+            echo "::error::Invalid dist_dir: must be a relative path without '..'"
+            exit 1
+          fi
+          echo "dist_dir=${RAW_DIST}" >> "$GITHUB_OUTPUT"
+
+      - name: Generate SPDX and CycloneDX SBOMs (pinned Syft v1.58.0)
+        if: inputs.generate_sbom != false
+        shell: bash
+        env:
+          DIST_DIR: ${{ steps.paths.outputs.dist_dir }}
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          work="${RUNNER_TEMP_DIR}/syft-work"
+          mkdir -p "$work/tool" "$work/sbom"
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            --proto '=https' --proto-redir '=https' \
+            "https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz" \
+            -o "$work/tool/syft.tar.gz"
+          printf '%s  %s\n' \
+            '8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8' \
+            "$work/tool/syft.tar.gz" | sha256sum --check --strict
+          tar -xzf "$work/tool/syft.tar.gz" -C "$work/tool" syft
+          scan_target="."
+          if [[ -d "$DIST_DIR" ]]; then
+            scan_target="$DIST_DIR"
+          fi
+          "$work/tool/syft" scan "dir:${scan_target}" \
+            -o "spdx-json=${work}/sbom/sbom.spdx.json" \
+            -o "cyclonedx-json=${work}/sbom/sbom.cyclonedx.json"
+
+      - name: Attest built artifacts and SBOMs
+        if: github.event_name != 'pull_request' && inputs.generate_sbom != false
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/syft-work/sbom/*.json
+
+      - name: Publish Python package via PyPI OIDC Trusted Publisher
+        if: github.event_name != 'pull_request' && inputs.publish_target == 'pypi'
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: ${{ steps.paths.outputs.dist_dir }}
+
+      - name: Upload SBOM artifacts
+        if: always() && inputs.generate_sbom != false
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-sboms
+          path: ${{ runner.temp }}/syft-work/sbom/*.json
+          if-no-files-found: warn
+          retention-days: 90
