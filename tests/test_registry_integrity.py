@@ -7,8 +7,6 @@ import re
 import unittest
 from pathlib import Path
 
-import fastjsonschema
-
 from _schema_validation import compile_schema
 
 from model_role_admission import validate_registry as validate_model_roles

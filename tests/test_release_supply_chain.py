@@ -16,7 +16,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 import attested_evidence
-import fastjsonschema
 
 from _schema_validation import compile_schema
 import grype_scan
