@@ -63,13 +63,21 @@ def check_repo_readme(
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Check README required section headings.")
     parser.add_argument("--repo", type=Path, default=Path("."), help="Target repository directory")
+    parser.add_argument(
+        "--required-section",
+        action="append",
+        default=[],
+        choices=sorted(SECTION_PATTERNS.keys()),
+        help="Required README section heading (repeatable; defaults to all sections)",
+    )
     parser.add_argument("--json-out", type=Path, default=None, help="Write JSON report")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    report = check_repo_readme(args.repo.resolve())
+    required = tuple(args.required_section) if args.required_section else DEFAULT_REQUIRED_SECTIONS
+    report = check_repo_readme(args.repo.resolve(), required_sections=required)
     if args.json_out:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
         args.json_out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

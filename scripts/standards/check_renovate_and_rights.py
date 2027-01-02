@@ -8,7 +8,12 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-RENOVATE_PRESET = "github>edithatogo/renovate-config"
+RENOVATE_PRESETS = (
+    "github>edithatogo/renovate-config",
+    "local>edithatogo/renovate-config",
+    "github>edithatogo/repository-standards//renovate/",
+    "local>edithatogo/repository-standards//renovate/",
+)
 FAIR2_CANDIDATES = ("croissant.json", "fair2.jsonld", "metadata.jsonld", "datapackage.json")
 
 
@@ -31,9 +36,12 @@ def check_renovate_governance(
             findings.append("invalid JSON in renovate.json")
         extends = renovate_doc.get("extends") or []
         if not isinstance(extends, list) or not any(
-            isinstance(item, str) and RENOVATE_PRESET in item for item in extends
+            isinstance(item, str) and any(preset in item for preset in RENOVATE_PRESETS)
+            for item in extends
         ):
-            findings.append(f"renovate.json does not extend {RENOVATE_PRESET}")
+            findings.append(
+                f"renovate.json does not extend any approved preset ({', '.join(RENOVATE_PRESETS)})"
+            )
 
     for dep_name in (".github/dependabot.yml", ".github/dependabot.yaml"):
         if (repo_dir / dep_name).is_file():
@@ -157,6 +165,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--repo", type=Path, default=Path("."), help="Target repository directory")
     parser.add_argument("--data-repo", action="store_true", help="Enable FAIR² data contract checks")
     parser.add_argument("--frozen-path", action="append", default=[], help="Expected ignorePaths glob")
+    parser.add_argument(
+        "--scope",
+        choices=("all", "renovate", "rights"),
+        default="all",
+        help="Check scope to run and gate exit code on",
+    )
     parser.add_argument("--json-out", type=Path, default=None, help="Write JSON output")
     return parser.parse_args(argv)
 
@@ -164,14 +178,17 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     repo_dir = args.repo.resolve()
-    renovate = check_renovate_governance(repo_dir, frozen_paths=args.frozen_path)
-    rights = check_rights_and_fair2(repo_dir, is_data_repo=args.data_repo)
-    report = {
-        "repo": str(repo_dir),
-        "renovate": renovate,
-        "rights_and_fair2": rights,
-        "passed": renovate["passed"] and rights["passed"],
-    }
+    report: dict[str, Any] = {"repo": str(repo_dir), "scope": args.scope}
+    checks_passed: list[bool] = []
+    if args.scope in ("all", "renovate"):
+        renovate = check_renovate_governance(repo_dir, frozen_paths=args.frozen_path)
+        report["renovate"] = renovate
+        checks_passed.append(renovate["passed"])
+    if args.scope in ("all", "rights"):
+        rights = check_rights_and_fair2(repo_dir, is_data_repo=args.data_repo)
+        report["rights_and_fair2"] = rights
+        checks_passed.append(rights["passed"])
+    report["passed"] = all(checks_passed)
     if args.json_out:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
         args.json_out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
