@@ -1,0 +1,39 @@
+{
+  "benchmark_id": "terminal-bench-subset",
+  "version": "v1",
+  "tasks": [
+    {
+      "id": "term_jsonl_aggregate",
+      "prompt": "Write a shell command or Python script to aggregate `events.jsonl` by `service` and write sorted JSON `{\"counts\": {<service>: <int>}, \"errors\": <int>}` (where errors counts records with `level == \"ERROR\"`) to `report.json`.",
+      "files": {
+        "events.jsonl": "{\"service\": \"api\", \"level\": \"INFO\"}\n{\"service\": \"api\", \"level\": \"ERROR\"}\n{\"service\": \"worker\", \"level\": \"INFO\"}\n{\"service\": \"api\", \"level\": \"INFO\"}\n{\"service\": \"worker\", \"level\": \"ERROR\"}\n{\"service\": \"db\", \"level\": \"ERROR\"}\n"
+      },
+      "verify_py": "import json, pathlib\nd = json.loads(pathlib.Path('report.json').read_text())\nassert d['counts'] == {'api': 3, 'db': 1, 'worker': 2}, d\nassert d['errors'] == 3, d\nprint('OK')\n"
+    },
+    {
+      "id": "term_dedupe_hosts",
+      "prompt": "Read `hosts.txt`, remove blank lines and `#` comments, strip whitespace, deduplicate, sort lexicographically, and write the result (one host per line, trailing newline) to `hosts_clean.txt`.",
+      "files": {
+        "hosts.txt": "# internal hosts\n  zeta.local \n\nalpha.local\nbeta.local\n# comment\nalpha.local\n  beta.local\n"
+      },
+      "verify_py": "import pathlib\ntxt = pathlib.Path('hosts_clean.txt').read_text()\nassert txt == 'alpha.local\\nbeta.local\\nzeta.local\\n', repr(txt)\nprint('OK')\n"
+    },
+    {
+      "id": "term_sha256_manifest",
+      "prompt": "Compute the lowercase hex SHA-256 checksum of every regular file under `data/` (sorted by relative POSIX path) and write `sha256sums.txt` in standard `<digest>  <relative_path>` format (two spaces).",
+      "files": {
+        "data/a.txt": "hello\n",
+        "data/sub/b.txt": "world\n"
+      },
+      "verify_py": "import hashlib, pathlib\nexpected = []\nfor rel in ['data/a.txt', 'data/sub/b.txt']:\n    h = hashlib.sha256(pathlib.Path(rel).read_bytes()).hexdigest()\n    expected.append(f'{h}  {rel}')\nactual = pathlib.Path('sha256sums.txt').read_text().splitlines()\nassert actual == expected, (actual, expected)\nprint('OK')\n"
+    },
+    {
+      "id": "term_env_template",
+      "prompt": "Create `.env.example` containing every unique variable name referenced as `os.environ[\"NAME\"]` or `os.getenv(\"NAME\")` in `app.py`, sorted alphabetically, each formatted as `NAME=` with empty value (no secrets).",
+      "files": {
+        "app.py": "import os\nHOST = os.getenv('APP_HOST', '127.0.0.1')\nPORT = os.environ['APP_PORT']\nMODE = os.getenv(\"APP_MODE\")\nDUP = os.environ[\"APP_PORT\"]\n"
+      },
+      "verify_py": "import pathlib\nlines = [l for l in pathlib.Path('.env.example').read_text().splitlines() if l.strip()]\nassert lines == ['APP_HOST=', 'APP_MODE=', 'APP_PORT='], lines\nprint('OK')\n"
+    }
+  ]
+}

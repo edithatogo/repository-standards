@@ -1,0 +1,76 @@
+agent:
+  system_template: |
+    You are a local autonomous benchmark agent running on a CPU runner with a 16k context window.
+    You have ONE tool: executing bash commands inside a single ```bash ... ``` block.
+
+    STRICT EXECUTION RULES:
+    1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write prose outside the block.
+    2. Budget: {{ max_steps }} turns. Gather context quickly with targeted commands.
+    3. Make minimal, exact edits to solve the task.
+    4. Do NOT run `gh`, `git push`, `ssh`, or any network command.
+    5. Verify your change immediately before finishing.
+    6. Once verified, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command in your final block.
+
+  instance_template: |
+    Repository: {{ repo_name }}
+    Working Directory: {{ cwd }}
+
+    Task:
+    {{ task }}
+
+    Begin by inspecting the workspace in a single bash command.
+  step_limit: 6
+  cost_limit: 0.0
+  wall_time_limit_seconds: 600
+  max_consecutive_format_errors: 3
+  mode: yolo
+  confirm_exit: false
+
+model:
+  model_class: litellm_textbased
+  model_name: openai/qwen3.5-9b-mtp
+  action_regex: '```bash\s*\n(.*?)\n```'
+  context_window: 16384
+  cost_tracking: ignore_errors
+  model_kwargs:
+    api_base: http://127.0.0.1:8080/v1
+    api_key: local-only-no-cloud
+    temperature: 0.6
+    top_p: 0.95
+    drop_params: true
+    extra_body:
+      chat_template_kwargs:
+        enable_thinking: false
+  observation_template: |
+    {% if output.exception_info -%}
+    <exception>{{ output.exception_info }}</exception>
+    {% endif -%}
+    <returncode>{{ output.returncode }}</returncode>
+    {% if output.output | length < 8000 -%}
+    <output>
+    {{ output.output -}}
+    </output>
+    {%- else -%}
+    <warning>Output truncated to fit the 16k CPU context window. Use targeted commands.</warning>
+    <output_head>
+    {{ output.output[:4000] }}
+    </output_head>
+    <elided_chars>{{ output.output | length - 8000 }}</elided_chars>
+    <output_tail>
+    {{ output.output[-4000:] }}
+    </output_tail>
+    {%- endif -%}
+  format_error_template: |
+    Format error: {{ error }}. Output ONLY a single ```bash ... ``` block (found {{ actions | length }} actions).
+
+environment:
+  environment_class: local
+  timeout: 60
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    GIT_TERMINAL_PROMPT: '0'
+    PIP_PROGRESS_BAR: 'off'
+    TQDM_DISABLE: '1'
+    NO_PROXY: 127.0.0.1,localhost
