@@ -42,25 +42,32 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def download_tool(work):
-    archive = work / "grype.tar.gz"
+def download_tool(
+    work,
+    tool="grype",
+    url=ARCHIVE_URL,
+    size_expected=ARCHIVE_SIZE,
+    sha256=ARCHIVE_SHA256,
+    failure=FAILURE,
+):
+    archive = work / f"{tool}.tar.gz"
     size = 0
-    with urllib.request.urlopen(ARCHIVE_URL, timeout=60) as response:
+    with urllib.request.urlopen(url, timeout=60) as response:
         if urllib.parse.urlsplit(response.geturl()).scheme != "https":
-            raise EvidenceError(FAILURE)
+            raise EvidenceError(failure)
         with archive.open("xb") as output:
             while block := response.read(1024 * 1024):
                 size += len(block)
-                if size > ARCHIVE_SIZE:
-                    raise EvidenceError(FAILURE)
+                if size > size_expected:
+                    raise EvidenceError(failure)
                 output.write(block)
-    if size != ARCHIVE_SIZE or digest(archive) != ARCHIVE_SHA256:
-        raise EvidenceError(FAILURE)
-    binary = work / "grype"
+    if size != size_expected or digest(archive) != sha256:
+        raise EvidenceError(failure)
+    binary = work / tool
     with tarfile.open(archive, "r:gz") as bundle:
-        member = bundle.getmember("grype")
+        member = bundle.getmember(tool)
         if not member.isfile():
-            raise EvidenceError(FAILURE)
+            raise EvidenceError(failure)
         with bundle.extractfile(member) as source, binary.open("xb") as output:
             shutil.copyfileobj(source, output)
     binary.chmod(0o700)

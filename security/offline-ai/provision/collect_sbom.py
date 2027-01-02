@@ -8,12 +8,8 @@ import os
 from pathlib import Path
 import platform
 import re
-import shutil
 import subprocess
 import sys
-import tarfile
-import urllib.parse
-import urllib.request
 
 
 VERSION = "1.57.1"
@@ -26,6 +22,8 @@ ARCHIVE_SIZE = 31432061
 ARCHIVE_SHA256 = "bf52519eb57f675d47c07d43213cb6dff6449f3d6d1147ff6701ed91f44eef0c"
 CONFIG = b"check-for-app-update: false\nscope: squashed\nexclude: []\n"
 IMAGE = re.compile(r"localhost/offline-ai-security@sha256:[0-9a-f]{64}")
+from collect_vulnerabilities import download_tool as _download_tool
+
 FAILURE = "Image SBOM evidence collection failed"
 
 
@@ -36,31 +34,6 @@ class EvidenceError(RuntimeError):
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
-def download_tool(work):
-    archive = work / "syft.tar.gz"
-    size = 0
-    with urllib.request.urlopen(ARCHIVE_URL, timeout=60) as response:
-        if urllib.parse.urlsplit(response.geturl()).scheme != "https":
-            raise EvidenceError(FAILURE)
-        with archive.open("xb") as output:
-            while block := response.read(1024 * 1024):
-                size += len(block)
-                if size > ARCHIVE_SIZE:
-                    raise EvidenceError(FAILURE)
-                output.write(block)
-    if size != ARCHIVE_SIZE or digest(archive) != ARCHIVE_SHA256:
-        raise EvidenceError(FAILURE)
-    binary = work / "syft"
-    with tarfile.open(archive, "r:gz") as bundle:
-        member = bundle.getmember("syft")
-        if not member.isfile():
-            raise EvidenceError(FAILURE)
-        with bundle.extractfile(member) as source, binary.open("xb") as output:
-            shutil.copyfileobj(source, output)
-    binary.chmod(0o700)
-    return binary
 
 
 def command(arguments, environment, timeout=60, output=None):
@@ -147,7 +120,7 @@ def _collect(image, evidence, work):
             raise EvidenceError(FAILURE)
         receipt["image_id"] = inspected[0]["Id"]
         receipt["last_stage"] = "tool-download"
-        binary = download_tool(work)
+        binary = _download_tool(work, tool="syft", url=ARCHIVE_URL, size_expected=ARCHIVE_SIZE, sha256=ARCHIVE_SHA256, failure=FAILURE)
         arguments = [binary, "--config", config]
         receipt["last_stage"] = "tool-version"
         version_bytes = command(arguments + ["version", "--output", "json"], environment)
