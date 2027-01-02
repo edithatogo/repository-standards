@@ -281,8 +281,8 @@
           "source_sha256": "590c05a1502c4bdd9c6583ca57603b9c9c7ef4aaea4b89339ca216310c5a3225",
           "prerequisites": [],
           "inventory_prerequisites": [],
-          "reason": "workflow_source reconstructs the Git blob object ID of the decoded workflow response, then checks its size, returned blob ID and expected tree entry. The digest is a Git API object-format check. This individual occurrence is not password hashing and does not itself claim provider or workflow approval.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+          "reason": "workflow_source reconstructs the Git blob object ID of the decoded workflow response, then checks its size, returned blob ID and expected tree entry. The digest is a Git API object-format check. This individual occurrence is not password hashing and does not itself claim provider or workflow approval. LIB04/LIB05 renews only the whole-source digest for the shared schema compiler adapter in schema_check. workflow_source, workflow_tree_entry and schedule_observation are byte-for-byte unchanged from fad5be04f9aa5f9f2b29cda6de45dc2bd3e21b7b, and an exact-path baseline native scan yields the identical complete native finding, including positions.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/909#top"
         },
         {
           "path": "scripts/external_hold_recheck.py",
@@ -337,7 +337,7 @@
           "prerequisites": [
             {
               "path": ".github/workflows/local-agent-maintenance.yml",
-              "sha256": "737581c60432c2b2645d1eb74aa278f49b8b8854b9c789956ba15e798d697da4"
+              "sha256": "e37bafb9cc55a1bda5ebae86f2d379f2685366e743b098410712a328bd22dddd"
             },
             {
               "path": "config/mini_swe_agent.yaml",
@@ -348,13 +348,17 @@
               "sha256": "726f759af6a3b7ee8f2d6034c69f5d91ccb11e523eeb410bb3d6086bfc299d8e"
             },
             {
+              "path": "scripts/maintenance_activity.cjs",
+              "sha256": "882f460c4e3b4bdf6dce9a6a6e08b05cdd64ae7aa556dd4c78bda53b8fdd2c22"
+            },
+            {
               "path": "tooling/local-agent/requirements.txt",
               "sha256": "fc6fea08fd612aca1105fc20334c6bbe85550603aa60d41ffcb9c4751aaf3227"
             }
           ],
           "inventory_prerequisites": [],
-          "reason": "_run_bash is the explicit whole-command Bash interpreter for the reviewed opt-in maintenance interface. GuardedLocalEnvironment passes the agent action as program text; it is not interpolating an ostensibly inert argument into a separate shell command. The configuration expressly requires Bash commands, and the workflow separates the read-permission agent job from publication, disables persisted checkout credentials, strips named credentials and validates the resulting diff. Preserving Bash syntax is intentional. Command regexes are defense in depth, not an operating-system sandbox, and this decision does not establish isolation, model qualification, or publication authority for any new caller. The CF-D submission-contract follow-through leaves _run_bash and GuardedLocalEnvironment.execute unchanged. The trusted optional predicate validates output before the existing Submitted signal can end the same bounded agent invocation; it adds no interpreter, command permission or publication authority. All four prerequisite contexts remain exact. The added Callable import changes this occurrence's native byte offsets, so both its observed finding identity and the whole-source digest are renewed after independent native review.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/806#top"
+          "reason": "_run_bash is the explicit whole-command Bash interpreter for the reviewed opt-in maintenance interface. GuardedLocalEnvironment passes the agent action as program text; it is not interpolating an ostensibly inert argument into a separate shell command. The configuration expressly requires Bash commands, and the workflow separates the read-permission agent job from publication, disables persisted checkout credentials, strips named credentials and validates the resulting diff. Preserving Bash syntax is intentional. Command regexes are defense in depth, not an operating-system sandbox, and this decision does not establish isolation, model qualification, or publication authority for any new caller. LIB04 replaces only the read-only activity-observation step with the exact bound maintenance_activity.cjs helper from the authoritative job.workflow_sha checkout. The helper uses repository and open-pull-request reads, validates response shape before setting the same five outputs, and fails with a fixed message. The remainder of the workflow is structurally identical; its job permissions, timeout, checkout identity, dispatch guards and publication jobs are unchanged. The local-agent Python source and complete native finding remain identical. The workflow and new helper are exact prerequisites alongside the unchanged configuration, standard and dependency lock.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/909#top"
         },
         {
           "path": "scripts/maintenance_inventory.py",
@@ -1178,8 +1182,8 @@
             }
           ],
           "inventory_prerequisites": [],
-          "reason": "In test_diagrams_share_step_identity_and_are_deterministic, first[0] is generated by render_pipeline from the literal two-step Acquire/Check graph and one literal edge in this test. The bound renderer validates bounded IDs/labels and acyclicity, constructs namespace-qualified ElementTree nodes, and serializes them; it does not splice raw XML from a caller. This parse checks the generated descriptive BPMN's non-executable flag and identifiers. The CWE-611 concern is not applicable to these exact generated bytes; the decision depends on the reviewed renderer, not on an exemption for all tests or all BPMN files.",
-          "review_url": "https://github.com/edithatogo/repository-standards/pull/745#top"
+          "reason": "In test_diagrams_share_step_identity_and_are_deterministic, first[0] is generated by render_pipeline from the literal two-step Acquire/Check graph and one literal edge in this test. The bound renderer validates bounded IDs/labels and acyclicity, constructs namespace-qualified ElementTree nodes, and serializes them; it does not splice raw XML from a caller. This parse checks the generated descriptive BPMN's non-executable flag and identifiers. The CWE-611 concern is not applicable to these exact generated bytes; the decision depends on the reviewed renderer, not on an exemption for all tests or all BPMN files. LIB05 renews the renderer file's whole-source prerequisite digest for its schema-validation adapter and import. The test source, complete native finding, render_pipeline and element function sources, namespace constants, and ERD description are unchanged. The generated-XML parse does not call the schema compiler.",
+          "review_url": "https://github.com/edithatogo/repository-standards/pull/909#top"
         },
         {
           "path": "tests/test_secrets_align_review.py",
