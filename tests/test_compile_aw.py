@@ -155,7 +155,7 @@ def _assert_workflow_hygiene(testcase: unittest.TestCase, workflow: dict, raw: s
 
     steps = job.get("steps", [])
     uses_list = [s["uses"] for s in steps if "uses" in s]
-    testcase.assertIn("./.github/actions/setup-local-llm", uses_list)
+    testcase.assertIn("./.standards-tooling/.github/actions/setup-local-llm", uses_list)
     for uses in uses_list:
         if uses.startswith("./"):
             continue
@@ -168,6 +168,19 @@ def _assert_workflow_hygiene(testcase: unittest.TestCase, workflow: dict, raw: s
 
     checkout = next(s for s in steps if str(s.get("uses", "")).startswith("actions/checkout@"))
     testcase.assertIs(checkout["with"]["persist-credentials"], False)
+    tooling = next(s for s in steps if s.get("name") == "Checkout authoritative workflow tooling")
+    testcase.assertEqual(tooling["with"]["repository"], "edithatogo/repository-standards")
+    testcase.assertEqual(tooling["with"]["ref"], "${{ job.workflow_sha }}")
+    testcase.assertEqual(tooling["with"]["path"], ".standards-tooling")
+    testcase.assertIs(tooling["with"]["persist-credentials"], False)
+    testcase.assertIs(tooling["with"]["submodules"], False)
+    for step in steps:
+        if "run" in step and "agent-workflow-runtime" in step["run"]:
+            testcase.assertEqual(step["working-directory"], ".agent-target")
+    install = next(s for s in steps if s.get("id") == "install")
+    testcase.assertEqual(install["env"]["WORKFLOW_SHA"], "${{ job.workflow_sha }}")
+    testcase.assertEqual(install["env"]["WORKFLOW_REPOSITORY"], "${{ job.workflow_repository }}")
+    testcase.assertEqual(install["env"]["WORKFLOW_FILE_PATH"], "${{ job.workflow_file_path }}")
 
     declared_inputs = set((on_block.get("workflow_dispatch") or {}).get("inputs", {}).keys())
     call_inputs = set((on_block.get("workflow_call") or {}).get("inputs", {}).keys())

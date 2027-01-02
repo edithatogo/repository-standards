@@ -40,6 +40,12 @@ RECIPES = {
 }
 
 
+class IncompleteItems(lifecycle.LifecycleError):
+    def __init__(self, counts):
+        super().__init__("incomplete")
+        self.counts = counts
+
+
 def checklist(repo, body):
     body = body.replace("\r\n", "\n")
     try:
@@ -117,8 +123,12 @@ def observe(get, entry, revision):
     if not enabled:
         return {"repository_id": entry["repository_id"], "scope": "issues_disabled", "leads": []}
     rows = _pages(get, path + "/issues?state=open&sort=created&direction=asc", limit=500)
-    require(type(count) is int and len(rows) == count == len({r["id"] for r in rows})
-            == len({r["number"] for r in rows}), "incomplete")
+    require(type(count) is int and count >= 0, "incomplete")
+    counts = {"expected": count, "observed": len(rows),
+              "unique_ids": len({r["id"] for r in rows}),
+              "unique_numbers": len({r["number"] for r in rows})}
+    if len(set(counts.values())) != 1:
+        raise IncompleteItems(counts)
     leads = []
     for issue in rows:
         require(positive(issue["id"]) and positive(issue["number"]) and issue["state"] == "open"
@@ -155,7 +165,10 @@ def collect(get, registry, report, producer):
             targets.append(observe(get, public[name], revision))
         except READ_ERRORS as exc:
             reason = str(exc) if isinstance(exc, lifecycle.LifecycleError) else "read_failed"
-            failures.append({"repository_id": public[name]["repository_id"], "reason": reason})
+            failure = {"repository_id": public[name]["repository_id"], "reason": reason}
+            if isinstance(exc, IncompleteItems):
+                failure["counts"] = exc.counts
+            failures.append(failure)
     routes = Counter(lead["route"] for t in targets for lead in t["leads"])
     return {"schema_version": 1, "producer": producer, "targets": targets, "routes": routes,
             "failures": failures, "inventory_skips": omitted, "unknown": omitted + len(failures),

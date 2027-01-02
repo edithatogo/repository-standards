@@ -62,11 +62,28 @@ Git/GitHub operations through local fixtures, including replay, gates, signing
 payloads, credential stripping and source continuity. Static shell now receives
 the existing ShellCheck gate as well as Bash syntax checking.
 
-Reusable calls still require the caller checkout to supply the local action,
-runtime, configs, dependency lock and these helpers. Pinned delivery of that
-complete tooling set and a qualified public consumer remain AM-WP3 gates.
+Reusable calls check out the consumer in `.agent-target` and the producer in
+`.standards-tooling`. The latter is fixed to `edithatogo/repository-standards`
+at the called workflow's native `job.workflow_sha`; installation verifies the
+workflow repository, file and checked-out commit. The local action, runtime,
+configs, dependency lock and pairing registry come from that producer checkout.
+Consumer instructions, skills, manifests, edits and Git operations remain in the
+consumer directory. The model environment is separate from the consumer's native
+test environment. The run and publisher steps compare the runtime and policy
+configuration against the reviewed producer commit before using them.
+
+Each installed run retains a small allowlisted execution summary containing
+source and target identities, step outcomes and bounded completion counters.
+It distinguishes missing or malformed agent receipts and never publishes model
+context, endpoint details or guardrail command text. The initial checkout SHA
+does not claim to be a later conflict-checkout SHA. A successful process or
+publisher step does not establish correct repair, native validation or protected
+receiving; those observations remain AM-WP3 acceptance gates. Early installation
+failures remain visible in the native workflow result.
 See the [LIB03 record](../conductor/tracks/mini_swe_agent_consolidation_20261231/static-workflow-runtime-20270102.md)
-for source metrics, preserved contracts and qualification boundaries.
+for historical source metrics and the
+[rollout/settings record](../conductor/tracks/mini_swe_agent_consolidation_20261231/rollout-settings-integration-20270102.md)
+for this integration's qualification boundaries.
 
 ## YOLO Fleet Caller (`agent-fleet-caller.yml`)
 
@@ -119,3 +136,9 @@ For downstream repositories opting into the 39-workflow live read+write fleet
    `python3 scripts/compile_aw.py --list-labels` piped to `gh label create --force`.
 4. All workflows honor `steps.prepare.outputs.needs_agent != 'false'` pre-gates
    and bidirectional pairing in [`config/workflow-pairing-registry.json`](../config/workflow-pairing-registry.json).
+5. Preserve existing consumer workflows and native checks. Omit any template job
+   already owned by another maintenance path; a conflict observer is not replaced
+   simply because the generic caller includes a conflict helper. Qualify one
+   public consumer before expanding with the existing
+   [multi-gitter rollout](fleet-multi-gitter.md). The managed-file entry has no
+   automatically enrolled profiles.

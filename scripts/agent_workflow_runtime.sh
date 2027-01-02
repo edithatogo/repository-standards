@@ -7,6 +7,15 @@ RUNTIME_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DATA_HELPER="$RUNTIME_DIR/agent_workflow_data.py"
 
 install_runtime() {
+  [[ "$WORKFLOW_REPOSITORY" == "edithatogo/repository-standards" &&
+     "$WORKFLOW_FILE_PATH" == "$EXPECTED_WORKFLOW_FILE" &&
+     "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ &&
+     "$RUNTIME_DIR" == "$STANDARDS_TOOLING/scripts" &&
+     "$(git -C "$STANDARDS_TOOLING" rev-parse HEAD)" == "$WORKFLOW_SHA" ]] || {
+    echo "::error::Invalid authoritative workflow tooling checkout." >&2
+    return 1
+  }
+  printf 'target_head=%s\n' "$(git rev-parse HEAD)" >>"$GITHUB_OUTPUT"
   # Capture source before conflict checkout or the editable agent phase.
   local snapshot="$RUNNER_TEMP_DIR/agent-workflow-runtime"
   mkdir -- "$snapshot"
@@ -15,7 +24,7 @@ install_runtime() {
   local VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
   python3 -I -m venv "$VENV_DIR"
   "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \
-    --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt
+    --only-binary=:all: --require-hashes -r "$STANDARDS_TOOLING/tooling/local-agent/requirements.txt"
   "$VENV_DIR/bin/python" -m pip check
 }
 
@@ -102,7 +111,7 @@ run_agent() {
   env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \
     -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
     -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \
-    "$VENV_DIR/bin/python" scripts/local_agent_maintenance.py run \
+    "$VENV_DIR/bin/python" "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" run \
     --config "$CONFIG_PATH" \
     --endpoint "$ENDPOINT" \
     --model-alias "$MODEL_ALIAS" \
@@ -182,7 +191,7 @@ publish() {
         echo "::error::Unresolved conflict markers remain; refusing to publish candidate PR."
         exit 1
       fi
-      "$RUNNER_TEMP_DIR/mswea-venv/bin/python" scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"
+      "$RUNNER_TEMP_DIR/mswea-venv/bin/python" "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" check-diff --repo-dir . --config "$CONFIG_PATH"
       BRANCH="agent/conflict-fix-pr-${PR_NUMBER}"
       git config user.name "github-actions[bot]"
       git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -201,7 +210,7 @@ publish() {
     fi
   elif allows create-pull-request; then
     if [[ -n "$(git status --porcelain)" ]]; then
-      "$RUNNER_TEMP_DIR/mswea-venv/bin/python" scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"
+      "$RUNNER_TEMP_DIR/mswea-venv/bin/python" "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" check-diff --repo-dir . --config "$CONFIG_PATH"
       BRANCH="$THREAD_ID"
       git config user.name "github-actions[bot]"
       git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -333,6 +342,11 @@ stop)
 publish)
   [[ $# == 7 ]]
   publish "${@:2}"
+  ;;
+receipt)
+  [[ $# == 1 ]]
+  python3 -I "$DATA_HELPER" execution-receipt \
+    "$RUNNER_TEMP_DIR/agent-receipt.json" "$RUNNER_TEMP_DIR/agent-execution-summary.json"
   ;;
 *)
   echo "Unknown agent workflow operation: ${1:-}" >&2; exit 2

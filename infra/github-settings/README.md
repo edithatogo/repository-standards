@@ -1,19 +1,151 @@
-# GitHub Settings & Rulesets (OpenTofu)
+# GitHub settings and rulesets (OpenTofu)
 
-Declarative source of truth for `edithatogo/repository-standards` repository
-settings and the `main` branch ruleset, replacing drift-prone bespoke scripts
-once existing resources are imported with zero diff.
+This module adopts the existing `edithatogo/repository-standards` settings with
+zero intended live settings change. It owns exactly these existing resources:
 
-## Bootstrap (Import Before Apply)
+| Resource address | Import identity | Observed numeric identity |
+| --- | --- | --- |
+| `github_repository.repository_standards` | `repository-standards` | `1318044577` |
+| `github_repository_ruleset.main` | `repository-standards:29688322` | `29688322` |
+
+The default-branch ruleset is named `f02-default-branch-protection`. Its three
+required checks (`policy-gate`, `Analyze (actions)`, and `Analyze (python)`) stay
+strict and bound to GitHub Actions app `15368`. Squash-only merges, resolved
+review threads, zero mandatory human approvals and no bypass actors are
+preserved. The separate release-tag ruleset `29690331` is outside this module's
+ownership. Numeric postconditions and `prevent_destroy` reject identity drift
+and destructive plans; they do not replace fresh live observation.
+
+## Source validation
+
+The existing `OpenTofu Validate` workflow uses OpenTofu `1.13.0`, GitHub provider
+`6.13.0`, the checked-in provider lockfile and these native commands:
 
 ```bash
-cd infra/github-settings
-tofu init
-tofu import github_repository.repository_standards repository-standards
-tofu import github_repository_ruleset.main repository-standards:<RULESET_ID>
-tofu plan
+tofu fmt -check -recursive infra/github-settings
+tofu -chdir=infra/github-settings init -backend=false -lockfile=readonly
+tofu -chdir=infra/github-settings validate
+test_dir="$(mktemp -d)"
+trap 'rm -rf "$test_dir"' EXIT
+cp infra/github-settings/{main.tf,versions.tf,.terraform.lock.hcl} "$test_dir/"
+cp -R infra/github-settings/tests "$test_dir/tests"
+tofu -chdir="$test_dir" init -backend=false -lockfile=readonly
+tofu -chdir="$test_dir" test
 ```
 
-Only run `tofu apply` after `tofu plan` shows zero unintended drift against
-the live GitHub settings (`delete_branch_on_merge = true`, linear squash-only
-merges, `required_review_thread_resolution = true`, and required checks).
+The native tests use a mocked provider and plan-only runs to check the received
+policy and reject incorrect resource identities. OpenTofu 1.13 cannot mock import
+blocks, so these tests use a temporary copy of the same resource configuration
+without `imports.tf`; full validation and live inspection use the actual import
+blocks. Tests need the real provider schema but no GitHub token. They establish
+configuration behavior, not live
+import, backend durability, lock effectiveness or observed zero drift.
+
+The same workflow runs a bounded live inspection on received default-branch
+pushes, default-branch manual runs and a weekly schedule. With only the existing
+`contents: read` token, `inspect_settings.py` copies the four fixed configuration
+files to private `RUNNER_TEMP` storage, imports the two existing resources into
+disposable local state, and saves a normal native plan. These imports change only
+that temporary state; no settings apply command exists in the inspection path.
+Only an allowlisted JSON summary is retained. Raw logs, state and plans are
+deleted with the temporary directory. Native exit `2` reports drift and fails
+the job; inaccessible resources, unexpected identities and incomplete evidence
+remain unknown. A successful observation covers only the declared settings;
+permission-filtered `security_and_analysis` is explicitly not assessed.
+
+This hosted inspection provides actual live plan evidence when provider reads
+are authorized. Its disposable state does not commission a durable backend,
+qualify backend locking/restore, or transfer settings ownership from F02.
+
+## Backend and writer commissioning
+
+The checked-in local backend is a bootstrap boundary. No durable backend,
+credentials or commissioned state are supplied by this repository. Do not call
+the integration commissioned until the following evidence exists:
+
+1. An existing, operator-owned state destination with a named owner, durable
+   retention and restricted state access. A local backend is suitable only for
+   one persistent operator host; an ephemeral hosted runner cannot provide that
+   durability. For a remote backend, put its backend type in the ignored
+   `backend_override.tf` and its non-secret location options in an ignored
+   `*.backend.hcl`. Use that backend's documented credential environment, never
+   committed tokens or credentials in plans or command arguments.
+2. One active writer for these two resources. After OpenTofu commissioning,
+   suspend the overlapping legacy `scripts/f02_apply_settings.py --apply` path
+   for this target. Its read-only audit and the F02 applicability and exception
+   evaluation remain available. Scheduled drift plans are read-only. GitHub
+   Actions concurrency may serialize jobs, but does not replace backend locking
+   or prevent another client from writing GitHub settings directly.
+3. Backend-specific evidence that a second client contending for the same state
+   cannot acquire a write lock while the first holds it. Keep locking enabled
+   and bound waits with `-lock-timeout`; do not automatically force-unlock. Local
+   state uses operating-system locks and cannot prove remote backend locking.
+4. A protected state backup and a tested restore into a separate state location.
+   Check state lineage, serial, exact resource identities and a read-only plan
+   after restore. Keep raw state and saved plans private; they can contain
+   credentials or other sensitive values. Never upload them as public CI
+   artifacts. Use the chosen backend's documented recovery/versioning mechanism
+   and native `tofu state pull`/`tofu state push` safeguards where appropriate.
+
+If migrating an already initialized bootstrap state, acquire exclusive ownership,
+take a backup, then use native `tofu init -migrate-state`. Do not overwrite an
+existing state destination or substitute workflow artifacts for durable state.
+
+## Import and actual drift qualification
+
+`imports.tf` binds the existing identities. A native plan previews their import
+without changing GitHub or committing imported state. Run from a private copy of
+this directory with the commissioned backend configuration and authorized
+provider credentials already available in the execution environment:
+
+```bash
+umask 077
+mkdir -p private
+tofu init -input=false -lockfile=readonly -backend-config="$SETTINGS_BACKEND_CONFIG"
+set +e
+tofu plan -input=false -lock-timeout=60s -detailed-exitcode -out=private/import.tfplan
+plan_status=$?
+set -e
+case "$plan_status" in
+  0|2) tofu show -json private/import.tfplan > private/import.tfplan.json ;;
+  *) exit "$plan_status" ;;
+esac
+```
+
+Exit `1` is an error. Exit `2` means the saved plan contains changes, which can be
+the initial imports even when the remote resources have no update planned.
+Inspect the native plan before commissioning. It must contain exactly the two
+declared resource addresses and import identities, with no unintended creation,
+update, deletion or replacement. Compare it to a fresh, complete authenticated
+settings observation and record the source commit and lockfile identity. Missing
+or permission-filtered fields are unknown, not evidence of disabled settings.
+Do not suppress differences with `ignore_changes` or claim a mock test is an
+actual drift plan.
+
+For an existing state, save `tofu state pull` to a protected backup before any
+state write. For a first import, verify and record that the backend destination
+is empty; do not interpret an access error as an empty state. Once the exact saved
+plan has passed the existing machine gates, apply that saved plan under the
+single-writer boundary. Save a post-import state backup and run another normal
+`tofu plan -detailed-exitcode`; require exit `0` before declaring adoption
+complete. Compare authenticated live readback to the received policy. Then
+schedule read-only plans against the same state and report drift through the
+existing F02 evidence and Conductor path. Unexpected drift needs a new reviewed
+saved plan; the observation job must not apply it automatically.
+
+## F02 policy comparison
+
+The initial import preserves the received three-check policy. The generic F02
+renderer currently asks for two additional checks, `dependency-review` and
+`privacy-and-secrets`, and includes an administrator bypass that the live rule
+does not have. Keep these as explicit read-only policy differences with the
+existing applicability and exception decision. Do not apply the generic payload
+over this imported rule or add bypass actors during commissioning. Policy
+convergence is a separate change with fresh evidence and a saved plan.
+
+## Native references
+
+- [Configuration-driven imports](https://opentofu.org/docs/language/import/)
+- [State locking](https://opentofu.org/docs/language/state/locking/)
+- [Backend configuration](https://opentofu.org/docs/language/settings/backends/configuration/)
+- [Local backend locking and limits](https://opentofu.org/docs/language/settings/backends/local/)

@@ -12,7 +12,8 @@ class EstateWorkflowTests(unittest.TestCase):
         workflow = yaml.load((Path(__file__).resolve().parents[1] /
                               '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
         job = workflow['jobs']['maintenance-inventory']
-        self.assertEqual(job['permissions'], {'contents': 'read', 'issues': 'read'})
+        self.assertEqual(job['permissions'], {'contents': 'read', 'issues': 'read',
+                                             'pull-requests': 'read'})
         self.assertIn("github.event_name != 'pull_request'", job['if'])
         self.assertIn("github.ref == 'refs/heads/main'", job['if'])
         steps = job['steps']

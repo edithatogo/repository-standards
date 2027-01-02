@@ -41,31 +41,48 @@ jobs:
     permissions:
       contents: read
       issues: write
+    env:
+      STANDARDS_TOOLING: ${{ github.workspace }}/.standards-tooling
     steps:
     - name: Checkout repository
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
         fetch-depth: 1
+        path: .agent-target
+    - name: Checkout authoritative workflow tooling
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: edithatogo/repository-standards
+        ref: ${{ job.workflow_sha }}
+        path: .standards-tooling
+        persist-credentials: false
+        submodules: false
     - name: Set up Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.12'
     - name: Install pinned local-agent venv
+      id: install
       shell: bash
       env:
         RUNNER_TEMP_DIR: ${{ runner.temp }}
+        WORKFLOW_SHA: ${{ job.workflow_sha }}
+        WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+        WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+        EXPECTED_WORKFLOW_FILE: .github/workflows/agent-milestone-assigner.yml
       run: |
         set -euo pipefail
-        [[ -d "scripts" && ! -L "scripts" ]]
-        [[ -f "scripts/agent_workflow_runtime.sh" && ! -L "scripts/agent_workflow_runtime.sh" ]]
-        [[ -f "scripts/agent_workflow_data.py" && ! -L "scripts/agent_workflow_data.py" ]]
-        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "scripts/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "scripts/agent_workflow_data.py" | sha256sum --check --status
-        bash "scripts/agent_workflow_runtime.sh" install
+        [[ -d "$STANDARDS_TOOLING/scripts" && ! -L "$STANDARDS_TOOLING/scripts" ]]
+        [[ -f "$STANDARDS_TOOLING/scripts/agent_workflow_runtime.sh" && ! -L "$STANDARDS_TOOLING/scripts/agent_workflow_runtime.sh" ]]
+        [[ -f "$STANDARDS_TOOLING/scripts/agent_workflow_data.py" && ! -L "$STANDARDS_TOOLING/scripts/agent_workflow_data.py" ]]
+        printf '%s  %s\n' 41135e9b4653c825d4aec3d9e17cbdbcff1c4e0dab20a5ec4451c3bbf67131ff "$STANDARDS_TOOLING/scripts/agent_workflow_runtime.sh" 9f486c6acbc7ec06a48a22c53a1a55e891c8a144e307c3cfdfd7cd395dca938a "$STANDARDS_TOOLING/scripts/agent_workflow_data.py" | sha256sum --check --status
+        bash "$STANDARDS_TOOLING/scripts/agent_workflow_runtime.sh" install
         [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
-        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' 41135e9b4653c825d4aec3d9e17cbdbcff1c4e0dab20a5ec4451c3bbf67131ff "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" 9f486c6acbc7ec06a48a22c53a1a55e891c8a144e307c3cfdfd7cd395dca938a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+      working-directory: .agent-target
     - name: Prepare context and task prompt
       id: prepare
       shell: bash
@@ -73,7 +90,7 @@ jobs:
         GH_TOKEN: ${{ github.token }}
         REPO_NAME: ${{ github.repository }}
         EVENT_NAME: ${{ github.event_name }}
-        CONFIG_PATH: config/mini-swe-agent/milestone-assigner.yaml
+        CONFIG_PATH: ${{ github.workspace }}/.standards-tooling/config/mini-swe-agent/milestone-assigner.yaml
         TASK_FILE: ${{ runner.temp }}/agent-task.txt
         RUNNER_TEMP_DIR: ${{ runner.temp }}
         PR_NUMBER: ''
@@ -83,11 +100,12 @@ jobs:
         [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
-        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' 41135e9b4653c825d4aec3d9e17cbdbcff1c4e0dab20a5ec4451c3bbf67131ff "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" 9f486c6acbc7ec06a48a22c53a1a55e891c8a144e307c3cfdfd7cd395dca938a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
         bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" prepare milestone-assigner issue false false false
+      working-directory: .agent-target
     - name: Start local llama-server (MTP)
       id: local-llm
-      uses: ./.github/actions/setup-local-llm
+      uses: ./.standards-tooling/.github/actions/setup-local-llm
       with:
         model_repo: unsloth/Qwen3.5-4B-MTP-GGUF
         model_file: Qwen3.5-4B-Q4_K_M.gguf
@@ -97,12 +115,13 @@ jobs:
       id: run-agent
       shell: bash
       env:
+        WORKFLOW_SHA: ${{ job.workflow_sha }}
         LITELLM_LOCAL_MODEL_COST_MAP: 'True'
         ENDPOINT: ${{ steps.local-llm.outputs.endpoint }}
         MODEL_ALIAS: qwen3.5-4b-mtp
         MAX_STEPS: '12'
         REPO_NAME: ${{ github.repository }}
-        CONFIG_PATH: config/mini-swe-agent/milestone-assigner.yaml
+        CONFIG_PATH: ${{ github.workspace }}/.standards-tooling/config/mini-swe-agent/milestone-assigner.yaml
         TASK_FILE: ${{ runner.temp }}/agent-task.txt
         RUNNER_TEMP_DIR: ${{ runner.temp }}
       run: |
@@ -110,9 +129,13 @@ jobs:
         [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
-        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' 41135e9b4653c825d4aec3d9e17cbdbcff1c4e0dab20a5ec4451c3bbf67131ff "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" 9f486c6acbc7ec06a48a22c53a1a55e891c8a144e307c3cfdfd7cd395dca938a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        [[ "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ && "$CONFIG_PATH" == "$STANDARDS_TOOLING/config/mini-swe-agent/"*.yaml ]]
+        [[ -f "$CONFIG_PATH" && ! -L "$CONFIG_PATH" && -f "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" && ! -L "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" ]]
+        git -C "$STANDARDS_TOOLING" diff --no-ext-diff --no-textconv --exit-code "$WORKFLOW_SHA" -- scripts/local_agent_maintenance.py "${CONFIG_PATH#"$STANDARDS_TOOLING/"}" >/dev/null
         bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" run
       if: steps.prepare.outputs.needs_agent != 'false'
+      working-directory: .agent-target
     - name: Stop local llama-server process
       if: always()
       shell: bash
@@ -125,15 +148,18 @@ jobs:
         [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
-        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' 41135e9b4653c825d4aec3d9e17cbdbcff1c4e0dab20a5ec4451c3bbf67131ff "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" 9f486c6acbc7ec06a48a22c53a1a55e891c8a144e307c3cfdfd7cd395dca938a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
         bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" stop
+      working-directory: .agent-target
     - name: Publish deterministic outputs
+      id: publish
       if: success() && steps.prepare.outputs.needs_agent != 'false'
       shell: bash
       env:
+        WORKFLOW_SHA: ${{ job.workflow_sha }}
         GH_TOKEN: ${{ github.token }}
         REPO_NAME: ${{ github.repository }}
-        CONFIG_PATH: config/mini-swe-agent/milestone-assigner.yaml
+        CONFIG_PATH: ${{ github.workspace }}/.standards-tooling/config/mini-swe-agent/milestone-assigner.yaml
         RUNNER_TEMP_DIR: ${{ runner.temp }}
         DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
         PR_NUMBER: ''
@@ -143,5 +169,42 @@ jobs:
         [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
-        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' 41135e9b4653c825d4aec3d9e17cbdbcff1c4e0dab20a5ec4451c3bbf67131ff "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" 9f486c6acbc7ec06a48a22c53a1a55e891c8a144e307c3cfdfd7cd395dca938a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        [[ "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ && "$CONFIG_PATH" == "$STANDARDS_TOOLING/config/mini-swe-agent/"*.yaml ]]
+        [[ -f "$CONFIG_PATH" && ! -L "$CONFIG_PATH" && -f "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" && ! -L "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" ]]
+        git -C "$STANDARDS_TOOLING" diff --no-ext-diff --no-textconv --exit-code "$WORKFLOW_SHA" -- scripts/local_agent_maintenance.py "${CONFIG_PATH#"$STANDARDS_TOOLING/"}" >/dev/null
         bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" publish milestone-assigner 'Milestone Assigner' issue update-issue 3 false
+      working-directory: .agent-target
+    - name: Summarize execution evidence
+      id: receipt
+      if: always() && steps.install.outcome == 'success'
+      shell: bash
+      env:
+        RUNNER_TEMP_DIR: ${{ runner.temp }}
+        REPO_NAME: ${{ github.repository }}
+        REPOSITORY_ID: ${{ github.repository_id }}
+        WORKFLOW_SHA: ${{ job.workflow_sha }}
+        WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+        WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+        TARGET_HEAD: ${{ steps.install.outputs.target_head }}
+        RUN_ID: ${{ github.run_id }}
+        RUN_ATTEMPT: ${{ github.run_attempt }}
+        AGENT_OUTCOME: ${{ steps.run-agent.outcome }}
+        PUBLISH_OUTCOME: ${{ steps.publish.outcome }}
+        DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+      run: |
+        set -euo pipefail
+        [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
+        printf '%s  %s\n' 41135e9b4653c825d4aec3d9e17cbdbcff1c4e0dab20a5ec4451c3bbf67131ff "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" 9f486c6acbc7ec06a48a22c53a1a55e891c8a144e307c3cfdfd7cd395dca938a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" receipt
+      working-directory: .agent-target
+    - name: Retain execution summary
+      if: always() && steps.receipt.outcome == 'success'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: agent-execution-milestone-assigner-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/agent-execution-summary.json
+        if-no-files-found: error
+        retention-days: 14
