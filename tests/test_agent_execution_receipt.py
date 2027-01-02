@@ -153,6 +153,27 @@ class AgentExecutionReceiptTests(unittest.TestCase):
         self.assertEqual(json.loads(self.output.read_text())["raw_receipt_state"], "missing")
         self.assertEqual(result.stdout, "")
 
+    def test_bounded_diagnostics_preserve_failure_and_historical_unknowns(self):
+        diagnostics = {"attempted": 2, "command_attempted": 2, "unsuccessful_result": 1, "timed_out": 1}
+        raw = self.valid | {"status": "LimitsExceeded", "completed_cleanly": False,
+                            "action_diagnostics": diagnostics, "report_state": "ready"}
+        result = self.project(raw)
+        self.assertEqual(result["agent"]["action_diagnostics"], diagnostics)
+        self.assertEqual(result["agent"]["report_state"], "ready")
+        self.assertFalse(result["agent"]["completed_cleanly"])
+        historical = self.project(self.valid)["agent"]
+        self.assertNotIn("action_diagnostics", historical)
+        self.assertNotIn("report_state", historical)
+        for changes in ({"attempted": True}, {"command_attempted": 3}, {"timed_out": 2},
+                        {"unsuccessful_result": -1}, {"extra": "private-fixture"}):
+            with self.subTest(changes=changes):
+                result = self.project(raw | {"action_diagnostics": diagnostics | changes})
+                self.assertEqual(result["raw_receipt_state"], "malformed")
+                self.assertIsNone(result["agent"])
+        for state in ([], "private-fixture", None):
+            with self.subTest(state=state):
+                self.assertEqual(self.project(raw | {"report_state": state})["raw_receipt_state"], "malformed")
+
 
 if __name__ == "__main__":
     unittest.main()

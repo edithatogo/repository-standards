@@ -289,3 +289,76 @@ jobs:
             ${{ runner.temp }}/conflict-resource-privacy-summary.json
           if-no-files-found: error
           retention-days: 7
+      - name: Fetch exact maintenance history review inputs
+        env:
+          MAINTENANCE_PRIVACY_LOG: ${{ runner.temp }}/maintenance-history-privacy.log
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          git -c core.hooksPath=/dev/null fetch --quiet --no-tags --no-recurse-submodules https://github.com/edithatogo/repository-standards.git c51867feab3673ab2a06bc753615661790ae3f77 f2568e8ce55eb9b01260d7a8183e09235b2efc74 b058f7c0c555efa6cb9add89a0cdb8eeabfd377d 2>&1 | tee "$MAINTENANCE_PRIVACY_LOG"
+      - name: Verify maintenance history checksum boundaries
+        env:
+          PYTHONPATH: scripts:tests
+          MAINTENANCE_HISTORY_REVIEW_ROOT: ${{ github.workspace }}
+          GITLEAKS_BINARY: ${{ runner.temp }}/privacy-guard/bin/gitleaks
+          MAINTENANCE_PRIVACY_LOG: ${{ runner.temp }}/maintenance-history-privacy.log
+          MAINTENANCE_PRIVACY_SUMMARY: ${{ runner.temp }}/maintenance-history-privacy-summary.json
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          test -x "$GITLEAKS_BINARY"
+          git diff --no-ext-diff --no-textconv --quiet HEAD
+          "$RUNNER_TEMP/privacy-guard/venv/bin/python" - <<'PY' 2>&1 | tee -a "$MAINTENANCE_PRIVACY_LOG"
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import unittest
+          import test_secrets_maintenance_history_review as review
+
+          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          if source != os.environ['GITHUB_SHA']:
+              raise SystemExit('Producer checkout differs from the workflow source')
+          suite = unittest.defaultTestLoader.loadTestsFromModule(review)
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          observations = review.MaintenanceHistoryNativeReviewTests.observations
+          passed = result.wasSuccessful() and not result.skipped and result.testsRun == 7 and len(observations) == 9
+          summary = {
+              'schema_version': 1,
+              'evidence_kind': 'maintenance_history_checksum_privacy_canary',
+              'status': 'passed' if passed else 'failed',
+              'producer_commit': source,
+              'producer_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
+              'run_id': os.environ['GITHUB_RUN_ID'],
+              'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'gitleaks_sha256': hashlib.sha256(Path(os.environ['GITLEAKS_BINARY']).read_bytes()).hexdigest(),
+              'source_commit': review.HEAD,
+              'source_blob': review.BLOB,
+              'source_sha256': review.SOURCE_SHA256,
+              'tested_merge': review.TESTED,
+              'range_observations': observations,
+              'tests_run': result.testsRun,
+              'failures': len(result.failures),
+              'errors': len(result.errors),
+              'skipped': len(result.skipped),
+              'full_history_audit': False,
+              'consumer_pin_adopted': False,
+          }
+          Path(os.environ['MAINTENANCE_PRIVACY_SUMMARY']).write_text(json.dumps(summary, indent=2, sort_keys=True) + '\n')
+          raise SystemExit(0 if passed else 1)
+          PY
+      - name: Retain maintenance history privacy qualification
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maintenance-history-privacy-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/maintenance-history-privacy.log
+            ${{ runner.temp }}/maintenance-history-privacy-summary.json
+          if-no-files-found: error
+          retention-days: 7

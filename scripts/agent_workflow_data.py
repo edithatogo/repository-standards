@@ -177,6 +177,29 @@ def task_scan(context_path, task_path):
         )
 
 
+REPORT_STATES = ("missing", "symlink", "not_regular", "oversized", "invalid_encoding", "empty", "ready", "unavailable")
+
+
+def report_state(report):
+    """Inspect the bounded output contract without retaining model-authored content."""
+    try:
+        if report.is_symlink():
+            return "symlink"
+        if not report.exists():
+            return "missing"
+        if not report.is_file():
+            return "not_regular"
+        with report.open("rb") as stream:
+            content = stream.read(60001)
+        if len(content) > 60000:
+            return "oversized"
+        return "ready" if content.decode("utf-8").strip() else "empty"
+    except UnicodeError:
+        return "invalid_encoding"
+    except OSError:
+        return "unavailable"
+
+
 def run_agent(config_path, endpoint, model_alias, max_steps, repository, task_path, receipt_path, report_path):
     # Reuse the received runner and its submission hook; the generated wrapper
     # verifies this helper and the producer runner before the editable phase.
@@ -186,9 +209,7 @@ def run_agent(config_path, endpoint, model_alias, max_steps, repository, task_pa
     report = Path(report_path)
 
     def report_ready():
-        if report.is_symlink() or not report.is_file() or not 0 < report.stat().st_size <= 60000:
-            return False
-        return bool(report.read_text(encoding="utf-8").strip())
+        return report_state(report) == "ready"
 
     receipt = execute(
         config_path=Path(config_path), endpoint=endpoint, model_alias=model_alias,
@@ -196,6 +217,8 @@ def run_agent(config_path, endpoint, model_alias, max_steps, repository, task_pa
         task=Path(task_path).read_text(encoding="utf-8"), receipt_out=Path(receipt_path),
         submission_check=report_ready,
     )
+    receipt["report_state"] = report_state(report)
+    Path(receipt_path).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(receipt, indent=2, sort_keys=True))
     raise SystemExit(0 if receipt["completed_cleanly"] is True else 1)
 
@@ -290,7 +313,23 @@ def execution_receipt(raw_path, output_path):
             or (raw["submission_check_passed"] and not raw["submission_check_enabled"])
         ):
             raise ValueError("Invalid raw receipt")
-        agent = {key: raw[key] for key in ("status", *flags, *counts)}
+        observed = {key: raw[key] for key in ("status", *flags, *counts)}
+        # Older receipts lack these observations; never backfill invented zeros.
+        if "action_diagnostics" in raw:
+            diagnostics = raw["action_diagnostics"]
+            if (
+                not isinstance(diagnostics, dict)
+                or set(diagnostics) != {"attempted", "command_attempted", "unsuccessful_result", "timed_out"}
+                or any(type(value) is not int or not 0 <= value <= 50 for value in diagnostics.values())
+                or not diagnostics["timed_out"] <= diagnostics["unsuccessful_result"] <= diagnostics["command_attempted"] <= diagnostics["attempted"] <= raw["steps_used"]
+            ):
+                raise ValueError("Invalid action diagnostics")
+            observed["action_diagnostics"] = diagnostics
+        if "report_state" in raw:
+            if raw["report_state"] not in REPORT_STATES:
+                raise ValueError("Invalid report state")
+            observed["report_state"] = raw["report_state"]
+        agent = observed
         state = "valid"
     except FileNotFoundError:
         state = "missing"

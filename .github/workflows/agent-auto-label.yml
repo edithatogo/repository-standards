@@ -77,12 +77,12 @@ jobs:
         [[ -d "$STANDARDS_TOOLING/scripts" && ! -L "$STANDARDS_TOOLING/scripts" ]]
         [[ -f "$STANDARDS_TOOLING/scripts/agent_workflow_runtime.sh" && ! -L "$STANDARDS_TOOLING/scripts/agent_workflow_runtime.sh" ]]
         [[ -f "$STANDARDS_TOOLING/scripts/agent_workflow_data.py" && ! -L "$STANDARDS_TOOLING/scripts/agent_workflow_data.py" ]]
-        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$STANDARDS_TOOLING/scripts/agent_workflow_runtime.sh" b22c38e250ca4cea4922f01c59ab2128eaa96492e3e1ab2aacb0454a9ba2be52 "$STANDARDS_TOOLING/scripts/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$STANDARDS_TOOLING/scripts/agent_workflow_runtime.sh" a28826c57a1d21c9806e0c44cd875ccd72acd2c3e9eb7b3be8396881de9c770a "$STANDARDS_TOOLING/scripts/agent_workflow_data.py" | sha256sum --check --status
         bash "$STANDARDS_TOOLING/scripts/agent_workflow_runtime.sh" install
         [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
-        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" b22c38e250ca4cea4922f01c59ab2128eaa96492e3e1ab2aacb0454a9ba2be52 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" a28826c57a1d21c9806e0c44cd875ccd72acd2c3e9eb7b3be8396881de9c770a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
       working-directory: .agent-target
     - name: Prepare context and task prompt
       id: prepare
@@ -101,7 +101,7 @@ jobs:
         [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
-        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" b22c38e250ca4cea4922f01c59ab2128eaa96492e3e1ab2aacb0454a9ba2be52 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" a28826c57a1d21c9806e0c44cd875ccd72acd2c3e9eb7b3be8396881de9c770a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
         bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" prepare auto-label issue false false false
       working-directory: .agent-target
     - name: Start local llama-server (MTP)
@@ -130,7 +130,7 @@ jobs:
         [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
-        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" b22c38e250ca4cea4922f01c59ab2128eaa96492e3e1ab2aacb0454a9ba2be52 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" a28826c57a1d21c9806e0c44cd875ccd72acd2c3e9eb7b3be8396881de9c770a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
         [[ "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ && "$CONFIG_PATH" == "$STANDARDS_TOOLING/config/mini-swe-agent/"*.yaml ]]
         [[ -f "$CONFIG_PATH" && ! -L "$CONFIG_PATH" && -f "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" && ! -L "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" ]]
         git -C "$STANDARDS_TOOLING" diff --no-ext-diff --no-textconv --exit-code "$WORKFLOW_SHA" -- scripts/local_agent_maintenance.py "${CONFIG_PATH#"$STANDARDS_TOOLING/"}" >/dev/null
@@ -149,7 +149,7 @@ jobs:
         [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
-        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" b22c38e250ca4cea4922f01c59ab2128eaa96492e3e1ab2aacb0454a9ba2be52 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" a28826c57a1d21c9806e0c44cd875ccd72acd2c3e9eb7b3be8396881de9c770a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
         bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" stop
       working-directory: .agent-target
     - name: Publish deterministic outputs
@@ -170,7 +170,7 @@ jobs:
         [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
-        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" b22c38e250ca4cea4922f01c59ab2128eaa96492e3e1ab2aacb0454a9ba2be52 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" a28826c57a1d21c9806e0c44cd875ccd72acd2c3e9eb7b3be8396881de9c770a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
         [[ "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ && "$CONFIG_PATH" == "$STANDARDS_TOOLING/config/mini-swe-agent/"*.yaml ]]
         [[ -f "$CONFIG_PATH" && ! -L "$CONFIG_PATH" && -f "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" && ! -L "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" ]]
         git -C "$STANDARDS_TOOLING" diff --no-ext-diff --no-textconv --exit-code "$WORKFLOW_SHA" -- scripts/local_agent_maintenance.py "${CONFIG_PATH#"$STANDARDS_TOOLING/"}" >/dev/null
@@ -198,7 +198,7 @@ jobs:
         [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
         [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
-        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" b22c38e250ca4cea4922f01c59ab2128eaa96492e3e1ab2aacb0454a9ba2be52 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        printf '%s  %s\n' b35bd8c3291f3cbc60c4957a74951725ef89b275404bfe27329986558ecfb787 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" a28826c57a1d21c9806e0c44cd875ccd72acd2c3e9eb7b3be8396881de9c770a "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
         bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" receipt
       working-directory: .agent-target
     - name: Retain execution summary
