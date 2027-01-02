@@ -95,6 +95,28 @@ class MigrateTyTests(unittest.TestCase):
             self.assertEqual(res2["changed_files"], [])
             self.assertEqual(res2["removed_files"], [])
 
+    def test_apply_strips_mypy_array_of_tables_overrides(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "pyproject.toml").write_text(
+                '[project]\nname = "demo"\n\n'
+                '[tool.mypy]\npython_version = "3.14"\nplugins = ["pydantic.mypy"]\n\n'
+                '[[tool.mypy.overrides]]\nmodule = "tests.*"\nignore_missing_imports = true\n\n'
+                '[tool.ruff]\nline-length = 100\n',
+                encoding="utf-8",
+            )
+
+            res = migrate_repo(repo, apply=True)
+            self.assertIn("pyproject.toml", res["changed_files"])
+            new_toml = (repo / "pyproject.toml").read_text(encoding="utf-8")
+            self.assertNotIn("[tool.mypy]", new_toml)
+            self.assertNotIn("[[tool.mypy.overrides]]", new_toml)
+            self.assertNotIn("ignore_missing_imports", new_toml)
+            self.assertIn("[tool.ruff]", new_toml)
+            self.assertIn("line-length = 100", new_toml)
+            self.assertIn("[tool.ty.environment]", new_toml)
+            self.assertIn('python-version = "3.14"', new_toml)
+
 
 if __name__ == "__main__":
     unittest.main()
