@@ -15,7 +15,9 @@ from pathlib import Path
 import re
 import shlex
 import shutil
+import stat
 import subprocess
+import sys
 import tempfile
 from urllib.parse import quote
 
@@ -170,7 +172,7 @@ def native_outcomes(raw, repos):
     return outcomes
 
 
-def reconcile_target(get, before, branch, *, apply, native, expected=None):
+def reconcile_target(get, before, branch, *, apply, native, expected=None, bind=None):
     after = inspect_target(get, before["repository"], branch)
     require((after["repository_id"], after["branch"]) == (before["repository_id"], before["branch"]),
             "target_identity_changed")
@@ -180,8 +182,10 @@ def reconcile_target(get, before, branch, *, apply, native, expected=None):
         return dict(result, outcome="branch_conflict", observed_pull_requests=new)
     if expected or apply and len(new) == 1:
         require(apply and (expected is not None or len(new) == 1), "unexpected_publication")
-        observed = publication(get, before, branch, expected["number"] if expected else new[0]["number"],
-                               expected_head=expected["head"] if expected else None)
+        candidate = expected or {key: new[0][key] for key in ("number", "head")}
+        if bind is not None:
+            bind(candidate)
+        observed = publication(get, before, branch, candidate["number"], expected_head=candidate["head"])
         require(observed["merged"] or after["feature"] == observed["head"], "candidate_ref_changed")
         outcome = {"merged_tree_differs": "receiving_tree_mismatch", "closed_unmerged": "closed_unmerged"}
         disposition = "published" if native == "publication_attempted" else "publication_unconfirmed"
@@ -199,7 +203,7 @@ def reconcile_target(get, before, branch, *, apply, native, expected=None):
     return result
 
 
-def refresh(get, receipt):
+def refresh(get, receipt, *, retain=None):
     """Read-only seam for the existing connector/client; a receipt grants no writes."""
     require(type(receipt) is dict and receipt.get("schema_version") == 2
             and type(receipt.get("apply")) is bool
@@ -209,11 +213,14 @@ def refresh(get, receipt):
     build_command(repos=[row["repository"] for row in receipt["targets"]], branch=receipt["branch"],
                   concurrency=receipt["concurrency"], script_path="", commit_message="", pr_title="", apply=False)
     result = {key: receipt[key] for key in ("schema_version", "apply", "branch", "script_sha256", "concurrency")}
-    result.update(observed_at=datetime.now(UTC).isoformat(), authority="observation_only", targets=[])
+    retain = retain or (lambda report: None)
+    result.update(observed_at=datetime.now(UTC).isoformat(), authority="observation_only",
+                  outcome="incomplete", targets=[])
     if receipt.get("source_changed") is True:
         result["source_changed"] = True
     for row in receipt["targets"]:
-        current = {"repository": row["repository"], "before": row.get("before"), "outcome": "not_observed",
+        current = {"repository": row["repository"], "before": row.get("before"),
+                   "outcome": "script_changed" if row.get("outcome") == "script_changed" else "not_observed",
                    "native": row.get("native", "not_observed")}
         try:
             binding = row.get("candidate_binding", row.get("pull_request"))
@@ -221,32 +228,53 @@ def refresh(get, receipt):
                 require(type(binding) is dict and positive(binding.get("number"))
                         and sha(binding.get("head")), "invalid_candidate")
                 current["candidate_binding"] = {key: binding[key] for key in ("number", "head")}
+        except Hold as error:
+            current.update(outcome="held", reason=str(error))
+        result["targets"].append(current)
+    retain(result)
+    for row, current in zip(receipt["targets"], result["targets"], strict=True):
+        if current["outcome"] == "held":
+            continue
+        def bind(candidate):
+            current["candidate_binding"] = candidate
+            retain(result)
+        try:
             require(type(row.get("before")) is dict and row["before"]["repository"] == row["repository"]
                     and sha(row["before"]["base"]) and sha(row["before"]["tree"]), "missing_baseline")
             current.update(reconcile_target(get, row["before"], receipt["branch"], apply=receipt["apply"],
-                                            native=current["native"], expected=current.get("candidate_binding")))
+                                            native=current["native"], expected=current.get("candidate_binding"),
+                                            bind=bind))
+        except ReceiptWriteError:
+            raise
         except Hold as error:
             current.update(outcome="held", reason=str(error))
         except (GitHubAPIError, ValueError, KeyError, TypeError, OSError):
             current["outcome"] = "observation_unavailable"
         if row.get("outcome") == "script_changed":
             current["outcome"] = "script_changed"
-        result["targets"].append(current)
+        retain(result)
+    del result["outcome"]
+    retain(result)
     return result
 
 
-def run_rollout(get, execute, *, repos, branch, commit_message, pr_title, script_path, apply, concurrency):
+def run_rollout(get, execute, *, repos, branch, commit_message, pr_title, script_path, apply, concurrency,
+                retain=None):
     """One native traversal; independent targets retain partial/ambiguous outcomes."""
     build_command(repos=repos, branch=branch, commit_message=commit_message, pr_title=pr_title,
                   script_path=script_path, apply=apply, concurrency=concurrency)
     script = Path(script_path)
     require(script.is_file() and not script.is_symlink(), "invalid_script")
+    retain = retain or (lambda report: None)
     report = {"schema_version": 2, "apply": apply, "branch": branch, "concurrency": concurrency,
               "script_sha256": hashlib.sha256(script.read_bytes()).hexdigest(),
-              "observed_at": datetime.now(UTC).isoformat(), "authority": "observation_only", "targets": []}
+              "observed_at": datetime.now(UTC).isoformat(), "authority": "observation_only",
+              "outcome": "incomplete", "targets": [
+                  {"repository": repo, "outcome": "not_observed"} for repo in repos]}
+    retain(report)
     ready = []
-    for repo in repos:
-        row = {"repository": repo, "outcome": "not_observed"}
+    for row in report["targets"]:
+        repo = row["repository"]
         try:
             before = inspect_target(get, repo, branch)
             row["before"] = before
@@ -257,10 +285,13 @@ def run_rollout(get, execute, *, repos, branch, commit_message, pr_title, script
             row.update(outcome="held", reason=str(error))
         except (GitHubAPIError, ValueError, KeyError, TypeError, OSError):
             row["outcome"] = "observation_unavailable"
-        report["targets"].append(row)
+        retain(report)
     if ready:
         cmd = build_command(repos=[r["repository"] for r in ready], branch=branch, commit_message=commit_message,
                             pr_title=pr_title, script_path=str(script.resolve()), apply=apply, concurrency=concurrency)
+        for row in ready:
+            row.update(outcome="execution_unconfirmed", native="not_observed")
+        retain(report)
         try:
             code, raw, timed_out = execute(cmd)
         except (OSError, subprocess.SubprocessError):
@@ -270,12 +301,22 @@ def run_rollout(get, execute, *, repos, branch, commit_message, pr_title, script
         outcomes = native_outcomes(raw, [r["repository"] for r in ready])
         for row in ready:
             native = "timed_out" if timed_out else "execution_failed" if code != 0 else outcomes[row["repository"]]
+            row["native"] = native
+        retain(report)
+        for row in ready:
+            native = row["native"]
+            def bind(candidate):
+                row["candidate_binding"] = candidate
+                retain(report)
             try:
-                row.update(reconcile_target(get, row["before"], branch, apply=apply, native=native))
+                row.update(reconcile_target(get, row["before"], branch, apply=apply, native=native, bind=bind))
+            except ReceiptWriteError:
+                raise
             except Hold as error:
                 row.update(outcome="held", reason=str(error), native=native)
             except (GitHubAPIError, ValueError, KeyError, TypeError, OSError):
                 row.update(outcome="observation_unavailable", native=native)
+            retain(report)
         try:
             unchanged = hashlib.sha256(script.read_bytes()).hexdigest() == report["script_sha256"]
         except OSError:
@@ -284,15 +325,61 @@ def run_rollout(get, execute, *, repos, branch, commit_message, pr_title, script
             report["source_changed"] = True
             for row in ready:
                 row["outcome"] = "script_changed"
+    del report["outcome"]
+    retain(report)
     return report
 
 
-def _write(output, report):
-    output.seek(0)
-    output.write((json.dumps(report, indent=2) + "\n").encode())
-    output.truncate()
-    output.flush()
-    os.fsync(output.fileno())
+class ReceiptWriteError(OSError):
+    """A missing durable checkpoint must stop further traversal or observations."""
+
+
+class _Receipt:
+    """Reserve one private destination and atomically replace only our own file."""
+
+    def __init__(self, path):
+        self.path = path
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as output:
+            self.identity = self._identity(os.fstat(output.fileno()))
+        self.data = None
+
+    @staticmethod
+    def _identity(value):
+        if not stat.S_ISREG(value.st_mode):
+            raise ReceiptWriteError("receipt_replaced")
+        return value.st_dev, value.st_ino
+
+    def write(self, report):
+        temporary = None
+        try:
+            if self._identity(self.path.lstat()) != self.identity:
+                raise ReceiptWriteError("receipt_replaced")
+            data = (json.dumps(report, indent=2) + "\n").encode()
+            if data == self.data:
+                return
+            with tempfile.NamedTemporaryFile(dir=self.path.parent, prefix=".fleet-receipt-", delete=False) as output:
+                temporary = Path(output.name)
+                output.write(data)
+                output.flush()
+                os.fsync(output.fileno())
+                identity = self._identity(os.fstat(output.fileno()))
+            if self._identity(self.path.lstat()) != self.identity:
+                raise ReceiptWriteError("receipt_replaced")
+            os.replace(temporary, self.path)
+            temporary = None
+            self.identity = identity
+            if os.name == "posix":
+                directory = os.open(self.path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+                try:
+                    os.fsync(directory)
+                finally:
+                    os.close(directory)
+            self.data = data
+        except OSError as error:
+            raise ReceiptWriteError("receipt_checkpoint_unavailable") from error
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
 
 
 def main(argv=None):
@@ -315,43 +402,57 @@ def main(argv=None):
     if not args.observe and not all((args.repos, args.script, args.branch, args.commit_message, args.pr_title)):
         parser.error("execution requires --repo, --script, --branch, --commit-message and --pr-title")
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
-    with os.fdopen(os.open(args.receipt, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as output:
-        _write(output, {"schema_version": 2, "authority": "observation_only", "outcome": "incomplete"})
-        try:
-            token = resolve_github_token()
-            client = _build_client(token)
-            def get(path):
-                return client.request_json("GET", path, max_retries=0)
-            if args.observe:
-                report = refresh(get, strict_json_loads(args.observe.read_bytes(), max_bytes=MAX_LOG))
-            else:
-                clean_config()
-                require(shutil.which("multi-gitter") is not None, "multi_gitter_unavailable")
+    output = _Receipt(args.receipt)
+    report = {"schema_version": 2, "authority": "observation_only", "outcome": "incomplete"}
+    output.write(report)
+    def retain(value):
+        nonlocal report
+        output.write(value)
+        report = value
+    try:
+        token = resolve_github_token()
+        client = _build_client(token)
+        def get(path):
+            return client.request_json("GET", path, max_retries=0)
+        if args.observe:
+            report = refresh(get, strict_json_loads(args.observe.read_bytes(), max_bytes=MAX_LOG), retain=retain)
+        else:
+            clean_config()
+            require(shutil.which("multi-gitter") is not None, "multi_gitter_unavailable")
 
-                def execute(cmd):
-                    with tempfile.TemporaryDirectory(prefix="fleet-rollout-") as directory:
-                        log = Path(directory) / "native.jsonl"
-                        cmd += ["--log-format=json", "--log-level=info", "--log-file=" + str(log),
-                                "--output=" + str(Path(directory) / "summary"), "--plain-output"]
-                        try:
-                            proc = _run_bash(shlex.join(cmd), str(Path.cwd()),
-                                             dict(os.environ, GITHUB_TOKEN=token), args.timeout)
-                            code, timed_out = proc.returncode, False
-                        except subprocess.TimeoutExpired:
-                            code, timed_out = None, True
-                        with log.open("rb") if log.exists() else open(os.devnull, "rb") as stream:
-                            raw = stream.read(MAX_LOG + 1)
-                        return code, raw, timed_out
+            def execute(cmd):
+                with tempfile.TemporaryDirectory(prefix="fleet-rollout-") as directory:
+                    log = Path(directory) / "native.jsonl"
+                    cmd += ["--log-format=json", "--log-level=info", "--log-file=" + str(log),
+                            "--output=" + str(Path(directory) / "summary"), "--plain-output"]
+                    try:
+                        proc = _run_bash(shlex.join(cmd), str(Path.cwd()),
+                                         dict(os.environ, GITHUB_TOKEN=token), args.timeout)
+                        code, timed_out = proc.returncode, False
+                    except subprocess.TimeoutExpired:
+                        code, timed_out = None, True
+                    with log.open("rb") if log.exists() else open(os.devnull, "rb") as stream:
+                        raw = stream.read(MAX_LOG + 1)
+                    return code, raw, timed_out
 
-                report = run_rollout(get, execute, repos=args.repos, branch=args.branch,
-                                     commit_message=args.commit_message, pr_title=args.pr_title,
-                                     script_path=args.script, apply=args.apply, concurrency=args.concurrency)
-        except Hold as error:
-            report = {"schema_version": 2, "authority": "observation_only", "outcome": "held", "reason": str(error)}
-        except (GitHubAPIError, ValueError, KeyError, TypeError, OSError):
-            report = {"schema_version": 2, "authority": "observation_only", "outcome": "observation_unavailable"}
-        _write(output, report)
-    return 0 if report.get("targets") and all(r["outcome"] in SUCCESS for r in report["targets"]) else 1
+            report = run_rollout(get, execute, repos=args.repos, branch=args.branch,
+                                 commit_message=args.commit_message, pr_title=args.pr_title,
+                                 script_path=args.script, apply=args.apply, concurrency=args.concurrency,
+                                 retain=retain)
+    except ReceiptWriteError:
+        print("fleet-rollout: receipt checkpoint unavailable; stopped", file=sys.stderr)
+        return 1
+    except Hold as error:
+        report = dict(report, outcome="held", reason=str(error))
+    except (GitHubAPIError, ValueError, KeyError, TypeError, OSError):
+        report = dict(report, outcome="observation_unavailable")
+    try:
+        output.write(report)
+    except ReceiptWriteError:
+        print("fleet-rollout: receipt checkpoint unavailable; stopped", file=sys.stderr)
+        return 1
+    return 0 if (report.get("targets") and "outcome" not in report and report.get("source_changed") is not True
+                 and all(r["outcome"] in SUCCESS for r in report["targets"])) else 1
 
 
 if __name__ == "__main__":

@@ -276,6 +276,18 @@ class CompileAwTests(unittest.TestCase):
         self.assertEqual(override_cfg["aw_template"]["tier"], "accurate")
         self.assertEqual(override_cfg["agent"]["step_limit"], 6)
 
+    def test_setup_no_edit_completion_does_not_relax_other_edit_agents(self):
+        _, setup, _, _ = self._compile_text(FILE_EDIT_TEMPLATE, name="setup-validator")
+        _, other, _, _ = self._compile_text(FILE_EDIT_TEMPLATE, name="ci-failure-fixer")
+        prompt = setup["agent"]["system_template"]
+        self.assertIn("If tracked files changed, relevant validation must pass", prompt)
+        self.assertIn("leave tracked files unchanged", prompt)
+        self.assertIn("do not invent an edit or claim repair verification", prompt)
+        self.assertIn("never research acquisition or scientific analysis", prompt)
+        self.assertEqual(other["agent"]["system_template"], compile_aw.EDIT_SYSTEM_TEMPLATE.strip() + "\n")
+        self.assertEqual(setup["agent"]["step_limit"], 6)
+        self.assertEqual(setup["agent"]["wall_time_limit_seconds"], 900)
+
     def test_file_edit_template_routes_to_accurate_and_validates_config(self):
         _, cfg, wf, raw = self._compile_text(FILE_EDIT_TEMPLATE, name="setup-validator")
         self.assertEqual(cfg["aw_template"]["tier"], "accurate")

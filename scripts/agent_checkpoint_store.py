@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """Stdlib SQLite checkpoint/resume store for multi-run Layer B agent workflows.
 
-Inspired by LangGraph's SqliteSaver/interrupt/resume contract with zero external
-dependencies. Safe for concurrent readers via WAL mode and canonical JSON hashing.
+WAL transactions serialize local appends. Supply expected_step when a write is
+based on a previously read state. Digests cover canonical state, not metadata,
+source authority or rollback protection. This is not a remote durable journal.
 """
 
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
 import sqlite3
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
-
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS checkpoints (
@@ -30,9 +31,17 @@ CREATE TABLE IF NOT EXISTS checkpoints (
 );
 """
 
+TRANSITIONS = {
+    None: {"active", "completed"},
+    "active": {"active", "completed", "interrupted"},
+    "resumed": {"active", "completed", "interrupted"},
+    "interrupted": {"resumed"},
+    "completed": set(),
+}
+
 
 def _canonical_json(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
 
 
 def _sha256_text(text: str) -> str:
@@ -44,29 +53,47 @@ def _now_iso() -> str:
 
 
 def _row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
+    if _sha256_text(row["state_json"]) != row["state_sha256"]:
+        raise ValueError("checkpoint state digest mismatch")
+    state = json.loads(row["state_json"])
+    if not isinstance(state, dict) or _canonical_json(state) != row["state_json"]:
+        raise ValueError("checkpoint state must be a canonical JSON object")
+    if type(row["step"]) is not int or row["step"] < 1 or row["status"] not in TRANSITIONS:
+        raise ValueError("invalid checkpoint step or status")
+    payload = json.loads(row["interrupt_payload_json"]) if row["interrupt_payload_json"] is not None else None
+    if payload is not None and (not isinstance(payload, dict)
+                                or _canonical_json(payload) != row["interrupt_payload_json"]):
+        raise ValueError("checkpoint interrupt payload must be a canonical JSON object")
+    reason = row["interrupt_reason"]
+    if row["status"] == "interrupted":
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("checkpoint interrupt reason must be non-empty")
+    elif reason is not None or payload is not None:
+        raise ValueError("unexpected checkpoint interrupt fields")
     return {
         "thread_id": row["thread_id"],
         "step": row["step"],
         "status": row["status"],
-        "state": json.loads(row["state_json"]),
+        "state": state,
         "state_sha256": row["state_sha256"],
-        "interrupt_reason": row["interrupt_reason"],
-        "interrupt_payload": (
-            json.loads(row["interrupt_payload_json"])
-            if row["interrupt_payload_json"] is not None
-            else None
-        ),
+        "interrupt_reason": reason,
+        "interrupt_payload": payload,
         "created_at": row["created_at"],
     }
 
 
 class AgentCheckpointStore:
-    """Monotonic, hash-verified SQLite checkpoint store keyed by thread_id."""
+    """Local serial appends with verified state and optional stale-write refusal.
+
+    Existing canonical records remain readable. Unsupported statuses or invalid
+    records are rejected without repair or migration. Completed threads are final;
+    only resume() can advance an interrupted thread. Use a new thread for new work.
+    """
 
     def __init__(self, db_path: Path) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             conn.executescript(SCHEMA_SQL)
 
     def _connect(self) -> sqlite3.Connection:
@@ -75,6 +102,14 @@ class AgentCheckpointStore:
         conn.execute("PRAGMA journal_mode=WAL;")
         conn.execute("PRAGMA foreign_keys=ON;")
         return conn
+
+    def _latest(self, conn: sqlite3.Connection, thread_id: str) -> dict[str, Any] | None:
+        if not isinstance(thread_id, str) or not thread_id.strip():
+            raise ValueError("thread_id must be non-empty")
+        row = conn.execute(
+            "SELECT * FROM checkpoints WHERE thread_id = ? ORDER BY step DESC LIMIT 1", (thread_id,)
+        ).fetchone()
+        return _row_to_dict(row) if row is not None else None
 
     def _append(
         self,
@@ -85,16 +120,23 @@ class AgentCheckpointStore:
         status: str,
         interrupt_reason: str | None = None,
         interrupt_payload: dict[str, Any] | None = None,
+        expected_step: int | None = None,
     ) -> dict[str, Any]:
-        if not thread_id.strip():
-            raise ValueError("thread_id must be non-empty")
         if not isinstance(state, dict):
             raise ValueError("state must be a JSON object")
-        row = conn.execute(
-            "SELECT COALESCE(MAX(step), 0) AS max_step FROM checkpoints WHERE thread_id = ?",
-            (thread_id,),
-        ).fetchone()
-        next_step = int(row["max_step"]) + 1
+        if interrupt_payload is not None and not isinstance(interrupt_payload, dict):
+            raise ValueError("interrupt payload must be a JSON object")
+        latest = self._latest(conn, thread_id)
+        current_step = latest["step"] if latest is not None else 0
+        if expected_step is not None:
+            if type(expected_step) is not int or expected_step < 0:
+                raise ValueError("expected_step must be a non-negative integer")
+            if expected_step != current_step:
+                raise ValueError("checkpoint step changed")
+        previous_status = latest["status"] if latest is not None else None
+        if status not in TRANSITIONS[previous_status]:
+            raise ValueError("invalid checkpoint transition")
+        next_step = current_step + 1
         state_json = _canonical_json(state)
         state_sha256 = _sha256_text(state_json)
         payload_json = _canonical_json(interrupt_payload) if interrupt_payload is not None else None
@@ -128,11 +170,15 @@ class AgentCheckpointStore:
             "created_at": created_at,
         }
 
-    def save(self, thread_id: str, state: dict[str, Any], *, status: str = "active") -> dict[str, Any]:
-        with self._connect() as conn:
+    def save(
+        self, thread_id: str, state: dict[str, Any], *, status: str = "active", expected_step: int | None = None,
+    ) -> dict[str, Any]:
+        if status not in ("active", "completed"):
+            raise ValueError("save status must be active or completed")
+        with closing(self._connect()) as conn:
             conn.execute("BEGIN IMMEDIATE")
             try:
-                out = self._append(conn, thread_id, state, status=status)
+                out = self._append(conn, thread_id, state, status=status, expected_step=expected_step)
                 conn.execute("COMMIT")
                 return out
             except Exception:
@@ -140,24 +186,13 @@ class AgentCheckpointStore:
                 raise
 
     def load_latest(self, thread_id: str) -> dict[str, Any] | None:
-        with self._connect() as conn:
-            row = conn.execute(
-                """
-                SELECT thread_id, step, status, state_json, state_sha256,
-                       interrupt_reason, interrupt_payload_json, created_at
-                FROM checkpoints
-                WHERE thread_id = ?
-                ORDER BY step DESC
-                LIMIT 1
-                """,
-                (thread_id,),
-            ).fetchone()
-        return _row_to_dict(row) if row is not None else None
+        with closing(self._connect()) as conn:
+            return self._latest(conn, thread_id)
 
     def list_history(self, thread_id: str, *, limit: int = 50) -> list[dict[str, Any]]:
         if limit < 1:
             raise ValueError("limit must be >= 1")
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             rows = conn.execute(
                 """
                 SELECT thread_id, step, status, state_json, state_sha256,
@@ -176,17 +211,16 @@ class AgentCheckpointStore:
         thread_id: str,
         reason: str,
         payload: dict[str, Any] | None = None,
+        *,
+        expected_step: int | None = None,
     ) -> dict[str, Any]:
-        if not reason.strip():
+        if not isinstance(reason, str) or not reason.strip():
             raise ValueError("interrupt reason must be non-empty")
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             conn.execute("BEGIN IMMEDIATE")
             try:
-                row = conn.execute(
-                    "SELECT state_json FROM checkpoints WHERE thread_id = ? ORDER BY step DESC LIMIT 1",
-                    (thread_id,),
-                ).fetchone()
-                base_state = json.loads(row["state_json"]) if row is not None else {}
+                latest = self._latest(conn, thread_id)
+                base_state = latest["state"] if latest is not None else {}
                 out = self._append(
                     conn,
                     thread_id,
@@ -194,6 +228,7 @@ class AgentCheckpointStore:
                     status="interrupted",
                     interrupt_reason=reason,
                     interrupt_payload=payload,
+                    expected_step=expected_step,
                 )
                 conn.execute("COMMIT")
                 return out
@@ -205,26 +240,21 @@ class AgentCheckpointStore:
         self,
         thread_id: str,
         payload: dict[str, Any] | None = None,
+        *,
+        expected_step: int | None = None,
     ) -> dict[str, Any]:
-        with self._connect() as conn:
+        if payload is not None and not isinstance(payload, dict):
+            raise ValueError("resume payload must be a JSON object")
+        with closing(self._connect()) as conn:
             conn.execute("BEGIN IMMEDIATE")
             try:
-                row = conn.execute(
-                    """
-                    SELECT step, status, state_json FROM checkpoints
-                    WHERE thread_id = ?
-                    ORDER BY step DESC
-                    LIMIT 1
-                    """,
-                    (thread_id,),
-                ).fetchone()
-                if row is None or row["status"] != "interrupted":
-                    current = row["status"] if row is not None else "missing"
-                    raise ValueError(f"Cannot resume thread {thread_id!r} from status {current!r}")
-                merged_state = dict(json.loads(row["state_json"]))
+                latest = self._latest(conn, thread_id)
+                if latest is None or latest["status"] != "interrupted":
+                    raise ValueError("cannot resume a thread that is not interrupted")
+                merged_state = dict(latest["state"])
                 if payload is not None:
                     merged_state.update(payload)
-                out = self._append(conn, thread_id, merged_state, status="resumed")
+                out = self._append(conn, thread_id, merged_state, status="resumed", expected_step=expected_step)
                 conn.execute("COMMIT")
                 return out
             except Exception:
@@ -264,6 +294,8 @@ def _build_parser() -> argparse.ArgumentParser:
     hist_p = sub.add_parser("history")
     hist_p.add_argument("--thread-id", required=True)
     hist_p.add_argument("--limit", type=int, default=50)
+    for writer in (save_p, intr_p, res_p):
+        writer.add_argument("--expected-step", type=int, help="Require this prior step; zero requires no prior state")
     return parser
 
 
@@ -271,15 +303,15 @@ def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     store = AgentCheckpointStore(args.db)
     if args.command == "save":
-        out = store.save(args.thread_id, _parse_json_obj(args.state), status=args.status)
+        out = store.save(args.thread_id, _parse_json_obj(args.state), status=args.status, expected_step=args.expected_step)
     elif args.command == "load":
         out = store.load_latest(args.thread_id)
     elif args.command == "interrupt":
         payload = _parse_json_obj(args.payload) if args.payload is not None else None
-        out = store.interrupt(args.thread_id, args.reason, payload=payload)
+        out = store.interrupt(args.thread_id, args.reason, payload=payload, expected_step=args.expected_step)
     elif args.command == "resume":
         payload = _parse_json_obj(args.payload) if args.payload is not None else None
-        out = store.resume(args.thread_id, payload=payload)
+        out = store.resume(args.thread_id, payload=payload, expected_step=args.expected_step)
     else:
         out = store.list_history(args.thread_id, limit=args.limit)
     print(json.dumps(out, indent=2, sort_keys=True))

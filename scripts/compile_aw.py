@@ -409,6 +409,15 @@ def build_agent_config(
         if mode == "edit"
         else REPORT_SYSTEM_TEMPLATE.format(labels_rule=labels_rule)
     )
+    if slug == "setup-validator" and mode == "edit":
+        sys_tmpl = sys_tmpl.replace(
+            "8. Once validation passes and `$RUNNER_TEMP/agent_report.md` is written,",
+            "8. If tracked files changed, relevant validation must pass before submission. "
+            "If no setup defect is confirmed, leave tracked files unchanged and write a truthful "
+            "unverified or no-confirmed-defect report; do not invent an edit or claim repair verification. "
+            "Run software/setup checks only, never research acquisition or scientific analysis. "
+            "Once this report is written to `$RUNNER_TEMP/agent_report.md`,",
+        )
     agent["system_template"] = _LiteralStr(sys_tmpl.strip() + "\n")
     agent["instance_template"] = _LiteralStr(str(agent.get("instance_template", "")).strip() + "\n")
     agent["step_limit"] = int(tier_spec["max_steps"])

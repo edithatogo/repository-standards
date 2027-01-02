@@ -10,6 +10,7 @@ import selectors
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 
 from issue_label_triage import TAXONOMY_LABELS
@@ -202,6 +203,22 @@ def producer_head():
                                    text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
 
 
+def _write_receipt(handle, report):
+    json.dump(report, handle, indent=2, sort_keys=True, allow_nan=False)
+    handle.write("\n")
+    handle.flush()
+    os.fsync(handle.fileno())
+
+
+def _sync_directory(path):
+    if os.name == "posix":
+        descriptor = os.open(path, os.O_RDONLY)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--job", choices=JOBS, required=True)
@@ -216,10 +233,25 @@ def main(argv=None):
             "issue_label_triage.py" if args.job == "label" else "maintenance_startup.py"))]
         if args.job == "label":
             command += ["--repo", bound["repository"], "--issue", str(bound["target"]["issue_number"]), "--apply"]
-        report, code = receipt(os.environ, args.job, args.pin, head, run(command))
-        with output.open("x", encoding="utf-8") as handle:
-            json.dump(report, handle, indent=2, sort_keys=True, allow_nan=False)
-            handle.write("\n")
+        descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            # Retain unknown completion before any label or retry operation.
+            _write_receipt(handle, {**bound, "operation_exit_code": None, "result": "incomplete"})
+            _sync_directory(output.parent)
+            report, code = receipt(os.environ, args.job, args.pin, head, run(command))
+            temporary = None
+            try:
+                with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=output.parent,
+                                                 prefix=".maintenance-event-", delete=False) as staged:
+                    temporary = Path(staged.name)
+                    _write_receipt(staged, report)
+                if not os.path.samestat(os.fstat(handle.fileno()), output.stat(follow_symlinks=False)):
+                    raise ValueError("evidence destination changed")
+                os.replace(temporary, output)
+                _sync_directory(output.parent)
+            finally:
+                if temporary is not None:
+                    temporary.unlink(missing_ok=True)
         print(json.dumps({"result": report["result"], "operation_exit_code": report["operation_exit_code"]}))
         return code
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
