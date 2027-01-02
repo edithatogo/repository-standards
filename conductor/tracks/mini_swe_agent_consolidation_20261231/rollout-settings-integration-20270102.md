@@ -14,10 +14,10 @@ the workflow serializer. Renovate remains the dependency-update owner.
 | Integration | Delivered behavior | Acceptance boundary |
 | --- | --- | --- |
 | LIB06 multi-gitter wrapper | Explicit public targets, bounded native traversal, collision preflight, per-target outcomes, independent repository/PR/head/tree observations and read-only receipt refresh | Native transport observations grant no receiving or rollback authority; unknown and partial results stay unsuccessful |
-| LIB03 consumer assets | Separate consumer and immutable producer checkouts; native called-workflow identity; producer action/runtime/config/lock/registry delivery; policy/runtime comparison before run/publication | One received public consumer and its actual execution still require independent observation |
+| LIB03 consumer assets | Separate consumer and immutable producer checkouts; native called-workflow identity; producer action/runtime/config/lock/registry delivery; policy/runtime comparison before run/publication | The public caller and actual execution are independently observed; successful bounded completion and correct-repair receiving remain open |
 | Consumer interface | Exact caller/callee permissions and declared inputs/secrets; opt-in managed-file registration; allowlisted execution artifacts | Native consumer validation and correct repair/receiving are separate from process completion |
 | LIB07 settings | Exact existing resource imports, live ruleset identity and strict checks, pinned native provider/CLI, native policy tests and scheduled read-only inspection | No live settings apply, durable backend, writer handoff or restore qualification is inferred |
-| Estate intake repair | PR read permission plus numeric completeness diagnostics | Preserve rejection of incomplete inventories; fresh hosted evidence must test the permission hypothesis |
+| Estate intake repair | PR read permission plus numeric completeness diagnostics | Fresh 23-target intake and 110-repository collection receipts are retained; full conformance and aggregate publication have separate outcomes |
 
 ## Rollout observations
 
@@ -156,6 +156,30 @@ fixture that refuses non-dry-run execution. Ordinary estate collectors and
 publishers are skipped only in this mode. A real `previewed` receipt and
 independent readback are required; release version/help output is insufficient.
 
+[Native preview run `53242701072`](https://github.com/edithatogo/repository-standards/actions/runs/53242701072)
+passed at received source `f87f341aa1d62cfd14ebc3949790e60186d86964`,
+job `164888836189`. It executed pinned multi-gitter `0.64.0` through the full
+existing wrapper and returned `previewed`, exit `0`, `apply: false` and
+`authority: observation_only`. Artifact `18443934018` has SHA-256
+`5d697067a6e119701eef7836fa6fa309aa8f781caa63e8b70250a419dda6d77e`.
+Independent before/after reads confirmed consumer main
+`9a95fac689cef41a9e26df40d9f85a8ca5f8aea6`, its tree, all nine branches
+and the two existing open PRs were unchanged. The run-specific branch remained
+absent and no preview PR existed in any state. The normal collectors and
+publisher were skipped. This qualifies the fixed public dry-run; publication,
+rollback and correct-repair receiving were not exercised. The workflow, wrapper
+and fixture bytes are unchanged at received settings revision `500f5b5`.
+
+The preceding ordinary estate run `53242548784` completed collection for all
+110 repositories in its declared public scope. Its aggregate remains
+`not_certified`, retaining failures and unknowns. Artifact `18442633690` has
+SHA-256 `d06d2eefcebfe48ed59c6fe185b9fb186481cd729104f82e73df06cc9b38d0d0`.
+The separate publisher job `164884335546` failed with
+`aggregate_issue_reconciliation_unavailable`. The exact first failing operation
+is unconfirmed; the receipt had also expired before that publisher step. This
+fresh collection result does not erase the earlier unavailable collection or
+claim a successful aggregate publication.
+
 The read-permission App experiment was received in
 [PR #920](https://github.com/edithatogo/repository-standards/pull/920) at
 `f87f341aa1d62cfd14ebc3949790e60186d86964`. Received-main settings run
@@ -201,3 +225,47 @@ PR merge ref `be83c348e72f189b46e12ea69ef761f3ae2818c3`. Artifact
 `dfff6a1232eb270061ca7e68a34e1a3c5b42a451c67afe38a041472171a1e548`.
 Deterministic policy success does not turn either bounded agent failure into
 maintenance acceptance. These remain AM-WP1/AM-WP3 qualification inputs.
+
+## Supported settings observation received
+
+[PR #922](https://github.com/edithatogo/repository-standards/pull/922) was received
+through normal protected squash as `500f5b51ffce9da289f39ff3d3a0517871247270`.
+Received tree `25b7c9c87fa7b6c80b9dee64f070275ea5bd9497` matches the reviewed
+candidate and tested merge tree. The full policy run `53244338717` passed 5,555
+tests in 420 modules with zero failures/errors/crashes/timeouts and 179 skips.
+Artifact `18444071406` has verified SHA-256
+`e285f2b468733c393347e1a9bcf2df05b9569417494b1733d8e12d2f4f3d02be`.
+Required CodeQL, native OpenTofu validation and Python security also passed.
+
+Received-main [settings run `53245146051`](https://github.com/edithatogo/repository-standards/actions/runs/53245146051)
+passed native validation, three policy cases and 20 inspector tests. The actual
+job token observed all ten merge fields with zero missing or invalid fields.
+OpenTofu `1.13.0` and GitHub provider `6.13.0` imported both exact resources and
+planned two no-ops, native exit `0`, no changed public attributes and zero
+unassessed changes. Artifact `18443787645` contains only `inspection.json`;
+its verified SHA-256 is
+`df9ed43f959cff8eefd22e4e73cb2f8ff9562d604f806a9f929e7baf08810150`.
+
+The overall inspection still failed with exit `1` and
+`incomplete_ruleset_observation`: GitHub omitted `bypass_actors` from this job
+token's response. Its value remains unknown under that credential. The separate
+authenticated empty-list observation is retained without supplying state to the
+provider. The earlier permission-filtered merge drift is resolved; complete
+ruleset observation remains a commissioning gate.
+
+The signed-in repository Actions variables page contains eleven variables and
+reports no environment variables; none identifies a durable settings backend.
+The checked-in backend remains local bootstrap state, and no local backend
+override or settings backend configuration is present. This does not rule out an
+operator-owned backend elsewhere. Its type and non-secret identifier are needed
+before persistence, locking, backup/restore and settings-writer handoff can be
+qualified. No settings apply, new App grant or paid provider call was performed.
+
+The concurrent local-first gh-aw evaluation, introduced by #916, failed on PR922
+in run `53244338753`. Local model health and MTP checks passed; the safeoutputs
+MCP gateway initialization returned HTTP `404` before candidate evaluation began.
+The affected workflow, engine, setup and action-lock files are unchanged by
+PR922. No separate base execution was requested, so the underlying authentication
+or protocol cause remains unproven. The failed attempt is retained for the
+existing evaluation lane's repair and qualification; it does not supply a code
+review or change the deterministic receiving results.
