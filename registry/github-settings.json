@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "partition": "self-maintenance-2-registry-settings",
+  "owner": "edithatogo",
+  "source_registry": "registry/repositories.json",
+  "coverage": "every repository in source_registry; repository-standards keeps its imported singleton resources in infra/github-settings/main.tf and all other registry repositories are managed by the for_each resources in infra/github-settings/registry.tf",
+  "defaults": {
+    "merge": {
+      "allow_squash_merge": true,
+      "allow_merge_commit": false,
+      "allow_rebase_merge": false,
+      "allow_auto_merge": true,
+      "allow_update_branch": true,
+      "delete_branch_on_merge": true,
+      "squash_merge_commit_title": "PR_TITLE",
+      "squash_merge_commit_message": "PR_BODY"
+    },
+    "ruleset": {
+      "name": "registry-main-protection",
+      "target": "branch",
+      "enforcement": "active",
+      "include": ["~DEFAULT_BRANCH"],
+      "exclude": [],
+      "deletion": true,
+      "non_fast_forward": true,
+      "required_linear_history": true,
+      "required_signatures": false,
+      "pull_request": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": ["squash"]
+      },
+      "required_status_checks": {
+        "strict_required_status_checks_policy": true,
+        "do_not_enforce_on_create": false,
+        "contexts": []
+      }
+    },
+    "bypass_actors": [
+      {
+        "actor_id": 5,
+        "actor_type": "RepositoryRole",
+        "bypass_mode": "pull_request",
+        "note": "Built-in admin (owner) role; bypass only through a pull request, never direct push."
+      }
+    ]
+  },
+  "overrides": {
+    "repository-standards": {
+      "managed_by": "singleton resources in infra/github-settings/main.tf",
+      "ruleset_name": "f02-default-branch-protection",
+      "required_status_check_contexts": [
+        {"context": "policy-gate", "integration_id": 15368},
+        {"context": "Analyze (actions)", "integration_id": 15368},
+        {"context": "Analyze (python)", "integration_id": 15368}
+      ]
+    }
+  },
+  "no_gate_weakening": "The registry ruleset is additive: existing per-repository rulesets and required checks are not removed or relaxed. No required check contexts are invented for repositories that do not report them, so merges are not blocked on checks that never run; repository-standards keeps its exact existing required checks.",
+  "scheduled_apply": {
+    "entrypoint": "infra/github-settings/scheduled_apply.py",
+    "drift_inspection": "inspect every registry repository merge settings and rulesets before any plan or apply decision",
+    "app_token_env": "GITHUB_APP_TOKEN",
+    "apply_gate": "apply only when GITHUB_APP_TOKEN is present, inspection is complete for every registry repository, and drift is detected",
+    "otherwise": "plan/inspect only; never apply with the workflow GITHUB_TOKEN",
+    "fail_closed": "incomplete inspection, unknown repository state, or a failed plan prevents apply"
+  }
+}
