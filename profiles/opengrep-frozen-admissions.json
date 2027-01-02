@@ -278,7 +278,7 @@
           "finding_sha256": "284966326bfc50eac6944a18118f6f5ab18150cd8be58082a07320dde01674c0",
           "rule_id": "python_crypto_rule-hash-sha1",
           "severity": "WARNING",
-          "source_sha256": "c1219afa5f5197a9d2a7eaac458d09cd6881fbd2cb369b7d12da6fbcb1bec33a",
+          "source_sha256": "590c05a1502c4bdd9c6583ca57603b9c9c7ef4aaea4b89339ca216310c5a3225",
           "prerequisites": [],
           "inventory_prerequisites": [],
           "reason": "workflow_source reconstructs the Git blob object ID of the decoded workflow response, then checks its size, returned blob ID and expected tree entry. The digest is a Git API object-format check. This individual occurrence is not password hashing and does not itself claim provider or workflow approval.",
@@ -1174,7 +1174,7 @@
           "prerequisites": [
             {
               "path": "scripts/research_evidence.py",
-              "sha256": "d6dd54b2a2b57b4cf359c558fc6498cbfc1e760f94430db5179d31fb49129cbb"
+              "sha256": "732f59124c9aaaed029fe9b111b5fad40c06ec8dc0708a38c1e8799bec06e0e6"
             }
           ],
           "inventory_prerequisites": [],
