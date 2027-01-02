@@ -244,8 +244,15 @@ def scan_command(engine: Path, bundle: Path, targets: list[str],
 
 def qualify_report(data: dict, *, exit_code: int, targets: list[str],
                    manifest: dict, engine_version: str) -> dict:
-    if exit_code != 0 or not isinstance(data, dict) or data.get("version") != engine_version:
-        raise QualificationError("Supplemental scanner failed or reported a different engine")
+    if exit_code != 0:
+        # subprocess.returncode is an integer; never echo arbitrary inputs.
+        if type(exit_code) is int:
+            raise QualificationError(f"Supplemental scanner returned nonzero exit code {exit_code}")
+        raise QualificationError("Supplemental scanner returned an invalid exit code")
+    if not isinstance(data, dict):
+        raise QualificationError("Supplemental scanner report is not an object")
+    if data.get("version") != engine_version:
+        raise QualificationError("Supplemental scanner report engine version differs from the qualified pin")
     results, errors = data.get("results"), data.get("errors")
     if not isinstance(results, list) or not isinstance(errors, list) or errors:
         raise QualificationError("Missing results or reported analysis errors")
