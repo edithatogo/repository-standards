@@ -16,24 +16,24 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-from estate.enforce_version_rulesets import (
+from estate.enforce_version_rulesets import (  # noqa: E402
     build_squash_merge_payload,
     build_version_ruleset_payload,
     has_baseline_semver_tag,
 )
-from versioning.detect_breaking_api import (
+from versioning.detect_breaking_api import (  # noqa: E402
     detect_json_schema_breaking_changes,
     detect_python_breaking_changes,
     validate_conventional_title,
 )
-from versioning.migrate_dynamic_versioning import (
+from versioning.migrate_dynamic_versioning import (  # noqa: E402
     audit_repo,
     detect_ecosystem,
     migrate_init_version,
     migrate_pyproject_dynamic,
     run_agentic_fallback,
 )
-from versioning.validate_changelog import verify_changelog_grounding
+from versioning.validate_changelog import verify_changelog_grounding  # noqa: E402
 
 
 class DynamicVersioningTests(unittest.TestCase):
