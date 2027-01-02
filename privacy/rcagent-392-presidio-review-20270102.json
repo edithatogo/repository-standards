@@ -1,0 +1,20 @@
+{
+  "classification_basis": "Append 5 verified synthetic test-fixture Presidio false-positive entries from edithatogo/rcagent#392 (c545c7b195887d0ee7435051d3f31dbafc49135d): 4 AU_TFN hits on 3-digit pedigree IID/Father/Mother columns in multigenerational.ped (lines 14, 38, 45, 61) and 1 PHONE_NUMBER hit on the fractional digits of a comma-decimal PGS_autism score in annotations.ped (line 8). Advisory timestamp PHONE_NUMBER in primary-freeze.json:3 was inspected and left unmuted. No scanner logic weakened.",
+  "control_identity_transition": {
+    "changed_controls": {
+      "privacy/reviewed-privacy-findings.json": {
+        "current": "sha256:48db00e40ef443a97aabecd241466e79ae40de247e51706d485adf8753911f37",
+        "previous": "sha256:6437872384063d8213d9fed20bf1e5695e37c7b0a2501e6fcc6ae48752b192ed"
+      }
+    },
+    "previous_review": "privacy/synthetic-pr-merge-control-review-20270102.json",
+    "previous_review_sha256": "sha256:8607784f9e5e8c3d06daeee2a4e24e6df0dd38bbaab35d0cee2f35676f525ec6"
+  },
+  "evidence_kind": "exact_nonidentifier_blob_span_review",
+  "source_commits": [
+    "c545c7b195887d0ee7435051d3f31dbafc49135d"
+  ],
+  "rcagent_prs": [
+    392
+  ]
+}
