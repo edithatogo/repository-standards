@@ -101,10 +101,18 @@ ordinary protected reception, retaining the historical failure evidence.
 
 ### LIB02–LIB04 — publisher and workflow generation
 
-`compile_aw.py` has 1,328 source lines: `_build_publish_script` spans 226 and the
+At the original assessment, `compile_aw.py` had 1,328 source lines: `_build_publish_script` spanned 226 and the
 precheck builder 192. Those scopes overlap the proposals; they are not additive
 deletion estimates. The publisher also owns comments, issues, labels, reviewers
 and milestones, so only part belongs to a PR action.
+
+LIB03 implements the owner's decision to retain PyYAML and extract executable
+logic. The [2 January implementation record](static-workflow-runtime-20270102.md)
+compares the actual post-LIB02 baseline (1,431 compiler lines) with the static
+runtime and all 39 regenerated workflows. It preserves committed dependency
+scan hydration, corrects literal GraphQL payload handling and records source
+continuity, behavior tests and the remaining consumer-delivery gate. It adds no
+dependency or workflow DSL and leaves LIB02's historical evidence intact.
 
 [create-pull-request](https://github.com/peter-evans/create-pull-request) supports
 stable branches, updating an existing PR, selected paths, body files, supported

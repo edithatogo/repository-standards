@@ -312,6 +312,134 @@
       "received_no_change_verified": true,
       "gross_publisher_lines_removed": 0,
       "qualified_scope": "Owner-dispatched fixed documentation fixture: signed create/update, same-head replay, explicit workflow approval, protected receiving and adapter no-change"
+    },
+    "LIB03": {
+      "status": "source_qualified",
+      "base_sha": "6c88603cdf80951e2fdf0e6cf4ccc5401901312d",
+      "record": "static-workflow-runtime-20270102.md",
+      "implementation_complete": true,
+      "production_agent_run_verified": false,
+      "public_consumer_verified": false,
+      "dependencies_added": [],
+      "yaml_library": "Existing pinned PyYAML retained",
+      "source_sha256": {
+        "scripts/compile_aw.py": "96492ef1e6da850b49436e6b4dc11bc6fc4779b2e7fdd3a5a5e27d5a549a49a9",
+        "scripts/agent_workflow_runtime.sh": "dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2",
+        "scripts/agent_workflow_data.py": "c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad",
+        "tests/test_compile_aw.py": "4eea8d8b6b6cbbf35979633cbe2297db389250901ccde126aff9450bfe11abbf",
+        "tests/test_agent_workflow_runtime.py": "42c1c966d3bce9068d30abe32b48650b95087dd0a228f12ba34f7473e22fabd8",
+        "tests/fixtures/agent-workflow-inputs.json": "2b912a044bf162fae9d8c35790831fe505432016e5ce9c40da969b5fa836ddf3"
+      },
+      "source_metrics": {
+        "compiler_before_lines": 1431,
+        "compiler_after_lines": 1021,
+        "static_shell_lines": 340,
+        "static_python_lines": 269,
+        "workflow_before_lines": 9702,
+        "workflow_after_lines": 5927,
+        "ordinary_run_lines_before": 5179,
+        "ordinary_run_lines_after": 1365,
+        "frozen_bytes_unchanged": true
+      },
+      "qualification": {
+        "baseline_config_parity": {
+          "matched": 39,
+          "total": 39
+        },
+        "baseline_workflow_parity": {
+          "matched": 36,
+          "total": 39,
+          "retained_committed_scan_summary_roles": [
+            "cve-tracker",
+            "dependency-update-summary",
+            "dependency-vulnerability-alert"
+          ]
+        },
+        "current_workflow_parity": {
+          "matched": 39,
+          "total": 39
+        },
+        "structural_comparison": {
+          "matched": 39,
+          "allowed_changes": [
+            "five ordinary run blocks",
+            "stop env.RUNNER_TEMP_DIR"
+          ]
+        },
+        "independent_source_reviews": 2,
+        "review_findings_resolved": [
+          "leading-dash helper data arguments",
+          "exact capability transport membership"
+        ],
+        "source_lint": {
+          "bash_syntax": true,
+          "shellcheck": "0.12.0",
+          "actionlint": "1.17.1",
+          "ruff": "0.14.10"
+        },
+        "live_github_mutations_in_tests": false,
+        "focused_tests": {
+          "python": "3.15.1",
+          "passed": 63,
+          "failures": 0,
+          "errors": 0
+        },
+        "ordinary_runtime_compatibility": {
+          "python": "3.12.16",
+          "pyyaml": "6.0.3",
+          "passed": 37,
+          "scope": "Compiler and static helper fixture tests; system PyYAML differs from unchanged production lock"
+        },
+        "preflight": "pass",
+        "native_enforcement": {
+          "selected": 776,
+          "scanned": 776,
+          "skipped": 0,
+          "observations": 147,
+          "reviewed_not_applicable": 94,
+          "unreviewed_nonblocking_notes": 53,
+          "unresolved_blocking": 0,
+          "producer_pin": "5fbecb61ddd3ab28bde58043415e6d74619f944e",
+          "catalogue_sha256": "921625e3d2d591ba4ffff529c0d357f5857b9ad802572f7788e1ebf36c14c0ae",
+          "source_inventory_sha256": "06a2f73a33a3fc23857a8be00b5fbeed8910bf1e725015dd4fb592ff26176385",
+          "scope": "Local staged Python sources; hosted receiving is separate"
+        },
+        "local_full_policy": {
+          "status": "failed_existing_environment_restriction",
+          "python": "3.15.1",
+          "cpu_sum_duration_s": 1313.4949,
+          "crashes": 0,
+          "errors": 1,
+          "failures": 2,
+          "modules_failed": 1,
+          "modules_passed": 414,
+          "modules_total": 415,
+          "skipped": 179,
+          "tests_run": 5476,
+          "timeouts": 0,
+          "wall_duration_s": 329.7787,
+          "failed_module": "test_offline_dlp_socket_contract.py",
+          "reason": "Unix-domain socket operations denied by this execution environment",
+          "hosted_full_policy_required": true
+        }
+      },
+      "remaining_gates": [
+        "Complete pinned runtime/action/config/lock delivery and one qualified public consumer under AM-WP3",
+        "Fresh correct 4B/9B live agent repair evidence under AM-WP1; LIB02 production publisher gates remain independent"
+      ],
+      "receiving": {
+        "pull_request": 907,
+        "authoritative_state_url": "https://github.com/edithatogo/repository-standards/pull/907",
+        "required_method": "protected_squash",
+        "required_checks": [
+          "policy-gate",
+          "Analyze (actions)",
+          "Analyze (python)"
+        ],
+        "enrolled_native_security_required": true,
+        "bypass_allowed": false,
+        "evidence": "Linked PR check runs, merge state and receiving readback; avoid caching a future merge outcome in the candidate"
+      }
     }
   }
 }
