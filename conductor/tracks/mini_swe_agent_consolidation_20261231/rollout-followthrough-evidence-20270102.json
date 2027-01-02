@@ -1886,7 +1886,6 @@
       "closed_pr964_head_unmerged": "2de716bf3cf9b3c2b0f8d166f5906e46e154e17d"
     },
     "budgets_models_or_grants_changed": false,
-    "automatic_wakeups_enabled": false,
     "ordinary_publishers_migrated": 0,
     "paid_providers_reviews_requested": false,
     "scientific_acquisition_analysis": false,
@@ -1931,7 +1930,11 @@
       "consumer_receiving": {
         "setup_execution_observed": false
       },
-      "scope": "These fields describe the instant of producer/consumer reception; actual subsequent setup failure is recorded under generated_setup. Original receipt files remain unchanged."
+      "scope": "These fields describe the instant of producer/consumer reception; actual subsequent setup failure is recorded under generated_setup. Original receipt files remain unchanged.",
+      "automatic_wakeups_enabled": {
+        "value": false,
+        "scope": "Earlier current-field claim preserved exactly; disproved by run53301571248 and superseded by activation_guard_followthrough."
+      }
     },
     "bounded_source_correction": {
       "observed_at_utc": "2027-01-02T12:39:58.289660+00:00",
@@ -2020,7 +2023,8 @@
           "path": "recovery/4b-label-taxonomy/independent-combined-source-preservation.json",
           "sha256": "c3bc886958256582e88784c7ea7526bf1f001c7d2ee9258882d57286d27cb830"
         }
-      ]
+      ],
+      "historical_scope": "Initial preview and f132 qualification; later activation correction has separate source and receiving gates."
     },
     "concurrent_native_result": {
       "source": "https://github.com/edithatogo/repository-standards/pull/972",
@@ -2092,6 +2096,1011 @@
         "path": "recovery/full-fetched-history-qualification/preimage-retrieval-final.json",
         "sha256": "bd5a0be58defdd34871a4bf776789167eeecfc8917213befd772b4c703cb7e3b"
       }
+    },
+    "activation_guard_followthrough": {
+      "recorded_at_utc": "2027-01-02T13:23:00.268051+00:00",
+      "historical_f132_native_qualification": {
+        "head": "f13227fbd5d0e090b8593fa7c7f69055e72191f0",
+        "base": "fabafc4702ea5369a2263cc132356ab0db3df697",
+        "tree": "9606a4cb6b07c61f358079c941494f021c14cc30",
+        "synthetic_test_merge": {
+          "sha": "1058f734fe9111d790c227f790d2bc913ba9f605",
+          "tree": "9606a4cb6b07c61f358079c941494f021c14cc30",
+          "parents": [
+            "fabafc4702ea5369a2263cc132356ab0db3df697",
+            "f13227fbd5d0e090b8593fa7c7f69055e72191f0"
+          ],
+          "tree_identical_to_reviewed_published_head": true
+        },
+        "snapshot_time": "2027-01-02 13:03:20 UTC",
+        "native_checks": {
+          "total": 80,
+          "success": 38,
+          "skipped": 42,
+          "nonterminal": 0,
+          "failures": 0,
+          "required_contexts": [
+            {
+              "id": 165063683541,
+              "name": "policy-gate",
+              "head_sha": "f13227fbd5d0e090b8593fa7c7f69055e72191f0",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2027-01-02T12:53:11Z",
+              "completed_at": "2027-01-02T12:56:18Z",
+              "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/53300064409/job/165063683541",
+              "app_id": 15368,
+              "check_suite_id": 144191852466
+            },
+            {
+              "id": 165063678845,
+              "name": "Analyze (actions)",
+              "head_sha": "f13227fbd5d0e090b8593fa7c7f69055e72191f0",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2027-01-02T12:53:10Z",
+              "completed_at": "2027-01-02T12:53:57Z",
+              "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/53300061435/job/165063678845",
+              "app_id": 15368,
+              "check_suite_id": 144191844065
+            },
+            {
+              "id": 165063678850,
+              "name": "Analyze (python)",
+              "head_sha": "f13227fbd5d0e090b8593fa7c7f69055e72191f0",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2027-01-02T12:53:23Z",
+              "completed_at": "2027-01-02T12:54:30Z",
+              "details_url": "https://github.com/edithatogo/repository-standards/actions/runs/53300061435/job/165063678850",
+              "app_id": 15368,
+              "check_suite_id": 144191844065
+            }
+          ],
+          "completed_pull_request_workflows": 39,
+          "completed_push_workflows": 1,
+          "workflow_binding": "Semantic per-head/event queries for f132 returned 39 PR and 1 push runs, below the 100-run endpoint limit; the wrapper omits per-row head/event. CodeQL dynamic event is independently present in raw run metadata and current-head checks."
+        },
+        "policy": {
+          "run_id": 53300064409,
+          "job_id": 165063683541,
+          "source": "1058f734fe9111d790c227f790d2bc913ba9f605",
+          "python_version": "3.15.1",
+          "mode": "full",
+          "workers": 4,
+          "test_summary": {
+            "cpu_sum_duration_s": 609.058,
+            "crashes": 0,
+            "errors": 0,
+            "failures": 0,
+            "modules_failed": 0,
+            "modules_passed": 430,
+            "modules_total": 430,
+            "skipped": 183,
+            "tests_run": 5672,
+            "timeouts": 0,
+            "wall_duration_s": 152.8392
+          },
+          "static_checks_passed": 11,
+          "total_duration_s": 154.931,
+          "binding": "Native checkout log, actual final policy artifact, and identical Git test-merge tree."
+        },
+        "coverage": {
+          "job_id": 165064712074,
+          "file_count": 280,
+          "source_sha": "1058f734fe9111d790c227f790d2bc913ba9f605",
+          "tested_commit_tree_verified": true,
+          "independent_file_source_mismatches": 0,
+          "independent_review": {
+            "path": "/workspace/scratch/83cddf8d0e39/recovery/native-setup-triage-f132/coverage-independent-source-binding.json",
+            "sha256": "66d404a311eacee3d140f10e43a5bb52ea5377200e1dca217e32a4ccf6b35608",
+            "bytes": 67123
+          },
+          "coverage_sha256": "767a38624bf94fea62548db0d9c67bc015440d62a7d10ed83a355d94ff35c033",
+          "coverage_bytes": 3151778,
+          "totals": {
+            "lines_covered": 51046,
+            "lines_valid": 60270,
+            "branches_covered": 17295,
+            "branches_valid": 22190
+          },
+          "native_upload_acknowledged": true,
+          "provider_ingestion_verified": false
+        },
+        "enforced_security": {
+          "run_id": 53300064499,
+          "job_id": 165063683630,
+          "producer": "facb351e7b3ed05f3f8d22a0e46b62a249e62a04",
+          "source_sha": "1058f734fe9111d790c227f790d2bc913ba9f605",
+          "coverage": {
+            "scanned": 825,
+            "selected": 825,
+            "skipped": 0
+          },
+          "policy": {
+            "mode": "blocking",
+            "threshold": "warning",
+            "verdict": "pass"
+          },
+          "invocation": {
+            "error_code": null,
+            "exit_code": 0,
+            "status": "completed"
+          },
+          "observation_count": 146,
+          "notes": 53,
+          "blocking_threshold_observations": 93,
+          "reviewed_count": 93,
+          "unresolved_at_blocking_threshold_derived": 0,
+          "inactive_admissions": 2,
+          "source": {
+            "commit": "1058f734fe9111d790c227f790d2bc913ba9f605",
+            "config_sha256": "0ddf1414d8ce93cb4a44fb95e1729ba4ec2b7c6edd7472f3611eaac4759cf224",
+            "inventory_sha256": "a75d2f434e8eee6ad51e70875c09584635126406b29e745713a7f854c1f221bf"
+          },
+          "admission": {
+            "catalogue_sha256": "6c0fff5750af5ffc1977bbd6c96176c6a96bd7a710360ccb66744305f2279eae",
+            "inactive_count": 2,
+            "kind": "producer_catalogue"
+          },
+          "tool": {
+            "name": "opengrep",
+            "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+            "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+            "version": "1.33.1"
+          }
+        },
+        "privacy": {
+          "run_id": 53300064417,
+          "job_id": 165063683605,
+          "producer": "7d5d0d663e6daaa0c18745991eafc2fc5a97f9d8",
+          "source_sha": "1058f734fe9111d790c227f790d2bc913ba9f605",
+          "native_summary": {
+            "counts_by_rule": {},
+            "detected_finding_count": 0,
+            "finding_count": 0,
+            "findings": [],
+            "mode": "commit_range",
+            "reviewed_nonsecret_count": 0,
+            "scanner": "gitleaks",
+            "status": "clean",
+            "summary_truncated": false
+          },
+          "ref_observer": {
+            "artifact_id": 18465799439,
+            "source": {
+              "GITHUB_EVENT_NAME": "pull_request",
+              "GITHUB_REF": "refs/pull/975/merge",
+              "GITHUB_REPOSITORY": "edithatogo/repository-standards",
+              "GITHUB_REPOSITORY_ID": "1318044577",
+              "GITHUB_RUN_ATTEMPT": "1",
+              "GITHUB_RUN_ID": "53300064417",
+              "GITHUB_SHA": "1058f734fe9111d790c227f790d2bc913ba9f605",
+              "GITHUB_WORKFLOW_REF": "edithatogo/repository-standards/.github/workflows/privacy-secrets.yml@refs/pull/975/merge",
+              "GITHUB_WORKFLOW_SHA": "1058f734fe9111d790c227f790d2bc913ba9f605"
+            },
+            "head": "1058f734fe9111d790c227f790d2bc913ba9f605",
+            "tree": "9606a4cb6b07c61f358079c941494f021c14cc30",
+            "workflow_blob": "17e365211a3458305160d42ba69b66188c911414",
+            "shallow": false,
+            "fetched_refs_observed": 51,
+            "status": "complete"
+          },
+          "actual_published_range_review": {
+            "path": "/workspace/scratch/83cddf8d0e39/recovery/receiving-correction/published-range-privacy.json",
+            "sha256": "5022d182af458b41a3d9594826091aed88537a1c6f3c6a39fa802ce34636a4c7",
+            "bytes": 1307
+          },
+          "actual_published_range_summary": {
+            "counts_by_rule": {},
+            "detected_finding_count": 0,
+            "finding_count": 0,
+            "findings": [],
+            "mode": "commit_range",
+            "reviewed_nonsecret_count": 0,
+            "scanner": "gitleaks",
+            "status": "clean",
+            "summary_truncated": false
+          },
+          "full_history_scan": false
+        },
+        "source_quality": {
+          "run_id": 53300064485,
+          "head": "f13227fbd5d0e090b8593fa7c7f69055e72191f0",
+          "conclusion": "success"
+        },
+        "codeql": {
+          "run_id": 53300061435,
+          "head": "f13227fbd5d0e090b8593fa7c7f69055e72191f0",
+          "event": "dynamic",
+          "required_actions_and_python_success": true,
+          "other_current_head_codeql_checks_success": true
+        },
+        "independent_review": {
+          "path": "recovery/native-setup-triage-f132/independent-native-receiving-review.json",
+          "sha256": "f00fc41109e7b46c94767b3eafcb2eebcc0ed047ed4c94b53a08526ab5bb03e6",
+          "bytes": 15592
+        },
+        "status": "historical_head_qualified_before_unexpected_ready_event_receiving_not_performed",
+        "protected_receiving": false,
+        "operational_readiness": false
+      },
+      "unexpected_automatic_run": {
+        "schema_version": 1,
+        "observed_at_utc": "2027-01-02T13:20:05.821851+00:00",
+        "repository": "edithatogo/repository-standards",
+        "repository_id": 1318044577,
+        "pull_request": 975,
+        "run_id": 53301571248,
+        "attempt": 1,
+        "event": "pull_request",
+        "action": "ready_for_review",
+        "head": "f13227fbd5d0e090b8593fa7c7f69055e72191f0",
+        "base": "fabafc4702ea5369a2263cc132356ab0db3df697",
+        "workflow_source": "1058f734fe9111d790c227f790d2bc913ba9f605",
+        "workflow_path": ".github/workflows/agent-documentation-checker.yml",
+        "run_created_at_utc": "2027-01-02T13:07:05Z",
+        "run_updated_at_utc": "2027-01-02T13:15:50Z",
+        "job_id": 165068364078,
+        "model_alias": "qwen3.5-9b-mtp",
+        "max_steps": 6,
+        "hard_workflow_cap_minutes": 25,
+        "dry_run": false,
+        "run_conclusion": "cancelled",
+        "agent_outcome": "cancelled",
+        "publish_outcome": "skipped",
+        "raw_receipt_state": "missing",
+        "actual_counters": null,
+        "report_state": null,
+        "candidate_edits": null,
+        "repair_verified": false,
+        "receiving_verified": false,
+        "cancelled_by_receiving_integrator": true,
+        "draft_and_hold_restored": true,
+        "merged": false,
+        "finding": "UNCOMMISSIONED-AUTOMATIC-PUBLISHER-01",
+        "finding_scope": "Existing ready_for_review event admitted a model job and a dry_run=false publication path before ordinary publisher commissioning. Actual deterministic publication was skipped after cancellation.",
+        "historical_disabled_claim_superseded": true,
+        "unknowns_are_not_zero": true,
+        "original_advisory_or_consumer_documentation_fixture": false,
+        "budgets_models_grants_changed": false,
+        "receipts": [
+          {
+            "path": "recovery/uncommissioned-docs-run53301571248/cancellation-observation.json",
+            "bytes": 49823,
+            "sha256": "beb7aadbd7622153e99fff6572987900f831d605eede393a7d83cbdb05956e8e"
+          },
+          {
+            "path": "recovery/uncommissioned-docs-run53301571248/native-job.log",
+            "bytes": 114102,
+            "sha256": "1a12b6850e75a2e9a0f9950ddcd2b19708f3c5d413402ec2548ef10985319bfc"
+          },
+          {
+            "path": "recovery/uncommissioned-docs-run53301571248/artifact-index.json",
+            "bytes": 840,
+            "sha256": "d09e77201ce62ae3fe009e42b3f3f28829d38649c5900bbb092dad61ec565bf7"
+          },
+          {
+            "path": "recovery/uncommissioned-docs-run53301571248/native-execution-summary.zip",
+            "bytes": 480,
+            "sha256": "5eb28aa3b44d10e319789763735bb6261e09db97b7e6113e1e3500a746614c82"
+          },
+          {
+            "path": "recovery/uncommissioned-docs-run53301571248/agent-execution-summary.json",
+            "bytes": 646,
+            "sha256": "ab7c9ddcbaeee42835a8e8f4f9816ad1e35a1191243b5c25469db760efa52432"
+          },
+          {
+            "path": "recovery/uncommissioned-docs-run53301571248/pr-paused-body.md",
+            "bytes": 6843,
+            "sha256": "82c07d36f05b9fc99d7edc35406775d77edd210c683bbfc99042a879ccb18ecf"
+          }
+        ]
+      },
+      "cancellation_projection": {
+        "path": "recovery/uncommissioned-docs-run53301571248/observed-outcome.json",
+        "sha256": "4f2680e1a54b3ca1f2a8f6079c78c1b20d6cbd92617448810df7a8dd8fff33f8",
+        "bytes": 2818
+      },
+      "prior_disabled_claim": {
+        "claim": "Automatic wakeups and ordinary publishers remain disabled.",
+        "status": "disproved_for_existing_documentation_ready_event_and_superseded",
+        "evidence_run": 53301571248
+      },
+      "current_receiving_state": "PR975 externally received without the activation correction and its branch deleted; carry the reviewed activation source into successor branch agent/generated-activation-hold-20270102 from current main95f0db51cd7181f958678f0c07c74c4141d675fb. Successor native gates and normal protected receiving remain pending.",
+      "correction_status": "independent_source_review_and_combined_preflight_passed_local_security_execution_failed_native_gates_and_receiving_pending",
+      "intended_scope": "Hold automatic execution of all 39 generated model workflows before checkout/model startup; normal owner-directed manual runs default to dry_run=true. Retain existing bounded setup publisher canary and central default-main owner-directed auto-triage qualification targeting an explicit positive issue number.",
+      "original_advisory_preserved": true,
+      "original_advisory_rerun": false,
+      "models_budgets_grants_changed": false,
+      "new_ordinary_publishers_commissioned": 0,
+      "new_setup_or_four_b_model_attempt": false,
+      "four_b_event_plan": "Earlier issues.opened rubric retained historically. Manual-v2 rubric is frozen before execution; bind one new issue payload, live catalogue, received default-main producer and actual owner identities before the one explicit manual dispatch. Original issue974 and its observed comment/label remain unchanged.",
+      "receiving_required": [
+        "Independent source review",
+        "Applicable local preflight and full current-head native policy/security/privacy/source-quality gates",
+        "Normal protected receiving",
+        "Consumer source pin receiving before setup qualification"
+      ],
+      "operational_readiness": false,
+      "author_source": {
+        "base": "f13227fbd5d0e090b8593fa7c7f69055e72191f0",
+        "tree": "90f9f333c44c1d7b53047298b282b912f7ec9ea7",
+        "source_paths": 41,
+        "all_generated_workflows": 39,
+        "automatic_event_declarations": 0,
+        "focused_compiler_tests": 23,
+        "unchanged_other_tracked_entries": 2970,
+        "models_budgets_permissions_credentials_concurrency_configs_unchanged": true,
+        "owner_identity": "Original owner name and nonempty matching numeric actor/owner IDs plus current triggering_actor owner; synthetic non-owner rerun denied.",
+        "source_bindings": [
+          {
+            "path": ".github/workflows/agent-accessibility-checker.yml",
+            "sha256": "ab58bb20c9307004b0e58f253b6d95269f6a35a2426f9a1fd51c5f3e0f11fd03",
+            "blob": "99159390f3d6cb018d803c28300c396f25af250b"
+          },
+          {
+            "path": ".github/workflows/agent-api-consistency-checker.yml",
+            "sha256": "e3bdcaa95480aee89b79cc622062cdf82411ec5bb93b9f9bac58d2049aaf5985",
+            "blob": "b2f9152aac50d33566358beca4ca8b19d5b4d4ad"
+          },
+          {
+            "path": ".github/workflows/agent-architecture-reviewer.yml",
+            "sha256": "26ceed7be09f5bcaff1ca74efe187e11f8daf7eba7468f5af557d81e8ac6a7b1",
+            "blob": "2eec753b3a70e2a7e524264685ea934879cd5379"
+          },
+          {
+            "path": ".github/workflows/agent-auto-assign-reviewer.yml",
+            "sha256": "34f58910d78a828ccd8b6a418fb80786cd2fa3fb3c37245a23294cff7062b7c7",
+            "blob": "e1e0ac3b10f1a022bf93e9aa46489413a3e92c92"
+          },
+          {
+            "path": ".github/workflows/agent-auto-label.yml",
+            "sha256": "a9f82b32c26ad2bf41255369c690373aada2b69a48f20a6b138c48f90b566d36",
+            "blob": "ba2655df43d187653b6e7647df27426f1bbb441e"
+          },
+          {
+            "path": ".github/workflows/agent-auto-triage.yml",
+            "sha256": "bc83a4f9fa48c943d15462fdd0f9808b6984ce8dc9e3ee9300f50e502b1e489a",
+            "blob": "c44bf27324ce9c0fb2fa8e0bd90c80f468108fc7"
+          },
+          {
+            "path": ".github/workflows/agent-breaking-change-detector.yml",
+            "sha256": "a168357f837168fe5d3bd219624dc9b9a4b75f2d4252d02a378e626e89ca0258",
+            "blob": "57f4d4b44959614b9204dc63029f1ddc11a83d51"
+          },
+          {
+            "path": ".github/workflows/agent-bug-report-validator.yml",
+            "sha256": "34e1007a602dffbabef8f98aad9ce6186092d3889e7f22695af2ee3d5df79c61",
+            "blob": "9c2800eaf00e04afcf73acc9b1548ac5c7788292"
+          },
+          {
+            "path": ".github/workflows/agent-changelog-generator.yml",
+            "sha256": "4eb8df263a781df653f39abf31ffea1c170ac4e92e541033558ae74f6487b01b",
+            "blob": "935b6ca899b9d6554743945d364f707454b3f9f1"
+          },
+          {
+            "path": ".github/workflows/agent-ci-failure-fixer.yml",
+            "sha256": "a64ec31ce0c48cd58a9b3b6e3f1e68d8dc4df0ed1e9def13e183f539e30d8862",
+            "blob": "14977b54c538c4edffab3e53a9f846cc1444d3f7"
+          },
+          {
+            "path": ".github/workflows/agent-code-review-assistant.yml",
+            "sha256": "2c783d937ba35c9f576089bdd11699d109917d8a1b6cd5770c22ceae8d8b7b63",
+            "blob": "db814e76435f4008f0227a142e5a5736e419e4ea"
+          },
+          {
+            "path": ".github/workflows/agent-complexity-analyzer.yml",
+            "sha256": "13633d074203ae10415fa993ae26ca96d427ca957e08249b63ceec6866161e3f",
+            "blob": "588bf7bf5687f549a8f46a5ff650828e78911cda"
+          },
+          {
+            "path": ".github/workflows/agent-cve-tracker.yml",
+            "sha256": "76381d87ecb99aff808ec3d11581f9797207ec99fb73e16932d9cb4da90a7688",
+            "blob": "3627a7161c45f2de17417174b3176b6046326784"
+          },
+          {
+            "path": ".github/workflows/agent-dependency-update-summary.yml",
+            "sha256": "6892864836884260d40994d79a3914cc04897e84bf5ffc5292ca7838f117042d",
+            "blob": "f3ce65ebaf855dfa3ef65fd22a0143386c470e39"
+          },
+          {
+            "path": ".github/workflows/agent-dependency-vulnerability-alert.yml",
+            "sha256": "c1b8aaef7215ad1209ff1ce472b807637bca034708c1dca75f6be054f00c1192",
+            "blob": "17b186ca98eb42cf73c1924c501395cd034b661e"
+          },
+          {
+            "path": ".github/workflows/agent-documentation-checker.yml",
+            "sha256": "9b1d75a024940c2b3a180c4bf38ae0be3d3dbcf88998838d818ff8cd9bf1e8b4",
+            "blob": "55cd65d681550e85ea697abdd0f530b1da38ca28"
+          },
+          {
+            "path": ".github/workflows/agent-duplicate-detector.yml",
+            "sha256": "ef3e5cd296860d827e78a0e29e6faead068f002ca52f0ffd17faf0e72c9aaf3d",
+            "blob": "16a939ba7f8dfba6c6fc0536491de42bb78c8853"
+          },
+          {
+            "path": ".github/workflows/agent-error-handling-reviewer.yml",
+            "sha256": "5b7a09db66f176add1e151a06e247037a994c94c43d01405136baaf7b25f5711",
+            "blob": "f2dfae9bdd0b649d31cf1d99d17f83c25eeea5ca"
+          },
+          {
+            "path": ".github/workflows/agent-escalation-detector.yml",
+            "sha256": "291e7ab494cabf21f356eb1f5b201c992f55993e26ff7a324ce929e175de4a11",
+            "blob": "ccd3b23958772d8033d6dff075b2136ba9e584b3"
+          },
+          {
+            "path": ".github/workflows/agent-feature-request-analyzer.yml",
+            "sha256": "badacadebd9aaa20c306c72835e893f8f6a1bff3f85a6e8d6fa20d3b075be55a",
+            "blob": "9d13587c3e32efe53d21d38b967b963defe88a96"
+          },
+          {
+            "path": ".github/workflows/agent-first-response.yml",
+            "sha256": "688fa5046cd658c2fed5f097204236adbfa6f5f850334a6cfd4234b3faf5121c",
+            "blob": "807fd41138579b611748d26f222ceb631a7b52d0"
+          },
+          {
+            "path": ".github/workflows/agent-issue-summarizer.yml",
+            "sha256": "879b2a5b22d1f5578b0c6b35b39f43a95cff6599b12d9e7b8ccce0198c02551c",
+            "blob": "c62d44a3820d0b3124bd6b48137037918066189d"
+          },
+          {
+            "path": ".github/workflows/agent-merge-conflict-helper.yml",
+            "sha256": "36d1146342b9ce0910d22ebc8d2c18202977d08764791cc1f838db054e3ea83f",
+            "blob": "04435b96a2b1e25dd4c8d18cb9056923fe74d909"
+          },
+          {
+            "path": ".github/workflows/agent-migration-guide-generator.yml",
+            "sha256": "900947bd0b74451bf6840c747624a089827d9f88b4838de687171610c2069251",
+            "blob": "33a53b363547e4c05fb4df1a106b02cbca557961"
+          },
+          {
+            "path": ".github/workflows/agent-milestone-assigner.yml",
+            "sha256": "be819705a54d76ba9e68fa4eea249ef2b90eb9b4e7352796ef1b21d99261b321",
+            "blob": "a13466183f4809efada39dd0efb410ece13a6564"
+          },
+          {
+            "path": ".github/workflows/agent-naming-convention-enforcer.yml",
+            "sha256": "bec19e4d230458d3480d9b006251fdc10f32ad71b9e08b05642c8ef816ac0d3f",
+            "blob": "65e2424ffddcd36dacb4e47daa75933297ef67ff"
+          },
+          {
+            "path": ".github/workflows/agent-performance-analyzer.yml",
+            "sha256": "b122dd9bb59c7617628dc88b5e423cc8ef4453cdbe3a3c3ea815a975836a3d23",
+            "blob": "110c9ed7a5a73656a289d2c27e77c599876761a5"
+          },
+          {
+            "path": ".github/workflows/agent-pr-size-checker.yml",
+            "sha256": "7802d901f814e888a042e1142d69b9990603188b7d4c6bb259350f49d17494c9",
+            "blob": "6a126c0555b1a573d7c188bd1b4e8db4bdc2f85a"
+          },
+          {
+            "path": ".github/workflows/agent-pr-summary-generator.yml",
+            "sha256": "65a0968eb56058f829c4488600b446fd7bca07d4b062c06b732740f6f2e8f8d5",
+            "blob": "e4579eb419260261dc7d38c5825cc4dcb7a9caa0"
+          },
+          {
+            "path": ".github/workflows/agent-release-checklist.yml",
+            "sha256": "fcc36ace9c1ad73f4fb5b767408ba4f41217f220019a7840c5cc8969e31711b1",
+            "blob": "813d8c94b2d559c25861023979e12164c86bc3db"
+          },
+          {
+            "path": ".github/workflows/agent-release-notes-generator.yml",
+            "sha256": "cae108850d614178e81cdcaa59a615f0d95a7e468169dd2d933bed9bce9193f1",
+            "blob": "fab03744d081d1779cc3ab998adb27107c3aadb6"
+          },
+          {
+            "path": ".github/workflows/agent-secret-leak-detector.yml",
+            "sha256": "f8e75846f5dacfb830e0570a7eb95fed652df4aca2b2f7934cad3e2278b61489",
+            "blob": "1974cc30a4dd8142692363a49ea418a493351baa"
+          },
+          {
+            "path": ".github/workflows/agent-security-policy-enforcer.yml",
+            "sha256": "bc532759b35d84f1ff93d553f4728932df04d5ea5601949af8502e1f74ab17e9",
+            "blob": "9dba9b6360ff95768fecccae365db8008eecd652"
+          },
+          {
+            "path": ".github/workflows/agent-security-review-requester.yml",
+            "sha256": "2063b4ce6cc665e98285562a396c3db8eb1b789a243c7f46a99ce3cc5164b861",
+            "blob": "79a12bd48bd8985bf525f687a5c621db0bbebb2e"
+          },
+          {
+            "path": ".github/workflows/agent-security-scan-notifier.yml",
+            "sha256": "027be307e1a2ae21f2254d04ba2ee44f165b501bf43b5c889d3fe55b71fbf775",
+            "blob": "6730da7bff6ef3b23e033afca313d3018cf0096e"
+          },
+          {
+            "path": ".github/workflows/agent-setup-validator.yml",
+            "sha256": "f8dab661bddcb351c146e2b5ba2920d2eed35b9288efa5d080013dc847410e32",
+            "blob": "fe4ae9e4484bb6519e2514de69c29cf86fcc7d49"
+          },
+          {
+            "path": ".github/workflows/agent-tech-debt-identifier.yml",
+            "sha256": "7baea23a7c810e9ffe80b8b4b8de9161bb8907256e8abcd1b7ec1d62dcbccfc4",
+            "blob": "590b1379500e0d425805066d1a8a0bd35221b3eb"
+          },
+          {
+            "path": ".github/workflows/agent-test-coverage-reminder.yml",
+            "sha256": "7e4c7a5fba38bf6d40b55a55d763f9cc3d7b64f71cbb7868d5bb3aafb8d9424f",
+            "blob": "6a5d66736b207989a2c624e8950a6734307e36d2"
+          },
+          {
+            "path": ".github/workflows/agent-vulnerability-reporter.yml",
+            "sha256": "3881733a900d8c36d48e90c0179ca77c8523fce7a88d2f1740d28fc16d8d0fdb",
+            "blob": "1a8b95852ada1fb4d09ff5151e8ec5cf3fe25319"
+          },
+          {
+            "path": "scripts/compile_aw.py",
+            "sha256": "3890a59aac60222c70ab7b97d5a94dfa574b3a6fd8137e8b1c0374f5bee65eab",
+            "blob": "6a2e010c314eacf3464517e30551fe14bf3285c0"
+          },
+          {
+            "path": "tests/test_compile_aw.py",
+            "sha256": "5fb4e62e97e280d556a035a3eca81a728d2d1fcea056ea96d3412d5b9e5be559",
+            "blob": "fa0fa338d3f204aee443d651d8792ac09a02d9ab"
+          }
+        ],
+        "receipts": [
+          {
+            "path": "recovery/generated-activation-hold/source-manifest.json",
+            "sha256": "b59da4b085b71cfb04aff860283b9039aa8df19ae2a8731576a0f1dab2b9208a",
+            "bytes": 9381
+          },
+          {
+            "path": "recovery/generated-activation-hold/qualification.json",
+            "sha256": "01e08b0ebcf159312c0301ad6929086f5fcd0e64b96790ef0594149ecf3dcc25",
+            "bytes": 11556
+          },
+          {
+            "path": "recovery/generated-activation-hold/generated-event-inventory.json",
+            "sha256": "309c82461e837d819219994092e1d26654defce306ce8ec273d608a26e28ba57",
+            "bytes": 79226
+          },
+          {
+            "path": "recovery/generated-activation-hold/rerun-identity-baseline-red.json",
+            "sha256": "832e487c844e9d3b4204eb4b0570677f3fd2ecc5dd393359a85f89264d955057",
+            "bytes": 447
+          },
+          {
+            "path": "recovery/generated-activation-hold/compiler-tests-final.json",
+            "bytes": 834,
+            "sha256": "fba3a2534949850f61132a3d18d5b9ae2c5389816a479fb6a016676a9b0dd0fc"
+          },
+          {
+            "path": "recovery/generated-activation-hold/lint-final.json",
+            "bytes": 3370,
+            "sha256": "1094a54cc16c3f66b51b153538bb86a268143229ce33bb9a0683093435f060e2"
+          }
+        ],
+        "historical_initial_receipts": [
+          {
+            "path": "recovery/generated-activation-hold/lint.json",
+            "sha256": "fb1fa286fbb20d5ebcca877134afc834fefdfb86bc388d2a67bd90a815e58d1b",
+            "bytes": 3065
+          },
+          {
+            "path": "recovery/generated-activation-hold/compiler-tests.json",
+            "sha256": "3ce96924cdfdd36fc6f5bfdcf551645bf68ec46b32a3c5a7b99e57cb20c6761e",
+            "bytes": 355
+          }
+        ]
+      },
+      "independent_source_review": {
+        "disposition": "accepted_for_integration",
+        "blocking_findings": 0,
+        "reviewer": "/root/acceptance_inventory",
+        "candidate_tree": "90f9f333c44c1d7b53047298b282b912f7ec9ea7",
+        "source_paths": 41,
+        "preserved_other_tracked_entries": 2970,
+        "common_admission_cases": 780,
+        "triage_admission_cases": 8,
+        "canary_admission_cases": 5,
+        "inert_bash_target_cases": 7,
+        "native_or_model_execution": false,
+        "receipt": {
+          "path": "recovery/activation-gate-independent/independent-final-source-review.json",
+          "bytes": 10720,
+          "sha256": "e7ea691badd03aa6acc6dd7db99039bddde2d6d646dee79c4ada1c57a3fb2e9b"
+        }
+      },
+      "combined_local_qualification": {
+        "source_commit": "d9e15f7279e2ec6f87bfa9246bd203fde7583c89",
+        "source_tree": "deef702a7d90c4f7274c5bc96af54f82175d1a58",
+        "base": "fabafc4702ea5369a2263cc132356ab0db3df697",
+        "changed_paths": 59,
+        "preflight": {
+          "status": "pass",
+          "exit_code": 0,
+          "tests": 113,
+          "isolated_modules": 4,
+          "native_duration_seconds": 98.4116,
+          "outer_duration_seconds": 98.63237766399834,
+          "completed_at_utc": "2027-01-02T13:43:30.397608+00:00",
+          "check_groups": [
+            {
+              "name": "clean_stdlib_tests",
+              "status": "pass",
+              "detail": "4/4 isolated test module(s) passed"
+            },
+            {
+              "name": "blob_pin_integrity",
+              "status": "pass",
+              "detail": "17/17 blob-pin/integrity check(s) passed"
+            },
+            {
+              "name": "workflow_hygiene",
+              "status": "pass",
+              "detail": "42/42 workflow hygiene check(s) passed"
+            },
+            {
+              "name": "conductor_coherence",
+              "status": "pass",
+              "detail": "4/4 Conductor coherence check(s) passed"
+            },
+            {
+              "name": "compileall_and_diff",
+              "status": "pass",
+              "detail": "4/4 compileall/diff check(s) passed"
+            }
+          ],
+          "test_modules": [
+            {
+              "target": "tests/test_agent_execution_receipt.py",
+              "status": "pass",
+              "returncode": 0,
+              "tests_run": 8
+            },
+            {
+              "target": "tests/test_agent_workflow_runtime.py",
+              "status": "pass",
+              "returncode": 0,
+              "tests_run": 32
+            },
+            {
+              "target": "tests/test_compile_aw.py",
+              "status": "pass",
+              "returncode": 0,
+              "tests_run": 23
+            },
+            {
+              "target": "tests/test_merge_conflict_coding_executor.py",
+              "status": "pass",
+              "returncode": 0,
+              "tests_run": 50
+            }
+          ]
+        },
+        "local_security": {
+          "status": "failed_before_scan",
+          "exit_code": 2,
+          "error_code": "execution_failed",
+          "coverage": {
+            "scanned": 0,
+            "selected": 825,
+            "skipped": 825
+          },
+          "elapsed_seconds": 2.861735330996453,
+          "completed_at_utc": "2027-01-02T13:41:54.628473+00:00",
+          "cause": "unknown",
+          "tool": {
+            "name": "opengrep",
+            "rules_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8",
+            "sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+            "version": "1.33.1"
+          },
+          "source": {
+            "commit": "d9e15f7279e2ec6f87bfa9246bd203fde7583c89",
+            "config_sha256": "0ddf1414d8ce93cb4a44fb95e1729ba4ec2b7c6edd7472f3611eaac4759cf224",
+            "inventory_sha256": "d6cb8d970ae34c6ae360459985baeb7ee5755b07523f480248b02ef1958cfb24"
+          },
+          "catalogue": {
+            "catalogue_sha256": "6c0fff5750af5ffc1977bbd6c96176c6a96bd7a710360ccb66744305f2279eae",
+            "inactive_count": 95,
+            "kind": "producer_catalogue"
+          },
+          "inactive_count_scope": "No findings were scanned; this count is not evidence of invalid admissions.",
+          "unchanged_received_scanner": "facb351e7b3ed05f3f8d22a0e46b62a249e62a04",
+          "failed_scan_retained": true,
+          "scan_retried": false,
+          "limits_or_admissions_changed": false,
+          "version_probe": "Correct --version returned 1.33.1; the separate initial -version typo failed and is retained. Neither establishes the earlier scan failure cause.",
+          "fresh_hosted_exact_head_security_required": true
+        },
+        "receipts": [
+          {
+            "path": "recovery/activation-integration/preflight.json",
+            "bytes": 25335,
+            "sha256": "5e42c5dd098119a2d544eb4616ad8833680c44eb13f2a4e2c0a5229a2aed82f7"
+          },
+          {
+            "path": "recovery/activation-integration/preflight-command.json",
+            "bytes": 731,
+            "sha256": "a6d0f5a9a7074ef2a03b33f8cde8b501511f6e01fcb62e920a166e75aa24ebb5"
+          },
+          {
+            "path": "recovery/activation-integration/preflight.log",
+            "bytes": 529,
+            "sha256": "6024ce4204ecfc68a647531c5265c0fcacf47cb2467b5a503fc52d014ed71c67"
+          },
+          {
+            "path": "recovery/activation-integration/security-command.json",
+            "bytes": 1028,
+            "sha256": "fcd7cb6fe7e4a568a4e0473fd9113c314bc59a163489324dcf31cac75c1cc094"
+          },
+          {
+            "path": "recovery/activation-integration/security.log",
+            "bytes": 66,
+            "sha256": "dc21249222a4e38d890a8b2180cb1ecfc19c5feebffd8b74284fa020adf37054"
+          },
+          {
+            "path": "recovery/activation-integration/security/reports.json",
+            "bytes": 862,
+            "sha256": "747689b33e2081a6452172b0b4301a91d6faf18b3ea88d7b52bb15fd66423b05"
+          },
+          {
+            "path": "recovery/activation-integration/opengrep-version-probe.json",
+            "bytes": 118,
+            "sha256": "8c3dc8a9f1b65194bd8380a11a571b240e7767b75d39cea609941e5abdb63884"
+          },
+          {
+            "path": "recovery/activation-integration/security-failure-disposition.json",
+            "bytes": 814,
+            "sha256": "dbe14b240a571eb8848360ba59775b7316d18ae775133e6633b6ece7c9bbd1b7"
+          }
+        ],
+        "later_record_only_updates_require_conductor_validation": true,
+        "native_current_head_and_protected_receiving_complete": false
+      },
+      "four_b_manual_rubric": {
+        "path": "recovery/4b-corrected-acceptance/manual-v2-rubric.md",
+        "bytes": 9136,
+        "sha256": "a58363d2b72d166be268307ac18de08e76761d55ae6f7606da031e60d5966b02"
+      },
+      "four_b_actor_annex": {
+        "path": "recovery/4b-corrected-acceptance/manual-v2-actor-identity-checks.json",
+        "bytes": 4778,
+        "sha256": "27cc1ddc3c0a88e3997ad40743c8e1ec9696a69fff09a0a3e6beae800636b2a5"
+      },
+      "prior_receiving_state_snapshots": [
+        {
+          "scope": "Before external merge at 13:54:04Z",
+          "value": "PR975 draft with agent:hold; not received; same candidate branch retained"
+        }
+      ],
+      "second_uncommissioned_ready_run": {
+        "run_id": 53306690691,
+        "attempt": 1,
+        "job_id": 165084438417,
+        "event": "pull_request",
+        "action": "ready_for_review",
+        "pr_head": "f13227fbd5d0e090b8593fa7c7f69055e72191f0",
+        "workflow_and_initial_checkout": "1058f734fe9111d790c227f790d2bc913ba9f605",
+        "created_at_utc": "2027-01-02T13:53:58Z",
+        "agent_cancelled_at_utc": "2027-01-02T13:58:09Z",
+        "job_completed_at_utc": "2027-01-02T13:58:15Z",
+        "run_conclusion": "cancelled",
+        "publication": "skipped",
+        "cancelled_by_this_integrator": true,
+        "model_alias": "qwen3.5-9b-mtp",
+        "configured_calls": 6,
+        "configured_context": 16384,
+        "cooperative_agent_seconds": 900,
+        "workflow_hard_cap_minutes": 25,
+        "execution_summary": {
+          "schema_version": 1,
+          "scope": "execution_only",
+          "repository": "edithatogo/repository-standards",
+          "repository_id": 1318044577,
+          "workflow_repository": "edithatogo/repository-standards",
+          "workflow_sha": "1058f734fe9111d790c227f790d2bc913ba9f605",
+          "workflow_file_path": ".github/workflows/agent-documentation-checker.yml",
+          "initial_checkout_head": "1058f734fe9111d790c227f790d2bc913ba9f605",
+          "run_id": 53306690691,
+          "run_attempt": 1,
+          "agent_outcome": "cancelled",
+          "publish_outcome": "skipped",
+          "dry_run": false,
+          "raw_receipt_state": "missing",
+          "agent": null,
+          "repair_verified": false,
+          "receiving_verified": false
+        },
+        "actual_calls_submissions_actions_report_and_edits": null,
+        "unknowns_are_not_zero": true,
+        "artifact_id": 18468893474,
+        "artifact_bytes": 480,
+        "artifact_provider_sha256_verified": true,
+        "receipts": [
+          {
+            "path": "recovery/uncommissioned-docs-run53306690691/independent-review.json",
+            "bytes": 4420,
+            "sha256": "8a58477831dfbd1215a5d4ce36d357906e7299f10156e2d7be388e684b9e7fc0"
+          },
+          {
+            "path": "recovery/uncommissioned-docs-run53306690691/cancellation-observation.json",
+            "bytes": 6963,
+            "sha256": "515999a4f58df5618e1dffc5b849d17cb3e999202495b09a97a1b6c4a037a39b"
+          },
+          {
+            "path": "recovery/uncommissioned-docs-run53306690691/native-execution-summary.zip",
+            "bytes": 480,
+            "sha256": "63d8df841e5f9370e13b20c2a0a2d5a46378237b06cdee0ac9b40024e3b3d5cc"
+          },
+          {
+            "path": "recovery/uncommissioned-docs-run53306690691/agent-execution-summary.json",
+            "bytes": 646,
+            "sha256": "a2794b49a2482451310223b09f479e7e3ec43be108d673cf4701844f9c53ea0e"
+          },
+          {
+            "path": "recovery/uncommissioned-docs-run53306690691/native-job.log",
+            "bytes": 114089,
+            "sha256": "1b61f736c6206961ad3932ce9444c08b8fc3de17423147e869cadfa5deea1947"
+          }
+        ],
+        "clean_submission_valid_candidate_correct_repair_or_readiness_established": false
+      },
+      "successor_source_reconciliation": {
+        "base": "95f0db51cd7181f958678f0c07c74c4141d675fb",
+        "base_tree": "eba33e6eb9f7eddc0d0301e0a3c86722404d051d",
+        "branch": "agent/generated-activation-hold-20270102",
+        "prior_independently_reviewed_local_tree": "983b0c6bc2639e53f2c7399018cff62aef81914a",
+        "source_hashes_still_match": 41,
+        "owned_paths": 49,
+        "concurrent_pr977_paths_preserved": 3,
+        "concurrent_change_scope": "Received PR977 privacy registry/review/test; no edit by this work package, no broader full-history privacy acceptance inferred.",
+        "receipts": [
+          {
+            "path": "recovery/activation-integration/successor-reparent.json",
+            "bytes": 499,
+            "sha256": "ceb3292b2c6a25cd1923331ed3b51127f64dcfe8bfed41c87df770545b1be305"
+          },
+          {
+            "path": "recovery/activation-integration/concurrent-pr977-receiving.json",
+            "bytes": 830,
+            "sha256": "19cb07efdfe7d57e9e9116a83988f71807bc82fd89e30f347fdf80a5584f771d"
+          },
+          {
+            "path": "recovery/activation-integration/pr977-preservation.json",
+            "bytes": 793,
+            "sha256": "1a0837d0141e3389fc892af11b2142fbc43aaceecbfea192669104101b2c1f70"
+          }
+        ],
+        "source_review_preserved": true,
+        "record_addendum_and_current_head_native_review_required": true
+      }
+    },
+    "automatic_wakeups_enabled": null,
+    "automatic_wakeups_observation": "Existing ready_for_review model activation observed; run cancelled, candidate held, generated containment not yet received.",
+    "held_producer_candidates": {
+      "dedicated_dapane_npm": {
+        "base": "601961f6233182253a1e9b66308064a04c2c23a5",
+        "candidate_tree": "ce8e3c9720b45642104d0d0811cbe9a1ad4b665e",
+        "changed_paths": 5,
+        "unchanged_tracked_entries": 290,
+        "status": "independently_accepted_preparation_inputs_only",
+        "actual_node": "24.24.0",
+        "actual_npm": "11.21.3",
+        "lock_entries_excluding_root": 661,
+        "unique_releases": 601,
+        "dry_run_selected_packages": 597,
+        "changed_release_metadata_reviews": 7,
+        "lock_only_audit_advisories": 0,
+        "software_tests": 19,
+        "candidate_required_status_preserved": true,
+        "active_pins_changed": false,
+        "native_image_qualified": false,
+        "received": false,
+        "remaining_gates": [
+          "Actual package archive bytes and dedicated vendor preparation",
+          "Native module and Promptfoo execution",
+          "Eight image controls, exact-image SBOM and all-layer advisory acceptance",
+          "BusyBox CVE-2026-157324 and CVE-2026-157325",
+          "Protected producer receiving, coordinated immutable pins and consumer receiving"
+        ],
+        "receipts": [
+          {
+            "path": "recovery/dapane-npm-port/qualification.json",
+            "sha256": "87789ce22c0dface2983f0b10f61ad1087644bfc0c25c33126c5e111717d9350",
+            "bytes": 11517
+          },
+          {
+            "path": "recovery/dapane-npm-port/frozen-source.json",
+            "sha256": "ac899ec8fae26b829effb23dafcdbc13bf8622a86ef0869ef34dd149bcd7d9f2",
+            "bytes": 1954
+          },
+          {
+            "path": "recovery/dapane-npm-port/independent-review.json",
+            "sha256": "f88701c39dedc3e492e41625c10cfb8680f24ca065b0c0d8a369302e40ba800e",
+            "bytes": 22272
+          }
+        ]
+      },
+      "two_coordinate_privacy": {
+        "base": "fabafc4702ea5369a2263cc132356ab0db3df697",
+        "candidate_tree": "a5016650d7ecc0555e799b9d1428277e7d2dcf2e",
+        "changed_paths": 3,
+        "exact_reviewed_coordinates_added": 2,
+        "prior_records_preserved": 1035,
+        "merge_copy_records_preserved": 570,
+        "new_native_controls": 16,
+        "original_canary_tests": 7,
+        "original_canary_observations": 9,
+        "independent_review_checks": 15,
+        "independent_review_evidence_bindings": 18,
+        "status": "independently_accepted_local_exact_coordinate_controls_only",
+        "received": false,
+        "hosted_new_coordinate_coverage": false,
+        "fresh_full_history_scan": false,
+        "remaining_unclassified_coordinates": 3,
+        "original_input_objects_missing": 2,
+        "missing_original_inputs": [
+          "rcagent/default-branch-alignment/provider-repository-after-receiving-upload.json, observed2026-12-18T13:28:32.804752+00:00",
+          "Original normalized estate snapshot from run49895769882 attempt2, collector6464bcf72b2af6f1dd012899fea166ada92e4079"
+        ],
+        "remaining_gates": [
+          "Own image qualification",
+          "New hosted-coordinate coverage and protected receiving",
+          "Pin adoption and fresh full-history qualification"
+        ],
+        "receipts": [
+          {
+            "path": "recovery/two-coordinate-privacy/independent-review.json",
+            "sha256": "9a107adcf47b97a4001e355236c865fa7239a04e9bcb943b9d1f907fba9a8747",
+            "bytes": 19024
+          }
+        ]
+      },
+      "scope": "Separate retained candidates; no producer source, registry, scanner, active pin or image waiver is added to this maintenance PR."
+    },
+    "external_pr975_receiving": {
+      "observed_at_utc": "2027-01-02T14:02:35.471303+00:00",
+      "pull_request": 975,
+      "reviewed_head": "f13227fbd5d0e090b8593fa7c7f69055e72191f0",
+      "received_commit": "bbf70c62752c6b8eb52f1f34941cd48e0af54535",
+      "received_tree": "9606a4cb6b07c61f358079c941494f021c14cc30",
+      "received_parent": "fabafc4702ea5369a2263cc132356ab0db3df697",
+      "reviewed_and_received_tree_identical": true,
+      "received_at_utc": "2027-01-02T13:54:04Z",
+      "received_at_brisbane": "2027-01-02T23:54:04+10:00",
+      "ready_event": {
+        "id": 41550196146,
+        "at_utc": "2027-01-02T13:53:55Z"
+      },
+      "merge_event": {
+        "id": 41550205886,
+        "at_utc": "2027-01-02T13:54:04Z"
+      },
+      "head_ref_deleted_at_utc": "2027-01-02T13:54:06Z",
+      "github_account": "edithatogo",
+      "github_account_id": 15080672,
+      "individual_session_identity": "unobserved",
+      "merge_performed_by_this_integrator": false,
+      "signature_verified": true,
+      "hold_label_still_present": true,
+      "merge_time_rule_evaluation": "unobserved; rule-suite API returned 403 Resource not accessible by integration",
+      "current_ruleset": {
+        "id": 29688322,
+        "active": true,
+        "strict": true,
+        "bypass_actors": [],
+        "mandatory_approvals": 0
+      },
+      "bypass_or_normal_receiving_mechanics_inferred": false,
+      "activation_correction_included": false,
+      "ordinary_publishers_or_operational_readiness_qualified": false,
+      "historical_native_qualification_record": "activation_guard_followthrough.historical_f132_native_qualification",
+      "receipts": [
+        {
+          "path": "recovery/activation-gate-independent/pr975-external-receiving.json",
+          "bytes": 14197,
+          "sha256": "3cc59af34d17eefbb87fb835d3214eb0bc99425085af9b7fd75ac494f878b005"
+        },
+        {
+          "path": "recovery/activation-integration/pr975-external-receiving.json",
+          "bytes": 79208,
+          "sha256": "d3ad752120a1a63398753d19630ad7c93eb3d7d7229986ce2ab12699233dfe10"
+        }
+      ]
     }
   },
   "source_manifest_historical_binding": {

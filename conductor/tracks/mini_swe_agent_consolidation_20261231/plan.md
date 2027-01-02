@@ -223,3 +223,42 @@ Existing broader acceptance checkboxes remain unchanged. The advisory event has
 not been rerun; existing App identities, settings credential/backend and durable
 runner/state inputs remain unidentified. No automatic wakeup, ordinary publisher,
 paid provider/review, scientific execution or operational readiness is enabled.
+
+### Automatic activation containment — 2 January 2027
+
+PR #975's historical head `f13227fbd5d0e090b8593fa7c7f69055e72191f0` passed
+5,672 native tests across 430 modules, with 183 skips and zero bad outcomes,
+plus source-bound security/privacy/CodeQL and coverage checks. It was not
+received. Its ready transition exposed an uncommissioned Documentation Checker
+path: run `53301571248` started with `dry_run=false`. The integrator cancelled
+it, verified publication was skipped, and restored draft plus `agent:hold`.
+Actual counters and report state remain unknown.
+
+The same candidate owns generator-level containment of all 39 generated model
+workflows. Original advisory event/accounting stays separate and unchanged.
+Preserve the existing setup publisher canary; any 4B comment/label qualification
+uses a reviewed, explicit owner-directed manual issue target and a frozen rubric.
+Ordinary commissioning, new native setup/4B correctness and operational gates
+remain open. The completion record retains the disproved disabled claim. Fresh
+source review and current-head native gates precede protected receiving.
+
+The frozen 41-path activation source has passed independent review with zero
+blocking findings. The combined 59-path local preview passed 113 tests across
+four isolated modules and the remaining preflight groups. Its separate unchanged
+security invocation failed before scanning any of 825 selected files; cause
+unknown, original failure retained. Fresh hosted current-head gates and normal
+protected receiving remain required. No acceptance checkbox or operational gate
+is closed by these local observations.
+
+
+### Concurrent receiving reconciliation — 3 January 2027 Brisbane
+
+PR #975 was externally received at bbf70c6 with the historical f132 tree and
+without the activation guard. The hold label remains; merge-time rule evaluation
+is unobserved, so no bypass or normal receiving mechanism is inferred. The second
+ready event started Documentation Checker 53306690691; the integrator cancelled
+it, publication was skipped, and missing agent observations remain unknown.
+The 49-path activation successor preserves all reviewed source hashes and all
+three concurrent PR #977 paths on main95f0db5. Fresh hosted qualification and
+normal protected receiving remain open. The linked completion/evidence records
+retain both transitions; all existing acceptance checkboxes remain unchanged.

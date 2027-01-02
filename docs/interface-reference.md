@@ -582,15 +582,30 @@ separate upload job are described in the [CI security contract](reusable-ci-secu
 | `enabled` | boolean | `false` | Opt in to read-only PR and schedule events |
 | `verify_pr_writer_app` | boolean | `false` on manual dispatch | Check App configuration without starting the agent or publishing |
 
+`standards_ref` is a reusable-call input; manual `workflow_dispatch` does not
+declare it. Configuration-only verification uses default main with
+`verify_pr_writer_app=true`, `dry_run=true`, `allow_write_branch=false`,
+`allow_write_pr=false`, `task_type=auto` and an empty `task_prompt`, after the
+existing dedicated App configuration has been corrected.
+
 #### Agent workflow fleet
 
-The 39 reusable `agent-*.yml` workflows run in YOLO read-and-write mode.
+The 39 reusable `agent-*.yml` model workflows are held for qualification.
 They are separate from the [scheduled maintenance preview](local-agentic-maintenance-standard.md).
 `scripts/compile_aw.py` generates the workflows and their
 `config/mini-swe-agent/*.yaml` files from
 `OneRose328/awesome-agentic-workflows@00f7e9d076c6b157fc0ffba75f95696094f32a2d`.
-Each `workflow_call` accepts `dry_run` (boolean, default `false`) and either
+Each `workflow_call` accepts `dry_run` (boolean, default `true`) and either
 `pr_number` for PR workflows or `issue_number` for issue workflows.
+Normal runs require owner-directed `workflow_dispatch` with `dry_run=true`;
+reusable calls must inherit that permitted caller event. Automatic events and
+router publication requests are held before checkout or model startup.
+
+Auto Triage's bounded comment/label qualification additionally admits an owner
+dispatch on central repository 1318044577's received default branch with
+explicit `dry_run=false` and a positive integer `issue_number`. The generated
+preparation guard validates the target before inference. This exception does
+not enable general issue-opened automation or commission another publisher.
 
 Setup Validator alone also declares `publisher_canary` (string, default empty).
 Values `v1` and `v2` select the fixed LIB02 publisher trial; nonempty values are
@@ -602,20 +617,27 @@ in the [fleet standard](agent-workflows-standard.md#lib02-ordinary-publisher-can
 
 - **Engine:** Reuses `./.github/actions/setup-local-llm` (`Qwen3.5-9B/4B` MTP),
   hash-locked `tooling/local-agent/requirements.txt`, and
-  `scripts/local_agent_maintenance.py run` with zero cloud LLMs and zero edits
-  to SHA-pinned core files.
-- **Operational lane:** Owner-approved `mode: yolo`, `confirm_exit: false`, and
-  `dry_run: false` by default. All GitHub mutations remain decoupled in
+  `scripts/local_agent_maintenance.py run` with zero cloud LLMs and source-bound
+  pinned tooling.
+- **Execution and publication:** Inner-loop `mode: yolo` and `confirm_exit: false`
+  are separate from the manual admission gate and `dry_run: true` default.
+  All GitHub mutations remain decoupled in
   deterministic post-steps (`gh pr comment`, repo-label-filtered
   `gh pr/issue edit --add-label`, `gh issue create`, and `check-diff`-gated
   candidate PR creation including the deterministic-first
   `agent-merge-conflict-helper.yml` conflict resolver).
 - **Triggers:** `workflow_dispatch` and reusable `workflow_call` on all 39
-  workflows; scoped live triggers (`agent:<slug>` labels,
-  `documentation-checker` on `ready_for_review` + path filter, `auto-triage` on
-  `issues: [opened]`).
-- **Bidirectional pairing & deterministic pre-gates:** [`config/workflow-pairing-registry.json`](../config/workflow-pairing-registry.json) maps `107` deterministic workflows ↔ `39` `agent-*.yml` workflows (including [`agent-ci-failure-fixer.yml`](../.github/workflows/agent-ci-failure-fixer.yml)). [`deterministic-agent-escalation.yml`](../.github/workflows/deterministic-agent-escalation.yml) dispatches contingent agents on failure (deferring when active runs `>= 12`), and every `agent-*.yml` gates LLM boot on `steps.prepare.outputs.needs_agent != 'false'` with `deterministic_scan` pre-hydration for repo-wide CVE/dependency/setup workflows.
-- **PR creation, signing & label seeding:** PR-creating workflows use `GH_TOKEN: ${{ secrets.GH_PAT || github.token }}` (keeping `env -u GH_TOKEN` inside `run-agent`), optional `sign_commits` (GraphQL `createCommitOnBranch` on non-conflict PR workflows), and pure-Python `scripts/compile_aw.py --list-labels` for seeding `agent:*` labels. Companion Tier 1/2 deterministic workflows: `.github/CODEOWNERS`, `deterministic-health-suite.yml`, `opentofu-validate.yml`, and `changelog-preview.yml`. Full fleet guide: [`agent-workflows-standard.md`](agent-workflows-standard.md).
+  workflows. The former label, ready-for-review, issue-opened, schedule and
+  release triggers remain disabled pending their own acceptance gates.
+- **Pairing and pre-gates:** The [pairing registry](../config/workflow-pairing-registry.json)
+  retains deterministic-to-agent mappings. The router's dispatch acknowledgement
+  is distinct from admission and execution; every admitted model also retains
+  `steps.prepare.outputs.needs_agent != 'false'` and existing context preparation.
+- **PR creation and signing:** The existing implementations and separate
+  conflict publisher are preserved. Eight ordinary PR publishers remain held
+  for dedicated App configuration, unattended checks, admitted-head concurrency
+  and independent repair/signing acceptance. Trigger labels confer no authority.
+  Full guide: [`agent-workflows-standard.md`](agent-workflows-standard.md).
 - **Governance separation:** Distinct from F03's scheduled preview cadence and
   strictly separate from the model-free
   `deterministic_maintenance_gap_remediation_20261228` track. See the

@@ -1588,6 +1588,47 @@
       "bounded_source_correction": {
         "record": "rollout-followthrough-evidence-20270102.json",
         "section": "post_receiving_followthrough.bounded_source_correction",
+        "status": "PR975_received_externally_tree_identical_rule_evaluation_unobserved_activation_successor_pending",
+        "received": true,
+        "operational_readiness": false,
+        "normal_protected_receiving_verified": false
+      },
+      "activation_guard_followthrough": {
+        "record": "rollout-followthrough-evidence-20270102.json",
+        "section": "post_receiving_followthrough.activation_guard_followthrough",
+        "status": "activation_successor_pending_current_head_native_gates_after_external_PR975_receiving",
+        "historical_qualified_head": "f13227fbd5d0e090b8593fa7c7f69055e72191f0",
+        "unexpected_run": 53301571248,
+        "unexpected_run_conclusion": "cancelled",
+        "publication": "skipped",
+        "actual_agent_counters": null,
+        "receiving_complete": false,
+        "operational_readiness": false,
+        "independent_source_review": "accepted_41_paths_zero_blocking_findings",
+        "combined_local_preflight": "passed_113_tests_four_modules_59_changed_paths",
+        "combined_local_security": "execution_failed_selected825_scanned0_cause_unknown_native_gate_required",
+        "second_uncommissioned_run": 53306690691,
+        "second_uncommissioned_run_conclusion": "cancelled_publication_skipped_missing_agent_receipt"
+      },
+      "held_producer_candidates": {
+        "record": "rollout-followthrough-evidence-20270102.json",
+        "section": "post_receiving_followthrough.held_producer_candidates",
+        "dedicated_npm_inputs_independently_reviewed": true,
+        "two_coordinate_privacy_controls_independently_reviewed": true,
+        "native_images_and_receiving_complete": false
+      },
+      "external_pr975_receiving": {
+        "record": "rollout-followthrough-evidence-20270102.json",
+        "section": "post_receiving_followthrough.external_pr975_receiving",
+        "received_commit": "bbf70c62752c6b8eb52f1f34941cd48e0af54535",
+        "received_tree": "9606a4cb6b07c61f358079c941494f021c14cc30",
+        "activation_correction_included": false,
+        "receiving_rule_evaluation_observed": false,
+        "operational_readiness": false
+      },
+      "historical_bounded_source_projection": {
+        "record": "rollout-followthrough-evidence-20270102.json",
+        "section": "post_receiving_followthrough.bounded_source_correction",
         "status": "local_combined_candidate_pending_independent_review_and_native_protected_receiving",
         "received": false,
         "operational_readiness": false

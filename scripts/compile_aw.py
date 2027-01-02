@@ -513,7 +513,7 @@ def _build_triggers(
         "description": "Preview only: write step summary without posting comments, labels, issues, or PRs",
         "required": False,
         "type": "boolean",
-        "default": False,
+        "default": True,
     }
     if "create-pull-request" in safe_outputs and slug != "merge-conflict-helper":
         inputs["sign_commits"] = {
@@ -535,30 +535,16 @@ def _build_triggers(
         "workflow_dispatch": {"inputs": copy.deepcopy(inputs)},
         "workflow_call": {"inputs": copy.deepcopy(inputs)},
     }
-    if trigger_mode == "live":
-        if slug == "documentation-checker":
-            triggers["pull_request"] = {
-                "types": ["ready_for_review", "labeled"],
-                "paths": ["docs/**", "README.md", "scripts/**"],
-            }
-        elif context_kind == "pr":
-            triggers["pull_request"] = {"types": ["labeled"]}
-        elif slug == "auto-triage":
-            triggers["issues"] = {"types": ["opened"]}
-        elif context_kind == "issue":
-            triggers["issues"] = {"types": ["labeled"]}
-        elif context_kind == "repo":
-            if slug in REPO_RELEASE_SLUGS:
-                triggers["release"] = {"types": ["published"]}
-            elif slug in REPO_WEEKLY_SCHEDULE_CRONS:
-                triggers["schedule"] = [{"cron": REPO_WEEKLY_SCHEDULE_CRONS[slug]}]
-            elif _repo_accepts_pr_target(context_kind, safe_outputs):
-                triggers["pull_request"] = {"types": ["labeled"]}
-    elif trigger_mode == "upstream":
-        for event_name in ("pull_request", "issues", "schedule"):
-            if event_name in on_block:
-                triggers[event_name] = copy.deepcopy(on_block[event_name])
+    # Commissioning remains open. Every legacy trigger-mode spelling uses this
+    # manual-only contract, so upstream/live regeneration cannot reopen events.
     return triggers
+
+
+def _has_manual_triage_qualification(slug: str, context_kind: str, safe_outputs: dict[str, Any]) -> bool:
+    return (
+        slug == "auto-triage" and context_kind == "issue"
+        and set(safe_outputs) == {"add-comment", "add-labels"}
+    )
 
 
 def _build_job_if(
@@ -568,36 +554,27 @@ def _build_job_if(
     safe_outputs: dict[str, Any],
     trigger_mode: str,
 ) -> str:
-    base = "github.repository_owner == 'edithatogo' && github.event.repository.private == false"
-    if trigger_mode == "live":
-        if slug == "documentation-checker":
-            return (
-                f"{base} && (github.event_name != 'pull_request' || "
-                "(github.event.pull_request.head.repo.fork == false && "
-                f"(github.event.action == 'ready_for_review' || github.event.label.name == 'agent:{slug}')))"
-            )
-        if slug == "merge-conflict-helper":
-            return (
-                f"{base} && (github.event_name != 'pull_request' || "
-                "(github.event.pull_request.head.repo.fork == false && "
-                "(github.event.label.name == 'agent:merge-conflict-helper' || "
-                "github.event.label.name == 'agent:resolve-conflicts')))"
-            )
-        if context_kind == "pr" or _repo_accepts_pr_target(context_kind, safe_outputs):
-            return (
-                f"{base} && (github.event_name != 'pull_request' || "
-                "(github.event.pull_request.head.repo.fork == false && "
-                f"github.event.label.name == 'agent:{slug}'))"
-            )
-        if slug == "auto-triage":
-            return base
-        if context_kind == "issue":
-            return f"{base} && (github.event_name != 'issues' || github.event.label.name == 'agent:{slug}')"
-        return base
-    return (
-        f"{base} && (github.event_name != 'pull_request' || "
-        "github.event.pull_request.head.repo.fork == false)"
+    base = (
+        "github.repository_owner == 'edithatogo' && github.event.repository.private == false && "
+        "github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && "
+        "github.actor_id && github.repository_owner_id && github.actor_id == github.repository_owner_id && "
+        "github.triggering_actor == github.repository_owner"
     )
+    selected = "inputs.dry_run == true"
+    if slug == "setup-validator" and "create-pull-request" in safe_outputs:
+        # The existing canary still checks its fixed repository, owner ID, main
+        # ref, source and candidate before either deterministic publisher call.
+        selected = (
+            "(inputs.publisher_canary == '' && inputs.dry_run == true) || "
+            "inputs.publisher_canary == 'v1' || inputs.publisher_canary == 'v2'"
+        )
+    elif _has_manual_triage_qualification(slug, context_kind, safe_outputs):
+        selected += (
+            " || (toJSON(inputs.dry_run) == 'false' && inputs.issue_number && "
+            "github.repository_id == '1318044577' && "
+            "github.ref == format('refs/heads/{0}', github.event.repository.default_branch))"
+        )
+    return f"{base} && ({selected})"
 
 
 RUNTIME_FILES = ("agent_workflow_runtime.sh", "agent_workflow_data.py")
@@ -958,6 +935,22 @@ def build_workflow(
     for step in steps:
         if "run" in step:
             step["working-directory"] = ".agent-target"
+    if _has_manual_triage_qualification(slug, context_kind, safe_outputs):
+        steps.insert(steps.index(install_venv_step), {
+            "name": "Validate manual triage qualification target",
+            "id": "qualification-target",
+            "if": "inputs.dry_run != true",
+            "shell": "bash",
+            "working-directory": ".agent-target",
+            "env": {"ISSUE_NUMBER": "${{ inputs.issue_number }}"},
+            "run": _LiteralStr(
+                "set -euo pipefail\n"
+                "if [[ ! \"$ISSUE_NUMBER\" =~ ^[1-9][0-9]*$ ]]; then\n"
+                "  echo 'Manual triage qualification requires a positive integer issue number.' >&2\n"
+                "  exit 1\n"
+                "fi\n"
+            ),
+        })
     if has_publisher_canary:
         for step in steps:
             if step["name"] not in {"Checkout repository", "Set up Python"}:

@@ -11,7 +11,7 @@ name: 'Agent: Auto Label'
         description: 'Preview only: write step summary without posting comments, labels, issues, or PRs'
         required: false
         type: boolean
-        default: false
+        default: true
   workflow_call:
     inputs:
       issue_number:
@@ -23,10 +23,7 @@ name: 'Agent: Auto Label'
         description: 'Preview only: write step summary without posting comments, labels, issues, or PRs'
         required: false
         type: boolean
-        default: false
-  issues:
-    types:
-    - labeled
+        default: true
 permissions: {}
 concurrency:
   group: agent-auto-label-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
@@ -34,8 +31,9 @@ concurrency:
 jobs:
   run-agent:
     name: Auto Label
-    if: github.repository_owner == 'edithatogo' && github.event.repository.private == false && (github.event_name != 'issues'
-      || github.event.label.name == 'agent:auto-label')
+    if: github.repository_owner == 'edithatogo' && github.event.repository.private == false && github.event_name == 'workflow_dispatch'
+      && github.actor == github.repository_owner && github.actor_id && github.repository_owner_id && github.actor_id == github.repository_owner_id
+      && github.triggering_actor == github.repository_owner && (inputs.dry_run == true)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
