@@ -10,7 +10,7 @@
       "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
       "effective_sha256": "64ab088103a24deb89687fbff1a8507aca3dd4224bc17fe5c8d5f6d91792faa8"
     },
-    "producer_config_sha256": "6e3b8baee5759ff8645a4d0649383473a7c7a8b16e46a40aad1b9ed14a9bb542"
+    "producer_config_sha256": "95547977e29a1e241c4133742d9f12a93f292277818d41134acae24ad12444ef"
   },
   "consumers": [
     {
@@ -118,7 +118,7 @@
           "finding_sha256": "3c251cd7e4110140d679acdcf2c232e2b4563d03d3418894ba946904d1067e01",
           "rule_id": "python_crypto_rule-hash-sha1",
           "severity": "WARNING",
-          "source_sha256": "32dbff05cae1d9ddd7393bcb5726e01035a363a5ca4eeded966c6c1b948ef944",
+          "source_sha256": "5f73e87e1a6336f3599fc3c5730ac91a19cefb89ff27709e4614e140e89d06e9",
           "prerequisites": [],
           "inventory_prerequisites": [],
           "reason": "verify_record constructs the Git blob header for the exact rule-file bytes and compares the resulting object ID with git_blob_sha1. The same conditional independently checks the file SHA-256. This occurrence implements the pinned Git-source identity format; it is not a password, key, signature or independently chosen application-security digest.",
