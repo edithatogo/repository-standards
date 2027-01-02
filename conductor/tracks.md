@@ -1,5 +1,14 @@
 # Tracks
 
+## Declarative Estate Standards Recipes (2 January 2027)
+
+- [~] **Declarative central standards recipe engine and 8-capability rollout** —
+  [Track](tracks/estate_standards_recipes_20270102/index.md) ·
+  [#928](https://github.com/edithatogo/repository-standards/issues/928).
+  Consumer `.github/standards.json` manifest + central `profiles/standards-recipes.json`
+  catalog + single-job `.github/workflows/reusable-standards-recipe.yml` dispatcher
+  cross-referenced to `#2`, `#10`–`#13`, `#15`–`#18`, `#20`–`#25`, `#61`, `#63`–`#65`, `#167`.
+
 ## Mini-SWE-Agent Workflows & Custom-Code Consolidation (31 December 2026)
 
 - [~] **Mini-SWE-Agent YOLO workflow fleet and custom-code consolidation** —

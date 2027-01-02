@@ -1,0 +1,110 @@
+name: Reusable Standards Recipe Dispatcher
+
+on:
+  workflow_call:
+    inputs:
+      standards_ref:
+        description: Full 40-character commit SHA of edithatogo/repository-standards
+        required: true
+        type: string
+      manifest_path:
+        description: Relative path to consumer .github/standards.json manifest
+        required: false
+        type: string
+        default: .github/standards.json
+      fail_on_advisory:
+        description: Fail the job when advisory checks report findings
+        required: false
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/reusable-standards-recipe.yml
+      - schemas/standards-recipe-v1.schema.json
+      - profiles/standards-recipes.json
+      - scripts/standards/**
+
+permissions: {}
+
+concurrency:
+  group: standards-recipe-${{ github.repository }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dispatch:
+    name: Dispatch declarative standards recipes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout repository-standards tooling
+        if: github.repository != 'edithatogo/repository-standards'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ inputs.standards_ref }}
+          path: .standards-tooling
+          persist-credentials: false
+          submodules: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Validate manifest path and run resolved checks
+        shell: bash
+        env:
+          MANIFEST_PATH: ${{ inputs.manifest_path || '.github/standards.json' }}
+          FAIL_ON_ADVISORY: ${{ inputs.fail_on_advisory }}
+          IS_SELF_REPO: ${{ github.repository == 'edithatogo/repository-standards' }}
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$MANIFEST_PATH" =~ ^(\.github/)?[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*\.json$ || "$MANIFEST_PATH" == *".."* ]]; then
+            echo "::error::Invalid manifest_path: must be a relative .json path without '..'"
+            exit 1
+          fi
+          TOOLING_DIR="."
+          if [[ "$IS_SELF_REPO" != "true" ]]; then
+            TOOLING_DIR=".standards-tooling"
+          fi
+          if [[ ! -f "$MANIFEST_PATH" ]]; then
+            echo "No ${MANIFEST_PATH} manifest found; skipping dispatch."
+            exit 0
+          fi
+          python3 "${TOOLING_DIR}/scripts/standards/resolve_recipes.py" \
+            --manifest "$MANIFEST_PATH" \
+            --catalog "${TOOLING_DIR}/profiles/standards-recipes.json" \
+            --repo . \
+            --standards-dir "$TOOLING_DIR" \
+            --run-checks \
+            --json-out "${RUNNER_TEMP_DIR}/standards-recipe-report.json" \
+            --md-out "${RUNNER_TEMP_DIR}/standards-recipe-report.md"
+          if [[ -f "${RUNNER_TEMP_DIR}/standards-recipe-report.md" ]]; then
+            cat "${RUNNER_TEMP_DIR}/standards-recipe-report.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ "$FAIL_ON_ADVISORY" == "true" ]]; then
+            FAILED="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution"]["failed_checks"])' "${RUNNER_TEMP_DIR}/standards-recipe-report.json")"
+            if [[ "$FAILED" -gt 0 ]]; then
+              echo "::error::${FAILED} declarative standards check(s) reported findings."
+              exit 1
+            fi
+          fi
+
+      - name: Upload standards recipe report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: standards-recipe-report
+          path: |
+            ${{ runner.temp }}/standards-recipe-report.json
+            ${{ runner.temp }}/standards-recipe-report.md
+          if-no-files-found: warn
+          retention-days: 30
