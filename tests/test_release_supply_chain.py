@@ -16,7 +16,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import attested_evidence
-import fastjsonschema
+
+from _schema_validation import compile_schema
 import grype_scan
 import release_supply_chain as rsc
 import yaml
@@ -117,7 +118,7 @@ class SchemaAndFixtureTests(unittest.TestCase):
     def test_schema_has_no_remote_refs_and_accepts_canonical_fixture(self):
         schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
         self.assertNotRegex(json.dumps(schema), r'"\$ref"\s*:\s*"(?!#)')
-        validate = fastjsonschema.compile(schema, use_default=False)
+        validate = compile_schema(schema)
         fixture = load_fixture()
         validate(fixture)
         result = self.verify(fixture)

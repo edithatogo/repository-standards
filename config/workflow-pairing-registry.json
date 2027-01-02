@@ -74,6 +74,7 @@
     "external-hold-recheck.yml": "agent-ci-failure-fixer.yml",
     "f02-enforcement-canary.yml": "agent-ci-failure-fixer.yml",
     "f05-supply-chain-canary.yml": "agent-release-checklist.yml",
+    "fair-and-scorecard-assessments.yml": "agent-setup-validator.yml",
     "free-inference-canary.yml": "agent-ci-failure-fixer.yml",
     "grype-policy-tests.yml": "agent-cve-tracker.yml",
     "grype-release-rescan.yml": "agent-cve-tracker.yml",

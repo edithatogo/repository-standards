@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - scripts/verify_receipt.py
+      - 'scripts/_schema_validation.py'
+      - 'tests/test_schema_validation.py'
       - schemas/verification-receipt.schema.json
       - tooling/estate-evidence-requirements.txt
       - tests/fuzz/**
@@ -15,6 +17,8 @@ on:
     branches: [main]
     paths:
       - scripts/verify_receipt.py
+      - 'scripts/_schema_validation.py'
+      - 'tests/test_schema_validation.py'
       - schemas/verification-receipt.schema.json
       - tooling/estate-evidence-requirements.txt
       - tests/fuzz/**

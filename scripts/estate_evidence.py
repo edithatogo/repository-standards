@@ -1353,12 +1353,13 @@ def reconcile_text(body: str, block: str) -> str:
 def schema_check(document: dict[str, Any], path: Path) -> None:
     # Only a repository-owned local schema is compiled; no remote references.
     import fastjsonschema
+    from _schema_validation import SchemaError, SchemaReferenceError, compile_schema
     schema = json.loads(path.read_text(encoding='utf-8'))
-    if re.search(r'"\$ref"\s*:\s*"(?!#)', json.dumps(schema)):
-        raise EvidenceError('remote_schema_reference')
     try:
-        fastjsonschema.compile(schema, use_default=False)(document)
-    except fastjsonschema.JsonSchemaException:
+        compile_schema(schema)(document)
+    except SchemaReferenceError:
+        raise EvidenceError('remote_schema_reference') from None
+    except (fastjsonschema.JsonSchemaException, SchemaError):
         raise EvidenceError('schema_validation_failed') from None
 
 

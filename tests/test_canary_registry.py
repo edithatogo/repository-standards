@@ -7,6 +7,8 @@ import unittest
 
 import fastjsonschema
 
+from _schema_validation import compile_schema
+
 from build_blast_radius import build_graph
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,7 +51,7 @@ class CanaryRegistryTests(unittest.TestCase):
             build_graph(self.registry, duplicate)
 
     def test_schema_does_not_allow_component_rollout_acceptance(self):
-        validate = fastjsonschema.compile(json.loads((ROOT / 'schemas/canary-registry.schema.json').read_text()))
+        validate = compile_schema(json.loads((ROOT / 'schemas/canary-registry.schema.json').read_text()))
         validate(self.qualifications)
         forged = deepcopy(self.qualifications)
         forged['component_qualifications'][0]['acceptance'] = 'estate_deployed'
