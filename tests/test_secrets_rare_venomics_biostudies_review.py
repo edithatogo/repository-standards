@@ -85,7 +85,7 @@ class BioStudiesSourceTests(unittest.TestCase):
                     {**finding, field: different}, reviews, enabled=True
                 ))
 
-    def test_native_range_partial_review_and_unreviewed_merge(self):
+    def test_native_range_partial_review_and_reviewed_synthetic_merge(self):
         root = Path(SOURCE).resolve(strict=True)
         reviews = scanner.load_reviewed_findings()
 
@@ -100,7 +100,7 @@ class BioStudiesSourceTests(unittest.TestCase):
             with patch.object(scanner, "load_reviewed_findings", return_value=reviews - {missing}):
                 self.assertEqual(counts(ORIGINAL), (1, 2, 1, 1))
         self.assertEqual(counts(ORIGINAL), (0, 2, 2, 0))
-        self.assertEqual(counts(TEMPORARY_MERGE), (1, 4, 2, 2))
+        self.assertEqual(counts(TEMPORARY_MERGE), (0, 4, 4, 0))
 
 
 @unittest.skipUnless(SOURCE and GITLEAKS_BINARY, "Pinned BioStudies source and native tool required")
