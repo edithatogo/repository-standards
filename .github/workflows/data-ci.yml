@@ -8,11 +8,11 @@ on:
       install-command:
         description: Trusted caller-maintained Bash code; never interpolate untrusted event data
         type: string
-        default: 'python -m pip install -e ".[test]"'
+        default: 'uv sync --frozen'
       test-command:
         description: Trusted caller-maintained Bash code; never interpolate untrusted event data
         type: string
-        default: "python -m pytest --cov --cov-report=xml"
+        default: 'uv run ruff check && uv run ruff format --check && uv run ty check && uv run pytest --cov --cov-report=xml'
       coverage-file:
         description: Single coverage report produced by the test command
         type: string
@@ -40,10 +40,10 @@ jobs:
         with:
           persist-credentials: false
       - id: setup
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ inputs.python-version }}
-          cache: pip
+          enable-cache: true
       - name: Run trusted caller installation
         id: install
         shell: bash
@@ -108,7 +108,7 @@ jobs:
               }
             ]
           caches: |
-            [{"name": "actions/setup-python", "outcome": "${{ steps.setup.outcome || 'not_run' }}", "hit": "${{ steps.setup.outputs.cache-hit }}"}]
+            [{"name": "astral-sh/setup-uv", "outcome": "${{ steps.setup.outcome || 'not_run' }}", "hit": "${{ steps.setup.outputs.cache-hit }}"}]
           receipts: >-
             ${{ steps.coverage-report.outputs.artifact-url && format('[{{"name":"Coverage data","url":"{0}"}}]', steps.coverage-report.outputs.artifact-url) || '[]' }}
 
