@@ -58,11 +58,15 @@ jobs:
         RUNNER_TEMP_DIR: ${{ runner.temp }}
       run: |
         set -euo pipefail
-        VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
-        python3 -I -m venv "$VENV_DIR"
-        "$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \
-          --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt
-        "$VENV_DIR/bin/python" -m pip check
+        [[ -d "scripts" && ! -L "scripts" ]]
+        [[ -f "scripts/agent_workflow_runtime.sh" && ! -L "scripts/agent_workflow_runtime.sh" ]]
+        [[ -f "scripts/agent_workflow_data.py" && ! -L "scripts/agent_workflow_data.py" ]]
+        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "scripts/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "scripts/agent_workflow_data.py" | sha256sum --check --status
+        bash "scripts/agent_workflow_runtime.sh" install
+        [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
+        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
     - name: Prepare context and task prompt
       id: prepare
       shell: bash
@@ -77,64 +81,11 @@ jobs:
         ISSUE_NUMBER: ''
       run: |
         set -euo pipefail
-        mkdir -p "$RUNNER_TEMP_DIR/tool_outputs"
-        VENV_PY="$RUNNER_TEMP_DIR/mswea-venv/bin/python"
-        "$VENV_PY" - "$CONFIG_PATH" "$TASK_FILE" "$RUNNER_TEMP_DIR/context.json" <<'PY'
-        from pathlib import Path
-        import json, os, re, sys, yaml
-        cfg = yaml.safe_load(Path(sys.argv[1]).read_text(encoding='utf-8'))
-        prompt = str(cfg['aw_template']['task_prompt']).strip()
-        Path(sys.argv[2]).write_text(prompt + '\n', encoding='utf-8')
-        agents_path = Path('AGENTS.md')
-        agents_md = agents_path.read_text(encoding='utf-8')[:3000] if agents_path.is_file() else ''
-        skills_index = []
-        for skill_file in sorted(Path('.agents/skills').glob('*/SKILL.md')):
-            raw = skill_file.read_text(encoding='utf-8', errors='replace')
-            m = re.match(r'\A---\r?\n(.*?)\r?\n---', raw, re.DOTALL)
-            if not m:
-                continue
-            fm = yaml.safe_load(m.group(1)) or {}
-            if isinstance(fm, dict) and fm.get('name'):
-                skills_index.append({
-                    'name': str(fm.get('name', '')),
-                    'description': str(fm.get('description', '')).strip()[:200],
-                    'path': str(skill_file),
-                })
-        ctx = {
-            'repository': os.environ.get('REPO_NAME', ''),
-            'event_name': os.environ.get('EVENT_NAME', ''),
-            'pr_number': os.environ.get('PR_NUMBER', '').strip(),
-            'issue_number': os.environ.get('ISSUE_NUMBER', '').strip(),
-            'agents_md': agents_md,
-            'skills_index': skills_index,
-            'preceding_deterministic_workflow': (json.loads(Path('config/workflow-pairing-registry.json').read_text(encoding='utf-8')).get('agent_to_deterministic', {}).get('agent-performance-analyzer.yml', '') if Path('config/workflow-pairing-registry.json').is_file() else ''),
-        }
-        Path(sys.argv[3]).write_text(json.dumps(ctx, indent=2) + '\n', encoding='utf-8')
-        PY
-        rm -f "$RUNNER_TEMP_DIR/agent_report.md" "$RUNNER_TEMP_DIR/agent_labels.json" "$RUNNER_TEMP_DIR/pr.diff"
-        if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
-          gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels,comments,reviews > "$RUNNER_TEMP_DIR/pr.json"
-          gh pr diff "$PR_NUMBER" -R "$REPO_NAME" > "$RUNNER_TEMP_DIR/pr.diff"
-          python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/pr.json" <<'PY'
-        import json, sys
-        from pathlib import Path
-        ctx_path = Path(sys.argv[1])
-        ctx = json.loads(ctx_path.read_text(encoding='utf-8'))
-        pr = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))
-        pr['comments'] = (pr.get('comments') or [])[-15:]
-        pr['reviews'] = (pr.get('reviews') or [])[-10:]
-        ctx['pull_request'] = pr
-        ctx_path.write_text(json.dumps(ctx, indent=2) + '\n', encoding='utf-8')
-        PY
-          rm -f "$RUNNER_TEMP_DIR/pr.json"
-        fi
-        NEEDS_AGENT="true"
-        if [[ "$EVENT_NAME" != "workflow_dispatch" && "$EVENT_NAME" != "workflow_call" ]]; then
-          if [[ ! -s "$RUNNER_TEMP_DIR/pr.diff" ]]; then
-            NEEDS_AGENT="false"
-          fi
-        fi
-        printf "needs_agent=%s\n" "$NEEDS_AGENT" >> "$GITHUB_OUTPUT"
+        [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
+        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" prepare performance-analyzer pr false false false
     - name: Start local llama-server (MTP)
       id: local-llm
       uses: ./.github/actions/setup-local-llm
@@ -157,35 +108,26 @@ jobs:
         RUNNER_TEMP_DIR: ${{ runner.temp }}
       run: |
         set -euo pipefail
-        VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"
-        env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \
-          -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
-          -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \
-          "$VENV_DIR/bin/python" scripts/local_agent_maintenance.py run \
-          --config "$CONFIG_PATH" \
-          --endpoint "$ENDPOINT" \
-          --model-alias "$MODEL_ALIAS" \
-          --max-steps "$MAX_STEPS" \
-          --repo-name "$REPO_NAME" \
-          --cwd "." \
-          --task-file "$TASK_FILE" \
-          --receipt-out "${RUNNER_TEMP_DIR}/agent-receipt.json"
+        [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
+        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" run
       if: steps.prepare.outputs.needs_agent != 'false'
     - name: Stop local llama-server process
       if: always()
       shell: bash
       env:
         PID_FILE: ${{ runner.temp }}/llama-server.pid
+        RUNNER_TEMP_DIR: ${{ runner.temp }}
       run: |
         set -euo pipefail
-        if [[ -f "$PID_FILE" ]]; then
-          SERVER_PID="$(cat "$PID_FILE")"
-          if [[ "$SERVER_PID" =~ ^[0-9]+$ ]] && kill -0 "$SERVER_PID" 2>/dev/null; then
-            kill "$SERVER_PID" 2>/dev/null || true
-            sleep 1
-            kill -9 "$SERVER_PID" 2>/dev/null || true
-          fi
-        fi
+        [[ -f "$PID_FILE" ]] || exit 0
+        [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
+        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" stop
     - name: Publish deterministic outputs
       if: success() && steps.prepare.outputs.needs_agent != 'false'
       shell: bash
@@ -199,32 +141,8 @@ jobs:
         ISSUE_NUMBER: ''
       run: |
         set -euo pipefail
-        REPORT_FILE="$RUNNER_TEMP_DIR/agent_report.md"
-        LABELS_FILE="$RUNNER_TEMP_DIR/agent_labels.json"
-        if [[ -s "$REPORT_FILE" ]]; then
-          cat "$REPORT_FILE" >> "$GITHUB_STEP_SUMMARY"
-        else
-          echo "No agent_report.md produced." >> "$GITHUB_STEP_SUMMARY"
-          exit 0
-        fi
-        if [[ "$DRY_RUN" != "false" ]]; then
-          echo "Dry run enabled; report written to step summary only."
-          exit 0
-        fi
-        if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then THREAD_ID="agent-performance-analyzer-pr-${PR_NUMBER}"; elif [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then THREAD_ID="agent-performance-analyzer-issue-${ISSUE_NUMBER}"; else THREAD_ID="agent-performance-analyzer-repo"; fi
-        MARKER="<!-- agent-thread:${THREAD_ID} -->"
-        MARKER_REPORT="$RUNNER_TEMP_DIR/agent_report_marked.md"
-        { printf "%s\n\n" "$MARKER"; cat "$REPORT_FILE"; } > "$MARKER_REPORT"
-        upsert_comment() {
-          local target_num="$1"
-          local existing_id
-          existing_id="$(gh api "repos/${REPO_NAME}/issues/${target_num}/comments?per_page=100" | jq -r --arg marker "$MARKER" '[.[] | select((.body // "") | contains($marker))] | .[0].id // empty' || true)"
-          if [[ -n "$existing_id" ]]; then
-            gh api -X PATCH "repos/${REPO_NAME}/issues/comments/${existing_id}" -F body=@"$MARKER_REPORT" >/dev/null
-          else
-            gh api -X POST "repos/${REPO_NAME}/issues/${target_num}/comments" -F body=@"$MARKER_REPORT" >/dev/null
-          fi
-        }
-        if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
-          upsert_comment "$PR_NUMBER"
-        fi
+        [[ -d "$RUNNER_TEMP_DIR/agent-workflow-runtime" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" ]]
+        [[ -f "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" && ! -L "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" ]]
+        printf '%s  %s\n' dcb5a80dda64a01430869f9b1c297d02bec95931b963bc00b56fb5a95ceddca2 "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" c6fb58cc3dde159ba3ba2c7858261b51e71fb26070e5eced0dc4f693d82f99ad "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_data.py" | sha256sum --check --status
+        bash "$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh" publish performance-analyzer 'Performance Analyzer' pr add-comment 3 false

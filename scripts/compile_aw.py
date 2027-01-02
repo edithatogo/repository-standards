@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 from pathlib import Path
 import re
+import shlex
 from typing import Any
 
 import yaml
@@ -38,6 +40,7 @@ PINNED_UPLOAD_ARTIFACT = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f47
 
 PROMPT_CHAR_LIMIT = 6000
 MAX_SAFE_LABEL_COUNT = 5
+PUBLISH_OUTPUTS = frozenset({"add-comment", "add-labels", "create-issue", "create-pull-request", "update-issue"})
 
 ACCURATE_SLUGS = frozenset({
     "error-handling-reviewer",
@@ -564,6 +567,36 @@ def _build_job_if(
     )
 
 
+RUNTIME_FILES = ("agent_workflow_runtime.sh", "agent_workflow_data.py")
+RUNTIME_SNAPSHOT = "$RUNNER_TEMP_DIR/agent-workflow-runtime"
+
+
+def _runtime_verification(directory: str) -> list[str]:
+    """Bind extracted code to the workflow's reviewed source, before execution."""
+    lines = [f'[[ -d "{directory}" && ! -L "{directory}" ]]']
+    pairs = []
+    for name in RUNTIME_FILES:
+        path = f"{directory}/{name}"
+        lines.append(f'[[ -f "{path}" && ! -L "{path}" ]]')
+        digest = hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+        pairs.append(f'{digest} "{path}"')
+    lines.append("printf '%s  %s\\n' " + " ".join(pairs) + " | sha256sum --check --status")
+    return lines
+
+
+def _runtime_script(operation: str, *arguments: str) -> str:
+    directory = "scripts" if operation == "install" else RUNTIME_SNAPSHOT
+    lines = ["set -euo pipefail"]
+    if operation == "stop":
+        # Preserve harmless cleanup after an install failure with no server PID.
+        lines.append('[[ -f "$PID_FILE" ]] || exit 0')
+    lines.extend(_runtime_verification(directory))
+    lines.append(f'bash "{directory}/agent_workflow_runtime.sh" ' + shlex.join((operation, *arguments)))
+    if operation == "install":
+        lines.extend(_runtime_verification(RUNTIME_SNAPSHOT))
+    return "\n".join(lines) + "\n"
+
+
 def _build_precheck_script(
     *,
     config_rel: str,
@@ -573,201 +606,10 @@ def _build_precheck_script(
     include_failed_checks: bool = False,
     slug: str = "",
 ) -> str:
-    lines = [
-        "set -euo pipefail",
-        'mkdir -p "$RUNNER_TEMP_DIR/tool_outputs"',
-        'VENV_PY="$RUNNER_TEMP_DIR/mswea-venv/bin/python"',
-        '"$VENV_PY" - "$CONFIG_PATH" "$TASK_FILE" "$RUNNER_TEMP_DIR/context.json" <<\'PY\'',
-        "from pathlib import Path",
-        "import json, os, re, sys, yaml",
-        "cfg = yaml.safe_load(Path(sys.argv[1]).read_text(encoding='utf-8'))",
-        "prompt = str(cfg['aw_template']['task_prompt']).strip()",
-        "Path(sys.argv[2]).write_text(prompt + '\\n', encoding='utf-8')",
-        "agents_path = Path('AGENTS.md')",
-        "agents_md = agents_path.read_text(encoding='utf-8')[:3000] if agents_path.is_file() else ''",
-        "skills_index = []",
-        "for skill_file in sorted(Path('.agents/skills').glob('*/SKILL.md')):",
-        "    raw = skill_file.read_text(encoding='utf-8', errors='replace')",
-        "    m = re.match(r'\\A---\\r?\\n(.*?)\\r?\\n---', raw, re.DOTALL)",
-        "    if not m:",
-        "        continue",
-        "    fm = yaml.safe_load(m.group(1)) or {}",
-        "    if isinstance(fm, dict) and fm.get('name'):",
-        "        skills_index.append({",
-        "            'name': str(fm.get('name', '')),",
-        "            'description': str(fm.get('description', '')).strip()[:200],",
-        "            'path': str(skill_file),",
-        "        })",
-        "ctx = {",
-        "    'repository': os.environ.get('REPO_NAME', ''),",
-        "    'event_name': os.environ.get('EVENT_NAME', ''),",
-        "    'pr_number': os.environ.get('PR_NUMBER', '').strip(),",
-        "    'issue_number': os.environ.get('ISSUE_NUMBER', '').strip(),",
-        "    'agents_md': agents_md,",
-        "    'skills_index': skills_index,",
-        "    'preceding_deterministic_workflow': (json.loads(Path('config/workflow-pairing-registry.json').read_text(encoding='utf-8')).get('agent_to_deterministic', {}).get('agent-" + slug + ".yml', '') if Path('config/workflow-pairing-registry.json').is_file() else ''),",
-        "}",
-        "Path(sys.argv[3]).write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
-        "PY",
-        'rm -f "$RUNNER_TEMP_DIR/agent_report.md" "$RUNNER_TEMP_DIR/agent_labels.json" "$RUNNER_TEMP_DIR/pr.diff"',
-    ]
-    if conflict_resolver:
-        lines.extend([
-            'HAS_CONFLICTS="false"',
-            'BASE_REF=""',
-            'HEAD_REF=""',
-            'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels,comments,reviews > "$RUNNER_TEMP_DIR/pr.json"',
-            '  BASE_REF="$("$VENV_PY" -c \'import json,sys; print(json.load(open(sys.argv[1]))["baseRefName"])\' "$RUNNER_TEMP_DIR/pr.json")"',
-            '  HEAD_REF="$("$VENV_PY" -c \'import json,sys; print(json.load(open(sys.argv[1]))["headRefName"])\' "$RUNNER_TEMP_DIR/pr.json")"',
-            '  git fetch origin "$BASE_REF" "$HEAD_REF"',
-            '  git checkout --detach "origin/${HEAD_REF}"',
-            '  git merge --no-commit --no-ff "origin/${BASE_REF}" || true',
-            '  CONFLICT_FILES="$(git diff --name-only --diff-filter=U)"',
-            '  if [[ -n "$CONFLICT_FILES" ]]; then',
-            '    HAS_CONFLICTS="true"',
-            '  fi',
-            '  python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/pr.json" "$CONFLICT_FILES" <<\'PY\'',
-            "import json, sys",
-            "from pathlib import Path",
-            "ctx_path = Path(sys.argv[1])",
-            "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
-            "pr = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
-            "pr['comments'] = (pr.get('comments') or [])[-15:]",
-            "pr['reviews'] = (pr.get('reviews') or [])[-10:]",
-            "ctx['pull_request'] = pr",
-            "ctx['conflicted_files'] = [line for line in sys.argv[3].splitlines() if line.strip()]",
-            "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
-            "PY",
-            '  rm -f "$RUNNER_TEMP_DIR/pr.json"',
-            'fi',
-            'printf "has_conflicts=%s\\n" "$HAS_CONFLICTS" >> "$GITHUB_OUTPUT"',
-            'printf "base_ref=%s\\n" "$BASE_REF" >> "$GITHUB_OUTPUT"',
-            'printf "head_ref=%s\\n" "$HEAD_REF" >> "$GITHUB_OUTPUT"',
-            'printf "needs_agent=%s\\n" "$HAS_CONFLICTS" >> "$GITHUB_OUTPUT"',
-        ])
-    elif context_kind == "pr" or accept_pr_target:
-        lines.extend([
-            'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  gh pr view "$PR_NUMBER" -R "$REPO_NAME" --json number,title,body,author,baseRefName,headRefName,files,labels,comments,reviews > "$RUNNER_TEMP_DIR/pr.json"',
-            '  gh pr diff "$PR_NUMBER" -R "$REPO_NAME" > "$RUNNER_TEMP_DIR/pr.diff"',
-            '  python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/pr.json" <<\'PY\'',
-            "import json, sys",
-            "from pathlib import Path",
-            "ctx_path = Path(sys.argv[1])",
-            "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
-            "pr = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
-            "pr['comments'] = (pr.get('comments') or [])[-15:]",
-            "pr['reviews'] = (pr.get('reviews') or [])[-10:]",
-            "ctx['pull_request'] = pr",
-            "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
-            "PY",
-            '  rm -f "$RUNNER_TEMP_DIR/pr.json"',
-            'fi',
-        ])
-        if include_failed_checks:
-            lines.extend([
-                'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
-                '  gh pr checks "$PR_NUMBER" -R "$REPO_NAME" --json name,state,link > "$RUNNER_TEMP_DIR/pr_checks.json" || echo "[]" > "$RUNNER_TEMP_DIR/pr_checks.json"',
-                '  python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/pr_checks.json" <<\'PY\'',
-                "import json, sys",
-                "from pathlib import Path",
-                "ctx_path = Path(sys.argv[1])",
-                "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
-                "checks = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
-                "ctx['failed_checks'] = [c for c in checks if isinstance(c, dict) and str(c.get('state', '')).upper() in ('FAILURE', 'FAIL', 'ERROR', 'TIMED_OUT')][:15]",
-                "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
-                "PY",
-                '  rm -f "$RUNNER_TEMP_DIR/pr_checks.json"',
-                'fi',
-            ])
-    elif slug in ("cve-tracker", "dependency-vulnerability-alert", "dependency-update-summary"):
-        lines.extend([
-            'gh api "repos/${REPO_NAME}/dependabot/alerts?state=open&per_page=15" --jq "[.[] | {number, state, package: .dependency.package.name, severity: .security_advisory.severity, ghsa: .security_advisory.ghsa_id, summary: .security_advisory.summary}]" > "$RUNNER_TEMP_DIR/dep_alerts.json" 2>/dev/null || echo "[]" > "$RUNNER_TEMP_DIR/dep_alerts.json"',
-            'gh api "repos/${REPO_NAME}/code-scanning/alerts?state=open&per_page=15" --jq "[.[] | {number, rule: .rule.id, severity: .rule.security_severity_level, path: .most_recent_instance.location.path}]" > "$RUNNER_TEMP_DIR/cs_alerts.json" 2>/dev/null || echo "[]" > "$RUNNER_TEMP_DIR/cs_alerts.json"',
-            'python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/dep_alerts.json" "$RUNNER_TEMP_DIR/cs_alerts.json" <<\'PY\'',
-            "import json, sys",
-            "from pathlib import Path",
-            "ctx_path = Path(sys.argv[1])",
-            "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
-            "dep = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8')) if Path(sys.argv[2]).is_file() else []",
-            "cs = json.loads(Path(sys.argv[3]).read_text(encoding='utf-8')) if Path(sys.argv[3]).is_file() else []",
-            "manifests = sorted({str(p) for pat in ('pyproject.toml', 'package.json', 'Cargo.toml', '**/requirements*.txt') for p in Path('.').glob(pat) if '.git' not in p.parts})[:30]",
-            "ctx['deterministic_scan'] = {'dependabot_alerts': dep, 'code_scanning_alerts': cs, 'manifests': manifests}",
-            "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
-            "PY",
-            'rm -f "$RUNNER_TEMP_DIR/dep_alerts.json" "$RUNNER_TEMP_DIR/cs_alerts.json"',
-        ])
-    elif slug == "setup-validator":
-        lines.extend([
-            'python3 - "$RUNNER_TEMP_DIR/context.json" <<\'PY\'',
-            "import json, sys",
-            "from pathlib import Path",
-            "ctx_path = Path(sys.argv[1])",
-            "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
-            "readme = Path('README.md')",
-            "top_files = sorted(p.name for p in Path('.').iterdir() if p.name != '.git')[:40]",
-            "tooling = sorted(str(p) for p in Path('tooling').glob('*') if p.is_file())[:25] if Path('tooling').is_dir() else []",
-            "ctx['deterministic_scan'] = {'top_level': top_files, 'tooling_files': tooling, 'has_pyproject': Path('pyproject.toml').is_file(), 'readme_head': readme.read_text(encoding='utf-8').splitlines()[:120] if readme.is_file() else []}",
-            "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
-            "PY",
-        ])
-        lines.extend([
-            'python3 - "$RUNNER_TEMP_DIR/context.json" "$TASK_FILE" <<\'PY\'',
-            'import json, sys',
-            'from pathlib import Path',
-            "ctx = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))",
-            "scan = ctx.get('deterministic_scan')",
-            'if scan:',
-            '    summary = json.dumps(scan, indent=2)[:1800]',
-            '    tf = Path(sys.argv[2])',
-            "    tf.write_text(tf.read_text(encoding='utf-8').rstrip() + '\\n\\n## Pre-hydrated deterministic_scan\\n```json\\n' + summary + '\\n```\\n', encoding='utf-8')",
-            'PY',
-        ])
-    elif context_kind == "issue":
-        lines.extend([
-            'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  gh issue view "$ISSUE_NUMBER" -R "$REPO_NAME" --json number,title,body,author,labels,state,comments > "$RUNNER_TEMP_DIR/issue.json"',
-            '  python3 - "$RUNNER_TEMP_DIR/context.json" "$RUNNER_TEMP_DIR/issue.json" <<\'PY\'',
-            "import json, sys",
-            "from pathlib import Path",
-            "ctx_path = Path(sys.argv[1])",
-            "ctx = json.loads(ctx_path.read_text(encoding='utf-8'))",
-            "issue = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
-            "issue['comments'] = (issue.get('comments') or [])[-15:]",
-            "ctx['issue'] = issue",
-            "ctx_path.write_text(json.dumps(ctx, indent=2) + '\\n', encoding='utf-8')",
-            "PY",
-            '  rm -f "$RUNNER_TEMP_DIR/issue.json"',
-            'fi',
-        ])
-    if not conflict_resolver:
-        gate_lines: list[str] = []
-        if include_failed_checks:
-            gate_lines.extend([
-                '  if ! python3 -c "import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get(\'failed_checks\') else 1)" "$RUNNER_TEMP_DIR/context.json"; then',
-                '    NEEDS_AGENT="false"',
-                '  fi',
-            ])
-        elif context_kind == "pr" or accept_pr_target:
-            gate_lines.extend([
-                '  if [[ ! -s "$RUNNER_TEMP_DIR/pr.diff" ]]; then',
-                '    NEEDS_AGENT="false"',
-                '  fi',
-            ])
-        elif context_kind == "issue":
-            gate_lines.extend([
-                '  if [[ ! "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-                '    NEEDS_AGENT="false"',
-                '  fi',
-            ])
-        lines.append('NEEDS_AGENT="true"')
-        if gate_lines:
-            lines.append('if [[ "$EVENT_NAME" != "workflow_dispatch" && "$EVENT_NAME" != "workflow_call" ]]; then')
-            lines.extend(gate_lines)
-            lines.append('fi')
-        lines.append('printf "needs_agent=%s\\n" "$NEEDS_AGENT" >> "$GITHUB_OUTPUT"')
-    return "\n".join(lines) + "\n"
+    return _runtime_script(
+        "prepare", slug, context_kind, str(conflict_resolver).lower(),
+        str(accept_pr_target).lower(), str(include_failed_checks).lower(),
+    )
 
 
 def _build_publish_script(
@@ -778,224 +620,10 @@ def _build_publish_script(
     safe_outputs: dict[str, Any],
     conflict_resolver: bool = False,
 ) -> str:
-    max_labels = _safe_label_limit(safe_outputs)
-    lines = [
-        "set -euo pipefail",
-        'REPORT_FILE="$RUNNER_TEMP_DIR/agent_report.md"',
-        'LABELS_FILE="$RUNNER_TEMP_DIR/agent_labels.json"',
-        'if [[ -s "$REPORT_FILE" ]]; then',
-        '  cat "$REPORT_FILE" >> "$GITHUB_STEP_SUMMARY"',
-        'else',
-        '  echo "No agent_report.md produced." >> "$GITHUB_STEP_SUMMARY"',
-        '  exit 0',
-        'fi',
-        'if [[ "$DRY_RUN" != "false" ]]; then',
-        '  echo "Dry run enabled; report written to step summary only."',
-        '  exit 0',
-        'fi',
-        f'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then THREAD_ID="agent-{slug}-pr-${{PR_NUMBER}}"; '
-        f'elif [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then THREAD_ID="agent-{slug}-issue-${{ISSUE_NUMBER}}"; '
-        f'else THREAD_ID="agent-{slug}-repo"; fi',
-        'MARKER="<!-- agent-thread:${THREAD_ID} -->"',
-        'MARKER_REPORT="$RUNNER_TEMP_DIR/agent_report_marked.md"',
-        '{ printf "%s\\n\\n" "$MARKER"; cat "$REPORT_FILE"; } > "$MARKER_REPORT"',
-        'upsert_comment() {',
-        '  local target_num="$1"',
-        '  local existing_id',
-        '  existing_id="$(gh api "repos/${REPO_NAME}/issues/${target_num}/comments?per_page=100" | jq -r --arg marker "$MARKER" \'[.[] | select((.body // "") | contains($marker))] | .[0].id // empty\' || true)"',
-        '  if [[ -n "$existing_id" ]]; then',
-        '    gh api -X PATCH "repos/${REPO_NAME}/issues/comments/${existing_id}" -F body=@"$MARKER_REPORT" >/dev/null',
-        '  else',
-        '    gh api -X POST "repos/${REPO_NAME}/issues/${target_num}/comments" -F body=@"$MARKER_REPORT" >/dev/null',
-        '  fi',
-        '}',
-    ]
-    if "create-issue" in safe_outputs or _repo_accepts_pr_target(context_kind, safe_outputs):
-        lines.extend([
-            'upsert_issue() {',
-            '  local issue_title="$1"',
-            '  local existing_issue',
-            '  existing_issue="$(gh issue list -R "$REPO_NAME" --state open --limit 100 --json number,body | jq -r --arg marker "$MARKER" \'[.[] | select((.body // "") | contains($marker))] | .[0].number // empty\' || true)"',
-            '  if [[ -n "$existing_issue" ]]; then',
-            '    gh issue edit "$existing_issue" -R "$REPO_NAME" --body-file "$MARKER_REPORT" >/dev/null',
-            '  else',
-            '    gh issue create -R "$REPO_NAME" --title "$issue_title" --body-file "$MARKER_REPORT" >/dev/null',
-            '  fi',
-            '}',
-        ])
-    if conflict_resolver:
-        lines.extend([
-            'if [[ -n "$(git status --porcelain)" && "$PR_NUMBER" =~ ^[0-9]+$ && -n "$BASE_REF" ]]; then',
-            '  if git grep -nE \'^(<<<<<<<|=======|>>>>>>>)\' -- .; then',
-            '    echo "::error::Unresolved conflict markers remain; refusing to publish candidate PR."',
-            '    exit 1',
-            '  fi',
-            '  "$RUNNER_TEMP_DIR/mswea-venv/bin/python" scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"',
-            '  BRANCH="agent/conflict-fix-pr-${PR_NUMBER}"',
-            '  git config user.name "github-actions[bot]"',
-            '  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
-            '  gh auth setup-git',
-            '  git checkout -B "$BRANCH"',
-            '  git add -A',
-            '  git commit -m "chore(agent): resolve merge conflicts for PR #${PR_NUMBER}"',
-            '  EXISTING_PR="$(gh pr list -R "$REPO_NAME" --state open --head "$BRANCH" --json url --jq ".[0].url // empty")"',
-            '  git push --force-with-lease origin "$BRANCH"',
-            '  if [[ -n "$EXISTING_PR" ]]; then',
-            '    CANDIDATE_URL="$EXISTING_PR"',
-            '  else',
-            '    CANDIDATE_URL="$(gh pr create -R "$REPO_NAME" --base "$BASE_REF" --head "$BRANCH" --title "chore(agent): resolve conflicts for PR #${PR_NUMBER}" --body-file "$MARKER_REPORT")"',
-            '  fi',
-            '  printf "\\n\\nCandidate conflict-resolution PR: %s\\n" "$CANDIDATE_URL" >> "$MARKER_REPORT"',
-            'fi',
-        ])
-    elif "create-pull-request" in safe_outputs:
-        lines.extend([
-            'if [[ -n "$(git status --porcelain)" ]]; then',
-            '  "$RUNNER_TEMP_DIR/mswea-venv/bin/python" scripts/local_agent_maintenance.py check-diff --repo-dir . --config "$CONFIG_PATH"',
-            '  BRANCH="$THREAD_ID"',
-            '  git config user.name "github-actions[bot]"',
-            '  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"',
-            '  gh auth setup-git',
-            '  git checkout -B "$BRANCH"',
-            '  git add -A',
-            f'  git commit -m "chore(agent): {slug}"',
-            '  EXISTING_PR="$(gh pr list -R "$REPO_NAME" --state open --head "$BRANCH" --json url --jq ".[0].url // empty")"',
-            '  if [[ "${SIGN_COMMITS:-false}" == "true" ]]; then',
-            '    REMOTE_OID="$(git ls-remote origin "refs/heads/${BRANCH}" | awk \'{print $1}\')"',
-            '    if [[ -z "$REMOTE_OID" ]]; then',
-            '      BASE_OID="$(git rev-parse HEAD~1)"',
-            '      REPO_NODE_ID="$(gh repo view "$REPO_NAME" --json id --jq .id)"',
-            '      gh api graphql -f query="mutation($o:ID!,$r:String!,$oid:GitObjectID!){createRef(input:{repositoryId:$o,name:$r,oid:$oid}){ref{id}}}" -f o="$REPO_NODE_ID" -f r="refs/heads/${BRANCH}" -f oid="$BASE_OID" >/dev/null',
-            '      EXPECTED_OID="$BASE_OID"',
-            '    else',
-            '      EXPECTED_OID="$REMOTE_OID"',
-            '    fi',
-            '    ADD_JSON="$(python3 -c "import base64,json,pathlib,subprocess; files=[f for f in subprocess.check_output([\x27git\x27,\x27diff\x27,\x27--name-only\x27,\x27--diff-filter=AM\x27,\x27HEAD~1\x27,\x27HEAD\x27],text=True).splitlines() if f]; print(json.dumps([{\x27path\x27:f,\x27contents\x27:base64.b64encode(pathlib.Path(f).read_bytes()).decode()} for f in files]))")"',
-            '    DEL_JSON="$(python3 -c "import json,subprocess; files=[f for f in subprocess.check_output([\x27git\x27,\x27diff\x27,\x27--name-only\x27,\x27--diff-filter=D\x27,\x27HEAD~1\x27,\x27HEAD\x27],text=True).splitlines() if f]; print(json.dumps([{\x27path\x27:f} for f in files]))")"',
-            '    gh api graphql --input - <<EOF >/dev/null',
-            '{"query":"mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}","variables":{"input":{"branch":{"repositoryNameWithOwner":"${REPO_NAME}","branchName":"${BRANCH}"},"expectedHeadOid":"${EXPECTED_OID}","message":{"headline":"chore(agent): ' + slug + '"},"fileChanges":{"additions":${ADD_JSON},"deletions":${DEL_JSON}}}}}',
-            'EOF',
-            '  else',
-            '    git push --force-with-lease origin "$BRANCH"',
-            '  fi',
-            '  if [[ -z "$EXISTING_PR" ]]; then',
-            f'    gh pr create -R "$REPO_NAME" --head "$BRANCH" --title "{title}" --body-file "$MARKER_REPORT"',
-            '  fi',
-            'fi',
-        ])
-    if "add-comment" in safe_outputs:
-        if context_kind == "pr":
-            lines.extend([
-                'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
-                '  upsert_comment "$PR_NUMBER"',
-                'fi',
-            ])
-        elif context_kind == "issue":
-            lines.extend([
-                'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-                '  upsert_comment "$ISSUE_NUMBER"',
-                'fi',
-            ])
-        elif _repo_accepts_pr_target(context_kind, safe_outputs):
-            lines.extend([
-                'if [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
-                '  upsert_comment "$PR_NUMBER"',
-                'elif [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-                '  upsert_comment "$ISSUE_NUMBER"',
-                'else',
-                f'  upsert_issue "{title}"',
-                'fi',
-            ])
-    elif "update-issue" in safe_outputs:
-        lines.extend([
-            'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  upsert_comment "$ISSUE_NUMBER"',
-            'fi',
-        ])
-    if "add-labels" in safe_outputs:
-        target_cmd = "pr" if context_kind == "pr" else "issue"
-        num_var = "PR_NUMBER" if context_kind == "pr" else "ISSUE_NUMBER"
-        lines.extend([
-            f'if [[ -s "$LABELS_FILE" && "${num_var}" =~ ^[0-9]+$ ]]; then',
-            f'  MAX_LABELS={max_labels}',
-            '  EXISTING_LABELS_FILE="$RUNNER_TEMP_DIR/existing_labels.json"',
-            '  gh label list -R "$REPO_NAME" --limit 200 --json name --jq \'[.[].name]\' > "$EXISTING_LABELS_FILE"',
-            '  mapfile -t LABELS < <(python3 - "$MAX_LABELS" "$LABELS_FILE" "$EXISTING_LABELS_FILE" <<\'PY\'',
-            "import json, sys",
-            "from pathlib import Path",
-            "max_n = int(sys.argv[1])",
-            "data = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))",
-            "existing = set(json.loads(Path(sys.argv[3]).read_text(encoding='utf-8')))",
-            "if isinstance(data, list):",
-            "    emitted = []",
-            "    for item in data:",
-            "        if isinstance(item, str) and item.strip() in existing and item.strip() not in emitted:",
-            "            emitted.append(item.strip())",
-            "        if len(emitted) >= max_n:",
-            "            break",
-            "    for label in emitted:",
-            "        print(label)",
-            "PY",
-            '  )',
-            '  for lbl in "${LABELS[@]}"; do',
-            f'    gh {target_cmd} edit "${num_var}" -R "$REPO_NAME" --add-label "$lbl"',
-            '  done',
-            'fi',
-        ])
-    if "create-issue" in safe_outputs:
-        if context_kind == "issue":
-            lines.extend([
-                'if [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-                '  upsert_comment "$ISSUE_NUMBER"',
-                'else',
-                f'  upsert_issue "{title}"',
-                'fi',
-            ])
-        else:
-            lines.append(f'upsert_issue "{title}"')
-    if slug == "auto-assign-reviewer":
-        lines.extend([
-            'REV_FILE="$RUNNER_TEMP_DIR/agent_reviewers.json"',
-            'if [[ -s "$REV_FILE" && "$PR_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  COLLABS_FILE="$RUNNER_TEMP_DIR/collabs.json"',
-            '  gh api "repos/${REPO_NAME}/collaborators?per_page=100" --jq "[.[].login]" > "$COLLABS_FILE" || echo "[]" > "$COLLABS_FILE"',
-            '  mapfile -t REVIEWERS < <(python3 - "$REV_FILE" "$COLLABS_FILE" <<\'PY\'',
-            "import json, sys",
-            "from pathlib import Path",
-            "wanted = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))",
-            "allowed = set(json.loads(Path(sys.argv[2]).read_text(encoding='utf-8')))",
-            "if isinstance(wanted, list):",
-            "    for login in wanted[:3]:",
-            "        if isinstance(login, str) and login.strip() in allowed:",
-            "            print(login.strip())",
-            "PY",
-            '  )',
-            '  for rev in "${REVIEWERS[@]}"; do',
-            '    gh pr edit "$PR_NUMBER" -R "$REPO_NAME" --add-reviewer "$rev" || true',
-            '  done',
-            'fi',
-        ])
-    if slug == "milestone-assigner":
-        lines.extend([
-            'MS_FILE="$RUNNER_TEMP_DIR/agent_milestone.txt"',
-            'if [[ -s "$MS_FILE" && "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]; then',
-            '  MS_LIST="$RUNNER_TEMP_DIR/milestones.json"',
-            '  gh api "repos/${REPO_NAME}/milestones?state=open&per_page=100" --jq "[.[].title]" > "$MS_LIST" || echo "[]" > "$MS_LIST"',
-            '  MS_TITLE="$(python3 - "$MS_FILE" "$MS_LIST" <<\'PY\'',
-            "import json, sys",
-            "from pathlib import Path",
-            "wanted = Path(sys.argv[1]).read_text(encoding='utf-8').strip()",
-            "allowed = set(json.loads(Path(sys.argv[2]).read_text(encoding='utf-8')))",
-            "if wanted in allowed:",
-            "    print(wanted)",
-            "PY",
-            '  )"',
-            '  if [[ -n "$MS_TITLE" ]]; then',
-            '    gh issue edit "$ISSUE_NUMBER" -R "$REPO_NAME" --milestone "$MS_TITLE" || true',
-            '  fi',
-            'fi',
-        ])
-    return "\n".join(lines) + "\n"
+    return _runtime_script(
+        "publish", slug, title, context_kind, ",".join(sorted(safe_outputs.keys() & PUBLISH_OUTPUTS)),
+        str(_safe_label_limit(safe_outputs)), str(conflict_resolver).lower(),
+    )
 
 
 def _build_publisher_canary_steps() -> list[dict[str, Any]]:
@@ -1147,16 +775,7 @@ def build_workflow(
         "name": "Install pinned local-agent venv",
         "shell": "bash",
         "env": {"RUNNER_TEMP_DIR": "${{ runner.temp }}"},
-        "run": _LiteralStr(
-            "\n".join([
-                "set -euo pipefail",
-                'VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"',
-                'python3 -I -m venv "$VENV_DIR"',
-                '"$VENV_DIR/bin/python" -m pip install --disable-pip-version-check --no-input \\',
-                "  --only-binary=:all: --require-hashes -r tooling/local-agent/requirements.txt",
-                '"$VENV_DIR/bin/python" -m pip check',
-            ]) + "\n"
-        ),
+        "run": _LiteralStr(_runtime_script("install")),
     }
 
     local_llm_step: dict[str, Any] = {
@@ -1183,24 +802,7 @@ def build_workflow(
             "TASK_FILE": "${{ runner.temp }}/agent-task.txt",
             "RUNNER_TEMP_DIR": "${{ runner.temp }}",
         },
-        "run": _LiteralStr(
-            "\n".join([
-                "set -euo pipefail",
-                'VENV_DIR="${RUNNER_TEMP_DIR}/mswea-venv"',
-                "env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \\",
-                "  -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \\",
-                "  -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \\",
-                '  "$VENV_DIR/bin/python" scripts/local_agent_maintenance.py run \\',
-                '  --config "$CONFIG_PATH" \\',
-                '  --endpoint "$ENDPOINT" \\',
-                '  --model-alias "$MODEL_ALIAS" \\',
-                '  --max-steps "$MAX_STEPS" \\',
-                '  --repo-name "$REPO_NAME" \\',
-                '  --cwd "." \\',
-                '  --task-file "$TASK_FILE" \\',
-                '  --receipt-out "${RUNNER_TEMP_DIR}/agent-receipt.json"',
-            ]) + "\n"
-        ),
+        "run": _LiteralStr(_runtime_script("run")),
     }
     if llm_if:
         local_llm_step["if"] = llm_if
@@ -1239,20 +841,8 @@ def build_workflow(
             "name": "Stop local llama-server process",
             "if": "always()",
             "shell": "bash",
-            "env": {"PID_FILE": "${{ runner.temp }}/llama-server.pid"},
-            "run": _LiteralStr(
-                "\n".join([
-                    "set -euo pipefail",
-                    'if [[ -f "$PID_FILE" ]]; then',
-                    '  SERVER_PID="$(cat "$PID_FILE")"',
-                    '  if [[ "$SERVER_PID" =~ ^[0-9]+$ ]] && kill -0 "$SERVER_PID" 2>/dev/null; then',
-                    '    kill "$SERVER_PID" 2>/dev/null || true',
-                    "    sleep 1",
-                    '    kill -9 "$SERVER_PID" 2>/dev/null || true',
-                    "  fi",
-                    "fi",
-                ]) + "\n"
-            ),
+            "env": {"PID_FILE": "${{ runner.temp }}/llama-server.pid", "RUNNER_TEMP_DIR": "${{ runner.temp }}"},
+            "run": _LiteralStr(_runtime_script("stop")),
         },
         {
             "name": "Publish deterministic outputs",
