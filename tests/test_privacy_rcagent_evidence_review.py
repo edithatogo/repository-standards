@@ -13,7 +13,7 @@ import re
 import tempfile
 import unittest
 from unittest.mock import patch
-import xml.etree.ElementTree as ET
+from xml.parsers import expat
 
 import privacy_scan
 import secrets_scan
@@ -52,6 +52,54 @@ def identity(row, fields):
 def registry(path):
     raw = path.read_bytes()
     return raw, json.loads(raw)["findings"]
+
+
+def gitleaks_review_rows():
+    """Read only the existing loader's validated hash/metadata review schema."""
+    registered = secrets_scan.load_reviewed_findings()
+    _, rows = registry(secrets_scan.TRUSTED_REVIEWED_FINDINGS)
+    fields = (*GITLEAKS_FIELDS, "reason", "evidence_urls")
+    if any(set(row) != set(fields) for row in rows):
+        raise AssertionError("Gitleaks review metadata schema changed")
+    if {identity(row, GITLEAKS_FIELDS) for row in rows} != registered:
+        raise AssertionError("Gitleaks review identities differ from the validated loader")
+    return [{field: row[field] for field in fields} for row in rows]
+
+
+def svg_definition_paths(text):
+    """Read namespace-aware SVG metadata without resolving DTDs or entities."""
+    parser = expat.ParserCreate(namespace_separator="}")
+    if not parser.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER):
+        raise ValueError("XML parameter entity parsing could not be disabled")
+    parser.UseForeignDTD(False)
+
+    def reject_definition(*_args):
+        raise ValueError("XML entity declarations and internal DTD subsets are disabled")
+
+    def doctype(_name, _system_id, _public_id, internal_subset):
+        if internal_subset:
+            reject_definition()
+
+    parser.StartDoctypeDeclHandler = doctype
+    parser.EntityDeclHandler = reject_definition
+    parser.UnparsedEntityDeclHandler = reject_definition
+    parser.ExternalEntityRefHandler = reject_definition
+    ancestors = []
+    paths = {}
+    namespace = "http://www.w3.org/2000/svg}"
+
+    def start(name, attributes):
+        if name == namespace + "path" and namespace + "defs" in ancestors:
+            paths[attributes.get("id")] = dict(attributes)
+        ancestors.append(name)
+
+    def end(_name):
+        ancestors.pop()
+
+    parser.StartElementHandler = start
+    parser.EndElementHandler = end
+    parser.Parse(text, True)
+    return paths
 
 
 def prior_registry_bytes(raw, count):
@@ -180,8 +228,8 @@ class RcagentEvidenceNativeTests(unittest.TestCase):
         cls.svg_blob = RECORD["source_files"][SVG_PATH]["blob"]
         cls.reviews = privacy_scan.load_privacy_reviews()
         cls.expected_privacy = {identity(row, PRESIDIO_FIELDS) for row in RECORD["presidio_identities"]}
-        cls.expected_secrets = {identity(row, GITLEAKS_FIELDS) for row in RECORD["gitleaks_identities"]}
-        _, cls.secret_rows = registry(secrets_scan.TRUSTED_REVIEWED_FINDINGS)
+        cls.expected_gitleaks_identities = {identity(row, GITLEAKS_FIELDS) for row in RECORD["gitleaks_identities"]}
+        cls.gitleaks_review_rows = gitleaks_review_rows()
 
     def privacy_observation(self, case, reviews, *, text=None, blob=None, profile="repository", staged=False):
         rows = privacy_scan.analyze_text(
@@ -195,7 +243,7 @@ class RcagentEvidenceNativeTests(unittest.TestCase):
         self.observations.append({"case": case, "scanner": "presidio", "counts": result})
         return rows, result
 
-    def secret_observation(self, case, entries):
+    def gitleaks_observation(self, case, entries):
         with tempfile.TemporaryDirectory(prefix="rcagent-review-registry-") as directory:
             target = Path(directory) / "reviewed-findings.json"
             target.write_bytes(canonical({"schema_version": 1, "findings": entries}))
@@ -222,9 +270,16 @@ class RcagentEvidenceNativeTests(unittest.TestCase):
         generator = RECORD["source_proof"]["generator"]
         plot = privacy_scan.git(self.root, "cat-file", "blob", RECORD["source_commit"] + ":" + generator["path"])
         self.assertEqual(digest(plot), generator["sha256"])
-        svg = ET.fromstring(self.svg)
-        paths = {element.attrib.get("id"): element for defs in svg.iter("{http://www.w3.org/2000/svg}defs")
-                 for element in defs.iter("{http://www.w3.org/2000/svg}path")}
+        for case, xml in (
+            ("internal subset", '<!DOCTYPE svg [<!ELEMENT svg EMPTY>]><svg xmlns="http://www.w3.org/2000/svg"/>'),
+            ("entity declaration", '<!DOCTYPE svg [<!ENTITY sample "unit-test">]><svg xmlns="http://www.w3.org/2000/svg"/>'),
+            ("malformed document", '<svg xmlns="http://www.w3.org/2000/svg"><defs></svg>'),
+        ):
+            with self.subTest(xml_input=case), self.assertRaises((ValueError, expat.ExpatError)):
+                svg_definition_paths(xml)
+        # An external DOCTYPE is present in the immutable Matplotlib SVG.
+        # Its identifier remains metadata; the parser never resolves it.
+        paths = svg_definition_paths(self.svg)
         for proof in RECORD["source_proof"]["presidio"]:
             row = proof["identity"]
             self.assertEqual(digest(self.svg[row["start"]:row["end"]].encode()), row["value_sha256"])
@@ -233,7 +288,7 @@ class RcagentEvidenceNativeTests(unittest.TestCase):
             match = re.search(r'<path\s+id="' + re.escape(proof["glyphId"]) + r'"\s+d="([^"]+)"', self.svg)
             self.assertIsNotNone(match, "Exact glyph path attribute was not found")
             self.assertTrue(match.start(1) <= row["start"] < row["end"] <= match.end(1), "Match leaves the one glyph path")
-            self.assertTrue(element.attrib["d"] == match.group(1).replace("\n", " "), "Parsed glyph attribute differs from the exact source attribute")
+            self.assertTrue(element["d"] == match.group(1).replace("\n", " "), "Parsed glyph attribute differs from the exact source attribute")
             line_start = self.svg.rfind("\n", 0, row["start"]) + 1
             line_end = self.svg.find("\n", row["end"])
             line = self.svg[line_start:line_end]
@@ -293,17 +348,17 @@ class RcagentEvidenceNativeTests(unittest.TestCase):
 
     def test_real_gitleaks_withheld_partial_and_installed_reviews(self):
         first = identity(RECORD["gitleaks_identities"][0], GITLEAKS_FIELDS)
-        baseline = [row for row in self.secret_rows if identity(row, GITLEAKS_FIELDS) not in self.expected_secrets]
-        partial = [row for row in self.secret_rows if identity(row, GITLEAKS_FIELDS) != first]
-        before = self.secret_observation("range_without_new_reviews", baseline)
-        current = self.secret_observation("range_installed_registry", self.secret_rows)
-        incomplete = self.secret_observation("range_one_original_digest_unreviewed", partial)
+        baseline = [row for row in self.gitleaks_review_rows if identity(row, GITLEAKS_FIELDS) not in self.expected_gitleaks_identities]
+        partial = [row for row in self.gitleaks_review_rows if identity(row, GITLEAKS_FIELDS) != first]
+        before = self.gitleaks_observation("range_without_new_reviews", baseline)
+        current = self.gitleaks_observation("range_installed_registry", self.gitleaks_review_rows)
+        incomplete = self.gitleaks_observation("range_one_original_digest_unreviewed", partial)
         self.assertEqual(before, (1, 2, 0, 2))
         self.assertEqual(current, (0, 2, 2, 0))
         self.assertEqual(incomplete, (1, 2, 1, 1))
 
     def test_real_gitleaks_each_identity_boundary_remains_blocking(self):
-        prior = [row for row in self.secret_rows if identity(row, GITLEAKS_FIELDS) not in self.expected_secrets]
+        prior = [row for row in self.gitleaks_review_rows if identity(row, GITLEAKS_FIELDS) not in self.expected_gitleaks_identities]
         controls = [{**row, "reason": "Exact observed source digest in a disposable trusted-registry regression.",
                      "evidence_urls": [RECORD["native_observation"]["url"]]}
                     for row in RECORD["gitleaks_identities"]]
@@ -312,7 +367,7 @@ class RcagentEvidenceNativeTests(unittest.TestCase):
                                     ("line", first["line"] + 1), ("value_sha256", "0" * 64)):
             changed = copy.deepcopy(controls)
             changed[0][field] = replacement
-            counts = self.secret_observation("range_mismatch_" + field, prior + changed)
+            counts = self.gitleaks_observation("range_mismatch_" + field, prior + changed)
             self.assertEqual(counts, (1, 2, 1, 1))
 
 

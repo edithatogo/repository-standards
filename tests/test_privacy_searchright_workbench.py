@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 import privacy_scan as scanner
 import test_privacy_scan as fixtures
+from test_privacy_public_reviews import restored_prior_presidio_rows
 
 SOURCE_REPOSITORY = "edithatogo/searchright"
 SOURCE_ORIGIN = "59f0e30553207fb0a96263695fdef4695e8f7920"
@@ -126,6 +127,7 @@ class WorkbenchRegistryTests(unittest.TestCase):
     def test_prior_256_records_order_and_existing_byte_bound_are_preserved(self):
         raw = scanner.TRUSTED_PRIVACY_REVIEWS.read_bytes()
         entries = json.loads(raw)["findings"]
+        entries = restored_prior_presidio_rows(entries)
         self.assertGreaterEqual(len(entries), 260)
         prior = json.dumps(entries[:256], sort_keys=True, separators=(",", ":"),
                            ensure_ascii=True).encode()
