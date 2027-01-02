@@ -1,0 +1,1978 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "exact_rcagent_generated_geometry_and_source_digest_review",
+  "status": "candidate_requires_current_native_qualification_and_protected_receiving",
+  "producer_base": "30ad9b7f1f9eb8b5912954ceb68b3aacc34f00cb",
+  "source_commit": "d285ed40730e40e2bca71256a4a3942e5a0da569",
+  "source_base": "b48fdb273946eff06b2c55776648cb849baeefb6",
+  "source_repository": "edithatogo/rcagent",
+  "presidio_identities": [
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 6203,
+      "entity": "AU_TFN",
+      "line": 248,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 6192,
+      "value_sha256": "b36d708b59442fa6463384c029250626f2279658ddc80a1f9e5e019e3d8bc2f5"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 3095,
+      "entity": "CREDIT_CARD",
+      "line": 123,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 3076,
+      "value_sha256": "314f85edfeb39c4832bb1659532c01b5b86ef65a91ab842d584751964e8a9dc0"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 3333,
+      "entity": "CREDIT_CARD",
+      "line": 135,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 3314,
+      "value_sha256": "448510ee3ac9ddc3b79835a83ca0fe1cc1b3dd9202500c237eeb945cc98c3f29"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 6857,
+      "entity": "CREDIT_CARD",
+      "line": 283,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 6840,
+      "value_sha256": "28ca040c5c46c2091c1fbb1f0eb47fd3c67804c19c6475d1dc5702ac20f9cf38"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 7068,
+      "entity": "CREDIT_CARD",
+      "line": 292,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 7049,
+      "value_sha256": "f86d6078b51baa6ed0ada0ba236e3ca49056f68e4d0631a7955f6a496613d66c"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 7142,
+      "entity": "CREDIT_CARD",
+      "line": 298,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 7123,
+      "value_sha256": "761237712789d8a4a14bb674b7ef02eee6d3cc8c8b847a651d47758379f91111"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 7497,
+      "entity": "CREDIT_CARD",
+      "line": 315,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 7479,
+      "value_sha256": "934f501a03342a1e5924d4d989a9ab4e84d2a48b90619af9fffd4100d82eea7e"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 7799,
+      "entity": "CREDIT_CARD",
+      "line": 331,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 7780,
+      "value_sha256": "0d87b4201e032089294097ec6beea30890eedaa4e723d6d5464fcc8d191aea77"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 8138,
+      "entity": "CREDIT_CARD",
+      "line": 350,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 8119,
+      "value_sha256": "adb1f773efe536683f2fb6e8a9d5e00e4784a85b2d7cdf06ad22e2d8494b1f9e"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 15687,
+      "entity": "CREDIT_CARD",
+      "line": 619,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 15668,
+      "value_sha256": "3aafd8070943ee56b374cb76a687cc6b9c540bd43e310f9f251833e9eb7e2bbc"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 18907,
+      "entity": "CREDIT_CARD",
+      "line": 737,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 18888,
+      "value_sha256": "27d11b3f63960c9c23923133e853b8d1cc0b26886ceac41e6f81766a54920faa"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 20884,
+      "entity": "CREDIT_CARD",
+      "line": 852,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 20865,
+      "value_sha256": "6035c74bc492aeb4ae41d69fbd019f20c898b3fe524b12134d0dc700c4929b73"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 21288,
+      "entity": "CREDIT_CARD",
+      "line": 874,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 21270,
+      "value_sha256": "4b9afe9721f9a1925fab3e4ae55b692fc5e5cc0a101b9d99b604e292b6041610"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 21648,
+      "entity": "CREDIT_CARD",
+      "line": 892,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 21629,
+      "value_sha256": "117a3abcc81ef056e563e0265cbe9e830d67bc6ccf4d5c12fa91d2959e9a0691"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 32413,
+      "entity": "CREDIT_CARD",
+      "line": 1109,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 32396,
+      "value_sha256": "28ca040c5c46c2091c1fbb1f0eb47fd3c67804c19c6475d1dc5702ac20f9cf38"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 33337,
+      "entity": "CREDIT_CARD",
+      "line": 1168,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 33318,
+      "value_sha256": "adb1f773efe536683f2fb6e8a9d5e00e4784a85b2d7cdf06ad22e2d8494b1f9e"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 49852,
+      "entity": "CREDIT_CARD",
+      "line": 1648,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 49833,
+      "value_sha256": "ccf603e90fc084aea8f4a905b056bfbef78349fff92d1c037e4223dbcde04e5d"
+    },
+    {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "end": 58682,
+      "entity": "CREDIT_CARD",
+      "line": 1826,
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+      "profile": "repository",
+      "start": 58663,
+      "value_sha256": "b76a85c922650aa85500f9feb3d2b57896792816c4c8c3944efe1e809d87f07a"
+    }
+  ],
+  "gitleaks_identities": [
+    {
+      "commit": "d285ed40730e40e2bca71256a4a3942e5a0da569",
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/freeze-e5-content-v2.json",
+      "rule_id": "generic-api-key",
+      "line": 37,
+      "value_sha256": "f231e78dcaf63f2a10d33f4d14ef459666e782de1bd6d3cfebcec352c615eb32"
+    },
+    {
+      "commit": "d285ed40730e40e2bca71256a4a3942e5a0da569",
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/sources/pinned-runtimes.json",
+      "rule_id": "generic-api-key",
+      "line": 10,
+      "value_sha256": "0f58606ed47f5ab0044f26e8956004d3af6f3d29572328d96056d3a48edd8020"
+    }
+  ],
+  "inventory_sha256": "f6bd3aa8da243d9e73c641b359ef7457164e405e35fb917b64302aece3dbbedc",
+  "source_files": {
+    "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg": {
+      "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+      "bytes": 63663,
+      "sha256": "6e0acd80cc2f8d0a34460fbb3967831dc68e34e3afe264db5b7f5c16103d0ab3"
+    },
+    "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/freeze-e5-content-v2.json": {
+      "blob": "d801d16eb2b12bd1d89578b6b1de86d0ae794fb6",
+      "bytes": 2105,
+      "sha256": "682be38255158c1dfab6cc4ae4b0ec459023fd506994952cff32eb7d6ba02d7a"
+    },
+    "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/sources/pinned-runtimes.json": {
+      "blob": "4828e3e4417931fdb0cf9a844df08cfa40d6df81",
+      "bytes": 3626,
+      "sha256": "e9011c5ca62be1b4d190597735175c86f9079617bf055ef1893592b4b28b890f"
+    }
+  },
+  "source_proof": {
+    "schemaVersion": 1,
+    "status": "semantic_checks_passed_pending_independent_adjudication",
+    "nativeRun": 53321274712,
+    "nativeJob": 165130426379,
+    "nativeReportSha256": "f50667362f5688311fe37e792703de8ec0340d9927d35c479726a4ced453c673",
+    "svgBlob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+    "svgSha256": "6e0acd80cc2f8d0a34460fbb3967831dc68e34e3afe264db5b7f5c16103d0ab3",
+    "svgBytes": 63663,
+    "allAscii": true,
+    "generator": {
+      "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/e3/scalability/plot.py",
+      "blob": "2df40a4b2d7525a75b63b433ce0dc681355c05b5",
+      "sha256": "e9606936e5b6c743e180def6ad492f75d8bb89dbff79c3fdb92c9c39ac01a637",
+      "artifactGeneratorMetadata": "Matplotlib v3.10.8",
+      "generationRerunClaimed": false
+    },
+    "presidio": [
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 6203,
+          "entity": "AU_TFN",
+          "line": 248,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 6192,
+          "value_sha256": "b36d708b59442fa6463384c029250626f2279658ddc80a1f9e5e019e3d8bc2f5"
+        },
+        "glyphId": "DejaVuSans-65",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x"
+        ],
+        "matchedCharacters": 11,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 2,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 3095,
+          "entity": "CREDIT_CARD",
+          "line": 123,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 3076,
+          "value_sha256": "314f85edfeb39c4832bb1659532c01b5b86ef65a91ab842d584751964e8a9dc0"
+        },
+        "glyphId": "DejaVuSans-32",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 3333,
+          "entity": "CREDIT_CARD",
+          "line": 135,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 3314,
+          "value_sha256": "448510ee3ac9ddc3b79835a83ca0fe1cc1b3dd9202500c237eeb945cc98c3f29"
+        },
+        "glyphId": "DejaVuSans-35",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 6857,
+          "entity": "CREDIT_CARD",
+          "line": 283,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 6840,
+          "value_sha256": "28ca040c5c46c2091c1fbb1f0eb47fd3c67804c19c6475d1dc5702ac20f9cf38"
+        },
+        "glyphId": "DejaVuSans-70",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 17,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 7068,
+          "entity": "CREDIT_CARD",
+          "line": 292,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 7049,
+          "value_sha256": "f86d6078b51baa6ed0ada0ba236e3ca49056f68e4d0631a7955f6a496613d66c"
+        },
+        "glyphId": "DejaVuSans-72",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 7142,
+          "entity": "CREDIT_CARD",
+          "line": 298,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 7123,
+          "value_sha256": "761237712789d8a4a14bb674b7ef02eee6d3cc8c8b847a651d47758379f91111"
+        },
+        "glyphId": "DejaVuSans-72",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 7497,
+          "entity": "CREDIT_CARD",
+          "line": 315,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 7479,
+          "value_sha256": "934f501a03342a1e5924d4d989a9ab4e84d2a48b90619af9fffd4100d82eea7e"
+        },
+        "glyphId": "DejaVuSans-73",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 18,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 7799,
+          "entity": "CREDIT_CARD",
+          "line": 331,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 7780,
+          "value_sha256": "0d87b4201e032089294097ec6beea30890eedaa4e723d6d5464fcc8d191aea77"
+        },
+        "glyphId": "DejaVuSans-73",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 8138,
+          "entity": "CREDIT_CARD",
+          "line": 350,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 8119,
+          "value_sha256": "adb1f773efe536683f2fb6e8a9d5e00e4784a85b2d7cdf06ad22e2d8494b1f9e"
+        },
+        "glyphId": "DejaVuSans-6e",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 15687,
+          "entity": "CREDIT_CARD",
+          "line": 619,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 15668,
+          "value_sha256": "3aafd8070943ee56b374cb76a687cc6b9c540bd43e310f9f251833e9eb7e2bbc"
+        },
+        "glyphId": "DejaVuSans-38",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 18907,
+          "entity": "CREDIT_CARD",
+          "line": 737,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 18888,
+          "value_sha256": "27d11b3f63960c9c23923133e853b8d1cc0b26886ceac41e6f81766a54920faa"
+        },
+        "glyphId": "DejaVuSans-61",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 20884,
+          "entity": "CREDIT_CARD",
+          "line": 852,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 20865,
+          "value_sha256": "6035c74bc492aeb4ae41d69fbd019f20c898b3fe524b12134d0dc700c4929b73"
+        },
+        "glyphId": "DejaVuSans-6d",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 21288,
+          "entity": "CREDIT_CARD",
+          "line": 874,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 21270,
+          "value_sha256": "4b9afe9721f9a1925fab3e4ae55b692fc5e5cc0a101b9d99b604e292b6041610"
+        },
+        "glyphId": "DejaVuSans-28",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 18,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 21648,
+          "entity": "CREDIT_CARD",
+          "line": 892,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 21629,
+          "value_sha256": "117a3abcc81ef056e563e0265cbe9e830d67bc6ccf4d5c12fa91d2959e9a0691"
+        },
+        "glyphId": "DejaVuSans-29",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 32413,
+          "entity": "CREDIT_CARD",
+          "line": 1109,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 32396,
+          "value_sha256": "28ca040c5c46c2091c1fbb1f0eb47fd3c67804c19c6475d1dc5702ac20f9cf38"
+        },
+        "glyphId": "DejaVuSans-62",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 17,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 33337,
+          "entity": "CREDIT_CARD",
+          "line": 1168,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 33318,
+          "value_sha256": "adb1f773efe536683f2fb6e8a9d5e00e4784a85b2d7cdf06ad22e2d8494b1f9e"
+        },
+        "glyphId": "DejaVuSans-68",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 49852,
+          "entity": "CREDIT_CARD",
+          "line": 1648,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 49833,
+          "value_sha256": "ccf603e90fc084aea8f4a905b056bfbef78349fff92d1c037e4223dbcde04e5d"
+        },
+        "glyphId": "DejaVuSans-42",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "blob": "874bcf2a2e9f27535c5ac8e396a9e11e514d2527",
+          "end": 58682,
+          "entity": "CREDIT_CARD",
+          "line": 1826,
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/evidence/scalability-v1/figure.svg",
+          "profile": "repository",
+          "start": 58663,
+          "value_sha256": "b76a85c922650aa85500f9feb3d2b57896792816c4c8c3944efe1e809d87f07a"
+        },
+        "glyphId": "DejaVuSans-66",
+        "withinSvgDefs": true,
+        "withinOnePathDAttribute": true,
+        "quadraticCoordinateRoles": [
+          "control_x",
+          "control_y",
+          "end_x",
+          "end_y"
+        ],
+        "matchedCharacters": 19,
+        "lineBoundaryCrossed": false,
+        "retainedSeparatorCounts": {
+          "spaces": 3,
+          "tabs": 0,
+          "newlines": 0,
+          "minusSigns": 0,
+          "decimalPoints": 0
+        },
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_font_outline_nonidentifier",
+        "matchedValueDisclosed": false
+      }
+    ],
+    "gitleaks": [
+      {
+        "identity": {
+          "commit": "d285ed40730e40e2bca71256a4a3942e5a0da569",
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/freeze-e5-content-v2.json",
+          "rule_id": "generic-api-key",
+          "line": 37,
+          "value_sha256": "f231e78dcaf63f2a10d33f4d14ef459666e782de1bd6d3cfebcec352c615eb32"
+        },
+        "nativeCoordinates": {
+          "EndColumn": 96,
+          "EndLine": 37,
+          "StartColumn": 10,
+          "StartLine": 37
+        },
+        "manifestTarget": "e5/answer-key-v2.json",
+        "matchedValueEqualsCompleteDeclaredDigest": true,
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_source_digest_nonsecret",
+        "matchedValueDisclosed": false
+      },
+      {
+        "identity": {
+          "commit": "d285ed40730e40e2bca71256a4a3942e5a0da569",
+          "path": "conductor/tracks/investigation-representations_20261130/pedigree-maturity-20270102/experiments/sources/pinned-runtimes.json",
+          "rule_id": "generic-api-key",
+          "line": 10,
+          "value_sha256": "0f58606ed47f5ab0044f26e8956004d3af6f3d29572328d96056d3a48edd8020"
+        },
+        "nativeCoordinates": {
+          "EndColumn": 98,
+          "EndLine": 10,
+          "StartColumn": 24,
+          "StartLine": 10
+        },
+        "manifestTarget": "src/pypedigree/api.py",
+        "matchedValueEqualsCompleteDeclaredDigest": true,
+        "valueHashReproduced": true,
+        "classification": "proposed_exact_source_digest_nonsecret",
+        "matchedValueDisclosed": false
+      }
+    ],
+    "originalNativeGateStatus": "failed",
+    "registryAdmissionChanged": false,
+    "coverageComplete": false,
+    "broaderHistoryFindingsAdjudicated": false,
+    "scientificOrClinicalAcceptanceClaimed": false
+  },
+  "native_observation": {
+    "run": 53321274712,
+    "job": 165130426379,
+    "url": "https://github.com/edithatogo/rcagent/actions/runs/53321274712/job/165130426379",
+    "observer_commit": "86817eb23f1a5a7107b1eacd6f71ad138b154667",
+    "producer_pin": "731a9726d88d4a6fc8d6bd15ae97909bb0520cae",
+    "runtime": {
+      "distributions": {
+        "PyYAML": "6.0.3",
+        "phonenumbers": "9.0.43",
+        "presidio-analyzer": "2.2.366+python315.2"
+      },
+      "python": "3.15.2"
+    },
+    "log_sha256": "79d86962f2e87fc6d08f2074d34ef2e1d47fa7b6d832000d41898fc4f806c124",
+    "report_sha256": "f50667362f5688311fe37e792703de8ec0340d9927d35c479726a4ced453c673",
+    "independent_review_sha256": "762965eed2393b9f77edaef933dbe72b5cdb98f4527953853b6a717037649057",
+    "presidio_exact_svg_counts": {
+      "blocking": 18,
+      "advisory": 18,
+      "reviewed_nonidentifier": 0
+    },
+    "gitleaks_exact_range_counts": {
+      "detected": 2,
+      "reviewed": 0,
+      "blocking": 2
+    },
+    "original_gate_result": "failure",
+    "observer_step_result": "success",
+    "observed_and_uninstrumented_public_results_identical": true,
+    "seven_producer_source_files_unchanged": true,
+    "scope_limitation": "Seven source closures checked; no claim of complete installed-environment identity.",
+    "native_calls": [
+      {
+        "attempted": true,
+        "completed": true,
+        "kind": "presidio",
+        "observed": false
+      },
+      {
+        "attempted": true,
+        "completed": true,
+        "kind": "presidio",
+        "observed": true
+      },
+      {
+        "attempted": true,
+        "completed": true,
+        "kind": "gitleaks",
+        "observed": false
+      },
+      {
+        "attempted": true,
+        "completed": true,
+        "kind": "gitleaks",
+        "observed": true
+      }
+    ],
+    "answer_source": {
+      "blob": "a81a260e72738868223e58a3d11038fec1c393ef",
+      "bytes": 6956,
+      "contentsDisclosed": false
+    },
+    "answer_digest_reproduced": true,
+    "external_api_binding": {
+      "blob": "60f4cf436a9488ec72645c0d6a8d8ab0918dfc75",
+      "bytes": 25074,
+      "kind": "Separate immutable-source read; not fetched or executed by this job",
+      "path": "src/pypedigree/api.py",
+      "repository": "bourgeron-lab/pypedigree",
+      "revision": "3254662e3a0e8b05751e736911ad50a76d54848c"
+    },
+    "external_api_digest_binding_matches": true
+  },
+  "original_push_observation": {
+    "run": 53309675699,
+    "job": 165093769141,
+    "result": "failure",
+    "presidio_blocking": 18,
+    "presidio_advisory": 645,
+    "gitleaks_blocking": 2,
+    "selected": 1846,
+    "scanned": 1624,
+    "skipped": {
+      "binary": 220,
+      "oversized": 2
+    },
+    "coverage_complete": false
+  },
+  "broader_observer_workflow_gate": {
+    "result": "failure",
+    "gitleaks_blocking": 74,
+    "presidio_blocking": 23,
+    "presidio_advisory": 1496,
+    "selected": 7372,
+    "scanned": 7026,
+    "skipped": {
+      "binary": 329,
+      "non_utf8_or_binary": 11,
+      "oversized": 2,
+      "submodule": 4
+    },
+    "finding_groups_omitted": 225,
+    "coverage_complete": false,
+    "all_history_findings_adjudicated": false
+  },
+  "metadata_reference_replacements": [
+    {
+      "index": 225,
+      "originalLine": 229,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1663",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L229",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24160,
+        "entity": "PHONE_NUMBER",
+        "line": 1663,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24153,
+        "value_sha256": "d839f7423e1baa80aaeffd7f17c79e99a95d1647b2737c2368e9ed2812c11d0d"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24160,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1663\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1663,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24153,\"value_sha256\":\"d839f7423e1baa80aaeffd7f17c79e99a95d1647b2737c2368e9ed2812c11d0d\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L229"
+        ]
+      }
+    },
+    {
+      "index": 226,
+      "originalLine": 230,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1667",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L230",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24220,
+        "entity": "PHONE_NUMBER",
+        "line": 1667,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24213,
+        "value_sha256": "43531cf64206ceeb2e9d2980300fe90821b9a5b0d28ed2246906274cb45ec3a6"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24220,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1667\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1667,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24213,\"value_sha256\":\"43531cf64206ceeb2e9d2980300fe90821b9a5b0d28ed2246906274cb45ec3a6\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L230"
+        ]
+      }
+    },
+    {
+      "index": 227,
+      "originalLine": 231,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1671",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L231",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24279,
+        "entity": "PHONE_NUMBER",
+        "line": 1671,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24272,
+        "value_sha256": "8c26d5bd5198b920f9369018b2c3ec0754af25d9e85f271fafc17ee61f3bc2e6"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24279,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1671\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1671,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24272,\"value_sha256\":\"8c26d5bd5198b920f9369018b2c3ec0754af25d9e85f271fafc17ee61f3bc2e6\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L231"
+        ]
+      }
+    },
+    {
+      "index": 228,
+      "originalLine": 232,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1675",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L232",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24339,
+        "entity": "PHONE_NUMBER",
+        "line": 1675,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24332,
+        "value_sha256": "3c0d2eca005b7376829dd3f84032ae53cc523ce31f1e1ceb66e7d00a45ab3643"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24339,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1675\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1675,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24332,\"value_sha256\":\"3c0d2eca005b7376829dd3f84032ae53cc523ce31f1e1ceb66e7d00a45ab3643\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L232"
+        ]
+      }
+    },
+    {
+      "index": 229,
+      "originalLine": 233,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1679",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L233",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24398,
+        "entity": "PHONE_NUMBER",
+        "line": 1679,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24391,
+        "value_sha256": "17ead9abacefe25d8e757b54f7ef3789d06c0d7f28cdbf548fc1e6cdec7cc884"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24398,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1679\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1679,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24391,\"value_sha256\":\"17ead9abacefe25d8e757b54f7ef3789d06c0d7f28cdbf548fc1e6cdec7cc884\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L233"
+        ]
+      }
+    },
+    {
+      "index": 230,
+      "originalLine": 234,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1683",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L234",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24458,
+        "entity": "PHONE_NUMBER",
+        "line": 1683,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24451,
+        "value_sha256": "8c07c38737e22820664d29a5180b715fa1161ab8b3973993dbe8c4bc0387ed8d"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24458,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1683\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1683,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24451,\"value_sha256\":\"8c07c38737e22820664d29a5180b715fa1161ab8b3973993dbe8c4bc0387ed8d\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L234"
+        ]
+      }
+    },
+    {
+      "index": 231,
+      "originalLine": 235,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1687",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L235",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24517,
+        "entity": "PHONE_NUMBER",
+        "line": 1687,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24510,
+        "value_sha256": "238a2343462d709e9c5e2227d87de0af98b2559efe54bc849472f24bc07066ea"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24517,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1687\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1687,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24510,\"value_sha256\":\"238a2343462d709e9c5e2227d87de0af98b2559efe54bc849472f24bc07066ea\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L235"
+        ]
+      }
+    },
+    {
+      "index": 232,
+      "originalLine": 236,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1691",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L236",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24577,
+        "entity": "PHONE_NUMBER",
+        "line": 1691,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24570,
+        "value_sha256": "ade0d34da57b7cec528cab1694e33bfeb62ab6dce5fd42cad04adc9e48f264b0"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24577,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1691\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1691,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24570,\"value_sha256\":\"ade0d34da57b7cec528cab1694e33bfeb62ab6dce5fd42cad04adc9e48f264b0\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L236"
+        ]
+      }
+    },
+    {
+      "index": 233,
+      "originalLine": 237,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1695",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L237",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24636,
+        "entity": "PHONE_NUMBER",
+        "line": 1695,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24629,
+        "value_sha256": "135b46bee0b1a1db4c61cb50f3a11ccb2aad39571640cb6b2a0b2c8b1212c9a5"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24636,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1695\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1695,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24629,\"value_sha256\":\"135b46bee0b1a1db4c61cb50f3a11ccb2aad39571640cb6b2a0b2c8b1212c9a5\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L237"
+        ]
+      }
+    },
+    {
+      "index": 234,
+      "originalLine": 238,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1699",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L238",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24696,
+        "entity": "PHONE_NUMBER",
+        "line": 1699,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24689,
+        "value_sha256": "fefe0ab896ba1698be0e57fb6a9de840b47c0b2f9b38ab71eb86f03e2ae06229"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24696,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1699\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1699,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24689,\"value_sha256\":\"fefe0ab896ba1698be0e57fb6a9de840b47c0b2f9b38ab71eb86f03e2ae06229\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L238"
+        ]
+      }
+    },
+    {
+      "index": 235,
+      "originalLine": 239,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1703",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L239",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24755,
+        "entity": "PHONE_NUMBER",
+        "line": 1703,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24748,
+        "value_sha256": "648bc1bd9b28eb646fb5b016412a24562d2b638eb1dfb1416f7a4fd457a49c4a"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24755,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1703\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1703,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24748,\"value_sha256\":\"648bc1bd9b28eb646fb5b016412a24562d2b638eb1dfb1416f7a4fd457a49c4a\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L239"
+        ]
+      }
+    },
+    {
+      "index": 236,
+      "originalLine": 240,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1707",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L240",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24815,
+        "entity": "PHONE_NUMBER",
+        "line": 1707,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24808,
+        "value_sha256": "3ca73ae41638cef5b7a13280ea4bca7aa7e95f2aa264e0fe7227dc531f06e097"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24815,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1707\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1707,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24808,\"value_sha256\":\"3ca73ae41638cef5b7a13280ea4bca7aa7e95f2aa264e0fe7227dc531f06e097\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L240"
+        ]
+      }
+    },
+    {
+      "index": 237,
+      "originalLine": 241,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1711",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L241",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24874,
+        "entity": "PHONE_NUMBER",
+        "line": 1711,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24867,
+        "value_sha256": "35893f7716c770568933687839816125a018aa5c6beee6f57c8dba4002f97049"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24874,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1711\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1711,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24867,\"value_sha256\":\"35893f7716c770568933687839816125a018aa5c6beee6f57c8dba4002f97049\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L241"
+        ]
+      }
+    },
+    {
+      "index": 238,
+      "originalLine": 242,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1715",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L242",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24934,
+        "entity": "PHONE_NUMBER",
+        "line": 1715,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24927,
+        "value_sha256": "f59f57c0656cef8d7e8bc6da3ed7e632129285400c47577b48c86083d84bd9a1"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24934,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1715\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1715,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24927,\"value_sha256\":\"f59f57c0656cef8d7e8bc6da3ed7e632129285400c47577b48c86083d84bd9a1\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L242"
+        ]
+      }
+    },
+    {
+      "index": 239,
+      "originalLine": 243,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1719",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L243",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 24993,
+        "entity": "PHONE_NUMBER",
+        "line": 1719,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 24986,
+        "value_sha256": "f1a38fdbbd4b1491e4ec35912e95a224de8cb8c7f29e21dc1bc302e38959bfa3"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":24993,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1719\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1719,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":24986,\"value_sha256\":\"f1a38fdbbd4b1491e4ec35912e95a224de8cb8c7f29e21dc1bc302e38959bfa3\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L243"
+        ]
+      }
+    },
+    {
+      "index": 240,
+      "originalLine": 244,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1723",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L244",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25053,
+        "entity": "PHONE_NUMBER",
+        "line": 1723,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25046,
+        "value_sha256": "fb79b9192220445d70c2a22cbf4aabde5f6c724b13d007871584cda66b86fa0f"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25053,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1723\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1723,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25046,\"value_sha256\":\"fb79b9192220445d70c2a22cbf4aabde5f6c724b13d007871584cda66b86fa0f\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L244"
+        ]
+      }
+    },
+    {
+      "index": 241,
+      "originalLine": 245,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1727",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L245",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25112,
+        "entity": "PHONE_NUMBER",
+        "line": 1727,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25105,
+        "value_sha256": "6053e085938af13826908aadd9317f196b02fdc76b744133c1e30004e580b5e1"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25112,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1727\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1727,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25105,\"value_sha256\":\"6053e085938af13826908aadd9317f196b02fdc76b744133c1e30004e580b5e1\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L245"
+        ]
+      }
+    },
+    {
+      "index": 242,
+      "originalLine": 246,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1731",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L246",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25172,
+        "entity": "PHONE_NUMBER",
+        "line": 1731,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25165,
+        "value_sha256": "8f33131637c300363541817b44463cadb9ee13117fa2bb5d06e2b073399c8ed7"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25172,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1731\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1731,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25165,\"value_sha256\":\"8f33131637c300363541817b44463cadb9ee13117fa2bb5d06e2b073399c8ed7\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L246"
+        ]
+      }
+    },
+    {
+      "index": 243,
+      "originalLine": 247,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1735",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L247",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25231,
+        "entity": "PHONE_NUMBER",
+        "line": 1735,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25224,
+        "value_sha256": "7b3f7c87b843d74f0639c8fd125ecbb413b46d6bc225e185372bddb328ccfeac"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25231,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1735\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1735,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25224,\"value_sha256\":\"7b3f7c87b843d74f0639c8fd125ecbb413b46d6bc225e185372bddb328ccfeac\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L247"
+        ]
+      }
+    },
+    {
+      "index": 244,
+      "originalLine": 248,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1739",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L248",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25291,
+        "entity": "PHONE_NUMBER",
+        "line": 1739,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25284,
+        "value_sha256": "c7dcc45fe6d701f0933e7f8de6d7d51ac5ad6415f08e07351d8338edf21c74fb"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25291,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1739\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1739,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25284,\"value_sha256\":\"c7dcc45fe6d701f0933e7f8de6d7d51ac5ad6415f08e07351d8338edf21c74fb\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L248"
+        ]
+      }
+    },
+    {
+      "index": 245,
+      "originalLine": 249,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1743",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L249",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25350,
+        "entity": "PHONE_NUMBER",
+        "line": 1743,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25343,
+        "value_sha256": "138fda5395c87a8a351c1bcb9a042ee50d23cf68bc740d9392b2a6953c32f329"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25350,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1743\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1743,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25343,\"value_sha256\":\"138fda5395c87a8a351c1bcb9a042ee50d23cf68bc740d9392b2a6953c32f329\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L249"
+        ]
+      }
+    },
+    {
+      "index": 246,
+      "originalLine": 250,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1747",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L250",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25410,
+        "entity": "PHONE_NUMBER",
+        "line": 1747,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25403,
+        "value_sha256": "673f045fb6055fd3c64355b5188ecf5d3e4d7ad9c872007c0825acafb862f1d8"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25410,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1747\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1747,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25403,\"value_sha256\":\"673f045fb6055fd3c64355b5188ecf5d3e4d7ad9c872007c0825acafb862f1d8\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L250"
+        ]
+      }
+    },
+    {
+      "index": 247,
+      "originalLine": 251,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1751",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L251",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25469,
+        "entity": "PHONE_NUMBER",
+        "line": 1751,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25462,
+        "value_sha256": "8fad517338c5a983c30fff0829e6286c96e008f3a87142bbe6363dcb71b100d7"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25469,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1751\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1751,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25462,\"value_sha256\":\"8fad517338c5a983c30fff0829e6286c96e008f3a87142bbe6363dcb71b100d7\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L251"
+        ]
+      }
+    },
+    {
+      "index": 248,
+      "originalLine": 252,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1755",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L252",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25529,
+        "entity": "PHONE_NUMBER",
+        "line": 1755,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25522,
+        "value_sha256": "752c1a63ad1c37f33a13c6f1183a0a5a62c493ecea744795b554ad5589aa7849"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25529,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1755\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1755,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25522,\"value_sha256\":\"752c1a63ad1c37f33a13c6f1183a0a5a62c493ecea744795b554ad5589aa7849\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L252"
+        ]
+      }
+    },
+    {
+      "index": 249,
+      "originalLine": 253,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1759",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L253",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25588,
+        "entity": "PHONE_NUMBER",
+        "line": 1759,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25581,
+        "value_sha256": "ef5549fca9aef0cc36992320daf7122f8433cdf2285d17fc17a2817ac73ea933"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25588,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1759\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1759,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25581,\"value_sha256\":\"ef5549fca9aef0cc36992320daf7122f8433cdf2285d17fc17a2817ac73ea933\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L253"
+        ]
+      }
+    },
+    {
+      "index": 250,
+      "originalLine": 254,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1763",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L254",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25648,
+        "entity": "PHONE_NUMBER",
+        "line": 1763,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25641,
+        "value_sha256": "36f42a277d5d5b67268942e5f50ac822bf4650d11e22975115db0df410e5ba78"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25648,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1763\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1763,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25641,\"value_sha256\":\"36f42a277d5d5b67268942e5f50ac822bf4650d11e22975115db0df410e5ba78\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L254"
+        ]
+      }
+    },
+    {
+      "index": 251,
+      "originalLine": 255,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1767",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L255",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25707,
+        "entity": "PHONE_NUMBER",
+        "line": 1767,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25700,
+        "value_sha256": "ae61d2a446cd503ee8c7c5fd557426cf9c634f779d0451e9702e6cad1c674591"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25707,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1767\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1767,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25700,\"value_sha256\":\"ae61d2a446cd503ee8c7c5fd557426cf9c634f779d0451e9702e6cad1c674591\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L255"
+        ]
+      }
+    },
+    {
+      "index": 252,
+      "originalLine": 256,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1771",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L256",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25767,
+        "entity": "PHONE_NUMBER",
+        "line": 1771,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25760,
+        "value_sha256": "dc40ca83e331c14462fac2bfbd016896886ae9baa8eae3b80a3e3c700539ec79"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25767,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1771\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1771,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25760,\"value_sha256\":\"dc40ca83e331c14462fac2bfbd016896886ae9baa8eae3b80a3e3c700539ec79\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L256"
+        ]
+      }
+    },
+    {
+      "index": 253,
+      "originalLine": 257,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1775",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L257",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25826,
+        "entity": "PHONE_NUMBER",
+        "line": 1775,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25819,
+        "value_sha256": "61738026235cb3f910c0f4ea6cd16df9ecdcd99a9c59b1a631d013bad91cdd2d"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25826,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1775\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1775,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25819,\"value_sha256\":\"61738026235cb3f910c0f4ea6cd16df9ecdcd99a9c59b1a631d013bad91cdd2d\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L257"
+        ]
+      }
+    },
+    {
+      "index": 254,
+      "originalLine": 258,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1779",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L258",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25886,
+        "entity": "PHONE_NUMBER",
+        "line": 1779,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25879,
+        "value_sha256": "d3ad4a9e4d1e6b48a14ac1c6382c5c37f345a7287f727b6830a2643b5ed1aadb"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25886,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1779\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1779,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25879,\"value_sha256\":\"d3ad4a9e4d1e6b48a14ac1c6382c5c37f345a7287f727b6830a2643b5ed1aadb\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L258"
+        ]
+      }
+    },
+    {
+      "index": 255,
+      "originalLine": 259,
+      "originalMetadata": {
+        "reason": "This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1783",
+          "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50"
+        ]
+      },
+      "reference": "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L259",
+      "identity": {
+        "blob": "55e440fa75445fa0886faef13cb14a052aec4f14",
+        "end": 25945,
+        "entity": "PHONE_NUMBER",
+        "line": 1783,
+        "path": "third_party/noyalib/benches/fixtures/large_list.yaml",
+        "profile": "repository",
+        "start": 25938,
+        "value_sha256": "e43fbbae75764042d0b6733109e9cc5e889df6420cd1bbcc4c7030b7bc36e45b"
+      },
+      "original_record_line": "    {\"blob\":\"55e440fa75445fa0886faef13cb14a052aec4f14\",\"end\":25945,\"entity\":\"PHONE_NUMBER\",\"evidence_urls\":[\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/fixtures/large_list.yaml#L1783\",\"https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/third_party/noyalib/benches/comparison.rs#L50\"],\"line\":1783,\"path\":\"third_party/noyalib/benches/fixtures/large_list.yaml\",\"profile\":\"repository\",\"reason\":\"This exact match is the complete decimal value field in a synthetic YAML parser benchmark. The pinned benchmark source calls large_list synthetic. All 500 records reproduce value = id * 3.14, item names from the same id and alternating booleans. Whole-blob and exact-span identity binds this nonidentifying numerical-field context; no contact field or other occurrence is reviewed.\",\"start\":25938,\"value_sha256\":\"e43fbbae75764042d0b6733109e9cc5e889df6420cd1bbcc4c7030b7bc36e45b\"},\n",
+      "replacementMetadata": {
+        "reason": "Complete synthetic YAML decimal scalar, never a contact field; full rationale and source/generator evidence remain in the linked immutable prior record.",
+        "evidence_urls": [
+          "https://github.com/edithatogo/repository-standards/blob/95f0db51cd7181f958678f0c07c74c4141d675fb/privacy/reviewed-privacy-findings.json#L259"
+        ]
+      }
+    }
+  ],
+  "registry_preservation": {
+    "presidio": {
+      "prior_count": 300,
+      "new_count": 318,
+      "fixed_cap_bytes": 262144,
+      "prior_bytes": 260574,
+      "new_bytes": 261168,
+      "prior_sha256": "48db00e40ef443a97aabecd241466e79ae40de247e51706d485adf8753911f37",
+      "new_sha256": "0e2169a4c55d36e202c3cc4831ee33f02a1604eb9f013d61d5e858da27610676",
+      "prior_identity_projection_sha256": "ae24b6fdb8906175418110b9f75b88c8aebef9853bc275b9fe033239b8d26551",
+      "metadata_only_indices": [
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250,
+        251,
+        252,
+        253,
+        254,
+        255
+      ],
+      "metadata_only_sha256": "e90675fd6296761a456c0fef6649acddfda4dd26d2ed098fb05822728402b58f",
+      "prior_outside_metadata_records_sha256": "7c7521403295475dfa88d6b4366bad78affc19a0f47f393a1f3235bddd7efd73",
+      "all_prior_provenance_retained": true
+    },
+    "gitleaks": {
+      "prior_count": 1035,
+      "new_count": 1037,
+      "fixed_cap_bytes": 786432,
+      "prior_bytes": 770572,
+      "new_bytes": 771941,
+      "prior_sha256": "0c318b00a35d070c6d22eb15db58b048ce3312a20f64decba309f2acd4834f28",
+      "new_sha256": "315534c7ff939ed67fec9a0efa60854762c8fd959912f1a16471d73983515908",
+      "prior_records_sha256": "426488ced55b23a51129996d87ec2727de8283c1ebe678db7c615f7cdfb40f9f"
+    }
+  },
+  "unchanged_controls": {
+    "scripts/privacy_scan.py": "sha256:3c61fd23634b3bb123a4f65ecf8fca53d0bd6961360cbd49afbae1970f4406a2",
+    "scripts/secrets_scan.py": "sha256:df41382ff593fd89e84ed58fe6f72452a4dd805b20800440bf1bd6537fe3c3ac",
+    "privacy/gitleaks.toml": "sha256:5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330",
+    "privacy/reviewed-merge-copies.json": "sha256:e7d7dbc97b810ad96a55dca371d665c8eefeecbcd3db8f49c9ab436ad14dfee2"
+  },
+  "control_identity_transition": {
+    "previous_review": "privacy/rcagent-392-presidio-review-20270102.json",
+    "previous_review_sha256": "sha256:e1ac308e74594adb928205b876abfee428c47d6ec2aaf64d5e3e06c32f3d58f2",
+    "changed_controls": {
+      "privacy/reviewed-privacy-findings.json": {
+        "previous": "sha256:48db00e40ef443a97aabecd241466e79ae40de247e51706d485adf8753911f37",
+        "current": "sha256:0e2169a4c55d36e202c3cc4831ee33f02a1604eb9f013d61d5e858da27610676"
+      }
+    }
+  },
+  "acceptance": {
+    "current_producer_runtime": "Python 3.15.1 with the existing locked scanner installation",
+    "new_source_tests_required_without_skips": true,
+    "current_native_red": "pending",
+    "current_native_green": "pending",
+    "full_producer_validation": "pending",
+    "independent_final_candidate_review": "pending",
+    "producer_receiving": "pending",
+    "consumer_pin_and_fresh_receiving": "pending",
+    "scientific_or_clinical_acceptance": false,
+    "coverage_complete": false
+  }
+}

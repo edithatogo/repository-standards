@@ -134,6 +134,96 @@ jobs:
             ${{ runner.temp }}/models-lang-prompt-privacy-summary.json
           if-no-files-found: error
           retention-days: 7
+      # Exact-source replay is mandatory even when the new admission tests are
+      # intentionally RED. It cannot turn a failed behavioral job into success.
+      - name: Fetch immutable rcagent generated-evidence review source
+        if: ${{ !cancelled() }}
+        env:
+          RCAGENT_EVIDENCE_REVIEW_SOURCE: ${{ runner.temp }}/rcagent-evidence-review-source
+          RCAGENT_EVIDENCE_LOG: ${{ runner.temp }}/rcagent-evidence-review.log
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          {
+            test ! -e "$RCAGENT_EVIDENCE_REVIEW_SOURCE"
+            git init --quiet "$RCAGENT_EVIDENCE_REVIEW_SOURCE"
+            git -C "$RCAGENT_EVIDENCE_REVIEW_SOURCE" -c core.hooksPath=/dev/null fetch --quiet --depth=2 --no-tags --no-recurse-submodules https://github.com/edithatogo/rcagent.git d285ed40730e40e2bca71256a4a3942e5a0da569 b48fdb273946eff06b2c55776648cb849baeefb6
+            git -C "$RCAGENT_EVIDENCE_REVIEW_SOURCE" -c core.hooksPath=/dev/null update-ref HEAD d285ed40730e40e2bca71256a4a3942e5a0da569
+          } 2>&1 | tee "$RCAGENT_EVIDENCE_LOG"
+      - name: Verify exact rcagent geometry and digest boundaries
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONPATH: scripts:tests
+          GITLEAKS_BINARY: ${{ runner.temp }}/privacy-guard/bin/gitleaks
+          RCAGENT_EVIDENCE_REVIEW_SOURCE: ${{ runner.temp }}/rcagent-evidence-review-source
+          RCAGENT_EVIDENCE_LOG: ${{ runner.temp }}/rcagent-evidence-review.log
+          RCAGENT_EVIDENCE_SUMMARY: ${{ runner.temp }}/rcagent-evidence-review-summary.json
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          test -x "$GITLEAKS_BINARY"
+          git diff --no-ext-diff --no-textconv --quiet HEAD
+          "$RUNNER_TEMP/privacy-guard/venv/bin/python" - <<'PY' 2>&1 | tee -a "$RCAGENT_EVIDENCE_LOG"
+          import hashlib
+          import importlib.metadata
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import subprocess
+          import unittest
+          from test_privacy_rcagent_evidence_review import RcagentEvidenceNativeTests
+
+          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          if source != os.environ['GITHUB_SHA']:
+              raise SystemExit('Producer checkout differs from the workflow source')
+          suite = unittest.defaultTestLoader.loadTestsFromName('test_privacy_rcagent_evidence_review')
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          observations = RcagentEvidenceNativeTests.observations
+          passed = result.wasSuccessful() and not result.skipped and result.testsRun == 14 and len(observations) == 22
+          summary = {
+              'schema_version': 1,
+              'evidence_kind': 'rcagent_generated_geometry_and_digest_source_canary',
+              'status': 'passed' if passed else 'failed',
+              'producer_commit': source,
+              'producer_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
+              'run_id': os.environ['GITHUB_RUN_ID'],
+              'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'source_commit': 'd285ed40730e40e2bca71256a4a3942e5a0da569',
+              'source_base': 'b48fdb273946eff06b2c55776648cb849baeefb6',
+              'python': platform.python_version(),
+              'presidio_version': importlib.metadata.version('presidio-analyzer'),
+              'gitleaks_sha256': hashlib.sha256(Path(os.environ['GITLEAKS_BINARY']).read_bytes()).hexdigest(),
+              'registry_sha256': {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in (
+                  'privacy/reviewed-privacy-findings.json', 'privacy/reviewed-findings.json')},
+              'tests_run': result.testsRun,
+              'failures': len(result.failures),
+              'errors': len(result.errors),
+              'skipped': len(result.skipped),
+              'observations': observations,
+              'full_history_audit': False,
+              'complete_coverage_claimed': False,
+              'clinical_or_scientific_qualification': False,
+          }
+          payload = json.dumps(summary, indent=2, sort_keys=True) + '\n'
+          Path(os.environ['RCAGENT_EVIDENCE_SUMMARY']).write_text(payload)
+          print(payload)
+          raise SystemExit(0 if passed else 1)
+          PY
+      - name: Retain exact rcagent source-canary log and summary
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rcagent-generated-evidence-source-canary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/rcagent-evidence-review.log
+            ${{ runner.temp }}/rcagent-evidence-review-summary.json
+          if-no-files-found: error
+          retention-days: 7
   canary-scan:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
