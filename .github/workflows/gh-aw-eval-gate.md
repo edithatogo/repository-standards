@@ -22,6 +22,8 @@ features:
 
 sandbox:
   agent: false
+  mcp:
+    port: 18080
 
 safe-outputs:
   threat-detection: false
