@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "python-research": [
+      "ci-concurrency-guard",
+      "metadata-sync",
+      "task-runner-contract",
+      "readme-contract",
+      "renovate-governance",
+      "reuse-fair2-hygiene",
+      "pr-version-gate",
+      "dynamic-release"
+    ],
+    "python-library": [
+      "ci-concurrency-guard",
+      "metadata-sync",
+      "task-runner-contract",
+      "readme-contract",
+      "renovate-governance",
+      "reuse-fair2-hygiene",
+      "pr-version-gate",
+      "dynamic-release",
+      "trusted-publish"
+    ],
+    "rust-library": [
+      "ci-concurrency-guard",
+      "metadata-sync",
+      "task-runner-contract",
+      "readme-contract",
+      "renovate-governance",
+      "reuse-fair2-hygiene",
+      "pr-version-gate",
+      "dynamic-release"
+    ],
+    "node-cli": [
+      "ci-concurrency-guard",
+      "metadata-sync",
+      "task-runner-contract",
+      "readme-contract",
+      "renovate-governance",
+      "pr-version-gate",
+      "dynamic-release"
+    ],
+    "data-pipeline": [
+      "ci-concurrency-guard",
+      "metadata-sync",
+      "task-runner-contract",
+      "readme-contract",
+      "renovate-governance",
+      "reuse-fair2-hygiene"
+    ],
+    "documentation": [
+      "ci-concurrency-guard",
+      "readme-contract",
+      "renovate-governance"
+    ],
+    "generic-software": [
+      "ci-concurrency-guard",
+      "metadata-sync",
+      "task-runner-contract",
+      "readme-contract",
+      "renovate-governance",
+      "pr-version-gate"
+    ]
+  },
+  "recipes": {
+    "ci-concurrency-guard": {
+      "kind": "check",
+      "entrypoint": "scripts/standards/audit_ci_hygiene.py",
+      "owning_issues": [17, 61],
+      "advisory": true,
+      "description": "Audit workflow concurrency cancellation, permissions, path scoping, and staggered crons."
+    },
+    "metadata-sync": {
+      "kind": "check",
+      "entrypoint": "scripts/standards/sync_citation_metadata.py",
+      "owning_issues": [11, 13, 167],
+      "advisory": true,
+      "description": "Check single-source version alignment between manifest/tag, CITATION.cff, and codemeta.json."
+    },
+    "estate-baseline-rulesets": {
+      "kind": "estate",
+      "entrypoint": "scripts/standards/enforce_estate_baseline.py",
+      "owning_issues": [17, 22, 24],
+      "advisory": true,
+      "description": "Enforce solo-maintainer squash-merge PR_TITLE settings and default-branch rulesets."
+    },
+    "pr-version-gate": {
+      "kind": "workflow",
+      "entrypoint": ".github/workflows/reusable-pr-version-gate.yml",
+      "owning_issues": [13, 17],
+      "advisory": false,
+      "description": "Conventional Commits PR title and AST breaking-API gate with local Qwen3.5-4B fallback."
+    },
+    "dynamic-release": {
+      "kind": "workflow",
+      "entrypoint": ".github/workflows/reusable-dynamic-release.yml",
+      "owning_issues": [13, 20],
+      "advisory": false,
+      "description": "release-please or tag-only (svu + git-cliff) dynamic release workflow."
+    },
+    "trusted-publish": {
+      "kind": "workflow",
+      "entrypoint": ".github/workflows/reusable-publish-artifact.yml",
+      "owning_issues": [20, 25],
+      "advisory": false,
+      "description": "OIDC trusted publishing with pinned Syft SBOM generation and build provenance attestation."
+    },
+    "task-runner-contract": {
+      "kind": "check",
+      "entrypoint": "scripts/standards/check_task_runner.py",
+      "owning_issues": [61, 63, 64, 65],
+      "advisory": true,
+      "description": "Verify standard 5-target task runner contract (fmt, lint, test, build, check)."
+    },
+    "readme-contract": {
+      "kind": "check",
+      "entrypoint": "scripts/standards/check_readme_contract.py",
+      "owning_issues": [10, 15],
+      "advisory": true,
+      "description": "Check README required sections (installation, usage, development, security, license, citation)."
+    },
+    "renovate-governance": {
+      "kind": "check",
+      "entrypoint": "scripts/standards/check_renovate_and_rights.py",
+      "owning_issues": [2],
+      "advisory": true,
+      "description": "Verify renovate.json preset inheritance, no duplicate dependabot.yml, and frozen ignorePaths."
+    },
+    "reuse-fair2-hygiene": {
+      "kind": "check",
+      "entrypoint": "scripts/standards/check_renovate_and_rights.py",
+      "owning_issues": [12, 21],
+      "advisory": true,
+      "description": "Check LICENSE/REUSE.toml presence and FAIR² Croissant/JSON-LD markers on data repos."
+    }
+  }
+}
