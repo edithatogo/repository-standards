@@ -1,5 +1,14 @@
 # Tracks
 
+## Hybrid Estate Harness, Hugging Face & Medallion Integration (2 January 2027)
+
+- [ ] **Hybrid deterministic + local-agentic estate harness, Hugging Face Hub governance and Medallion/Unity/CKAN integration** —
+  [Track](tracks/hybrid_estate_harness_20270102/index.md). Generalizes the
+  dynamic-versioning hybrid pattern across 10 GitHub estate capabilities,
+  bi-directional Hugging Face Hub governance and synthetic benchmarks,
+  Bronze/Silver/Gold Medallion tables in Unity Catalog + CKAN, and closed-loop
+  F03/Conductor self-maintenance.
+
 ## Mini-SWE-Agent Workflows & Custom-Code Consolidation (31 December 2026)
 
 - [~] **Mini-SWE-Agent YOLO workflow fleet and custom-code consolidation** —
