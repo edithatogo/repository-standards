@@ -144,4 +144,4 @@ aw_template:
     - Edit tracked files minimally and run the relevant local check.
     - Write a concise Markdown PR summary to `$RUNNER_TEMP/agent_report.md`.
     - Do not call `gh`, `git push`, or external network services.
-    - Trust the pre-hydrated deterministic_scan summary in this prompt; finish inspecting and write $RUNNER_TEMP/agent_report.md within 8 steps.
+    - Trust the pre-hydrated deterministic_scan summary in this prompt; finish inspecting and write $RUNNER_TEMP/agent_report.md within 12 steps.
