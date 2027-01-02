@@ -65,7 +65,7 @@
     "digitalequity-privacy-qualification.yml": "agent-secret-leak-detector.yml",
     "docs-ci.yml": "agent-documentation-checker.yml",
     "docs-link-check.yml": "agent-documentation-checker.yml",
-    "estate-conformance.yml": "agent-ci-failure-fixer.yml",
+    "evidence-queue.yml": "agent-issue-summarizer.yml", "reusable-evidence-verify.yml": "agent-ci-failure-fixer.yml", "estate-conformance.yml": "agent-ci-failure-fixer.yml",
     "estate-dependency-graph.yml": "agent-dependency-update-summary.yml",
     "estate-howfairis-sweep.yml": "agent-setup-validator.yml",
     "estate-merge-conflicts.yml": "agent-merge-conflict-helper.yml",
