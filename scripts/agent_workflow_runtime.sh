@@ -111,15 +111,9 @@ run_agent() {
   env -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_PAT \
     -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY \
     -u GEMINI_API_KEY -u GOOGLE_API_KEY -u HF_TOKEN -u HUGGING_FACE_HUB_TOKEN \
-    "$VENV_DIR/bin/python" "$STANDARDS_TOOLING/scripts/local_agent_maintenance.py" run \
-    --config "$CONFIG_PATH" \
-    --endpoint "$ENDPOINT" \
-    --model-alias "$MODEL_ALIAS" \
-    --max-steps "$MAX_STEPS" \
-    --repo-name "$REPO_NAME" \
-    --cwd "." \
-    --task-file "$TASK_FILE" \
-    --receipt-out "${RUNNER_TEMP_DIR}/agent-receipt.json"
+    "$VENV_DIR/bin/python" "$DATA_HELPER" run-agent -- \
+    "$CONFIG_PATH" "$ENDPOINT" "$MODEL_ALIAS" "$MAX_STEPS" "$REPO_NAME" "$TASK_FILE" \
+    "${RUNNER_TEMP_DIR}/agent-receipt.json" "${RUNNER_TEMP_DIR}/agent_report.md"
 }
 
 stop_server() {

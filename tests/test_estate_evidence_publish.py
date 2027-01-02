@@ -69,7 +69,8 @@ class HostedPublicationTests(unittest.TestCase):
         self.raw = evidence.canonical(self.report)
         self.api = IssueAPI('Preserve owner notes')
 
-    def execute(self, *, raw=None, digest=None, attempt=2, native=None, now=cases.NOW):
+    def execute(self, *, raw=None, digest=None, attempt=2, native=None, now=cases.NOW,
+                verification_time=None, summary_path=None):
         raw = self.raw if raw is None else raw
         self.path.write_bytes(raw)
         self.summary.unlink(missing_ok=True)
@@ -86,6 +87,8 @@ class HostedPublicationTests(unittest.TestCase):
                                  '/.github/workflows/estate-conformance.yml')):
                 self.assertEqual(args[args.index(flag) + 1], value)
             self.assertEqual(kwargs['env']['GH_TOKEN'], 'synthetic')
+            if verification_time is not None:
+                publisher.datetime.now.return_value = verification_time
             if native:
                 return native()
             # A path replacement during native verification cannot reach the publisher.
@@ -95,7 +98,8 @@ class HostedPublicationTests(unittest.TestCase):
                 'signature': {'certificate': {'runInvocationURI': invocation}},
                 'statement': {'subject': [{'digest': {'sha256': digest}}]}}}]).encode()
 
-        with (patch.dict(os.environ, GH_TOKEN='synthetic', GITHUB_STEP_SUMMARY=str(self.summary)),
+        with (patch.dict(os.environ, GH_TOKEN='synthetic',
+                         GITHUB_STEP_SUMMARY=str(summary_path or self.summary)),
               patch.object(attestation, 'run_bounded', side_effect=verify) as verifier,
               patch.object(evidence, 'API', return_value=self.api) as api,
               patch.object(publisher, 'datetime') as clock, redirect_stdout(self.output)):
@@ -105,6 +109,77 @@ class HostedPublicationTests(unittest.TestCase):
                                  '--run-id', '123', '--run-attempt', '2'])
         self.assertNotIn('synthetic', self.output.getvalue())
         return rc, verifier, api
+
+    def assert_failure(self, stage, reason):
+        self.assertEqual(json.loads(self.output.getvalue()), {
+            'error': 'aggregate_issue_reconciliation_unavailable',
+            'stage': stage, 'reason': reason,
+        })
+
+    def test_rejection_identifies_first_failed_gate_without_raw_error_text(self):
+        for kwargs, stage, reason in (
+                ({'raw': b'x' * (256 * 1024 + 1)}, 'artifact_read', 'aggregate_too_large'),
+                ({'digest': 'b' * 64}, 'provenance_verification', 'aggregate_provenance_unverified'),
+                ({'attempt': 1}, 'provenance_verification', 'aggregate_provenance_unverified'),
+                ({'raw': b'private-output'}, 'report_validation', 'aggregate_invalid'),
+                ({'raw': evidence.canonical(self.report | {'source_run_id': 124})},
+                 'report_validation', 'aggregate_invalid'),
+                ({'raw': evidence.canonical(self.report | {'unpublished': 'private-output'})},
+                 'report_validation', 'aggregate_invalid'),
+                ({'raw': evidence.canonical(self.report | {'inventory_complete_for_declared_scope': False})},
+                 'inventory_completeness', 'aggregate_incomplete')):
+            with self.subTest(stage=stage, reason=reason):
+                rc, _, api = self.execute(**kwargs)
+                self.assertEqual(rc, 2)
+                api.assert_not_called()
+                self.assert_failure(stage, reason)
+
+    def test_expired_bytes_do_not_disguise_an_earlier_provenance_failure(self):
+        def unavailable():
+            raise attestation.ProcessError('private-output')
+
+        rc, verify, api = self.execute(native=unavailable, now=evidence.stamp(self.report['expires_at']))
+        self.assertEqual(rc, 2)
+        verify.assert_called_once()
+        api.assert_not_called()
+        self.assertFalse(self.summary.exists())
+        self.assert_failure('provenance_verification', 'aggregate_provenance_unverified')
+
+    def test_expiry_during_native_verification_is_reported_without_a_write(self):
+        expires = evidence.stamp(self.report['expires_at'])
+        rc, verify, api = self.execute(now=expires - timedelta(seconds=1), verification_time=expires)
+        self.assertEqual(rc, 2)
+        verify.assert_called_once()
+        api.assert_not_called()
+        self.assertIn('**expired**', self.summary.read_text())
+        self.assert_failure('freshness', 'aggregate_expired')
+
+    def test_summary_failure_is_distinct_and_reveals_no_path(self):
+        rc, _, api = self.execute(summary_path=self.path.parent / 'private-output' / 'summary')
+        self.assertEqual(rc, 2)
+        api.assert_not_called()
+        self.assert_failure('freshness_summary', 'aggregate_summary_unavailable')
+
+    def test_issue_read_and_reconciliation_failures_preserve_the_existing_body(self):
+        original = 'private-output ' + evidence.START
+        self.api.body = original
+        with patch.object(self.api, 'get', return_value=evidence.Reply(403, None)):
+            rc, _, _ = self.execute()
+        self.assertEqual(rc, 2)
+        self.assert_failure('issue_read', 'issue_read_unavailable')
+        rc, _, _ = self.execute()
+        self.assertEqual(rc, 2)
+        self.assert_failure('issue_reconciliation', 'aggregate_section_invalid')
+        self.assertEqual(self.api.body, original)
+        self.assertFalse(self.api.writes)
+
+    def test_ambiguous_issue_write_is_not_retried_or_reported_as_unchanged(self):
+        with patch.object(self.api, 'request', side_effect=OSError('private-output')) as request:
+            rc, _, _ = self.execute()
+        self.assertEqual(rc, 2)
+        request.assert_called_once()
+        self.assertEqual(request.call_args.args[:2], ('PATCH', f'/repos/{evidence.SOURCE_REPOSITORY}/issues/16'))
+        self.assert_failure('issue_write', 'issue_update_unavailable')
 
     def test_reconciles_verified_bytes_only_and_preserves_freshness_summary(self):
         rc, verify, api = self.execute()
@@ -150,6 +225,7 @@ class HostedPublicationTests(unittest.TestCase):
         self.assertEqual(rc, 2)
         api.assert_not_called()
         self.assertIn('**expired**', self.summary.read_text())
+        self.assert_failure('freshness', 'aggregate_expired')
 
         def slow_read(path):
             publisher.datetime.now.return_value = expires
@@ -163,6 +239,7 @@ class HostedPublicationTests(unittest.TestCase):
                 get.assert_called_once()
                 self.assertEqual(rc, 2)
                 self.assertFalse(self.api.writes)
+                self.assert_failure('freshness', 'aggregate_expired')
 
 
 if __name__ == '__main__':

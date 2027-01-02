@@ -89,3 +89,15 @@ and acceptance criteria are in the [qualification record](autonomous-maintenance
 - [x] LIB02 publisher canary: Received implementation #903 and fixture #904; qualified signed create/update, same-head replay, exact tree readback, explicitly approved checks and normal protected receiving. Post-receiving run 53217918055 returned no-change and skipped both publisher calls. [Contract and evidence](pr-publisher-canary-20270102.md). Ordinary publisher replacement, App commissioning and unattended checks remain separate gates.
 - [ ] LIB02 production migration: qualify the dedicated App's unattended required checks, resolve the admitted-head concurrency contract, then migrate the eight ordinary publishers with independent repair fixtures. Preserve the separate conflict path and require one public consumer before estate expansion.
 - [ ] AM-WP4: Commission settings/signing, qualify checkpoint migration and the dedicated producer-repair path, renew frozen pins and retire only replaced behavior (G11/G12). Apply LIB07/LIB08; keep LIB10 optional and LIB11 conditional. Run the existing F04/F06 comparative protocol before performance or frontier claims.
+
+### Remaining rollout/settings completion — 2 January 2027
+
+The [completion record](rollout-settings-completion-20270102.md) owns the bounded
+runtime repairs, actual hosted follow-through and final successor handoff.
+
+- [ ] Receive valid bounded task context, native submission-hook wiring and regenerated agent pairs; qualify a fresh consumer run without increasing budgets.
+- [ ] Receive the static trusted-base local review helper; qualify its actual model assessment on a later bounded PR.
+- [ ] Receive non-leaking estate publisher diagnostics; qualify a fresh collector/writer run and independent issue readback with original evidence expiry intact.
+- [ ] Receive the updated public consumer pin and independently validated documentation repair, preserving its scientific gates and concurrent FAIR files.
+- [ ] Complete LIB07 only after the existing scoped settings credential and durable backend inputs are supplied; retain unknown bypass visibility until the native runner can observe it.
+- [ ] Reconcile exact receiving evidence and provide a successor prompt for all still-open acceptance gates.

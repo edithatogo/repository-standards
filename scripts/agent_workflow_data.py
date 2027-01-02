@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Static context and output-data operations for the generated agent workflows.
 
-PyYAML is loaded only by hydration, which runs in the pinned local-agent venv.
-The remaining operations preserve the former stdlib-only interpreter contract.
+Hydration and agent execution use the pinned local-agent venv. The remaining
+data operations preserve the former stdlib-only interpreter contract.
 """
 
 import argparse
@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 
 def hydrate(config_path, task_path, context_path, slug):
@@ -123,6 +124,22 @@ def setup(context_path):
     ctx_path = Path(context_path)
     ctx = json.loads(ctx_path.read_text(encoding="utf-8"))
     readme = Path("README.md")
+    readme_text = readme.read_text(encoding="utf-8") if readme.is_file() else ""
+    setup_section = ""
+    headings = list(re.finditer(r"(?m)^(#{1,6})[ \t]+([^\n]+)", readme_text))
+    for index, heading in enumerate(headings):
+        if not re.search(
+            r"(?i)\b(setup|installation|getting started|quickstart|development|validation|contributing|software checks)\b",
+            heading.group(2),
+        ):
+            continue
+        boundary = next(
+            (candidate.start() for candidate in headings[index + 1 :]
+             if len(candidate.group(1)) <= len(heading.group(1))),
+            len(readme_text),
+        )
+        setup_section = readme_text[heading.start():boundary]
+        break
     top_files = sorted(p.name for p in Path(".").iterdir() if p.name != ".git")[:40]
     tooling = (
         sorted(str(p) for p in Path("tooling").glob("*") if p.is_file())[:25]
@@ -130,12 +147,12 @@ def setup(context_path):
         else []
     )
     ctx["deterministic_scan"] = {
+        "readme_setup": setup_section[:1200],
+        "readme_setup_truncated": len(setup_section) > 1200,
         "top_level": top_files,
         "tooling_files": tooling,
         "has_pyproject": Path("pyproject.toml").is_file(),
-        "readme_head": readme.read_text(encoding="utf-8").splitlines()[:120]
-        if readme.is_file()
-        else [],
+        "readme_head": readme_text.splitlines()[:120],
     }
     ctx_path.write_text(json.dumps(ctx, indent=2) + "\n", encoding="utf-8")
 
@@ -144,15 +161,43 @@ def task_scan(context_path, task_path):
     ctx = json.loads(Path(context_path).read_text(encoding="utf-8"))
     scan = ctx.get("deterministic_scan")
     if scan:
-        summary = json.dumps(scan, indent=2)[:1800]
+        summary = {"context_file": "$RUNNER_TEMP/context.json", "omitted_fields": list(scan)}
+        for name, value in scan.items():
+            candidate = summary | {name: value}
+            candidate["omitted_fields"] = [key for key in scan if key not in candidate]
+            if len(json.dumps(candidate, indent=2)) <= 1800:
+                summary = candidate
         tf = Path(task_path)
         tf.write_text(
             tf.read_text(encoding="utf-8").rstrip()
             + "\n\n## Pre-hydrated deterministic_scan\n```json\n"
-            + summary
+            + json.dumps(summary, indent=2)
             + "\n```\n",
             encoding="utf-8",
         )
+
+
+def run_agent(config_path, endpoint, model_alias, max_steps, repository, task_path, receipt_path, report_path):
+    # Reuse the received runner and its submission hook; the generated wrapper
+    # verifies this helper and the producer runner before the editable phase.
+    sys.path.insert(0, str(Path(os.environ["STANDARDS_TOOLING"]) / "scripts"))
+    from local_agent_maintenance import run_agent as execute
+
+    report = Path(report_path)
+
+    def report_ready():
+        if report.is_symlink() or not report.is_file() or not 0 < report.stat().st_size <= 60000:
+            return False
+        return bool(report.read_text(encoding="utf-8").strip())
+
+    receipt = execute(
+        config_path=Path(config_path), endpoint=endpoint, model_alias=model_alias,
+        max_steps=int(max_steps), repo_name=repository, cwd=Path.cwd(),
+        task=Path(task_path).read_text(encoding="utf-8"), receipt_out=Path(receipt_path),
+        submission_check=report_ready,
+    )
+    print(json.dumps(receipt, indent=2, sort_keys=True))
+    raise SystemExit(0 if receipt["completed_cleanly"] is True else 1)
 
 
 def issue(context_path, issue_path):
@@ -313,6 +358,7 @@ OPERATIONS = {
     "dependencies": dependencies,
     "setup": setup,
     "task-scan": task_scan,
+    "run-agent": run_agent,
     "issue": issue,
     "labels": labels,
     "reviewers": reviewers,

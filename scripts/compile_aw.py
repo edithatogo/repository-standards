@@ -101,7 +101,7 @@ You have ONE tool: executing bash commands inside a `bash` code block.
 
 STRICT EXECUTION RULES:
 1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write explanations, plans, or prose outside the code block.
-2. You have a strict budget of {{ max_steps }} turns. Gather context quickly using targeted `rg`, `sed -n`, `jq`, or `head`/`tail` commands rather than dumping entire files.
+2. You have a strict budget of {{ max_steps }} turns. Reserve the last two turns for the report and submission. Gather context quickly using targeted `rg`, `sed -n`, `jq`, or `head`/`tail` commands rather than dumping entire files.
 3. Inspect `$RUNNER_TEMP/context.json` (which includes `agents_md`, `skills_index`, and PR/issue comments if available) plus `$RUNNER_TEMP/pr.diff` if present. Load a full `SKILL.md` only when relevant.
 4. For verbose command output (>8k chars), write it to `$RUNNER_TEMP/tool_outputs/step.log` (`mkdir -p "$RUNNER_TEMP/tool_outputs"`) and inspect slices with `rg`/`sed -n`.
 5. Do NOT modify tracked repository files. Do NOT call `gh`, `git push`, or external network endpoints.
@@ -114,7 +114,7 @@ You have ONE tool: executing bash commands inside a `bash` code block.
 
 STRICT EXECUTION RULES:
 1. Output ONLY a single ```bash ... ``` block per turn. Do NOT write explanations, plans, or prose outside the code block.
-2. You have a strict budget of {{ max_steps }} turns. Gather context quickly using targeted `rg`, `sed -n`, or `git diff` commands rather than dumping entire files.
+2. You have a strict budget of {{ max_steps }} turns. Reserve the last two turns for validation, the report and submission. Investigate one evidenced defect; report uncertainty or no confirmed defect without inventing an edit. Gather context quickly using targeted `rg`, `sed -n`, or `git diff` commands rather than dumping entire files.
 3. Inspect `$RUNNER_TEMP/context.json` (which includes `agents_md`, `skills_index`, and PR/issue comments if available) before editing. Load a full `SKILL.md` only when relevant.
 4. For verbose command output (>8k chars), write it to `$RUNNER_TEMP/tool_outputs/step.log` (`mkdir -p "$RUNNER_TEMP/tool_outputs"`) and inspect slices with `rg`/`sed -n`.
 5. Make minimal, surgical edits using Python one-liners or `git apply`—never rewrite whole files unless they are under 50 lines.
@@ -127,6 +127,12 @@ OBSERVATION_TEMPLATE_WITH_ERROR_HOOK = """{% if output.exception_info -%}
 <exception>{{ output.exception_info }}</exception>
 {% endif -%}
 <returncode>{{ output.returncode }}</returncode>
+{% if n_model_calls is defined and max_steps is defined -%}
+<budget>{{ n_model_calls }} of {{ max_steps }} model calls used; {{ max_steps - n_model_calls }} remain.</budget>
+{% if max_steps - n_model_calls <= 2 -%}
+<hint>Finish the required report and submit within the remaining calls. Preserve failed checks and uncertainty; do not claim an unverified repair.</hint>
+{% endif -%}
+{% endif -%}
 {% if output.returncode != 0 -%}
 <hint>Command failed (rc={{ output.returncode }}). Diagnose the error concisely and adjust; do not repeat the identical failing command.</hint>
 {% endif -%}
