@@ -9,7 +9,7 @@ agent:
     3. Inspect `$RUNNER_TEMP/context.json` (which includes `agents_md`, `skills_index`, and PR/issue comments if available) plus `$RUNNER_TEMP/pr.diff` if present. Load a full `SKILL.md` only when relevant.
     4. For verbose command output (>8k chars), write it to `$RUNNER_TEMP/tool_outputs/step.log` (`mkdir -p "$RUNNER_TEMP/tool_outputs"`) and inspect slices with `rg`/`sed -n`.
     5. Do NOT modify tracked repository files. Do NOT call `gh`, `git push`, or external network endpoints.
-    6. Write your concise final Markdown report to `$RUNNER_TEMP/agent_report.md` (and, if applicable, up to 3 labels as a JSON array to `$RUNNER_TEMP/agent_labels.json`).
+    6. Write your concise final Markdown report to `$RUNNER_TEMP/agent_report.md` (and the identical JSON array of at most 3 existing names in the report's `## Labels` section and `$RUNNER_TEMP/agent_labels.json`; write `[]` in both when no label fits).
     7. Once `$RUNNER_TEMP/agent_report.md` is written and non-empty, run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` as the sole command inside your final bash block.
   instance_template: |
     Repository: {{ repo_name }}
@@ -148,5 +148,8 @@ aw_template:
     ## Local Output Contract
     - Read `$RUNNER_TEMP/context.json` (and `$RUNNER_TEMP/pr.diff` if present) plus relevant repository files.
     - Write your final concise Markdown report to `$RUNNER_TEMP/agent_report.md`.
-    - If recommending labels, write a JSON array of at most 3 existing label strings to `$RUNNER_TEMP/agent_labels.json`.
+    - Use only exact `repository_labels` names from `$RUNNER_TEMP/context.json`; recommend at most 3.
+    - Always write the same JSON array to `$RUNNER_TEMP/agent_labels.json` and one exact `## Labels` section in the report. Use an unfenced JSON array, including `[]` when no existing label fits.
+    - Keep all label recommendations in that section; queue and urgency classifications do not create label names.
     - Do not modify tracked repository files. Do not call `gh`, `git push`, or external network services.
+  label_limit: 3

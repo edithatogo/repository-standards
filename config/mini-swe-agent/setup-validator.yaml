@@ -29,6 +29,10 @@ agent:
   max_consecutive_format_errors: 3
   mode: yolo
   confirm_exit: false
+  context:
+    context_class: truncate
+    threshold: 0.75
+    keep_ratio: 0.5
 model:
   model_class: litellm_textbased
   model_name: openai/qwen3.5-4b-mtp

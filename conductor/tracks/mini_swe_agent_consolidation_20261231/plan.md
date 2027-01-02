@@ -181,3 +181,45 @@ is prepared locally and unpublished; PR #955 and its failed history are preserve
 The successor still requires a complete actual-range scan with the unchanged
 producer, fresh hosted checks and normal protected receiving. No policy waiver or
 operational privilege follows.
+
+
+### Protected receiving and actual native follow-through
+
+The earlier paragraphs retain their original source and failure states. Current
+observations are in `metadata.json` and the existing evidence JSON's
+`post_receiving_followthrough` section.
+
+Security producer PR #970 received at `facb351e7b3ed05f3f8d22a0e46b62a249e62a04`.
+Maintenance PR #959 then received normally at
+`940471a887956d4a1ea82f262316c93eef486956`, with reviewed/tested/received tree
+`fa34e78635693e61419c2db88df853fafe33833f`. Its native policy passed 5,648 tests
+across 429 modules with 179 skips and zero failures/errors/crashes/timeouts;
+coverage, CodeQL, enrolled security, privacy and source quality passed. Historical
+local failures remain failures. PR #955 is closed unmerged, with history retained.
+
+Consumer PR #13 received the setup-only pin and corrected readiness history at
+`ed4a4e1e18b9f133641094ab994995c45e2c4c7f`, with the reviewed tree, 92 native
+software tests, Census and metadata checks. Python 3.12.16, locks, research guards
+and accepted documentation remain intact. The single new setup run 53293851448
+failed when native context compaction requested 16,483 tokens against 16,384.
+The missing raw receipt leaves calls, submissions, action counts and report state
+unknown. This was not the observed 900-second cooperative or 25-minute hard cap;
+the original run 53253521430 non-submission cause remains unknown.
+
+Actual 4B run 53291807537 submitted at 10/12 and published its comment and the
+documentation label. Full correctness remains held under FOUR-B-TAXONOMY-01
+because the report also recommends two absent labels. Preserve that report and
+run unchanged. Bounded receipt/context and taxonomy corrections require their own
+independent qualification and native acceptance.
+
+Concurrent PR #972 received at `fabafc4702ea5369a2263cc132356ab0db3df697`; preserve
+its seven paths. It closed PR #964 unmerged. The original four privacy files were
+received through PR #972; the additional observer and original-archive alternative
+remain independently retained. The 52-reference native snapshot and local
+full-history replay are distinct: the latter found five additional blocking
+observations, requiring source-bound classification without blanket suppression.
+
+Existing broader acceptance checkboxes remain unchanged. The advisory event has
+not been rerun; existing App identities, settings credential/backend and durable
+runner/state inputs remain unidentified. No automatic wakeup, ordinary publisher,
+paid provider/review, scientific execution or operational readiness is enabled.

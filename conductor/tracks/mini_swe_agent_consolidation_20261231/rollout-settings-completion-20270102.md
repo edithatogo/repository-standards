@@ -698,3 +698,217 @@ its native upload digest, SHA-256
 fleet/event extension or replace its failed 5,639-test local result. The native
 privacy gate for the earlier head remains failed; protected receiving is not
 established by the policy result alone.
+
+
+## Protected receiving and actual native follow-through — 2 January 2027
+
+The earlier sections retain their original source snapshots and failures. Current
+receiving and acceptance observations are in `metadata.json` and the existing
+evidence JSON's `post_receiving_followthrough` section. Its receipt references
+bind the retained files and actual native sources; later successes do not rewrite
+earlier failures.
+
+### Received source and public consumer
+
+[PR #970](https://github.com/edithatogo/repository-standards/pull/970) received the
+security producer at `facb351e7b3ed05f3f8d22a0e46b62a249e62a04`, reviewed tree
+`15855d7cf0168df54328a815a9b166e0d674e71a`. Native policy passed 5,615 tests across 428
+modules with 179 skips and zero failures/errors/crashes/timeouts. The unchanged
+verification function's context bindings were renewed together; the old producer's
+failure remains preserved.
+
+[PR #959](https://github.com/edithatogo/repository-standards/pull/959) then received
+maintenance source `940471a887956d4a1ea82f262316c93eef486956` by normal expected-head
+protected squash without bypass. Reviewed head `e3eef60fe36533c58766dc07e7775752d855d2f1`,
+native test merge `d473cd2777cf6b6035ecf3ff94ba44a7e3a5f447` and received commit share
+tree `fa34e78635693e61419c2db88df853fafe33833f`.
+[Policy 53289623483](https://github.com/edithatogo/repository-standards/actions/runs/53289623483)
+passed 5,648 tests across 429 modules with 179 skips and zero failures/errors/crashes/
+timeouts, plus 11 static checks. Coverage bound 280 measured Python files; upload
+acknowledgement is not verified downstream provider ingestion. Enrolled security
+scanned 824/824 with no skips or unresolved warnings. CodeQL, privacy and source
+quality passed. All 51 checks completed:35 succeeded and 16 skipped. A separate
+pending zero-job push reconciliation does not qualify unattended admission.
+Historical local failures remain failed. PR #955 is closed unmerged with history
+retained.
+
+Physiology [PR #13](https://github.com/edithatogo/physiology-medallion/pull/13) received
+the setup-only pin and corrected observation history at
+`ed4a4e1e18b9f133641094ab994995c45e2c4c7f`. Its reviewed head
+`5bcc80c065a4983024b49f8002a55ee2f09d5b02`, native test merge and received commit
+share tree `6661e4dfdfb25d65b120b9664ea7d0bc86e8f1c0`. Native Software passed 92 tests;
+the separate eight Census tests overlap that suite. Metadata build passed; nine
+checks completed, four successful and five skipped. Actual Python 3.12.16 and four
+locked dependencies were verified. Research, acquisition and deployment stayed
+skipped. PR #11/PR #12, the accepted 94-word documentation append and research inputs
+remain intact. Independent review rejected stale current observations before the
+corrected candidate moved complete PR #8/run 53253521430 records into history.
+
+### Actual setup and 4B outcomes
+
+The single default-main [setup run 53293851448](https://github.com/edithatogo/physiology-medallion/actions/runs/53293851448)
+used consumer `ed4a4e1e…`, producer `940471a…`, attempt 1 and only `mode=setup-preview`. Documentation
+mode was skipped. It failed with `ContextWindowExceededError`:16,483 requested
+tokens exceeded 16,384. The trace enters native context compaction. The model step
+lasted 758 seconds; neither the 900-second cooperative nor 25-minute hard cap explains
+this observed failure. Model, context,12-call and time budgets stayed unchanged.
+
+Artifact 18464169506 is retained and digest verified but records a missing raw
+receipt and null agent. Calls, submissions, guardrail/action counts, report-file
+state, edited files and model-executed validation are unknown. No report body or
+patch is retained; that does not prove a report file never existed. The runner
+invokes `agent.run()` before receipt serialization, and the exception escapes
+before writing. This explains the new receipt-loss mechanism. The original
+run 53253521430 remains its separate 12/12 LimitsExceeded failure with enabled hook,
+zero accepted/rejected submissions and zero guardrail blocks; its cause is unknown.
+Qualify bounded failure observations and native context handling before another
+attempt, without increasing budgets or reconstructing an unretained trajectory.
+
+Normal issue-opened [4B run 53291807537](https://github.com/edithatogo/repository-standards/actions/runs/53291807537)
+submitted a ready report after 10/12 calls, with the hook passed and zero rejected,
+blocked, unsuccessful or timed-out actions. The original artifact, comment 8306073325
+and documentation-label event 41542458080 are independently verified. The separate
+deterministic run had no match and zero additions. Full correctness is held under
+FOUR-B-TAXONOMY-01: the report also recommends absent `support` and `low-priority`
+labels. Classification and support routing are supported, but do not make those
+names correct. The prepare path lacks the live catalogue; publication filters
+effects without validating names in the report. Preserve the actual report/run
+and qualify the bounded correction independently.
+
+### Concurrent receiving and privacy scope
+
+External [PR #972](https://github.com/edithatogo/repository-standards/pull/972) received
+at `fabafc4702ea5369a2263cc132356ab0db3df697`, tree
+`d141448b7d81325be154eafc09af77844920b631`, parent `bed906de…`. Its seven paths receive the
+original four PR #964 privacy blobs and a distinct two-package upgrade. Its earlier
+manifest regression/failure remains bound to `5bb69d7…`; `91bbbe9…` restored PR #960's exact manifest.
+Preserve all seven received paths. Receiving was outside this integrator; a merged
+flag/signature alone does not qualify images or establish bypass use.
+
+PR #964 closed unmerged at `2de716bf…` / tree `b433726…`. Its original-byte archive alternative and
+observer mirrors remain separately retained. Do not overwrite the received upgrade.
+Native archive preparation and local 825/825 security qualification do not replace
+its failed hosted old-context gate or qualify installed images. Observer 53294228148
+retained a verified complete non-shallow 52-reference snapshot; canary 53294228108
+passed seven tests and nine native controls. Commit-range privacy was clean.
+
+A separate local complete-object replay reproduced those 52 refs, types and peeled
+identities, with connectivity verified and 1,616 reachable commits. Full-history
+scanning returned 9 detections,4 reviewed and 5 blocking observations in 13.8332 seconds,
+exit 1. Independent classification and exact missing source inputs are recorded
+separately. No blanket suppression, credential-validity inference, hosted full-
+history pass or globally complete GitHub-ref inventory is claimed. Actual generic
+image and dedicated Dapane advisory qualification remain separate gates.
+
+### Remaining commissioning and acceptance
+
+The original advisory event remains at attempt 1. The latest retained guard held
+at 5,000 estimated/5,000 allowed; this is neither model assessment nor provider
+billing. Earliest conditional release remains 3 January 2027,14:03:15 Brisbane,
+subject to later usage/history. Recheck native accounting before at most one normal
+rerun preserving the original event, exact base/head and 10,406-character diff.
+
+The owner did not know existing dedicated App IDs or settings credential/backend
+details. Owner App/installation observations do not prove global absence, key
+invalidity or permissions. Preserve the private-key reference; do not reuse audit/
+settings credentials or retry unchanged empty IDs. Authorized existing correction,
+configuration-only verification, unattended required checks and admitted-head
+concurrency precede eight-publisher migration. No manual `standards_ref` input exists.
+
+Settings need the existing scoped credential for repository 1318044577 and the
+existing durable backend's type/destination, named owner, non-secret configuration
+and runner access. Same-token visibility, no-unintended-change adoption, locking,
+private restore, lineage/serial migration and both F 02/versioned-ruleset writer
+handoffs remain open. Connector observations cannot populate native provider state.
+
+Fleet publication, per-target receiving, idempotence, rollback, recurrence,9B edit/
+PR acceptance, ordinary signing, delivery at capacity, duplicate/stale/lease/
+interruption/ambiguous-response recovery, checkpoint caller migration and generator-
+owned producer repair remain open. Use F 04/F 06 comparative admission before
+performance/frontier claims. Keep wakeups and ordinary publishers disabled.
+Preserve estate expiry 2027-01-02T05:41:00Z and historical publication/readback only.
+No scientific execution occurred; BIDMC's timestamp failure remains unrelated.
+Clean submission, valid candidate, independently correct repair, protected merge
+and operational readiness remain different evidence stages.
+
+
+### Bounded correction after the new native failures
+
+The traceback from setup run `53293851448` enters the pinned mini-SWE 3.1.0
+`CompactContext` summary request. That request exceeded the 16,384-token
+context by 99 tokens. Its missing raw receipt still leaves actual calls,
+submission attempts, actions, report state and edits unknown. This is a
+different observed failure from the retained 12/12 run `53253521430`; the
+reason that earlier run did not submit remains unknown.
+
+The local corrective candidate selects the package's existing deterministic
+`TruncateContext` for setup only, at threshold `0.75` and keep ratio `0.5`.
+It retains the initial system/task messages and avoids the additional summary
+query. Native offline checks used the actual pinned package with an inert
+model; they were not inference or provider calls. Token estimates, an oversized
+newest turn and unavailable usage estimates remain limitations. The model,
+12-call budget, context size, cooperative 900-second setting and 25-minute
+workflow hard cap are unchanged.
+
+A separate runner correction retains a best-effort failure receipt when an
+exception escapes `agent.run`. It records only actual compatible counters,
+`status: unknown` and `completed_cleanly: false`, then re-raises the original
+exception. It never turns unavailable counters into zeros. The generated
+helper adds the bounded report-state observation only to an existing failure
+receipt. No command text, model transcript, report body, endpoint or exception
+message enters that receipt. This does not retroactively populate the missing
+observations from the failed run.
+
+For issue `974`'s unsupported label recommendations, prepare now supplies the
+live repository catalogue before inference. The submission hook captures
+those names and requires one exact `## Labels` JSON section matching the
+labels file, with at most three unique existing names. Publication refreshes
+the catalogue and checks the same contract before writing a summary, comment
+or labels. This does not independently certify every sentence in a report.
+The original comment and its split acceptance outcome remain unchanged.
+
+The two authors froze 49 source paths. The integrator combined them with the
+two previously reviewed privacy-observer mirrors and these four Conductor
+records on received `fabafc4702ea5369a2263cc132356ab0db3df697`, preserving its
+seven concurrent paths. The 39 generated workflow changes are only the two
+verified helper digests. Initial local preview
+`13dda245754fae65cd83c1160efed7880f689781`, tree
+`7a792834eb3fd580e45da28d091eac7477c4b661`, passed the documented preflight
+in an isolated copy: 109 tests across four modules and all applicable
+integrity, workflow, Conductor and compile/diff groups. The actual received
+`facb351e7b3ed05f3f8d22a0e46b62a249e62a04` security producer scanned 825/825
+files, with 146 observations, 93 reviewed warnings, no unresolved findings,
+two inactive entries and zero skips; exit 0 in 73.4996 seconds. These results
+bind that local preview. Later revisions retain separate qualification and
+still require current-head hosted checks and protected receiving.
+
+The initial isolated Conductor runtime check rejected its local clone origin.
+Restoring only that copy's origin to the official repository recorded in the
+lock file made the pinned installation check pass. The first failed check is
+retained; no validator or source installation was changed. Independent
+records review also identified two unlabelled receiving-time fields, now
+explicitly historical beside the later actual failure.
+
+Receipt paths, exact digests and limits are in
+`rollout-followthrough-evidence-20270102.json` under
+`post_receiving_followthrough.bounded_source_correction`. This remains source
+qualification pending independent final review, hosted receiving, consumer
+pin adoption and new native outcomes. It does not close generated setup,
+full 4B correctness, 9B edit/PR signing or operational commissioning.
+
+The separate PR #972 native readback is now retained: policy run `53294073157`
+passed 5,655 tests across 430 modules, with 183 skips and zero failures, errors,
+crashes or timeouts. Generic image controls succeeded at `12:07:54Z`; the PR
+merged at `12:08:30Z`; its Dapane job failed at `12:12:08Z` with unresolved
+or ignored advisories. All times are 2 January 2027 UTC. This does not establish
+a bypass or the check configuration at reception. The older `5bb69d7` manifest
+binding failure remains historical; `91bbbe9` restored the received manifest.
+The current Dapane occurrence count is not established by this log-only
+projection. The earlier 17-occurrence result remains bound to its own run.
+
+Bounded retrieval recovered both existing estate-run artifact archives and a
+named Library report. The artifacts contain public aggregates, not the original
+normalized snapshot; the report repeats the API-observation checksum without
+its original file bytes. Three full-history findings therefore remain
+unclassified, requiring two original input objects. No missing input was
+reconstructed, and no new private inventory or provider-credential check ran.
