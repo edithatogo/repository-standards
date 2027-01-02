@@ -181,7 +181,10 @@ def review(files: list[str], diff: str) -> dict:
 def markdown(result: dict) -> str:
     note = MODEL_NOTE_NOT_PUBLISHED
     coverage = f"{result.get('test_file_count', 0)} test file(s), {result.get('source_file_count', 0)} source file(s); file presence is not measured test coverage."
-    hygiene = ", ".join(result.get("secret_pattern_labels", [])) or "No configured secret patterns found in the inspected added lines."
+    # Render fixed configured names, never arbitrary values supplied in a result.
+    labels = result.get("secret_pattern_labels", [])
+    hygiene = ", ".join(name for name, _ in SECRET_PATTERNS if name in labels)
+    hygiene = hygiene or "No configured secret patterns found in the inspected added lines."
     if not result.get("diff_available", True):
         coverage = hygiene = "Exact PR diff unavailable; not assessed."
     return "\n".join([

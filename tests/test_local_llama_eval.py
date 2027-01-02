@@ -128,6 +128,15 @@ class LocalLlamaEvalTests(unittest.TestCase):
                 with self.subTest(sink=sink):
                     self.assertTrue(model_note not in content, f"model note leaked to output sink {sink}")
 
+    def test_hygiene_renderer_emits_only_fixed_pattern_names(self):
+        with patch.object(evaluator, "request_model", return_value=response()):
+            result = evaluator.review(["README.md"], "+change\n")
+        unexpected = "AKIA" + "A" * 16
+        result["secret_pattern_labels"] = [unexpected, "GitHub token"]
+        text = evaluator.markdown(result)
+        self.assertIn("GitHub token", text)
+        self.assertTrue(unexpected not in text, "Unrecognized value reached hygiene output")
+
     def test_git_failure_produces_unknown_receipt_without_fallback_review(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
