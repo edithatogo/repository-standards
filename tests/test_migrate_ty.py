@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-from py_typing.migrate_ty import migrate_repo
+from py_typing.migrate_ty import migrate_repo  # noqa: E402
 
 
 class MigrateTyTests(unittest.TestCase):

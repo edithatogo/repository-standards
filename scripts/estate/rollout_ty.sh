@@ -48,8 +48,8 @@ for repo in "${REPOS[@]}"; do
   if [[ "$slug" != */* ]]; then
     slug="${OWNER}/${repo}"
   fi
-  meta="$(gh repo view "$slug" --json isFork,isArchived,isPrivate --jq '[.isFork, .isArchived, .isPrivate] | @tsv')"
-  read -r is_fork is_archived is_private <<< "$meta"
+  meta="$(gh repo view "$slug" --json isFork,isArchived --jq '[.isFork, .isArchived] | @tsv')"
+  read -r is_fork is_archived <<< "$meta"
   if [[ "$is_fork" == "true" ]]; then
     echo "SKIP (fork): ${slug}"
     continue
