@@ -7,6 +7,7 @@ import re
 from hashlib import sha256
 
 import catalogue_estate as estate
+import catalogue_external_metadata as external
 import catalogue_unity as uc
 import dataset_catalogue as dc
 from dataset_catalogue import encode, require, unique
@@ -246,7 +247,16 @@ def hub_cards(approvals, rows, live, projects):
     return cards
 
 
-def project(approvals, datasets, projects, releases, live_hub, live_github):
+def project(
+    approvals,
+    datasets,
+    projects,
+    releases,
+    live_hub,
+    live_github,
+    *,
+    external_metadata=None,
+):
     rows = unique(datasets, "repo_id")
     scanned = {
         key
@@ -285,6 +295,10 @@ def project(approvals, datasets, projects, releases, live_hub, live_github):
                 Role="worked example",
             )
         )
+    # Explicit offline canary input. The live snapshot does not supply this lane.
+    if external_metadata is not None:
+        records, decisions, observed = external_metadata
+        cards.extend(external.cards(records, decisions, at=observed))
     unique(cards, "name")
     return sorted(cards, key=lambda c: c["name"])
 
