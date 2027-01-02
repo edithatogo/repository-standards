@@ -1,0 +1,15 @@
+{
+  "classification_basis": "Append 1 exact verified non-credential Gitleaks generic-api-key false-positive entry for edithatogo/digitalequity commit 400f74ba (pbs-monthly-source-recovery-v1.json:46, public AIHW HWE 98 dataset identifier). No scanner logic, limits, or existing entries were changed.",
+  "control_identity_transition": {
+    "changed_controls": {},
+    "previous_review": "privacy/digitalequity-351-frozen-controls-review-20270102.json",
+    "previous_review_sha256": "sha256:14364c42d00fb42773a9ac25329c6935a5e5e6e37211c809c1f0fc81739c04cf"
+  },
+  "evidence_kind": "exact_noncredential_digest_review",
+  "source_commits": [
+    "400f74bad353d9a8c7cf6ca77698bb602f1c6712"
+  ],
+  "digitalequity_prs": [
+    343
+  ]
+}
