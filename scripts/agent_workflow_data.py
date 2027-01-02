@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Static context and output-data operations for the generated agent workflows.
+
+PyYAML is loaded only by hydration, which runs in the pinned local-agent venv.
+The remaining operations preserve the former stdlib-only interpreter contract.
+"""
+
+import argparse
+import base64
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+
+
+def hydrate(config_path, task_path, context_path, slug):
+    import yaml
+
+    cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
+    prompt = str(cfg["aw_template"]["task_prompt"]).strip()
+    Path(task_path).write_text(prompt + "\n", encoding="utf-8")
+    agents_path = Path("AGENTS.md")
+    agents_md = agents_path.read_text(encoding="utf-8")[:3000] if agents_path.is_file() else ""
+    skills_index = []
+    for skill_file in sorted(Path(".agents/skills").glob("*/SKILL.md")):
+        raw = skill_file.read_text(encoding="utf-8", errors="replace")
+        m = re.match(r"\A---\r?\n(.*?)\r?\n---", raw, re.DOTALL)
+        if not m:
+            continue
+        fm = yaml.safe_load(m.group(1)) or {}
+        if isinstance(fm, dict) and fm.get("name"):
+            skills_index.append(
+                {
+                    "name": str(fm.get("name", "")),
+                    "description": str(fm.get("description", "")).strip()[:200],
+                    "path": str(skill_file),
+                }
+            )
+    ctx = {
+        "repository": os.environ.get("REPO_NAME", ""),
+        "event_name": os.environ.get("EVENT_NAME", ""),
+        "pr_number": os.environ.get("PR_NUMBER", "").strip(),
+        "issue_number": os.environ.get("ISSUE_NUMBER", "").strip(),
+        "agents_md": agents_md,
+        "skills_index": skills_index,
+        "preceding_deterministic_workflow": (
+            json.loads(Path("config/workflow-pairing-registry.json").read_text(encoding="utf-8"))
+            .get("agent_to_deterministic", {})
+            .get("agent-" + slug + ".yml", "")
+            if Path("config/workflow-pairing-registry.json").is_file()
+            else ""
+        ),
+    }
+    Path(context_path).write_text(json.dumps(ctx, indent=2) + "\n", encoding="utf-8")
+
+
+def conflict(context_path, pr_path, conflict_files):
+    ctx_path = Path(context_path)
+    ctx = json.loads(ctx_path.read_text(encoding="utf-8"))
+    pr = json.loads(Path(pr_path).read_text(encoding="utf-8"))
+    pr["comments"] = (pr.get("comments") or [])[-15:]
+    pr["reviews"] = (pr.get("reviews") or [])[-10:]
+    ctx["pull_request"] = pr
+    ctx["conflicted_files"] = [line for line in conflict_files.splitlines() if line.strip()]
+    ctx_path.write_text(json.dumps(ctx, indent=2) + "\n", encoding="utf-8")
+
+
+def pr(context_path, pr_path):
+    ctx_path = Path(context_path)
+    ctx = json.loads(ctx_path.read_text(encoding="utf-8"))
+    pr = json.loads(Path(pr_path).read_text(encoding="utf-8"))
+    pr["comments"] = (pr.get("comments") or [])[-15:]
+    pr["reviews"] = (pr.get("reviews") or [])[-10:]
+    ctx["pull_request"] = pr
+    ctx_path.write_text(json.dumps(ctx, indent=2) + "\n", encoding="utf-8")
+
+
+def checks(context_path, checks_path):
+    ctx_path = Path(context_path)
+    ctx = json.loads(ctx_path.read_text(encoding="utf-8"))
+    checks = json.loads(Path(checks_path).read_text(encoding="utf-8"))
+    ctx["failed_checks"] = [
+        c
+        for c in checks
+        if isinstance(c, dict)
+        and str(c.get("state", "")).upper() in ("FAILURE", "FAIL", "ERROR", "TIMED_OUT")
+    ][:15]
+    ctx_path.write_text(json.dumps(ctx, indent=2) + "\n", encoding="utf-8")
+
+
+def dependencies(context_path, dependabot_path, scanning_path):
+    ctx_path = Path(context_path)
+    ctx = json.loads(ctx_path.read_text(encoding="utf-8"))
+    dep = (
+        json.loads(Path(dependabot_path).read_text(encoding="utf-8"))
+        if Path(dependabot_path).is_file()
+        else []
+    )
+    cs = (
+        json.loads(Path(scanning_path).read_text(encoding="utf-8"))
+        if Path(scanning_path).is_file()
+        else []
+    )
+    manifests = sorted(
+        {
+            str(p)
+            for pat in ("pyproject.toml", "package.json", "Cargo.toml", "**/requirements*.txt")
+            for p in Path(".").glob(pat)
+            if ".git" not in p.parts
+        }
+    )[:30]
+    ctx["deterministic_scan"] = {
+        "dependabot_alerts": dep,
+        "code_scanning_alerts": cs,
+        "manifests": manifests,
+    }
+    ctx_path.write_text(json.dumps(ctx, indent=2) + "\n", encoding="utf-8")
+
+
+def setup(context_path):
+    ctx_path = Path(context_path)
+    ctx = json.loads(ctx_path.read_text(encoding="utf-8"))
+    readme = Path("README.md")
+    top_files = sorted(p.name for p in Path(".").iterdir() if p.name != ".git")[:40]
+    tooling = (
+        sorted(str(p) for p in Path("tooling").glob("*") if p.is_file())[:25]
+        if Path("tooling").is_dir()
+        else []
+    )
+    ctx["deterministic_scan"] = {
+        "top_level": top_files,
+        "tooling_files": tooling,
+        "has_pyproject": Path("pyproject.toml").is_file(),
+        "readme_head": readme.read_text(encoding="utf-8").splitlines()[:120]
+        if readme.is_file()
+        else [],
+    }
+    ctx_path.write_text(json.dumps(ctx, indent=2) + "\n", encoding="utf-8")
+
+
+def task_scan(context_path, task_path):
+    ctx = json.loads(Path(context_path).read_text(encoding="utf-8"))
+    scan = ctx.get("deterministic_scan")
+    if scan:
+        summary = json.dumps(scan, indent=2)[:1800]
+        tf = Path(task_path)
+        tf.write_text(
+            tf.read_text(encoding="utf-8").rstrip()
+            + "\n\n## Pre-hydrated deterministic_scan\n```json\n"
+            + summary
+            + "\n```\n",
+            encoding="utf-8",
+        )
+
+
+def issue(context_path, issue_path):
+    ctx_path = Path(context_path)
+    ctx = json.loads(ctx_path.read_text(encoding="utf-8"))
+    issue = json.loads(Path(issue_path).read_text(encoding="utf-8"))
+    issue["comments"] = (issue.get("comments") or [])[-15:]
+    ctx["issue"] = issue
+    ctx_path.write_text(json.dumps(ctx, indent=2) + "\n", encoding="utf-8")
+
+
+def labels(max_labels, labels_path, existing_path):
+    max_n = int(max_labels)
+    data = json.loads(Path(labels_path).read_text(encoding="utf-8"))
+    existing = set(json.loads(Path(existing_path).read_text(encoding="utf-8")))
+    if isinstance(data, list):
+        emitted = []
+        for item in data:
+            if isinstance(item, str) and item.strip() in existing and item.strip() not in emitted:
+                emitted.append(item.strip())
+            if len(emitted) >= max_n:
+                break
+        for label in emitted:
+            print(label)
+
+
+def reviewers(reviewers_path, collaborators_path):
+    wanted = json.loads(Path(reviewers_path).read_text(encoding="utf-8"))
+    allowed = set(json.loads(Path(collaborators_path).read_text(encoding="utf-8")))
+    if isinstance(wanted, list):
+        for login in wanted[:3]:
+            if isinstance(login, str) and login.strip() in allowed:
+                print(login.strip())
+
+
+def milestone(milestone_path, milestones_path):
+    wanted = Path(milestone_path).read_text(encoding="utf-8").strip()
+    allowed = set(json.loads(Path(milestones_path).read_text(encoding="utf-8")))
+    if wanted in allowed:
+        print(wanted)
+
+
+def pr_ref(key, pr_path):
+    print(json.loads(Path(pr_path).read_text(encoding="utf-8"))[key])
+
+
+def has_failed_checks(context_path):
+    if not json.loads(Path(context_path).read_text(encoding="utf-8")).get("failed_checks"):
+        raise SystemExit(1)
+
+
+def commit_payload(repository, branch, expected_oid, slug):
+    additions = subprocess.check_output(
+        ["git", "diff", "--name-only", "--diff-filter=AM", "HEAD~1", "HEAD"],
+        text=True,
+    ).splitlines()
+    deletions = subprocess.check_output(
+        ["git", "diff", "--name-only", "--diff-filter=D", "HEAD~1", "HEAD"],
+        text=True,
+    ).splitlines()
+    print(
+        json.dumps(
+            {
+                "query": "mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}",
+                "variables": {
+                    "input": {
+                        "branch": {"repositoryNameWithOwner": repository, "branchName": branch},
+                        "expectedHeadOid": expected_oid,
+                        "message": {"headline": "chore(agent): " + slug},
+                        "fileChanges": {
+                            "additions": [
+                                {
+                                    "path": f,
+                                    "contents": base64.b64encode(Path(f).read_bytes()).decode(),
+                                }
+                                for f in additions
+                                if f
+                            ],
+                            "deletions": [{"path": f} for f in deletions if f],
+                        },
+                    }
+                },
+            }
+        )
+    )
+
+
+OPERATIONS = {
+    "hydrate": hydrate,
+    "conflict": conflict,
+    "pr": pr,
+    "checks": checks,
+    "dependencies": dependencies,
+    "setup": setup,
+    "task-scan": task_scan,
+    "issue": issue,
+    "labels": labels,
+    "reviewers": reviewers,
+    "milestone": milestone,
+    "pr-ref": pr_ref,
+    "has-failed-checks": has_failed_checks,
+    "commit-payload": commit_payload,
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation", choices=OPERATIONS)
+    parser.add_argument("arguments", nargs="*")
+    args = parser.parse_args()
+    OPERATIONS[args.operation](*args.arguments)
+
+
+if __name__ == "__main__":
+    main()

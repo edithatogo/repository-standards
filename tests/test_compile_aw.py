@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
+import json
 import re
+import shlex
+import subprocess
 import tempfile
 import unittest
 
@@ -116,6 +120,16 @@ Run manually.
 PINNED_SHA_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[0-9a-f]{40}$")
 
 
+def _runtime_arguments(workflow: dict, operation: str) -> list[str]:
+    for step in workflow["jobs"]["run-agent"]["steps"]:
+        for line in str(step.get("run", "")).splitlines():
+            if line.startswith("bash ") and "agent_workflow_runtime.sh" in line:
+                args = shlex.split(line)[2:]
+                if args[0] == operation:
+                    return args
+    raise AssertionError(f"Missing runtime operation: {operation}")
+
+
 def _assert_workflow_hygiene(testcase: unittest.TestCase, workflow: dict, raw: str) -> None:
     on_block = workflow["on"] if "on" in workflow else workflow.get(True)
     testcase.assertIsInstance(on_block, dict)
@@ -161,7 +175,10 @@ def _assert_workflow_hygiene(testcase: unittest.TestCase, workflow: dict, raw: s
     for inp_ref in re.findall(r"\binputs\.([A-Za-z0-9_]+)", raw):
         testcase.assertIn(inp_ref, declared_inputs, f"Undeclared input reference: inputs.{inp_ref}")
 
-    testcase.assertIn("env -u GH_TOKEN", raw)
+    testcase.assertEqual(_runtime_arguments(workflow, "run"), ["run"])
+    for name in compile_aw.RUNTIME_FILES:
+        digest = hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+        testcase.assertIn(digest, raw, f"Workflow must bind the current {name} source")
     testcase.assertNotIn("safe-outputs", raw.lower())
 
 
@@ -229,8 +246,8 @@ class CompileAwTests(unittest.TestCase):
         self.assertIn("issues", wf["on"])
         self.assertIn("workflow_dispatch", wf["on"])
         _assert_workflow_hygiene(self, wf, raw)
-        self.assertIn("add-label", raw)
-        self.assertIn("gh label list", raw)
+        self.assertEqual(_runtime_arguments(wf, "publish")[3:6],
+                         ["issue", "add-comment,add-labels", "3"])
 
     def test_tier_routing_and_override(self):
         _, heavy_cfg, _, _ = self._compile_text(PR_COMMENT_TEMPLATE, name="error-handling-reviewer")
@@ -251,8 +268,8 @@ class CompileAwTests(unittest.TestCase):
         self.assertEqual(cfg["aw_template"]["tier"], "accurate")
         self.assertEqual(cfg["aw_template"]["mode"], "edit")
         self.assertEqual(wf["jobs"]["run-agent"]["permissions"]["contents"], "write")
-        self.assertIn("check-diff", raw)
-        self.assertIn("gh auth setup-git", raw)
+        self.assertEqual(_runtime_arguments(wf, "publish")[3:],
+                         ["repo", "create-pull-request", "3", "false"])
         self.assertNotIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
         self.assertNotIn("issue_number", wf["on"]["workflow_dispatch"]["inputs"])
         _assert_workflow_hygiene(self, wf, raw)
@@ -305,6 +322,22 @@ class CompileAwTests(unittest.TestCase):
         self.assertEqual((WORKFLOWS_DIR / "agent-setup-validator.yml").read_text(encoding="utf-8"),
                          compile_aw._dump_workflow_yaml(expected))
 
+    def test_all_committed_workflows_match_pinned_template_inputs(self):
+        fixture = json.loads((ROOT / "tests/fixtures/agent-workflow-inputs.json").read_text(encoding="utf-8"))
+        self.assertEqual(fixture["upstream_ref"], compile_aw.UPSTREAM_PINNED_REF)
+        self.assertEqual(set(fixture["workflows"]),
+                         {p.stem.removeprefix("agent-") for p in WORKFLOWS_DIR.glob("agent-*.yml")})
+        tiers = compile_aw.load_manifest_tiers(compile_aw.MANIFEST_PATH)
+        for slug, inputs in fixture["workflows"].items():
+            with self.subTest(slug=slug):
+                metadata = yaml.safe_load((CONFIG_DIR / f"{slug}.yaml").read_text(encoding="utf-8"))["aw_template"]
+                expected = compile_aw.build_workflow(
+                    slug=slug, title=metadata["title"], tier_spec=tiers[metadata["tier"]],
+                    config_rel=f"config/mini-swe-agent/{slug}.yaml", **inputs,
+                )
+                self.assertEqual((WORKFLOWS_DIR / f"agent-{slug}.yml").read_text(encoding="utf-8"),
+                                 compile_aw._dump_workflow_yaml(expected))
+
     def test_write_pr_flag_and_merge_conflict_resolver(self):
         slug, cfg, wf, raw = self._compile_text(
             PR_COMMENT_TEMPLATE,
@@ -318,28 +351,23 @@ class CompileAwTests(unittest.TestCase):
         self.assertIs(cfg["agent"]["confirm_exit"], False)
         self.assertEqual(wf["jobs"]["run-agent"]["permissions"]["contents"], "write")
         self.assertIn("agent:resolve-conflicts", wf["jobs"]["run-agent"]["if"])
-        self.assertIn("has_conflicts", raw)
-        self.assertIn("Unresolved conflict markers", raw)
-        self.assertIn("check-diff", raw)
-        self.assertIn("gh auth setup-git", raw)
+        self.assertEqual(_runtime_arguments(wf, "prepare"),
+                         ["prepare", "merge-conflict-helper", "pr", "true", "false", "false"])
+        self.assertEqual(_runtime_arguments(wf, "publish")[-1], "true")
         _assert_workflow_hygiene(self, wf, raw)
 
     def test_phase1_phase2_hooks_emitted(self):
-        _, cfg, _, raw = self._compile_text(PR_COMMENT_TEMPLATE, name="documentation-checker", write_pr=True)
+        _, cfg, wf, raw = self._compile_text(PR_COMMENT_TEMPLATE, name="documentation-checker", write_pr=True)
         self.assertIn("tool_outputs", cfg["agent"]["system_template"])
         self.assertIn("skills_index", cfg["agent"]["system_template"])
         self.assertIn("Command failed (rc={{ output.returncode }})", cfg["model"]["observation_template"])
-        self.assertIn("agents_md", raw)
-        self.assertIn("skills_index", raw)
-        self.assertIn("comments,reviews", raw)
-        self.assertIn("agent-thread:", raw)
-        self.assertIn("upsert_comment", raw)
-        self.assertIn("EXISTING_PR=", raw)
-        self.assertIn("force-with-lease", raw)
+        self.assertEqual(_runtime_arguments(wf, "prepare"),
+                         ["prepare", "documentation-checker", "pr", "false", "false", "false"])
+        self.assertEqual(_runtime_arguments(wf, "publish")[4], "add-comment,create-pull-request")
         self.assertIn("# v7.0.1", raw)
         self.assertIn("# v7.1.0", raw)
-        self.assertIn("$RUNNER_TEMP_DIR/mswea-venv/bin/python", raw)
-        self.assertIn('"$RUNNER_TEMP_DIR/mswea-venv/bin/python" scripts/local_agent_maintenance.py check-diff', raw)
+        self.assertIn("$RUNNER_TEMP_DIR/agent-workflow-runtime/agent_workflow_runtime.sh", raw)
+        self.assertIn("sha256sum --check --status", raw)
         self.assertLess(
             raw.index("Install pinned local-agent venv"),
             raw.index("Prepare context and task prompt"),
@@ -354,6 +382,14 @@ class CompileAwTests(unittest.TestCase):
             compile_aw.validate_prompt("Call https://api.openai.com/v1/chat/completions")
         with self.assertRaises(ValueError):
             compile_aw.validate_prompt("x" * (compile_aw.PROMPT_CHAR_LIMIT + 1))
+
+    def test_publisher_serializes_only_recognized_exact_capability_keys(self):
+        script = compile_aw._build_publish_script(
+            slug="fixture", title="Fixture", context_kind="pr",
+            safe_outputs={"annotation,add-comment": {}, "update-issue": {}, "unknown": {}},
+        )
+        call = next(line for line in script.splitlines() if line.startswith("bash "))
+        self.assertEqual(shlex.split(call)[6], "update-issue")
 
     def test_committed_generated_artifacts_pass_hygiene(self):
         configs = sorted(CONFIG_DIR.glob("*.yaml")) if CONFIG_DIR.exists() else []
@@ -377,14 +413,10 @@ class CompileAwTests(unittest.TestCase):
                 live_triggers & {"pull_request", "issues", "release", "schedule"},
                 f"{wf_path.name} missing live trigger: {sorted(on_block.keys())}",
             )
-            self.assertTrue(
-                any(
-                    marker in raw
-                    for marker in ("upsert_comment ", "upsert_issue ", "gh pr create", "--add-label")
-                ),
-                f"{wf_path.name} has no reachable GitHub write invocation",
-            )
-            if "gh pr create" in raw:
+            publish_args = _runtime_arguments(wf, "publish")
+            capabilities = set(publish_args[4].split(","))
+            self.assertTrue(capabilities & {"add-comment", "update-issue", "create-issue", "create-pull-request", "add-labels"})
+            if "create-pull-request" in capabilities:
                 self.assertIn(
                     "GH_PAT",
                     ((on_block.get("workflow_call") or {}).get("secrets") or {}),
@@ -395,7 +427,8 @@ class CompileAwTests(unittest.TestCase):
             if slug in compile_aw.REPO_HISTORY_SLUGS:
                 self.assertIn("fetch-depth: 0", raw, f"{wf_path.name} must use fetch-depth: 0")
             if "sign_commits" in (on_block["workflow_dispatch"]["inputs"] or {}):
-                self.assertIn("createCommitOnBranch", raw, f"{wf_path.name} declares sign_commits without createCommitOnBranch")
+                self.assertIn("create-pull-request", capabilities)
+                self.assertEqual(publish_args[-1], "false", "Conflict publishing stays separate")
 
     def test_repo_context_live_triggers_and_idempotent_writes(self):
         repo_comment_tmpl = """---
@@ -425,8 +458,8 @@ Scan diffs or repo for leaked secrets.
         self.assertIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
         self.assertIn("agent:secret-leak-detector", wf["jobs"]["run-agent"]["if"])
         self.assertIn("head.repo.fork == false", wf["jobs"]["run-agent"]["if"])
-        self.assertIn('upsert_comment "$PR_NUMBER"', raw)
-        self.assertIn('upsert_issue "Secret Leak Detector"', raw)
+        self.assertEqual(_runtime_arguments(wf, "prepare")[2:5], ["repo", "false", "true"])
+        self.assertEqual(_runtime_arguments(wf, "publish")[2:5], ["Secret Leak Detector", "repo", "add-comment"])
 
         repo_issue_tmpl = """---
 on:
@@ -452,7 +485,7 @@ Draft release notes.
         _, _, wf, raw = self._compile_text(repo_issue_tmpl, name="release-notes-generator")
         _assert_workflow_hygiene(self, wf, raw)
         self.assertEqual(wf["on"]["release"], {"types": ["published"]})
-        self.assertIn('upsert_issue "Release Notes Generator"', raw)
+        self.assertEqual(_runtime_arguments(wf, "publish")[2:5], ["Release Notes Generator", "repo", "create-issue"])
         self.assertNotIn("pr_number", wf["on"]["workflow_dispatch"]["inputs"])
 
         _, _, wf, raw = self._compile_text(repo_issue_tmpl, name="cve-tracker")
@@ -480,20 +513,20 @@ Draft release notes.
 
 
     def test_phase5d_mutations_ci_fixer_and_sign_commits(self):
-        aar = (WORKFLOWS_DIR / "agent-auto-assign-reviewer.yml").read_text(encoding="utf-8")
-        self.assertIn("--add-reviewer", aar)
-        ma = (WORKFLOWS_DIR / "agent-milestone-assigner.yml").read_text(encoding="utf-8")
-        self.assertIn("--milestone", ma)
-        dd = (WORKFLOWS_DIR / "agent-duplicate-detector.yml").read_text(encoding="utf-8")
-        self.assertIn("--add-label", dd)
-        srr = (WORKFLOWS_DIR / "agent-security-review-requester.yml").read_text(encoding="utf-8")
-        self.assertIn("--add-label", srr)
+        for slug in ("auto-assign-reviewer", "milestone-assigner"):
+            workflow = yaml.safe_load((WORKFLOWS_DIR / f"agent-{slug}.yml").read_text(encoding="utf-8"))
+            self.assertEqual(_runtime_arguments(workflow, "publish")[1], slug)
+        for slug, limit in (("duplicate-detector", "1"), ("security-review-requester", "2")):
+            workflow = yaml.safe_load((WORKFLOWS_DIR / f"agent-{slug}.yml").read_text(encoding="utf-8"))
+            args = _runtime_arguments(workflow, "publish")
+            self.assertIn("add-labels", args[4].split(","))
+            self.assertEqual(args[5], limit)
         cff = (WORKFLOWS_DIR / "agent-ci-failure-fixer.yml").read_text(encoding="utf-8")
-        self.assertIn("failed_checks", cff)
+        workflow = yaml.safe_load(cff)
+        self.assertEqual(_runtime_arguments(workflow, "prepare")[-1], "true")
         self.assertIn("actions: read", cff)
-        self.assertIn("gh pr create", cff)
+        self.assertIn("create-pull-request", _runtime_arguments(workflow, "publish")[4])
         self.assertIn("sign_commits", cff)
-        self.assertIn("createCommitOnBranch", cff)
         mch = (WORKFLOWS_DIR / "agent-merge-conflict-helper.yml").read_text(encoding="utf-8")
         self.assertNotIn("sign_commits", mch)
 
@@ -506,15 +539,11 @@ Draft release notes.
             "agent-dependency-update-summary.yml",
         ):
             raw = (WORKFLOWS_DIR / fname).read_text(encoding="utf-8")
-            self.assertIn("deterministic_scan", raw, fname)
-            self.assertIn("dependabot/alerts", raw, fname)
-            self.assertIn('--arg marker "$MARKER"', raw, fname)
-            self.assertNotIn("'requirements*.txt', 'pyproject.toml'", raw, fname)
+            workflow = yaml.safe_load(raw)
+            self.assertEqual(_runtime_arguments(workflow, "prepare")[1:3],
+                             [Path(fname).stem.removeprefix("agent-"), "repo"])
         sv = (WORKFLOWS_DIR / "agent-setup-validator.yml").read_text(encoding="utf-8")
-        self.assertIn("deterministic_scan", sv)
-        self.assertIn("tooling_files", sv)
-        self.assertIn("Pre-hydrated deterministic_scan", sv)
-        self.assertIn('--arg marker "$MARKER"', sv)
+        self.assertEqual(_runtime_arguments(yaml.safe_load(sv), "prepare")[1:3], ["setup-validator", "repo"])
 
 
     def test_no_empty_if_fi_in_agent_workflows(self):
@@ -526,6 +555,8 @@ Draft release notes.
                     run_script = str(step.get("run", ""))
                     if not run_script:
                         continue
+                    parsed = subprocess.run(["bash", "-n"], input=run_script, text=True, capture_output=True)
+                    self.assertEqual(parsed.returncode, 0, f"{wf_path.name}: {parsed.stderr}")
                     self.assertIsNone(
                         _re.search(r"\bthen\s*\n\s*fi\b", run_script),
                         f"{wf_path.name} step {step.get('name')!r} has an empty if/then/fi block",
@@ -538,6 +569,11 @@ Draft release notes.
                         fi_count,
                         f"{wf_path.name} step {step.get('name')!r} has unbalanced if ({if_count}) vs fi ({fi_count})",
                     )
+
+    def test_static_runtime_parses_as_bash(self):
+        result = subprocess.run(["bash", "-n", str(ROOT / "scripts/agent_workflow_runtime.sh")],
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

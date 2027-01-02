@@ -4,6 +4,7 @@
 - [Sequenced delivery plan (Phases 0–7 and autonomous-maintenance qualification)](plan.md)
 - [1 January audit, four delivery packages and acceptance contracts](autonomous-maintenance-qualification-20270101.md)
 - [Ponytail library-replacement decisions and qualification boundaries](library-replacement-assessment-20270101.md)
+- [LIB03 static workflow runtime and generation parity](static-workflow-runtime-20270102.md)
 - [Track metadata](metadata.json)
 - [Agent Workflows Standard (Layer A YOLO Fleet)](../../../docs/agent-workflows-standard.md)
 - [Local Agentic Maintenance Standard (frozen F03)](../../../docs/local-agentic-maintenance-standard.md)

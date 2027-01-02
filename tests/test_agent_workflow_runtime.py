@@ -1,0 +1,618 @@
+"""Behavioral contracts for the static generated-workflow runtime."""
+
+import json
+import os
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import compile_aw
+
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIME = ROOT / "scripts" / "agent_workflow_runtime.sh"
+
+# Every Git/GitHub call must match a fixture; unexpected calls fail the test.
+COMMAND_FIXTURE = """#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+args = [Path(sys.argv[0]).name, *sys.argv[1:]]
+record = {"args": args}
+if "--input" in args:
+    record["input"] = json.load(sys.stdin)
+with Path(os.environ["COMMAND_LOG"]).open("a") as out:
+    out.write(json.dumps(record) + "\\n")
+for response in json.loads(Path(os.environ["COMMAND_RESPONSES"]).read_text()):
+    if args[:len(response["args"])] == response["args"]:
+        print(response.get("stdout", ""), end="")
+        raise SystemExit(response.get("code", 0))
+raise SystemExit("Unexpected fixture command: " + repr(args))
+"""
+
+
+class AgentWorkflowRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.repo = self.root / "repo with spaces"
+        self.repo.mkdir()
+        self.runner = self.root / "runner with spaces"
+        self.runner.mkdir()
+        self.python = self.runner / "mswea-venv" / "bin" / "python"
+        self.python.parent.mkdir(parents=True)
+        self.python.write_text(
+            "#!/usr/bin/env bash\nexec " + shlex.quote(sys.executable) + ' "$@"\n', encoding="utf-8"
+        )
+        self.python.chmod(0o755)
+        self.config = self.repo / "agent.yaml"
+        self.config.write_text(
+            "aw_template:\n  task_prompt: Inspect this repository.\n", encoding="utf-8"
+        )
+        self.env = os.environ | {
+            "RUNNER_TEMP_DIR": str(self.runner),
+            "RUNNER_TEMP": str(self.runner),
+            "CONFIG_PATH": str(self.config),
+            "TASK_FILE": str(self.runner / "task.txt"),
+            "REPO_NAME": "owner/example",
+            "EVENT_NAME": "schedule",
+            "PR_NUMBER": "",
+            "ISSUE_NUMBER": "",
+            "DRY_RUN": "false",
+            "GITHUB_OUTPUT": str(self.runner / "outputs"),
+            "GITHUB_STEP_SUMMARY": str(self.runner / "summary"),
+            "COMMAND_LOG": str(self.runner / "commands.jsonl"),
+            "COMMAND_RESPONSES": str(self.runner / "responses.json"),
+        }
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        self.env["PATH"] = str(self.bin) + os.pathsep + self.env["PATH"]
+        self.responses = []
+        for command in ("gh", "git"):
+            self.fake_command(self.bin / command)
+        self.respond([], code=91)
+
+    def fake_command(self, path):
+        path.write_text(
+            COMMAND_FIXTURE.replace("#!/usr/bin/env python3", "#!" + sys.executable, 1),
+            encoding="utf-8",
+        )
+        path.chmod(0o755)
+
+    def respond(self, args, stdout="", code=0):
+        # Specific responses precede the rejecting catch-all.
+        self.responses.insert(0, {"args": args, "stdout": stdout, "code": code})
+        (self.runner / "responses.json").write_text(json.dumps(self.responses), encoding="utf-8")
+
+    def calls(self):
+        log = self.runner / "commands.jsonl"
+        return [json.loads(row) for row in log.read_text().splitlines()] if log.exists() else []
+
+    def run_runtime(self, *args):
+        result = subprocess.run(
+            ["bash", str(RUNTIME), *args],
+            cwd=self.repo,
+            env=self.env,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result
+
+    def run_wrapper(self, operation, *args, expected=0):
+        result = subprocess.run(
+            ["bash", "-c", compile_aw._runtime_script(operation, *args)],
+            cwd=self.repo,
+            env=self.env,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+        return result
+
+    def snapshot(self):
+        destination = self.runner / "agent-workflow-runtime"
+        destination.mkdir()
+        for name in compile_aw.RUNTIME_FILES:
+            shutil.copyfile(ROOT / "scripts" / name, destination / name)
+        return destination
+
+    def test_setup_hydrates_context_and_removes_stale_outputs(self):
+        (self.repo / "AGENTS.md").write_text("a" * 3100, encoding="utf-8")
+        (self.repo / "README.md").write_text("Setup instructions\n", encoding="utf-8")
+        skill = self.repo / ".agents/skills/example/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text(
+            "---\nname: example\ndescription: " + "d" * 210 + "\n---\n", encoding="utf-8"
+        )
+        registry = self.repo / "config/workflow-pairing-registry.json"
+        registry.parent.mkdir()
+        registry.write_text(
+            json.dumps({"agent_to_deterministic": {"agent-setup-validator.yml": "checks.yml"}}),
+            encoding="utf-8",
+        )
+        for name in ("agent_report.md", "agent_labels.json", "pr.diff"):
+            (self.runner / name).write_text("stale", encoding="utf-8")
+        self.run_runtime("prepare", "setup-validator", "repo", "false", "false", "false")
+        context = json.loads((self.runner / "context.json").read_text())
+        self.assertEqual(context["repository"], "owner/example")
+        self.assertEqual(context["preceding_deterministic_workflow"], "checks.yml")
+        self.assertEqual(
+            context["skills_index"],
+            [
+                {
+                    "name": "example",
+                    "description": "d" * 200,
+                    "path": ".agents/skills/example/SKILL.md",
+                }
+            ],
+        )
+        self.assertEqual(len(context["agents_md"]), 3000)
+        self.assertEqual(context["deterministic_scan"]["readme_head"], ["Setup instructions"])
+        self.assertIn("Pre-hydrated deterministic_scan", (self.runner / "task.txt").read_text())
+        self.assertEqual((self.runner / "outputs").read_text(), "needs_agent=true\n")
+        self.assertTrue((self.runner / "tool_outputs").is_dir())
+        for name in ("agent_report.md", "agent_labels.json", "pr.diff"):
+            self.assertFalse((self.runner / name).exists())
+
+    def test_missing_report_and_dry_run_do_not_publish(self):
+        for report in (None, "Review complete.\n"):
+            with self.subTest(report=report):
+                self.env["DRY_RUN"] = "true"
+                if report is not None:
+                    (self.runner / "agent_report.md").write_text(report, encoding="utf-8")
+                self.run_runtime(
+                    "publish",
+                    "auto-triage",
+                    "Auto Triage",
+                    "issue",
+                    "add-comment,add-labels",
+                    "3",
+                    "false",
+                )
+        self.assertEqual(
+            (self.runner / "summary").read_text(),
+            "No agent_report.md produced.\nReview complete.\n",
+        )
+        self.assertFalse((self.runner / "agent_report_marked.md").exists())
+        self.assertEqual(self.calls(), [])
+
+    def test_pr_context_and_automatic_manual_gates(self):
+        self.env["PR_NUMBER"] = "17"
+        self.respond(
+            ["gh", "pr", "view"],
+            json.dumps({"comments": list(range(20)), "reviews": list(range(14))}),
+        )
+        for event, diff, expected in (
+            ("pull_request", "", "false"),
+            ("pull_request", "diff\n", "true"),
+            ("workflow_dispatch", "", "true"),
+            ("workflow_call", "", "true"),
+        ):
+            with self.subTest(event=event, diff=diff):
+                self.env["EVENT_NAME"] = event
+                self.respond(["gh", "pr", "diff"], diff)
+                (self.runner / "outputs").unlink(missing_ok=True)
+                self.run_runtime(
+                    "prepare", "documentation-checker", "pr", "false", "false", "false"
+                )
+                ctx = json.loads((self.runner / "context.json").read_text())
+                self.assertEqual(ctx["pull_request"]["comments"], list(range(5, 20)))
+                self.assertEqual(ctx["pull_request"]["reviews"], list(range(4, 14)))
+                self.assertEqual((self.runner / "outputs").read_text(), f"needs_agent={expected}\n")
+
+    def test_issue_gate_and_recent_comments(self):
+        self.respond(["gh", "issue", "view"], json.dumps({"comments": list(range(19))}))
+        for event, number, expected in (
+            ("issues", "", "false"),
+            ("issues", "17", "true"),
+            ("workflow_call", "", "true"),
+        ):
+            with self.subTest(event=event, number=number):
+                self.env.update(EVENT_NAME=event, ISSUE_NUMBER=number)
+                (self.runner / "outputs").unlink(missing_ok=True)
+                self.run_runtime("prepare", "auto-triage", "issue", "false", "false", "false")
+                ctx = json.loads((self.runner / "context.json").read_text())
+                if number:
+                    self.assertEqual(ctx["issue"]["comments"], list(range(4, 19)))
+                else:
+                    self.assertNotIn("issue", ctx)
+                self.assertEqual((self.runner / "outputs").read_text(), f"needs_agent={expected}\n")
+
+    def test_ci_failure_filter_and_existing_observation_fallback(self):
+        self.env.update(PR_NUMBER="17", EVENT_NAME="pull_request")
+        self.respond(["gh", "pr", "view"], "{}")
+        self.respond(["gh", "pr", "diff"], "diff\n")
+        failed = [{"state": state} for state in ("failure", "FAIL", "ERROR", "TIMED_OUT") * 5]
+        for checks, code, count in (
+            ([{"state": "SUCCESS"}, None] + failed, 0, 15),
+            ([], 0, 0),
+            (failed, 1, 0),
+        ):
+            with self.subTest(code=code, count=count):
+                self.respond(["gh", "pr", "checks"], json.dumps(checks), code)
+                (self.runner / "outputs").unlink(missing_ok=True)
+                self.run_runtime("prepare", "ci-failure-fixer", "pr", "false", "false", "true")
+                ctx = json.loads((self.runner / "context.json").read_text())
+                self.assertEqual(ctx["failed_checks"], failed[:count])
+                self.assertEqual(
+                    (self.runner / "outputs").read_text(),
+                    f"needs_agent={str(bool(count)).lower()}\n",
+                )
+
+    def test_all_dependency_roles_preserve_scan_summary_and_api_fallback(self):
+        (self.repo / "pyproject.toml").write_text("", encoding="utf-8")
+        self.respond(["gh", "api"], code=1)
+        for slug in ("cve-tracker", "dependency-update-summary", "dependency-vulnerability-alert"):
+            with self.subTest(slug=slug):
+                self.run_runtime("prepare", slug, "repo", "false", "false", "false")
+                ctx = json.loads((self.runner / "context.json").read_text())
+                self.assertEqual(
+                    ctx["deterministic_scan"],
+                    {
+                        "dependabot_alerts": [],
+                        "code_scanning_alerts": [],
+                        "manifests": ["pyproject.toml"],
+                    },
+                )
+                self.assertIn(
+                    "Pre-hydrated deterministic_scan", (self.runner / "task.txt").read_text()
+                )
+
+    def test_conflict_context_uses_snapshot_after_checkout(self):
+        self.snapshot()
+        self.env["PR_NUMBER"] = "17"
+        self.respond(
+            ["gh", "pr", "view"], json.dumps({"baseRefName": "main", "headRefName": "topic"})
+        )
+        self.respond(["git", "fetch"])
+        self.respond(["git", "checkout"])
+        self.respond(["git", "merge"], code=1)
+        self.respond(["git", "diff"], "--notes.md\ndocs/b.md\n")
+        # There are no helper files in this checkout; the staged source remains available.
+        self.run_wrapper("prepare", "merge-conflict-helper", "pr", "true", "false", "false")
+        ctx = json.loads((self.runner / "context.json").read_text())
+        self.assertEqual(ctx["conflicted_files"], ["--notes.md", "docs/b.md"])
+        self.assertEqual(
+            (self.runner / "outputs").read_text(),
+            "has_conflicts=true\nbase_ref=main\nhead_ref=topic\nneeds_agent=true\n",
+        )
+        commands = [entry["args"] for entry in self.calls()]
+        self.assertIn(["git", "checkout", "--detach", "origin/topic"], commands)
+        self.assertIn(["git", "merge", "--no-commit", "--no-ff", "origin/main"], commands)
+
+    def test_snapshot_mismatch_or_link_refuses_before_publication(self):
+        snapshot = self.snapshot()
+        (self.runner / "agent_report.md").write_text("Review complete.", encoding="utf-8")
+        target = snapshot / "agent_workflow_data.py"
+        target.write_text("# Different source revision\n", encoding="utf-8")
+        self.run_wrapper(
+            "publish", "fixture", "Fixture", "repo", "create-issue", "3", "false", expected=1
+        )
+        target.unlink()
+        target.symlink_to(ROOT / "scripts/agent_workflow_data.py")
+        self.run_wrapper(
+            "publish", "fixture", "Fixture", "repo", "create-issue", "3", "false", expected=1
+        )
+        self.assertEqual(self.calls(), [])
+        self.assertFalse((self.runner / "summary").exists())
+
+    def test_install_captures_verified_helpers_before_checkout_changes(self):
+        scripts = self.repo / "scripts"
+        scripts.mkdir()
+        for name in compile_aw.RUNTIME_FILES:
+            shutil.copyfile(ROOT / "scripts" / name, scripts / name)
+        self.fake_command(self.bin / "python3")
+        self.fake_command(self.python)
+        self.respond(["python3", "-I", "-m", "venv"])
+        self.respond(["python", "-m", "pip"])
+        self.run_wrapper("install")
+        snapshot = self.runner / "agent-workflow-runtime"
+        for name in compile_aw.RUNTIME_FILES:
+            self.assertEqual((snapshot / name).read_bytes(), (scripts / name).read_bytes())
+            self.assertEqual((snapshot / name).stat().st_mode & 0o777, 0o444)
+            (scripts / name).unlink()
+        self.env["DRY_RUN"] = "true"
+        (self.runner / "agent_report.md").write_text("Review complete.\n", encoding="utf-8")
+        self.run_wrapper("publish", "fixture", "Fixture", "repo", "create-issue", "3", "false")
+        self.assertEqual((self.runner / "summary").read_text(), "Review complete.\n")
+        self.assertEqual(
+            [entry["args"][:4] for entry in self.calls()],
+            [
+                ["python3", "-I", "-m", "venv"],
+                ["python", "-m", "pip", "install"],
+                ["python", "-m", "pip", "check"],
+            ],
+        )
+
+    def test_install_rejects_missing_or_different_source_before_running(self):
+        scripts = self.repo / "scripts"
+        scripts.mkdir()
+        for name in compile_aw.RUNTIME_FILES:
+            shutil.copyfile(ROOT / "scripts" / name, scripts / name)
+        (scripts / "agent_workflow_data.py").write_text(
+            "# A different revision\n", encoding="utf-8"
+        )
+        self.run_wrapper("install", expected=1)
+        self.assertFalse((self.runner / "agent-workflow-runtime").exists())
+        self.assertEqual(self.calls(), [])
+
+    def test_cleanup_without_pid_does_not_require_successful_install(self):
+        self.env["PID_FILE"] = str(self.runner / "llama-server.pid")
+        self.run_wrapper("stop")
+        self.assertEqual(self.calls(), [])
+
+    def test_run_preserves_arguments_and_removes_named_credentials(self):
+        stripped = (
+            "GH_TOKEN",
+            "GITHUB_TOKEN",
+            "GITHUB_PAT",
+            "OPENAI_API_KEY",
+            "ANTHROPIC_API_KEY",
+            "OPENROUTER_API_KEY",
+            "GEMINI_API_KEY",
+            "GOOGLE_API_KEY",
+            "HF_TOKEN",
+            "HUGGING_FACE_HUB_TOKEN",
+        )
+        self.env.update({name: "fixture-only" for name in stripped})
+        self.env.update(
+            ENDPOINT="http://127.0.0.1:8080/v1", MODEL_ALIAS="fixture-model", MAX_STEPS="6"
+        )
+        self.python.write_text(
+            "#!"
+            + sys.executable
+            + "\nimport json,os,sys\nfrom pathlib import Path\n"
+            + "Path(os.environ['RUNNER_TEMP_DIR'], 'invocation.json').write_text(json.dumps({"
+            + "'args':sys.argv[1:],'present':[k for k in "
+            + repr(stripped)
+            + " if k in os.environ]}))\n",
+            encoding="utf-8",
+        )
+        self.run_runtime("run")
+        invocation = json.loads((self.runner / "invocation.json").read_text())
+        self.assertEqual(invocation["present"], [])
+        self.assertEqual(
+            invocation["args"],
+            [
+                "scripts/local_agent_maintenance.py",
+                "run",
+                "--config",
+                str(self.config),
+                "--endpoint",
+                self.env["ENDPOINT"],
+                "--model-alias",
+                "fixture-model",
+                "--max-steps",
+                "6",
+                "--repo-name",
+                "owner/example",
+                "--cwd",
+                ".",
+                "--task-file",
+                self.env["TASK_FILE"],
+                "--receipt-out",
+                str(self.runner / "agent-receipt.json"),
+            ],
+        )
+
+    @unittest.skipUnless(shutil.which("jq"), "jq is required by the existing publisher")
+    def test_comment_upsert_and_existing_label_filters(self):
+        self.env["ISSUE_NUMBER"] = "17"
+        (self.runner / "agent_report.md").write_text("Review complete.\n", encoding="utf-8")
+        (self.runner / "agent_labels.json").write_text(
+            json.dumps([" bug ", "unknown", "bug", "docs", "help"]), encoding="utf-8"
+        )
+        self.respond(["gh", "api"], "[]")
+        self.respond(["gh", "label", "list"], '["bug", "docs", "help"]')
+        self.respond(["gh", "issue", "edit"])
+        self.run_runtime(
+            "publish", "auto-triage", "Auto Triage", "issue", "add-comment,add-labels", "2", "false"
+        )
+        marker = "<!-- agent-thread:agent-auto-triage-issue-17 -->"
+        self.assertEqual(
+            (self.runner / "agent_report_marked.md").read_text(), marker + "\n\nReview complete.\n"
+        )
+        self.respond(
+            ["gh", "api", "repos/owner/example/issues/17/comments?per_page=100"],
+            json.dumps([{"id": 91, "body": marker}]),
+        )
+        self.run_runtime(
+            "publish", "auto-triage", "Auto Triage", "issue", "add-comment", "3", "false"
+        )
+        commands = [entry["args"] for entry in self.calls()]
+        self.assertTrue(any(args[:4] == ["gh", "api", "-X", "POST"] for args in commands))
+        self.assertTrue(
+            any(
+                args[:5] == ["gh", "api", "-X", "PATCH", "repos/owner/example/issues/comments/91"]
+                for args in commands
+            )
+        )
+        self.assertEqual([args[-1] for args in commands if "--add-label" in args], ["bug", "docs"])
+        self.assertEqual(sum(args[:4] == ["gh", "api", "-X", "POST"] for args in commands), 1)
+        self.assertEqual(sum(args[:4] == ["gh", "api", "-X", "PATCH"] for args in commands), 1)
+
+    @unittest.skipUnless(shutil.which("jq"), "jq is required by the existing publisher")
+    def test_repo_comment_falls_back_to_stable_issue_upsert(self):
+        (self.runner / "agent_report.md").write_text("Report\n", encoding="utf-8")
+        self.respond(["gh", "issue", "list"], "[]")
+        self.respond(["gh", "issue", "create"])
+        title = 'Title with "quotes" and $literal'
+        self.run_runtime("publish", "fixture", title, "repo", "add-comment", "3", "false")
+        self.respond(
+            ["gh", "issue", "list"],
+            json.dumps([{"number": 41, "body": "<!-- agent-thread:agent-fixture-repo -->"}]),
+        )
+        self.respond(["gh", "issue", "edit"])
+        self.run_runtime("publish", "fixture", title, "repo", "add-comment", "3", "false")
+        commands = [entry["args"] for entry in self.calls()]
+        self.assertTrue(
+            any(args[:3] == ["gh", "issue", "create"] and title in args for args in commands)
+        )
+        self.assertTrue(any(args[:4] == ["gh", "issue", "edit", "41"] for args in commands))
+        self.assertEqual(sum(args[:3] == ["gh", "issue", "create"] for args in commands), 1)
+        self.assertEqual(sum(args[:3] == ["gh", "issue", "edit"] for args in commands), 1)
+
+    def test_reviewer_and_milestone_selection_retains_limits(self):
+        (self.runner / "agent_report.md").write_text("Report\n", encoding="utf-8")
+        self.env["PR_NUMBER"] = "17"
+        (self.runner / "agent_reviewers.json").write_text(
+            '[" alice ", "unknown", 4, "bob"]', encoding="utf-8"
+        )
+        self.respond(["gh", "api"], '["alice", "bob"]')
+        self.respond(["gh", "pr", "edit"], code=1)
+        self.run_runtime(
+            "publish", "auto-assign-reviewer", "Assign Reviewer", "pr", "", "3", "false"
+        )
+        self.env.update(PR_NUMBER="", ISSUE_NUMBER="17")
+        (self.runner / "agent_milestone.txt").write_text(" Release 1 \n", encoding="utf-8")
+        self.respond(["gh", "api"], '["Release 1"]')
+        self.respond(["gh", "issue", "edit"], code=1)
+        self.run_runtime("publish", "milestone-assigner", "Milestone", "issue", "", "3", "false")
+        commands = [entry["args"] for entry in self.calls()]
+        self.assertEqual([args[-1] for args in commands if "--add-reviewer" in args], ["alice"])
+        self.assertEqual([args[-1] for args in commands if "--milestone" in args], ["Release 1"])
+
+    def setup_pr_publication(self):
+        (self.runner / "agent_report.md").write_text("Report\n", encoding="utf-8")
+        self.fake_command(self.python)
+        self.respond(["python", "scripts/local_agent_maintenance.py", "check-diff"])
+        self.respond(["git"])
+        self.respond(["git", "status"], " M docs/a.md\n")
+        self.respond(["gh"])
+        self.respond(["gh", "pr", "list"], "https://example.invalid/pull/29\n")
+
+    def test_unsigned_pr_reuses_branch_and_guard_precedes_writes(self):
+        self.setup_pr_publication()
+        self.run_runtime(
+            "publish",
+            "setup-validator",
+            "Setup Validator",
+            "repo",
+            "create-pull-request",
+            "3",
+            "false",
+        )
+        commands = [entry["args"] for entry in self.calls()]
+        self.assertEqual(
+            commands[1][:3], ["python", "scripts/local_agent_maintenance.py", "check-diff"]
+        )
+        self.assertIn(
+            ["git", "push", "--force-with-lease", "origin", "agent-setup-validator-repo"], commands
+        )
+        self.assertFalse(any(args[:3] == ["gh", "pr", "create"] for args in commands))
+        self.respond(["python", "scripts/local_agent_maintenance.py", "check-diff"], code=1)
+        before = len(self.calls())
+        result = subprocess.run(
+            [
+                "bash",
+                str(RUNTIME),
+                "publish",
+                "setup-validator",
+                "Setup Validator",
+                "repo",
+                "create-pull-request",
+                "3",
+                "false",
+            ],
+            cwd=self.repo,
+            env=self.env,
+            capture_output=True,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(len(self.calls()) - before, 2)
+
+    def test_clean_tree_does_not_create_pr(self):
+        self.setup_pr_publication()
+        self.respond(["git", "status"], "")
+        self.run_runtime(
+            "publish",
+            "setup-validator",
+            "Setup Validator",
+            "repo",
+            "create-pull-request",
+            "3",
+            "false",
+        )
+        self.assertEqual(
+            [entry["args"] for entry in self.calls()], [["git", "status", "--porcelain"]]
+        )
+
+    def test_signed_pr_payload_preserves_literal_graphql_and_expected_head(self):
+        self.setup_pr_publication()
+        self.env["SIGN_COMMITS"] = "true"
+        self.respond(["git", "rev-parse"], "base-oid\n")
+        self.respond(["gh", "repo", "view"], "repo-node\n")
+        self.respond(["git", "diff", "--name-only", "--diff-filter=AM"], "docs/a.md\n")
+        self.respond(["git", "diff", "--name-only", "--diff-filter=D"], "docs/old.md\n")
+        (self.repo / "docs").mkdir()
+        (self.repo / "docs/a.md").write_bytes(b"new text\n")
+        for remote, expected in (
+            ("", "base-oid"),
+            ("remote-oid\trefs/heads/agent-setup-validator-repo\n", "remote-oid"),
+        ):
+            with self.subTest(remote=remote):
+                self.respond(["git", "ls-remote"], remote)
+                self.run_runtime(
+                    "publish",
+                    "setup-validator",
+                    "Setup Validator",
+                    "repo",
+                    "create-pull-request",
+                    "3",
+                    "false",
+                )
+                request = next(
+                    entry["input"] for entry in reversed(self.calls()) if "input" in entry
+                )
+                self.assertIn("mutation($input:", request["query"])
+                payload = request["variables"]["input"]
+                self.assertEqual(payload["expectedHeadOid"], expected)
+                self.assertEqual(
+                    payload["fileChanges"],
+                    {
+                        "additions": [{"path": "docs/a.md", "contents": "bmV3IHRleHQK"}],
+                        "deletions": [{"path": "docs/old.md"}],
+                    },
+                )
+        commands = [entry["args"] for entry in self.calls()]
+        self.assertTrue(
+            any(any(arg.startswith("query=mutation($o:ID!") for arg in args) for args in commands)
+        )
+        self.assertFalse(any(args[:2] == ["git", "push"] for args in commands))
+
+    def test_conflict_publisher_keeps_own_branch_and_base(self):
+        self.setup_pr_publication()
+        self.env.update(PR_NUMBER="17", BASE_REF="main")
+        self.respond(["git", "grep"], code=1)
+        self.respond(["gh", "pr", "list"], "")
+        self.respond(["gh", "pr", "create"], "https://example.invalid/pull/29\n")
+        self.run_runtime(
+            "publish",
+            "merge-conflict-helper",
+            "Merge Conflict Helper",
+            "pr",
+            "create-pull-request",
+            "3",
+            "true",
+        )
+        commands = [entry["args"] for entry in self.calls()]
+        self.assertIn(
+            ["git", "push", "--force-with-lease", "origin", "agent/conflict-fix-pr-17"], commands
+        )
+        create = next(args for args in commands if args[:3] == ["gh", "pr", "create"])
+        self.assertEqual(create[create.index("--base") + 1], "main")
+        self.assertIn(
+            "Candidate conflict-resolution PR: https://example.invalid/pull/29",
+            (self.runner / "agent_report_marked.md").read_text(),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

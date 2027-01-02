@@ -1,0 +1,660 @@
+{
+  "upstream_ref": "00f7e9d076c6b157fc0ffba75f95696094f32a2d",
+  "baseline_commit": "6c88603cdf80951e2fdf0e6cf4ccc5401901312d",
+  "workflows": {
+    "accessibility-checker": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        },
+        "create-pull-request": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "api-consistency-checker": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "architecture-reviewer": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "auto-assign-reviewer": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "auto-label": {
+      "on_block": {
+        "issues": {
+          "types": [
+            "opened",
+            "edited"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-labels": {
+          "max": 3
+        },
+        "add-comment": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "auto-triage": {
+      "on_block": {
+        "issues": {
+          "types": [
+            "opened",
+            "edited"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-labels": {
+          "max": 3
+        },
+        "add-comment": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "breaking-change-detector": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "bug-report-validator": {
+      "on_block": {
+        "issues": {
+          "types": [
+            "opened",
+            "edited"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-labels": {
+          "max": 3
+        },
+        "add-comment": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "changelog-generator": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        },
+        "create-pull-request": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "ci-failure-fixer": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "create-pull-request": {
+          "max": 1
+        },
+        "add-comment": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "code-review-assistant": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "complexity-analyzer": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "cve-tracker": {
+      "on_block": {
+        "workflow_dispatch": {}
+      },
+      "safe_outputs": {
+        "create-issue": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "dependency-update-summary": {
+      "on_block": {
+        "workflow_dispatch": {}
+      },
+      "safe_outputs": {
+        "create-issue": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "dependency-vulnerability-alert": {
+      "on_block": {
+        "workflow_dispatch": {}
+      },
+      "safe_outputs": {
+        "create-issue": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "documentation-checker": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        },
+        "create-pull-request": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "duplicate-detector": {
+      "on_block": {
+        "issues": {
+          "types": [
+            "opened",
+            "edited"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 1
+        },
+        "update-issue": null,
+        "add-labels": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "error-handling-reviewer": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        },
+        "create-pull-request": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "escalation-detector": {
+      "on_block": {
+        "issues": {
+          "types": [
+            "opened",
+            "edited"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-labels": {
+          "max": 3
+        },
+        "add-comment": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "feature-request-analyzer": {
+      "on_block": {
+        "issues": {
+          "types": [
+            "opened",
+            "edited"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-labels": {
+          "max": 3
+        },
+        "add-comment": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "first-response": {
+      "on_block": {
+        "issues": {
+          "types": [
+            "opened",
+            "edited"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-labels": {
+          "max": 3
+        },
+        "add-comment": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "issue-summarizer": {
+      "on_block": {
+        "issues": {
+          "types": [
+            "opened",
+            "edited"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "create-issue": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "merge-conflict-helper": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        },
+        "create-pull-request": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "migration-guide-generator": {
+      "on_block": {
+        "workflow_dispatch": {}
+      },
+      "safe_outputs": {
+        "create-issue": {
+          "max": 1
+        },
+        "create-pull-request": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "milestone-assigner": {
+      "on_block": {
+        "issues": {
+          "types": [
+            "opened",
+            "edited"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "update-issue": null
+      },
+      "trigger_mode": "live"
+    },
+    "naming-convention-enforcer": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        },
+        "create-pull-request": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "performance-analyzer": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "pr-size-checker": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "pr-summary-generator": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "release-checklist": {
+      "on_block": {
+        "workflow_dispatch": {}
+      },
+      "safe_outputs": {
+        "create-issue": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "release-notes-generator": {
+      "on_block": {
+        "workflow_dispatch": {}
+      },
+      "safe_outputs": {
+        "create-issue": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "secret-leak-detector": {
+      "on_block": {
+        "workflow_dispatch": {}
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "security-policy-enforcer": {
+      "on_block": {
+        "workflow_dispatch": {}
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "security-review-requester": {
+      "on_block": {
+        "workflow_dispatch": {}
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 1
+        },
+        "add-labels": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "security-scan-notifier": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "setup-validator": {
+      "on_block": {
+        "workflow_dispatch": {}
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 1
+        },
+        "create-pull-request": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "tech-debt-identifier": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "test-coverage-reminder": {
+      "on_block": {
+        "pull_request": {
+          "types": [
+            "opened",
+            "reopened",
+            "synchronize",
+            "ready_for_review"
+          ]
+        }
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 2
+        }
+      },
+      "trigger_mode": "live"
+    },
+    "vulnerability-reporter": {
+      "on_block": {
+        "workflow_dispatch": {}
+      },
+      "safe_outputs": {
+        "add-comment": {
+          "max": 1
+        }
+      },
+      "trigger_mode": "live"
+    }
+  }
+}

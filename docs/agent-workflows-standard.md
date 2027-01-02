@@ -34,6 +34,40 @@ separate from the frozen scheduled preview standard in
    [`infra/github-settings/`](../infra/github-settings/README.md) defines repo
    and ruleset settings via OpenTofu (`prevent_destroy = true`).
 
+## Workflow generation and runtime source
+
+[`compile_aw.py`](../scripts/compile_aw.py) retains PyYAML for workflow structure,
+triggers, permissions, inputs, concurrency, model settings and pinned actions.
+The substantial executable programs live in two static files:
+
+| Source | Responsibility |
+| --- | --- |
+| [`agent_workflow_runtime.sh`](../scripts/agent_workflow_runtime.sh) | Install the pinned venv, prepare inputs, run the bounded agent, stop the server and publish deterministic outputs |
+| [`agent_workflow_data.py`](../scripts/agent_workflow_data.py) | Context hydration, bounded selections and JSON payload construction; PyYAML is loaded only by venv-based hydration |
+
+Generated steps pass explicit, quoted role arguments. Only exact recognized
+output capabilities are serialized. Workflow-literal SHA-256 values verify
+both regular helper files before execution. Installation captures the files in
+`$RUNNER_TEMP_DIR/agent-workflow-runtime`; later steps verify and use those copies
+so conflict checkout and ordinary workspace edits retain the reviewed helper
+source. Cleanup without a PID remains a no-op after an early install failure.
+This source continuity check retains the existing same-user runner assumptions.
+
+Changes to either helper require regeneration of all 39 workflows. The compiler
+CLI still accepts the pinned upstream Markdown templates; the checked-in
+[`generation fixtures`](../tests/fixtures/agent-workflow-inputs.json) retain their
+effective event and output contracts for complete offline parity tests. The
+local `ci-failure-fixer` template is included. Runtime contract tests exercise
+Git/GitHub operations through local fixtures, including replay, gates, signing
+payloads, credential stripping and source continuity. Static shell now receives
+the existing ShellCheck gate as well as Bash syntax checking.
+
+Reusable calls still require the caller checkout to supply the local action,
+runtime, configs, dependency lock and these helpers. Pinned delivery of that
+complete tooling set and a qualified public consumer remain AM-WP3 gates.
+See the [LIB03 record](../conductor/tracks/mini_swe_agent_consolidation_20261231/static-workflow-runtime-20270102.md)
+for source metrics, preserved contracts and qualification boundaries.
+
 ## YOLO Fleet Caller (`agent-fleet-caller.yml`)
 
 ### LIB02 ordinary publisher canary
