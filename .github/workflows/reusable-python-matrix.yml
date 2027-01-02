@@ -1,0 +1,103 @@
+name: Reusable Cross-OS/Arch Python Matrix
+
+on:
+  workflow_call:
+    inputs:
+      python-versions:
+        description: "JSON array of Python versions (policy: current plus at most one previous minor)"
+        type: string
+        default: '["3.15", "3.14"]'
+      enable-arm:
+        description: Include native arm64 runners (ubuntu-24.04-arm, windows-11-arm; macos-15 is already arm64)
+        type: boolean
+        default: true
+      enable-riscv:
+        description: Opt-in emulated linux/riscv64 verification via QEMU (recommended on schedule/release)
+        type: boolean
+        default: false
+      sync-args:
+        description: Arguments passed to uv sync
+        type: string
+        default: "--frozen --all-groups"
+      test-args:
+        description: Arguments passed to uv run pytest
+        type: string
+        default: "-q"
+
+permissions: {}
+
+concurrency:
+  group: python-matrix-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  matrix:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ${{ fromJSON(inputs.python-versions) }}
+        os: ${{ inputs.enable-arm && fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15", "windows-2025", "windows-11-arm"]') || fromJSON('["ubuntu-24.04", "macos-15", "windows-2025"]') }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+
+      - name: Sync locked environment
+        shell: bash
+        env:
+          UV_SYNC_ARGS: ${{ inputs.sync-args }}
+        run: |
+          set -euo pipefail
+          read -r -a args <<< "${UV_SYNC_ARGS:---frozen}"
+          uv sync "${args[@]}"
+
+      - name: Run pytest
+        shell: bash
+        env:
+          PYTEST_ARGS: ${{ inputs.test-args }}
+        run: |
+          set -euo pipefail
+          read -r -a args <<< "${PYTEST_ARGS:--q}"
+          uv run pytest "${args[@]}"
+
+  riscv64:
+    name: Python on linux/riscv64 (QEMU emulated)
+    if: inputs.enable-riscv == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup QEMU for linux/riscv64
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: riscv64
+
+      - name: Run emulated linux/riscv64 pytest smoke check
+        shell: bash
+        env:
+          PYTEST_ARGS: ${{ inputs.test-args }}
+        run: |
+          set -euo pipefail
+          read -r -a args <<< "${PYTEST_ARGS:--q}"
+          docker run --rm --platform linux/riscv64 \
+            -v "$PWD:/work" -w /work \
+            python:3.14-slim \
+            sh -ec 'python -m pip install --no-cache-dir pytest && python -m pytest "$@"' -- "${args[@]}"

@@ -39,11 +39,20 @@ jobs:
         run: |
           python3 scripts/build_dependency_graph.py --graph-out "$RUNNER_TEMP/estate-dependency-graph.json"
           python3 scripts/build_dependency_graph.py --offline-validate --graph-in "$RUNNER_TEMP/estate-dependency-graph.json"
+          python3 scripts/estate/analyze_dependency_graph.py \
+            --graph-in "$RUNNER_TEMP/estate-dependency-graph.json" \
+            --standards registry/toolchain-standards.json \
+            --json-out "$RUNNER_TEMP/estate-dependency-advisory.json" \
+            --md-out "$RUNNER_TEMP/estate-dependency-advisory.md"
+          cat "$RUNNER_TEMP/estate-dependency-advisory.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload dependency graph artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: estate-dependency-graph
-          path: ${{ runner.temp }}/estate-dependency-graph.json
+          path: |
+            ${{ runner.temp }}/estate-dependency-graph.json
+            ${{ runner.temp }}/estate-dependency-advisory.json
+            ${{ runner.temp }}/estate-dependency-advisory.md
           retention-days: 14
           if-no-files-found: error

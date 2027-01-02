@@ -98,6 +98,13 @@
       "advisory": false,
       "description": "Preferred Astral Python stack CI (uv, ruff check/format, ty check, pytest)."
     },
+    "python-cross-platform-matrix": {
+      "kind": "workflow",
+      "entrypoint": ".github/workflows/reusable-python-matrix.yml",
+      "owning_issues": [63],
+      "advisory": false,
+      "description": "Cross-OS/arch Python test matrix (linux/macos/windows x x86_64/arm64 + opt-in QEMU riscv64) enforcing current + 1 previous Python minor."
+    },
     "python-ty-typing": {
       "kind": "workflow",
       "entrypoint": ".github/workflows/reusable-ty-check.yml",

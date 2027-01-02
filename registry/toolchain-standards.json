@@ -96,7 +96,51 @@
       "python": {
         "lint_format": "ruff",
         "env_lock": "uv",
-        "test": "pytest"
+        "type_check": "ty",
+        "build_backend": "uv_build",
+        "python_support_window": "current_plus_one_previous (3.15 + 3.14)",
+        "test": "pytest",
+        "property_test": "hypothesis",
+        "mutation": "pytest-gremlins",
+        "pytest_friction_plugins": [
+          "pytest-xdist",
+          "pytest-randomly",
+          "pytest-timeout",
+          "pytest-testmon",
+          "pytest-picked",
+          "pytest-icdiff",
+          "inline-snapshot",
+          "dirty-equals",
+          "polyfactory",
+          "respx",
+          "time-machine"
+        ],
+        "data_plane": [
+          "polars",
+          "pyarrow",
+          "duckdb"
+        ],
+        "lakehouse_table_format": "deltalake",
+        "http_client": "httpx",
+        "cli": "typer",
+        "validation": "pydantic",
+        "logging": "structlog",
+        "pep740_attest": "astral-sh/attest-action",
+        "retired": [
+          "mypy",
+          "pyright",
+          "basedpyright",
+          "black",
+          "flake8",
+          "isort",
+          "mutmut",
+          "bandit",
+          "detect-secrets",
+          "cyclonedx-bom",
+          "loguru",
+          "tox",
+          "nox"
+        ]
       },
       "javascript_typescript": {
         "lint_format": "biome",

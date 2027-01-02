@@ -92,3 +92,5 @@ python3 scripts/py_astral/migrate_astral_stack.py --repo /path/to/repo --apply -
 ```
 
 All downstream changes must be submitted on isolated branches as Pull Requests — never push directly to `main`.
+
+See [Estate Dependency & Toolchain Control Plane](estate-dependency-control-plane.md) for the weekly graph analyzer, local `mini-swe-agent` advisor loop, Arrow/Parquet/DuckDB data plane, `pytest` plugin suite, `tox`/`nox` retirement policy, and cross-OS/arch CI matrix.
