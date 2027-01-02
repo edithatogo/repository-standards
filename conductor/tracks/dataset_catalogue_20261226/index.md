@@ -3,6 +3,7 @@
 - [Scope and acceptance](spec.md)
 - [Plan](plan.md)
 - [Readiness](metadata.json)
+- [External metadata-only canary (open follow-on, issue #950)](external-metadata-canary.md)
 - [Continuous publication](../continuous_publication_20261226/index.md)
 - [F01 inventory](../frontier_01_evidence_inventory_20261113/index.md)
 - [F04 verification](../frontier_04_verification_harness_20261113/index.md)
