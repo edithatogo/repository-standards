@@ -191,6 +191,22 @@ class ReceiptTests(unittest.TestCase):
         self.assertNotIn("PRIVATE_SENTINEL", json.dumps(receipt))
         self.assertNotIn("tools/example.py", json.dumps(receipt))
 
+    def test_failure_receipts_are_distinct_and_do_not_echo_report_content(self):
+        secret = "PRIVATE_SENTINEL"
+        cases = (
+            ({"version": secret}, 3, "Supplemental scanner returned nonzero exit code 3"),
+            ({"version": secret}, secret, "Supplemental scanner returned an invalid exit code"),
+            ([secret], 0, "Supplemental scanner report is not an object"),
+            ({"version": secret}, 0,
+             "Supplemental scanner report engine version differs from the qualified pin"),
+        )
+        for report, exit_code, expected in cases:
+            with self.subTest(exit_code=exit_code, expected=expected):
+                with self.assertRaises(qodana.QualificationError) as error:
+                    self.qualify(report=report, exit_code=exit_code)
+                self.assertEqual(str(error.exception), expected)
+                self.assertNotIn(secret, str(error.exception))
+
     def test_failed_or_incomplete_execution_cannot_pass(self):
         invalid = []
         for key in ("results", "errors", "paths", "time", "version", "skipped_rules"):
