@@ -132,7 +132,7 @@ class PromptSourceWorkflowTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(calls, [])
 
-    def run_summary(self, *, tests=23, failures=0, errors=0, skipped=0, actual=None):
+    def run_summary(self, *, tests=27, failures=0, errors=0, skipped=0, actual=None):
         code = self.step(VERIFY)["run"].split("<<'PY'", 1)[1].split("\n", 1)[1].rsplit("\nPY", 1)[0]
         # Exercise the actual workflow result gate with inert unittest outcomes.
         # No production test module, source checkout or scanner is executed here.
@@ -175,7 +175,7 @@ subprocess.check_output = checkout
             return (result, json.loads(summary.read_bytes()) if summary.exists() else None,
                     json.loads(modules.read_bytes()) if modules.exists() else None)
 
-    def test_exact_23_successes_produce_only_safe_counts_and_source_bindings(self):
+    def test_exact_27_successes_produce_only_safe_counts_and_source_bindings(self):
         result, receipt, modules = self.run_summary()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(modules, MODULES)
@@ -183,13 +183,13 @@ subprocess.check_output = checkout
         self.assertEqual(receipt["producer_commit"], "a" * 40)
         self.assertEqual(receipt["source_commit"], SOURCE)
         self.assertEqual(receipt["test_merge"], MERGE)
-        self.assertEqual(receipt["tests_run"], 23)
+        self.assertEqual(receipt["tests_run"], 27)
         self.assertEqual((receipt["failures"], receipt["errors"], receipt["skipped"]), (0, 0, 0))
         self.assertFalse(receipt["model_execution"])
         self.assertFalse(receipt["model_or_task_qualification"])
 
     def test_missing_tests_skips_failures_and_errors_fail_the_actual_result_gate(self):
-        for changes in ({"tests": 22}, {"tests": 24}, {"skipped": 1}, {"failures": 1}, {"errors": 1}):
+        for changes in ({"tests": 26}, {"tests": 28}, {"skipped": 1}, {"failures": 1}, {"errors": 1}):
             with self.subTest(changes=changes):
                 result, receipt, modules = self.run_summary(**changes)
                 self.assertNotEqual(result.returncode, 0)
