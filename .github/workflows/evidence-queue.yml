@@ -1,0 +1,80 @@
+name: Evidence queue
+
+# Partition 4: estate collector -> ranked queue -> dashboard issue (source
+# of truth). Agent attempt -> PR -> merge -> verify-on-main receipt and
+# re-queue on failure are modelled in scripts/evidence_queue.py and
+# docs/evidence-queue.md. One dashboard writer at a time (concurrency).
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Estate conformance"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: evidence-queue-dashboard
+  cancel-in-progress: false
+
+jobs:
+  dashboard:
+    name: Ranked evidence queue dashboard
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad2beb8b0f8e470 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Build ranked queue from estate collector evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="audits/latest/estate-conformance.json"
+          if [ -f "$src" ]; then
+            jq '[.repositories[]? | .repository as $repo |
+                 (.violations // [])[] |
+                 {repository: $repo, check: ., status: "failing",
+                  severity: (if test("ruleset|workflow_present|security")
+                             then "high" else "medium" end)}]' \
+              "$src" > collector-items.json
+          else
+            echo '[]' > collector-items.json
+          fi
+          python3 scripts/evidence_queue.py --input collector-items.json \
+            --output-json evidence-queue.json --output-md /dev/null \
+            --generated-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          jq '.[:100]' evidence-queue.json > queue-top.json
+          python3 scripts/evidence_queue.py --input queue-top.json \
+            --output-json /dev/null --output-md evidence-queue.md \
+            --generated-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          total="$(jq 'length' evidence-queue.json)"
+          echo "" >> evidence-queue.md
+          echo "Showing top 100 of ${total} ranked items." >> evidence-queue.md
+          cat evidence-queue.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upsert dashboard issue (source of truth)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          title="[dashboard] Evidence queue (source of truth)"
+          gh label create evidence-queue --color 5319e7 \
+            --description "Partition 4 ranked evidence queue" 2>/dev/null || true
+          number="$(gh issue list --state open --limit 100 \
+            --search "in:title Evidence queue" \
+            --json number,title \
+            --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file evidence-queue.md
+            gh issue edit "$number" --add-label evidence-queue
+          else
+            gh issue create --title "$title" --label evidence-queue \
+              --body-file evidence-queue.md
+          fi
