@@ -2,7 +2,7 @@
   "schema_version": 1,
   "evidence_kind": "exact_rcagent_generated_geometry_and_source_digest_review",
   "status": "candidate_requires_current_native_qualification_and_protected_receiving",
-  "producer_base": "30ad9b7f1f9eb8b5912954ceb68b3aacc34f00cb",
+  "producer_base": "b92da31019bcef4db4d242fb58e6298c2451b7d0",
   "source_commit": "d285ed40730e40e2bca71256a4a3942e5a0da569",
   "source_base": "b48fdb273946eff06b2c55776648cb849baeefb6",
   "source_repository": "edithatogo/rcagent",
@@ -1966,7 +1966,7 @@
   "acceptance": {
     "current_producer_runtime": "Python 3.15.1 with the existing locked scanner installation",
     "new_source_tests_required_without_skips": true,
-    "current_native_red": "pending",
+    "current_native_red": "verified_expected_failure_53326004000",
     "current_native_green": "pending",
     "full_producer_validation": "pending",
     "independent_final_candidate_review": "pending",
@@ -1974,5 +1974,50 @@
     "consumer_pin_and_fresh_receiving": "pending",
     "scientific_or_clinical_acceptance": false,
     "coverage_complete": false
+  },
+  "initial_producer_base": "30ad9b7f1f9eb8b5912954ceb68b3aacc34f00cb",
+  "received_disjoint_base_change": {
+    "pr": 989,
+    "commit": "b92da31019bcef4db4d242fb58e6298c2451b7d0",
+    "candidate_paths_unchanged": true,
+    "preimage_observation_sha256": "fa412cd7408dfd97330b5922126ad5002e69f4add142af03a8dbbf5af18c8416"
+  },
+  "current_native_test_first": {
+    "run": 53326004000,
+    "job": 165145367128,
+    "source_commit": "c97d9fa8c8d307394fad7f68f5127cb82027ce63",
+    "url": "https://github.com/edithatogo/repository-standards/actions/runs/53326004000/job/165145367128",
+    "runtime": {
+      "python": "3.15.1",
+      "presidio": "2.2.366+python315.1"
+    },
+    "tests_run": 14,
+    "expected_admission_failures": 4,
+    "errors": 0,
+    "skipped": 0,
+    "scanner_observations": 22,
+    "all_source_proof_and_changed_identity_controls_passed": true,
+    "behavioral_discovery": {
+      "tests": 132,
+      "expected_inventory_failures": 2,
+      "capability_skips": 13
+    },
+    "log_sha256": "8d3f6e1a5cd23384f06c9aa50cea7ee0c83170fffcbfda113de4e620f286dbb0",
+    "summary_sha256": "ce2f34740292d67c060bec8f408870031c4cba6801ec6195e8ab997e5121088f",
+    "tested_module_sha256": "258b3ce85079792e9b7bf41160fb13587d7561d2e3e10ad40f7a28dda99fceab",
+    "later_comparison_preserving_change": "Use a fixed glyph-attribute equality failure diagnostic, without printing complete SVG path content."
+  },
+  "producer_test_first_full_history": {
+    "run": 53326004000,
+    "job": 165145366819,
+    "result": "failure",
+    "mode": "full_history",
+    "gitleaks_detected": 9,
+    "gitleaks_reviewed": 4,
+    "gitleaks_unreviewed": 5,
+    "matched_new_candidate_paths": 0,
+    "log_sha256": "52916e2622940cc179bae521d6832aa7f5e397548a7083df8eb85fd094f0c7ad",
+    "other_findings_adjudicated": false,
+    "downstream_canaries_executed": false
   }
 }

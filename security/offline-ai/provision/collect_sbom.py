@@ -12,8 +12,6 @@ import shutil
 import subprocess
 import sys
 import tarfile
-import urllib.parse
-import urllib.request
 
 
 VERSION = "1.57.1"
@@ -26,6 +24,9 @@ ARCHIVE_SIZE = 31432061
 ARCHIVE_SHA256 = "bf52519eb57f675d47c07d43213cb6dff6449f3d6d1147ff6701ed91f44eef0c"
 CONFIG = b"check-for-app-update: false\nscope: squashed\nexclude: []\n"
 IMAGE = re.compile(r"localhost/offline-ai-security@sha256:[0-9a-f]{64}")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prepare_vendor  # noqa: E402
+
 FAILURE = "Image SBOM evidence collection failed"
 
 
@@ -40,17 +41,11 @@ def digest(path):
 
 def download_tool(work):
     archive = work / "syft.tar.gz"
-    size = 0
-    with urllib.request.urlopen(ARCHIVE_URL, timeout=60) as response:
-        if urllib.parse.urlsplit(response.geturl()).scheme != "https":
-            raise EvidenceError(FAILURE)
-        with archive.open("xb") as output:
-            while block := response.read(1024 * 1024):
-                size += len(block)
-                if size > ARCHIVE_SIZE:
-                    raise EvidenceError(FAILURE)
-                output.write(block)
-    if size != ARCHIVE_SIZE or digest(archive) != ARCHIVE_SHA256:
+    try:
+        prepare_vendor.download({"url": ARCHIVE_URL, "maximum_bytes": ARCHIVE_SIZE, "sha256": ARCHIVE_SHA256, "size_bytes": ARCHIVE_SIZE}, archive)
+    except prepare_vendor.PreparationError:
+        raise EvidenceError(FAILURE) from None
+    if archive.stat().st_size != ARCHIVE_SIZE or digest(archive) != ARCHIVE_SHA256:
         raise EvidenceError(FAILURE)
     binary = work / "syft"
     with tarfile.open(archive, "r:gz") as bundle:

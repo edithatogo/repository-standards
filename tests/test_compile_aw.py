@@ -329,15 +329,21 @@ class CompileAwTests(unittest.TestCase):
             self.assertIn("inputs.publisher_canary == ''", next(s for s in steps if s["name"] == name)["if"])
         actions = [s for s in steps if str(s.get("uses", "")).startswith("peter-evans/create-pull-request@")]
         self.assertEqual(len(actions), 2)
+        app_token = next(s for s in steps if s.get("id") == "maintenance-app-token-canary")
+        self.assertIn("vars.MAINTENANCE_APP_ID != ''", app_token["if"])
+        self.assertNotIn("canary_prepare", app_token["if"])
         for action in actions:
             self.assertEqual(action["uses"], compile_aw.PINNED_CREATE_PULL_REQUEST)
-            self.assertEqual(action["with"]["token"], "${{ github.token }}")
+            self.assertEqual(
+                action["with"]["token"],
+                "${{ steps.maintenance-app-token-canary.outputs.token || github.token }}",
+            )
             self.assertEqual(action["with"]["branch"], "agent/maintenance-lib02-publisher-canary")
             self.assertEqual(action["with"]["base"], "main")
             self.assertEqual(action["with"]["add-paths"], "docs/maintenance-publisher-canary.md")
             self.assertIs(action["with"]["delete-branch"], False)
             self.assertIs(action["with"]["maintainer-can-modify"], False)
-            self.assertIn("steps.canary-prepare.outputs.publish == 'true'", action["if"])
+            self.assertIn("steps.canary_prepare.outputs.publish == 'true'", action["if"])
             self.assertIn("inputs.dry_run != true", action["if"])
             self.assertNotIn("branch-suffix", action["with"])
         self.assertIn("inputs.publisher_canary == ''", workflow["concurrency"]["cancel-in-progress"])

@@ -233,7 +233,7 @@ class RcagentEvidenceNativeTests(unittest.TestCase):
             match = re.search(r'<path\s+id="' + re.escape(proof["glyphId"]) + r'"\s+d="([^"]+)"', self.svg)
             self.assertIsNotNone(match, "Exact glyph path attribute was not found")
             self.assertTrue(match.start(1) <= row["start"] < row["end"] <= match.end(1), "Match leaves the one glyph path")
-            self.assertEqual(element.attrib["d"], match.group(1).replace("\n", " "))
+            self.assertTrue(element.attrib["d"] == match.group(1).replace("\n", " "), "Parsed glyph attribute differs from the exact source attribute")
             line_start = self.svg.rfind("\n", 0, row["start"]) + 1
             line_end = self.svg.find("\n", row["end"])
             line = self.svg[line_start:line_end]
