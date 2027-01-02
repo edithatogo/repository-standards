@@ -39,6 +39,14 @@ resource "github_repository_ruleset" "main" {
   target      = "branch"
   enforcement = "active"
 
+  # Owner (built-in admin role) bypass, pull-request only: never direct push.
+  # All required checks below are unchanged (no gate weakening).
+  bypass_actors {
+    actor_id    = 5
+    actor_type  = "RepositoryRole"
+    bypass_mode = "pull_request"
+  }
+
   conditions {
     ref_name {
       include = ["~DEFAULT_BRANCH"]
@@ -50,14 +58,15 @@ resource "github_repository_ruleset" "main" {
     deletion                = true
     non_fast_forward        = true
     required_linear_history = true
+    required_signatures     = false
 
     pull_request {
-      allowed_merge_methods             = ["squash"]
+      required_approving_review_count   = 0
       dismiss_stale_reviews_on_push     = true
       require_code_owner_review         = false
       require_last_push_approval        = false
-      required_approving_review_count   = 0
       required_review_thread_resolution = true
+      allowed_merge_methods             = ["squash"]
     }
 
     required_status_checks {
@@ -68,10 +77,12 @@ resource "github_repository_ruleset" "main" {
         context        = "policy-gate"
         integration_id = 15368
       }
+
       required_check {
         context        = "Analyze (actions)"
         integration_id = 15368
       }
+
       required_check {
         context        = "Analyze (python)"
         integration_id = 15368
@@ -84,7 +95,7 @@ resource "github_repository_ruleset" "main" {
 
     postcondition {
       condition     = self.ruleset_id == 29688322
-      error_message = "Only the received default-branch ruleset is managed here."
+      error_message = "Only the imported f02-default-branch-protection ruleset is managed here."
     }
   }
 }

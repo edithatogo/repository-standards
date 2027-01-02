@@ -229,3 +229,31 @@ convergence is a separate change with fresh evidence and a saved plan.
 - [State locking](https://opentofu.org/docs/language/state/locking/)
 - [Backend configuration](https://opentofu.org/docs/language/settings/backends/configuration/)
 - [Local backend locking and limits](https://opentofu.org/docs/language/settings/backends/local/)
+
+
+## Partition 2: every registry repository
+
+Self-maintenance partition 2 extends this module from `repository-standards`
+alone to every repository in `registry/repositories.json`. Defaults (merge
+settings, ruleset, bypass) are declared in `registry/github-settings.json`.
+`repository-standards` keeps its imported singleton resources above; every
+other registry repository is managed by the `for_each` resources in
+`registry.tf` (imported `github_repository` merge settings plus an additive
+`registry-main-protection` ruleset), so coverage is the whole registry.
+
+The registry ruleset is additive: existing per-repository rulesets and
+required checks are never removed or relaxed (no gate weakening), and no
+required-check contexts are invented for repositories that do not report
+them. `repository-standards` keeps its exact strict required checks. The
+owner bypass is the built-in admin `RepositoryRole` (actor `5`) with
+`bypass_mode = "pull_request"` only, never direct push; this supersedes the
+"no bypass actors" note above.
+
+`scheduled_apply.py` is the scheduled entrypoint: it inspects drift for
+every registry repository first, then applies only when `GITHUB_APP_TOKEN`
+(an app token) is present, inspection is complete, and drift exists.
+Otherwise it runs plan/inspect only and never applies with the workflow
+`GITHUB_TOKEN`. Incomplete inspection fails closed. Wiring the app-token
+secret into the scheduled workflow is outside this partition's file scope
+(`infra/github-settings` plus registry files); until then the scheduled run
+remains plan/inspect.

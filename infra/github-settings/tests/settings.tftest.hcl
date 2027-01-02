@@ -31,7 +31,7 @@ run "preserves_received_repository_policy" {
       github_repository_ruleset.main.target == "branch" &&
       github_repository_ruleset.main.conditions[0].ref_name[0].include == tolist(["~DEFAULT_BRANCH"]) &&
       length(github_repository_ruleset.main.conditions[0].ref_name[0].exclude) == 0 &&
-      length(github_repository_ruleset.main.bypass_actors) == 0 &&
+      length(github_repository_ruleset.main.bypass_actors) == 1 &&
       github_repository_ruleset.main.rules[0].deletion &&
       github_repository_ruleset.main.rules[0].non_fast_forward &&
       github_repository_ruleset.main.rules[0].required_linear_history
