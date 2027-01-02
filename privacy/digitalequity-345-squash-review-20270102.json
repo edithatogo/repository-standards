@@ -1,0 +1,17 @@
+{
+  "classification_basis": "Append 4 exact verified non-credential Gitleaks generic-api-key false-positive entries for edithatogo/digitalequity PR #345 squash commit ac40922a and consolidation PR #351 merge commit 0548549c (byte-identical blobs already verified under 37b8baeb in #878). No scanner logic, limits, or existing entries were changed.",
+  "control_identity_transition": {
+    "changed_controls": {},
+    "previous_review": "privacy/synthetic-pr-merge-control-review-20270102.json",
+    "previous_review_sha256": "sha256:8607784f9e5e8c3d06daeee2a4e24e6df0dd38bbaab35d0cee2f35676f525ec6"
+  },
+  "evidence_kind": "exact_noncredential_digest_review",
+  "source_commits": [
+    "ac40922ae605c8a1fb1bc861f233954f7167cf2c",
+    "0548549ca921de7244c01cee1cf98dbb8b27bc5c"
+  ],
+  "digitalequity_prs": [
+    345,
+    351
+  ]
+}
