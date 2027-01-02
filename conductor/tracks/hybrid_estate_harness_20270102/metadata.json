@@ -1,0 +1,33 @@
+{
+  "track_id": "hybrid_estate_harness_20270102",
+  "type": "architecture",
+  "status": "new",
+  "priority": "P1",
+  "created_at": "2027-01-02",
+  "updated_at": "2027-01-02",
+  "description": "Generalize the hybrid deterministic + local-agentic harness across the GitHub and Hugging Face estates, unified through Medallion governance tables (Bronze -> Silver Unity Catalog -> Gold HF/CKAN) and closed-loop F03/Conductor self-maintenance",
+  "related_tracks": [
+    "estate_standards_recipes_20270102",
+    "mini_swe_agent_consolidation_20261231",
+    "deterministic_maintenance_gap_remediation_20261228",
+    "dataset_catalogue_20261226",
+    "continuous_publication_20261226",
+    "frontier_01_evidence_inventory_20261113",
+    "frontier_02_enforcement_20261113",
+    "frontier_03_managed_remediation_20261113",
+    "frontier_04_verification_harness_20261113",
+    "frontier_05_release_supplychain_20261113",
+    "frontier_06_agent_assurance_20261113",
+    "frontier_07_observability_certification_20261113"
+  ],
+  "implementation_complete": false,
+  "hosted_canary_verified": false,
+  "estate_rollout_verified": false,
+  "frontier_certified": false,
+  "open_external_gates": [
+    "durable_opentofu_state_backend",
+    "hf_hub_oidc_dataset_pr_grants",
+    "f06_local_model_benchmark_admission",
+    "consumer_pilot_receiving_evidence"
+  ]
+}
